@@ -70,3 +70,6 @@ Thumbs.db
 
 # === Backups ===
 /tmp/miha_backup/
+
+# Reddragon: raw Daran Madrox mirror (HTML and images, about 15 MB) stays local
+reddragon/reference/daranmadrox/raw/

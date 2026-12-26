@@ -27,3 +27,19 @@ class Character(DefaultCharacter):
             self.location = room
             self.home = room
         super().at_post_puppet(**kwargs)
+        from commands.autowalk import mark_visited
+
+        mark_visited(self)
+
+    def at_post_move(self, source_location, move_type="move", **kwargs):
+        super().at_post_move(source_location, move_type=move_type, **kwargs)
+        from commands.autowalk import mark_visited
+
+        mark_visited(self)
+
+    def at_post_unpuppet(self, account, session=None, **kwargs):
+        from commands.autowalk import stop_autopilot
+
+        if not self.sessions.count():
+            stop_autopilot(self)
+        super().at_post_unpuppet(account, session=session, **kwargs)

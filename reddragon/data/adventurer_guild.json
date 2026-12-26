@@ -200,20 +200,12 @@
       },
       "objects": [
         {
-          "id": "plaques",
-          "key": "plaques",
-          "aliases": [
-            "plaque"
-          ],
-          "kind": "detail",
-          "desc": "There are many plaques hanging around the room, including the experience,\nweekly, monthly, age, clan exp, kills, explore, criticals inflicted, criticals\ntaken, stuns inflicted, stuns taken, damage taken, dodges, deaths and reincs\nplaques",
-          "note": "look plaque is ambiguous in Islands of Myth: Do you mean one of Plaque, Clan Exp Plaque or ?"
-        },
-        {
           "id": "experience_plaque",
           "key": "experience plaque",
           "aliases": [
-            "experience"
+            "experience",
+            "exp plaque",
+            "exp"
           ],
           "kind": "item",
           "desc": "Top 600 Player List\n           Last update: Sat Dec 26 15:13:48 2026\n\n            Name          Level        Experience\n\n        1)  Nailman        1735        222,607,416,237\n        2)  Lostego         827        123,862,561,041\n        3)  Temuthril       501        123,858,297,131\n        4)  Snoop           688        116,724,741,780\n        5)  Tomten         1000        109,554,048,189\n        6)  Zlame           678         90,788,593,033\n        7)  Wildchild       260         80,001,856,818\n        8)  Fraziw          376         75,555,136,427\n        9)  Garraty         420         62,058,420,219\n       10)  Aone            478         55,134,040,278\n        .   . . . .          ..                . . . .\n      unk)  Rdscout           1                  2,000\n\n\nTo view the entire list, 'look at all on experience plaque'."

@@ -5,6 +5,7 @@ Evennia settings file for Reddragon.
 from evennia.settings_default import *
 
 SERVERNAME = "Reddragon"
+COMMAND_PARSER = "server.conf.cmdparser.cmdparser"
 
 TELNET_PORTS = [4000]
 WEBSERVER_PORTS = [(4001, 4005)]

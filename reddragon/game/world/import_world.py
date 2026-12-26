@@ -17,6 +17,27 @@ DATA_PATH = os.environ.get(
     "/workspace/reddragon/data/adventurer_guild.json",
 )
 
+# Canonical short forms for directional exits.
+EXIT_ALIASES = {
+    "north": ["n"],
+    "south": ["s"],
+    "east": ["e"],
+    "west": ["w"],
+    "northeast": ["ne"],
+    "northwest": ["nw"],
+    "southeast": ["se"],
+    "southwest": ["sw"],
+    "up": ["u"],
+    "down": ["d"],
+    "in": ["enter"],
+    "out": ["o", "leave", "exit"],
+}
+
+
+def exit_aliases(direction):
+    return list(EXIT_ALIASES.get(direction.lower(), []))
+
+
 REVERSE = {
     "north": "south", "south": "north", "east": "west", "west": "east",
     "northeast": "southwest", "southwest": "northeast",
@@ -67,10 +88,9 @@ def _upsert_exit(iom_id, key, location, destination, aliases=None, typeclass="ty
             obj.location = location
         if obj.destination != destination:
             obj.destination = destination
-        if aliases:
-            obj.aliases.clear()
-            for alias in aliases:
-                obj.aliases.add(alias)
+        obj.aliases.clear()
+        for alias in aliases or []:
+            obj.aliases.add(alias)
     obj.db.iom_id = iom_id
     if boundary_dest:
         obj.db.boundary_dest = boundary_dest
@@ -123,7 +143,7 @@ def import_world(path=DATA_PATH):
                 direction,
                 here,
                 dest,
-                aliases=[direction[0]] if len(direction) > 2 else [],
+                aliases=exit_aliases(direction),
             )
             stats["exits_created" if created else "exits_updated"] += 1
 
@@ -134,6 +154,7 @@ def import_world(path=DATA_PATH):
                 direction,
                 here,
                 here,
+                aliases=exit_aliases(direction),
                 typeclass="typeclasses.exits.BoundaryExit",
                 boundary_dest=dest_name,
             )
@@ -142,6 +163,11 @@ def import_world(path=DATA_PATH):
         for spec in room.get("objects") or []:
             _, created = _upsert_thing(spec["id"], spec, here)
             stats["objects_created" if created else "objects_updated"] += 1
+
+    bogus = _find("plaques")
+    if bogus is not None:
+        bogus.delete()
+        stats["removed_plaques_object"] = True
 
     start = rooms.get(data.get("start_room", "adv_guild_entrance"))
     stats["start_room"] = f"{start.key} (#{start.id})" if start else None

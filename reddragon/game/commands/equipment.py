@@ -1,0 +1,711 @@
+"""
+Equipment, inventory, keep and consumable commands for Reddragon.
+
+  get / take        pick items up from the ground
+  drop              put items down (kept items are protected)
+  keep / unkeep     mark items so they cannot be dropped
+  wear / remove     put on and take off armor
+  wield / unwield   ready and put away weapons
+  eq / equipment    framed equipment box
+  i / inv           grouped inventory with weights in kg
+  drink, quaff, sip, use, apply, rub, eat, hold
+                    consumable verbs. A wrong verb answers with the right one.
+
+All weights are metric (kg), all weapon lengths metric (m).
+"""
+
+from evennia import Command
+
+from commands.targeting import parse_query, resolve, visible_candidates, match_candidates
+from typeclasses.items import SLOT_ORDER, is_game_item
+
+BODY_WEIGHT_KG = 49
+MAX_TOTAL_KG = 178  # about 393 lbs, keeps the old 43% capacity feel
+
+WEAR_SLOTS_MULTI = {"finger": ["left finger", "right finger"]}
+
+CONSUMABLE_VERBS = {
+    "potion": ["drink", "quaff", "sip"],
+    "flask": ["drink", "sip", "quaff"],
+    "balm": ["apply", "use", "rub"],
+}
+
+NUMBER_WORDS = {
+    1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six",
+    7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten",
+}
+
+
+# ---------------------------------------------------------------- helpers
+def carried(caller):
+    return [o for o in caller.contents if is_game_item(o)]
+
+
+def room_items(caller):
+    if not caller.location:
+        return []
+    return [o for o in caller.location.contents if is_game_item(o)]
+
+
+def is_takeable(obj, caller):
+    if obj.destination is not None:
+        return False
+    if obj.has_account:
+        return False
+    if obj.is_typeclass("typeclasses.characters.Character", exact=False):
+        return False
+    # Check the get lock directly. Builders and superusers bypass access()
+    # checks, but fixed scenery (get:false()) must stay on the ground for them too.
+    try:
+        if any(str(lock).replace(" ", "").lower() == "get:false()" for lock in obj.locks.all()):
+            return False
+    except Exception:
+        pass
+    return obj.access(caller, "get")
+
+
+def takeable_in_room(caller):
+    if not caller.location:
+        return []
+    return [o for o in caller.location.contents if is_takeable(o, caller)]
+
+
+def fmt_kg(value):
+    value = round(float(value or 0), 1)
+    return ("%g" % value)
+
+
+def item_weight(obj):
+    try:
+        return float(obj.db.weight or 0) if is_game_item(obj) else 0.0
+    except Exception:
+        return 0.0
+
+
+def _join_or(options):
+    quoted = ["'%s'" % o for o in options]
+    if len(quoted) <= 1:
+        return "".join(quoted)
+    if len(quoted) == 2:
+        return " or ".join(quoted)
+    return ", ".join(quoted[:-1]) + " or " + quoted[-1]
+
+
+def proper_verbs(item):
+    """Verbs that make sense for this item, preferred first."""
+    ctype = item.db.consumable_type
+    if ctype == "balm":
+        return ["apply", "use"]
+    if ctype in CONSUMABLE_VERBS:
+        return [CONSUMABLE_VERBS[ctype][0]]
+    if item.db.category == "weapon":
+        return ["wield"]
+    if item.db.category == "armor":
+        if (item.db.slot or "") == "held":
+            return ["wear", "hold"]
+        return ["wear"]
+    return ["la"]
+
+
+def wrong_verb_message(verb, typed, item):
+    options = ["%s %s" % (v, typed) for v in proper_verbs(item)]
+    return "'%s %s' is not a proper command. Try %s instead." % (verb, typed, _join_or(options))
+
+
+def not_found(caller, typed, where):
+    caller.msg("You %s no %s." % (where, typed))
+
+
+def resolve_one(caller, typed, pool):
+    obj, err, q = resolve(caller, typed, pool)
+    if q.all:
+        return None, q
+    return obj, q
+
+
+def resolve_targets(caller, typed, pool):
+    """Return (list, query). Handles all / all <noun> / ordinals / articles."""
+    q = parse_query(typed)
+    if q.all:
+        if not q.all_noun:
+            return list(pool), q
+        return match_candidates(pool, q.all_noun), q
+    obj, err, q = resolve(caller, typed, pool)
+    return ([obj] if obj else []), q
+
+
+def announce(caller, me, others):
+    caller.msg(me)
+    if caller.location:
+        caller.location.msg_contents(others, exclude=[caller])
+
+
+# ---------------------------------------------------------------- get/drop
+class CmdGet(Command):
+    """
+    Pick something up.
+
+    Usage:
+      get <item>
+      get 2nd <item>
+      get all
+      get all <item>
+    """
+
+    key = "get"
+    aliases = ["take", "grab"]
+    locks = "cmd:all()"
+    help_category = "Equipment"
+
+    def func(self):
+        caller = self.caller
+        typed = self.args.strip()
+        if not typed:
+            caller.msg("Get what?")
+            return
+        pool = takeable_in_room(caller)
+        targets, q = resolve_targets(caller, typed, pool)
+        if not targets:
+            # maybe it is fixed scenery
+            everything = [o for o in (caller.location.contents if caller.location else [])
+                          if o.destination is None and o != caller]
+            other, _, _ = resolve(caller, typed, everything)
+            if other is not None and not q.all:
+                caller.msg("You cannot take %s." % other.key)
+                return
+            caller.msg("You see no %s here." % (q.all_noun or typed))
+            return
+        for obj in targets:
+            obj.location = caller
+            if is_game_item(obj):
+                obj.db.worn_slot = None
+                obj.db.wielded = False
+            announce(caller, "You pick up %s." % obj.key,
+                     "%s picks up %s." % (caller.key, obj.key))
+
+
+class CmdDrop(Command):
+    """
+    Drop something on the ground.
+
+    Usage:
+      drop <item>
+      drop all
+    """
+
+    key = "drop"
+    locks = "cmd:all()"
+    help_category = "Equipment"
+
+    def func(self):
+        caller = self.caller
+        typed = self.args.strip()
+        if not typed:
+            caller.msg("Drop what?")
+            return
+        pool = list(caller.contents)
+        targets, q = resolve_targets(caller, typed, pool)
+        if not targets:
+            caller.msg("You are not carrying %s." % (q.all_noun or typed))
+            return
+        skipped_kept = 0
+        skipped_equipped = 0
+        for obj in targets:
+            game = is_game_item(obj)
+            if game and obj.is_kept:
+                if q.all:
+                    skipped_kept += 1
+                else:
+                    caller.msg("You cannot drop %s because it is marked as 'Kept'. Use 'unkeep %s' first."
+                               % (obj.key, obj.key))
+                continue
+            if game and obj.is_equipped:
+                if q.all:
+                    skipped_equipped += 1
+                else:
+                    verb = "wielding" if obj.is_wielded else "wearing"
+                    fix = "unwield" if obj.is_wielded else "remove"
+                    caller.msg("You are %s %s. Use '%s %s' first." % (verb, obj.key, fix, obj.key))
+                continue
+            obj.location = caller.location
+            announce(caller, "You drop %s." % obj.key, "%s drops %s." % (caller.key, obj.key))
+        if q.all and (skipped_kept or skipped_equipped):
+            notes = []
+            if skipped_kept:
+                notes.append("%d marked as 'Kept'" % skipped_kept)
+            if skipped_equipped:
+                notes.append("%d worn or wielded" % skipped_equipped)
+            caller.msg("You kept hold of %s." % " and ".join(notes))
+
+
+# ---------------------------------------------------------------- keep
+class CmdKeep(Command):
+    """
+    Mark items as 'Kept' so they cannot be dropped.
+
+    Usage:
+      keep <item>
+      keep all
+    """
+
+    key = "keep"
+    locks = "cmd:all()"
+    help_category = "Equipment"
+    mark = True
+
+    def func(self):
+        caller = self.caller
+        typed = self.args.strip()
+        if not typed:
+            caller.msg("%s what?" % self.key.capitalize())
+            return
+        pool = carried(caller)
+        targets, q = resolve_targets(caller, typed, pool)
+        targets = [t for t in targets if is_game_item(t)]
+        if not targets:
+            caller.msg("You are not carrying %s." % (q.all_noun or typed))
+            return
+        for obj in targets:
+            if self.mark:
+                obj.db.kept = True
+                caller.msg("You mark %s as 'Kept'. It can no longer be dropped." % obj.key)
+            else:
+                obj.db.kept = False
+                caller.msg("You remove the 'Kept' mark from %s." % obj.key)
+
+
+class CmdUnkeep(CmdKeep):
+    """
+    Remove the 'Kept' mark so an item can be dropped again.
+
+    Usage:
+      unkeep <item>
+      unkeep all
+    """
+
+    key = "unkeep"
+    aliases = ["unkee"]
+    mark = False
+
+
+# ---------------------------------------------------------------- wear
+def worn_map(caller):
+    result = {}
+    for obj in carried(caller):
+        if obj.db.worn_slot:
+            result.setdefault(obj.db.worn_slot, obj)
+    return result
+
+
+def wielded_items(caller):
+    return [o for o in carried(caller) if o.db.wielded]
+
+
+def free_slot_for(caller, item):
+    slot = (item.db.slot or "").lower()
+    worn = worn_map(caller)
+    choices = WEAR_SLOTS_MULTI.get(slot, [slot])
+    for choice in choices:
+        if choice and choice not in worn:
+            return choice, None
+    return None, worn.get(choices[0])
+
+
+def do_wear(caller, item, quiet_if_worn=False):
+    if item.is_worn:
+        if not quiet_if_worn:
+            caller.msg("You are already wearing %s." % item.key)
+        return False
+    slot, occupant = free_slot_for(caller, item)
+    if not slot:
+        caller.msg("You are already wearing %s on your %s. Use 'remove %s' first."
+                   % (occupant.key, occupant.db.worn_slot, occupant.key))
+        return False
+    item.db.worn_slot = slot
+    announce(caller, "You wear %s." % item.key, "%s wears %s." % (caller.key, item.key))
+    return True
+
+
+def do_wield(caller, item, quiet_if_wielded=False):
+    if item.is_wielded:
+        if not quiet_if_wielded:
+            caller.msg("You are already wielding %s." % item.key)
+        return False
+    current = wielded_items(caller)
+    if current:
+        caller.msg("You are already wielding %s. Use 'unwield %s' first." % (current[0].key, current[0].key))
+        return False
+    item.db.wielded = True
+    hands = "both hands" if item.db.two_handed else "your hand"
+    announce(caller, "You wield %s in %s." % (item.key, hands),
+             "%s wields %s." % (caller.key, item.key))
+    return True
+
+
+class CmdWear(Command):
+    """
+    Wear armor.
+
+    Usage:
+      wear <item>
+      wear all
+    """
+
+    key = "wear"
+    aliases = ["hold"]
+    locks = "cmd:all()"
+    help_category = "Equipment"
+
+    def func(self):
+        caller = self.caller
+        verb = self.cmdstring.lower()
+        typed = self.args.strip()
+        if not typed:
+            caller.msg("Wear what?")
+            return
+        pool = carried(caller)
+        targets, q = resolve_targets(caller, typed, pool)
+        if not targets:
+            caller.msg("You are not carrying %s." % (q.all_noun or typed))
+            return
+        if q.all:
+            count = 0
+            for item in targets:
+                if not is_game_item(item) or item.db.category != "armor" or item.is_worn:
+                    continue
+                slot, _ = free_slot_for(caller, item)
+                if not slot:
+                    continue
+                if do_wear(caller, item):
+                    count += 1
+            if count == 0:
+                caller.msg("You have nothing more to wear.")
+            return
+        item = targets[0]
+        if not is_game_item(item):
+            caller.msg("You cannot wear %s." % item.key)
+            return
+        if verb == "hold" and (item.db.slot or "") != "held":
+            caller.msg(wrong_verb_message(verb, typed, item))
+            return
+        if item.db.category != "armor":
+            caller.msg(wrong_verb_message("wear" if verb == "wear" else verb, typed, item))
+            return
+        do_wear(caller, item)
+
+
+class CmdWield(Command):
+    """
+    Wield a weapon.
+
+    Usage:
+      wield <item>
+      wield all
+    """
+
+    key = "wield"
+    locks = "cmd:all()"
+    help_category = "Equipment"
+
+    def func(self):
+        caller = self.caller
+        typed = self.args.strip()
+        if not typed:
+            caller.msg("Wield what?")
+            return
+        pool = carried(caller)
+        targets, q = resolve_targets(caller, typed, pool)
+        if not targets:
+            caller.msg("You are not carrying %s." % (q.all_noun or typed))
+            return
+        if q.all:
+            for item in targets:
+                if is_game_item(item) and item.db.category == "weapon" and not item.is_wielded:
+                    if not wielded_items(caller):
+                        do_wield(caller, item)
+                    break
+            else:
+                caller.msg("You have no weapon to wield.")
+            return
+        item = targets[0]
+        if not is_game_item(item) or item.db.category != "weapon":
+            if is_game_item(item):
+                caller.msg(wrong_verb_message("wield", typed, item))
+            else:
+                caller.msg("You cannot wield %s." % item.key)
+            return
+        do_wield(caller, item)
+
+
+class CmdRemove(Command):
+    """
+    Take off worn armor.
+
+    Usage:
+      remove <item>
+      remove all
+    """
+
+    key = "remove"
+    locks = "cmd:all()"
+    help_category = "Equipment"
+
+    def func(self):
+        caller = self.caller
+        typed = self.args.strip()
+        if not typed:
+            caller.msg("Remove what?")
+            return
+        pool = [o for o in carried(caller) if o.is_worn or o.is_wielded]
+        targets, q = resolve_targets(caller, typed, pool)
+        if not targets:
+            caller.msg("You are not wearing %s." % (q.all_noun or typed))
+            return
+        for item in targets:
+            if item.is_wielded:
+                item.db.wielded = False
+                announce(caller, "You unwield %s." % item.key, "%s unwields %s." % (caller.key, item.key))
+            elif item.is_worn:
+                item.db.worn_slot = None
+                announce(caller, "You remove %s." % item.key, "%s removes %s." % (caller.key, item.key))
+
+
+class CmdUnwield(Command):
+    """
+    Put away a wielded weapon.
+
+    Usage:
+      unwield <item>
+      unwield all
+    """
+
+    key = "unwield"
+    locks = "cmd:all()"
+    help_category = "Equipment"
+
+    def func(self):
+        caller = self.caller
+        typed = self.args.strip()
+        pool = wielded_items(caller)
+        if not typed:
+            typed = "all"
+        targets, q = resolve_targets(caller, typed, pool)
+        if not targets:
+            caller.msg("You are not wielding %s." % (q.all_noun or typed))
+            return
+        for item in targets:
+            item.db.wielded = False
+            announce(caller, "You unwield %s." % item.key, "%s unwields %s." % (caller.key, item.key))
+
+
+# ---------------------------------------------------------------- eq box
+def equipment_box(character):
+    worn = worn_map(character)
+    rows = []
+    for slot in SLOT_ORDER:
+        if slot == "weapon":
+            for w in wielded_items(character):
+                rows.append("%s [%s]" % (w.key, "both hands" if w.db.two_handed else "weapon"))
+            continue
+        item = worn.get(slot)
+        if item:
+            rows.append("%s [%s]" % (item.key, slot))
+    # any worn slot not in the order
+    for slot, item in worn.items():
+        if slot not in SLOT_ORDER:
+            rows.append("%s [%s]" % (item.key, slot))
+    inner = 70
+    border = "   " + "o" * inner
+    lines = [border]
+    if not rows:
+        rows = ["(nothing equipped)"]
+    for row in rows:
+        lines.append("   o" + row.center(inner - 2) + "o")
+    lines.append(border)
+    return "\n".join(lines)
+
+
+class CmdEquipment(Command):
+    """
+    Show what you are wearing and wielding.
+
+    Usage:
+      eq
+      equipment
+    """
+
+    key = "equipment"
+    aliases = ["eq"]
+    locks = "cmd:all()"
+    help_category = "Equipment"
+
+    def func(self):
+        self.caller.msg(equipment_box(self.caller))
+
+
+# ---------------------------------------------------------------- inventory
+def inventory_text(caller):
+    items = carried(caller)
+    eq_weight = sum(item_weight(o) for o in caller.contents)
+    total = BODY_WEIGHT_KG + eq_weight
+    pct = int(round(total * 100.0 / MAX_TOTAL_KG))
+    lines = ["Weight (in kg): You[%s] + EQ[%s] = Total[%s], Capacity[%d%%]"
+             % (fmt_kg(BODY_WEIGHT_KG), fmt_kg(eq_weight), fmt_kg(total), pct)]
+    if not items:
+        lines.append("You are not carrying anything.")
+        return "\n".join(lines)
+    groups = [("general", "[+-+ General items +-+]"),
+              ("weapon", "[+-+ Weapons +-+]"),
+              ("armor", "[+-+ Armors +-+]")]
+    for category, header in groups:
+        members = [o for o in items if (o.db.category or "general") == category]
+        if not members:
+            continue
+        lines.append("    " + header)
+        stacks = []
+        index = {}
+        for obj in members:
+            label = obj.inventory_label()
+            if label in index:
+                stacks[index[label]][1] += 1
+            else:
+                index[label] = len(stacks)
+                stacks.append([label, 1])
+        for label, count in stacks:
+            lines.append("(%d)  %s" % (count, label))
+    return "\n".join(lines)
+
+
+class CmdInventory(Command):
+    """
+    Show what you are carrying.
+
+    Usage:
+      i
+      inv
+      inventory
+    """
+
+    key = "inventory"
+    aliases = ["i", "inv"]
+    locks = "cmd:all()"
+    help_category = "Equipment"
+
+    def func(self):
+        self.caller.msg(inventory_text(self.caller))
+
+
+# ---------------------------------------------------------------- consumables
+def consume_message(item, verb):
+    ctype = item.db.consumable_type
+    if ctype == "balm":
+        return ("You open %s and rub the soothing salve gently into your skin. A cool warmth spreads "
+                "through you as old aches fade and your wounds begin to mend." % item.key)
+    effect = item.db.effect or {}
+    if "heal_ep" in effect:
+        result = "Fresh strength flows back into your tired limbs."
+    elif "boost_cha" in effect:
+        result = "A warm, winning charm settles over you."
+    elif "boost_wis" in effect:
+        result = "Your thoughts grow calm, clear and sharp."
+    else:
+        result = "A soothing warmth spreads through your body as your wounds begin to mend."
+    action = "sip from" if verb == "sip" else "drink"
+    return "You %s %s. %s" % (action, item.key, result)
+
+
+class CmdConsumeVerb(Command):
+    """
+    Use an item with a consumable verb.
+
+    Usage:
+      drink <item>
+      quaff <item>
+      sip <item>
+      use <item>
+      apply <item>
+      rub <item>
+      eat <item>
+    """
+
+    key = "drink"
+    locks = "cmd:all()"
+    help_category = "Equipment"
+
+    def func(self):
+        caller = self.caller
+        verb = self.cmdstring.lower()
+        typed = self.args.strip()
+        if not typed:
+            caller.msg("%s what?" % verb.capitalize())
+            return
+        pool = carried(caller)
+        item, q = resolve_one(caller, typed, pool)
+        if q.all:
+            caller.msg("You can only %s one thing at a time." % verb)
+            return
+        if item is None or not is_game_item(item):
+            caller.msg("You are not carrying %s." % typed)
+            return
+        ctype = item.db.consumable_type
+        allowed = CONSUMABLE_VERBS.get(ctype, [])
+        if verb not in allowed:
+            caller.msg(wrong_verb_message(verb, typed, item))
+            return
+        if ctype == "flask":
+            if item.db.empty or not item.db.uses_left:
+                caller.msg("You tip the %s to your lips, but it is empty." % item.key)
+                return
+            item.db.uses_left -= 1
+            if item.db.uses_left <= 0:
+                item.db.empty = True
+            caller.msg("You take a drink from the %s." % item.key)
+            return
+        caller.msg(consume_message(item, verb))
+        if caller.location:
+            caller.location.msg_contents("%s %ss %s." % (caller.key, verb, item.key), exclude=[caller])
+        item.delete()
+
+
+def consumable_commands():
+    commands = []
+    for verb, aliases in (("drink", []), ("quaff", []), ("sip", []), ("use", []),
+                          ("apply", []), ("rub", []), ("eat", [])):
+        cmd = CmdConsumeVerb(key=verb, aliases=aliases)
+        commands.append(cmd)
+    return commands
+
+
+# ---------------------------------------------------------------- sync
+class CmdSyncEq(Command):
+    """
+    Spawn the starter equipment and consumables in the Adventurer Guild Entrance.
+
+    Usage:
+      @synceq
+      @synceq reset
+
+    Never duplicates items that already exist. With reset, every starter item
+    is moved back to the guild entrance floor, kept, worn and wielded marks
+    are cleared, and used consumables are replaced.
+    """
+
+    key = "@synceq"
+    aliases = ["synceq"]
+    locks = "cmd:perm(Builder)"
+    help_category = "Building"
+
+    def func(self):
+        from world.equipment import sync_equipment
+
+        reset = self.args.strip().lower() == "reset"
+        stats = sync_equipment(reset=reset)
+        if stats.get("error"):
+            self.caller.msg(stats["error"])
+            return
+        self.caller.msg(
+            "Starter equipment synced. Created %d, updated %d, moved %d, removed extra %d. "
+            "%d starter items lie in %s." % (
+                stats["created"], stats["updated"], stats["moved"], stats["removed_extra"],
+                stats["on_floor"], stats["room"])
+        )

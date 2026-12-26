@@ -1,0 +1,152 @@
+"""
+Game items for Reddragon: equipment, weapons and consumables.
+
+Every spawned starter item is a GameItem tagged with its catalog id in the
+tag category "starter_eq". State that changes while playing (kept, worn,
+wielded, empty) lives in Attributes on the object.
+"""
+
+from evennia.objects.objects import DefaultObject
+
+from .objects import ObjectParent
+
+STARTER_TAG_CATEGORY = "starter_eq"
+
+# Order used by the equipment box.
+SLOT_ORDER = [
+    "head", "eyes", "neck", "cloak", "torso", "amulet",
+    "arms", "left arm", "right arm", "hands", "left hand", "right hand",
+    "left finger", "right finger", "belt", "legs", "left leg", "right leg",
+    "feet", "held", "weapon",
+]
+
+# Slots an item can go into, by the slot named on the item.
+SLOT_CHOICES = {
+    "finger": ["left finger", "right finger"],
+    "arms": ["arms"],
+    "hands": ["hands"],
+    "legs": ["legs"],
+}
+
+
+def is_game_item(obj):
+    return bool(obj) and obj.is_typeclass("typeclasses.items.GameItem", exact=False)
+
+
+class GameItem(ObjectParent, DefaultObject):
+    """A takeable item: general item, weapon, armor or consumable."""
+
+    def at_object_creation(self):
+        self.db.category = "general"
+        self.db.slot = None
+        self.db.material = None
+        self.db.weight = 0.5
+        self.db.condition = "It is in near-mint condition and is as good as new."
+        self.db.weapon_type = None
+        self.db.length = None
+        self.db.two_handed = False
+        self.db.stats = None
+        self.db.stats_text = None
+        self.db.glow = None
+        self.db.craft = None
+        self.db.kept = False
+        self.db.worn_slot = None
+        self.db.wielded = False
+        self.db.consumable_type = None
+        self.db.valid_verbs = []
+        self.db.preferred_verb = None
+        self.db.uses_left = None
+        self.db.empty = False
+        self.db.plural = None
+        self.locks.add("get:true()")
+
+    # ----- state helpers -------------------------------------------------
+    @property
+    def is_worn(self):
+        return bool(self.db.worn_slot)
+
+    @property
+    def is_wielded(self):
+        return bool(self.db.wielded)
+
+    @property
+    def is_equipped(self):
+        return self.is_worn or self.is_wielded
+
+    @property
+    def is_kept(self):
+        return bool(self.db.kept)
+
+    def state_flags(self):
+        flags = []
+        if self.db.consumable_type == "flask" and self.db.empty:
+            flags.append("(empty)")
+        if self.is_worn:
+            flags.append("(worn)")
+        if self.is_wielded:
+            flags.append("(wielded)")
+        if self.is_kept:
+            flags.append("(kept)")
+        return flags
+
+    def inventory_label(self):
+        flags = self.state_flags()
+        return self.key + (" " + " ".join(flags) if flags else "")
+
+    def slot_choices(self):
+        slot = (self.db.slot or "").lower()
+        if slot in SLOT_CHOICES:
+            return list(SLOT_CHOICES[slot])
+        return [slot] if slot else []
+
+    def plural_name(self):
+        if self.db.plural:
+            return self.db.plural
+        key = self.key
+        if key.endswith(("s", "x", "ch", "sh")):
+            return key + "es"
+        return key + "s"
+
+    # ----- appearance ----------------------------------------------------
+    def get_display_name(self, looker=None, **kwargs):
+        name = super().get_display_name(looker, **kwargs)
+        if self.db.glow:
+            name += " (glowing)"
+        return name
+
+    def return_appearance(self, looker, **kwargs):
+        lines = [self.db.desc or "You see nothing special."]
+        if self.db.glow:
+            lines.append(self.db.glow)
+        category = self.db.category
+        if category == "armor" and self.db.slot:
+            slot = self.db.worn_slot or self.db.slot
+            lines.append("This armor covers the %s." % slot)
+        if category == "weapon":
+            if self.db.weapon_type:
+                lines.append("It is a %s type weapon." % self.db.weapon_type)
+            if self.db.length:
+                lines.append("It is about %s long." % self.db.length)
+        if self.db.material:
+            verb = "made" if category == "weapon" else "constructed"
+            lines.append("It is %s from %s." % (verb, self.db.material))
+        if self.is_kept:
+            lines.append("Marked as 'Kept'")
+        weight = self.db.weight
+        if weight is not None:
+            weight_text = ("%g" % weight) if isinstance(weight, (int, float)) else str(weight)
+            if category == "weapon":
+                lines.append("It seems to weigh around %s kg." % weight_text)
+            else:
+                lines.append("It weighs about %s kg." % weight_text)
+        if self.db.craft:
+            lines.append(self.db.craft)
+        if category == "weapon" and self.db.two_handed:
+            lines.append("You feel you can wield it with both hands.")
+        if self.db.consumable_type == "flask" and self.db.empty:
+            lines.append("It is empty.")
+        if self.db.condition:
+            lines.append(self.db.condition)
+        if self.db.stats_text:
+            lines.append(self.db.stats_text)
+        return "\n".join(lines)

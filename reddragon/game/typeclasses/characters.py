@@ -17,6 +17,8 @@ class Character(DefaultCharacter):
         if room:
             self.location = room
             self.home = room
+        self.aliases.add("me")
+        self.aliases.add("self")
 
     def at_post_puppet(self, **kwargs):
         # Character creation passes Limbo as the location, which overrides
@@ -43,3 +45,9 @@ class Character(DefaultCharacter):
         if not self.sessions.count():
             stop_autopilot(self)
         super().at_post_unpuppet(account, session=session, **kwargs)
+
+    def return_appearance(self, looker, **kwargs):
+        text = super().return_appearance(looker, **kwargs)
+        from commands.equipment import equipment_box
+
+        return text + "\n\n" + equipment_box(self)

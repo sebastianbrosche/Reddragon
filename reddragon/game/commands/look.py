@@ -58,33 +58,30 @@ def _word_prefix_match(query_words, name):
 
 
 def find_target(caller, args):
-    """Return (object, error_message). error_message is set when not found or ambiguous."""
-    query = args.lower().strip()
-    candidates = _candidates(caller)
+    """Return (object, error_message). error_message is set when not found or ambiguous.
 
-    # numbered match like "plaque 2"
-    number = None
-    m = re.match(r"^(.*\S)-(\d+)$", query)
-    if m:
-        query, number = m.group(1), int(m.group(2))
+    Uses the shared resolver (commands/targeting.py): articles, ordinals such as
+    '2nd staff', inventory plus room. Several matching game items resolve to the
+    first one, like Islands of Myth; other ambiguous targets still list matches.
+    """
+    from commands.targeting import match_candidates, parse_query, visible_candidates
+    from typeclasses.items import is_game_item
 
-    exact = [o for o in candidates if query in _names(o)]
-    matches = exact
-    if not matches:
-        qwords = _words(query)
-        matches = []
-        for obj in candidates:
-            if any(_word_prefix_match(qwords, n) or n.startswith(query) for n in _names(obj)):
-                matches.append(obj)
+    candidates = visible_candidates(caller)
+    q = parse_query(args)
+    if q.all:
+        return None, None
+    matches = match_candidates(candidates, q.text)
     if not matches:
         return None, None
-    if number is not None:
-        if 1 <= number <= len(matches):
-            return matches[number - 1], None
+    if q.ordinal is not None:
+        if 1 <= q.ordinal <= len(matches):
+            return matches[q.ordinal - 1], None
         return None, None
     if len(matches) == 1:
         return matches[0], None
-    # prefer the caller looking at something else when "me" is not asked
+    if all(is_game_item(o) for o in matches):
+        return matches[0], None
     lines = ["More than one match for '%s' (please narrow target):" % args]
     for i, obj in enumerate(matches, 1):
         lines.append(" %s-%d" % (obj.key, i))

@@ -1,0 +1,655 @@
+{
+  "_comment": "Reddragon starter equipment and consumables. Stats come from the offline Daran Madrox archive (reference/daranmadrox). Descriptions are rewritten in the Reddragon literary prose style (see ROADMAP.md). Spawned by @synceq.",
+  "spawn_room": "adv_guild_entrance",
+  "items": [
+    {
+      "id": "bartender_flask",
+      "key": "Bartender flask",
+      "count": 1,
+      "category": "general",
+      "aliases": [
+        "flask",
+        "bartender flask",
+        "bartender"
+      ],
+      "desc": "This sturdy flask once rode on the hip of a guild bartender, its brushed pewter skin polished smooth by countless busy nights behind the bar. A cork stopper hangs from a thin leather cord at its neck, and the hollow inside still carries the faint, sweet ghost of spiced wine.",
+      "material": "pewter",
+      "weight": 0.5,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "consumable_type": "flask",
+      "empty": true,
+      "uses_left": 0,
+      "valid_verbs": [
+        "drink",
+        "sip",
+        "quaff"
+      ],
+      "preferred_verb": "drink",
+      "stats": null,
+      "daran_match": "Not listed in Daran's equipment stats. A 'Bartender flask' appears once in Daran's combat log (Warrowarr gives Bartender flask to Tistoo).",
+      "weight_lb": 1
+    },
+    {
+      "id": "apocalypse_staff",
+      "key": "Apocalypse staff",
+      "count": 1,
+      "category": "weapon",
+      "aliases": [
+        "staff",
+        "apocalypse staff",
+        "apocalypse"
+      ],
+      "desc": "This powerful staff was crafted many eons ago by a circle of sorcerers who walked a dark and forbidden road. As the ages turned, their bloodline withered away until only one heir remained, and through the power of his ancient forefathers the wicked Faraday rose to terrible strength. Yet all power demands a sacrifice of the soul. Six feet of the finest maple make up its length, and runes of power are engraved from end to end, written in the language of the ancients that only Faraday knew how to awaken.",
+      "material": "wood",
+      "weight": 8,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "weapon_type": "blunt",
+      "length": "1.8 m",
+      "two_handed": true,
+      "slot": "weapon",
+      "craft": "It has been very well crafted.",
+      "stats": {
+        "base": "no base bonuses",
+        "note": "bonuses vary by primary guild; only one wieldable",
+        "healer_set": "29wis 19spr; healing boost",
+        "weapon_class": "not listed",
+        "tp": "7",
+        "source": "Schizomycetes"
+      },
+      "stats_text": "Stats: no base bonuses, bonuses vary by primary guild (healer set: Wis +29, Spr +19, healing boost). Only one can be wielded.",
+      "valid_verbs": [
+        "wield"
+      ],
+      "preferred_verb": "wield",
+      "daran_match": "BLUNT section: Apocalypse staff, wc --, no base bonuses, bonuses vary on primary guild, only one wieldable, TP 7, Schizomycetes. Healer set: 29wis 19spr, healing boost.",
+      "weight_lb": 18,
+      "length_imperial": "6'0\""
+    },
+    {
+      "id": "staff_of_the_ancients",
+      "key": "Staff of the ancients",
+      "count": 1,
+      "category": "weapon",
+      "aliases": [
+        "staff",
+        "ancients staff",
+        "staff of the ancients",
+        "ancients"
+      ],
+      "desc": "This staff is as ancient as time itself. It stood witness to the fall of Lucifer from the heavens and watched the slow formation of the Earth, and perhaps it even beheld the birth of the universe. Runes of awesome power run along its entire length, glowing with an eerie blue light.",
+      "material": "wood",
+      "weight": 4.5,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "weapon_type": "blunt",
+      "length": "1.5 m",
+      "two_handed": true,
+      "slot": "weapon",
+      "craft": "It was well crafted.",
+      "stats": null,
+      "valid_verbs": [
+        "wield"
+      ],
+      "preferred_verb": "wield",
+      "daran_match": "Not found in Daran's archive. Length, weight, material and type taken from Sebastian's Islands of Myth inspection log.",
+      "weight_lb": 10,
+      "length_imperial": "5'0\""
+    },
+    {
+      "id": "prismatic_amulet",
+      "key": "Prismatic amulet",
+      "count": 1,
+      "category": "armor",
+      "aliases": [
+        "amulet",
+        "prismatic amulet",
+        "prismatic"
+      ],
+      "desc": "This amulet is shaped from transparent magical glass whose colour never rests, drifting endlessly through every hue of the spectrum. It hums with radiant magical energy and is the proud emblem of all evokers, and its wearer may gaze into it to learn their standing within the guild.",
+      "material": "magical glass",
+      "weight": 0.5,
+      "condition": "It is in mint condition and is brand new.",
+      "slot": "amulet",
+      "glow": "It glows with a feeble white glow.",
+      "stats": {
+        "guild": "evoker",
+        "scales_with": "int wis spr mastery_of_evo",
+        "resists": "acid asphyx cold elec fire mag phys poi"
+      },
+      "stats_text": "Stats: Evoker guild mastery amulet. Grows with Int, Wis, Spr and mastery of evocation. Resistances: acid, asphyxiation, cold, electricity, fire, magic, physical, poison.",
+      "valid_verbs": [
+        "wear"
+      ],
+      "preferred_verb": "wear",
+      "daran_match": "GUILD MASTERY section: Prismatic amulet, evoker, amulet, int wis spr mastery_of_evo, acid/asphyx/cold/elec/fire/mag/phys/poi_res.",
+      "weight_lb": 1
+    },
+    {
+      "id": "legendary_focus_crystal",
+      "key": "Legendary Focus Crystal",
+      "count": 1,
+      "category": "armor",
+      "aliases": [
+        "crystal",
+        "focus crystal",
+        "legendary focus crystal",
+        "legendary crystal"
+      ],
+      "desc": "This fabulous crystal is intricately faceted, each smooth edge cut to flawless perfection. Its clear, crystalline form seems to bend the light that passes through it and focus it into fierce, brilliant beams. It is whispered that mages of great power and skill can turn this gift toward their spells.",
+      "weight": 1,
+      "condition": "It is in good shape and has been patched a few times.",
+      "slot": "eyes",
+      "stats": {
+        "int": 35,
+        "spr": 35,
+        "high_energy_focus": 5,
+        "note": "mages: boosts blast spells",
+        "tp": "10",
+        "source": "Schizomycetes"
+      },
+      "stats_text": "Stats: Int +35, Spr +35, high energy focus +5. For mages, boosts blast spells.",
+      "valid_verbs": [
+        "wear"
+      ],
+      "preferred_verb": "wear",
+      "daran_match": "EYES section: Legendary focus crystal, 35int 35spr 5high_energy_focus, mages boost blast spells, TP 10, Schizomycetes.",
+      "weight_lb": 2
+    },
+    {
+      "id": "blue_satin_sleeve",
+      "key": "Blue satin sleeve",
+      "count": 1,
+      "category": "armor",
+      "aliases": [
+        "sleeve",
+        "satin sleeve",
+        "blue satin sleeve",
+        "blue sleeve"
+      ],
+      "desc": "This soft blue sleeve shimmers like still water under moonlight, its satin weave cool and smooth against the skin. It is so light that it seems almost weightless, as though a scrap of evening sky had been tailored for the arm.",
+      "material": "satin",
+      "weight": 0.5,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "slot": "left arm",
+      "stats": {
+        "wis": 22,
+        "spr": 9,
+        "quick_chant": 3
+      },
+      "stats_text": "Stats: Wis +22, Spr +9, quick chant +3.",
+      "valid_verbs": [
+        "wear"
+      ],
+      "preferred_verb": "wear",
+      "daran_match": "Not in the eqstats slot tables. Daran's Witch set (L.Arm): Blue satin sleeve, 22wis 9spr 3quick_chant.",
+      "weight_lb": 1
+    },
+    {
+      "id": "spider_necklace",
+      "key": "Spider necklace",
+      "count": 1,
+      "category": "armor",
+      "aliases": [
+        "necklace",
+        "spider necklace",
+        "spider"
+      ],
+      "desc": "This necklace is wrought in the shape of a spider, and every slender leg and delicate marking has been formed with patient, loving care down to the smallest detail. Dark iron gleams along its limbs, and it rests against the throat like a watchful charm from the deep places of the world.",
+      "material": "iron",
+      "weight": 0.5,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "slot": "neck",
+      "stats": {
+        "int": 16,
+        "spr": 25,
+        "note": "boosts blast spells",
+        "tp": "7",
+        "source": "Lloth"
+      },
+      "stats_text": "Stats: Int +16, Spr +25. Boosts blast spells.",
+      "valid_verbs": [
+        "wear"
+      ],
+      "preferred_verb": "wear",
+      "daran_match": "NECK section: Spider necklace, 16int 25spr, boosts blast spells, TP 7, Lloth.",
+      "weight_lb": 1
+    },
+    {
+      "id": "cloak_of_the_ages",
+      "key": "Cloak of the Ages",
+      "count": 1,
+      "category": "armor",
+      "aliases": [
+        "cloak",
+        "cloak of the ages",
+        "ages cloak"
+      ],
+      "desc": "This long cloak is woven from spider silk so fine that it ripples like mist whenever its wearer moves. Threads of forgotten centuries seem to shimmer within the weave, and the air around it feels strangely still, as though time itself slows in its shadow.",
+      "material": "silk",
+      "weight": 1,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "slot": "cloak",
+      "stats": {
+        "base": "no stat bonuses",
+        "effects": "insta-cast, free cast, spdrain/dmg enemies, boost spell dmg",
+        "tp": "7",
+        "source": "Lloth"
+      },
+      "stats_text": "Stats: no stat bonuses. Effects: insta-cast, free cast, drains spell points and damages enemies, boosts spell damage.",
+      "valid_verbs": [
+        "wear"
+      ],
+      "preferred_verb": "wear",
+      "daran_match": "CLOAK section: Cloak of the ages, no stat bonuses, insta-cast, free cast, spdrain/dmg enemies, boost spell dmg, TP 7, Lloth.",
+      "weight_lb": 2
+    },
+    {
+      "id": "sash_of_the_storm",
+      "key": "Sash of the Storm",
+      "count": 1,
+      "category": "armor",
+      "aliases": [
+        "sash",
+        "belt",
+        "sash of the storm",
+        "storm sash"
+      ],
+      "desc": "This sash crackles with the restless temper of a gathering storm, its deep grey and violet cloth shot through with threads that flicker like distant lightning. When it is tied about the waist, the air around the wearer seems charged, as if thunder were only a heartbeat away.",
+      "weight": 0.5,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "slot": "belt",
+      "stats": {
+        "int": 22,
+        "quick_chant": 3,
+        "high_energy_focus": 2
+      },
+      "stats_text": "Stats: Int +22, quick chant +3, high energy focus +2.",
+      "valid_verbs": [
+        "wear"
+      ],
+      "preferred_verb": "wear",
+      "daran_match": "Not in the eqstats slot tables. Daran's Abjurer set (Belt): Sash of the storm, 22int 3quick_chant 2hef.",
+      "weight_lb": 1
+    },
+    {
+      "id": "energy_ball",
+      "key": "Energy ball",
+      "count": 1,
+      "category": "armor",
+      "aliases": [
+        "ball",
+        "energy ball",
+        "orb",
+        "energy orb"
+      ],
+      "desc": "This sphere of pure energy hovers a finger's breadth above any palm that holds it, turning slowly as ribbons of pale light chase one another across its surface. It pulses with a quiet heartbeat of power, warm to the touch and eager to answer a caster's will.",
+      "material": "pure energy",
+      "weight": 0.5,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "slot": "held",
+      "glow": "It glows with a soft, pulsing light.",
+      "stats": null,
+      "valid_verbs": [
+        "wear",
+        "hold"
+      ],
+      "preferred_verb": "wear",
+      "daran_match": "Not found as an equipment item in Daran's archive. Treated as a held item.",
+      "weight_lb": 1
+    },
+    {
+      "id": "sapphire_boots_of_swiftness",
+      "key": "Sapphire Boots of Swiftness",
+      "count": 1,
+      "category": "armor",
+      "aliases": [
+        "boots",
+        "sapphire boots",
+        "sapphire boots of swiftness",
+        "boots of swiftness"
+      ],
+      "desc": "These elegant boots are set with deep blue sapphires that catch the light like drops of a midnight sea. The leather is supple and light, and whoever wears them feels the ground slip away beneath each step, as though the wind itself were carrying them onward.",
+      "material": "leather and sapphire",
+      "weight": 1,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "slot": "feet",
+      "stats": null,
+      "valid_verbs": [
+        "wear"
+      ],
+      "preferred_verb": "wear",
+      "daran_match": "Not found in Daran's archive. Slot feet from the task list.",
+      "weight_lb": 2
+    },
+    {
+      "id": "infused_golden_greaves",
+      "key": "Infused Golden Greaves",
+      "count": 1,
+      "category": "armor",
+      "aliases": [
+        "greaves",
+        "golden greaves",
+        "infused golden greaves",
+        "infused greaves"
+      ],
+      "desc": "These golden greaves have been infused with old and patient magic, and a warm radiance flows beneath their polished surface like sunlight trapped in metal. Every plate is fitted with masterful care, guarding the legs while lending the wearer a sense of unshakable strength.",
+      "material": "gold",
+      "weight": 2,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "slot": "legs",
+      "glow": "It glows with a warm golden light.",
+      "stats": null,
+      "valid_verbs": [
+        "wear"
+      ],
+      "preferred_verb": "wear",
+      "daran_match": "Not found in Daran's archive. Slot legs from the task list.",
+      "weight_lb": 4
+    },
+    {
+      "id": "dark_ring_of_nosferatu",
+      "key": "Dark ring of Nosferatu",
+      "count": 2,
+      "category": "armor",
+      "aliases": [
+        "ring",
+        "dark ring",
+        "nosferatu ring",
+        "dark ring of nosferatu",
+        "nosferatu"
+      ],
+      "desc": "This dark ring was forged in the shadowed halls of Nosferatu, its blackened band drinking in the light around it. A faint crimson glimmer stirs deep within the metal, cold and hungry, and it seems to whisper of old blood pacts and powers best left sleeping.",
+      "material": "darkened metal",
+      "weight": 0.5,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "slot": "finger",
+      "stats": {
+        "int": 12,
+        "spr": 16,
+        "high_energy_focus": 1,
+        "note": "charges on hef blasts and gives 500hef bonus",
+        "tp": "7",
+        "source": "Nosferatu"
+      },
+      "stats_text": "Stats: Int +12, Spr +16, high energy focus +1. Charges on high energy focus blasts and gives a 500 high energy focus bonus.",
+      "valid_verbs": [
+        "wear"
+      ],
+      "preferred_verb": "wear",
+      "daran_match": "FINGER section: Dark ring of nosferatu, 12int 16spr 1high_energy_focus, charges on hef blasts and gives 500hef bonus, TP 7, Nosferatu.",
+      "weight_lb": 1,
+      "plural": "Dark rings of Nosferatu"
+    },
+    {
+      "id": "royal_blaze_breastplate",
+      "key": "Royal Blaze Breastplate",
+      "count": 1,
+      "category": "armor",
+      "aliases": [
+        "breastplate",
+        "royal blaze breastplate",
+        "blaze breastplate",
+        "royal breastplate"
+      ],
+      "desc": "This breastplate is a work of art, crafted from the finest gold and ruby. Imbued with the arcane power of evocation, it radiates a vibrant aura of magical energy that deepens the wearer's control and mastery over evocation magic. Intricate designs and runes are etched into its surface with expert precision, and at its centre a large ruby glows like a captive flame, serving as a conduit for the evocation magic bound within. Emeralds and sapphires glimmer along its edges, and its superior materials and potent enchantments make it a formidable companion in any battle of magic.",
+      "material": "emerald, ruby, sapphire and gold",
+      "weight": 2,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "slot": "torso",
+      "glow": "It glows with a fierce ruby light.",
+      "stats": null,
+      "valid_verbs": [
+        "wear"
+      ],
+      "preferred_verb": "wear",
+      "daran_match": "Not found in Daran's archive. Slot, weight and materials from Sebastian's Islands of Myth inspection log.",
+      "weight_lb": 4
+    },
+    {
+      "id": "velvet_glove",
+      "key": "Velvet glove",
+      "count": 1,
+      "category": "armor",
+      "aliases": [
+        "glove",
+        "velvet glove",
+        "white velvet glove"
+      ],
+      "desc": "This beautiful glove is exquisitely crafted, its stitches so small and delicate that they are practically invisible unless you concentrate hard to see them. On the velvet that covers the back of the hand, a large letter 'I' is embroidered in red, a dramatic flourish against the white velvet.",
+      "material": "velvet",
+      "weight": 0.5,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "slot": "right hand",
+      "stats": {
+        "int": 18,
+        "wis": 18,
+        "spr": 6,
+        "high_energy_focus": 2,
+        "source": "Iselin"
+      },
+      "stats_text": "Stats: Int +18, Wis +18, Spr +6, high energy focus +2.",
+      "valid_verbs": [
+        "wear"
+      ],
+      "preferred_verb": "wear",
+      "daran_match": "RIGHT HAND section: Velvet glove, 18int 18wis 6spr 2high_energy_focus, Iselin.",
+      "weight_lb": 1
+    },
+    {
+      "id": "silken_sleeve",
+      "key": "Silken sleeve",
+      "count": 1,
+      "category": "armor",
+      "aliases": [
+        "sleeve",
+        "silken sleeve",
+        "silk sleeve"
+      ],
+      "desc": "This silken sleeve flows like poured water, its pale fabric whispering softly with every movement. Fine threads catch the light in gentle waves, and it wraps the arm in a cool, weightless embrace that speaks of patient, masterful weaving.",
+      "material": "silk",
+      "weight": 0.5,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "slot": "right arm",
+      "stats": {
+        "int": 22,
+        "spr": 12,
+        "high_energy_focus": 2,
+        "tp": "5",
+        "source": "Kimbriki"
+      },
+      "stats_text": "Stats: Int +22, Spr +12, high energy focus +2.",
+      "valid_verbs": [
+        "wear"
+      ],
+      "preferred_verb": "wear",
+      "daran_match": "RIGHT ARM section: Silken sleeve, 22int 12spr 2high_energy_focus, TP 5, Kimbriki.",
+      "weight_lb": 1
+    },
+    {
+      "id": "golden_circle",
+      "key": "Golden Circle",
+      "count": 1,
+      "category": "armor",
+      "aliases": [
+        "circle",
+        "circlet",
+        "golden circle",
+        "golden circlet"
+      ],
+      "desc": "This radiant circlet is made of rare white gold and has been crafted with exquisite attention to detail. The metal is sturdy and resilient, able to withstand the rigours of battle and long periods of use. Its smooth surface is unadorned, save for a single radiant jewel set at the front, which shimmers with an otherworldly light.",
+      "material": "white gold and a rare jewel",
+      "weight": 0.5,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "slot": "head",
+      "stats": null,
+      "valid_verbs": [
+        "wear"
+      ],
+      "preferred_verb": "wear",
+      "daran_match": "Not found in Daran's archive. Slot, weight and materials from Sebastian's Islands of Myth inspection log.",
+      "weight_lb": 1
+    },
+    {
+      "id": "old_healing_balm",
+      "key": "Old healing balm",
+      "count": 4,
+      "category": "general",
+      "aliases": [
+        "balm",
+        "healing balm",
+        "old healing balm",
+        "balms"
+      ],
+      "plural": "Old healing balms",
+      "desc": "This small clay pot holds an old healing balm, its waxy surface faded with age yet still rich with the scent of crushed herbs and honey. Healers once swore by such salves, rubbing them gently into wounds to knit torn flesh and ease pain.",
+      "material": "clay and herbal salve",
+      "weight": 0.5,
+      "condition": "It is old, but the salve inside is still good.",
+      "consumable_type": "balm",
+      "uses_left": 1,
+      "effect": {
+        "heal_hp": "minor"
+      },
+      "valid_verbs": [
+        "apply",
+        "use",
+        "rub"
+      ],
+      "preferred_verb": "apply",
+      "stats": {
+        "information": "heals hp"
+      },
+      "daran_match": "POTIONS section: Healing balm, heals hp. No separate 'Old healing balm' row.",
+      "weight_lb": 1
+    },
+    {
+      "id": "lesser_healing_potion",
+      "key": "Lesser healing potion",
+      "count": 1,
+      "category": "general",
+      "aliases": [
+        "potion",
+        "healing potion",
+        "lesser healing potion"
+      ],
+      "plural": "lesser healing potions",
+      "desc": "This small glass vial holds a lesser healing potion, a clear crimson liquid that swirls gently as though alive. A warm, herbal fragrance rises from the stopper, promising to mend wounds and restore a weary body.",
+      "material": "glass",
+      "weight": 0.5,
+      "condition": "It is sealed and ready to drink.",
+      "consumable_type": "potion",
+      "uses_left": 1,
+      "effect": {
+        "heal_hp": "lesser"
+      },
+      "valid_verbs": [
+        "drink",
+        "quaff",
+        "sip"
+      ],
+      "preferred_verb": "drink",
+      "stats": {
+        "information": "heals hp"
+      },
+      "daran_match": "POTIONS section lists hp healing potions (clear purple, cloudy grey) that heal the drinker's hp. No exact 'Lesser healing potion' row.",
+      "weight_lb": 1
+    },
+    {
+      "id": "lesser_endurance_potion",
+      "key": "Lesser endurance potion",
+      "count": 1,
+      "category": "general",
+      "aliases": [
+        "potion",
+        "endurance potion",
+        "lesser endurance potion"
+      ],
+      "plural": "lesser endurance potions",
+      "desc": "This slender vial contains a lesser endurance potion, a bright green draught that fizzes softly against the glass. Those who drink it feel fresh strength return to tired limbs, as though they had rested through a long and peaceful night.",
+      "material": "glass",
+      "weight": 0.5,
+      "condition": "It is sealed and ready to drink.",
+      "consumable_type": "potion",
+      "uses_left": 1,
+      "effect": {
+        "heal_ep": "lesser"
+      },
+      "valid_verbs": [
+        "drink",
+        "quaff",
+        "sip"
+      ],
+      "preferred_verb": "drink",
+      "stats": {
+        "information": "heals ep"
+      },
+      "daran_match": "POTIONS section: Endurance potion and Minor endurance potion, heals drinker's ep.",
+      "weight_lb": 1
+    },
+    {
+      "id": "lesser_charisma_potion",
+      "key": "Lesser charisma potion",
+      "count": 1,
+      "category": "general",
+      "aliases": [
+        "potion",
+        "charisma potion",
+        "lesser charisma potion"
+      ],
+      "plural": "lesser charisma potions",
+      "desc": "This delicate vial holds a lesser charisma potion, a shimmering rose coloured liquid that sparkles like laughter in candlelight. A single sip is said to lend the drinker a warm and winning charm that draws every eye in the room.",
+      "material": "glass",
+      "weight": 0.5,
+      "condition": "It is sealed and ready to drink.",
+      "consumable_type": "potion",
+      "uses_left": 1,
+      "effect": {
+        "boost_cha": "lesser"
+      },
+      "valid_verbs": [
+        "drink",
+        "quaff",
+        "sip"
+      ],
+      "preferred_verb": "drink",
+      "stats": null,
+      "daran_match": "Not found in Daran's archive.",
+      "weight_lb": 1
+    },
+    {
+      "id": "minor_wisdom_potion",
+      "key": "Minor wisdom potion",
+      "count": 1,
+      "category": "general",
+      "aliases": [
+        "potion",
+        "wisdom potion",
+        "minor wisdom potion"
+      ],
+      "plural": "minor wisdom potions",
+      "desc": "This modest vial contains a minor wisdom potion, a cloudy pale green liquid that turns slowly like thoughts in a quiet mind. Drinking it is said to clear away confusion and leave the mind calm, sharp and thoughtful.",
+      "material": "glass",
+      "weight": 0.5,
+      "condition": "It is sealed and ready to drink.",
+      "consumable_type": "potion",
+      "uses_left": 1,
+      "effect": {
+        "boost_wis": "minor"
+      },
+      "valid_verbs": [
+        "drink",
+        "quaff",
+        "sip"
+      ],
+      "preferred_verb": "drink",
+      "stats": {
+        "information": "boosts wis"
+      },
+      "daran_match": "POTIONS section: Wisdom potion and Cloudy light green potion of wis, boosts wis.",
+      "weight_lb": 1
+    }
+  ],
+  "units": {
+    "weight": "kg",
+    "length": "m"
+  }
+}

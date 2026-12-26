@@ -9,6 +9,64 @@ from evennia.objects.objects import DefaultRoom
 
 from .objects import ObjectParent
 
+NUMBER_WORDS = {
+    2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven",
+    8: "Eight", 9: "Nine", 10: "Ten", 11: "Eleven", 12: "Twelve",
+}
+
+
+def _is_exit(obj):
+    return obj.destination is not None
+
+
+def _is_character(obj):
+    return obj.has_account or obj.is_typeclass("typeclasses.characters.Character", exact=False)
+
+
+def _is_game_item(obj):
+    return obj.is_typeclass("typeclasses.items.GameItem", exact=False)
+
+
+def _glow(obj):
+    try:
+        return " (glowing)" if obj.db.glow else ""
+    except Exception:
+        return ""
+
+
+def ground_lines(room, looker):
+    """Islands of Myth style lines for things lying in the room."""
+    lines = []
+    stacks = []
+    index = {}
+    for obj in room.contents:
+        if _is_exit(obj) or _is_character(obj):
+            continue
+        if looker and not obj.access(looker, "view"):
+            continue
+        if _is_game_item(obj):
+            key = obj.key
+            if key in index:
+                stacks[index[key]].append(obj)
+            else:
+                index[key] = len(stacks)
+                stacks.append([obj])
+        else:
+            stacks.append([obj])
+    for group in stacks:
+        obj = group[0]
+        count = len(group)
+        if _is_game_item(obj):
+            if count > 1:
+                word = NUMBER_WORDS.get(count, str(count))
+                plural = obj.plural_name() if hasattr(obj, "plural_name") else obj.key + "s"
+                lines.append("%s %s lie here." % (word, plural))
+            else:
+                lines.append("%s%s lies here." % (obj.key, _glow(obj)))
+        else:
+            lines.append(obj.get_display_name(looker))
+    return lines
+
 
 class Room(ObjectParent, DefaultRoom):
     """
@@ -21,4 +79,19 @@ class Room(ObjectParent, DefaultRoom):
     properties and methods available on all Objects.
     """
 
-    pass
+    def get_display_things(self, looker, **kwargs):
+        # Things on the ground are listed by get_display_footer instead.
+        return ""
+
+    def get_display_characters(self, looker, **kwargs):
+        chars = []
+        for obj in self.contents:
+            if _is_exit(obj) or not _is_character(obj) or obj == looker:
+                continue
+            if looker and not obj.access(looker, "view"):
+                continue
+            chars.append(obj.get_display_name(looker))
+        return "\n".join(chars)
+
+    def get_display_footer(self, looker, **kwargs):
+        return "\n".join(ground_lines(self, looker))

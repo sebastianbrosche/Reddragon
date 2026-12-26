@@ -24,8 +24,12 @@ class CmdSyncWorld(Command):
         from world.import_world import import_world
 
         stats = import_world()
+        from world.equipment import sync_equipment
+
+        eq = sync_equipment()
         self.caller.msg(
             "World synced in place. "
             f"Rooms updated {stats['rooms_updated']}, created {stats['rooms_created']}. "
-            f"Objects updated {stats['objects_updated']}, created {stats['objects_created']}."
+            f"Objects updated {stats['objects_updated']}, created {stats['objects_created']}. "
+            f"Starter items created {eq['created']}, on the guild floor {eq['on_floor']}."
         )

@@ -3,6 +3,20 @@ from evennia.commands.default.syscommands import SystemMultimatch
 
 from commands.aliases import CmdCommandAlias, CmdUncommand
 from commands.autowalk import CmdAutopilot, CmdPausePilot
+from commands.equipment import (
+    CmdDrop,
+    CmdEquipment,
+    CmdGet,
+    CmdInventory,
+    CmdKeep,
+    CmdRemove,
+    CmdSyncEq,
+    CmdUnkeep,
+    CmdUnwield,
+    CmdWear,
+    CmdWield,
+    consumable_commands,
+)
 from commands.emotes import CmdEmoteApropos, CmdShowEmote
 from commands.look import CmdReddragonLook
 from commands.movement import movement_commands
@@ -26,6 +40,11 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         self.add(CmdAutopilot())
         self.add(CmdPausePilot())
         self.add(CmdReddragonNoMatch())
+        for cmd in (CmdGet(), CmdDrop(), CmdKeep(), CmdUnkeep(), CmdWear(), CmdRemove(),
+                    CmdWield(), CmdUnwield(), CmdEquipment(), CmdInventory(), CmdSyncEq()):
+            self.add(cmd)
+        for cmd in consumable_commands():
+            self.add(cmd)
 
 
 class AccountCmdSet(default_cmds.AccountCmdSet):

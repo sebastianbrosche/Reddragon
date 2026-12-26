@@ -1,0 +1,744 @@
+{
+  "guild_count": 15,
+  "guilds": {
+    "abjurer": [
+      {
+        "title": "Abjurer",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/abjurer/index.html",
+        "local_path": "raw/guide/guilds/abjurer/index.html",
+        "text": "Abjurer Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Abjurer Locations",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/abjurer/locations.html",
+        "local_path": "raw/guide/guilds/abjurer/locations.html",
+        "text": "Abjurer Locations Abjurer : Gossamer Island, Illium City's Mage School Irrifletta : Emerald Island, Crystal Caverns Masters Of Energy : Gossamer Island, Illium City's Mage School Protector Of The Earth : Gossamer Island, Illium City's Mage School Harbinger Of Anguish : Blackavar Island, Blackavar City's Arena Master Abjurer : Everrest Island, Desert Wasteland Guardians : Everrest Island, Desert Wasteland Zerkala Maga : Blackavar Island, Quintarius' Cottage Master Of Disruption : Everrest Island, Desert Wasteland",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Abjurer Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/abjurer/messages.html",
+        "local_path": "raw/guide/guilds/abjurer/messages.html",
+        "text": "Abjurer Action Messages Action Name Success: Message",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Abjurer Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/abjurer/notes.html",
+        "local_path": "raw/guide/guilds/abjurer/notes.html",
+        "text": "Abjurer Notes Coming soon!",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Abjurer Prerequisites",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/abjurer/prereqs.html",
+        "local_path": "raw/guide/guilds/abjurer/prereqs.html",
+        "text": "Abjurer Prerequisites Abjurer : None more : coming soon",
+        "preformatted": [],
+        "tables": []
+      }
+    ],
+    "acrobat": [
+      {
+        "title": "Acrobat",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/acrobat/index.html",
+        "local_path": "raw/guide/guilds/acrobat/index.html",
+        "text": "Acrobat Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Acrobat Locations",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/acrobat/locations.html",
+        "local_path": "raw/guide/guilds/acrobat/locations.html",
+        "text": "Acrobat Locations Acrobat : Gossamer Island, Old Red Dragon City's Sewers Bard : Gossamer Island, Illium City's Music Hall Juggler : Hyboria Island, Tarantia City Street Brawler : Gossamer Island, Old Red Dragon City Bannerman : Emerald Island, Mansion Bartender : Gossamer Island, Old Red Dragon City's Sewers Minstrel : Gossamer Island, Illium City's Music Hall Gleeman : Gossamer Island, Illium City's Music Hall Troubadour : Gossamer Island, Illium City's Music Hall",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Acrobat Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/acrobat/messages.html",
+        "local_path": "raw/guide/guilds/acrobat/messages.html",
+        "text": "Acrobat Action Messages Acrobat Stance Effect Up: You enter an acrobat stance. Effect Down: You feel your body control return to normal. Effect Refresh: You renew your enhanced body control. Allegory of Athol Success: You sing the allegory of Athol to (target) and fill * with magical knowledge! Effect Up: (target) feels * magic knowledge enhanced! Effect Up: You feel your magic knowledge enhanced! Effect Down: (target) feels her grasp over magic returning to normal. Effect Down: You feel your grasp over magic returning to normal. Darkness Success: You snap your fingers and the room darkens. Fail: You snap your fingers and look perplexed. Effect Down: The room lights up as the darkness spell wears off. Epic Of Aurvex Effect Up: (target) seems inspired by Aurvex's epic tale! Effect Up: You seem inspired by Aurvex's epic tale! Effect Down: (target) becomes less inspired as the memory of the epic of Aurvex fades. Effect Down: You become less inspired as the memory of the epic of Aurvex fades. Epic Of Endowment Success: You murmur, 'Gods, be with us. Give us your endowment. Fill us with Your endurance so we can fight your battles!' %w kneels before the gods. Effect Up: (target) feels the endowment of the gods. Effect Up: You feel the endowment of the gods. Effect Down: (target) no longer feels the endowment of the gods. Effect Down: You no longer feel the endowment of the gods. Eye Of The Beholder Success: You sing, 'Hey, Good-looking! Whatcha got cooking? How 'bout cooking something up with me?' You do a little jig. Effect Up: (target) looks more attractive. Effect Up: You look more attractive. Effect Down: (target) is ugly again. Effect Down: You are ugly again. Glory Of Kreativ Success: You sing the Glory of Kreativ, and endow (target) with greater health! Effect Up: (target) surges with the power of Kreativ! Effect Up: You surge with the power of Kreativ! Effect Down: (target) seems to shrivel slightly as the Glory of Kreativ fades. Effect Down: You seem to shrivel slightly as the Glory of Kreativ fades. Grithmals Chant Effect Up: (target) swells in size! Effect Up: You swell in size! Effect Down: (target) shrinks. Effect Down: You shrink. Hymn Of Enlightenment Success: You powerfully sound your battle horn and your voice clearly raises over the battle sounds to call for the gods' blessing and enlightenment for your companions! Effect Up: (target) feels * mind blessed by the song! Effect Up: You feel your mind blessed by the song! Effect Down: (target) feels that * lost the gods' enlightenment. Effect Down: You feel that you lost the gods' enlightenment. Hymn Of Honor Effect Up: (target) feels honored by the gods! Effect Up: You feel honored by the gods! Effect Down: (target) no longer feels the honor of the gods. Effect Down: You no longer feel the honor of the gods. Hymn Of Rawknrhol Success: You powerfully blow your battle horn and your voice clearly raises over the battle sounds to fill your allies with strength! Effect Up: (target) feels the blessing of Rawknrhol burn through *! Effect Up: You feel the blessing of Rawknrhol burn through you! Effect Down: (target) feels weaker as Rawknrhol's favor leaves *. Effect Down: You feel weaker as Rawknrhol's favor leaves you. Hymn To Mitra Success: You sing in a pure voice, 'Ageless wisdom, Holy Mitra, hear our praise today! Victory you have brought us, bright and glorious. You have shown us the way.' You close your eyes and continue, 'Ageless wisdom, Holy Mitra, our song is for you. With your blessing, the evil Set has fallen. To You we will be true.' Effect Up: (target) feels the wisdom of Mitra. Effect Up: You feel the wisdom of Mitra. Effect Down: (target) no longer holds the wisdom of Mitra. Effect Down: You no longer hold the wisdom of Mitra. Legend Of Arabidopsis Success: You vibrate and starts to sing, 'Arabidopsis was a young man when he first turned to the dark. He was a bright lad when first flamed that evil spark. Intelligence was not enough, he wanted power. But the demons could not be trained, so he stays haunting that empty tower.' Effect Up: (target) feels more witty from Arabidopsis's story. Effect Up: You feel more witty from Arabidopsis's story. Effect Down: (target) no longer feels witty. Effect Down: You no longer feel witty. Legend Of Sear Effect Up: (target) seems entranced by the legend of Sear! Effect Up: You seem entranced by the legend of Sear! Effect Down: (target) blinks as the effect of the legend of Sear leaves *. Effect Down: You blink as the effect of the legend of Sear leaves you. Legend Of Secs Success: You sing the Legend of Secs, and fill (target) with endurance and energy! Effect Up: (target) suddenly feels tireless as the blessings of Secs enters * body! Effect Up: You suddenly feel tireless as the blessings of Secs enter your body! Effect Down: (target) feels some tiredness as Secs' blessing leaves *. Effect Down: You feel some tiredness as Secs' blessing leaves you. Light Fail: You snap your fingers and look perplexed. Limber Up Success: You do some stretching exercises. Effect Up: You feel much more athletic. Effect Down: You feel your muscles tighten up. Effect Refresh: You feel athletic again. Mithrens Warsong Success: You begin to sing in a low, quiet voice, 'Warriors come. Come and defend our land! Feel her cry for the good to conquer the evilness which has raped her for too long!' You pause for a moment, looking dramatically about at your listeners. He continues, 'Warriors come! Strength to us all! Let goblin blood run to-day. Let goblins fall!' Effect Up: (target) feels strengthened by the warsong of Mithren! Effect Up: You feel strengthened by the warsong of Mithren! Effect Down: (target) no longer feels the affects of Mithren's warsong. Effect Down: You no longer feel the affects of Mithren's warsong. Ode To Ona Success: You sing the Ode to Ona, and endow (target) with greater magical power! Effect Up: (target){'|'s} mind surges with the power of Ona! Effect Up: Your mind surges with the power of Ona! Effect Down: (target) feels a loss of magical power as Ona's blessing leaves *. Effect Down: You feel a loss of magical power as Ona's blessing leaves you. Psalm of Protection Effect Up: (target) gets protected by the power of the Psalm! Effect Up: You get protected by the power of the Psalm! Effect Down: (target) feels more vulnerable as the energy of the Psalm fades away. Effect Down: You feel more vulnerable as the energy of the Psalm fades away. Song Of Destruction Effect Up: (target) roars as the battle song fills * with power. Effect Up: You roar as the battle song fills you with power. Effect Down: (target) appears a bit confused for a moment as the energy of the song of destruction leaves *. Effect Down: You appear a bit confused for a moment as the energy of the song of destruction leaves you. Song Of Resilience Effect Up: (target) feels filled with hope and feels invulnerable! Effect Up: You feel filled with hope and feel invulnerable! Effect Down: (target){'|'s} hope fades as the song of resilience loses its power. Effect Down: Your hope fades as the song of resilience loses its power. Song Of Sinbad Success: You sing, 'He sailed the seas for many years, forever fighting for the greater good.' Effect Up: (target) feels just like Sinbad and can fight forever now. Effect Up: You feel just like Sinbad and can fight forever now. Effect Down: (target) feels less like Sinbad. Effect Down: You feel less like Sinbad. Song Of Spirit Effect Up: (target) feels closer to the spirits of the gods. Effect Up: You feel closer to the spirits of the gods. Effect Down: (target) no longer feels close to the gods. Effect Down: You no longer feel close to the gods. Song Of The Streets Success: You begin to chant in a low voice, 'Pulse. Beat. Living heat. May the streets live to-night! Let the good sleep so we can creep out beyond the pathetic light.' Effect Up: (target) shudders as the song of the streets beats through * blood. Effect Up: You shudder as the song of the streets beats through your blood. Effect Down: (target) no longer feels the song of the streets. Effect Down: You no longer feel the song of the streets. Tale Of Achman Success: You sing the tale of Achman to (target) and fill * with enhanced knowledge! Effect Up: (target) gets encouraged by the tale of Achman! Effect Up: You get encouraged by the tale of Achman! Effect Down: (target) loses * enhanced knowledge as the effects of the tale of Achman fade. Effect Down: You lose your enhanced knowledge as the effects of the tale of Achman fade. Throw Knife Success: You throw your knife at (target), slashing it in the throat and creating a bad bleeding! Other: Your knife clatters to the ground.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Acrobat Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/acrobat/notes.html",
+        "local_path": "raw/guide/guilds/acrobat/notes.html",
+        "text": "Acrobat Notes Only certain kinds of knives work with the juggler guild/knife throwing skills Targeting the eyes using the skill 'throw knife' can stun its target 15 levels in primary Acrobat & 20 levels in secondary Acrobat are needed to use the thief tunnels The skill 'eye of the beholder' gives a bonus to charisma The skill 'legend of arabidopsis' gives a bonus to intelligence The skill 'hymn to mitra' gives a bonus to wisdom The skill 'mithrens warsong' gives a bonus to strength The skill 'song of sinbad' gives a bonus to stamina The skill 'epic of endowment' gives a bonus to ep regen The skill 'hymn of honor' gives a bonus to hp regen The skill 'song of spirit' gives a bonus to sp regen The skill 'song of the streets' gives a bonus to dexterity The skill 'ode to ona' gives a bonus to sp max The skill 'legend of secs' gives a bonus to ep max The skill 'glory of kreativ' gives a bonus to hp max The skill 'epic of aurvex' gives bonuses to weapon skills The skill 'legend of sear' increases the chances of landing critical hits The skill 'song of resilience' is a party song and gives a bonuses to physical_res The skill 'psalm of protection' gives bonuses of several random resists The skill 'song of destruction' is a party song and increases melee damage The skill 'chant of smaug' gives bonuses of a bunch of random bard prots The skill 'funeral march' is a party song gives a bonus as if u had the corpse eating ability The skill 'funeral march' helps build guild mastery faster than normal The skill 'fast as the wind' will bring you into the closest thief tunnel entrance, if one is near The skill 'fast as the wind' will take your party members in the room with you to the thief tunnels, regardless if you are party leader or not The skill 'hymn of rawknrhol' is a party song and gives bonuses to str, dex, and hpr The skill 'hymn of enlightenment' is a party song and gives bonuses to int, wis, and spr The skill 'drink of inspiration' gives a bonus of up to 20% to a spell The skill 'drink of motivation' gives a bonus of up to 20% to a skill Only one drink of inspiration or motivation can be drank at a time The skill 'allegory of athol' gives a bonus of up to 5% to all spells that goes over racial max The skill 'tale of achman' gives a bonus of up to 5% to all skills that goes over racial max The skill 'limber up' gives bonuses to str, dex, con, and cha The skill 'acrobatic stance' enhances your defensive skills The skill 'rondel' allows you to use party bard songs The skill 'bannerman hymn' allows you to use party bannerman songs The skill 'minstrel rhythms' allows you to use party minstrel songs Bartender drinks lose power over time You are given a secondary non-mastery guild horn item when you join Bannerman The Bannerman horn can be charged with a small amount of sps allowing u to blow the horn at your enemies, damaging them and stunning them",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Acrobat Prerequisites",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/acrobat/prereqs.html",
+        "local_path": "raw/guide/guilds/acrobat/prereqs.html",
+        "text": "Acrobat Prerequisites Acrobat : None Bard : 20 levels in Acrobat Juggler : 20 levels in Acrobat Street Brawler : 20 levels in Acrobat Bannerman : 10 levels in Bard & 10 levels in -either- Street Brawler OR Juggler Bartender : 10 levels in Street Brawler & 10 levels in Juggler Minstrel : 10 levels in Street Brawler & 10 levels in Bard Gleeman : 10 levels in Bannerman, 10 levels in Bartender & 10 levels in Minstrel Troubadour : 10 levels in Bannerman, 10 levels in Bartender & 10 levels in Minstrel",
+        "preformatted": [],
+        "tables": []
+      }
+    ],
+    "druid": [
+      {
+        "title": "Druid",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/druid/index.html",
+        "local_path": "raw/guide/guilds/druid/index.html",
+        "text": "Druid Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Druid Locations",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/druid/locations.html",
+        "local_path": "raw/guide/guilds/druid/locations.html",
+        "text": "Druid Locations Druid : Gossamer Island, Sacred Grove Animal Tamer : Emerald Island, Small Grove Herbalist : Gossamer Island, Sacred Grove Weather Watcher : Gossamer Island, Sacred Grove Adept Of The Stones : Everrest Island, Rocks near the Desert Wasteland Shaman Of Soil : Gossamer Island, Small Glade Chanter Of Deep Earth : Sombre Island, Dreamworld",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Druid Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/druid/messages.html",
+        "local_path": "raw/guide/guilds/druid/messages.html",
+        "text": "Druid Action Messages Call Clouds Success: You chant a summoning song and a big cloud appears in the sky. Fail: You gesture wildly, but the sky stays unchanged. Effect: You say a word of power and a light drizzle starts to wet the area. Effect: A light rain is falling over the area. Call For Bear Success: You fall into a dreamy trance and summon a bear spirit, begging it for help. Suddenly, a huge {polar|brown} bear arrives from somewhere up north, greeting you as * companion! Fail: You pray to the bear spirits for help, but receives no answer. Effect Down: (familiar) wanders off, returning to the wilderness it came from. Call For Dryad Success: You kneel down on the earth and pray briefly. A whirling mist raises from the ground and the form of a beautiful young female humanoid appears! Fail: You kneel down and pray briefly to Gaia, but fail to establish a link with a spirit. Call For Eagle Success: You raise your hands to the sky and calls for help. A few moments later, coming at an amazing speed, a large eagle comes down from the sky to land near to you. Fail: You pray to the eagle spirits for help, but receives no answer. Effect Down: (familiar) flies off, returning to the wilderness it came from. Call For Falcon Success: You look intensely at the sky, and seem to concentrate on a tiny black dot high in the sky. Suddenly, the dot starts moving and growing very fast, and a grey-blue falcon comes down from the skies and lands on your shoulder. Fail: You pray to the falcon spirits for help, but receives no answer. Effect Down: (familiar) flies away, returning to the wilderness it came from. Call For Wolf Fail: You pray to the wolf spirits for help, but receives no answer. Crystal Attunement Effect: You can feel that you attuned your focus crystal to (damage_type) damage type. Effect: You remove all attunement from your crystal. Drain Power Crystal Success: You drain the energy out of the power crystal and channel it into your focus crystal, making it sizzle with magical energy. Drain Soil Energy Success: You slam your druidic staff into the ground! Fail: You slam your staff into the ground but fail to reach for the soil's energy. Effect Up: Your eyes roll in their sockets as you plunge into a deep trance! Effect Down: You get out of your trance as you cannot drain more power from the soil. Other: Your body shudders as some energy is drained into the druidic staff! Other: You feel that your staff is fully charged with energy. Find Herbs Success: You forage the ground for a while and carefully pick something. Fail: You search around but fail to find any useful herb. Herb Gathering Success: You spend some time examining the floor and finally pick up a (herb). Fail: You search around but fail to find any useful herb. Other: You need to be outside to gather herbs. Gaian Touch Success: You draw on Gaia's power and gently touch your wound, making yourself feel better. Success: You draw on Gaia's power and gently touch (target){'|'s} wound, making * feel better. Gem Blast Success: You point your focus crystal at (target){'|'s} chest and a powerful bolt of magical energy is hurled at *, engulfing * and making * scream in pain! Effect: You direct a blast of energy at (target), hitting * with (damage_type) and (damage_type) energy! Other: Your focus crystal lacks the energy needed to cast this spell. Gem Flash Success: You wave your crystal around yourself and release a flash of magical energy, hitting all of your opponents. Other: Your focus crystal lacks the energy needed to cast this spell. Grow Personal Tree Success: You focus all your power into growing a magical tree that raises suddenly from the ground! Other: You chant a word of power, and the tree seems to explode into the room with a very bright light, draining you with a terrible force! Harmony Of Nature Success: You seem to concentrate intensely. Effect Up: Your face looks serene as it is filled by Nature's harmony. Effect Down: You look troubled as Nature's harmony leaves you. Effect Refresh: Your face looks calm and serene again. Homecoming Success: Your shape seems to melt into the ground as you disappear into the soil. Hurl Rock Success: You use your magic powers to gather all the surrounding dust and particles into a huge magical rock. You then hurl it violently at (target), smashing * right into * chest! Other: You drain some energy from the staff to increase the power of the rock! Living Lightningrod Success: Your body seems to shimmer and strengthen, as the magic alter it. Fail: You try to alter your body but fail to obtain the desired effect. Effect Refresh: Your body is filled again with magical electric resistance. Magical Growth Success: You chant a simple incantation and bring your hands up slowly. Suddenly a small plant sprouts and grows beside your feet! Fail: You chant the words to the spell and make lifting motions with your hands, but nothing happens. Other: You must be outdoors to magically grow plants. Merge Power Crystals Other: You feel your crystal reached its maximal potential! Mix Balm Of Protection Effect Up: (target){'|'s} skin shimmers a while and seems to be hardened. Effect Up: Your skin shimmers a while and seems to be hardened. Effect Down: (target){'|'s} skin seems to be soft again. Effect Down: Your skin seems to be soft again. Mix Potion Of The Mage Effect Up: (target) feels * intelligence and regeneration boosted by the potion! Effect Up: You feel your intelligence and regeneration boosted by the potion! Effect Down: (target) feels * thinking slowing as the potion effect fades. Effect Down: You feel your thinking slowing as the potion effect fades. Mix Potion Of The Priest Effect Up: (target) feels * wisdom and faith boosted by the potion! Effect Up: You feel your wisdom and faith boosted by the potion! Effect Down: (target){'|'s} potion generated trance leaves you. Effect Down: Your potion generated trance leaves you. Mix Potion Of The Warrior Effect Up: (target) feels a lot stronger and stouter! Effect Up: You feel a lot stronger and stouter! Effect Down: (target) feels weaker as the potion's magic leaves *. Effect Down: You feel weaker as the potion's magic leaves you. Mix Waking Salts Effect: (target) applies the salts to * in order to wake * up! Effect: You apply the salts to yourself in order to wake yourself up! Poison Dart Success: You briefly chant some words of power and summon a poison dart that you hurl towards (target) with frightening speed! Regrowth Success: You chant solemnly to invoke the powers of Gaia. Fail: You fail to draw on the regenerating powers of Gaia. Effect: You feel regenerated as if your wounds had healed at an incredibly fast rate! Root Transit Fail: You fail to dissolve your being into the soil. Fail: You cannot find a suitable path through the roots to so far a place. Root Travel Fail: You fail to dissolve your being into the soil. Fail: You cannot find a suitable path through the roots to so far a place. Scavenge Wood Success: You find some firewood. Fail: You search around but disappointingly find absolutely nothing. Soil Shield Success: You create a whirling shield of soil around you! Fail: You gather some dust from the area around yourself, but fail to accomplish anything with it. Effect Down: You can be clearly seen again as the whirling soil shield around you disappears. Effect Refresh: The soil shield thickens again as you add new earth particles to it. Soil Staff Bash Success: You violently ram your staff into (target), unleashing a huge blast of soil energy from the staff that hits * with an incredible force! Success: You slam your druidic staff into (target){'|'s} face, releasing a powerful burst of soil energy at the same time! Success: You swing your staff and hit (target) with a TERRIBLE blow, unleashing at the same time a HUGE blast of energy from the staff, thus engulfing * with lethal power. Fail: You swing your druidic staff wildly, missing (target) by a foot! Soil Storm Success: You magically raise soil particles and make them whirl at a terrible speed, unleashing a dreadful soil storm all around you! Fail: You raise some dust into the air, but fail to unleash enough magical energy to create a storm.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Druid Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/druid/notes.html",
+        "local_path": "raw/guide/guilds/druid/notes.html",
+        "text": "Druid Notes The skill 'herb gathering' can find one of four types of herbs used for various healing The dryad from the spell 'call for dryad' stuns and hits slightly better than a familiar from the wolfhide bag The skill 'find herbs' can several of the seven different kinds of herbs used in making potions A player can drink one of the warrior potions or the rogue potions and one of the priest potions or mage potions at a time You are given a secondary non-mastery guild focus crystal item when you join Adept Of The Stones Your focus crystal is what powers the spells 'gem blast' and 'gem flash' The max power crystal that can be created is a shining purple power crystal It takes about thirty 1,000 valued gems to make a shining purple power crystal It takes about ten maxed power crystals to max a new focus crystal The spell 'merge power crystals' will use up all the power crystals in your inventory, regardless if they are needed to increase your focus crystal size The spell 'purifying drizzle' requires clouds to be present in the room The spell 'purifying drizzle' removes almost every single protection from all room occupants The spell 'gem blast' deals two different types of damage with each cast The spell 'regrowth' will heal players in the room, as well as monsters You can have up to one major level familiar and one minor level familiar from the animal tamer guild: Major level familiars - bear, eagle, one wolf, or two wolves Minor level familiars - falcon You do not get the skills neccessary to get more than one major and one minor familiar The spell 'call clouds' will summon clouds that will follow you around outdoors only Waking salts disintigrate over time The spell 'embrace of gaia' gives +hpr, +physical resistance, and +asphyxiation resistance The spell 'harmony of nature' gives +epr +wis and +stun_resistance The different levels of charge (from full to empty) in a focus crystal are: blinding magenta intense magenta | shining magenta | bright magenta | light magenta bright blue | light blue | pale blue light blue | pale blue | faint blue pale yellow | faint yellow | feeble yellow faint white | feeble white The different sizes of the focus crystal are: at its maximum very close from its maximum quite close from its maximum about at two thirds of its maximum about half its maximum quite far from its maximum very far from its maximum extremely far from its maximum The spell 'magical growth' can create the following three types of plants: Green - restores the least amount of hunger Red and green - restores twice as much as the green plants Brown - restores three times as much as the green ones Failing any of the herbalist spells destroys one set of ingredients for whatever spell you were trying to make Failing the spell 'create power crystal' destroys one random gem Eagle familiar has 100cha and Golden Eagle has 120cha",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Druid Prerequisites",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/druid/prereqs.html",
+        "local_path": "raw/guide/guilds/druid/prereqs.html",
+        "text": "Druid Prerequisites Druid : None Animal Tamer : 20 levels in Druid Herbalist : 20 levels in Druid Weather Watcher : 20 levels in Druid Adept Of The Stones : 10 levels in Animal Tamer & 10 levels in Weather Watcher Shaman Of Soil : 10 levels in Animal Tamer & 10 levels in Herbalist Chanter Of Deep Earth : 10 levels in Adept of The Stones & 10 levels in Shaman Of Soil",
+        "preformatted": [],
+        "tables": []
+      }
+    ],
+    "elemental": [
+      {
+        "title": "Elemental",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/elemental/index.html",
+        "local_path": "raw/guide/guilds/elemental/index.html",
+        "text": "Elemental Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Elemental Locations",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/elemental/locations.html",
+        "local_path": "raw/guide/guilds/elemental/locations.html",
+        "text": "Elemental Locations Elemental : Gossamer Island, Illium City's Mage School Air Mage : Gossamer Island, Illium City's Mage School Earth Mage : Blackavar Island, Underworld Fire Mage : Gossamer Island, Illium City's Mage School Water Mage : Gossamer Island, Illium City's Mage School Lava Mage : Dark Caverns Island, Red Rift Mist Mage : Misty Island, Foggy Valley Nether Mage : Dark Caverns Island, Gnome Caves",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Elemental Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/elemental/messages.html",
+        "local_path": "raw/guide/guilds/elemental/messages.html",
+        "text": "Elemental Action Messages Armor Of Flame Success: You surround (target) with a bright armor of magical flames! Effect Up: (target) is surrounded by a cloak of flame. Effect Up: You are surrounded by a cloak of flame. Black Mist Success: You wave a complex pattern with your hands and a huge cloud of black mist appears in the room, making breathing extremely hard and painful! Blue Mist Success: You summon a large cloud of blue mist that fills the room very fast. Effect Down: The mist clears up. Body Of Air Effect Down: You are no longer made of air. Body Of Earth Effect Down: You are no longer made of earth. Body Of Fire Effect Down: You are no longer made of fire. Body Of Water Effect Down: You are no longer made of water. Body Of Nether Success: You call some tremendous elemental powers and turns your body into a nether form. Effect Down: Your nether form fades away and your body turns back to flesh. Other: You feel that your nether form is weakening! Chain Elemental Bolts Success: You gather some energy from your nether body and create a ball of energy that glows with power! Effect: A bolt of physical energy darts from the energy ball summoned by you and strikes (target) with a flash of power! Other: You dispel the ball of nether energy into the air. The ball disappears in a flash of light! Other: Your elemental ball disappears in a flash of light! Other: You fail to control properly the bolt of nether energy, and miss (target) by a yard at least! Control Elemental Energy Success: You concentrate your mind over your nether form and enhances your control over the elemental energy flows. Success: You concentrate and renew your controlling spell. Effect Down: You feel your controlling spell fading away. Other: You feel that your controlling spell is about to fade away. Darkness Success: You snap your fingers and the room darkens. Fail: You snap your fingers and look perplexed. Effect Down: The room lights up as the darkness spell wears off. Earth Quake Success: You raise your hands, and with a BOOM, bury your opponents in a massive earthquake! Eruption Success: You hit * with your eruption. Fireball Success: You unleash a powerful Fireball around yourself! Green Mist Success: You summon a small cloud of green mist and direct it at (target)! Effect Down: (target) feels a lot better as the poisonous mist around * dissipates. Other: (target) howls in anguish as the poisonous mist hurts * whole body! Ice Pick Success: You mutter some strange words and summon a magical ice pick! Incinerate Success: You point at (target), incinerating *. Light Fail: You snap your fingers and look perplexed. Magma Boulder Success: You clap your hands and hurl a burning boulder at (target)! The boulder hits * hard, and liquid lava slowly spreads all over *! Effect Up: (target) whines in pain as * is burnt by lava! Effect Down: (target) sighs in relief as all the lava over * body is gone. Mind Sponge Success: You lay your hands on your head. Fail: You lay your hands on your head, but nothing happens. Effect Up: Your brain grows. Effect Refresh: You again feel your brain growing. Mist Form Success: You call for the air and water elements. Effect Up: You concentrate and turn your body into a misty figure without substance! Effect Down: Your body becomes solid again. Other: As your body transforms into unsubstantial mist, all you are carrying is dropped on the ground! Mold Lava Other: You try to handle the raw lava block without appropriate protection and burn yourself! Project Energy Blast Success: You gather some energy from your nether body and projects it into a blast of energy at (target)! Your projection of elemental energy hits (target) with (damage_type) damage! Sand Storm Success: You send a sand storm which chokes * filling * lungs with sand! Solidify Success: You concentrate briefly and slowly solidify, reverting to your natural form. Stun Shield Success: You snap your fingers and create a blue shield of magical energy. Effect Up: A blue shield surrounds you. Effect Down: The blue shield around you slowly disappears. Effect Refresh: The blue shield around you blazes. Summon Elemental Matter Success: You call upon the air elements and capture a powerful wind within your nether body! Success: You call upon the water elements and call for rain that fills your nether form with power! Success: You call upon the fire elements and draw some heat from the air around you! Tornado Success: You summon a tornado which descends from the sky to surround * with a destructive vortex! Yellow Mist Success: You summon a weird yellow cloud of mist that quickly fills the room. Fail: You wave your hands but only a tiny speck of yellow smoke appears which is quickly blown away. Effect Up: A yellow mist fills the room. Effect Down: The mist clears up. Other: The yellow mist seems to suck up the energy from your spell.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Elemental Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/elemental/notes.html",
+        "local_path": "raw/guide/guilds/elemental/notes.html",
+        "text": "Elemental Notes The spell 'mind sponge' increases you int by a tiny amount and doesn't last very long The EQ you can summon in the gamma guilds (earthstaff, ice pick, air shield, flame blade) can be used in mist form The spell 'call for storm' can backlash and damage the caster EQ made with the skill 'mold lava' is nosave and can be used in mist form The spell 'mist form' is not affected by the skills 'mastery of air/water', only the spells 'body of air/water' affect it You gain no advantage as a mist mage to cast through yellow or blue mist, even mists that you have summoned The spell 'black mist' can stay in the room for several rounds, doing extra damage If you die in nether form, the nether energy will drain into your elemental ring, which can be drained back into a new nether body",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Elemental Prerequisites",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/elemental/prereqs.html",
+        "local_path": "raw/guide/guilds/elemental/prereqs.html",
+        "text": "Elemental Prerequisites Elemental : None Air Mage : 20 levels in Elemental Earth Mage : 20 levels in Elemental Fire Mage : 20 levels in Elemental Water Mage : 20 levels in Elemental Lava Mage : 10 levels in Earth Mage & 10 levels in Fire Mage Mist Mage : 10 levels in Air Mage & 10 levels in Water Mage Nether Mage : 10 levels in Lava Mage & 10 levels in Mist Mage",
+        "preformatted": [],
+        "tables": []
+      }
+    ],
+    "evoker": [
+      {
+        "title": "Evoker",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/evoker/index.html",
+        "local_path": "raw/guide/guilds/evoker/index.html",
+        "text": "Evoker Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Evoker Locations",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/evoker/locations.html",
+        "local_path": "raw/guide/guilds/evoker/locations.html",
+        "text": "Evoker Locations Evoker : Gossamer Island, Illium City's Mage School Evoker Of Elements : Gossamer Island, Evoker Tower Evoker Of Ether : Gossamer Island, Evoker Tower Evoker Of Acid : Gossamer Island, Evoker Tower Evoker Of Flames : Gossamer Island, Evoker Tower Evoker Of Force : Gossamer Island, Evoker Tower Evoker Of Ice : Gossamer Island, Evoker Tower Evoker Of Lightning : Gossamer Island, Evoker Tower Evoker Of Magic : Gossamer Island, Evoker Tower Evoker Of Poison : Gossamer Island, Evoker Tower Evoker Of Vacuum : Gossamer Island, Evoker Tower Sorcerer : Hyboria Island, Forest of Despair",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Evoker Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/evoker/messages.html",
+        "local_path": "raw/guide/guilds/evoker/messages.html",
+        "text": "Evoker Action Messages Acidic Spray Success: You direct a ray of acid energy straight at (target)! Fail: You fail to control the acidic energy and cannot shape it into a ray. Effect Up: (target) desperately tries to get rid of the acid that burn * flesh, finding it hard to concentrate on anything else! Effect Down: (target) looks relieved as all the acid is gone from * armor and clothes. Other: (target) grunts in pain as the acid bites into * flesh! Acid Focus Success: You concentrate briefly and focus your amulet to acid damage. Fail: You concentrate but fail to focus your amulet. Asphyxiation Focus Success: You concentrate briefly and focus your amulet to asphyxiation damage. Fail: You concentrate but fail to focus your amulet. Breath Of Magic Success: You send a breath of magical energy at (target) that seems harmless but explodes in a fury as it reaches *! Channel Energy Success: You focuse your mind on your amulet and channels your magics into it! Other: You focuse your will on your amulet but suddenly realizes that it's already full! Other: Your spell surges into a HUGE blast of power as magical energy is poured from your amulet into the spell! Cold Focus Success: You concentrate briefly and focus your amulet to cold damage. Fail: You concentrate but fail to focus your amulet. Concussive Force Effect: The sheer brutal force of your spell violently shakes (target) and stuns *! Condition Orbit Success: You snap your fingers and summon a magenta cloud that fades into the room. Fail: You try to summon a condition orbit, but fail. Effect: The cloud breaks up and parts of it go *. The cloud flows back into the room and quickly reforms. The magical cloud reports: * The magical cloud disappears. Cone Of Cold Success: You create a cone of cold that freezes all of your enemies! Corrosive Cloud Success: You summon a large cloud of acid that sprays over all your enemies! Darkness Success: You snap your fingers and the room darkens. Fail: You snap your fingers and look perplexed. Effect Down: The room lights up as the darkness spell wears off. Dissolving Spray Effect Up: (target) desperately tries to get rid of the acid that burn * flesh, finding it hard to concentrate on anything else! Effect Down: (target) looks relieved as all the acid is gone from * armor and clothes. Other: (target) grunts in pain as the acid bites into * flesh! Electric Focus Success: You concentrate briefly and focus your amulet to electric damage. Fail: You concentrate but fail to focus your amulet. Electrocution Success: You evoke some electric energy and channel it into (target){'|'s} body! Effect: (target) whines in agony as the electric energy from your spell blasts into * body, stunning * badly! Effect: (target){'|'s} body shudders violently as the electric energy jerks * limbs, making * dizzy and weak for a while! Estimate Efficiency Effect: Your spell had its almost full effect on your target. Effect: You spell had its FULL effect on your target. Fire Focus Success: You concentrate briefly and focus your amulet to fire damage. Fail: You concentrate but fail to focus your amulet. Fire Wave Success: You unleash a terrible wave of fire energy! Flame Strike Success: You channel a strike of fire energy upon (target)! Fail: You fail to properly channel fire energy and aborts your spellcasting. Focused Mind Success: You lay your hands on your head. Fail: You lay your hands on your head, but nothing happens. Effect Up: You frown then seem to look far, very far away, focusing your thoughts on your magics. Effect Down: Your concentration wanders, and you lose your focused mind. Freezing Sphere Effect Up: (target){'|'s} limbs are frozen by the intense cold and * mobility is very much lowered. Hail Of Stones Success: You invoke a large number of stones that fall all over the area into a hail of stones! Hammering Blow Success: You hit (target) with a hammering blow of pure physical energy! Effect: The sheer brutal force of your spell violently shakes (target) and stuns *! Hypothermia Success: You direct cold energy right into (target){'|'s} body! Ice Dart Success: You hurl an ice dart at (target)! Killing Plague Success: You summon a killing plague that spreads into the room! Light Fail: You snap your fingers and look perplexed. Lightning Arrow Success: You shoot an arrow of lightning at (target)! Fail: You mutter something but fail to summon the energy needed to evoke a lightning arrow. Magical Focus Success: You concentrate briefly and focus your amulet to magical damage. Fail: You concentrate but fail to focus your amulet. Mana Storm Success: You summon terrible energies and unleash a powerful mana storm! Mind Sponge Success: You lay your hands on your head. Fail: You lay your hands on your head, but nothing happens. Effect Up: Your brain grows. Effect Refresh: You again feel your brain growing. Physical Focus Success: You concentrate briefly and focus your amulet to physical damage. Fail: You concentrate but fail to focus your amulet. Poison Focus Success: You concentrate briefly and focus your amulet to poison damage. Fail: You concentrate but fail to focus your amulet. Regeneration Trance Effect Down: You break your regeneration trance. Other: You cannot do this during a regeneration trance. Other: Your trance allows you to absorb some of the ambient magical energy. Other: You come out of your trance suddenly and painfully. Static Discharge Success: You create a terrible static discharge around (target)! Effect: (target) whines in agony as the electric energy from your spell blasts into * body, stunning * badly! Effect: (target){'|'s} body shudders violently as the electric energy jerks * limbs, making * dizzy and weak for a while! Store Spell Success: You fall into a brief trance as you store a spell into your amulet. Other: You whisper a word of power and aim your amulet at (target). Suffocating Force Success: You evoke a suffocating force around (target)! Effect: The vacuum created by your spell makes it real hard for (target) to breathe properly, thus reducing noticeably * fighting skills! Vacuum Bolt Success: You hurl a vacuum bolt at (target)! Venomous Bite Success: You shape a spear of poison energy that bites into (target){'|'s} body! Effect Up: The powerful poison blast sinks into (target){'|'s} body, making * terribly sick! Effect Up: (target) looks badly sick as the powerful poison sends jolts of pain into * body! Effect Down: (target) looks a lot healthier as the poison leaves * body. Virulent Strike Success: You unleash a terrible virulent strike at (target)! Fail: You fail to unleash a virulent strike at (target). Effect Up: The powerful poison blast sinks into (target){'|'s} body, making * terribly sick! Effect Up: (target) looks badly sick as the powerful poison sends jolts of pain into * body! Effect Down: (target) looks a lot healthier as the poison leaves * body. Void Vortex Success: You create a vortex of vacuum around yourself to engulf all your opponents!",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Evoker Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/evoker/notes.html",
+        "local_path": "raw/guide/guilds/evoker/notes.html",
+        "text": "Evoker Notes The spell 'mind sponge' increases you int by a tiny amount and does not last long While using the skill 'regeneration trance' you cannot move, look, or preform most character commands and if your party enters combat or an aggro monster walks into the room, you will be brought out of your trance automatically The four round bravo blast spells are usually used in experience parties, and by non-top blasters The two round bravo blast spells are usually used only in EQ parties by top blasters A spell that has been stored in your amulet and then released is insta-casted When focusing on a paticular dtype with your amulet, the bravo blast spells of that same dtype gain specials: Acid - stops skills Electric - stuns Fire - forgets Magical - stops spells Physical - stuns The skill 'estimate efficiency' has the following levels: no effect almost nothing negligible very small small reduced partial almost full FULL",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Evoker Prerequisites",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/evoker/prereqs.html",
+        "local_path": "raw/guide/guilds/evoker/prereqs.html",
+        "text": "Evoker Prerequisites Evoker : None Evoker Of Elements : 20 levels in Evoker Evoker Of Ether : 20 levels in Evoker Evoker Of Acid : 10 levels in Evoker Of Elements & 10 levels in Evoker Of Ether Evoker Of Flames : 10 levels in Evoker Of Elements & 10 levels in Evoker Of Ether Evoker Of Force : 10 levels in Evoker Of Elements & 10 levels in Evoker Of Ether Evoker Of Ice : 10 levels in Evoker Of Elements & 10 levels in Evoker Of Ether Evoker Of Lightning : 10 levels in Evoker Of Elements & 10 levels in Evoker Of Ether Evoker Of Magic : 10 levels in Evoker Of Elements & 10 levels in Evoker Of Ether Evoker Of Poison : 10 levels in Evoker Of Elements & 10 levels in Evoker Of Ether Evoker Of Vacuum : 10 levels in Evoker Of Elementsamp; & 10 levels in Evoker Of Ether Sorcerer : 1 Level in Sorcerer: 5 levels in -any- 3 of 8 bravo guilds each 4 Levels in Sorcerer: 5 levels in -any- 4 of 8 bravo guilds each 7 Levels in Sorcerer: 5 levels in -any- 5 of 8 bravo guilds each 10 Levels in Sorcerer: 5 levels in -any- 6 of 8 bravo guilds each 13 Levels in Sorcerer: 5 levels in -any- 7 of 8 bravo guilds each 15 Level in Sorcerer: 5 levels in -all- 8 bravo guilds each",
+        "preformatted": [],
+        "tables": []
+      }
+    ],
+    "_index": [
+      {
+        "title": "Guilds",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/index.html",
+        "local_path": "raw/guide/guilds/index.html",
+        "text": "Guilds Please choose a guild to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      }
+    ],
+    "lurker": [
+      {
+        "title": "Lurker",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/lurker/index.html",
+        "local_path": "raw/guide/guilds/lurker/index.html",
+        "text": "Lurker Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Lurker Locations",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/lurker/locations.html",
+        "local_path": "raw/guide/guilds/lurker/locations.html",
+        "text": "Lurker Locations Lurker : Gossamer Island, Old Red Dragon City's Sewers Assassin : Hyboria Island, Aquilonia Poison Brewer : Misty Island, Dwarven Village Street Brawler : Gossamer Island, Old Red Dragon City Tricktster : Gossamer Island, Illium City's Blu Moon Bartender : Gossamer Island, Old Red Dragon City's Sewers Disciple Of Shadow : Gossamer Island, Old Red Dragon City Master Assassin : Blackavar Island, Stone Hedge Forest Silent Hand : ?",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Lurker Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/lurker/messages.html",
+        "local_path": "raw/guide/guilds/lurker/messages.html",
+        "text": "Lurker Action Messages Acrobat Stance Success: You focus inwardly. Effect Up: You enter an acrobat stance. Effect Down: You feel your body control return to normal. Effect Refresh: You renew your enhanced body control. Awaken Shadow Fail: You focus on the darkness at your feet, and make a series of strange gestures. The shadow twitches, but remains inanimate. Fluttering Wall Fail: You wave your arms, but fail to do anything to yourself. Effect Up: You feel shadows surround you and solidify to form a shield! Effect Down: You feel the shadows disappear from your body. Hide Effect Up: You slip into the shadows. Effect Down: You are no longer hidden. Other: You leave your hiding place as you enter combat. Honed Perception Success: You quietly focus your internal energies, focusing on the heightening your abilities. Effect Up: You hone your perception, focusing your strengths. Effect Down: You feel your heightened perception fade. Effect Refresh: You refocus your heightended perception. Limber Up Success: You do some stretching exercises. Effect Up: You feel much more athletic. Effect Down: You feel your muscles tighten up. Effect Refresh: You feel athletic again. Shaded Ally Effect Up: You feel shadows surround you, vieling you in magical darkness! Effect Down: You are no longer veiled in shadows. Sharpen Weapon Success: You concentrate your mind over (weapon) and invest it with enhanced powers. Effect Up: (weapon) seems to glow with a light aura. Effect Down: Your (weapon) loses its light aura. Effect Refresh: (weapon){'s|'} glow seem to strengthen slightly. Split Shadow Fail: You look at your shadow, and begin a series of strange gestures, but fail to accomplish anything. Stab Success: You stab (target) in the *. Stealth Effect Up: You feel more stealthy. Effect Down: You feel less stealthy.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Lurker Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/lurker/notes.html",
+        "local_path": "raw/guide/guilds/lurker/notes.html",
+        "text": "Lurker Notes Shadows do specials randomly Shadow specials against mobs include: damage, stun, and break concentration Shadow specials with player include: healing hp, sp, and ep Shadows occasionally drink from your hp, sp, and ep to power the shadow Shadows allow you to enter them to go back to your starting location",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Lurker Prerequisites",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/lurker/prereqs.html",
+        "local_path": "raw/guide/guilds/lurker/prereqs.html",
+        "text": "Lurker Prerequisites Lurker : None Assassin : 20 levels in Lurker Poison Brewer : 20 levels in Lurker Street Brawler : 20 levels in Lurker Tricktster : 20 levels in Lurker Bartender : 10 levels in Street Brawler & 10 levels in Trickster Disciple Of Shadow : ? Master Assassin : ? Silent Hand : ?",
+        "preformatted": [],
+        "tables": []
+      }
+    ],
+    "martialartist": [
+      {
+        "title": "Martial Artist",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/martialartist/index.html",
+        "local_path": "raw/guide/guilds/martialartist/index.html",
+        "text": "Martial Artist Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Martial Artist Locations",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/martialartist/locations.html",
+        "local_path": "raw/guide/guilds/martialartist/locations.html",
+        "text": "Martial Artist Locations Martial Artist : Gossamer Island, Small Dojo Dragonfist Fighter : Blackavar Island, Blackavar Desert Mystic Warriors : Blackavar Island, Spirit Temple Crane Master : Hyboria Island, Monk Temple Snake Master : Hyboria Island, Monk Temple Tiger Master : Hyboria Island, Monk Temple Toad Master : Hyboria Island, Monk Temple Order Of The Crescent Moon : Blackavar Island, Spirit Temple Dragon Master : Misty Island, Shao-lin Temple",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Martial Artist Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/martialartist/messages.html",
+        "local_path": "raw/guide/guilds/martialartist/messages.html",
+        "text": "Martial Artist Action Messages Bouncing Toad Effect Up: You plant your legs and start to jump about. Effect Down: You get tired of jumping. Effect Refresh: You start to jump like a maniac again! Chi Of Yin Fail: You fail to focus your chi of Yin. Effect Up: You prepare for your opponents. Effect Down: Your concentration on the Chi of Yin has faltered. Dragon Possession Success: You emerge from the possession unscathed. Success: Your body partially rejects the possession. Effect Up: You are possessed by the power of the dragon! Effect Down: You appear to have survived the dragon possession. Effect Refresh: You feel the dragon renew its control over you. Other: You struggle as the raw power of the dragon fills your body. Other: You struggle as the massive dragon force attempts to fit into your body. Dragon Tail Sweep Effect: With a quick leg sweep, You knock (target) down, disrupting * current maneuver! Effect: With a quick leg sweep, You try to knock (target) down, but * retains * balance. Other: (target) is knocked down and feels disoriented. Fists Of Elements Success: You focuse your chi and fill your fists with magical energy. Effect Down: You sense your fists returning to normal. Fists Of Legend Success: You call out to the ancient warrior of the past to aid yourself in battle. Effect Up: The warriors of the Gehi Badlands answer your call. Effect Up: The warriors of the Pelha Mountains answer your call. Effect Down: You sense your fists are normal again. Flying Kick Effect: You leap into the air and kick (target) solidly, knocking * back! Focus Chi Success: You focuse your chi. Effect Up: You gain strength. Effect Down: Your muscles shrink a bit. Effect Refresh: Your strength is renewed. Forged Ego Effect Up: You feel as if you could dive off a cliff and not notice. Effect Down: Your ego is no longer forged as iron. Effect Refresh: You already have focused on this. Inner Peace Effect Up: You have found your inner peace. Effect Down: Your inner turmoil has returned. Effect Refresh: You maintain your inner peace. Nature Of The Beast Success: You feel the power of the beast. Effect Down: You weep as the power of the beast is gone. Nerve Strike Effect: You strike out and hit (target) in a vulnerable spot. * looks in horror as the hit will have lingering effects. Effect: You strike out and hit (target) in a vulnerable spot. * shrugs it off. Pounce Attack Effect: You crouch low and spring on (target), breaking * current maneuver! Effect: You crouch low and spring on (target), causing new wounds to bleed. Punch Success: You punch (target) square in the temple, rocking * badly! Resist Pain Success: You focuse on your body. Effect Up: You begin to resist pain. Effect Down: You stop resisting pain. Split Essence Success: You focus on making yourself appear as two. Effect Down: Your essence is whole again. Effect Refresh: You maintain your duo essence. Other: You do not even feel (target){'|'s} attack. Style Preference Success: You form the (stance_type) stance. You gain focus over your martial form. Fail: You lose focus over your martial form. Tiger Aggression Effect: You fly into the fury of the fight, drawing on your enhanced tiger ability to shred the flesh and muscle from (target){'|'s} bones with your hit! Tiger Claw Success: You draw on the raw emotions of your animalistic nature. You strike (target) down to the ground with a mighty blow, causing massive internal damage. Success: You deeply strike (target) with your balled-up fist. The blow smashes into the side of * face, crushing bone. Success: You are overcome with your killer cat instinct. You rip into (target){'|'s} stomach, raking the soft tissue with both hands and feet. * skin splits and opens, exposing severed muscle. * tries to hold in * spilling intestines. Success: All (target) sees is a blur of movement as you move with tiger-like quickness. You strike * fully in the chest, knocking the breath out of *. * feels the blood start to leak out of the wound, sweet life flowing. Effect: You draw on your inner tiger and strikes out at (target) again! Effect: (target) whines in pain as your attack spreads a violent poison into * body! Toad Armor Effect Up: You get a far off look in your eyes. Effect Down: You focus on the here and now Effect Refresh: You hesitate a moment, then again get a far look in your eyes. Toad Leg Power Success: You adjust your stance. Effect Up: You feel stronger. Effect Down: You feel weaker. You stumble and lose your stance. Effect Refresh: You stand still a bit, then take again the toad stance. Viper Strike Effect: You force a strong blow into (target){'|'s} midsection.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Martial Artist Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/martialartist/notes.html",
+        "local_path": "raw/guide/guilds/martialartist/notes.html",
+        "text": "Martial Artist Notes The skill 'inner peace' adds up to 5% to all your skills which go above racial max The skill 'fists of legend' makes your fists to a random fire or cold damage type The skill 'dragon possession' -can- kill you The skill 'tiger claw' goes either 100% physical or 100% of whatever element your fists are attuned to from the skill 'fists of elements' The skill 'toad armor' gives you +physical_res The dragon stance gives bonuses to the skills 'martial arts', 'counterdodge', and 'dragonfist' The snake stance gives a bonus to the skill 'deliver criticals' The tiger stance gives a bonus to the skill 'fists of fury' The toad stance gives a bonus to the skill 'soul of the toad' The crane stance gives a bonus to the skill 'defensive maneuvers'",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Martial Artist Prerequisites",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/martialartist/prereqs.html",
+        "local_path": "raw/guide/guilds/martialartist/prereqs.html",
+        "text": "Martial Artist Prerequisites Martial Artist : None Dragonfist Fighter : 20 levels in Martial Artist Mystic Warriors : 20 levels in Martial Artist Crane Master : 10 levels in Dragonfist Fighter Snake Master : 10 levels in Dragonfist Fighter Tiger Master : 10 levels in Dragonfist Fighter Toad Master : 10 levels in Dragonfist Fighter Order Of The Crescent Moon : 10 levels in Mystic Warriors Dragon Master : 10 levels in Crane Master, 10 levels in Snake Master, 10 levels in Tiger Master, 10 levels in Toad Master & ? lvls in Mystic Warriors",
+        "preformatted": [],
+        "tables": []
+      }
+    ],
+    "necromancer": [
+      {
+        "title": "Necromancer",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/necromancer/index.html",
+        "local_path": "raw/guide/guilds/necromancer/index.html",
+        "text": "Necromancer Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Necromancer Locations",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/necromancer/locations.html",
+        "local_path": "raw/guide/guilds/necromancer/locations.html",
+        "text": "Necromancer Locations Necromancer : Blackavar Island, Bahk'Grul City Bone Mage : Blackavar Island, Bahk'Grul City Necroscope : Blackavar Island, Bahk'Grul City Voodooist : Blackavar Island, Bahk'Grul City Dreadlord : Blackavar Island, Bahk'Grul City Embalmer : Blackavar Island, Bahk'Grul City Scourge : Blackavar Island, Bahk'Grul City Stygian Sorcerer : Blackavar Island, Bahk'Grul City Blood Brother : Blackavar Island, Bahk'Grul City Lords Of Undeath : Blackavar Island, Bahk'Grul City",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Necromancer Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/necromancer/messages.html",
+        "local_path": "raw/guide/guilds/necromancer/messages.html",
+        "text": "Necromancer Action Messages Combine Corpses Success: You direct your wooden staff of the necromancer at the corpses on the ground and a blinding light envelopes the corpses making them melt together. Corpse Explosion Success: You aim your wooden staff of the necromancer at (target) and unleash a powerful magic torrent that surges through the dead body! Darkness Success: You snap your fingers and the room darkens. Fail: You snap your fingers and look perplexed. Effect Down: The room lights up as the darkness spell wears off. Death Rites Success: Using your wooden staff of the necromancer you draw a conserving rune over (target){'|'s} corpse, preserving it for later use. Energy Field Success: You form an energy field around yourself. Light Fail: You snap your fingers and look perplexed. Mind Blast Success: You concentrate deeply before unleashing a blast of psionic energy at (target). Mind Sponge Success: You lay your hands on your head. Fail: You lay your hands on your head, but nothing happens. Effect Up: Your brain grows. Effect Refresh: You again feel your brain growing. Mind Surge Success: You focus inwards and suddenly a flow of energy passes through you, through your wooden staff of the necromancer into (target)! Regeneration Pile Success: You transform your body into a pile of bones. Repair Undead Success: You spend some time repairing (target) Speak With Magi Success: You close your eyes, then open filed with the spirit of the magi. Effect Down: You lose your contact with the dead magi. Speak With Priest Effect Down: You lose your contact with the dead priest. Strengthen Immunity Effect Up: (target){'|'s} body looks stronger. Effect Up: Your body looks stronger. Effect Down: (target){'|'s} body looks weaker. Effect Down: Your body looks weaker. Effect Refresh: (target){'|'s} body stays strong. Effect Refresh: Your body stays strong. Vampiric Touch Success: You are surrounded by a pulsating aura of force!",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Necromancer Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/necromancer/notes.html",
+        "local_path": "raw/guide/guilds/necromancer/notes.html",
+        "text": "Necromancer Notes The spell 'mind sponge' give you a tiny amount of int, and does not last long Your undead familiars lag behind you in movement and obeying orders Abomination can only wield weapons and serves as a tank Vampire can wear equipment and wield weapons and serves as a damage warrior Mummy can only wear equipment and servces as a damage martial artist Zombie can only wear equipment and infects enemies with diseases Wraith can wear equipment and wield weapons and serves as a damage blaster The spell 'Touch Of Decay' vulns phys, fire, cold, poi, and acid and it stacks on top of itself. The maximum levels of the undead familiars are Zombie:60, Skeletons:40, Walking Dead:35, Abomination:75, Mummy: 75, and Wraith: 75 The undead familiars die if you reincarnate your character without saving them first You are able to obtain High Lich status once your guild rank has been maxxed Perserved corpses are needed to use the the spells 'parenga', 'roro', 'torkaha', 'kaha o tunana', 'pupuhi', 'tauoranga', or 'tumatarau' to create glowing lumps of flesh which are used to mould into your undead familiars to give them bonuses to strength, constitution, melee fire damage, resistances, eat corpses, or healing The necromancer guild staff gives negative bonuses until you start lich transformation The necromancer guild staff gives positive bonuses once you finish your lich transformation You learn two secret spells once you become a lich; one to reincarnate your undead pets and one to heal your undead pets with an exp loss instead of normal undead healing Undead familiars only require experience to train/study, not gold Abomination has a skill learn rate of 80% Mummy has a skill learn rate of 80% Skeletal Mage has a spell learn rate of 32% Skeletal Warrior has a skill learn rate of 32% Vampire has a skill & spell learn rate of 60% Zombie has a skill learn rate of 56% and a spell learn rate of 48 Wraith has a skill learn rate of 88 & spell learn rate of 72% Zombie, Wraith, Vampire, and Mummy start off at level 10 Abomination requires you to combine corpses, make the corpses into an abomination, and then raise the abomination Mind surge has three effects, ep refresh, sp heal, and a combination of both Mind surge effect and power depend on the undead familiar you cast it on Familiars can only reinc through three methods: 1) Spell obtained from High Lich status 2) Reincing out of the guild to another guild before reincing back into necromancer 3) Buy an item from the necro city to reinc an individual familiar Abomination, Mummy, & Wraith Level Costs ,=====.============. | Lvl | Exp Cost | |=====|============| | 1 | 9 | | 2 | 27 | | 3 | 103 | | 4 | 289 | | 5 | 645 | | 6 | 1,232 | | 7 | 2,118 | | 8 | 3,373 | | 9 | 5,071 | | 10 | 7,285 | | 11 | 10,094 | | 12 | 13,578 | | 13 | 17,816 | | 14 | 22,892 | | 15 | 43,995 | | 16 | 53,276 | | 17 | 75,741 | | 18 | 104,015 | | 19 | 120,562 | | 20 | 158,941 | | 21 | 205,004 | | 22 | 259,524 | | 23 | 358,875 | | 24 | 437,985 | | 25 | 528,338 | | 26 | 686,736 | | 27 | 875,065 | | 28 | 1,018,643 | | 29 | 1,263,168 | | 30 | 1,648,140 | | 31 | 1,984,873 | | 32 | 2,552,627 | | 33 | 3,065,454 | | 34 | 3,865,082 | | 35 | 4,812,713 | | 36 | 6,233,381 | | 37 | 7,583,105 | | 38 | 9,572,295 | | 39 | 11,940,158 | | 40 | 14,140,705 | | 41 | 15,352,509 | | 42 | 16,643,509 | | 43 | 18,017,498 | | 44 | 20,514,218 | | 45 | 22,732,340 | | 46 | 25,159,326 | | 47 | 29,229,662 | | 48 | 32,257,414 | | 49 | 35,560,468 | | 50 | 41,080,296 | | 51 | 42,913,783 | | 52 | 47,143,669 | | 53 | 50,728,357 | | 54 | 54,874,666 | | 55 | 57,764,053 | | 56 | 60,755,816 | | 57 | 65,439,578 | | 58 | 68,695,639 | | 59 | 72,060,797 | | 60 | 77,317,284 | | 61 | 80,963,596 | | 62 | 84,725,779 | | 63 | 88,605,761 | | 64 | 94,650,854 | | 65 | 94,999,998 | | 66 | 94,999,998 | | 67 | 94,999,998 | | 68 | 94,999,998 | | 69 | 94,999,998 | | 70 | 94,999,998 | | 71 | 94,999,998 | | 72 | 94,999,998 | | 73 | 94,999,998 | | 74 | 94,999,998 | | 75 | 94,999,998 | '====='============' Vampire Level Costs ,=====.=============. | Lvl | Exp Cost | |=====|=============| | 1 | 11 | | 2 | 35 | | 3 | 133 | | 4 | 375 | | 5 | 838 | | 6 | 1,601 | | 7 | 2,753 | | 8 | 4,384 | | 9 | 6,592 | | 10 | 9,470 | | 11 | 13,122 | | 12 | 17,651 | | 13 | 23,160 | | 14 | 29,759 | | 15 | 57,193 | | 16 | 69,258 | | 17 | 98,463 | | 18 | 135,219 | | 19 | 156,730 | | 20 | 206,623 | | 21 | 266,505 | | 22 | 337,381 | | 23 | 466,537 | | 24 | 569,380 | | 25 | 686,839 | | 26 | 892,756 | | 27 | 1,137,584 | | 28 | 1,324,235 | | 29 | 1,642,118 | | 30 | 2,142,582 | | 31 | 2,580,334 | | 32 | 3,318,415 | | 33 | 3,985,090 | | 34 | 5,024,606 | | 35 | 6,256,526 | | 36 | 8,103,395 | | 37 | 9,858,036 | | 38 | 12,443,983 | | 39 | 15,522,205 | | 40 | 18,382,916 | | 41 | 19,958,260 | | 42 | 21,636,560 | | 43 | 23,422,746 | | 44 | 26,668,482 | | 45 | 29,552,040 | | 46 | 32,707,122 | | 47 | 37,998,560 | | 48 | 41,934,636 | | 49 | 46,228,608 | | 50 | 53,404,384 | | 51 | 55,787,917 | | 52 | 61,286,767 | | 53 | 65,946,863 | | 54 | 71,337,064 | | 55 | 75,093,265 | | 56 | 78,982,558 | | 57 | 85,071,450 | | 58 | 89,304,330 | | 59 | 93,679,035 | | 60 | 100,512,468 | | 61 | 105,252,672 | | 62 | 110,143,507 | | 63 | 115,187,483 | | 64 | 123,046,103 | | 65 | 123,499,990 | | 66 | 123,499,990 | | 67 | 123,499,990 | | 68 | 123,499,990 | | 69 | 123,499,990 | | 70 | 123,499,990 | | 71 | 123,499,990 | | 72 | 123,499,990 | | 73 | 123,499,990 | | 74 | 123,499,990 | | 75 | 123,499,990 | '====='============='",
+        "preformatted": [
+          "Abomination, Mummy, & Wraith Level Costs\n,=====.============.\n| Lvl |  Exp Cost  |\n|=====|============|\n|   1 |          9 |\n|   2 |         27 |\n|   3 |        103 |\n|   4 |        289 |\n|   5 |        645 |\n|   6 |      1,232 |\n|   7 |      2,118 |\n|   8 |      3,373 |\n|   9 |      5,071 |\n|  10 |      7,285 |\n|  11 |     10,094 |\n|  12 |     13,578 |\n|  13 |     17,816 |\n|  14 |     22,892 |\n|  15 |     43,995 |\n|  16 |     53,276 |\n|  17 |     75,741 |\n|  18 |    104,015 |\n|  19 |    120,562 |\n|  20 |    158,941 |\n|  21 |    205,004 |\n|  22 |    259,524 |\n|  23 |    358,875 |\n|  24 |    437,985 |\n|  25 |    528,338 |\n|  26 |    686,736 |\n|  27 |    875,065 |\n|  28 |  1,018,643 |\n|  29 |  1,263,168 |\n|  30 |  1,648,140 |\n|  31 |  1,984,873 |\n|  32 |  2,552,627 |\n|  33 |  3,065,454 |\n|  34 |  3,865,082 |\n|  35 |  4,812,713 |\n|  36 |  6,233,381 |\n|  37 |  7,583,105 |\n|  38 |  9,572,295 |\n|  39 | 11,940,158 |\n|  40 | 14,140,705 |\n|  41 | 15,352,509 |\n|  42 | 16,643,509 |\n|  43 | 18,017,498 |\n|  44 | 20,514,218 |\n|  45 | 22,732,340 |\n|  46 | 25,159,326 |\n|  47 | 29,229,662 |\n|  48 | 32,257,414 |\n|  49 | 35,560,468 |\n|  50 | 41,080,296 |\n|  51 | 42,913,783 |\n|  52 | 47,143,669 |\n|  53 | 50,728,357 |\n|  54 | 54,874,666 |\n|  55 | 57,764,053 |\n|  56 | 60,755,816 |\n|  57 | 65,439,578 |\n|  58 | 68,695,639 |\n|  59 | 72,060,797 |\n|  60 | 77,317,284 |\n|  61 | 80,963,596 |\n|  62 | 84,725,779 |\n|  63 | 88,605,761 |\n|  64 | 94,650,854 |\n|  65 | 94,999,998 |\n|  66 | 94,999,998 |\n|  67 | 94,999,998 |\n|  68 | 94,999,998 |\n|  69 | 94,999,998 |\n|  70 | 94,999,998 |\n|  71 | 94,999,998 |\n|  72 | 94,999,998 |\n|  73 | 94,999,998 |\n|  74 | 94,999,998 |\n|  75 | 94,999,998 |\n'====='============'\n\t\t\t\t",
+          "Vampire Level Costs\n,=====.=============.\n| Lvl |  Exp  Cost  |\n|=====|=============|\n|   1 |          11 |\n|   2 |          35 |\n|   3 |         133 |\n|   4 |         375 |\n|   5 |         838 |\n|   6 |       1,601 |\n|   7 |       2,753 |\n|   8 |       4,384 |\n|   9 |       6,592 |\n|  10 |       9,470 |\n|  11 |      13,122 |\n|  12 |      17,651 |\n|  13 |      23,160 |\n|  14 |      29,759 |\n|  15 |      57,193 |\n|  16 |      69,258 |\n|  17 |      98,463 |\n|  18 |     135,219 |\n|  19 |     156,730 |\n|  20 |     206,623 |\n|  21 |     266,505 |\n|  22 |     337,381 |\n|  23 |     466,537 |\n|  24 |     569,380 |\n|  25 |     686,839 |\n|  26 |     892,756 |\n|  27 |   1,137,584 |\n|  28 |   1,324,235 |\n|  29 |   1,642,118 |\n|  30 |   2,142,582 |\n|  31 |   2,580,334 |\n|  32 |   3,318,415 |\n|  33 |   3,985,090 |\n|  34 |   5,024,606 |\n|  35 |   6,256,526 |\n|  36 |   8,103,395 |\n|  37 |   9,858,036 |\n|  38 |  12,443,983 |\n|  39 |  15,522,205 |\n|  40 |  18,382,916 |\n|  41 |  19,958,260 |\n|  42 |  21,636,560 |\n|  43 |  23,422,746 |\n|  44 |  26,668,482 |\n|  45 |  29,552,040 |\n|  46 |  32,707,122 |\n|  47 |  37,998,560 |\n|  48 |  41,934,636 |\n|  49 |  46,228,608 |\n|  50 |  53,404,384 |\n|  51 |  55,787,917 |\n|  52 |  61,286,767 |\n|  53 |  65,946,863 |\n|  54 |  71,337,064 |\n|  55 |  75,093,265 |\n|  56 |  78,982,558 |\n|  57 |  85,071,450 |\n|  58 |  89,304,330 |\n|  59 |  93,679,035 |\n|  60 | 100,512,468 |\n|  61 | 105,252,672 |\n|  62 | 110,143,507 |\n|  63 | 115,187,483 |\n|  64 | 123,046,103 |\n|  65 | 123,499,990 |\n|  66 | 123,499,990 |\n|  67 | 123,499,990 |\n|  68 | 123,499,990 |\n|  69 | 123,499,990 |\n|  70 | 123,499,990 |\n|  71 | 123,499,990 |\n|  72 | 123,499,990 |\n|  73 | 123,499,990 |\n|  74 | 123,499,990 |\n|  75 | 123,499,990 |\n'====='============='\n\t\t\t\t"
+        ],
+        "tables": []
+      },
+      {
+        "title": "Necromancer Prerequisites",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/necromancer/prereqs.html",
+        "local_path": "raw/guide/guilds/necromancer/prereqs.html",
+        "text": "Necromancer Prerequisites Necromancer : None Bone Mage : 20 levels in Necromancer Necroscope : 20 levels in Necromancer Voodooist : 20 levels in Necromancer Dreadlord : 10 levels in Bone Mage & 10 levels in Voodooist Embalmer : 10 levels in Necroscope & 10 levels in Voodooist Scourge : ? Stygian Sorcerer : 10 levels in Bone Mage & 10 levels in Necroscope Blood Brother : ? Lords Of Undeath : 7 levels in Dreadlord, 7 levels in Embalmer, 9 levels in Scourge & 7 levels in Stygian Sorcerer",
+        "preformatted": [],
+        "tables": []
+      }
+    ],
+    "other": [
+      {
+        "title": "Blacksmith",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/blacksmith/index.html",
+        "local_path": "raw/guide/guilds/other/blacksmith/index.html",
+        "text": "Blacksmith Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Blacksmith Information",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/blacksmith/info.html",
+        "local_path": "raw/guide/guilds/other/blacksmith/info.html",
+        "text": "Blacksmith Information Levels : 10 Prerequisites : 20 levels in -any- 1 of 14 alpha guilds Location : Gossamer Island, Prima Market",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Blacksmith Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/blacksmith/messages.html",
+        "local_path": "raw/guide/guilds/other/blacksmith/messages.html",
+        "text": "Blacksmith Action Messages None Gathered Yet",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Blacksmith Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/blacksmith/notes.html",
+        "local_path": "raw/guide/guilds/other/blacksmith/notes.html",
+        "text": "Blacksmith Notes None Gathered Yet",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Enchanter",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/enchanter/index.html",
+        "local_path": "raw/guide/guilds/other/enchanter/index.html",
+        "text": "Enchanter Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Enchanter Information",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/enchanter/info.html",
+        "local_path": "raw/guide/guilds/other/enchanter/info.html",
+        "text": "Enchanter Information Enchanter Levels: 10 Master Enchanter Levels: 5 Enchanter Prerequisites: 10 levels in any 2 gamma guilds in -either- Abjurer, Druid, Elemental, Evoker, Inquisitor, Necromancer, Psychics, OR Weaver Master Enchanter Prerequisites: 10 levels in Enchanter Enchanter Location: Blackavar Island, Merlin's Tower Master Enchanter Location: Everrest Island, Underground Crack",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Enchanter Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/enchanter/messages.html",
+        "local_path": "raw/guide/guilds/other/enchanter/messages.html",
+        "text": "Enchanter Action Messages Empower Weapon Success: You pour magical energy into (equipment), making it more resistant! Fail: You whine as your spell goes awry and the magical energy is lost into the air. Effect Up: (equipment) shines with energy as magic empowers it. Effect Down: (equipment) loses its magical empowerment. Enchant Armor Success: (equipment) shines with energy as magic enchants it. You lay your hands over (equipment) and fill it with magical energy! Fail: You whine as your spell go awry and the magical energy is lost into the air. Effect Down: Your (equipment) loses its magical enchantment. Other: But that armor is already enchanted! Enlarge Weapon Success: (equipment) shimmers slightly and seems to grow slightly. Fail: You wave your hand and nothing happens. Freezing Touch Success: You summon some blue magical aura to surround (equipment)! Fail: You make some weird gestures and scream with frustration as your spell fails. Effect Up: (equipment) is surrounded by a blue aura! Effect Down: The blue aura surrounding (equipment) fades. Identify Success: Your eyes flash at (equipment). Fail: Your eyes flash, but nothing happens. Protect Armor Success: (equipment) flares with energy as magic protects it. You lay your hands over (equipment) and fill it with magical energy! Effect Down: Your (equipment) loses its magical protection. Remove Enchantment Fail: You grumble as your spell fails. Shrink Weapon Success: You wave your hand and (equipment) shrinks in size. Fail: You wave your hand and nothing happens. Effect Up: (equipment) shimmers slightly and seems to shrink in size. Effect Down: (equipment) seems to grow back to its normal size. Strengthen Armor Success: You pour magical energy into (equipment), making it more resistant! Fail: You make some weird gestures and scream with frustration as your spell fails. Effect Down: Your (equipment) seems to go dull as the magic of the enchantment leaves it.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Enchanter Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/enchanter/notes.html",
+        "local_path": "raw/guide/guilds/other/enchanter/notes.html",
+        "text": "Enchanter Notes The spell 'enchant armor' with power gives +str +con +hpr The spell 'enchant armor' with speed gives +dex +sta +epr The spell 'enchant armor' with wit gives +int +wis +spr",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Other Guilds",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/index.html",
+        "local_path": "raw/guide/guilds/other/index.html",
+        "text": "Other Guilds Please choose a guild to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Navigator",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/navigator/index.html",
+        "local_path": "raw/guide/guilds/other/navigator/index.html",
+        "text": "Navigator Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Navigator Information",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/navigator/info.html",
+        "local_path": "raw/guide/guilds/other/navigator/info.html",
+        "text": "Navigator Information Navigator: 10 levels in -either- Abjurer, Elemental, Evoker, Necromancer, Psychics, Unraveller, OR Weaver Master Navigators: 10 levels in Navigator Navigator Levels: 10 Master Navigators Levels: 10 Navigator Prerequisites: 10 levels in -either- Abjurer, Elemental, Evoker, Inquisitor, Necromancer, Psychics, OR Weaver Master Navigators Prerequisites: 10 levels in Navigator Navigator Location: Dark Caverns Island, Corridor of Light Master Navigators Location: Misty Island, Inter-Dimensional Portal",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Navigator Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/navigator/messages.html",
+        "local_path": "raw/guide/guilds/other/navigator/messages.html",
+        "text": "Navigator Action Messages Call Beacon Success: You create a beacon here. Effect Down: The beacon fades to translucence and disappears. Create Navigation Stone Success: You channel your full energies into the creation of a small lodestone. Fail: You fail to create even a pebble. Create Portal Of Summoning Effect Down: The portal fades away with the wind. Create Shimmering Portal Success: You whisper the magical words and a shimmering portal appears! Effect Down: You lose your mental link with your shimmering portal. Guild Portal Success: You create a magical portal to the adventurers guild. Fail: You fail to weave a magical portal. Effect Down: Portal to the Adventure Guild blinks out of existance. Effect Down: Portal to the Adventure Guild evaporates. Effect Down: Portal to the Adventure Guild fades away. Heavy Weight Success: You place your hands calmly in front of (target). Then you slowly let them fall. Fail: You place your hands out in front of (target), but lose concentration. Effect Down: You feel lighter. Party Heavy Weight Success: You spread your hands to include your whole party. All of the members of the party feel heavier. Fail: You spread your hands to include your whole party, but nothing happens. Effect Down: You feel lighter. Other: (target) is not in the room and cannot be altered by heavy weight. Party Summon Success: You point in several different directions, summoning your party to yourself. Portal Preferences Success: You concentrate. There is a ripple in the space around you. Effect: You change your portal preference from (destination) to (destination). Summon Fail: You wave your arms wildly, but do not manage to summon (target). Word Of Recall Fail: A small breeze stirs the air around you, but nothing else happens.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Navigator Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/navigator/notes.html",
+        "local_path": "raw/guide/guilds/other/navigator/notes.html",
+        "text": "Navigator Notes The more valuable the gem used with the spell 'Create Navigation Stone', the better chance at creating a choice type of lodestone",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Traveler",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/traveler/index.html",
+        "local_path": "raw/guide/guilds/other/traveler/index.html",
+        "text": "Traveler Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Traveller Information",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/traveler/info.html",
+        "local_path": "raw/guide/guilds/other/traveler/info.html",
+        "text": "Traveller Information Levels : 10 Prerequisites : 20 levels in -any- 1 of 14 alpha guilds Location : Gossamer Island, Small Clearing",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Traveller Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/traveler/messages.html",
+        "local_path": "raw/guide/guilds/other/traveler/messages.html",
+        "text": "Traveller Action Messages Herb Gathering Success: You spend some time examining the floor and finally pick up a (herb). Fail: You search around but fail to find any useful herb. Other: You need to be outside to gather herbs. Scavenge Wood Success: You find some firewood.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Traveller Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/other/traveler/notes.html",
+        "local_path": "raw/guide/guilds/other/traveler/notes.html",
+        "text": "Traveller Notes The skill 'herb gathering' can find one of four types of herbs used for various healing",
+        "preformatted": [],
+        "tables": []
+      }
+    ],
+    "psychics": [
+      {
+        "title": "Psychics",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/psychics/index.html",
+        "local_path": "raw/guide/guilds/psychics/index.html",
+        "text": "Psychics Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Psychics Locations",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/psychics/locations.html",
+        "local_path": "raw/guide/guilds/psychics/locations.html",
+        "text": "Psychics Locations Psychics : Gossamer Island, Illium City's Mage School Mystics : Sombre Island, Mugak Swamp Telekinetics : Sombre Island, Mugak Swamp Witch : Dark Caverns Island, Echoing Chamber Cauldron Magic : Blackavar Island, Baladorg City Oneiromancers : Sombre Island, Sopor City Psionists : Sombre Island, Mugak Swamp Watchers Of The Night : Gossamer Island, Old Dilapidated Mansion Talisman Magic : Blackavar Island, Draejar's Tower",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Psychics Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/psychics/messages.html",
+        "local_path": "raw/guide/guilds/psychics/messages.html",
+        "text": "Psychics Action Messages Augment Success: ^You close your eyes and make your body help your mind recover. Effect Up: Your body starts to help your mind to regenerate.$ Effect Down: Your body is less focused. Effect Refreshed: Your body is refocused. Charge Broom Success: You chant evilly as you charge your broom with your magic! Charge Talisman Success: You taps into the etheral world. Effect: You cause your etheral jeweled talisman to dance around. Clairvoyance Success: You focus your psychic energy and sense your surroundings. Fail: You try to focus your psychic energy, but fail. Create Etheral Talisman Success: You spin your hands around and chant some words. A blue orb of light appears dropping a magical talisman. Cytokinesis Success: You connect with (target) and cause * brain cells to split at an alarming rate. Darkness Success: You snap your fingers and the room darkens. Fail: You snap your fingers and look perplexed. Effect Down: The room lights up as the darkness spell wears off. Diffuse Magic Success: You diffuse magic out of (target) and absorb the magic into your body. Dream Of Anticipation Effect Up: (target) feels that * can move faster than light. Dream Of Delaeus Success: (target) falls into a deep sleep. Effect Up: You feel that you can cast as fast as Delaeus. Dream Of Faeries Effect Up: Faeries come and shower (target) with magic. Effect Down: As (target) forgets * dream, * body feels free from magic. Dream Of Titans Effect Up: (target) feels as tall as a titan. Dream Of Wellsprings Effect: (target) feels invigorated as the cool water flows through * fingers. Etheral Shield Success: You concentrate until a bubble appears around yourself. Effect Up: A faint bubble surrounds you. Effect Down: You lose the etheral shield protecting you. Identify Success: Your eyes flash at (equipment). Fail: Your eyes flash, but nothing happens. Light Fail: You snap your fingers and look perplexed. Meditate Effect Up: Your brain seems to expand and you start to think more clearly. Effect Down: Your brain is less focused. Effect Refreshed: Your concentration is refocused. Mind Shout Success: You draw up mental energy and cause a wave of mental disruption in all directions, afflicting all who oppose you! Other: (target) screams in pain as * mind is pulled from * body. Other: (target) gasps in pain as * is shocked internally. Other: (target) whines in pain as the blast crushes * mind and * loses * concentration. Mind Sponge Success: You lay your hands on your head. Fail: You lay your hands on your head, but nothing happens. Effect Up: Your brain grows. Effect Refresh: You again feel your brain growing. Mind Vortex Success: (target) gets a blank look, as if * forgot what * was about to do. (this is also the message for forget) Fail: You fail to make (target){'|'s} mind spin! Effect Down: (target) snaps * fingers, as if remembering something important. (this is also the message for forget) Nightmare Of Medusa Success: You let out a piercing scream directed at (target) and suddenly * freezes in mid-step at the thought of Medusa! Effect Up: (target) turns slightly greyish and freezes. Nightmare Of Vertigo Success: You weave a nightmare of a bottomless pit and sends it after (target). Effect Up: (target) seems to still have a sense of vertigo! Effect Refresh: (target) feels ill upon hearing echos of a bottomless pit once again. Psychic Gaze Success: You gaze at (target) and absorb some information. Psychic Manipulation Success: You cause (target) to recompose and what was once strong now is weak! Effect: (target) glows many colors then they fade. Recurring Nightmare Success: You cast a powerful nightmare aimed at (target). Effect Up: (target){'|'s} body wavers and is struck with a nightmare. Effect Down: (target) wavers and is back to * normal self. Soul Steal Success: You send a psionic blow at (target). Effect: You pull the soul of (target) and absorb the energy into your talisman. Spontaneous Combustion Success: You set (target){'|'s} mind at a dangerous speed, causing * to burst into flames. Other: (target) screams in pain as * mind is pulled from * body. Other: (target) gaspses in pain as * is shocked internally. Synergy Success: You close your eyes and make your body help your mind recover. Effect Up: Your body starts to help your mind to regenerate.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Psychics Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/psychics/notes.html",
+        "local_path": "raw/guide/guilds/psychics/notes.html",
+        "text": "Psychics Notes The spell 'mind sponge' increases your int by a tiny amount and does not last long The spell 'distant sell' doesn't take the loots to an actual store The effects of the spell 'psychic manipulation' will drop after a certain amount of time A charged broom has several specials. You can wave your broom to stun your enemy or it can heal your party If the monster resists 'mind vortex', cast nightmare of oedipus first The spell 'psychic manipulation' usually lasts around 45 minutes long",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Psychics Prerequisites",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/psychics/prereqs.html",
+        "local_path": "raw/guide/guilds/psychics/prereqs.html",
+        "text": "Psychics Prerequisites Psychics : None Mystics : 20 levels in Psychics Telekinetics : 20 levels in Psychics Witch : 20 levels in Psychics Cauldron Magic : 10 levels in Witch & 10 levels in -either- Mystics OR Telekinetics Oneiromancers : 10 levels in Mystics & 10 levels in -either- Telekinetics OR Witch Psionists : 10 levels in -any- 2 of 3 psychics gamma guilds each Watchers Of The Night : 10 levels in Telekinetics & 10 levels in -either- Mystics OR Witch Talisman Magic : 10 levels in -any- 3 of 4 psychics bravo guilds each",
+        "preformatted": [],
+        "tables": []
+      }
+    ],
+    "shapeshifter": [
+      {
+        "title": "Shapeshifter",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/shapeshifter/index.html",
+        "local_path": "raw/guide/guilds/shapeshifter/index.html",
+        "text": "Shapeshifter Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Shapeshifter Locations",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/shapeshifter/locations.html",
+        "local_path": "raw/guide/guilds/shapeshifter/locations.html",
+        "text": "Shapeshifter Locations Shapeshifter : Gossamer Island, Ancient Forest Animal Tamer : Emerald Island, Small Grove Bestial Seccedaneum : Gossamer Island, Ancient Forest Savager : Gossamer Island, Ancient Forest Animal Healer : Emerald Island, Small Grove Animal Trainer : Emerald Island, Small Grove Beast Lord : Gossamer Island, Ancient Forest Dragon Lord : Dark Caverns Island, High Ledge On A Cliff",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Shapeshifter Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/shapeshifter/messages.html",
+        "local_path": "raw/guide/guilds/shapeshifter/messages.html",
+        "text": "Shapeshifter Action Messages Bite Attack Success: You decide (target) would look better as a fountain, and immediately turn your desire to reality. Blood sprays everywhere. Call For Bear Success: You fall into a dreamy trance and summon a bear spirit, begging it for help. Suddenly, a huge {brown|polar} bear arrives from somewhere up north, greeting you as * companion! Fail: You pray to the bear spirits for help, but receives no answer. Effect Down: (familiar) wanders off, returning to the wilderness it came from. Call For Eagle Success: You raise your hands to the sky and calls for help. A few moments later, coming at an amazing speed, a large eagle comes down from the sky to land near to you. Fail: You pray to the eagle spirits for help, but receives no answer. Effect Down: (familiar) flies off, returning to the wilderness it came from. Call For Falcon Success: You look intensely at the sky, and seem to concentrate on a tiny black dot high in the sky. Suddenly, the dot starts moving and growing very fast, and a grey-blue falcon comes down from the skies and lands on your shoulder. Fail: You pray to the falcon spirits for help, but receives no answer. Effect Down: (familiar) flies away, returning to the wilderness it came from. Call For Wolf Fail: You pray to the wolf spirits for help, but receives no answer. Caustic Cyclone Success: You breathe, and everything around melts in the resultant spray of acid! Effect: You retch, and (target) starts to dissolve in a shower of acid! Claw Attack Success: You rip a hole in (target){'|'s} side. Success: You tear (target){'|'s} belly. Blood and guts scatter everywhere. Herb Gathering Success: You spend some time examining the floor and finally pick up a (herb). Fail: You search around but fail to find any useful herb. Other: You need to be outside to gather herbs. Magical Growth Success: You chant a simple incantation and bring your hands up slowly. Suddenly a small plant sprouts and grows beside your feet! Fail: You chant the words to the spell and make lifting motions with your hands, but nothing happens. Other: You must be outdoors to magically grow plants. Reverse Transformation Success: You revert to your natural form. Scavenge Wood Success: You find some firewood. Fail: You search around but disappointingly find absolutely nothing. Shape Shift Success: You concentrate really, really hard, and begin to change shape. Other: You begin to change before your very eyes. You scream in pain as your transformation continues. You scream in agony, as your transformation turns you into a quivering blob of goo. You whimper, and go silent as you black out from the pain. You lie there, slowly forming into a new form from the pile of goo you currently is. You finish your transformation.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Shapeshifter Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/shapeshifter/notes.html",
+        "local_path": "raw/guide/guilds/shapeshifter/notes.html",
+        "text": "Shapeshifter Notes I will not give you any help on solving the shapeshifter form quests. I have solved all but green dragon (I have not even attempted it yet), so you can ask me to check if something is bugging or not, and some syntax issues I will help with if you are stumbling. However, several quest solutions will be solved with just a simple syntax help, so do not expect much when it comes to syntax problems, as I will offer as much help as allowed. Available player forms: dog, wolf, timber wolf, cat, leopard, tiger, falcon, vulture, owl, eagle, black bear, grizzly bear, polar bear, white dragon, green dragon, blue dragon, black dragon and red dragon Available wizard forms: gryphon and gold dragon An effective skill combo for most forms is a bite attack followed by three claw attacks, and then repeat The spell 'caustic cyclone' (the black dragon spell) can special a physical/fire/cold/poison/acid vulnerability on the targets The spell 'voltaic venting' (the blue dragon spell) can special forget and stun its targets The skill 'migrate' will allow any bird or dragon form to relocate to a different island: Gossamer - bittern Oddworld - warbler Misty - duck Hyboria - goose Blackavar - owl Emerald - sandpiper Dark Caverns - kingfisher Everrest - thrush Sombre - sparrow You can look at your collar to see special abilities that your form can use, usually the abilities are skills You can touch your collar to see important information going on with the shapeshifter guild With the 'animal husbandry' you can only obtain one better familiar at a time: Eagle becomes a golden eagle Bear becomes a polar bear Wolf becomes a timber wolf Falcon becomes a peregrine falcon You can have up to one major level familiar and one minor level familiar from the animal tamer guild: Major level familiars - bear, eagle, one wolf, or two wolves Minor level familiars - falcon In the animal trainer guild, you get the skill 'animal friendship' which allows for the possibility of one more major familiar (allowing a total of up to two major familiars and one minor familiar) In the dragon lord guild, you get the skill 'animal harmony' which allows for the possibility of one more major familiar (allowing a total of up to three major familiars and one minor familiar) The skill 'herb gathering' can find one of four types of herbs used for various healing Cat form gains the skills hide, stealth, and hunting, bonuses to str, dex, con, sta, all eleven dtype resistances, they cannot hold any inventory, and they gain penalties to height, weight, and hunger level Leopard form gains the skill hunting, bonuses to str, dex, con, sta, all eleven dtype resistances, height, weight, and hunger level, and they can hold things in their inventory Tiger form gains the skill hunting, bonuses to str, dex, con, sta, all eleven dtype resistances, height, weight, and hunger level and they can hold things in their inventory Falcon form gains a bonus to the skill motion control and they cannot hold any inventory. Vulture form gains a bonus to the skill motion control, they gain the ability to eat corpses, and they can hold things in their inventory Owl form gains the skills hide and stealth, they gain a bonus to the skill motion control, and they cannot hold any inventory Eagle form gains a bonus to the skill motion control and they cannot hold any inventory Dog form gains the skill track and they cannot hold any inventory Wolf form gains the skill track and they can hold things in their inventory Grizzly bears can hold things in their inventory Almost all the avian, feline, ursine, and canine forms are needed to gain any dragon forms Eagle familiar has 100cha and Golden Eagle has 120cha The spell 'magical growth' can create the following three types of plants: Green - restores the least amount of hunger Red and green - restores twice as much as the green plants Brown - restores three times as much as the green ones",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Shapeshifter Prerequisites",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/shapeshifter/prereqs.html",
+        "local_path": "raw/guide/guilds/shapeshifter/prereqs.html",
+        "text": "Shapeshifter Prerequisites Shapeshifter : None Animal Tamer : 20 levels in Shapeshifter Bestial Seccedaneum : 20 levels in Shapeshifter Savager : 20 levels in Shapeshifter Animal Healer : 10 levels in Animal Tamer & levels in Bestial seccedaneum Animal Trainer : 10 levels in Animal Tamer & 10 levels in -either- Bestial seccedaneum OR Savager Beast Lord : 10 levels in Bestial seccedaneum & 10 levels in Savager Dragon Lord : 10 levels in Animal Healer, 10 levels in Animal Trainer & 10 levels in Beast Lord",
+        "preformatted": [],
+        "tables": []
+      }
+    ],
+    "unraveller": [
+      {
+        "title": "Unraveller",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/unraveller/index.html",
+        "local_path": "raw/guide/guilds/unraveller/index.html",
+        "text": "Unraveller Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Unraveller Locations",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/unraveller/locations.html",
+        "local_path": "raw/guide/guilds/unraveller/locations.html",
+        "text": "Unraveller Locations Unraveller : Gossamer Island, Old Red Dragon City Harmer : Emerald Island, Hell's Pit Magical Torturer : Blackavar Island, Stone Hedge Tower's Dungeon Sacrificer : Misty Island, Army Of Darkness Castle Servant Of Lloth : Dark Caverns Island, Green Rift Servant Of Mordulak : Hyboria Island, Aquilonia Servant Of Shirija : Hell Servant Of Talakh : Blackavar Island, Blackavar City's Royal Palace Elder Of Mordulak : Hyboria Island, Aquilonia Patriarch Of Shirija : Hell Primate Of Lloth : Dark Caverns Island, Green Rift Sword Of Talakh : Blackavar Island, Blackavar City's Royal Palace",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Unraveller Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/unraveller/messages.html",
+        "local_path": "raw/guide/guilds/unraveller/messages.html",
+        "text": "Unraveller Action Messages None Gathered Yet",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Unraveller Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/unraveller/notes.html",
+        "local_path": "raw/guide/guilds/unraveller/notes.html",
+        "text": "Unraveller Notes None Gathered Yet",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Unraveller Prerequisites",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/unraveller/prereqs.html",
+        "local_path": "raw/guide/guilds/unraveller/prereqs.html",
+        "text": "Unraveller Prerequisites Unraveller : None Harmer : 20 levels in Unraveller Magical Torturer : 20 levels in Unraveller Sacrificer : 20 levels in Unraveller Servant Of Lloth : 10 levels in Harmer & 10 levels in Magical Torturer Servant Of Mordulak : 10 levels in Harmer & 10 levels in Sacrificer Servant Of Shirija : 10 levels in Magical Torturer & 10 levels in Sacrificer Servant Of Talakh : 10 levels in Harmer & 10 levels in Magical Torturer Elder Of Mordulak : 10 levels in Servant Of Lloth, 10 levels in Servant Of Mordulak, 10 levels in Servant Of Shirija, & 10 levels in Servant Of Talakh members or -either- Patriarch Of Shirija, Primate Of Lloth, or Sword Of Talakh cannot join Patriarch Of Shirija : 10 levels in Servant Of Lloth, 10 levels in Servant Of Mordulak, 10 levels in Servant Of Shirija, & 10 levels in Servant Of Talakh members or -either- Elder Of Mordulak, Primate Of Lloth, or Sword Of Talakh cannot join Primate Of Lloth : 10 levels in Servant Of Lloth, 10 levels in Servant Of Mordulak, 10 levels in Servant Of Shirija, & 10 levels in Servant Of Talakh members or -either- Elder Of Mordulak, Patriarch Of Shirija, or Sword Of Talakh cannot join Sword Of Talakh : 10 levels in Servant Of Lloth, 10 levels in Servant Of Mordulak, 10 levels in Servant Of Shirija, & 10 levels in Servant Of Talakh members or -either- Elder Of Mordulak, Patriarch Of Shirija, or Primate Of Lloth cannot join",
+        "preformatted": [],
+        "tables": []
+      }
+    ],
+    "warrior": [
+      {
+        "title": "Warrior",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/warrior/index.html",
+        "local_path": "raw/guide/guilds/warrior/index.html",
+        "text": "Warrior Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Warrior Locations",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/warrior/locations.html",
+        "local_path": "raw/guide/guilds/warrior/locations.html",
+        "text": "Warrior Locations Warrior : Gossamer Island, A Shack Among Ruins Berserker : Blackavar Island, Blackavar City's Royal Palace Defender Of The Crown : Blackavar Island, Blackavar City's Royal Palace Knight : Blackavar Island, Blackavar City Barbarian : Hyboria Island, Turanian Camp Blade Dancer : Hyboria Island, Aquilonia Wastelands Flogger : Misty Island, Misty Castle Shield Master : Sombre Islands, Sombre City Thruster : Sombre Islands, Stronglight Castle Champion Of The Crown : Sombre Islands, Stronglight Castle",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Warrior Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/warrior/messages.html",
+        "local_path": "raw/guide/guilds/warrior/messages.html",
+        "text": "Warrior Action Messages Berserker Stance Effect Up: You place yourself in a berserker stance. Effect Down: You lose your beserker stance. Effect Refreshed: You stay in the berserker stance. Biofeedback Success: You focus your strength and heal yourself. Blade Dance Effect Up: Suddenly your eyes snap open and you glow slightly. Effect Down: You gasp as your glowing aura flickers and fades away. Bladed Fury Success: You helicopter (target), cutting into * body from both sides. Body parts fall from the sky! Success: You slice your weapon into (target), cutting flesh and splattering blood everywhere! Champion Trance Effect Up: You focus your will and enter a Champion trance! Effect Down: You blink out of your Champion trance. Charge Success: You rush at (target) and slam your (weapon) into *, crushing * with the force of your attack. Success: You roar a thunderous battlecry as you violently charge (target) launching an incredibly powerful blow straight into * chest! Success: (target) seems frozen with fear as you charge with terrible speed at *. Right before reaching *, you jump high into the air and hurl down your (weapon) right on * head! Other: (target) shakes violently as your massive blow sends shivers of pain into * body. Cry Of The Berserker Success: Your eyes gleam with utter hatred and revulsion as you bring your (weapon) crashing down on (target){'|'s} skull! * gurgles like a vegetable as * head collapses in on * brain. You pound on the bloody remains of * head until there is nothing left but a bloody mass of shattered skull and mulched brains... Effect Up: You are filled with the rage of the berserker. Effect Down: Your rage fades. Effect Refresh: You are filled with rage once again Cry Of The Defender Effect Up: You are filled with the spirit of war. Effect Refresh: You are filled with the spirit of war again. Deathblow Success: Your eyes gleam with utter hatred and revulsion as you bring your (weapon) crashing down on (target){'|'s} skull! * gurgles like a vegetable as * head collapses in on * brain. You pound on the bloody remains of * head until there is nothing left but a bloody mass of shattered skull and mulched brains... Success: You mutilates (target) with your unbelievably cruel deathblow! * can only gasp before a gout of thick, black blood explodes out of * mouth! Fevered Strength Effect Up: You grow stronger. Effect Down: You grow a bit weaker. Effect Refresh: Your muscles surge with renewed strength. Impale Success: You cruelly tear (target){'|'s} side, impaling * with your wicked weapon! Success: You cruelly slash at (target) making * scream in pain! Success: You make a deadly slash at (target), and your weapon bites deeply into * flesh, badly scarring *! Success: You violently stab your weapon into (Target), tearing through flesh and vital organs, creating terrible inner wounds! Success: You slam your weapon with terrible force straight into (target), impaling * up to the hilt. You then start to turn your weapon while still inside * body, ravaging * entrails! Kick Success: You land a hard kick to (target){'|'s} stomach, hurting *! Punch Success: You punch (target) square in the temple, rocking * badly! Resist Pain Success: You focuse on your body. Effect Up: You begin to resist pain. Effect Down: You stop resisting pain. Singing Blade Success: You start to sing in a low and sorrowful voice. Effect Up: (weapon) vibrates, singing its own song! Effect Down: (weapon) loses its humming song. Effect Refresh: (weapon) vibrates strongly again. Strike Success: You BLASTs your (weapon) into (target), incising flesh and splatters blood everywhere. Effect: (target) stumbles backwards a few feet shocked and disoriented. Unbalancing Blow Success: You ram (target) with your shield with extraordinary strength! Success: You violently slam your shield in (target){'|'s} stomach! Effect: (target) fights to maintain * balance, but fails! Effect: You strongly slam your shield in (target), badly hurting * and making * stumble and lose * balance!",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Warrior Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/warrior/notes.html",
+        "local_path": "raw/guide/guilds/warrior/notes.html",
+        "text": "Warrior Notes You must use the command 'parry #' to put yourself into a defensive mode ('Parry 100' will put you in full defensive mode and 'Parry 0' will put you in full offensive mode) Blocking the way to Stone Hedge Tower on Blackavar, is a trobbit that has a berserker guild relocator that can only be used by a berserker, but it relocates you to the guild The skills 'ignore pain' and 'resist pain' can be used together",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Warrior Prerequisites",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/warrior/prereqs.html",
+        "local_path": "raw/guide/guilds/warrior/prereqs.html",
+        "text": "Warrior Prerequisites Warrior : None Berserker : 20 levels in Warrior Defender Of The Crown : 20 levels in Warrior Knight : 20 levels in Warrior Barbarian : 10 levels in Berserker & 10 levels in -either- Defender Of The Crown OR Knight Blade Dancer : 10 levels in Knight & 10 levels in -either- Berserker OR Defender Of The Crown Flogger : 10 levels in Berserker & 10 levels in -either- Defender Of The Crown OR Knight Shield Master : 10 levels in Defender Of The Crown & 10 levels in -either- Berserker OR Knight Thruster : 10 levels in Knight & 10 levels in -either- Berserker OR Defender Of The Crown Champion Of The Crown : 10 levels in -any- 3 of 5 warrior bravo guilds each",
+        "preformatted": [],
+        "tables": []
+      }
+    ],
+    "weaver": [
+      {
+        "title": "Weaver",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/weaver/index.html",
+        "local_path": "raw/guide/guilds/weaver/index.html",
+        "text": "Weaver Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Weaver Locations",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/weaver/locations.html",
+        "local_path": "raw/guide/guilds/weaver/locations.html",
+        "text": "Weaver Locations Weaver : Gossamer Island, Illium City's Cathedral Confessor : Gossamer Island, Illium City's Cathedral Healer : Gossamer Island, A Small Hideaway Martyr : Gossamer Island, Illium City's Cathedral Avatar : Hyboria Island, Monk Temple Exorcist : Hyboria Island, Tarantia City's Temple Of Mitra Shields Of Faith : Gossamer Island, Illium City's Cathedral Templar : Misty Island, Paladin Camp High Priest : Gossamer Island, Illium City's Cathedral",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Weaver Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/weaver/messages.html",
+        "local_path": "raw/guide/guilds/weaver/messages.html",
+        "text": "Weaver Action Messages Armor Of Faith Fail: You are obfuscated as your spell misfires. Aura Of Healing Effect Up: (target) is surrounded by a soft blue aura. Effect Up: You are surrounded by a soft blue aura. Effect Down: The blue aura around (target) fades. Effect Refresh: (target){'|'s} soft blue aura is refreshed. Effect Refresh: Your soft blue aura is refreshed. Avatar Regeneration Success: You engulf yourself into a wave of energy. Fail: You raise your arms to the sky, but your prayers remain unheard. Effect Up: The Gods grant you with a quicker pulse. Effect Down: You feel that your pulse runs slower. Effect Refresh: Your pulse quickens again. Chant Of The High Priest Success: You chant some arcane words, makes a few gestures, and heals (target). Cleanse Soul Success: There is a flash of light as you cover (target) with a bright glow. Consecrate Ground Success: You sprinkle some holy water around the room and chant a few words. The room glows for a second then fades. Fail: You fail to cleanse the land. Effect Down: The holy circle fades away. Other: The room is already consecrated. Other: You need an holy bottle to consecrate the ground. Consecrate Shield Success: You pray to the gods and consecrate (shield). Effect Up: (shield) sounds loudly as it is filled with holy energy. Consecrate Weapon Success: You pray to the gods and consecrate (weapon). Effect Up: (weapon) sounds loudly as it is filled with holy energy. Create Food Success: You create some food. Fail: Your stomach growls, but to no avail! You fail to create food! Create Holy Water Success: You call your gods for the blessing of holy water. Other: You abort your spell as you realize your bottle is already full! Cure Light Wounds Success: You chant a quick prayer and heal (target). Fail: You groan as you fail to heal (target). Darkness Success: You snap your fingers and the room darkens. Fail: You snap your fingers and look perplexed. Effect Down: The room lights up as the darkness spell wears off. Death Ritual Effect Up: You are shrouded in an aura of life. Effect Down: You shimmer as your aura of life leave you empty. Effect Refresh: The aura of life around you wavers and returns brighter. Encourage Regeneration Success: You cause (target) to blurp out the word 'Tock'. Effect Up: You feel your heart beat quicken. Effect Up: (target) feels * heart beat quicken. Effect Down: Your blood pressure returns to normal. Effect Down: (target){'|'s} blood pressure returns to normal. Effect Refresh: That target's regeneration is already enhanced. Estimate Worth Success: You come out of your trance and slap (target) silly. Fail: You come out of your trance and fall on your face. Faith Of The Crusader Success: You pray for the gods to strengthen yourself. Effect Up: You are basked in holy light as your faith is rewarded by the gods. Effect Down: As the power of the crusader's faith leaves you, you feel drained and tired. Feed Companions Success: You pray for a magical blessing that is granted and all your companions are magically fed. Firm Belief Success: You pray to your gods and strengthen your beliefs. Fail: You fail to strengthen your beliefs. Effect Down: You lose your enhanced belief. Effect Refresh: You renew your prayers to your gods and feel your beliefs strengthened again. Other: You are not good enough. Hand Of God Success: You call the power of the hand of god to crush (target)! Fail: You call for help, but the gods do not answer. Heal Success: You clap your hands and heal (target). Heal Companions Success: You chant a small hymn to the Gods, raise your hands and heal your companions a bit. Holy Prayer Fail: You call for help, but the gods do not answer. Effect Up: You receive the Gods' help. Effect Down: You feel that the Gods' help is gone. Effect Refresh: You feel blessed again. Infravision Fail: You lay one hand over (target) eyes, but fail to grant infravision to *. Invigorate Companions Success: You spread your hands widely, look down and start singing a powerful hymn. Suddenly warm, invigorating light embraces your companions! Know Alignment Success: You look intensely at (target) and sense that * alignment is (alignment). Fail: You lay your hands on (target), but look puzzled as you fail to extract any information. Light Fail: You snap your fingers and look perplexed. Lay Hands Success: You pray to the gods and lay your hands over (target), restoring *. Major Refresh Success: You clap your hands and (target) is engulfed in a blue magical cloud that refreshes *. Martyric Presence Fail: You fail to make your presence envelop the room. Effect Up: You feel your spirits rise and mind clear! Effect Up: (target) feels * spirits rise and mind clear! Effect Down: Your shoulders slump down a bit and the light in your eyes fade. Effect Down: (target){'|'s} shoulders slump down a bit and the light in * eyes fade. Effect Refresh: The glow in (target) is renewed as * become inspired again! Minor Cleric Staff Fail: You are snarled as your spell misfires. Minor Refresh Success: You clap your hands and refresh (target). Fail: You groan as You fail to refresh (target). Pilgrims Protection Effect Up: You are encompassed by protection of the pilgrims. Prayer For Healing Success: You pray for (target) and * wounds are healed. Prayer For Mankind Success: You fall down on your knees and pray. Heavenly light shines down upon you as your prayers are answered! Fail: You fail to make your prayers heard. Effect: Your prayers are heard and about (damage amount) damage is healed by the Gods. Prayer For Protection Success: You kneel down and prays to the Gods to protect (target). Fail: You kneel down and pray, but nothing happens. Effect Up: Holy radiance covers (target) as the Gods grant * protection. Effect Down: The holy glow around (target) fades. Effect Refresh: You bask in holy light as the Gods lay a protecting hand on you again. Effect Refresh: (target) basks in holy light as the Gods lay a protecting hand on * again. Prayer For Refreshment Success: You pray for (target) and * feels * refreshed. Prayer For Replenishment Success: You pray for (target) and the gods hear you out, healing * of * wounds and replenishing * of * strength. Prayer For Sanctuary Success: You form a mystical doorway. Fail: You kneel down and pray, but nothing happens. Other: The person whose safety you pray for is already here. Prayer For The Crusader Success: You kneel down and pray to the gods and choruses of angels seem to answer. Effect Up: (target) is engulfed in a righteous radiance as immortal light shines down from the heavens on *. Effect Down: You lose your righteous posture and the light around you fades. Effect Down: (target) loses * righteous posture and the light around * fades. Effect Refresh: The glow around (target) reaches new heights as the crusaders blessing is granted anew. Prayer Of The Martyr Success: You release an ancient shield of the martyr on yourself. Protection From Evil Effect Up: You are encompassed by a white aura. Effect Up: (target) is encompassed by a white aura. Effect Down: You shimmer as your white aura fades away. Effect Down: (target) shimmers as * white aura fades away. Effect Refresh: The white aura around (target) glows with new energy. Redemption Success: You listen to the sins of (target), and * feels more righteous. Fail: You pray to the gods for (target){'|'s} redemption, but you are not answered. Refresh Companions Success: You spread your hands, look down and start singing a hymn. Suddenly warm, refreshing light embraces your companions! Reincarnate Success: You spread your hands forming a magical aura! Fail: You moan as you fail to accomplish anything. Other: You feel that (target) just touched your reincarnate rod Other: You feel that your reincarnate rod created for (target) expired. Remove Scar Success: You cover (target) with a rosy glow. Fail: You fail to remove a scar from yourself. Fail: You fumble your spell, accidently scarring (target). Other: That person has no scars. Resurrect Success: You wave a magical pattern and offer to resurrect (target). Other: You feel that (target) just touched your resurrect ball. Other: (target) is not in the resurrect room. Return To Sanctuary Success: You call for your gods to give you sanctuary. You dissolve into thin air and land back into the Illium Sanctuary. Fail: You fail to convince the gods to give yourself sanctuary. Revive Companions Success: You beg the gods to give your companions back their worthless lives. Revive Dead Success: You link your mind with hell and offer to revive (target). Other: You feel that (target) just touched your revive globe. Other: (target) is not in the resurrect room. Summon Holy Bottle Fail: You make an intricate series of gestures but fail to produce anything. White Flame Success: You summon holy fires to toast (target). Wrath Of The Righteous Success: You summon holy energy and unleash it into a terrible blast that engulfs the whole area.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Weaver Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/weaver/notes.html",
+        "local_path": "raw/guide/guilds/weaver/notes.html",
+        "text": "Weaver Notes The skill 'attack' cannot be trained above 60% of your racial max until you gain levels in the Templar guild The skill 'weapon skill blunt' cannot be trained above 60% of your racial max until you gain levels in the Templar guild Failure of the spell 'remove scar' -can- add a single scar on a random person in the room Failure of the spell 'cleanse soul' -can- add many scars on a random person in the room The spell 'martyric presence' must be cast in a party of atleast one person The spell 'feed companions' must be cast in a party of atleast two people The spell 'martyric presence' increases hit point, spell point, and endurance point regeneration values The spell 'prayer for mankind' initially only heals hit points (The skill 'sincerity of prayer' and a consecrated ground is needed to heal spell points and endurance points) The spell 'prayer for sanctuary' summons a doorway that can be entered by the target, like the 'summon' spell, but must be cast from the altar room in the church of Illium City on Gossamer Island The spell 'redemption' cannot be casted on yourself The skill 'lay hands' heals spell points, but cannot be used while in combat The spell 'protection from evil' can only be casted on a target with a good alignment or better The spell 'prayer of the martyr' takes some hit points upon casting and you gain spell points in return when you take melee damage The spell 'death ritual' is a protection that has a good chance of keeping you from dieing and relocates you to the room that it was casted from (Refreshing the spell refreshes the original location, the spell must drop to change the location) The spell 'encourage regeneration' increases your regeneration rate by approximately 5% The spell 'heavy weight' keeps the spell 'death ritual' from moving you to the room that death ritual was put up in The spell 'prayer for the crusader' requires the target to have an alignment of either saint or better",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Weaver Prerequisites",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/weaver/prereqs.html",
+        "local_path": "raw/guide/guilds/weaver/prereqs.html",
+        "text": "Weaver Prerequisites Weaver : None Confessor : 20 levels in Weaver Healer : 20 levels in Weaver Martyr : 20 levels in Weaver Avatar : 10 levels in Healer & 10 levels in -either- Confessor OR Martyr Exorcist : 10 levels in Martyr & 10 levels in -either- Confessor OR Martyr Shields Of Faith : 10 levels in Martyr & 10 levels in -either- Confessor OR Martyr Templar : 10 levels in Confessor & 10 levels in Healer High Priest : 10 levels in -any- 3 of 4 weaver bravo guilds each",
+        "preformatted": [],
+        "tables": []
+      }
+    ],
+    "woodsman": [
+      {
+        "title": "Woodsman",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/woodsman/index.html",
+        "local_path": "raw/guide/guilds/woodsman/index.html",
+        "text": "Woodsman Please choose a section to begin viewing more information.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Woodsman Locations",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/woodsman/locations.html",
+        "local_path": "raw/guide/guilds/woodsman/locations.html",
+        "text": "Woodsman Locations Woodsman : Gossamer Island, A Strange Wood Animal Tamer : Emerald Island, Small Grove Herbalist : Gossamer Island, Sacred Grove Sylvan Guard : Blackavar Island, Dryad Forest Sylvan Ward : Gossamer Island, Small Private Beach Sylvan Protector : Everrest Island, A Small Hut Sylvan Scout : Everrest Island, Evermore City Animal Trainer : Emerald Island, Small Grove Sylvan Woodlord : Everrest Island, Elven Forest",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Woodsman Action Messages",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/woodsman/messages.html",
+        "local_path": "raw/guide/guilds/woodsman/messages.html",
+        "text": "Woodsman Action Messages Build Campfire Success: You gather the firewood in a closely arranged formation, pull a tinderbox from your cloak, and light a campfire. Effect: The campfire spreads its soothing warm glow. Call For Bear Success: You fall into a dreamy trance and summon a bear spirit, begging it for help. Suddenly, a huge {brown|polar} bear arrives from somewhere up north, greeting you as its companion! Fail: You pray to the bear spirits for help, but receives no answer. Effect Down: (familiar) wanders off, returning to the wilderness it came from. Call For Eagle Success: You raise your hands to the sky and calls for help. A few moments later, coming at an amazing speed, a large eagle comes down from the sky to land near to you. Fail: You pray to the eagle spirits for help, but receives no answer. Effect Down: (familiar) flies off, returning to the wilderness it came from. Call For Falcon Success: You look intensely at the sky, and seem to concentrate on a tiny black dot high in the sky. Suddenly, the dot starts moving and growing very fast, and a grey-blue falcon comes down from the skies and lands on your shoulder. Fail: You pray to the falcon spirits for help, but receives no answer. Effect Down: (familiar) flies away, returning to the wilderness it came from. Call For Wolf Fail: You pray to the wolf spirits for help, but receives no answer. Drumming Limbs Success: You explode into action as your rootstaff seems to drum on (target){'|'s} body, beating * badly and causing tremendous pain. Success: You draw on the exceptional qualities of your rootstaff to launch a blinding attack that delivers a half-dozen solid blows on (target), causing * head to ring badly! Find Herbs Success: You forage the ground for a while and carefully pick something. Fail: You search around but fail to find any useful herb. Infuse Fire Power Success: You infuse (target) with fiery power! Effect Up: (weapon) glows brightly as it is infused with fiery power. Other: Your (weapon) emits a bright flash of power as raw fire spreads over (target), engulfing * in hot flames! Infuse Lightning Power Success: You infuse (weapon) with lightning power! Effect Up: (weapon) glows brightly as it is infused with lightning power. Effect Down: (weapon) loses its lightning power. Effect Refresh: The strength of the lightning power in (weapon) is renewed. Other: Your (weapon) flashes as the electric power infusing it electrocutes (target)! Infuse Poison Power Effect Down: (weapon) loses its poisonous power. Infuse Strength Other: Your (weapon) flashes as the raw power infusing it shocks (target)! Inner Walls Success: You concentrate deeply to enhance your perceptions and body control. Effect Up: You focuse your mind and create inner walls within you. Effect Down: Your inner walls crumble as you lose the focus to maintain them. Magical Growth Success: You chant a simple incantation and bring your hands up slowly. Suddenly a small plant sprouts and grows beside your feet! Fail: You chant the words to the spell and make lifting motions with your hands, but nothing happens. Other: You must be outdoors to magically grow plants. Mix Balm Of Protection Effect Up: Your skin shimmers a while and seems to be hardened. Effect Down: Your skin seems to be soft again. Mix Potion Of The Mage Effect Up: You feel your intelligence and regeneration boosted by the potion! Effect Down: You feel your thinking slowing as the potion effect fades. Mix Potion Of The Priest Effect Up: You feel your wisdom and faith boosted by the potion! Effect Down: Your potion generated trance leaves you. Mix Potion Of The Warrior Effect Up: You feel a lot stronger and stouter! Effect Down: You feel weaker as the potion's magic leaves you. Mix Waking Salts Effect: You apply the salts to yourself in order to wake yourself up! Pathfinding Success: You start to look around for a proper path. Power Warding Success: You ward (target) from raw force. Effect Up: (target) glows brightly as it is warded by an earthly spirit. Scavenge Wood Success: You find some firewood. Fail: You search around but disappointingly find absolutely nothing. Whirling Branches Success: You whirl both your leafblades with exceptional speed and launch them at (target), piercing * flesh and making * howl in agony! Willow Roots Success: You root yourself to the ground! Effect Up: You stand immobile, drawing power from the Earth! Wrath Of Mother Earth Success: You lay your hands over (weapon) and pray for mother earth's blessing. Effect Up: (weapon) shimmers briefly.",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Woodsman Notes",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/woodsman/notes.html",
+        "local_path": "raw/guide/guilds/woodsman/notes.html",
+        "text": "Woodsman Notes The spell 'infuse poison power' gives you hps, a poison damage special, and a poison damage special with residual poison damage (with the skills spiritual power/transfer) The spell 'infuse lightning power' gives you hps and eps, a electric damage special, and a stun special (with the skills spiritual power/transfer) The spell 'infuse fire power' gives you eps, a fire damage special, and a fire damage special with residual fire damage (with the skills spiritual power/transfer) The spell 'infuse strength' gives you hps, a physical damage special, and a stun special (with the skills spiritual power/transfer) The spell 'infuse acid power' gives you sps and eps, an acid damage special, and a special that makes your opponents hit less hard (with the skills spiritual power/transfer) The frequency of the five difference dtype specials varies for each The power range of infuses is from strongest to weakest: poison, lightning, fire, strength, acid The spell 'poison warding' gives you sps and a cure poison special which doesn't currently work (with the skills spiritual power/transfer) The spell 'lightning warding' gives you hps and eps, a stun special, and a break concentration special (with the skills spiritual power/transfer) The spell 'fire warding' gives you eps and a spell reflection shield that reduces up to 30% of spell damage to you (with the skills spiritual power/transfer) The spell 'power warding' gives you hps and a physical protection shield around you (with the skills spiritual power/transfer) The spell 'acid warding' gives you sps and eps and an acid shield around you that does counter damage (with the skills spiritual power/transfer) The lightning and acid ward are 'offensive' wards The poison, fire, and power wards are 'defensive wards You must use the skill 'observe opponent' before you can use the skills 'prepare shield' or 'prepare weapon' The skill 'observe opponent' must be used outdoors The skill 'prepare shield' increases the healing and effectiveness of the ward on the shield and partially absorbs melee hits, spells, and skills done to you The skill 'prepare weapon' increases the damage of the infuse on the weapon and it hits through the defenses of your opponents The skill 'whirling branches' does more damage with two leafblades than with just one The spell 'vengeance of gaia' attemps to stun your opponents You must be outdoors and have an alignment of Holyman or better to use the spell 'vengeance of gaia' The skill 'herb gathering' can find one of four types of herbs used for various healing You can have up to one major level familiar and one minor level familiar from the animal tamer guild: Major level familiars - bear, eagle, one wolf, or two wolves Minor level familiars - falcon In the animal trainer and sylvan woodlord guild, you get the skill 'animal friendship' which allows for the possibility of one more major familiar (allowing a total of up to two major familiars and one minor familiar) The skill 'find herbs' can several of the seven different kinds of herbs used in making potions A player can drink one of the warrior potions or the rogue potions and one of the priest potions or mage potions at a time The skill 'build campfire' is much better than the skill 'fire building' and gives nice regeneration You can infuse a leaf blade with one infuse at a time, you can ward a twigshield with one ward and a time, and you can cast one infuse and one ward at a time on a rootstaff You can also cast the spell 'wrath of mother earth' on top of the infuse/wards on a blade or staff Waking salts disintigrate over time Failing any of the herbalist spells destroys one set of ingredients for whatever spell you were trying to make The spell 'magical growth' can create the following three types of plants: Green - restores the least amount of hunger Red and green - restores twice as much as the green plants Brown - restores three times as much as the green ones Eagle familiar has 100cha and Golden Eagle has 120cha",
+        "preformatted": [],
+        "tables": []
+      },
+      {
+        "title": "Woodsman Prerequisites",
+        "url": "http://daranmadrox.batcave.net/games/iom/guide/guilds/woodsman/prereqs.html",
+        "local_path": "raw/guide/guilds/woodsman/prereqs.html",
+        "text": "Woodsman Prerequisites Woodsman : None Animal Tamer : 20 levels in Woodsman Herbalist : 20 levels in Woodsman Sylvan Guard : 20 levels in Woodsman Sylvan Ward : 20 levels in Woodsman Sylvan Protector : 10 levels in Herbalist & 10 levels in Sylvan Ward Sylvan Scout : 10 levels in Animal Tamer & 10 levels in Sylvan Guard Animal Trainer : 10 levels in Animal Tamer & 10 levels in Herbalist Sylvan Woodlord : 10 levels in Sylvan Protector & 10 levels in Sylvan Scout",
+        "preformatted": [],
+        "tables": []
+      }
+    ]
+  }
+}

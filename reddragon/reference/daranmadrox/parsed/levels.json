@@ -1,0 +1,4017 @@
+{
+  "source_url": "http://daranmadrox.batcave.net/games/iom/guide/character/levels.html",
+  "local_path": "raw/guide/character/levels.html",
+  "formula": "51500*1.122^(level/2)",
+  "tables": [
+    {
+      "columns": [
+        "lvl",
+        "adv_level",
+        "guild_level",
+        "sub_total",
+        "grand_total"
+      ],
+      "rows": [
+        {
+          "lvl": 1,
+          "adv_level": 0,
+          "guild_level": 9,
+          "sub_total": 9,
+          "grand_total": 9
+        },
+        {
+          "lvl": 2,
+          "adv_level": 27,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 54,
+          "grand_total": 63
+        },
+        {
+          "lvl": 3,
+          "adv_level": 103,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 206,
+          "grand_total": 269
+        },
+        {
+          "lvl": 4,
+          "adv_level": 289,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 578,
+          "grand_total": 847
+        },
+        {
+          "lvl": 5,
+          "adv_level": 645,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 1290,
+          "grand_total": 2137
+        },
+        {
+          "lvl": 6,
+          "adv_level": 1232,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 2464,
+          "grand_total": 4601
+        },
+        {
+          "lvl": 7,
+          "adv_level": 2118,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 4236,
+          "grand_total": 8837
+        },
+        {
+          "lvl": 8,
+          "adv_level": 3373,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 6746,
+          "grand_total": 15583
+        },
+        {
+          "lvl": 9,
+          "adv_level": 5071,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 10142,
+          "grand_total": 25725
+        },
+        {
+          "lvl": 10,
+          "adv_level": 7285,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 14570,
+          "grand_total": 40295
+        },
+        {
+          "lvl": 11,
+          "adv_level": 10094,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 20188,
+          "grand_total": 60483
+        },
+        {
+          "lvl": 12,
+          "adv_level": 13578,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 27156,
+          "grand_total": 87639
+        },
+        {
+          "lvl": 13,
+          "adv_level": 17816,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 35632,
+          "grand_total": 123271
+        },
+        {
+          "lvl": 14,
+          "adv_level": 22892,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 45784,
+          "grand_total": 169055
+        },
+        {
+          "lvl": 15,
+          "adv_level": 28890,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 57780,
+          "grand_total": 226835
+        },
+        {
+          "lvl": 16,
+          "adv_level": 35896,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 71792,
+          "grand_total": 298627
+        },
+        {
+          "lvl": 17,
+          "adv_level": 43995,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 87990,
+          "grand_total": 386617
+        },
+        {
+          "lvl": 18,
+          "adv_level": 53276,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 106552,
+          "grand_total": 493169
+        },
+        {
+          "lvl": 19,
+          "adv_level": 63828,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 127656,
+          "grand_total": 620825
+        },
+        {
+          "lvl": 20,
+          "adv_level": 75741,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 151482,
+          "grand_total": 772307
+        },
+        {
+          "lvl": 21,
+          "adv_level": 89106,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 178212,
+          "grand_total": 950519
+        },
+        {
+          "lvl": 22,
+          "adv_level": 104015,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 208030,
+          "grand_total": 1158549
+        },
+        {
+          "lvl": 23,
+          "adv_level": 120562,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 241124,
+          "grand_total": 1399673
+        },
+        {
+          "lvl": 24,
+          "adv_level": 138839,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 277678,
+          "grand_total": 1677351
+        },
+        {
+          "lvl": 25,
+          "adv_level": 158941,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 317882,
+          "grand_total": 1995233
+        },
+        {
+          "lvl": 26,
+          "adv_level": 180964,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 361928,
+          "grand_total": 2357161
+        },
+        {
+          "lvl": 27,
+          "adv_level": 205004,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 410008,
+          "grand_total": 2767169
+        },
+        {
+          "lvl": 28,
+          "adv_level": 231158,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 462316,
+          "grand_total": 3229485
+        },
+        {
+          "lvl": 29,
+          "adv_level": 259524,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 519048,
+          "grand_total": 3748533
+        },
+        {
+          "lvl": 30,
+          "adv_level": 290199,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 580398,
+          "grand_total": 4328931
+        },
+        {
+          "lvl": 31,
+          "adv_level": 323283,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 646566,
+          "grand_total": 4975497
+        },
+        {
+          "lvl": 32,
+          "adv_level": 358875,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 717750,
+          "grand_total": 5693247
+        },
+        {
+          "lvl": 33,
+          "adv_level": 397076,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 794152,
+          "grand_total": 6487399
+        },
+        {
+          "lvl": 34,
+          "adv_level": 437985,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 875970,
+          "grand_total": 7363369
+        },
+        {
+          "lvl": 35,
+          "adv_level": 481705,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 963410,
+          "grand_total": 8326779
+        },
+        {
+          "lvl": 36,
+          "adv_level": 528338,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 1056676,
+          "grand_total": 9383455
+        },
+        {
+          "lvl": 37,
+          "adv_level": 577985,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 1155970,
+          "grand_total": 10539425
+        },
+        {
+          "lvl": 38,
+          "adv_level": 630750,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 1261500,
+          "grand_total": 11800925
+        },
+        {
+          "lvl": 39,
+          "adv_level": 686736,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 1373472,
+          "grand_total": 13174397
+        },
+        {
+          "lvl": 40,
+          "adv_level": 746048,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 1492096,
+          "grand_total": 14666493
+        },
+        {
+          "lvl": 41,
+          "adv_level": 808789,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 1617578,
+          "grand_total": 16284071
+        },
+        {
+          "lvl": 42,
+          "adv_level": 875065,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 1750130,
+          "grand_total": 18034201
+        },
+        {
+          "lvl": 43,
+          "adv_level": 944981,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 1889962,
+          "grand_total": 19924163
+        },
+        {
+          "lvl": 44,
+          "adv_level": 1018643,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 2037286,
+          "grand_total": 21961449
+        },
+        {
+          "lvl": 45,
+          "adv_level": 1096156,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 2192312,
+          "grand_total": 24153761
+        },
+        {
+          "lvl": 46,
+          "adv_level": 1177629,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 2355258,
+          "grand_total": 26509019
+        },
+        {
+          "lvl": 47,
+          "adv_level": 1263168,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 2526336,
+          "grand_total": 29035355
+        },
+        {
+          "lvl": 48,
+          "adv_level": 1352880,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 2705760,
+          "grand_total": 31741115
+        },
+        {
+          "lvl": 49,
+          "adv_level": 1466874,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 2893748,
+          "grand_total": 34634863
+        },
+        {
+          "lvl": 50,
+          "adv_level": 1545258,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 3090516,
+          "grand_total": 37725379
+        },
+        {
+          "lvl": 51,
+          "adv_level": 1648140,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 3296280,
+          "grand_total": 41021659
+        },
+        {
+          "lvl": 52,
+          "adv_level": 1755631,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 3511262,
+          "grand_total": 44532921
+        },
+        {
+          "lvl": 53,
+          "adv_level": 1867838,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 3735676,
+          "grand_total": 48268597
+        },
+        {
+          "lvl": 54,
+          "adv_level": 1984873,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 3969746,
+          "grand_total": 52238343
+        },
+        {
+          "lvl": 55,
+          "adv_level": 2106844,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 4213688,
+          "grand_total": 56452031
+        },
+        {
+          "lvl": 56,
+          "adv_level": 2248384,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 4496768,
+          "grand_total": 60948799
+        },
+        {
+          "lvl": 57,
+          "adv_level": 2396901,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 4793802,
+          "grand_total": 65742601
+        },
+        {
+          "lvl": 58,
+          "adv_level": 2552627,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 5105254,
+          "grand_total": 70847855
+        },
+        {
+          "lvl": 59,
+          "adv_level": 2715799,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 5431598,
+          "grand_total": 76279453
+        },
+        {
+          "lvl": 60,
+          "adv_level": 2886659,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 5773318,
+          "grand_total": 82052771
+        },
+        {
+          "lvl": 61,
+          "adv_level": 3065454,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 6130908,
+          "grand_total": 88183679
+        },
+        {
+          "lvl": 62,
+          "adv_level": 3252434,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 6504868,
+          "grand_total": 94688547
+        },
+        {
+          "lvl": 63,
+          "adv_level": 3447857,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 6895714,
+          "grand_total": 101584261
+        },
+        {
+          "lvl": 64,
+          "adv_level": 3651984,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 7303968,
+          "grand_total": 108888229
+        },
+        {
+          "lvl": 65,
+          "adv_level": 3865082,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 7730164,
+          "grand_total": 116618393
+        },
+        {
+          "lvl": 66,
+          "adv_level": 4087425,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 8174850,
+          "grand_total": 124793243
+        },
+        {
+          "lvl": 67,
+          "adv_level": 4319288,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 8638576,
+          "grand_total": 133431819
+        },
+        {
+          "lvl": 68,
+          "adv_level": 4560954,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 9121908,
+          "grand_total": 142553727
+        },
+        {
+          "lvl": 69,
+          "adv_level": 4812713,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 9625426,
+          "grand_total": 152179153
+        },
+        {
+          "lvl": 70,
+          "adv_level": 5074858,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 10149716,
+          "grand_total": 162328869
+        },
+        {
+          "lvl": 71,
+          "adv_level": 5347690,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 10695380,
+          "grand_total": 173024249
+        },
+        {
+          "lvl": 72,
+          "adv_level": 5631512,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 11263024,
+          "grand_total": 184287273
+        },
+        {
+          "lvl": 73,
+          "adv_level": 5926637,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 11853274,
+          "grand_total": 196140547
+        },
+        {
+          "lvl": 74,
+          "adv_level": 6233381,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 12466762,
+          "grand_total": 208607309
+        },
+        {
+          "lvl": 75,
+          "adv_level": 6552067,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 13104134,
+          "grand_total": 221711443
+        },
+        {
+          "lvl": 76,
+          "adv_level": 6883026,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 13766052,
+          "grand_total": 235477495
+        },
+        {
+          "lvl": 77,
+          "adv_level": 7226590,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 14453180,
+          "grand_total": 249930675
+        },
+        {
+          "lvl": 78,
+          "adv_level": 7583105,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 15166210,
+          "grand_total": 265096885
+        },
+        {
+          "lvl": 79,
+          "adv_level": 7952913,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 15905826,
+          "grand_total": 281002711
+        },
+        {
+          "lvl": 80,
+          "adv_level": 8336373,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 16672746,
+          "grand_total": 297675457
+        },
+        {
+          "lvl": 81,
+          "adv_level": 8733845,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 17467690,
+          "grand_total": 315143147
+        },
+        {
+          "lvl": 82,
+          "adv_level": 9145693,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 18291386,
+          "grand_total": 333434533
+        },
+        {
+          "lvl": 83,
+          "adv_level": 9572295,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 19144590,
+          "grand_total": 352579123
+        },
+        {
+          "lvl": 84,
+          "adv_level": 10014030,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 20028060,
+          "grand_total": 372607183
+        },
+        {
+          "lvl": 85,
+          "adv_level": 10471286,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 20942572,
+          "grand_total": 393549755
+        },
+        {
+          "lvl": 86,
+          "adv_level": 10944454,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 21888908,
+          "grand_total": 415438663
+        },
+        {
+          "lvl": 87,
+          "adv_level": 11433943,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 22864886,
+          "grand_total": 438306549
+        },
+        {
+          "lvl": 88,
+          "adv_level": 11940158,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 23880316,
+          "grand_total": 462186865
+        },
+        {
+          "lvl": 89,
+          "adv_level": 12463513,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 24927026,
+          "grand_total": 487113891
+        },
+        {
+          "lvl": 90,
+          "adv_level": 13004434,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 26008868,
+          "grand_total": 513122759
+        },
+        {
+          "lvl": 91,
+          "adv_level": 13563353,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 27126706,
+          "grand_total": 540249465
+        },
+        {
+          "lvl": 92,
+          "adv_level": 14140705,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 28281410,
+          "grand_total": 568530875
+        },
+        {
+          "lvl": 93,
+          "adv_level": 14736939,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 29473878,
+          "grand_total": 598004753
+        },
+        {
+          "lvl": 94,
+          "adv_level": 15352509,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 30705018,
+          "grand_total": 628709771
+        },
+        {
+          "lvl": 95,
+          "adv_level": 15987877,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 31975754,
+          "grand_total": 660685525
+        },
+        {
+          "lvl": 96,
+          "adv_level": 16643509,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 33287018,
+          "grand_total": 693972543
+        },
+        {
+          "lvl": 97,
+          "adv_level": 17319886,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 34639772,
+          "grand_total": 728612315
+        },
+        {
+          "lvl": 98,
+          "adv_level": 18017498,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 36034996,
+          "grand_total": 764647311
+        },
+        {
+          "lvl": 99,
+          "adv_level": 18736832,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 37473664,
+          "grand_total": 802120975
+        },
+        {
+          "lvl": 100,
+          "adv_level": 19478396,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 38956792,
+          "grand_total": 841077767
+        },
+        {
+          "lvl": 101,
+          "adv_level": 20514218,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 41028436,
+          "grand_total": 882106203
+        },
+        {
+          "lvl": 102,
+          "adv_level": 21598204,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 43196408,
+          "grand_total": 925302611
+        },
+        {
+          "lvl": 103,
+          "adv_level": 22732340,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 45464680,
+          "grand_total": 970767291
+        },
+        {
+          "lvl": 104,
+          "adv_level": 23918672,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 47837344,
+          "grand_total": 1018604635
+        },
+        {
+          "lvl": 105,
+          "adv_level": 25159326,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 50318652,
+          "grand_total": 1068923287
+        },
+        {
+          "lvl": 106,
+          "adv_level": 26456512,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 52913024,
+          "grand_total": 1121836311
+        },
+        {
+          "lvl": 107,
+          "adv_level": 27812496,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 55624992,
+          "grand_total": 1177461303
+        },
+        {
+          "lvl": 108,
+          "adv_level": 29229662,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 58459324,
+          "grand_total": 1235920627
+        },
+        {
+          "lvl": 109,
+          "adv_level": 30710452,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 61420904,
+          "grand_total": 1297341531
+        },
+        {
+          "lvl": 110,
+          "adv_level": 32257414,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 64514828,
+          "grand_total": 1361856359
+        },
+        {
+          "lvl": 111,
+          "adv_level": 33873180,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 67746360,
+          "grand_total": 1429602719
+        },
+        {
+          "lvl": 112,
+          "adv_level": 35560468,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 71120936,
+          "grand_total": 1500723655
+        },
+        {
+          "lvl": 113,
+          "adv_level": 37322116,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 74644232,
+          "grand_total": 1575367887
+        },
+        {
+          "lvl": 114,
+          "adv_level": 39161048,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 78322096,
+          "grand_total": 1653689983
+        },
+        {
+          "lvl": 115,
+          "adv_level": 41080296,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 82160592,
+          "grand_total": 1735850575
+        },
+        {
+          "lvl": 116,
+          "adv_level": 43082996,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 86165992,
+          "grand_total": 1822016567
+        },
+        {
+          "lvl": 117,
+          "adv_level": 45172404,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 90344808,
+          "grand_total": 1912361375
+        },
+        {
+          "lvl": 118,
+          "adv_level": 47351880,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 94703760,
+          "grand_total": 2007065135
+        },
+        {
+          "lvl": 119,
+          "adv_level": 49624916,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 99249832,
+          "grand_total": 2106314967
+        },
+        {
+          "lvl": 120,
+          "adv_level": 51995124,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 103990248,
+          "grand_total": 2210305215
+        },
+        {
+          "lvl": 121,
+          "adv_level": 53397272,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 106796544,
+          "grand_total": 2317101759
+        },
+        {
+          "lvl": 122,
+          "adv_level": 54827092,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 109654184,
+          "grand_total": 2426755943
+        },
+        {
+          "lvl": 123,
+          "adv_level": 56281860,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 112563720,
+          "grand_total": 2539319663
+        },
+        {
+          "lvl": 124,
+          "adv_level": 57762808,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 115525616,
+          "grand_total": 2654845279
+        },
+        {
+          "lvl": 125,
+          "adv_level": 59270196,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 118540392,
+          "grand_total": 2773385671
+        },
+        {
+          "lvl": 126,
+          "adv_level": 60804268,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 121608536,
+          "grand_total": 2894994207
+        },
+        {
+          "lvl": 127,
+          "adv_level": 62365284,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 124730568,
+          "grand_total": 3019724775
+        },
+        {
+          "lvl": 128,
+          "adv_level": 63953492,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 127906984,
+          "grand_total": 3147631759
+        },
+        {
+          "lvl": 129,
+          "adv_level": 65569136,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 131138272,
+          "grand_total": 3278770031
+        },
+        {
+          "lvl": 130,
+          "adv_level": 67212480,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 134424960,
+          "grand_total": 3413194991
+        },
+        {
+          "lvl": 131,
+          "adv_level": 68883768,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 137767536,
+          "grand_total": 3550962527
+        },
+        {
+          "lvl": 132,
+          "adv_level": 70583264,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 141166528,
+          "grand_total": 3692129055
+        },
+        {
+          "lvl": 133,
+          "adv_level": 72311200,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 144622400,
+          "grand_total": 3836751455
+        },
+        {
+          "lvl": 134,
+          "adv_level": 74067864,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 148135728,
+          "grand_total": 3984887183
+        },
+        {
+          "lvl": 135,
+          "adv_level": 75853472,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 151706944,
+          "grand_total": 4136594127
+        },
+        {
+          "lvl": 136,
+          "adv_level": 77668288,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 155336576,
+          "grand_total": 4291960703
+        },
+        {
+          "lvl": 137,
+          "adv_level": 79512592,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 159025184,
+          "grand_total": 4450955887
+        },
+        {
+          "lvl": 138,
+          "adv_level": 81386616,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 162773232,
+          "grand_total": 4613729119
+        },
+        {
+          "lvl": 139,
+          "adv_level": 83290608,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 166581216,
+          "grand_total": 4780310335
+        },
+        {
+          "lvl": 140,
+          "adv_level": 85224840,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 170449680,
+          "grand_total": 4950760015
+        },
+        {
+          "lvl": 141,
+          "adv_level": 87189568,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 174379136,
+          "grand_total": 5125139151
+        },
+        {
+          "lvl": 142,
+          "adv_level": 89185032,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 178370064,
+          "grand_total": 5303509215
+        },
+        {
+          "lvl": 143,
+          "adv_level": 91211496,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 182422992,
+          "grand_total": 5485932207
+        },
+        {
+          "lvl": 144,
+          "adv_level": 93269224,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 186538448,
+          "grand_total": 5672470655
+        },
+        {
+          "lvl": 145,
+          "adv_level": 95358448,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 190716896,
+          "grand_total": 5863187551
+        },
+        {
+          "lvl": 146,
+          "adv_level": 97479464,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 194958928,
+          "grand_total": 6058146479
+        },
+        {
+          "lvl": 147,
+          "adv_level": 99632480,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 199264960,
+          "grand_total": 6257411439
+        },
+        {
+          "lvl": 148,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 6457411439
+        },
+        {
+          "lvl": 149,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 6657411439
+        },
+        {
+          "lvl": 150,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 6857411439
+        },
+        {
+          "lvl": 151,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 7057411439
+        },
+        {
+          "lvl": 152,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 7257411439
+        },
+        {
+          "lvl": 153,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 7457411439
+        },
+        {
+          "lvl": 154,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 7657411439
+        },
+        {
+          "lvl": 155,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 7857411439
+        },
+        {
+          "lvl": 156,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 8057411439
+        },
+        {
+          "lvl": 157,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 8257411439
+        },
+        {
+          "lvl": 158,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 8457411439
+        },
+        {
+          "lvl": 159,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 8657411439
+        },
+        {
+          "lvl": 160,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 8857411439
+        },
+        {
+          "lvl": 161,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 9057411439
+        },
+        {
+          "lvl": 162,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 9257411439
+        },
+        {
+          "lvl": 163,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 9457411439
+        },
+        {
+          "lvl": 164,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 9657411439
+        },
+        {
+          "lvl": 165,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 9857411439
+        },
+        {
+          "lvl": 166,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 10057411439
+        },
+        {
+          "lvl": 167,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 10257411439
+        },
+        {
+          "lvl": 168,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 10457411439
+        },
+        {
+          "lvl": 169,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 10657411439
+        },
+        {
+          "lvl": 170,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 10857411439
+        },
+        {
+          "lvl": 171,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 11057411439
+        },
+        {
+          "lvl": 172,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 11257411439
+        },
+        {
+          "lvl": 173,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 11457411439
+        },
+        {
+          "lvl": 174,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 11657411439
+        },
+        {
+          "lvl": 175,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 11857411439
+        },
+        {
+          "lvl": 176,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 12057411439
+        },
+        {
+          "lvl": 177,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 12257411439
+        },
+        {
+          "lvl": 178,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 12457411439
+        },
+        {
+          "lvl": 179,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 12657411439
+        },
+        {
+          "lvl": 180,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 12857411439
+        },
+        {
+          "lvl": 181,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 13057411439
+        },
+        {
+          "lvl": 182,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 13257411439
+        },
+        {
+          "lvl": 183,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 13457411439
+        },
+        {
+          "lvl": 184,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 13657411439
+        },
+        {
+          "lvl": 185,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 13857411439
+        },
+        {
+          "lvl": 186,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 14057411439
+        },
+        {
+          "lvl": 187,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 14257411439
+        },
+        {
+          "lvl": 188,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 14457411439
+        },
+        {
+          "lvl": 189,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 14657411439
+        },
+        {
+          "lvl": 190,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 14857411439
+        },
+        {
+          "lvl": 191,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 15057411439
+        },
+        {
+          "lvl": 192,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 15257411439
+        },
+        {
+          "lvl": 193,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 15457411439
+        },
+        {
+          "lvl": 194,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 15657411439
+        },
+        {
+          "lvl": 195,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 15857411439
+        },
+        {
+          "lvl": 196,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 16057411439
+        },
+        {
+          "lvl": 197,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 16257411439
+        },
+        {
+          "lvl": 198,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 16457411439
+        },
+        {
+          "lvl": 199,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 16657411439
+        },
+        {
+          "lvl": 200,
+          "adv_level": 100000000,
+          "guild_level": 9,
+          "_repeated_from_previous_row": [
+            "guild_level"
+          ],
+          "sub_total": 200000000,
+          "grand_total": 16857411439
+        }
+      ]
+    }
+  ],
+  "notes": [],
+  "html_tables": [],
+  "player_level_costs": [
+    {
+      "lvl": 1,
+      "adv_level": 0,
+      "guild_level": 9,
+      "sub_total": 9,
+      "grand_total": 9
+    },
+    {
+      "lvl": 2,
+      "adv_level": 27,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 54,
+      "grand_total": 63
+    },
+    {
+      "lvl": 3,
+      "adv_level": 103,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 206,
+      "grand_total": 269
+    },
+    {
+      "lvl": 4,
+      "adv_level": 289,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 578,
+      "grand_total": 847
+    },
+    {
+      "lvl": 5,
+      "adv_level": 645,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 1290,
+      "grand_total": 2137
+    },
+    {
+      "lvl": 6,
+      "adv_level": 1232,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 2464,
+      "grand_total": 4601
+    },
+    {
+      "lvl": 7,
+      "adv_level": 2118,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 4236,
+      "grand_total": 8837
+    },
+    {
+      "lvl": 8,
+      "adv_level": 3373,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 6746,
+      "grand_total": 15583
+    },
+    {
+      "lvl": 9,
+      "adv_level": 5071,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 10142,
+      "grand_total": 25725
+    },
+    {
+      "lvl": 10,
+      "adv_level": 7285,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 14570,
+      "grand_total": 40295
+    },
+    {
+      "lvl": 11,
+      "adv_level": 10094,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 20188,
+      "grand_total": 60483
+    },
+    {
+      "lvl": 12,
+      "adv_level": 13578,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 27156,
+      "grand_total": 87639
+    },
+    {
+      "lvl": 13,
+      "adv_level": 17816,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 35632,
+      "grand_total": 123271
+    },
+    {
+      "lvl": 14,
+      "adv_level": 22892,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 45784,
+      "grand_total": 169055
+    },
+    {
+      "lvl": 15,
+      "adv_level": 28890,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 57780,
+      "grand_total": 226835
+    },
+    {
+      "lvl": 16,
+      "adv_level": 35896,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 71792,
+      "grand_total": 298627
+    },
+    {
+      "lvl": 17,
+      "adv_level": 43995,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 87990,
+      "grand_total": 386617
+    },
+    {
+      "lvl": 18,
+      "adv_level": 53276,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 106552,
+      "grand_total": 493169
+    },
+    {
+      "lvl": 19,
+      "adv_level": 63828,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 127656,
+      "grand_total": 620825
+    },
+    {
+      "lvl": 20,
+      "adv_level": 75741,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 151482,
+      "grand_total": 772307
+    },
+    {
+      "lvl": 21,
+      "adv_level": 89106,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 178212,
+      "grand_total": 950519
+    },
+    {
+      "lvl": 22,
+      "adv_level": 104015,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 208030,
+      "grand_total": 1158549
+    },
+    {
+      "lvl": 23,
+      "adv_level": 120562,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 241124,
+      "grand_total": 1399673
+    },
+    {
+      "lvl": 24,
+      "adv_level": 138839,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 277678,
+      "grand_total": 1677351
+    },
+    {
+      "lvl": 25,
+      "adv_level": 158941,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 317882,
+      "grand_total": 1995233
+    },
+    {
+      "lvl": 26,
+      "adv_level": 180964,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 361928,
+      "grand_total": 2357161
+    },
+    {
+      "lvl": 27,
+      "adv_level": 205004,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 410008,
+      "grand_total": 2767169
+    },
+    {
+      "lvl": 28,
+      "adv_level": 231158,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 462316,
+      "grand_total": 3229485
+    },
+    {
+      "lvl": 29,
+      "adv_level": 259524,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 519048,
+      "grand_total": 3748533
+    },
+    {
+      "lvl": 30,
+      "adv_level": 290199,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 580398,
+      "grand_total": 4328931
+    },
+    {
+      "lvl": 31,
+      "adv_level": 323283,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 646566,
+      "grand_total": 4975497
+    },
+    {
+      "lvl": 32,
+      "adv_level": 358875,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 717750,
+      "grand_total": 5693247
+    },
+    {
+      "lvl": 33,
+      "adv_level": 397076,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 794152,
+      "grand_total": 6487399
+    },
+    {
+      "lvl": 34,
+      "adv_level": 437985,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 875970,
+      "grand_total": 7363369
+    },
+    {
+      "lvl": 35,
+      "adv_level": 481705,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 963410,
+      "grand_total": 8326779
+    },
+    {
+      "lvl": 36,
+      "adv_level": 528338,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 1056676,
+      "grand_total": 9383455
+    },
+    {
+      "lvl": 37,
+      "adv_level": 577985,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 1155970,
+      "grand_total": 10539425
+    },
+    {
+      "lvl": 38,
+      "adv_level": 630750,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 1261500,
+      "grand_total": 11800925
+    },
+    {
+      "lvl": 39,
+      "adv_level": 686736,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 1373472,
+      "grand_total": 13174397
+    },
+    {
+      "lvl": 40,
+      "adv_level": 746048,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 1492096,
+      "grand_total": 14666493
+    },
+    {
+      "lvl": 41,
+      "adv_level": 808789,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 1617578,
+      "grand_total": 16284071
+    },
+    {
+      "lvl": 42,
+      "adv_level": 875065,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 1750130,
+      "grand_total": 18034201
+    },
+    {
+      "lvl": 43,
+      "adv_level": 944981,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 1889962,
+      "grand_total": 19924163
+    },
+    {
+      "lvl": 44,
+      "adv_level": 1018643,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 2037286,
+      "grand_total": 21961449
+    },
+    {
+      "lvl": 45,
+      "adv_level": 1096156,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 2192312,
+      "grand_total": 24153761
+    },
+    {
+      "lvl": 46,
+      "adv_level": 1177629,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 2355258,
+      "grand_total": 26509019
+    },
+    {
+      "lvl": 47,
+      "adv_level": 1263168,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 2526336,
+      "grand_total": 29035355
+    },
+    {
+      "lvl": 48,
+      "adv_level": 1352880,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 2705760,
+      "grand_total": 31741115
+    },
+    {
+      "lvl": 49,
+      "adv_level": 1466874,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 2893748,
+      "grand_total": 34634863
+    },
+    {
+      "lvl": 50,
+      "adv_level": 1545258,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 3090516,
+      "grand_total": 37725379
+    },
+    {
+      "lvl": 51,
+      "adv_level": 1648140,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 3296280,
+      "grand_total": 41021659
+    },
+    {
+      "lvl": 52,
+      "adv_level": 1755631,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 3511262,
+      "grand_total": 44532921
+    },
+    {
+      "lvl": 53,
+      "adv_level": 1867838,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 3735676,
+      "grand_total": 48268597
+    },
+    {
+      "lvl": 54,
+      "adv_level": 1984873,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 3969746,
+      "grand_total": 52238343
+    },
+    {
+      "lvl": 55,
+      "adv_level": 2106844,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 4213688,
+      "grand_total": 56452031
+    },
+    {
+      "lvl": 56,
+      "adv_level": 2248384,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 4496768,
+      "grand_total": 60948799
+    },
+    {
+      "lvl": 57,
+      "adv_level": 2396901,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 4793802,
+      "grand_total": 65742601
+    },
+    {
+      "lvl": 58,
+      "adv_level": 2552627,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 5105254,
+      "grand_total": 70847855
+    },
+    {
+      "lvl": 59,
+      "adv_level": 2715799,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 5431598,
+      "grand_total": 76279453
+    },
+    {
+      "lvl": 60,
+      "adv_level": 2886659,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 5773318,
+      "grand_total": 82052771
+    },
+    {
+      "lvl": 61,
+      "adv_level": 3065454,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 6130908,
+      "grand_total": 88183679
+    },
+    {
+      "lvl": 62,
+      "adv_level": 3252434,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 6504868,
+      "grand_total": 94688547
+    },
+    {
+      "lvl": 63,
+      "adv_level": 3447857,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 6895714,
+      "grand_total": 101584261
+    },
+    {
+      "lvl": 64,
+      "adv_level": 3651984,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 7303968,
+      "grand_total": 108888229
+    },
+    {
+      "lvl": 65,
+      "adv_level": 3865082,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 7730164,
+      "grand_total": 116618393
+    },
+    {
+      "lvl": 66,
+      "adv_level": 4087425,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 8174850,
+      "grand_total": 124793243
+    },
+    {
+      "lvl": 67,
+      "adv_level": 4319288,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 8638576,
+      "grand_total": 133431819
+    },
+    {
+      "lvl": 68,
+      "adv_level": 4560954,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 9121908,
+      "grand_total": 142553727
+    },
+    {
+      "lvl": 69,
+      "adv_level": 4812713,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 9625426,
+      "grand_total": 152179153
+    },
+    {
+      "lvl": 70,
+      "adv_level": 5074858,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 10149716,
+      "grand_total": 162328869
+    },
+    {
+      "lvl": 71,
+      "adv_level": 5347690,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 10695380,
+      "grand_total": 173024249
+    },
+    {
+      "lvl": 72,
+      "adv_level": 5631512,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 11263024,
+      "grand_total": 184287273
+    },
+    {
+      "lvl": 73,
+      "adv_level": 5926637,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 11853274,
+      "grand_total": 196140547
+    },
+    {
+      "lvl": 74,
+      "adv_level": 6233381,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 12466762,
+      "grand_total": 208607309
+    },
+    {
+      "lvl": 75,
+      "adv_level": 6552067,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 13104134,
+      "grand_total": 221711443
+    },
+    {
+      "lvl": 76,
+      "adv_level": 6883026,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 13766052,
+      "grand_total": 235477495
+    },
+    {
+      "lvl": 77,
+      "adv_level": 7226590,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 14453180,
+      "grand_total": 249930675
+    },
+    {
+      "lvl": 78,
+      "adv_level": 7583105,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 15166210,
+      "grand_total": 265096885
+    },
+    {
+      "lvl": 79,
+      "adv_level": 7952913,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 15905826,
+      "grand_total": 281002711
+    },
+    {
+      "lvl": 80,
+      "adv_level": 8336373,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 16672746,
+      "grand_total": 297675457
+    },
+    {
+      "lvl": 81,
+      "adv_level": 8733845,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 17467690,
+      "grand_total": 315143147
+    },
+    {
+      "lvl": 82,
+      "adv_level": 9145693,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 18291386,
+      "grand_total": 333434533
+    },
+    {
+      "lvl": 83,
+      "adv_level": 9572295,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 19144590,
+      "grand_total": 352579123
+    },
+    {
+      "lvl": 84,
+      "adv_level": 10014030,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 20028060,
+      "grand_total": 372607183
+    },
+    {
+      "lvl": 85,
+      "adv_level": 10471286,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 20942572,
+      "grand_total": 393549755
+    },
+    {
+      "lvl": 86,
+      "adv_level": 10944454,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 21888908,
+      "grand_total": 415438663
+    },
+    {
+      "lvl": 87,
+      "adv_level": 11433943,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 22864886,
+      "grand_total": 438306549
+    },
+    {
+      "lvl": 88,
+      "adv_level": 11940158,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 23880316,
+      "grand_total": 462186865
+    },
+    {
+      "lvl": 89,
+      "adv_level": 12463513,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 24927026,
+      "grand_total": 487113891
+    },
+    {
+      "lvl": 90,
+      "adv_level": 13004434,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 26008868,
+      "grand_total": 513122759
+    },
+    {
+      "lvl": 91,
+      "adv_level": 13563353,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 27126706,
+      "grand_total": 540249465
+    },
+    {
+      "lvl": 92,
+      "adv_level": 14140705,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 28281410,
+      "grand_total": 568530875
+    },
+    {
+      "lvl": 93,
+      "adv_level": 14736939,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 29473878,
+      "grand_total": 598004753
+    },
+    {
+      "lvl": 94,
+      "adv_level": 15352509,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 30705018,
+      "grand_total": 628709771
+    },
+    {
+      "lvl": 95,
+      "adv_level": 15987877,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 31975754,
+      "grand_total": 660685525
+    },
+    {
+      "lvl": 96,
+      "adv_level": 16643509,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 33287018,
+      "grand_total": 693972543
+    },
+    {
+      "lvl": 97,
+      "adv_level": 17319886,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 34639772,
+      "grand_total": 728612315
+    },
+    {
+      "lvl": 98,
+      "adv_level": 18017498,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 36034996,
+      "grand_total": 764647311
+    },
+    {
+      "lvl": 99,
+      "adv_level": 18736832,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 37473664,
+      "grand_total": 802120975
+    },
+    {
+      "lvl": 100,
+      "adv_level": 19478396,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 38956792,
+      "grand_total": 841077767
+    },
+    {
+      "lvl": 101,
+      "adv_level": 20514218,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 41028436,
+      "grand_total": 882106203
+    },
+    {
+      "lvl": 102,
+      "adv_level": 21598204,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 43196408,
+      "grand_total": 925302611
+    },
+    {
+      "lvl": 103,
+      "adv_level": 22732340,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 45464680,
+      "grand_total": 970767291
+    },
+    {
+      "lvl": 104,
+      "adv_level": 23918672,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 47837344,
+      "grand_total": 1018604635
+    },
+    {
+      "lvl": 105,
+      "adv_level": 25159326,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 50318652,
+      "grand_total": 1068923287
+    },
+    {
+      "lvl": 106,
+      "adv_level": 26456512,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 52913024,
+      "grand_total": 1121836311
+    },
+    {
+      "lvl": 107,
+      "adv_level": 27812496,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 55624992,
+      "grand_total": 1177461303
+    },
+    {
+      "lvl": 108,
+      "adv_level": 29229662,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 58459324,
+      "grand_total": 1235920627
+    },
+    {
+      "lvl": 109,
+      "adv_level": 30710452,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 61420904,
+      "grand_total": 1297341531
+    },
+    {
+      "lvl": 110,
+      "adv_level": 32257414,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 64514828,
+      "grand_total": 1361856359
+    },
+    {
+      "lvl": 111,
+      "adv_level": 33873180,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 67746360,
+      "grand_total": 1429602719
+    },
+    {
+      "lvl": 112,
+      "adv_level": 35560468,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 71120936,
+      "grand_total": 1500723655
+    },
+    {
+      "lvl": 113,
+      "adv_level": 37322116,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 74644232,
+      "grand_total": 1575367887
+    },
+    {
+      "lvl": 114,
+      "adv_level": 39161048,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 78322096,
+      "grand_total": 1653689983
+    },
+    {
+      "lvl": 115,
+      "adv_level": 41080296,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 82160592,
+      "grand_total": 1735850575
+    },
+    {
+      "lvl": 116,
+      "adv_level": 43082996,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 86165992,
+      "grand_total": 1822016567
+    },
+    {
+      "lvl": 117,
+      "adv_level": 45172404,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 90344808,
+      "grand_total": 1912361375
+    },
+    {
+      "lvl": 118,
+      "adv_level": 47351880,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 94703760,
+      "grand_total": 2007065135
+    },
+    {
+      "lvl": 119,
+      "adv_level": 49624916,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 99249832,
+      "grand_total": 2106314967
+    },
+    {
+      "lvl": 120,
+      "adv_level": 51995124,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 103990248,
+      "grand_total": 2210305215
+    },
+    {
+      "lvl": 121,
+      "adv_level": 53397272,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 106796544,
+      "grand_total": 2317101759
+    },
+    {
+      "lvl": 122,
+      "adv_level": 54827092,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 109654184,
+      "grand_total": 2426755943
+    },
+    {
+      "lvl": 123,
+      "adv_level": 56281860,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 112563720,
+      "grand_total": 2539319663
+    },
+    {
+      "lvl": 124,
+      "adv_level": 57762808,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 115525616,
+      "grand_total": 2654845279
+    },
+    {
+      "lvl": 125,
+      "adv_level": 59270196,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 118540392,
+      "grand_total": 2773385671
+    },
+    {
+      "lvl": 126,
+      "adv_level": 60804268,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 121608536,
+      "grand_total": 2894994207
+    },
+    {
+      "lvl": 127,
+      "adv_level": 62365284,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 124730568,
+      "grand_total": 3019724775
+    },
+    {
+      "lvl": 128,
+      "adv_level": 63953492,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 127906984,
+      "grand_total": 3147631759
+    },
+    {
+      "lvl": 129,
+      "adv_level": 65569136,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 131138272,
+      "grand_total": 3278770031
+    },
+    {
+      "lvl": 130,
+      "adv_level": 67212480,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 134424960,
+      "grand_total": 3413194991
+    },
+    {
+      "lvl": 131,
+      "adv_level": 68883768,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 137767536,
+      "grand_total": 3550962527
+    },
+    {
+      "lvl": 132,
+      "adv_level": 70583264,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 141166528,
+      "grand_total": 3692129055
+    },
+    {
+      "lvl": 133,
+      "adv_level": 72311200,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 144622400,
+      "grand_total": 3836751455
+    },
+    {
+      "lvl": 134,
+      "adv_level": 74067864,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 148135728,
+      "grand_total": 3984887183
+    },
+    {
+      "lvl": 135,
+      "adv_level": 75853472,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 151706944,
+      "grand_total": 4136594127
+    },
+    {
+      "lvl": 136,
+      "adv_level": 77668288,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 155336576,
+      "grand_total": 4291960703
+    },
+    {
+      "lvl": 137,
+      "adv_level": 79512592,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 159025184,
+      "grand_total": 4450955887
+    },
+    {
+      "lvl": 138,
+      "adv_level": 81386616,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 162773232,
+      "grand_total": 4613729119
+    },
+    {
+      "lvl": 139,
+      "adv_level": 83290608,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 166581216,
+      "grand_total": 4780310335
+    },
+    {
+      "lvl": 140,
+      "adv_level": 85224840,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 170449680,
+      "grand_total": 4950760015
+    },
+    {
+      "lvl": 141,
+      "adv_level": 87189568,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 174379136,
+      "grand_total": 5125139151
+    },
+    {
+      "lvl": 142,
+      "adv_level": 89185032,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 178370064,
+      "grand_total": 5303509215
+    },
+    {
+      "lvl": 143,
+      "adv_level": 91211496,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 182422992,
+      "grand_total": 5485932207
+    },
+    {
+      "lvl": 144,
+      "adv_level": 93269224,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 186538448,
+      "grand_total": 5672470655
+    },
+    {
+      "lvl": 145,
+      "adv_level": 95358448,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 190716896,
+      "grand_total": 5863187551
+    },
+    {
+      "lvl": 146,
+      "adv_level": 97479464,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 194958928,
+      "grand_total": 6058146479
+    },
+    {
+      "lvl": 147,
+      "adv_level": 99632480,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 199264960,
+      "grand_total": 6257411439
+    },
+    {
+      "lvl": 148,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 6457411439
+    },
+    {
+      "lvl": 149,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 6657411439
+    },
+    {
+      "lvl": 150,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 6857411439
+    },
+    {
+      "lvl": 151,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 7057411439
+    },
+    {
+      "lvl": 152,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 7257411439
+    },
+    {
+      "lvl": 153,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 7457411439
+    },
+    {
+      "lvl": 154,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 7657411439
+    },
+    {
+      "lvl": 155,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 7857411439
+    },
+    {
+      "lvl": 156,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 8057411439
+    },
+    {
+      "lvl": 157,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 8257411439
+    },
+    {
+      "lvl": 158,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 8457411439
+    },
+    {
+      "lvl": 159,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 8657411439
+    },
+    {
+      "lvl": 160,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 8857411439
+    },
+    {
+      "lvl": 161,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 9057411439
+    },
+    {
+      "lvl": 162,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 9257411439
+    },
+    {
+      "lvl": 163,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 9457411439
+    },
+    {
+      "lvl": 164,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 9657411439
+    },
+    {
+      "lvl": 165,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 9857411439
+    },
+    {
+      "lvl": 166,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 10057411439
+    },
+    {
+      "lvl": 167,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 10257411439
+    },
+    {
+      "lvl": 168,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 10457411439
+    },
+    {
+      "lvl": 169,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 10657411439
+    },
+    {
+      "lvl": 170,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 10857411439
+    },
+    {
+      "lvl": 171,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 11057411439
+    },
+    {
+      "lvl": 172,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 11257411439
+    },
+    {
+      "lvl": 173,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 11457411439
+    },
+    {
+      "lvl": 174,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 11657411439
+    },
+    {
+      "lvl": 175,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 11857411439
+    },
+    {
+      "lvl": 176,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 12057411439
+    },
+    {
+      "lvl": 177,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 12257411439
+    },
+    {
+      "lvl": 178,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 12457411439
+    },
+    {
+      "lvl": 179,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 12657411439
+    },
+    {
+      "lvl": 180,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 12857411439
+    },
+    {
+      "lvl": 181,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 13057411439
+    },
+    {
+      "lvl": 182,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 13257411439
+    },
+    {
+      "lvl": 183,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 13457411439
+    },
+    {
+      "lvl": 184,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 13657411439
+    },
+    {
+      "lvl": 185,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 13857411439
+    },
+    {
+      "lvl": 186,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 14057411439
+    },
+    {
+      "lvl": 187,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 14257411439
+    },
+    {
+      "lvl": 188,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 14457411439
+    },
+    {
+      "lvl": 189,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 14657411439
+    },
+    {
+      "lvl": 190,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 14857411439
+    },
+    {
+      "lvl": 191,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 15057411439
+    },
+    {
+      "lvl": 192,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 15257411439
+    },
+    {
+      "lvl": 193,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 15457411439
+    },
+    {
+      "lvl": 194,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 15657411439
+    },
+    {
+      "lvl": 195,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 15857411439
+    },
+    {
+      "lvl": 196,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 16057411439
+    },
+    {
+      "lvl": 197,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 16257411439
+    },
+    {
+      "lvl": 198,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 16457411439
+    },
+    {
+      "lvl": 199,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 16657411439
+    },
+    {
+      "lvl": 200,
+      "adv_level": 100000000,
+      "guild_level": 9,
+      "_repeated_from_previous_row": [
+        "guild_level"
+      ],
+      "sub_total": 200000000,
+      "grand_total": 16857411439
+    }
+  ],
+  "level_count": 200
+}

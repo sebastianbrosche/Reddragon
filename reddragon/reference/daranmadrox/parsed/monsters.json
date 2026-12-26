@@ -1,0 +1,2712 @@
+{
+  "source_url": "http://daranmadrox.batcave.net/games/iom/monsters/",
+  "local_path": "raw/monsters/index.html",
+  "last_updated": "Last Updated: November 11, 2013",
+  "section_count": 16,
+  "monster_rows": 273,
+  "sections": [
+    {
+      "anchor": "gossamer",
+      "tables": [
+        {
+          "columns": [
+            "Name",
+            "Respawn",
+            "Strength",
+            "Align",
+            "Aggro",
+            "Protections",
+            "Notes"
+          ],
+          "items": [
+            {
+              "name": "acrobat",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Antoach",
+              "respawn": "*",
+              "strength": "?",
+              "align": "Satanic",
+              "aggro": "Yes",
+              "protections": "?",
+              "notes": "*Summoned by the Azarian Attack event"
+            },
+            {
+              "name": "Atnas",
+              "respawn": "?*",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "*Found in a seasonal area"
+            },
+            {
+              "name": "Beast Within",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "Tank-(G.Acid|L.Asphyx|L.Phys) Party-(G.Acid)",
+              "notes": "Room deals acid damage | Summons beasts-must kill | 'climb tongue' to leave"
+            },
+            {
+              "name": "Bert",
+              "respawn": "*",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "*Summoned by Grimtooth"
+            },
+            {
+              "name": "Cerberus",
+              "respawn": "*",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "*Summoned by the Escape From Hell event"
+            },
+            {
+              "name": "Cheshire Cat",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "Killable only by levels 15 and below"
+            },
+            {
+              "name": "crystal dragon",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Fire) Party-(G.Fire|L.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "Druid Of The Old Nature",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Ernie",
+              "respawn": "*",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "*Summoned by Grimtooth | Drops the key to Grimtooth's office"
+            },
+            {
+              "name": "Fenris Wolf",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Giant King",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Evil",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Fire) Party-(G.Fire)",
+              "notes": "none"
+            },
+            {
+              "name": "Grimtooth",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "Summons Bert/Ernie & runs at ~50% hps | Bert/Ernie-must kill | guards-don't kill"
+            },
+            {
+              "name": "Grinch",
+              "respawn": "?*",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "*Found in a seasonal area"
+            },
+            {
+              "name": "huge cat guard",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Huge Spidranox",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Satanic",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Acid)",
+              "notes": "none"
+            },
+            {
+              "name": "illium city guard",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Jack Skellington",
+              "respawn": "?*",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "*Found in a seasonal area"
+            },
+            {
+              "name": "Jingles",
+              "respawn": "*",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "*Summoned by the Circus event"
+            },
+            {
+              "name": "King Crystal Dragon",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Fire|L.Phys) Party-(G.Fire)",
+              "notes": "none"
+            },
+            {
+              "name": "King Gungor",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "Assisted by/assists Queen Kitan"
+            },
+            {
+              "name": "Komodo Dragon",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Very Evil",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Kraag",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Evil",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Lord Hagworth",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Very Evil",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Mistweaver",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Holy Man",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Poi|L.Unh)",
+              "notes": "none"
+            },
+            {
+              "name": "monkey",
+              "respawn": "*",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "none",
+              "notes": "*Summoned by the Circus event"
+            },
+            {
+              "name": "Ozymandius",
+              "respawn": "*",
+              "strength": "?",
+              "align": "Satanic",
+              "aggro": "no",
+              "protections": "Tank-(G.Phys|L.Unh) Party-(?L.Fire?|IW)",
+              "notes": "*Summoned by the Shirija's Conquest event | Stuns you when you look at him"
+            },
+            {
+              "name": "Queen Kitan",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "Assisted by/assists King Gungor"
+            },
+            {
+              "name": "Raena",
+              "respawn": "*",
+              "strength": "?",
+              "align": "Sli.Good",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "*Summoned by the Healer event"
+            },
+            {
+              "name": "Superfluff",
+              "respawn": "*",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "*Summoned by the Carebear Invasion event"
+            },
+            {
+              "name": "Terse",
+              "respawn": "*",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "*Summoned by the Tesseract event"
+            },
+            {
+              "name": "Trec",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "Tracks very well"
+            },
+            {
+              "name": "Wererat Assassin",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Xanathar",
+              "respawn": "*",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "Tank-(G.Phys|L.Mag) Party-(?L.Fire?)",
+              "notes": "*Summoned by the Beholder event"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "anchor": "oddworld",
+      "tables": [
+        {
+          "columns": [
+            "Name",
+            "Respawn",
+            "Strength",
+            "Align",
+            "Aggro",
+            "Protections",
+            "Notes"
+          ],
+          "items": [
+            {
+              "name": "Anubis",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "beholder",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "bullfrog",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Sli.Evil",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Captain Sinister",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Demon Beaver Zombie",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Sli.Evil",
+              "aggro": "?",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Demon Vice President",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Doctor Kadavre",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Demonic",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Psi|L.Unh) Party-(G.Unh|L.Fire|L.Psi)",
+              "notes": "Room does unholy damage"
+            },
+            {
+              "name": "Dula'sha",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "Blocks the way out"
+            },
+            {
+              "name": "Emperor Shihuang",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Sli.Evil",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Elec)",
+              "notes": "none"
+            },
+            {
+              "name": "Highland Keep Priest",
+              "respawn": "?",
+              "strength": "57200",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Highland Keep Wizard",
+              "respawn": "?",
+              "strength": "57200",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Hive Mother",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Psi)",
+              "notes": "Assisting beholders-must kill"
+            },
+            {
+              "name": "Horus",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Isis",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Fire)",
+              "notes": "none"
+            },
+            {
+              "name": "Janitor",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Saint",
+              "aggro": "Yes",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Large Black Beast",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Very Evil",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Mak Toshan",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Demonic",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Fire|L.Unh) Party-(G.Phys|L.Unh)",
+              "notes": "none"
+            },
+            {
+              "name": "Mean Looking Orderly",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "Evil",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "Nefertitti",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Asphyx) Party-(G.Asphyx)",
+              "notes": "none"
+            },
+            {
+              "name": "patient",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "Sli.Good",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "pawn",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Philip",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Good",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Re",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Sli.Evil",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Satan, CEO",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Fire|L.Unh) Party-(G.Fire|L.Unh)",
+              "notes": "Room does fire damage"
+            },
+            {
+              "name": "Seth",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Sekhmet",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "anchor": "misty",
+      "tables": [
+        {
+          "columns": [
+            "Name",
+            "Respawn",
+            "Strength",
+            "Align",
+            "Aggro",
+            "Protections",
+            "Notes"
+          ],
+          "items": [
+            {
+              "name": "aiel man",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Amano",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "Tank-(G.Phys|L.Elec|L.Psi)",
+              "notes": "none"
+            },
+            {
+              "name": "Bad Ash",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Sli.Evil",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "bloody trolloc",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "Very Evil",
+              "aggro": "Yes",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "captain",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Captain Dyson",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "Tank-(G.Phys|L.Psi)",
+              "notes": "none"
+            },
+            {
+              "name": "Chenzui",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Chimera",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Demonic",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Poi)",
+              "notes": "Chimera's heads deal fire/poi/psi damage Summons a phoenix/lion/serpent-must kill"
+            },
+            {
+              "name": "Chysle Prous",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Cold|HW) Party-(HW)",
+              "notes": "none"
+            },
+            {
+              "name": "daycare infant",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no*",
+              "protections": "none",
+              "notes": "Baby Tiamat is aggressive"
+            },
+            {
+              "name": "drow",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "elf",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Fade",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Fe",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Asphyx|L.Elec) Party-(G.Asphyx|L.Elec|L.Mag)",
+              "notes": "none"
+            },
+            {
+              "name": "Fraenz",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Mag|L.Unh) Party-(G.Phys|L.Mag|L.Unh)",
+              "notes": "Summons high abom/zombie/wraith Damage to familiars heals Fraenz | Damage to Fraenz transfers to familiars Skeleton assisters-don't kill | High familiar assisters-must kill"
+            },
+            {
+              "name": "Golem",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Mino Tank-(G.Psi|L.Mag|L.Phys) Other Tank-(G.Mag|L.Psi|L.Phys) Party-(G.Mag)",
+              "notes": "3 forms"
+            },
+            {
+              "name": "Good Ash",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Sli.Good",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Grey Man",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "King Arthur",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Sli.Good",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Cold|L.Elec)",
+              "notes": "Guards-must kill"
+            },
+            {
+              "name": "Kintzu",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Psi)",
+              "notes": "none"
+            },
+            {
+              "name": "lizardman gate guard",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "*Yes",
+              "protections": "Tank-(G.Phys)",
+              "notes": "*Becomes aggressive after a round upon entering the room"
+            },
+            {
+              "name": "lizardman warrior",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "Lord Gangrael",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Demonic",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "Must be dragged/tracked out into the hallway"
+            },
+            {
+              "name": "Lucius",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Very Evil",
+              "aggro": "Yes",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "massive trolloc",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "Very Evil",
+              "aggro": "Yes",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "master",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Master Felong",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Mithren",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "Morgrath",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Poi) Party-(L.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "paladin",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys)",
+              "notes": "Random assists"
+            },
+            {
+              "name": "pirate",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "Evil",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys)",
+              "notes": "Random assists"
+            },
+            {
+              "name": "Quickwood Tree",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Red Knight",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Schizomycetes",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Acid|L.Asphyx) Party-(G.Asphyx|L.Acid)",
+              "notes": "***Quest Mob"
+            },
+            {
+              "name": "Sting",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Sushin",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Evil",
+              "aggro": "no",
+              "protections": "Tank-(G.Phys|L.Fire) Party-(G.Fire)",
+              "notes": "2 forms"
+            },
+            {
+              "name": "Whisper",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Wii",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Unh)",
+              "notes": "Drops one of the keys to Fraenz"
+            },
+            {
+              "name": "Woo",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Fire|L.Mag)",
+              "notes": "Drops one of the keys to Fraenz"
+            },
+            {
+              "name": "Wraith Champion",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Evil",
+              "aggro": "Yes",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Xacthar",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Mag)",
+              "notes": "none"
+            },
+            {
+              "name": "Zurgath",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "Snake-must kill"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "anchor": "hyboria",
+      "tables": [
+        {
+          "columns": [
+            "Name",
+            "Respawn",
+            "Strength",
+            "Align",
+            "Aggro",
+            "Protections",
+            "Notes"
+          ],
+          "items": [
+            {
+              "name": "Black Priest Of Mitra",
+              "respawn": "*~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "none",
+              "protections": "?",
+              "notes": "Random colors respawn"
+            },
+            {
+              "name": "Book Keeper",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Brown Priest Of Mitra",
+              "respawn": "*~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "*Random colors respawn"
+            },
+            {
+              "name": "Chief Beast",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "dragon",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "none",
+              "protections": "Tank-(G.Phys|L.Fire) Party-(L.Fire)",
+              "notes": "no"
+            },
+            {
+              "name": "Elven Lord",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Frith",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Holy) Party-(G.Holy)",
+              "notes": "none"
+            },
+            {
+              "name": "Galadriel",
+              "respawn": "?",
+              "strength": "?",
+              "align": "God Like",
+              "aggro": "no",
+              "protections": "Tank-(G.Phys|L.Holy) Party-(G.Unh)",
+              "notes": "Aesthel-must kill first | Elindel-must kill second"
+            },
+            {
+              "name": "Green Priest Of Mitra",
+              "respawn": "*~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "*Random colors respawn"
+            },
+            {
+              "name": "grey-clad elf",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Guardian Monk",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Head Priest (black)",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Head Priest (blue)",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Head Priest (red)",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Herald",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.phys) Party-(G.Phys)",
+              "notes": "able to insta-kill players under level 100"
+            },
+            {
+              "name": "Holy Mother",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Holy|L.Fire|L.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "King Gannondorf",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Fire) Party-(G.Fire)",
+              "notes": "Tracks really well"
+            },
+            {
+              "name": "kozaki bandit",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "none",
+              "notes": "Chance to track"
+            },
+            {
+              "name": "Kozaki Overlord",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Sli.Evil",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "Summons two griffon assisters"
+            },
+            {
+              "name": "Link",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Elec)",
+              "notes": "none"
+            },
+            {
+              "name": "lizalfo",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Lizardman God",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Asphyx|L.Unh) Party-(G.Phys|L.Fire)",
+              "notes": "Summons guardians-must kill Son Of Lizardman God assists-must kill before God"
+            },
+            {
+              "name": "Lizardman High Priest",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Mirror Image",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Acid|L.Fire|L.Poi) Party-(G.blasting dtype)",
+              "notes": "Makes healers cast chant of the high priest at himself | Banishes when more than 8 players are in the room with him"
+            },
+            {
+              "name": "Nimrodel",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Primordial Ooze",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Acid|L.Asphyx)",
+              "notes": "none"
+            },
+            {
+              "name": "Red Eagle Guard",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Scottsberry",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "none",
+              "notes": "Killable only by levels 15 and below"
+            },
+            {
+              "name": "Trainer",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "Sli.Evil",
+              "aggro": "no",
+              "protections": "Tank-(G.Phys|L.blasting_dtype) Party-(G.blasting_dtype)",
+              "notes": "none"
+            },
+            {
+              "name": "troll",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "Evil",
+              "aggro": "no",
+              "protections": "Tank-(G.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "turanian warrior",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "White Priest Of Mitra",
+              "respawn": "*~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "*Random colors respawn"
+            },
+            {
+              "name": "Wicked Witch",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Fire|L.Psi) Party-(L.Fire)",
+              "notes": "none"
+            },
+            {
+              "name": "Xetrov",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Elec|L.Fire) Healer-(G.Elec|L.Fire|L.Phys) Party-(G.Phys|L.Fire)",
+              "notes": "Healers take special damage | Healers summoned upon distant healing Healer spells can deal damage instead of healing"
+            },
+            {
+              "name": "Yellow Priest Of Mitra",
+              "respawn": "*~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "*Random colors respawn"
+            },
+            {
+              "name": "Zelda",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Cold)",
+              "notes": "none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "anchor": "blackavar",
+      "tables": [
+        {
+          "columns": [
+            "Name",
+            "Respawn",
+            "Strength",
+            "Align",
+            "Aggro",
+            "Protections",
+            "Notes"
+          ],
+          "items": [
+            {
+              "name": "Air Mage",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Ancient Cave Wyvern",
+              "respawn": "?",
+              "strength": "*",
+              "align": "Very Evil",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Acid|L.Phys|L.Poi) Party-(G.Phys|L.Fire)",
+              "notes": "*Four possible sizes | Largest almost immune to Mind Vortex"
+            },
+            {
+              "name": "Aquaria",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Good",
+              "aggro": "?",
+              "protections": "Tank-(G.Cold|L.Elec|L.Phys) Party-(G.Cold|L.Elec)",
+              "notes": "none"
+            },
+            {
+              "name": "Arabidopsis",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Fire|L.Mag) Party-(L.Fire|L.Mag)",
+              "notes": "none"
+            },
+            {
+              "name": "Banin",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Ben Di Ho",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Cold|L.Fire) Party-(?)",
+              "notes": "none"
+            },
+            {
+              "name": "Chrysophace",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Dargoth",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Asphyx) Party-(G.Asphyx|L.Elec|L.Mag)",
+              "notes": "none"
+            },
+            {
+              "name": "Death Knight",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Demonic",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Demon",
+              "respawn": "*",
+              "strength": "?",
+              "align": "Satanic",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "*Summoned by Highland Keep Priest"
+            },
+            {
+              "name": "Dracula",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Unh|L.Phys) Party-(L.Fire)",
+              "notes": "Flees area during the day | Blocks the way to Nosferatu"
+            },
+            {
+              "name": "Draejar",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Demonic",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "Need orb from castle ledge to get to him"
+            },
+            {
+              "name": "dryad",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Earth Mage",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "elf maiden",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Fire Mage",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Frank",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Frankenstein",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Satanic",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Unh) Party-(G.Phys)",
+              "notes": "'say Bob says: <password>' to open the forcefield"
+            },
+            {
+              "name": "Gargantua",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Acid|L.Poi) Party-(L.Acid|L.Poi)",
+              "notes": "none"
+            },
+            {
+              "name": "Ghazi",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "Tank-(G.Mag|L.Phys) Party-(G.Mag|L.Asphyx)",
+              "notes": "Guards-must kill first"
+            },
+            {
+              "name": "giant",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Harishu",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Highland Keep Priest",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "Summons Demon at ~20% hps"
+            },
+            {
+              "name": "Jark",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Holy Man",
+              "aggro": "no",
+              "protections": "Tank-(G.Phys|L.Fire|L.Unh)",
+              "notes": "Causes party to flee"
+            },
+            {
+              "name": "King Geoffrey",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Demonic",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Fire|L.Elec) Party-(L.Unh)",
+              "notes": "Says the password to Frankenstein on death"
+            },
+            {
+              "name": "King's friend",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "King Ynnek",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "Evil",
+              "aggro": "no",
+              "protections": "Tank-(G.Phys|L.Asphyx|L.Holy) Party-(G.Asphyx|L.Holy|L.Mag)",
+              "notes": "none"
+            },
+            {
+              "name": "Lady Anne",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Lavos",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Fire|L.Phys) Party-(G.Fire|L.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "Lord Shin Seng",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Holy Man",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Acid|L.Poi)",
+              "notes": "Tries to run at ~40% hps"
+            },
+            {
+              "name": "Master Conjurer",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Evil",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Mindflayer Elder",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Holy Man",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "Blasts bravo evoker non-protted dtypes Drops chalice to get to Mindflayer God"
+            },
+            {
+              "name": "Mindflayer God",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Demonic",
+              "aggro": "?",
+              "protections": "Tank-(G.Psi|L.Fire|L.Unh)",
+              "notes": "Unstoppable banish | Blasts bravo evoker non-protted dtypes Damages mindflayers"
+            },
+            {
+              "name": "ninja in-training",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Nosferatu",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "Vampires assist | Summons the vampires from castle"
+            },
+            {
+              "name": "Phantom Of The Opera",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Pit Fiend",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Poi|L.Unh) Party-(G.Poi)",
+              "notes": "none"
+            },
+            {
+              "name": "pogoda guard",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Queen Ce'noba",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Holy)",
+              "notes": "none"
+            },
+            {
+              "name": "Namtrac",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Queen Vrille",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Quintarius",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "Banishes anyone that doesn't navigate the maze"
+            },
+            {
+              "name": "Roc",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Poi)",
+              "notes": "none"
+            },
+            {
+              "name": "Shen Seng's Elite Guard",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Thundera",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Good",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Elec|L.Phys) Party-(G.Elec|IW)",
+              "notes": "none"
+            },
+            {
+              "name": "trobbit",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "none",
+              "notes": "Blocks the way to Stone Hedge"
+            },
+            {
+              "name": "tursiuan guard",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Typhoon",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Asphyx|L.Phys) Party-(G.Asphyx)",
+              "notes": "none"
+            },
+            {
+              "name": "vampire",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Unh)",
+              "notes": "Random assists"
+            },
+            {
+              "name": "Water Dragon",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Cold|L.Poi) Party-(G.Cold|L.Poi)",
+              "notes": "none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "anchor": "emerald",
+      "tables": [
+        {
+          "columns": [
+            "Name",
+            "Respawn",
+            "Strength",
+            "Align",
+            "Aggro",
+            "Protections",
+            "Notes"
+          ],
+          "items": [
+            {
+              "name": "Ainvar",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Sli.Good",
+              "aggro": "?",
+              "protections": "Tank-(?) Party-(?)",
+              "notes": "none"
+            },
+            {
+              "name": "Calatin",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Evil",
+              "aggro": "?",
+              "protections": "Tank-(?) Party-(?)",
+              "notes": "none"
+            },
+            {
+              "name": "Calvin",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Elec|L.Unh) Party-(G.Fire)",
+              "notes": "none"
+            },
+            {
+              "name": "Captain Baldwin",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "*Yes",
+              "protections": "?",
+              "notes": "*Chance to be Aggressive"
+            },
+            {
+              "name": "Cormac",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Sli.Good",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Poi) Party-(G.Poi)",
+              "notes": "none"
+            },
+            {
+              "name": "Crommlach",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Sli.Good",
+              "aggro": "?",
+              "protections": "Tank-(?) Party-(?)",
+              "notes": "none"
+            },
+            {
+              "name": "Cuculain",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Poi)",
+              "notes": "none"
+            },
+            {
+              "name": "Death Knight",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "In-room description is 'Suit Of Full Platemail'"
+            },
+            {
+              "name": "earthfast guard",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Feral Death Sheep",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Gigantic Creature",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Satanic",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Grithmal",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Demonic",
+              "aggro": "?",
+              "protections": "Tank-(G.Cold|L.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "Hag",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Fire)",
+              "notes": "Blocks way out | Has an SP drain special"
+            },
+            {
+              "name": "Hanesa",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Asphyx|L.Poi) Party-(G.Asphyx)",
+              "notes": "none"
+            },
+            {
+              "name": "Inigo Montoya",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "2 forms"
+            },
+            {
+              "name": "Lord Blackmon",
+              "respawn": "~1 hour",
+              "strength": "666666",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Fire|HW) 1st form Tank-(L.Unh) - 2nd form tank-(L.Asphyx)",
+              "notes": "Relocates to a different location on 1st form death 2nd form has two assisters-must kill twice | 2nd form has fear special 2nd form outside/death ritual one north"
+            },
+            {
+              "name": "Lorthren",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Asphyx|L.Unh)",
+              "notes": "none"
+            },
+            {
+              "name": "Mantisman Leader",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Demonic",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Fire) Party-(L.Fire)",
+              "notes": "none"
+            },
+            {
+              "name": "Morrigu",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Evil",
+              "aggro": "?",
+              "protections": "Tank-(?) Party-(?)",
+              "notes": "none"
+            },
+            {
+              "name": "Pitch Black Demon",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "none",
+              "notes": "Assists Smoke Demon | Blocks the way out of the room"
+            },
+            {
+              "name": "Quark",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Cold|L.Mag) Party-(G.Cold)",
+              "notes": "none"
+            },
+            {
+              "name": "Rnarg",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Demonic",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Asphyx|L.Unh)",
+              "notes": "none"
+            },
+            {
+              "name": "Slaine",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Psi|L.Elec L.Asphyx or L.Phys) Party-(G.Psi L.Asphyx or L.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "Smoke Demon",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Poi|L.Unh) Party-(G.Unh|L.Poi)",
+              "notes": "Outside/death ritual one east | No-Nav room Reduces tank's parry to 0 | Does damage to healers Massive unholy damage special at ~30% hps"
+            },
+            {
+              "name": "Torg",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Demonic",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Turlach",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Very Evil",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Fire|HW) Party-(G.Poi|L.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "Wesley",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Saint",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Poi) Party-(L.Poi)",
+              "notes": "none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "anchor": "darkcaverns",
+      "tables": [
+        {
+          "columns": [
+            "Name",
+            "Respawn",
+            "Strength",
+            "Align",
+            "Aggro",
+            "Protections",
+            "Notes"
+          ],
+          "items": [
+            {
+              "name": "Chara",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Fire) Party-(G.Fire)",
+              "notes": "Room deals fire damage"
+            },
+            {
+              "name": "Elite Warrior",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Very Evil",
+              "aggro": "Yes",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "fire army soldier",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Fire)",
+              "notes": "none"
+            },
+            {
+              "name": "Fire Warlord",
+              "respawn": "24 hours",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Fire)",
+              "notes": "none"
+            },
+            {
+              "name": "High Priestess",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "Summons Yochlol at ~40% hps"
+            },
+            {
+              "name": "Lloth",
+              "respawn": "24 hours",
+              "strength": "?",
+              "align": "Very Evil",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Psi|L.Unh|HW) Party-(G.Unh|L.Psi)",
+              "notes": "3 forms at ~50% hps | 1st and 3rd forms SP/EP drain"
+            },
+            {
+              "name": "Lord Sear",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Fire|L.Phys) Party-(G.Fire|L.Phys|L.Poi)",
+              "notes": "Chance to track"
+            },
+            {
+              "name": "Matron Mother",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "Summons Yochlol at ~40% hps"
+            },
+            {
+              "name": "Ologhai",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Satanic",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys) Party-(G.Phys)",
+              "notes": "Wear helmet from urukhai to stop insta-kill special"
+            },
+            {
+              "name": "Ruby",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "?",
+              "notes": "Tracks really well"
+            },
+            {
+              "name": "Skeleton",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys)",
+              "notes": "'search pile' many times after skeleton death for hidden items"
+            },
+            {
+              "name": "Tiamat",
+              "respawn": "24 hours",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Fire|L.Unh) Party-(G.blasting dtype|L.Unh)",
+              "notes": "Summons dragon assisters at every ~15% hps | Dragon assisters-must kill"
+            },
+            {
+              "name": "urukhai",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "none",
+              "notes": "none"
+            },
+            {
+              "name": "Vul",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Fire) Party-(G.Fire)",
+              "notes": "Tracks | Summons tracking flame familiars"
+            },
+            {
+              "name": "Yochlol",
+              "respawn": "*",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "*Summoned by High Priestess/Matron Mother | Immune to spell damage"
+            },
+            {
+              "name": "Zatea",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Demonic",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Poi|L.Psi) Party-(G.Psi) Healer-(IW)",
+              "notes": "Healers take damage/stun"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "anchor": "everrest",
+      "tables": [
+        {
+          "columns": [
+            "Name",
+            "Respawn",
+            "Strength",
+            "Align",
+            "Aggro",
+            "Protections",
+            "Notes"
+          ],
+          "items": [
+            {
+              "name": "Arko",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Unh|L.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "balrog",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Fire|L.Unh) Party-(G.Fire|L.Asphyx|L.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "Bull-like Youkai",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Fire|L.Unh|HW) Party-(G.Phys|L.Fire)",
+              "notes": "Banishes randomly upon stun"
+            },
+            {
+              "name": "glabrezu",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Fire|L.Unh) Party-(G.Fire|L.Asphyx|L.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "Inuyasha",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Kritaris",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Macklin",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "Drops key to get to Zapakalethe"
+            },
+            {
+              "name": "mage adventurer",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Naraku",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Acid|L.Unh) Party-(G.Phys|L.Acid|L.Unh)",
+              "notes": "Putrid drink to counter insane regen special"
+            },
+            {
+              "name": "Ooze",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Acid|L.Poi)",
+              "notes": "Ooze's room only nav/rev room in Cave Of The Lost"
+            },
+            {
+              "name": "pit fiend",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "Tank-(G.Phys|L.Fire|L.Unh) Party-(G.Fire|L.Asphyx|L.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "Quin-ja",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Poi|L.random dtype) Party-(G.random dtype)",
+              "notes": "Immune to nightmares"
+            },
+            {
+              "name": "red lizard",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "Tank-(G.Phys|L.Poi|L.Elec) Party-(G.Phys|L.blasting dtype)",
+              "notes": "Reflect special"
+            },
+            {
+              "name": "swamp creature",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "Tank-(G.Phys|L.Acid) Party-(G.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "swamp snake",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "Tank-(G.Phys|L.Poi) Party-(G.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "swamp spider",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "Tank-(G.Phys|L.Poi) Party-(G.Phys)",
+              "notes": "none"
+            },
+            {
+              "name": "youkai",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "Yes",
+              "protections": "?",
+              "notes": "none"
+            },
+            {
+              "name": "Yura",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Demonic",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Asphyx) Party-(G.Asphyx|L.Phys)",
+              "notes": "Res/Vulns shift as damage is dealth"
+            },
+            {
+              "name": "Zapakelethe",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "*Yes",
+              "protections": "Tank-(G.Poi|L.Mag|L.Phys) Party-(G.Poi)",
+              "notes": "*Chance to be Aggresive | Summons mephits/imps assisters-must kill"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "anchor": "sombre",
+      "tables": [
+        {
+          "columns": [
+            "Name",
+            "Respawn",
+            "Strength",
+            "Align",
+            "Aggro",
+            "Protections",
+            "Notes"
+          ],
+          "items": [
+            {
+              "name": "Daniel",
+              "respawn": "*",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "*Summoned by Duke Morkov | Assists Duke Morkov"
+            },
+            {
+              "name": "Duke Morkov",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Cold) Party-(L.Cold)",
+              "notes": "Summons assisters-must kill"
+            },
+            {
+              "name": "Iselin",
+              "respawn": "*",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Elec|L.Fire) Party-(G.Fire|L.Elec)",
+              "notes": "*Summoned by Duke Morkov | Summons faeries-must kill ASAP | Assists Duke Morkov"
+            },
+            {
+              "name": "King Daedalus",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Asphyx|L.Elec|HW) Party-(G.Phys|HW)",
+              "notes": "Outside healer takes physical damage upon distant healing"
+            },
+            {
+              "name": "Sand Worm King",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Evil",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys)",
+              "notes": "'touch worm' to summon"
+            },
+            {
+              "name": "Skjarl",
+              "respawn": "~1 hour",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Fire|L.Mag)",
+              "notes": "none"
+            },
+            {
+              "name": "Wade",
+              "respawn": "*",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "*Summoned by Duke Morkov | Assists Duke Morkov | Kill Wade before Iselin"
+            },
+            {
+              "name": "Ykhel",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Very Evil",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.random dtype he blasts)",
+              "notes": "none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "anchor": "twin",
+      "tables": [
+        {
+          "columns": [
+            "Name",
+            "Respawn",
+            "Strength",
+            "Align",
+            "Aggro",
+            "Protections",
+            "Notes"
+          ],
+          "items": [
+            {
+              "name": "Imallinga",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Poi|L.Unh)",
+              "notes": "none"
+            },
+            {
+              "name": "Kimbriki",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "no",
+              "protections": "Tank-(G.Unh|L.Fire|L.Phys) Party-(?)",
+              "notes": "none"
+            },
+            {
+              "name": "Olidra",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Sli.Good",
+              "aggro": "?",
+              "protections": "Tank-(?) Party-(?)",
+              "notes": "Special keeps party's hps at ~10%"
+            },
+            {
+              "name": "Pansella",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Fire|L.Phys) Party-(G.Fire)",
+              "notes": "none"
+            },
+            {
+              "name": "Savlo",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Saint",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "anchor": "underwater",
+      "tables": [
+        {
+          "columns": [
+            "Name",
+            "Respawn",
+            "Strength",
+            "Align",
+            "Aggro",
+            "Protections",
+            "Notes"
+          ],
+          "items": [
+            {
+              "name": "King Whalus",
+              "respawn": "?",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Poi)",
+              "notes": "none"
+            },
+            {
+              "name": "Madesco City Mayor",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Sli.Good",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "anchor": "other",
+      "tables": [
+        {
+          "columns": [
+            "Name",
+            "Respawn",
+            "Strength",
+            "Align",
+            "Aggro",
+            "Protections",
+            "Notes"
+          ],
+          "items": [
+            {
+              "name": "Ahraz",
+              "respawn": "*",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Fire|L.Phys) Party-(G.Fire)",
+              "notes": "*Summoned by Rahal | Assists Rahal/Gohz | Gains strength from Gohz"
+            },
+            {
+              "name": "Blob",
+              "respawn": "*",
+              "strength": "?",
+              "align": "Neutral",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "*Summoned by Blob event | Must be killed from inside"
+            },
+            {
+              "name": "Gohz",
+              "respawn": "*",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Poi|L.Phys) Party-(G.Poi|L.Phys)",
+              "notes": "*Summoned by Rahal | Assists Rahal/Ahraz | Gains strength from Ahraz"
+            },
+            {
+              "name": "Rahal",
+              "respawn": "*",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "Tank-(G.Phys|L.Unholy|L.Fire) Party-(G.Fire|L.Unholy)",
+              "notes": "*Summoned by Viho | Summons Ahraz/Gohz-must kill"
+            },
+            {
+              "name": "Viho",
+              "respawn": "*",
+              "strength": "?",
+              "align": "?",
+              "aggro": "?",
+              "protections": "none",
+              "notes": "*Summoned by an event"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "anchor": "unknown",
+      "tables": [
+        {
+          "columns": [
+            "Name",
+            "Respawn",
+            "Strength",
+            "Align",
+            "Aggro",
+            "Protections",
+            "Notes"
+          ],
+          "items": [
+            {
+              "name": "Baron",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Very Evil",
+              "aggro": "?",
+              "protections": "Tank-(?) Party-(?)",
+              "notes": "none"
+            },
+            {
+              "name": "Biggiz",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Very Evil",
+              "aggro": "?",
+              "protections": "Tank-(G.Fire|L.Mag|L.Phys) Party-(G.Mag)",
+              "notes": "none"
+            },
+            {
+              "name": "Ekronus",
+              "respawn": "?",
+              "strength": "?",
+              "align": "Saint",
+              "aggro": "?",
+              "protections": "?",
+              "notes": "Outside/death ritual in guard room | Drops item needed to finish off wyrnbane"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "anchor": "changes",
+      "tables": []
+    },
+    {
+      "anchor": "additions",
+      "tables": []
+    },
+    {
+      "anchor": "removed",
+      "tables": []
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "count": 0,
+  "pages": [],
+  "quirk_reward_equipment": [
+    {
+      "name": "Amulet of dexterity",
+      "stats_info": "3dex",
+      "tp": "0",
+      "location": "Quirk",
+      "slot_section": "AMULET"
+    },
+    {
+      "name": "Amulet of intelligence",
+      "stats_info": "3int",
+      "tp": "0",
+      "location": "Quirk",
+      "slot_section": "AMULET"
+    },
+    {
+      "name": "Amulet of strength",
+      "stats_info": "3str",
+      "tp": "0",
+      "location": "Quirk",
+      "slot_section": "AMULET"
+    },
+    {
+      "name": "Amulet of wisdom",
+      "stats_info": "3wis",
+      "tp": "0",
+      "location": "Quirk",
+      "slot_section": "AMULET"
+    }
+  ],
+  "mentions": [
+    {
+      "local_path": "raw/eqstats/index.html",
+      "line": "Quirk"
+    },
+    {
+      "local_path": "raw/eqstats/index.html",
+      "line": "Quirk"
+    },
+    {
+      "local_path": "raw/eqstats/index.html",
+      "line": "Quirk"
+    },
+    {
+      "local_path": "raw/eqstats/index.html",
+      "line": "Quirk"
+    }
+  ],
+  "note": "The mirrored site has no page or section titled quirks. On this site 'Quirk' appears only as an equipment source (the NPC or reward named Quirk) in the equipment stats."
+}

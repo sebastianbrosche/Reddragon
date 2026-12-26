@@ -13,6 +13,13 @@ WEBSOCKET_CLIENT_PORT = 4002
 # Let Sebastian hop in from an Android MUD client with no account setup.
 GUEST_ENABLED = True
 
+# Several connections (phone reconnect, second client) share the sebastian character
+# instead of kicking the earlier session.
+MULTISESSION_MODE = 1
+AUTO_PUPPET_ON_LOGIN = True
+
+SERVER_SESSION_CLASS = "server.conf.serversession.ServerSession"
+
 # No password restrictions, so a short wizard password is allowed.
 AUTH_PASSWORD_VALIDATORS = []
 

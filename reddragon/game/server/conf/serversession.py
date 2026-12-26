@@ -23,6 +23,8 @@ settings file:
 
 from evennia.server.serversession import ServerSession as BaseServerSession
 
+from server.conf.autologin import schedule_autologin
+
 
 class ServerSession(BaseServerSession):
     """
@@ -34,4 +36,8 @@ class ServerSession(BaseServerSession):
     through their session(s).
     """
 
-    pass
+    def at_sync(self):
+        """Called on new connections and when sessions resync after a reload."""
+        super().at_sync()
+        if not self.logged_in:
+            schedule_autologin(self)

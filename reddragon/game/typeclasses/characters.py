@@ -1,0 +1,29 @@
+"""
+Characters for Reddragon.
+"""
+
+from evennia.objects.objects import DefaultCharacter
+from evennia.utils.search import search_object_by_tag
+
+
+def adventurer_guild_start():
+    found = search_object_by_tag(key="adv_guild_entrance", category="iom_id")
+    return found[0] if found else None
+
+
+class Character(DefaultCharacter):
+    def at_object_creation(self):
+        room = adventurer_guild_start()
+        if room:
+            self.location = room
+            self.home = room
+
+    def at_post_puppet(self, **kwargs):
+        # Character creation passes Limbo as the location, which overrides
+        # at_object_creation. Move anyone still standing in Limbo into the
+        # Adventurer Guild the first time they enter the game.
+        room = adventurer_guild_start()
+        if room and self.location and self.location.key == "Limbo":
+            self.location = room
+            self.home = room
+        super().at_post_puppet(**kwargs)

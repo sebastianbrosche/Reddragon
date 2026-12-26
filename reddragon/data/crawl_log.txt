@@ -1,0 +1,1417 @@
+^L
+
+  _   _   _   _   _   _   _     _   _     _   _   _   _
+ / \ / \ / \ / \ / \ / \ / \   / \ / \   / \ / \ / \ / \
+( I | s | l | a | n | d | s ) ( o | f ) ( M | y | t | h )
+ \_/ \_/ \_/ \_/ \_/ \_/ \_/   \_/ \_/   \_/ \_/ \_/ \_/
+
+
+
+----------------------------------------------------------------------------
+Islands of Myth is running a LIMA mudlib base, heavily modified.
+----------------------------------------------------------------------------
+             __________________________________________________
+            |                                                  |
+            |Email: mud@islandsofmyth.org                      |
+            |      Currently there are 14 players playing.     |__
+            |__________________________________________________|  |
+              |                                                   |
+              |          [name]  - Enter the game as [name]       |
+              |          [d]     - Disconnect.                    |
+              |          [s]     - Status of the game.            |
+              |          [w]     - Who is currently playing.      |
+              |          [c]     - Create a new character.        |
+              |___________________________________________________|
+
+Please enter a name or choice from the above menu.
+> 
+>>> rdscout
+Password: 
+>>> [pw]
+
+Last login: Sat Dec 26 15:27:01 2026 from: 54.244.57.21 (54.244.57.21)
+
+Sisong sings, "Welcome Rdscout, I am here to help you begin your adventure in these the great Islands of Myth. To speak with me, just enter 'talk to sisong'. Otherwise good-luck, and may the gods ever guide you on your journey!"
+
+
+
+RDMP - Red Dragon Mud Protocol supported
+MCCP - Mud Client Compression Protocol Supported
+MXP - Mud Extension Protocol Supported
+A dark, sucking portal appears. You fall from it!
+Welcome back!
+[login]: Rdscout has reconnected (Human level 1).
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> look
+Entrance to the Newbie Guild [exits: east, north, west and south]
+ Welcome Newbies! This is where you can find all sorts of great information to
+help start you off on your adventures here at Islands of Myth. For lots of advice on getting started you
+should begin by speaking with Sisong. She's here especially to help you out.
+
+A gold Plaque
+A blue portal, leading to Nuvo City
+Sisong the Newbie Navigator
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> look
+Entrance to the Newbie Guild [exits: east, north, west and south]
+ Welcome Newbies! This is where you can find all sorts of great information to
+help start you off on your adventures here at Islands of Myth. For lots of advice on getting started you
+should begin by speaking with Sisong. She's here especially to help you out.
+
+A gold Plaque
+A blue portal, leading to Nuvo City
+Sisong the Newbie Navigator
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> west
+Newbie Guild Entrance [exits: northwest and east]
+ This room is large, and the ceiling is high. To the northwest is another room,
+while to the east is the Newbie Guild.
+
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> northwest
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Formula: Chest: Lesser Mana lies here, discarded.
+It seems that someone has left Formula: Feet: Lesser Dexterity lying here.
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> look
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Formula: Chest: Lesser Mana lies at your feet.
+You notice Formula: Feet: Lesser Dexterity lying on the ground here.
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> look
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Formula: Chest: Lesser Mana lies in the room.
+Formula: Feet: Lesser Dexterity lies here.
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> look Formula: Chest: Lesser Mana lies in the room.
+You can't look Formula: Chest: Lesser Mana lies in that.
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> look Formula: Feet: Lesser Dexterity lies here.
+You can't look Formula: Feet: Lesser Dexterity lies that.
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> look formula: chest: lesser mana
+This is an enchanting formula for a master enchanter. This formula will teach
+the user: Chest: Lesser Mana. 
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> look formula: feet: lesser dexterity
+This is an enchanting formula for a master enchanter. This formula will teach
+the user: Feet: Lesser Dexterity. 
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> north
+On Cloud Road between Gossamer and Titan [exits: east, south and west]
+ You stand on Cloud Road before a mighty structure! Here stands the Adventurers
+Guild. It contains some of the most helpful things in the world of Islands of
+Myth. To the east is Titan Street; to the west is Gossamer Street. Small trees
+line the road.
+
+A grand memorial is here.
+A floating moonflower vine
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> south
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Formula: Chest: Lesser Mana lies here, discarded.
+Formula: Feet: Lesser Dexterity lies here, discarded.
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> southwest
+Portal Room [exits: abjurer, elemental, woodsman, shifter, martial_artist,
+lurker, druid, acrobat, northeast, weaver, evoker, unraveller, psychics and warrior]
+ This small room houses the portals to the alpha guilds of Islands of Myth for
+the ease and convenience of all adventurers.
+
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> northeast
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Formula: Chest: Lesser Mana lies in the room.
+Formula: Feet: Lesser Dexterity lies here.
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> east
+Level Room [exits: west]
+ This room is large, and the ceiling is high. In the center stands a large
+podium. Upon that podium sits Achman, the judge. He controls the levels of
+Islands of Myth, and has the power to create some of the strongest players. He
+sits in a high back chair built into the podium. Talk to him if you wish to
+advance in your endeavors. 
+
+Achman the Judge
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> west
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Formula: Chest: Lesser Mana lies at your feet.
+Someone has discarded Formula: Feet: Lesser Dexterity here.
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> west
+Plaque Rooms [exits: east]
+ This large and marbleized room holds the famed plaques of Islands of Myth.
+Because it is valued among so many adventurers, its encasing is grand indeed.
+The walls are made of a solid white rock, lined with veins of blue. The floor
+is blue quartz. The numerous plaques hang on the walls.
+
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> east
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Formula: Chest: Lesser Mana lies here.
+Someone has discarded Formula: Feet: Lesser Dexterity here.
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> south
+Myth Room [exits: north]
+ In this room, those who have been honored stand. It is bright and open room,
+with plenty of light. Statues stand all along the walls. Statues of those who
+have contributed much to this amazing world. 
+
+Statue of Marvin
+Statue of Sigwald
+Statue of Ant
+Statue of Daneel
+Statue of Drabit 
+Statue of Vor
+Statue of Khosan
+Statue of Magneto
+Statue of Nyx
+Statue of Friski
+Statue of Zifnab
+Statue of Cebcurg
+Statue of Tigran
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> north
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Formula: Chest: Lesser Mana lies at your feet.
+Formula: Feet: Lesser Dexterity lies at your feet.
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> southeast
+Newbie Guild Entrance [exits: northwest and east]
+ This room is large, and the ceiling is high. To the northwest is another room,
+while to the east is the Newbie Guild.
+
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> northwest
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Some luckless fool has left Formula: Chest: Lesser Mana here.
+Formula: Feet: Lesser Dexterity lies here, abandoned.
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> northeast
+Silent room [exits: southwest]
+ This is a silent room where no channels/tells/says can reach you.
+
+
+hp(582/780) sp(601/772) ep(538/538) > 
+>>> southwest
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Formula: Chest: Lesser Mana lies on the floor.
+Formula: Feet: Lesser Dexterity lies here, abandoned.
+
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> southwest
+Portal Room [exits: abjurer, elemental, woodsman, shifter, martial_artist,
+lurker, druid, acrobat, northeast, weaver, evoker, unraveller, psychics and warrior]
+ This small room houses the portals to the alpha guilds of Islands of Myth for
+the ease and convenience of all adventurers.
+
+
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look
+Portal Room [exits: abjurer, elemental, woodsman, shifter, martial_artist,
+lurker, druid, acrobat, northeast, weaver, evoker, unraveller, psychics and warrior]
+ This small room houses the portals to the alpha guilds of Islands of Myth for
+the ease and convenience of all adventurers.
+
+
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> northeast
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Some luckless fool has left Formula: Chest: Lesser Mana here.
+Someone has discarded Formula: Feet: Lesser Dexterity here.
+
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> southwest
+Portal Room [exits: abjurer, elemental, woodsman, shifter, martial_artist,
+lurker, druid, acrobat, northeast, weaver, evoker, unraveller, psychics and warrior]
+ This small room houses the portals to the alpha guilds of Islands of Myth for
+the ease and convenience of all adventurers.
+
+
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> northeast
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Formula: Chest: Lesser Mana lies here, discarded.
+You notice Formula: Feet: Lesser Dexterity lying on the ground here.
+
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> east
+Level Room [exits: west]
+ This room is large, and the ceiling is high. In the center stands a large
+podium. Upon that podium sits Achman, the judge. He controls the levels of
+Islands of Myth, and has the power to create some of the strongest players. He
+sits in a high back chair built into the podium. Talk to him if you wish to
+advance in your endeavors. 
+
+Achman the Judge
+
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look
+Level Room [exits: west]
+ This room is large, and the ceiling is high. In the center stands a large
+podium. Upon that podium sits Achman, the judge. He controls the levels of
+Islands of Myth, and has the power to create some of the strongest players. He
+sits in a high back chair built into the podium. Talk to him if you wish to
+advance in your endeavors. 
+
+Achman the Judge
+
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look Achman the Judge
+You can't look Achman that.
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look achman
+Achman is a stern old man dressed in a thick blue robe, which seems
+to glow. His stern eyes seem all knowing, and his face has an
+ageless look to it. He looks very eager that you talk to him.
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look podium
+Made of dark wood, this podium is a bit taller then you and has a small
+inscription bearing the words, 'Achman, the Judge.'
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look chair
+High back, and made of deep blue leather. It looks quite cushy, and Achman
+looks quite comfortable in it.
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look at achman
+Achman is a stern old man dressed in a thick blue robe, which seems
+to glow. His stern eyes seem all knowing, and his face has an
+ageless look to it. He looks very eager that you talk to him.
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> west
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Someone has discarded Formula: Chest: Lesser Mana here.
+It seems that someone has left Formula: Feet: Lesser Dexterity lying here.
+
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> east
+Level Room [exits: west]
+ This room is large, and the ceiling is high. In the center stands a large
+podium. Upon that podium sits Achman, the judge. He controls the levels of
+Islands of Myth, and has the power to create some of the strongest players. He
+sits in a high back chair built into the podium. Talk to him if you wish to
+advance in your endeavors. 
+
+Achman the Judge
+
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> west
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Formula: Chest: Lesser Mana lies on the floor.
+Formula: Feet: Lesser Dexterity lies on the floor.
+
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> west
+Plaque Rooms [exits: east]
+ This large and marbleized room holds the famed plaques of Islands of Myth.
+Because it is valued among so many adventurers, its encasing is grand indeed.
+The walls are made of a solid white rock, lined with veins of blue. The floor
+is blue quartz. The numerous plaques hang on the walls.
+
+
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look
+Plaque Rooms [exits: east]
+ This large and marbleized room holds the famed plaques of Islands of Myth.
+Because it is valued among so many adventurers, its encasing is grand indeed.
+The walls are made of a solid white rock, lined with veins of blue. The floor
+is blue quartz. The numerous plaques hang on the walls.
+
+
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look plaques
+There are many plaques hanging around the room, including the experience,
+weekly, monthly, age, clan exp, kills, explore, criticals inflicted, criticals
+taken, stuns inflicted, stuns taken, damage taken, dodges, deaths and reincs
+plaques
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look experience plaque
+
+
+                  Top 600 Player List
+           Last update: Sat Dec 26 15:13:48 2026
+
+            Name          Level        Experience
+
+        1)  Nailman        1735        222,607,416,237
+        2)  Lostego         827        123,862,561,041
+        3)  Temuthril       501        123,858,297,131
+        4)  Snoop           688        116,724,741,780
+        5)  Tomten         1000        109,554,048,189
+        6)  Zlame           678         90,788,593,033
+        7)  Wildchild       260         80,001,856,818
+        8)  Fraziw          376         75,555,136,427
+        9)  Garraty         420         62,058,420,219
+       10)  Aone            478         55,134,040,278
+        .   . . . .          ..                . . . .
+      unk)  Rdscout           1                  2,000
+
+
+To view the entire list, 'look at all on experience plaque'.
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look weekly plaque
+ Pos  Name                 Exp Earned last week
+================================================
+   1  Wox                           442,389,674
+   2  Slayn                         430,091,510
+   3  Zlame                         344,305,349
+   4  Aone                          271,401,630
+   5  Hoggle                        173,939,523
+   6  Nol                           106,892,167
+   7  Nailman                        88,975,631
+   8  Wildchild                      69,879,116
+   9  Illusions                      64,273,073
+  10  Rossano                        30,208,892
+  11  Andros                         27,373,467
+  12  Darx                           22,237,872
+  13  Temuthril                       9,589,406
+  14  Crabstick                       7,155,951
+  15  Lilither                        6,121,862
+  16  Spectra                         4,695,635
+  17  Kaguya                          4,169,058
+  18  Dalmeir                         2,384,388
+  19  Creager                         2,314,221
+  20  Paragon                         1,815,414
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look monthly plaque
+ Pos  Name                Exp Earned last month
+================================================
+   1  Zlame                       2,114,839,954
+   2  Slayn                       1,547,576,287
+   3  Hoggle                      1,351,906,588
+   4  Nailman                     1,263,640,275
+   5  Aone                        1,102,908,527
+   6  Wox                           997,105,119
+   7  Dima                          484,078,802
+   8  Zod                           396,072,096
+   9  Wildchild                     331,823,586
+  10  Dalmeir                       298,327,247
+  11  Lyrion                        168,448,107
+  12  Obscura                       141,794,548
+  13  Myre                           95,674,584
+  14  Illusions                      89,219,036
+  15  Esoteric                       83,970,647
+  16  Condor                         79,461,400
+  17  Daeva                          77,278,183
+  18  Tower                          74,795,971
+  19  Spock                          68,195,054
+  20  Soulfire                       54,110,413
+
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look age plaque
+ Pos  Name                                  Age
+================================================
+   1  Tomten                   19y44w6d10h27m6s
+   2  Korthrun                    16y32w2d42m3s
+   3  Nailman                  16y21w1d9h34m48s
+   4  Fraziw                  15y51w6d19h34m33s
+   5  Wildchild               14y33w1d22h21m51s
+   6  Temuthril               12y18w5d21h15m42s
+   7  Grasfer                 10y12w2d13h13m54s
+   8  Seth                      9y22w1d10h5m54s
+   9  Ca                       8y23w4d18h21m15s
+  10  Daran                     7y13w1d20h39m6s
+  11  Zlame                       6y51w1h58m42s
+  12  Snoop                    6y45w2d11h40m21s
+  13  Monkey                    6y25w6d21h1m45s
+  14  Mikkiz                   6y18w2d16h58m48s
+  15  Proxima                  5y50w3d11h26m12s
+  16  Garraty                  5y44w5d12h32m30s
+  17  Roirraw                   5y34w6d4h42m18s
+  18  Dojjan                    5y32w2d6h37m36s
+  19  Sirc                       4y42w6d5h43m6s
+  20  Dritthil                  4y36w5d5h40m21s
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look clan exp plaque
+
+             Top 600 Clans
+
+ Pos  Clan                             Exp
+
+  1)  O_o                             593,558,457,375
+  2)  Disciples                       427,180,128,365
+  3)  Lone_Wolves                     314,942,205,678
+  4)  Einherjar                       270,382,909,925
+  5)  Ninjas                          269,496,571,426
+  6)  Pirates                         235,684,668,184
+  7)  Perkele                         131,704,364,718
+  8)  Equilibrium                     98,599,962,260
+  9)  Europe                          97,486,486,999
+ 10)  Odins_Ravens                    85,480,522,946
+
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look kills plaque
+ Pos  Name                                Kills
+================================================
+   1  Nailman                         1,309,929
+   2  Temuthril                       1,068,509
+   3  Tomten                            855,109
+   4  Fraziw                            818,658
+   5  Zlame                             773,176
+   6  Lostego                           720,252
+   7  Snoop                             688,687
+   8  Wildchild                         673,487
+   9  Mirrim                            589,810
+  10  Andros                            553,432
+  11  Garraty                           533,731
+  12  Blue                              510,815
+  13  Dritthil                          509,041
+  14  Ca                                498,250
+  15  Tranquil                          466,949
+  16  Daeva                             453,060
+  17  Evalic                            447,406
+  18  Aone                              443,530
+  19  Camel                             426,844
+  20  Lucifer                           423,793
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look explore plaque
+
+
+Player 'rdscout' is not on the plaque.
+
+             Top 600 Explorers
+       Last update: Sat Dec 26 15:13:48 2026
+
+ Pos  Name           Explored
+
+  1)  Wildchild      17293
+  2)  Roirraw        17231
+  3)  Temuthril      17084
+  4)  Eomer          16920
+  5)  Fraziw         16634
+  6)  Tomten         16632
+  7)  Dritthil       16594
+  8)  Wimar          16485
+  9)  Falcore        16311
+ 10)  Zlame          16254
+
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look deaths plaque
+
+Deaths plaque
+Last update: Sat Dec 26 15:26:35 2026
+ 1) Esoteric             5089
+ 2) Lostego              4677
+ 3) Axis                 4235
+ 4) Blue                 4188
+ 5) Roirraw              4039
+ 6) Nailman              3843
+ 7) Wagro                3830
+ 8) Evalic               3691
+ 9) Mikkiz               3530
+10) Chemosh              3525
+
+To view the entire list, 'look at all on plaque'.
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> read plaque
+You can't read that.
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look plaque
+Do you mean one of Plaque, Clan Exp Plaque or ?
+hp(586/780) sp(605/772) ep(538/538) > 
+>>> look at plaque
+Do you mean one of Plaque, Clan Exp Plaque or ?
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> east
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Some luckless fool has left Formula: Chest: Lesser Mana here.
+Formula: Feet: Lesser Dexterity lies here.
+
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> west
+Plaque Rooms [exits: east]
+ This large and marbleized room holds the famed plaques of Islands of Myth.
+Because it is valued among so many adventurers, its encasing is grand indeed.
+The walls are made of a solid white rock, lined with veins of blue. The floor
+is blue quartz. The numerous plaques hang on the walls.
+
+
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> east
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Someone has left Formula: Chest: Lesser Mana lying on the ground.
+Some luckless fool has left Formula: Feet: Lesser Dexterity here.
+
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> south
+Myth Room [exits: north]
+ In this room, those who have been honored stand. It is bright and open room,
+with plenty of light. Statues stand all along the walls. Statues of those who
+have contributed much to this amazing world. 
+
+Statue of Marvin
+Statue of Sigwald
+Statue of Ant
+Statue of Daneel
+Statue of Drabit 
+Statue of Vor
+Statue of Khosan
+Statue of Magneto
+Statue of Nyx
+Statue of Friski
+Statue of Zifnab
+Statue of Cebcurg
+Statue of Tigran
+
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look
+Myth Room [exits: north]
+ In this room, those who have been honored stand. It is bright and open room,
+with plenty of light. Statues stand all along the walls. Statues of those who
+have contributed much to this amazing world. 
+
+Statue of Marvin
+Statue of Sigwald
+Statue of Ant
+Statue of Daneel
+Statue of Drabit 
+Statue of Vor
+Statue of Khosan
+Statue of Magneto
+Statue of Nyx
+Statue of Friski
+Statue of Zifnab
+Statue of Cebcurg
+Statue of Tigran
+
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look Statue of Marvin
+Marvin - Admin.
+Another hard working mudlib contributor, Marvin also works on combat. Marvin's
+work isn't really seen by players, but without it the world that surrounds you
+would not work as it does today.
+Marvin is also responsible for coding of Sear and the surrounding monsters,
+also including Chara.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look Statue of Sigwald
+Sigwald - Admin.
+Sigwald does a lot of invaluable mudlib work, also somehow finding time to be
+very involved in skills & spells, races, events, and guild stats.  Sigwald also
+is responsible for the domain of Gossamer Isle outside of the city, and works
+with Pavilion on EQ balance.  Sigwald is a major guild contributor: his credits
+include water mages, floggers, lava mages, exorcists, curse chanters, bannerman
+and bartenders.  Sigwald is also responsible for coding the great eq monsters
+King Geoffrey, Frankenstein and Galadriel.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look Statue of Ant
+This strange little man looks like he is up to something. His flashing black
+eyes reveal either true evil, or total confusion hidden as insanity. He
+crouches in an attack position and grins far too wide. Little antennae stick
+out of his head. His wizard robes sit arrayed on his person and it appears
+people have spray painted the base of his statue with chaotic symbols.
+Type 'projects ant' to see what this wizard is working on.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look Statue of Daneel
+This statue of Daneel stands fairly small, about 6 feet tall, and depicts the
+mercurial wizard sitting, with a lute in hand, a cornetto across his lap, and a
+large cat curled up at his feet.  He seems to be wearing a generous
+houplelande, that shows off his legs to good advantage.
+Type 'projects daneel' to see what this wizard is working on.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look Statue of Drabit
+                                                                        
+                                                                        
+                                           @'        :                  
+                                         '             .                
+                 @@@+                                                   
+              '@      @                 @                ,              
+             @                               ,            @             
+            @           ;                                               
+           @                                               @            
+           '                                 @                          
+                         '`                  ,@:            '           
+                       ,               ;     ,,             @           
+          ;                            '    #,,             @           
+          @               ;            +    ,,.:            #           
+          @            :               '   :...@                        
+          @                            ;   @....           '            
+          @                                '...,;         ;             
+          @                  ' +  @        ,...          '              
+          @                 +,@      `+    ,...   `     +               
+          @                                ,..     '  #                 
+                                       #+  ...    '                     
+                                           ,..   ;                      
+                       ;                  ;',                           
+                           +#             `'.   '                       
+                      @    '.            ,,,.                           
+             :       #,#   ..@@          ',:                            
+                  ` ,...   ..:           @,`   ;                        
+                ,   '...#  .,#           @  `  '                        
+                 ,   #...@;'.                `                          
+                      @..:     .       '                                
+               ++       @         '   :             +'                  
+             :,,                  #'                .'                  
+          ;''.'       '           '        @@ `+   ;.'                  
+         '''..         +    '+@@          #`@+ +   .,''@                
+        '''''+'            `  @+          '@@+ '  '#+'''@               
+        '''@'''#        `   ; @+         ``@@+   ''''''''               
+       '''@ ''''        '  `: @'`          #+:` @'''''''''              
+      +''@  @'''#       @    +@'          ..,` ,;'''''''''              
+      ''@   `''''       #    . ,            +''  '''''`'''@             
+     '''     ''''+      +     ,`        '+'''#' +''''# `''#             
+     ''#    #'''''          ';;;;'   ';;;;;''''  ''''`  '''             
+    @''    #'''''''    #    ;;;;;;;;;;;;;;;;''@  +'''   '''             
+    '''    ''@'''''     @   ;'''';;;;;;;;;;;''# ;''''   '''             
+   ;''#    '' ''''''        ''+'';;;;;;;;;;;''+  '''''  ''+             
+   +''    #'' ''''''@       '''''';;;;;;;;;;''+  ''''   ''#             
+   '''    ''  '''''''@   '   ''+''';;;;;;;;;''+` '  '+  ''@             
+  @''+    '.   ''''''''# @ ; '+''+''';;;;;;;''# '#  ''  ''#             
+  '''    +'     ''''''''',       '++#'';;;;;''@''   ''  ''' #++         
+  '''    ''     @''''''@          ,#''##';;''''''   ''  ''; + # #@      
+  '''   `''      '''''#          ' ::+'+#'''+'''''  ''` @'   `' ` +     
+  ''+   ''+      ''''           '   `''+'#++''@+'#  '' , '    +   `#    
+  ''.   ''       '#@         . +++'###+'+'#@'@  '#  '' # : '  ,   # ,   
+  ''    ''.     ''#            '#'      #+'#@'' ''  '' `  ;'      `     
+  ''    ''      #'            '           +'    ''  ''    #'            
+  ''    ''      '                            @  ''  ''`   + # '         
+  ''    '',              '+  ,             ` ;  +'  '',   #` ``  , `    
+  '+    ''`    '        #`   .               ; ` '  ''+   #' '   #      
+  '#    ''    @        `:                     : ''` '+#   `  +  #       
+  '#     ',  .        ' #         #''#,        @ '` '+   '   ':         
+  ''     '+             #      `''#'''#'#,       '` ''          #   '   
+  ''     ++          #  '    `#+`        #+`     '` '@           ` @    
+  @'      '         @   '    #`                 @' '+.            ;     
+  ''      '         `                           ;'@ ,    .              
+   '.              # `                               #           #      
+   +,   :         ;+,                                           '       
+   @#             '@#        :            ;                    ;        
+    '  ;         @  @  @         #;###+'#                  +#: `        
+    ' #  '      @ ``   @       '+`   `                     +            
+    :'    .      @             #            :             +             
+            ,  ' #    @        '             '          #               
+    :        :#  @                    `   ;   #        :                
+    `        `  :#   '          '     ''+''     #   ;                   
+              @ +@  ` `         '   :'#           @,                    
+   `          #                  ''#'`     #                            
+   ;           # ` '                `                                   
+   #              .'                        ; '                         
+   @            '                         ` '                           
+   ;     #   .  `+                   `@'+:``#                           
+     #  ;    #    @                    #    .                           
+     '   #         '                   '    #                           
+   `     +    +   .@                   '                                
+   ,          '   #                     `  +                            
+          '    '                        ,                               
+    # ,   '   #'.   @                   #                               
+       #   +'##                               ;                         
+     +`@   @         +                  ;     '                         
+                      @                 ;                               
+                       #                ;                               
+                                        @                               
+                                        @                               
+                         :                                              
+                                             @                          
+                  ,    @               @                                
+                  ,;  #                     @                           
+                  #.                  @                                 
+                                           @                            
+                :                         @                             
+                                                                        
+                                   @     @                              
+               @                  @                                     
+              '                  @      @                               
+              @                @        @                               
+             @               ;@        @                                
+             @              @          `                                
+            @                         @                                 
+           +            @    @                                          
+                       '     @                                          
+          #                                                             
+         '                    @                                         
+        #                     @                                         
+    @                @        @         #                               
+  @                                        ;'                           
+                                              ;      ;;                 
+        @                     '                  ';     ',              
+                             :                    ;   ' .,.+            
+ '...'    `            @    .                            ;'             
+ ,....     ''             `,.                     `,                    
+  ...`     ,,.'           '..                        '    ..            
+ '..''+:, '...     .,, @     @                        ;   ...'          
+ '..      ...' @   ...'        @@@                       .,...          
+ '.       ...+     .,.'              .;            ...   ,.....         
+          ..      '.,.'                   :       ......,',....'        
+                    ','                      ,    ......      .         
+                     '                            ,..,..'               
+                                               ;    ,,,..               
+Use 'projects drabit' to see what he's working on, or try talking to the statue
+about them.
+He is in excellent shape.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look Statue of Vor
+...._ ..,,-======-.
+  `''<<::   o.      `\
+       `-."      .cdbc`.
+          ;      ?$$$$$b.
+          ;...  .d$$$$$$!>
+        .$$$$$$P"??$$??!!!!>.
+       ,$$$$$$P   .?!!!!!!!!!>
+       $$$$$$$k  !!!!!!!!!!!!!!>
+      d$$$$$$$$   !!!!!!!!!!!!!!:
+     d$$$$$$$$$F '!!!!!!!!!!!!!!!:
+    d$$$$$$$$$$  '!!!!!!!!!!!!!!!!>
+    $$$$$$$$$$$L !!!!!!!!!!!!!!!!!!
+   d$$$$$$$$$$$$ '!!!!!!!!!!!!!!!!!!
+   d$$$$$$$$$$$$ !!!!!XX!!!!!!!!!!!!!
+   d$$$$$$$$$$$$x!!!!!!#X!!!!!!!!!!!!>
+   3$$$$$$$$$$$$!!!!!!!!$!!!!!!!!!!!!!
+   ?$$$$$$$$$$$!!!!!!!!!$!!!!!!!!!!!!!>
+   ?$$$$$$$$$$?!!!!!!!Xd!!!!!!!!!!!!!!>
+    $$$$$$$$$?!!!!!!!WT!!!!!!!!!!!!!!!!
+    ?$$$$$$$F!!!!!!!td!!!!!!!!!!!!!!!!!
+     $$$$$$$!!!!!!!Ud!!!!!!!!!!!!!!!!!!
+     ?$$$$$$!!!!!!W?!!!!!!!!!!!!!!!!!!!>
+      $$$$$C!!!!!!E!!!!!!!!!!!!!!!!!!!!>
+      ?$$$$$!!!!!!E!!!!!!!!!!!!!!!!!!!!>
+       $$$$$X!!!!!!!!!!!!!!!!!!!!!!!!!!>
+        $$$$b!!!!9!!!!!!!!!!!!!!!!!!!!!>
+        `$$$$$C!!9!!!!!!!!!!!!!!!!!!!!!
+         ?$$$$$$bUi!!!!!!!!!!!!!!!!!!!!
+         `$$$$$$$$$$$$$b!!!!!!!!!!!!!!!
+          ?$$$$$$$$$$$$$f!!!!!!!!!!!!!!
+           $$$$$$$$$$$$$)!!!!!!!!!!!!!>
+            ?$$$$$$$$$$F!!!!!!!!!!!!!!!
+             "$$$$$$$$$!!!!!!!!!!!!!!!!
+               "$$$$$$$!!!!!!!!!!!!!!!!!;
+                ?$$$$$%!!!!!!!!!!!!!!!!!!;
+                 $$$$$!!!!!!!!!!!!!!!!!!!!!
+                 `$$$$P?(`-,      `'(-(-`<>.\'-
+              ,;<(?$$$$-";);         `\\ \.<\.'
+         =<;<<;(<;'?$P"````           
+Use 'projects vor' to see what she's working on.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look Statue of Khosan
+Khosan - Admin.
+Khosan is responsible for lots of mudlib work, as well as being a major
+contributor to stronghold code.  The thing about Khosan is that you can't see
+very much of what he does, but he does a whole lot.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look Statue of Magneto
+Magneto - Admin.
+One of the major guild coders, Magneto's most memorable contributions recently
+would be his guilds and skill/spell upkeep.  Some of Magneto's guilds include
+Master Navigators, and the 4 Martial Artist bravo guilds, Toad, Crane, Tiger
+and Snake Masters. Magneto's monster credits include the very popular Ogre
+area, a number of areas on Emerald Isle, plus the immensely tough Golem in the
+lizardman area on mists.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look Statue of Nyx
+Nyx - Admin
+Standing before you is Nyx. She is a wizard and her statue looks slightly
+confused. It is a look Nyx herself wears often as she is never quite sure what
+is going on. Were it not for the look of bafflement, you might mistake her for
+a proper wizard, all impressive and powerful. But alas, you see her for what
+she is, a slightly cracked wizard with moments of clarity. Her blood red hair
+undulates around her as if she were underwater, and her black robes flow all
+around her, spilling off her statue base and on to the floor.
+Two huge ravens perch above the statue, they tok and squawk loudly at you.
+Blood red flowers grow at the base of the statue. Someone has laid an offering
+of bones among the flowers.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look Statue of Friski
+Friski constantly shifts between her human form and her panther form. In cat
+form she is a sleek, black panther and in human form she is a young maiden
+always lit by the sun, even in darkness. A wreath of white daisies adorns her
+head and waist.
+Type 'projects friski' to see what this wizard is working on.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look Statue of Zifnab
+Zifnab - God.
+Another Islands of Myth 'old schooler', there isn't much Zifnab doesn't work on
+fix, or upgrade in Islands of Myth.  Officially responsible for mudlib, skill
+and spell code, clan and stronghold code, verbs and modules.  Zifnab is also
+the Domain Lord for the Isle of Mists.  In general Zifnab does an amazing
+amount of de-bugging and is a very busy Mr Fixit.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look Statue of Cebcurg
+Cebcurg - Arch
+Before you stands a wide marble pedestal, carved in great detail around its
+edges. On its surface, however, there appears to be no statue. A small pile of
+fine white sand gathers in the center atop the stone pedestal, in the place
+where a statue should be.
+Type 'projects cebcurg' to see what this wizard is working on.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look Statue of Tigran
+It's Tigran, or at least that's what the label on the nameplate states.  You
+can't really tell by looking at the statue itself.  Sometimes it looks like a
+person.  Other times it looks like a dragon or some other monster.  Every time
+it's looked at it changes.  Every time you look away from it, you have
+forgotten what it looked like the last time you looked at it.  The only thing
+that stays the same is the nameplate and the base where the statue (sometimes)
+stands.
+Type 'projects tigran' to see what this wizard is working on.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look tigran
+It's Tigran, or at least that's what the label on the nameplate states.  You
+can't really tell by looking at the statue itself.  Sometimes it looks like a
+person.  Other times it looks like a dragon or some other monster.  Every time
+it's looked at it changes.  Every time you look away from it, you have
+forgotten what it looked like the last time you looked at it.  The only thing
+that stays the same is the nameplate and the base where the statue (sometimes)
+stands.
+Type 'projects tigran' to see what this wizard is working on.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look cebcurg
+Cebcurg - Arch
+Before you stands a wide marble pedestal, carved in great detail around its
+edges. On its surface, however, there appears to be no statue. A small pile of
+fine white sand gathers in the center atop the stone pedestal, in the place
+where a statue should be.
+Type 'projects cebcurg' to see what this wizard is working on.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look zifnab
+Zifnab - God.
+Another Islands of Myth 'old schooler', there isn't much Zifnab doesn't work on
+fix, or upgrade in Islands of Myth.  Officially responsible for mudlib, skill
+and spell code, clan and stronghold code, verbs and modules.  Zifnab is also
+the Domain Lord for the Isle of Mists.  In general Zifnab does an amazing
+amount of de-bugging and is a very busy Mr Fixit.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look friski
+Friski constantly shifts between her human form and her panther form. In cat
+form she is a sleek, black panther and in human form she is a young maiden
+always lit by the sun, even in darkness. A wreath of white daisies adorns her
+head and waist.
+Type 'projects friski' to see what this wizard is working on.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look nyx
+Nyx - Admin
+Standing before you is Nyx. She is a wizard and her statue looks slightly
+confused. It is a look Nyx herself wears often as she is never quite sure what
+is going on. Were it not for the look of bafflement, you might mistake her for
+a proper wizard, all impressive and powerful. But alas, you see her for what
+she is, a slightly cracked wizard with moments of clarity. Her blood red hair
+undulates around her as if she were underwater, and her black robes flow all
+around her, spilling off her statue base and on to the floor.
+Two huge ravens perch above the statue, they tok and squawk loudly at you.
+Blood red flowers grow at the base of the statue. Someone has laid an offering
+of bones among the flowers.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look magneto
+Magneto - Admin.
+One of the major guild coders, Magneto's most memorable contributions recently
+would be his guilds and skill/spell upkeep.  Some of Magneto's guilds include
+Master Navigators, and the 4 Martial Artist bravo guilds, Toad, Crane, Tiger
+and Snake Masters. Magneto's monster credits include the very popular Ogre
+area, a number of areas on Emerald Isle, plus the immensely tough Golem in the
+lizardman area on mists.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look khosan
+Khosan - Admin.
+Khosan is responsible for lots of mudlib work, as well as being a major
+contributor to stronghold code.  The thing about Khosan is that you can't see
+very much of what he does, but he does a whole lot.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look vor
+...._ ..,,-======-.
+  `''<<::   o.      `\
+       `-."      .cdbc`.
+          ;      ?$$$$$b.
+          ;...  .d$$$$$$!>
+        .$$$$$$P"??$$??!!!!>.
+       ,$$$$$$P   .?!!!!!!!!!>
+       $$$$$$$k  !!!!!!!!!!!!!!>
+      d$$$$$$$$   !!!!!!!!!!!!!!:
+     d$$$$$$$$$F '!!!!!!!!!!!!!!!:
+    d$$$$$$$$$$  '!!!!!!!!!!!!!!!!>
+    $$$$$$$$$$$L !!!!!!!!!!!!!!!!!!
+   d$$$$$$$$$$$$ '!!!!!!!!!!!!!!!!!!
+   d$$$$$$$$$$$$ !!!!!XX!!!!!!!!!!!!!
+   d$$$$$$$$$$$$x!!!!!!#X!!!!!!!!!!!!>
+   3$$$$$$$$$$$$!!!!!!!!$!!!!!!!!!!!!!
+   ?$$$$$$$$$$$!!!!!!!!!$!!!!!!!!!!!!!>
+   ?$$$$$$$$$$?!!!!!!!Xd!!!!!!!!!!!!!!>
+    $$$$$$$$$?!!!!!!!WT!!!!!!!!!!!!!!!!
+    ?$$$$$$$F!!!!!!!td!!!!!!!!!!!!!!!!!
+     $$$$$$$!!!!!!!Ud!!!!!!!!!!!!!!!!!!
+     ?$$$$$$!!!!!!W?!!!!!!!!!!!!!!!!!!!>
+      $$$$$C!!!!!!E!!!!!!!!!!!!!!!!!!!!>
+      ?$$$$$!!!!!!E!!!!!!!!!!!!!!!!!!!!>
+       $$$$$X!!!!!!!!!!!!!!!!!!!!!!!!!!>
+        $$$$b!!!!9!!!!!!!!!!!!!!!!!!!!!>
+        `$$$$$C!!9!!!!!!!!!!!!!!!!!!!!!
+         ?$$$$$$bUi!!!!!!!!!!!!!!!!!!!!
+         `$$$$$$$$$$$$$b!!!!!!!!!!!!!!!
+          ?$$$$$$$$$$$$$f!!!!!!!!!!!!!!
+           $$$$$$$$$$$$$)!!!!!!!!!!!!!>
+            ?$$$$$$$$$$F!!!!!!!!!!!!!!!
+             "$$$$$$$$$!!!!!!!!!!!!!!!!
+               "$$$$$$$!!!!!!!!!!!!!!!!!;
+                ?$$$$$%!!!!!!!!!!!!!!!!!!;
+                 $$$$$!!!!!!!!!!!!!!!!!!!!!
+                 `$$$$P?(`-,      `'(-(-`<>.\'-
+              ,;<(?$$$$-";);         `\\ \.<\.'
+         =<;<<;(<;'?$P"````           
+Use 'projects vor' to see what she's working on.
+hp(588/780) sp(607/772) ep(538/538) > 
+>>> look drabit
+                                                                        
+                                                                        
+                                           @'        :                  
+                                         '             .                
+                 @@@+                                                   
+              '@      @                 @                ,              
+             @                               ,            @             
+            @           ;                                               
+           @                                               @            
+           '                                 @                          
+                         '`                  ,@:            '           
+                       ,               ;     ,,             @           
+          ;                            '    #,,             @           
+          @               ;            +    ,,.:            #           
+          @            :               '   :...@                        
+          @                            ;   @....           '            
+          @                                '...,;         ;             
+          @                  ' +  @        ,...          '              
+          @                 +,@      `+    ,...   `     +               
+          @                                ,..     '  #                 
+                                       #+  ...    '                     
+                                           ,..   ;                      
+                       ;                  ;',                           
+                           +#             `'.   '                       
+                      @    '.            ,,,.                           
+             :       #,#   ..@@          ',:                            
+                  ` ,...   ..:           @,`   ;                        
+                ,   '...#  .,#           @  `  '                        
+                 ,   #...@;'.                `                          
+                      @..:     .       '                                
+               ++       @         '   :             +'                  
+             :,,                  #'                .'                  
+          ;''.'       '           '        @@ `+   ;.'                  
+         '''..         +    '+@@          #`@+ +   .,''@                
+        '''''+'            `  @+          '@@+ '  '#+'''@               
+        '''@'''#        `   ; @+         ``@@+   ''''''''               
+       '''@ ''''        '  `: @'`          #+:` @'''''''''              
+      +''@  @'''#       @    +@'          ..,` ,;'''''''''              
+      ''@   `''''       #    . ,            +''  '''''`'''@             
+     '''     ''''+      +     ,`        '+'''#' +''''# `''#             
+     ''#    #'''''          ';;;;'   ';;;;;''''  ''''`  '''             
+    @''    #'''''''    #    ;;;;;;;;;;;;;;;;''@  +'''   '''             
+    '''    ''@'''''     @   ;'''';;;;;;;;;;;''# ;''''   '''             
+   ;''#    '' ''''''        ''+'';;;;;;;;;;;''+  '''''  ''+             
+   +''    #'' ''''''@       '''''';;;;;;;;;;''+  ''''   ''#             
+   '''    ''  '''''''@   '   ''+''';;;;;;;;;''+` '  '+  ''@             
+  @''+    '.   ''''''''# @ ; '+''+''';;;;;;;''# '#  ''  ''#             
+  '''    +'     ''''''''',       '++#'';;;;;''@''   ''  ''' #++         
+  '''    ''     @''''''@          ,#''##';;''''''   ''  ''; + # #@      
+  '''   `''      '''''#          ' ::+'+#'''+'''''  ''` @'   `' ` +     
+  ''+   ''+      ''''           '   `''+'#++''@+'#  '' , '    +   `#    
+  ''.   ''       '#@         . +++'###+'+'#@'@  '#  '' # : '  ,   # ,   
+  ''    ''.     ''#            '#'      #+'#@'' ''  '' `  ;'      `     
+  ''    ''      #'            '           +'    ''  ''    #'            
+  ''    ''      '                            @  ''  ''`   + # '         
+  ''    '',              '+  ,             ` ;  +'  '',   #` ``  , `    
+  '+    ''`    '        #`   .               ; ` '  ''+   #' '   #      
+  '#    ''    @        `:                     : ''` '+#   `  +  #       
+  '#     ',  .        ' #         #''#,        @ '` '+   '   ':         
+  ''     '+             #      `''#'''#'#,       '` ''          #   '   
+  ''     ++          #  '    `#+`        #+`     '` '@           ` @    
+  @'      '         @   '    #`                 @' '+.            ;     
+  ''      '         `                           ;'@ ,    .              
+   '.              # `                               #           #      
+   +,   :         ;+,                                           '       
+   @#             '@#        :            ;                    ;        
+    '  ;         @  @  @         #;###+'#                  +#: `        
+    ' #  '      @ ``   @       '+`   `                     +            
+    :'    .      @             #            :             +             
+            ,  ' #    @        '             '          #               
+    :        :#  @                    `   ;   #        :                
+    `        `  :#   '          '     ''+''     #   ;                   
+              @ +@  ` `         '   :'#           @,                    
+   `          #                  ''#'`     #                            
+   ;           # ` '                `                                   
+   #              .'                        ; '                         
+   @            '                         ` '                           
+   ;     #   .  `+                   `@'+:``#                           
+     #  ;    #    @                    #    .                           
+     '   #         '                   '    #                           
+   `     +    +   .@                   '                                
+   ,          '   #                     `  +                            
+          '    '                        ,                               
+    # ,   '   #'.   @                   #                               
+       #   +'##                               ;                         
+     +`@   @         +                  ;     '                         
+                      @                 ;                               
+                       #                ;                               
+                                        @                               
+                                        @                               
+                         :                                              
+                                             @                          
+                  ,    @               @                                
+                  ,;  #                     @                           
+                  #.                  @                                 
+                                           @                            
+                :                         @                             
+                                                                        
+                                   @     @                              
+               @                  @                                     
+              '                  @      @                               
+              @                @        @                               
+             @               ;@        @                                
+             @              @          `                                
+            @                         @                                 
+           +            @    @                                          
+                       '     @                                          
+          #                                                             
+         '                    @                                         
+        #                     @                                         
+    @                @        @         #                               
+  @                                        ;'                           
+                                              ;      ;;                 
+        @                     '                  ';     ',              
+                             :                    ;   ' .,.+            
+ '...'    `            @    .                            ;'             
+ ,....     ''             `,.                     `,                    
+  ...`     ,,.'           '..                        '    ..            
+ '..''+:, '...     .,, @     @                        ;   ...'          
+ '..      ...' @   ...'        @@@                       .,...          
+ '.       ...+     .,.'              .;            ...   ,.....         
+          ..      '.,.'                   :       ......,',....'        
+                    ','                      ,    ......      .         
+                     '                            ,..,..'               
+                                               ;    ,,,..               
+Use 'projects drabit' to see what he's working on, or try talking to the statue
+about them.
+He is in excellent shape.
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> look daneel
+This statue of Daneel stands fairly small, about 6 feet tall, and depicts the
+mercurial wizard sitting, playing a lute, and singing, as his pet cat appears
+to accompany him on the cornetto. He looks directly into your eyes as he plays
+a ballad of two lovers separated by battle and years.
+Type 'projects daneel' to see what this wizard is working on.
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> look ant
+This strange little man looks like he is up to something. His flashing black
+eyes reveal either true evil, or total confusion hidden as insanity. He
+crouches in an attack position and grins far too wide. Little antennae stick
+out of his head. His wizard robes sit arrayed on his person and it appears
+people have spray painted the base of his statue with chaotic symbols.
+Type 'projects ant' to see what this wizard is working on.
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> look sigwald
+Sigwald - Admin.
+Sigwald does a lot of invaluable mudlib work, also somehow finding time to be
+very involved in skills & spells, races, events, and guild stats.  Sigwald also
+is responsible for the domain of Gossamer Isle outside of the city, and works
+with Pavilion on EQ balance.  Sigwald is a major guild contributor: his credits
+include water mages, floggers, lava mages, exorcists, curse chanters, bannerman
+and bartenders.  Sigwald is also responsible for coding the great eq monsters
+King Geoffrey, Frankenstein and Galadriel.
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> look marvin
+Marvin - Admin.
+Another hard working mudlib contributor, Marvin also works on combat. Marvin's
+work isn't really seen by players, but without it the world that surrounds you
+would not work as it does today.
+Marvin is also responsible for coding of Sear and the surrounding monsters,
+also including Chara.
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> north
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Formula: Chest: Lesser Mana lies on the floor.
+It seems that someone has left Formula: Feet: Lesser Dexterity lying here.
+
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> south
+Myth Room [exits: north]
+ In this room, those who have been honored stand. It is bright and open room,
+with plenty of light. Statues stand all along the walls. Statues of those who
+have contributed much to this amazing world. 
+
+Statue of Marvin
+Statue of Sigwald
+Statue of Ant
+Statue of Daneel
+Statue of Drabit 
+Statue of Vor
+Statue of Khosan
+Statue of Magneto
+Statue of Nyx
+Statue of Friski
+Statue of Zifnab
+Statue of Cebcurg
+Statue of Tigran
+
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> north
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+It seems that someone has left Formula: Chest: Lesser Mana lying here.
+Formula: Feet: Lesser Dexterity lies here.
+
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> southeast
+Newbie Guild Entrance [exits: northwest and east]
+ This room is large, and the ceiling is high. To the northwest is another room,
+while to the east is the Newbie Guild.
+
+
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> look
+Newbie Guild Entrance [exits: northwest and east]
+ This room is large, and the ceiling is high. To the northwest is another room,
+while to the east is the Newbie Guild.
+
+
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> northwest
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Formula: Chest: Lesser Mana lies at your feet.
+Someone has discarded Formula: Feet: Lesser Dexterity here.
+
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> southeast
+Newbie Guild Entrance [exits: northwest and east]
+ This room is large, and the ceiling is high. To the northwest is another room,
+while to the east is the Newbie Guild.
+
+
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> east
+
+Sisong sings, "Welcome Rdscout, I am here to help you begin your adventure in these the great Islands of Myth. To speak with me, just enter 'talk to sisong'. Otherwise good-luck, and may the gods ever guide you on your journey!"
+
+Entrance to the Newbie Guild [exits: east, north, west and south]
+ Welcome Newbies! This is where you can find all sorts of great information to
+help start you off on your adventures here at Islands of Myth. For lots of advice on getting started you
+should begin by speaking with Sisong. She's here especially to help you out.
+
+A gold Plaque
+A blue portal, leading to Nuvo City
+Sisong the Newbie Navigator
+
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> west
+Newbie Guild Entrance [exits: northwest and east]
+ This room is large, and the ceiling is high. To the northwest is another room,
+while to the east is the Newbie Guild.
+
+
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> northwest
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Formula: Chest: Lesser Mana lies in the room.
+It seems that someone has left Formula: Feet: Lesser Dexterity lying here.
+
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> northeast
+Silent room [exits: southwest]
+ This is a silent room where no channels/tells/says can reach you.
+
+
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> look
+Silent room [exits: southwest]
+ This is a silent room where no channels/tells/says can reach you.
+
+
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> southwest
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+Someone has left Formula: Chest: Lesser Mana lying on the ground.
+It seems that someone has left Formula: Feet: Lesser Dexterity lying here.
+
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> northeast
+Silent room [exits: southwest]
+ This is a silent room where no channels/tells/says can reach you.
+
+
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> southwest
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+ This large room is the Adventurers guild. Truly breathtaking in its
+architecture, the guild houses a vast amount of help for the new adventurers
+and the old. Its high domed ceiling swirls with blue and whites, like the sky
+on a very windy day. Because it is domed and there are windows all along the
+wall, the room seems very open and very friendly.
+
+It seems that someone has left Formula: Chest: Lesser Mana lying here.
+You notice Formula: Feet: Lesser Dexterity lying on the ground here.
+
+hp(592/780) sp(611/772) ep(538/538) > 
+>>> quit
+Quitting. Please stand by while saving.
+SUMMARY
+Login time: 5m20s  Exp Earned: 0
+________________________________________________________________
+|       Combat Category   |   Today's session | Total to date  |
+'--------------------------------------------------------------'
+|  Experience per minute  |         0         |       666      |
+|   Criticals inflicted   |         0         |        0       |
+|     Criticals taken     |         0         |        0       |
+|     Stuns inflicted     |         0         |        0       |
+|       Stuns taken       |         0         |        0       |
+|     Dodges performed    |         0         |        0       |
+|         # deaths        |         0         |        0       |
+|         # reincs        |         0         |        0       |
+'--------------------------------------------------------------'
+Closing down.
+ Saving your character.

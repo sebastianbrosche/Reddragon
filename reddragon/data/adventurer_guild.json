@@ -1,0 +1,507 @@
+{
+  "source": {
+    "host": "islandsofmyth.org",
+    "port": 3000,
+    "character": "rdscout",
+    "guest_login": "disabled by Islands of Myth"
+  },
+  "crawled_at": "2026-12-26T20:27:52.253907+00:00",
+  "area": "Adventurer Guild",
+  "start_room": "adv_guild_entrance",
+  "rooms": {
+    "adv_guild_entrance": {
+      "id": "adv_guild_entrance",
+      "title": "Adventurer Guild Entrance",
+      "description": "This large room is the Adventurers guild. Truly breathtaking in its architecture, the guild houses a vast amount of help for the new adventurers and the old. Its high domed ceiling swirls with blue and whites, like the sky on a very windy day. Because it is domed and there are windows all along the wall, the room seems very open and very friendly.",
+      "exits": {
+        "southwest": "portal_room",
+        "east": "level_room",
+        "west": "plaque_rooms",
+        "south": "myth_room",
+        "southeast": "newbie_guild_entrance",
+        "northeast": "silent_room"
+      },
+      "boundary_exits": {
+        "north": {
+          "to_title": "On Cloud Road between Gossamer and Titan",
+          "note": "leaves Adventurer Guild, not entered further"
+        }
+      },
+      "contents": [
+        "Formula: Chest: Lesser Mana lies in the room.",
+        "Formula: Feet: Lesser Dexterity lies here."
+      ],
+      "looks": {
+        "formula: chest: lesser mana": "This is an enchanting formula for a master enchanter. This formula will teach\nthe user: Chest: Lesser Mana.",
+        "formula: feet: lesser dexterity": "This is an enchanting formula for a master enchanter. This formula will teach\nthe user: Feet: Lesser Dexterity."
+      },
+      "objects": [
+        {
+          "id": "formula_chest_lesser_mana",
+          "key": "Formula: Chest: Lesser Mana",
+          "aliases": [
+            "formula",
+            "mana formula",
+            "chest formula"
+          ],
+          "kind": "item",
+          "desc": "This is an enchanting formula for a master enchanter. This formula will teach\nthe user: Chest: Lesser Mana."
+        },
+        {
+          "id": "formula_feet_lesser_dexterity",
+          "key": "Formula: Feet: Lesser Dexterity",
+          "aliases": [
+            "formula",
+            "dexterity formula",
+            "feet formula"
+          ],
+          "kind": "item",
+          "desc": "This is an enchanting formula for a master enchanter. This formula will teach\nthe user: Feet: Lesser Dexterity."
+        }
+      ]
+    },
+    "portal_room": {
+      "id": "portal_room",
+      "title": "Portal Room",
+      "description": "This small room houses the portals to the alpha guilds of Islands of Myth for the ease and convenience of all adventurers.",
+      "exits": {
+        "northeast": "adv_guild_entrance"
+      },
+      "boundary_exits": {
+        "abjurer": {
+          "to": "abjurer",
+          "note": "alpha guild portal, outside Adventurer Guild, not followed"
+        },
+        "elemental": {
+          "to": "elemental",
+          "note": "alpha guild portal, outside Adventurer Guild, not followed"
+        },
+        "woodsman": {
+          "to": "woodsman",
+          "note": "alpha guild portal, outside Adventurer Guild, not followed"
+        },
+        "shifter": {
+          "to": "shifter",
+          "note": "alpha guild portal, outside Adventurer Guild, not followed"
+        },
+        "martial_artist": {
+          "to": "martial_artist",
+          "note": "alpha guild portal, outside Adventurer Guild, not followed"
+        },
+        "lurker": {
+          "to": "lurker",
+          "note": "alpha guild portal, outside Adventurer Guild, not followed"
+        },
+        "druid": {
+          "to": "druid",
+          "note": "alpha guild portal, outside Adventurer Guild, not followed"
+        },
+        "acrobat": {
+          "to": "acrobat",
+          "note": "alpha guild portal, outside Adventurer Guild, not followed"
+        },
+        "weaver": {
+          "to": "weaver",
+          "note": "alpha guild portal, outside Adventurer Guild, not followed"
+        },
+        "evoker": {
+          "to": "evoker",
+          "note": "alpha guild portal, outside Adventurer Guild, not followed"
+        },
+        "unraveller": {
+          "to": "unraveller",
+          "note": "alpha guild portal, outside Adventurer Guild, not followed"
+        },
+        "psychics": {
+          "to": "psychics",
+          "note": "alpha guild portal, outside Adventurer Guild, not followed"
+        },
+        "warrior": {
+          "to": "warrior",
+          "note": "alpha guild portal, outside Adventurer Guild, not followed"
+        }
+      },
+      "contents": [],
+      "looks": {},
+      "objects": []
+    },
+    "level_room": {
+      "id": "level_room",
+      "title": "Level Room",
+      "description": "This room is large, and the ceiling is high. In the center stands a large podium. Upon that podium sits Achman, the judge. He controls the levels of Islands of Myth, and has the power to create some of the strongest players. He sits in a high back chair built into the podium. Talk to him if you wish to advance in your endeavors.",
+      "exits": {
+        "west": "adv_guild_entrance"
+      },
+      "boundary_exits": {},
+      "contents": [
+        "Achman the Judge"
+      ],
+      "looks": {
+        "achman": "Achman is a stern old man dressed in a thick blue robe, which seems\nto glow. His stern eyes seem all knowing, and his face has an\nageless look to it. He looks very eager that you talk to him.",
+        "podium": "Made of dark wood, this podium is a bit taller then you and has a small\ninscription bearing the words, 'Achman, the Judge.'",
+        "chair": "High back, and made of deep blue leather. It looks quite cushy, and Achman\nlooks quite comfortable in it.",
+        "look at achman": "Achman is a stern old man dressed in a thick blue robe, which seems\nto glow. His stern eyes seem all knowing, and his face has an\nageless look to it. He looks very eager that you talk to him."
+      },
+      "objects": [
+        {
+          "id": "achman",
+          "key": "Achman the Judge",
+          "aliases": [
+            "achman",
+            "judge",
+            "achman the judge"
+          ],
+          "kind": "npc",
+          "desc": "Achman is a stern old man dressed in a thick blue robe, which seems\nto glow. His stern eyes seem all knowing, and his face has an\nageless look to it. He looks very eager that you talk to him."
+        },
+        {
+          "id": "podium",
+          "key": "podium",
+          "aliases": [
+            "large podium"
+          ],
+          "kind": "detail",
+          "desc": "Made of dark wood, this podium is a bit taller then you and has a small\ninscription bearing the words, 'Achman, the Judge.'"
+        },
+        {
+          "id": "chair",
+          "key": "chair",
+          "aliases": [
+            "high back chair",
+            "high-back chair"
+          ],
+          "kind": "detail",
+          "desc": "High back, and made of deep blue leather. It looks quite cushy, and Achman\nlooks quite comfortable in it."
+        }
+      ]
+    },
+    "plaque_rooms": {
+      "id": "plaque_rooms",
+      "title": "Plaque Rooms",
+      "description": "This large and marbleized room holds the famed plaques of Islands of Myth. Because it is valued among so many adventurers, its encasing is grand indeed. The walls are made of a solid white rock, lined with veins of blue. The floor is blue quartz. The numerous plaques hang on the walls.",
+      "exits": {
+        "east": "adv_guild_entrance"
+      },
+      "boundary_exits": {},
+      "contents": [],
+      "looks": {
+        "plaques": "There are many plaques hanging around the room, including the experience,\nweekly, monthly, age, clan exp, kills, explore, criticals inflicted, criticals\ntaken, stuns inflicted, stuns taken, damage taken, dodges, deaths and reincs\nplaques",
+        "experience plaque": "Top 600 Player List\n           Last update: Sat Dec 26 15:13:48 2026\n\n            Name          Level        Experience\n\n        1)  Nailman        1735        222,607,416,237\n        2)  Lostego         827        123,862,561,041\n        3)  Temuthril       501        123,858,297,131\n        4)  Snoop           688        116,724,741,780\n        5)  Tomten         1000        109,554,048,189\n        6)  Zlame           678         90,788,593,033\n        7)  Wildchild       260         80,001,856,818\n        8)  Fraziw          376         75,555,136,427\n        9)  Garraty         420         62,058,420,219\n       10)  Aone            478         55,134,040,278\n        .   . . . .          ..                . . . .\n      unk)  Rdscout           1                  2,000\n\n\nTo view the entire list, 'look at all on experience plaque'.",
+        "weekly plaque": "Pos  Name                 Exp Earned last week\n================================================\n   1  Wox                           442,389,674\n   2  Slayn                         430,091,510\n   3  Zlame                         344,305,349\n   4  Aone                          271,401,630\n   5  Hoggle                        173,939,523\n   6  Nol                           106,892,167\n   7  Nailman                        88,975,631\n   8  Wildchild                      69,879,116\n   9  Illusions                      64,273,073\n  10  Rossano                        30,208,892\n  11  Andros                         27,373,467\n  12  Darx                           22,237,872\n  13  Temuthril                       9,589,406\n  14  Crabstick                       7,155,951\n  15  Lilither                        6,121,862\n  16  Spectra                         4,695,635\n  17  Kaguya                          4,169,058\n  18  Dalmeir                         2,384,388\n  19  Creager                         2,314,221\n  20  Paragon                         1,815,414",
+        "monthly plaque": "Pos  Name                Exp Earned last month\n================================================\n   1  Zlame                       2,114,839,954\n   2  Slayn                       1,547,576,287\n   3  Hoggle                      1,351,906,588\n   4  Nailman                     1,263,640,275\n   5  Aone                        1,102,908,527\n   6  Wox                           997,105,119\n   7  Dima                          484,078,802\n   8  Zod                           396,072,096\n   9  Wildchild                     331,823,586\n  10  Dalmeir                       298,327,247\n  11  Lyrion                        168,448,107\n  12  Obscura                       141,794,548\n  13  Myre                           95,674,584\n  14  Illusions                      89,219,036\n  15  Esoteric                       83,970,647\n  16  Condor                         79,461,400\n  17  Daeva                          77,278,183\n  18  Tower                          74,795,971\n  19  Spock                          68,195,054\n  20  Soulfire                       54,110,413",
+        "age plaque": "Pos  Name                                  Age\n================================================\n   1  Tomten                   19y44w6d10h27m6s\n   2  Korthrun                    16y32w2d42m3s\n   3  Nailman                  16y21w1d9h34m48s\n   4  Fraziw                  15y51w6d19h34m33s\n   5  Wildchild               14y33w1d22h21m51s\n   6  Temuthril               12y18w5d21h15m42s\n   7  Grasfer                 10y12w2d13h13m54s\n   8  Seth                      9y22w1d10h5m54s\n   9  Ca                       8y23w4d18h21m15s\n  10  Daran                     7y13w1d20h39m6s\n  11  Zlame                       6y51w1h58m42s\n  12  Snoop                    6y45w2d11h40m21s\n  13  Monkey                    6y25w6d21h1m45s\n  14  Mikkiz                   6y18w2d16h58m48s\n  15  Proxima                  5y50w3d11h26m12s\n  16  Garraty                  5y44w5d12h32m30s\n  17  Roirraw                   5y34w6d4h42m18s\n  18  Dojjan                    5y32w2d6h37m36s\n  19  Sirc                       4y42w6d5h43m6s\n  20  Dritthil                  4y36w5d5h40m21s",
+        "clan exp plaque": "Top 600 Clans\n\n Pos  Clan                             Exp\n\n  1)  O_o                             593,558,457,375\n  2)  Disciples                       427,180,128,365\n  3)  Lone_Wolves                     314,942,205,678\n  4)  Einherjar                       270,382,909,925\n  5)  Ninjas                          269,496,571,426\n  6)  Pirates                         235,684,668,184\n  7)  Perkele                         131,704,364,718\n  8)  Equilibrium                     98,599,962,260\n  9)  Europe                          97,486,486,999\n 10)  Odins_Ravens                    85,480,522,946",
+        "kills plaque": "Pos  Name                                Kills\n================================================\n   1  Nailman                         1,309,929\n   2  Temuthril                       1,068,509\n   3  Tomten                            855,109\n   4  Fraziw                            818,658\n   5  Zlame                             773,176\n   6  Lostego                           720,252\n   7  Snoop                             688,687\n   8  Wildchild                         673,487\n   9  Mirrim                            589,810\n  10  Andros                            553,432\n  11  Garraty                           533,731\n  12  Blue                              510,815\n  13  Dritthil                          509,041\n  14  Ca                                498,250\n  15  Tranquil                          466,949\n  16  Daeva                             453,060\n  17  Evalic                            447,406\n  18  Aone                              443,530\n  19  Camel                             426,844\n  20  Lucifer                           423,793",
+        "explore plaque": "Player 'rdscout' is not on the plaque.\n\n             Top 600 Explorers\n       Last update: Sat Dec 26 15:13:48 2026\n\n Pos  Name           Explored\n\n  1)  Wildchild      17293\n  2)  Roirraw        17231\n  3)  Temuthril      17084\n  4)  Eomer          16920\n  5)  Fraziw         16634\n  6)  Tomten         16632\n  7)  Dritthil       16594\n  8)  Wimar          16485\n  9)  Falcore        16311\n 10)  Zlame          16254",
+        "deaths plaque": "Deaths plaque\nLast update: Sat Dec 26 15:26:35 2026\n 1) Esoteric             5089\n 2) Lostego              4677\n 3) Axis                 4235\n 4) Blue                 4188\n 5) Roirraw              4039\n 6) Nailman              3843\n 7) Wagro                3830\n 8) Evalic               3691\n 9) Mikkiz               3530\n10) Chemosh              3525\n\nTo view the entire list, 'look at all on plaque'.",
+        "read plaque": "You can't read that.",
+        "look plaque": "Do you mean one of Plaque, Clan Exp Plaque or ?",
+        "look at plaque": "Do you mean one of Plaque, Clan Exp Plaque or ?"
+      },
+      "objects": [
+        {
+          "id": "plaques",
+          "key": "plaques",
+          "aliases": [
+            "plaque"
+          ],
+          "kind": "detail",
+          "desc": "There are many plaques hanging around the room, including the experience,\nweekly, monthly, age, clan exp, kills, explore, criticals inflicted, criticals\ntaken, stuns inflicted, stuns taken, damage taken, dodges, deaths and reincs\nplaques",
+          "note": "look plaque is ambiguous in Islands of Myth: Do you mean one of Plaque, Clan Exp Plaque or ?"
+        },
+        {
+          "id": "experience_plaque",
+          "key": "experience plaque",
+          "aliases": [
+            "experience"
+          ],
+          "kind": "item",
+          "desc": "Top 600 Player List\n           Last update: Sat Dec 26 15:13:48 2026\n\n            Name          Level        Experience\n\n        1)  Nailman        1735        222,607,416,237\n        2)  Lostego         827        123,862,561,041\n        3)  Temuthril       501        123,858,297,131\n        4)  Snoop           688        116,724,741,780\n        5)  Tomten         1000        109,554,048,189\n        6)  Zlame           678         90,788,593,033\n        7)  Wildchild       260         80,001,856,818\n        8)  Fraziw          376         75,555,136,427\n        9)  Garraty         420         62,058,420,219\n       10)  Aone            478         55,134,040,278\n        .   . . . .          ..                . . . .\n      unk)  Rdscout           1                  2,000\n\n\nTo view the entire list, 'look at all on experience plaque'."
+        },
+        {
+          "id": "weekly_plaque",
+          "key": "weekly plaque",
+          "aliases": [
+            "weekly"
+          ],
+          "kind": "item",
+          "desc": "Pos  Name                 Exp Earned last week\n================================================\n   1  Wox                           442,389,674\n   2  Slayn                         430,091,510\n   3  Zlame                         344,305,349\n   4  Aone                          271,401,630\n   5  Hoggle                        173,939,523\n   6  Nol                           106,892,167\n   7  Nailman                        88,975,631\n   8  Wildchild                      69,879,116\n   9  Illusions                      64,273,073\n  10  Rossano                        30,208,892\n  11  Andros                         27,373,467\n  12  Darx                           22,237,872\n  13  Temuthril                       9,589,406\n  14  Crabstick                       7,155,951\n  15  Lilither                        6,121,862\n  16  Spectra                         4,695,635\n  17  Kaguya                          4,169,058\n  18  Dalmeir                         2,384,388\n  19  Creager                         2,314,221\n  20  Paragon                         1,815,414"
+        },
+        {
+          "id": "monthly_plaque",
+          "key": "monthly plaque",
+          "aliases": [
+            "monthly"
+          ],
+          "kind": "item",
+          "desc": "Pos  Name                Exp Earned last month\n================================================\n   1  Zlame                       2,114,839,954\n   2  Slayn                       1,547,576,287\n   3  Hoggle                      1,351,906,588\n   4  Nailman                     1,263,640,275\n   5  Aone                        1,102,908,527\n   6  Wox                           997,105,119\n   7  Dima                          484,078,802\n   8  Zod                           396,072,096\n   9  Wildchild                     331,823,586\n  10  Dalmeir                       298,327,247\n  11  Lyrion                        168,448,107\n  12  Obscura                       141,794,548\n  13  Myre                           95,674,584\n  14  Illusions                      89,219,036\n  15  Esoteric                       83,970,647\n  16  Condor                         79,461,400\n  17  Daeva                          77,278,183\n  18  Tower                          74,795,971\n  19  Spock                          68,195,054\n  20  Soulfire                       54,110,413"
+        },
+        {
+          "id": "age_plaque",
+          "key": "age plaque",
+          "aliases": [
+            "age"
+          ],
+          "kind": "item",
+          "desc": "Pos  Name                                  Age\n================================================\n   1  Tomten                   19y44w6d10h27m6s\n   2  Korthrun                    16y32w2d42m3s\n   3  Nailman                  16y21w1d9h34m48s\n   4  Fraziw                  15y51w6d19h34m33s\n   5  Wildchild               14y33w1d22h21m51s\n   6  Temuthril               12y18w5d21h15m42s\n   7  Grasfer                 10y12w2d13h13m54s\n   8  Seth                      9y22w1d10h5m54s\n   9  Ca                       8y23w4d18h21m15s\n  10  Daran                     7y13w1d20h39m6s\n  11  Zlame                       6y51w1h58m42s\n  12  Snoop                    6y45w2d11h40m21s\n  13  Monkey                    6y25w6d21h1m45s\n  14  Mikkiz                   6y18w2d16h58m48s\n  15  Proxima                  5y50w3d11h26m12s\n  16  Garraty                  5y44w5d12h32m30s\n  17  Roirraw                   5y34w6d4h42m18s\n  18  Dojjan                    5y32w2d6h37m36s\n  19  Sirc                       4y42w6d5h43m6s\n  20  Dritthil                  4y36w5d5h40m21s"
+        },
+        {
+          "id": "clan_exp_plaque",
+          "key": "clan exp plaque",
+          "aliases": [
+            "clan plaque",
+            "clan exp"
+          ],
+          "kind": "item",
+          "desc": "Top 600 Clans\n\n Pos  Clan                             Exp\n\n  1)  O_o                             593,558,457,375\n  2)  Disciples                       427,180,128,365\n  3)  Lone_Wolves                     314,942,205,678\n  4)  Einherjar                       270,382,909,925\n  5)  Ninjas                          269,496,571,426\n  6)  Pirates                         235,684,668,184\n  7)  Perkele                         131,704,364,718\n  8)  Equilibrium                     98,599,962,260\n  9)  Europe                          97,486,486,999\n 10)  Odins_Ravens                    85,480,522,946"
+        },
+        {
+          "id": "kills_plaque",
+          "key": "kills plaque",
+          "aliases": [
+            "kills"
+          ],
+          "kind": "item",
+          "desc": "Pos  Name                                Kills\n================================================\n   1  Nailman                         1,309,929\n   2  Temuthril                       1,068,509\n   3  Tomten                            855,109\n   4  Fraziw                            818,658\n   5  Zlame                             773,176\n   6  Lostego                           720,252\n   7  Snoop                             688,687\n   8  Wildchild                         673,487\n   9  Mirrim                            589,810\n  10  Andros                            553,432\n  11  Garraty                           533,731\n  12  Blue                              510,815\n  13  Dritthil                          509,041\n  14  Ca                                498,250\n  15  Tranquil                          466,949\n  16  Daeva                             453,060\n  17  Evalic                            447,406\n  18  Aone                              443,530\n  19  Camel                             426,844\n  20  Lucifer                           423,793"
+        },
+        {
+          "id": "explore_plaque",
+          "key": "explore plaque",
+          "aliases": [
+            "explore"
+          ],
+          "kind": "item",
+          "desc": "Player 'rdscout' is not on the plaque.\n\n             Top 600 Explorers\n       Last update: Sat Dec 26 15:13:48 2026\n\n Pos  Name           Explored\n\n  1)  Wildchild      17293\n  2)  Roirraw        17231\n  3)  Temuthril      17084\n  4)  Eomer          16920\n  5)  Fraziw         16634\n  6)  Tomten         16632\n  7)  Dritthil       16594\n  8)  Wimar          16485\n  9)  Falcore        16311\n 10)  Zlame          16254"
+        },
+        {
+          "id": "deaths_plaque",
+          "key": "deaths plaque",
+          "aliases": [
+            "deaths"
+          ],
+          "kind": "item",
+          "desc": "Deaths plaque\nLast update: Sat Dec 26 15:26:35 2026\n 1) Esoteric             5089\n 2) Lostego              4677\n 3) Axis                 4235\n 4) Blue                 4188\n 5) Roirraw              4039\n 6) Nailman              3843\n 7) Wagro                3830\n 8) Evalic               3691\n 9) Mikkiz               3530\n10) Chemosh              3525\n\nTo view the entire list, 'look at all on plaque'."
+        }
+      ]
+    },
+    "myth_room": {
+      "id": "myth_room",
+      "title": "Myth Room",
+      "description": "In this room, those who have been honored stand. It is bright and open room, with plenty of light. Statues stand all along the walls. Statues of those who have contributed much to this amazing world.",
+      "exits": {
+        "north": "adv_guild_entrance"
+      },
+      "boundary_exits": {},
+      "contents": [
+        "Statue of Marvin",
+        "Statue of Sigwald",
+        "Statue of Ant",
+        "Statue of Daneel",
+        "Statue of Drabit",
+        "Statue of Vor",
+        "Statue of Khosan",
+        "Statue of Magneto",
+        "Statue of Nyx",
+        "Statue of Friski",
+        "Statue of Zifnab",
+        "Statue of Cebcurg",
+        "Statue of Tigran"
+      ],
+      "looks": {
+        "Statue of Marvin": "Marvin - Admin.\nAnother hard working mudlib contributor, Marvin also works on combat. Marvin's\nwork isn't really seen by players, but without it the world that surrounds you\nwould not work as it does today.\nMarvin is also responsible for coding of Sear and the surrounding monsters,\nalso including Chara.",
+        "Statue of Sigwald": "Sigwald - Admin.\nSigwald does a lot of invaluable mudlib work, also somehow finding time to be\nvery involved in skills & spells, races, events, and guild stats.  Sigwald also\nis responsible for the domain of Gossamer Isle outside of the city, and works\nwith Pavilion on EQ balance.  Sigwald is a major guild contributor: his credits\ninclude water mages, floggers, lava mages, exorcists, curse chanters, bannerman\nand bartenders.  Sigwald is also responsible for coding the great eq monsters\nKing Geoffrey, Frankenstein and Galadriel.",
+        "Statue of Ant": "This strange little man looks like he is up to something. His flashing black\neyes reveal either true evil, or total confusion hidden as insanity. He\ncrouches in an attack position and grins far too wide. Little antennae stick\nout of his head. His wizard robes sit arrayed on his person and it appears\npeople have spray painted the base of his statue with chaotic symbols.\nType 'projects ant' to see what this wizard is working on.",
+        "Statue of Daneel": "This statue of Daneel stands fairly small, about 6 feet tall, and depicts the\nmercurial wizard sitting, with a lute in hand, a cornetto across his lap, and a\nlarge cat curled up at his feet.  He seems to be wearing a generous\nhouplelande, that shows off his legs to good advantage.\nType 'projects daneel' to see what this wizard is working on.",
+        "Statue of Drabit": "@'        :\n                                         '             .\n                 @@@+\n              '@      @                 @                ,\n             @                               ,            @\n            @           ;\n           @                                               @\n           '                                 @\n                         '`                  ,@:            '\n                       ,               ;     ,,             @\n          ;                            '    #,,             @\n          @               ;            +    ,,.:            #\n          @            :               '   :...@\n          @                            ;   @....           '\n          @                                '...,;         ;\n          @                  ' +  @        ,...          '\n          @                 +,@      `+    ,...   `     +\n          @                                ,..     '  #\n                                       #+  ...    '\n                                           ,..   ;\n                       ;                  ;',\n                           +#             `'.   '\n                      @    '.            ,,,.\n             :       #,#   ..@@          ',:\n                  ` ,...   ..:           @,`   ;\n                ,   '...#  .,#           @  `  '\n                 ,   #...@;'.                `\n                      @..:     .       '\n               ++       @         '   :             +'\n             :,,                  #'                .'\n          ;''.'       '           '        @@ `+   ;.'\n         '''..         +    '+@@          #`@+ +   .,''@\n        '''''+'            `  @+          '@@+ '  '#+'''@\n        '''@'''#        `   ; @+         ``@@+   ''''''''\n       '''@ ''''        '  `: @'`          #+:` @'''''''''\n      +''@  @'''#       @    +@'          ..,` ,;'''''''''\n      ''@   `''''       #    . ,            +''  '''''`'''@\n     '''     ''''+      +     ,`        '+'''#' +''''# `''#\n     ''#    #'''''          ';;;;'   ';;;;;''''  ''''`  '''\n    @''    #'''''''    #    ;;;;;;;;;;;;;;;;''@  +'''   '''\n    '''    ''@'''''     @   ;'''';;;;;;;;;;;''# ;''''   '''\n   ;''#    '' ''''''        ''+'';;;;;;;;;;;''+  '''''  ''+\n   +''    #'' ''''''@       '''''';;;;;;;;;;''+  ''''   ''#\n   '''    ''  '''''''@   '   ''+''';;;;;;;;;''+` '  '+  ''@\n  @''+    '.   ''''''''# @ ; '+''+''';;;;;;;''# '#  ''  ''#\n  '''    +'     ''''''''',       '++#'';;;;;''@''   ''  ''' #++\n  '''    ''     @''''''@          ,#''##';;''''''   ''  ''; + # #@\n  '''   `''      '''''#          ' ::+'+#'''+'''''  ''` @'   `' ` +\n  ''+   ''+      ''''           '   `''+'#++''@+'#  '' , '    +   `#\n  ''.   ''       '#@         . +++'###+'+'#@'@  '#  '' # : '  ,   # ,\n  ''    ''.     ''#            '#'      #+'#@'' ''  '' `  ;'      `\n  ''    ''      #'            '           +'    ''  ''    #'\n  ''    ''      '                            @  ''  ''`   + # '\n  ''    '',              '+  ,             ` ;  +'  '',   #` ``  , `\n  '+    ''`    '        #`   .               ; ` '  ''+   #' '   #\n  '#    ''    @        `:                     : ''` '+#   `  +  #\n  '#     ',  .        ' #         #''#,        @ '` '+   '   ':\n  ''     '+             #      `''#'''#'#,       '` ''          #   '\n  ''     ++          #  '    `#+`        #+`     '` '@           ` @\n  @'      '         @   '    #`                 @' '+.            ;\n  ''      '         `                           ;'@ ,    .\n   '.              # `                               #           #\n   +,   :         ;+,                                           '\n   @#             '@#        :            ;                    ;\n    '  ;         @  @  @         #;###+'#                  +#: `\n    ' #  '      @ ``   @       '+`   `                     +\n    :'    .      @             #            :             +\n            ,  ' #    @        '             '          #\n    :        :#  @                    `   ;   #        :\n    `        `  :#   '          '     ''+''     #   ;\n              @ +@  ` `         '   :'#           @,\n   `          #                  ''#'`     #\n   ;           # ` '                `\n   #              .'                        ; '\n   @            '                         ` '\n   ;     #   .  `+                   `@'+:``#\n     #  ;    #    @                    #    .\n     '   #         '                   '    #\n   `     +    +   .@                   '\n   ,          '   #                     `  +\n          '    '                        ,\n    # ,   '   #'.   @                   #\n       #   +'##                               ;\n     +`@   @         +                  ;     '\n                      @                 ;\n                       #                ;\n                                        @\n                                        @\n                         :\n                                             @\n                  ,    @               @\n                  ,;  #                     @\n                  #.                  @\n                                           @\n                :                         @\n\n                                   @     @\n               @                  @\n              '                  @      @\n              @                @        @\n             @               ;@        @\n             @              @          `\n            @                         @\n           +            @    @\n                       '     @\n          #\n         '                    @\n        #                     @\n    @                @        @         #\n  @                                        ;'\n                                              ;      ;;\n        @                     '                  ';     ',\n                             :                    ;   ' .,.+\n '...'    `            @    .                            ;'\n ,....     ''             `,.                     `,\n  ...`     ,,.'           '..                        '    ..\n '..''+:, '...     .,, @     @                        ;   ...'\n '..      ...' @   ...'        @@@                       .,...\n '.       ...+     .,.'              .;            ...   ,.....\n          ..      '.,.'                   :       ......,',....'\n                    ','                      ,    ......      .\n                     '                            ,..,..'\n                                               ;    ,,,..\nUse 'projects drabit' to see what he's working on, or try talking to the statue\nabout them.\nHe is in excellent shape.",
+        "Statue of Vor": "...._ ..,,-======-.\n  `''<<::   o.      `\\\n       `-.\"      .cdbc`.\n          ;      ?$$$$$b.\n          ;...  .d$$$$$$!>\n        .$$$$$$P\"??$$??!!!!>.\n       ,$$$$$$P   .?!!!!!!!!!>\n       $$$$$$$k  !!!!!!!!!!!!!!>\n      d$$$$$$$$   !!!!!!!!!!!!!!:\n     d$$$$$$$$$F '!!!!!!!!!!!!!!!:\n    d$$$$$$$$$$  '!!!!!!!!!!!!!!!!>\n    $$$$$$$$$$$L !!!!!!!!!!!!!!!!!!\n   d$$$$$$$$$$$$ '!!!!!!!!!!!!!!!!!!\n   d$$$$$$$$$$$$ !!!!!XX!!!!!!!!!!!!!\n   d$$$$$$$$$$$$x!!!!!!#X!!!!!!!!!!!!>\n   3$$$$$$$$$$$$!!!!!!!!$!!!!!!!!!!!!!\n   ?$$$$$$$$$$$!!!!!!!!!$!!!!!!!!!!!!!>\n   ?$$$$$$$$$$?!!!!!!!Xd!!!!!!!!!!!!!!>\n    $$$$$$$$$?!!!!!!!WT!!!!!!!!!!!!!!!!\n    ?$$$$$$$F!!!!!!!td!!!!!!!!!!!!!!!!!\n     $$$$$$$!!!!!!!Ud!!!!!!!!!!!!!!!!!!\n     ?$$$$$$!!!!!!W?!!!!!!!!!!!!!!!!!!!>\n      $$$$$C!!!!!!E!!!!!!!!!!!!!!!!!!!!>\n      ?$$$$$!!!!!!E!!!!!!!!!!!!!!!!!!!!>\n       $$$$$X!!!!!!!!!!!!!!!!!!!!!!!!!!>\n        $$$$b!!!!9!!!!!!!!!!!!!!!!!!!!!>\n        `$$$$$C!!9!!!!!!!!!!!!!!!!!!!!!\n         ?$$$$$$bUi!!!!!!!!!!!!!!!!!!!!\n         `$$$$$$$$$$$$$b!!!!!!!!!!!!!!!\n          ?$$$$$$$$$$$$$f!!!!!!!!!!!!!!\n           $$$$$$$$$$$$$)!!!!!!!!!!!!!>\n            ?$$$$$$$$$$F!!!!!!!!!!!!!!!\n             \"$$$$$$$$$!!!!!!!!!!!!!!!!\n               \"$$$$$$$!!!!!!!!!!!!!!!!!;\n                ?$$$$$%!!!!!!!!!!!!!!!!!!;\n                 $$$$$!!!!!!!!!!!!!!!!!!!!!\n                 `$$$$P?(`-,      `'(-(-`<>.\\'-\n              ,;<(?$$$$-\";);         `\\\\ \\.<\\.'\n         =<;<<;(<;'?$P\"````\nUse 'projects vor' to see what she's working on.",
+        "Statue of Khosan": "Khosan - Admin.\nKhosan is responsible for lots of mudlib work, as well as being a major\ncontributor to stronghold code.  The thing about Khosan is that you can't see\nvery much of what he does, but he does a whole lot.",
+        "Statue of Magneto": "Magneto - Admin.\nOne of the major guild coders, Magneto's most memorable contributions recently\nwould be his guilds and skill/spell upkeep.  Some of Magneto's guilds include\nMaster Navigators, and the 4 Martial Artist bravo guilds, Toad, Crane, Tiger\nand Snake Masters. Magneto's monster credits include the very popular Ogre\narea, a number of areas on Emerald Isle, plus the immensely tough Golem in the\nlizardman area on mists.",
+        "Statue of Nyx": "Nyx - Admin\nStanding before you is Nyx. She is a wizard and her statue looks slightly\nconfused. It is a look Nyx herself wears often as she is never quite sure what\nis going on. Were it not for the look of bafflement, you might mistake her for\na proper wizard, all impressive and powerful. But alas, you see her for what\nshe is, a slightly cracked wizard with moments of clarity. Her blood red hair\nundulates around her as if she were underwater, and her black robes flow all\naround her, spilling off her statue base and on to the floor.\nTwo huge ravens perch above the statue, they tok and squawk loudly at you.\nBlood red flowers grow at the base of the statue. Someone has laid an offering\nof bones among the flowers.",
+        "Statue of Friski": "Friski constantly shifts between her human form and her panther form. In cat\nform she is a sleek, black panther and in human form she is a young maiden\nalways lit by the sun, even in darkness. A wreath of white daisies adorns her\nhead and waist.\nType 'projects friski' to see what this wizard is working on.",
+        "Statue of Zifnab": "Zifnab - God.\nAnother Islands of Myth 'old schooler', there isn't much Zifnab doesn't work on\nfix, or upgrade in Islands of Myth.  Officially responsible for mudlib, skill\nand spell code, clan and stronghold code, verbs and modules.  Zifnab is also\nthe Domain Lord for the Isle of Mists.  In general Zifnab does an amazing\namount of de-bugging and is a very busy Mr Fixit.",
+        "Statue of Cebcurg": "Cebcurg - Arch\nBefore you stands a wide marble pedestal, carved in great detail around its\nedges. On its surface, however, there appears to be no statue. A small pile of\nfine white sand gathers in the center atop the stone pedestal, in the place\nwhere a statue should be.\nType 'projects cebcurg' to see what this wizard is working on.",
+        "Statue of Tigran": "It's Tigran, or at least that's what the label on the nameplate states.  You\ncan't really tell by looking at the statue itself.  Sometimes it looks like a\nperson.  Other times it looks like a dragon or some other monster.  Every time\nit's looked at it changes.  Every time you look away from it, you have\nforgotten what it looked like the last time you looked at it.  The only thing\nthat stays the same is the nameplate and the base where the statue (sometimes)\nstands.\nType 'projects tigran' to see what this wizard is working on.",
+        "tigran": "It's Tigran, or at least that's what the label on the nameplate states.  You\ncan't really tell by looking at the statue itself.  Sometimes it looks like a\nperson.  Other times it looks like a dragon or some other monster.  Every time\nit's looked at it changes.  Every time you look away from it, you have\nforgotten what it looked like the last time you looked at it.  The only thing\nthat stays the same is the nameplate and the base where the statue (sometimes)\nstands.\nType 'projects tigran' to see what this wizard is working on.",
+        "cebcurg": "Cebcurg - Arch\nBefore you stands a wide marble pedestal, carved in great detail around its\nedges. On its surface, however, there appears to be no statue. A small pile of\nfine white sand gathers in the center atop the stone pedestal, in the place\nwhere a statue should be.\nType 'projects cebcurg' to see what this wizard is working on.",
+        "zifnab": "Zifnab - God.\nAnother Islands of Myth 'old schooler', there isn't much Zifnab doesn't work on\nfix, or upgrade in Islands of Myth.  Officially responsible for mudlib, skill\nand spell code, clan and stronghold code, verbs and modules.  Zifnab is also\nthe Domain Lord for the Isle of Mists.  In general Zifnab does an amazing\namount of de-bugging and is a very busy Mr Fixit.",
+        "friski": "Friski constantly shifts between her human form and her panther form. In cat\nform she is a sleek, black panther and in human form she is a young maiden\nalways lit by the sun, even in darkness. A wreath of white daisies adorns her\nhead and waist.\nType 'projects friski' to see what this wizard is working on.",
+        "nyx": "Nyx - Admin\nStanding before you is Nyx. She is a wizard and her statue looks slightly\nconfused. It is a look Nyx herself wears often as she is never quite sure what\nis going on. Were it not for the look of bafflement, you might mistake her for\na proper wizard, all impressive and powerful. But alas, you see her for what\nshe is, a slightly cracked wizard with moments of clarity. Her blood red hair\nundulates around her as if she were underwater, and her black robes flow all\naround her, spilling off her statue base and on to the floor.\nTwo huge ravens perch above the statue, they tok and squawk loudly at you.\nBlood red flowers grow at the base of the statue. Someone has laid an offering\nof bones among the flowers.",
+        "magneto": "Magneto - Admin.\nOne of the major guild coders, Magneto's most memorable contributions recently\nwould be his guilds and skill/spell upkeep.  Some of Magneto's guilds include\nMaster Navigators, and the 4 Martial Artist bravo guilds, Toad, Crane, Tiger\nand Snake Masters. Magneto's monster credits include the very popular Ogre\narea, a number of areas on Emerald Isle, plus the immensely tough Golem in the\nlizardman area on mists.",
+        "khosan": "Khosan - Admin.\nKhosan is responsible for lots of mudlib work, as well as being a major\ncontributor to stronghold code.  The thing about Khosan is that you can't see\nvery much of what he does, but he does a whole lot.",
+        "vor": "...._ ..,,-======-.\n  `''<<::   o.      `\\\n       `-.\"      .cdbc`.\n          ;      ?$$$$$b.\n          ;...  .d$$$$$$!>\n        .$$$$$$P\"??$$??!!!!>.\n       ,$$$$$$P   .?!!!!!!!!!>\n       $$$$$$$k  !!!!!!!!!!!!!!>\n      d$$$$$$$$   !!!!!!!!!!!!!!:\n     d$$$$$$$$$F '!!!!!!!!!!!!!!!:\n    d$$$$$$$$$$  '!!!!!!!!!!!!!!!!>\n    $$$$$$$$$$$L !!!!!!!!!!!!!!!!!!\n   d$$$$$$$$$$$$ '!!!!!!!!!!!!!!!!!!\n   d$$$$$$$$$$$$ !!!!!XX!!!!!!!!!!!!!\n   d$$$$$$$$$$$$x!!!!!!#X!!!!!!!!!!!!>\n   3$$$$$$$$$$$$!!!!!!!!$!!!!!!!!!!!!!\n   ?$$$$$$$$$$$!!!!!!!!!$!!!!!!!!!!!!!>\n   ?$$$$$$$$$$?!!!!!!!Xd!!!!!!!!!!!!!!>\n    $$$$$$$$$?!!!!!!!WT!!!!!!!!!!!!!!!!\n    ?$$$$$$$F!!!!!!!td!!!!!!!!!!!!!!!!!\n     $$$$$$$!!!!!!!Ud!!!!!!!!!!!!!!!!!!\n     ?$$$$$$!!!!!!W?!!!!!!!!!!!!!!!!!!!>\n      $$$$$C!!!!!!E!!!!!!!!!!!!!!!!!!!!>\n      ?$$$$$!!!!!!E!!!!!!!!!!!!!!!!!!!!>\n       $$$$$X!!!!!!!!!!!!!!!!!!!!!!!!!!>\n        $$$$b!!!!9!!!!!!!!!!!!!!!!!!!!!>\n        `$$$$$C!!9!!!!!!!!!!!!!!!!!!!!!\n         ?$$$$$$bUi!!!!!!!!!!!!!!!!!!!!\n         `$$$$$$$$$$$$$b!!!!!!!!!!!!!!!\n          ?$$$$$$$$$$$$$f!!!!!!!!!!!!!!\n           $$$$$$$$$$$$$)!!!!!!!!!!!!!>\n            ?$$$$$$$$$$F!!!!!!!!!!!!!!!\n             \"$$$$$$$$$!!!!!!!!!!!!!!!!\n               \"$$$$$$$!!!!!!!!!!!!!!!!!;\n                ?$$$$$%!!!!!!!!!!!!!!!!!!;\n                 $$$$$!!!!!!!!!!!!!!!!!!!!!\n                 `$$$$P?(`-,      `'(-(-`<>.\\'-\n              ,;<(?$$$$-\";);         `\\\\ \\.<\\.'\n         =<;<<;(<;'?$P\"````\nUse 'projects vor' to see what she's working on.",
+        "drabit": "@'        :\n                                         '             .\n                 @@@+\n              '@      @                 @                ,\n             @                               ,            @\n            @           ;\n           @                                               @\n           '                                 @\n                         '`                  ,@:            '\n                       ,               ;     ,,             @\n          ;                            '    #,,             @\n          @               ;            +    ,,.:            #\n          @            :               '   :...@\n          @                            ;   @....           '\n          @                                '...,;         ;\n          @                  ' +  @        ,...          '\n          @                 +,@      `+    ,...   `     +\n          @                                ,..     '  #\n                                       #+  ...    '\n                                           ,..   ;\n                       ;                  ;',\n                           +#             `'.   '\n                      @    '.            ,,,.\n             :       #,#   ..@@          ',:\n                  ` ,...   ..:           @,`   ;\n                ,   '...#  .,#           @  `  '\n                 ,   #...@;'.                `\n                      @..:     .       '\n               ++       @         '   :             +'\n             :,,                  #'                .'\n          ;''.'       '           '        @@ `+   ;.'\n         '''..         +    '+@@          #`@+ +   .,''@\n        '''''+'            `  @+          '@@+ '  '#+'''@\n        '''@'''#        `   ; @+         ``@@+   ''''''''\n       '''@ ''''        '  `: @'`          #+:` @'''''''''\n      +''@  @'''#       @    +@'          ..,` ,;'''''''''\n      ''@   `''''       #    . ,            +''  '''''`'''@\n     '''     ''''+      +     ,`        '+'''#' +''''# `''#\n     ''#    #'''''          ';;;;'   ';;;;;''''  ''''`  '''\n    @''    #'''''''    #    ;;;;;;;;;;;;;;;;''@  +'''   '''\n    '''    ''@'''''     @   ;'''';;;;;;;;;;;''# ;''''   '''\n   ;''#    '' ''''''        ''+'';;;;;;;;;;;''+  '''''  ''+\n   +''    #'' ''''''@       '''''';;;;;;;;;;''+  ''''   ''#\n   '''    ''  '''''''@   '   ''+''';;;;;;;;;''+` '  '+  ''@\n  @''+    '.   ''''''''# @ ; '+''+''';;;;;;;''# '#  ''  ''#\n  '''    +'     ''''''''',       '++#'';;;;;''@''   ''  ''' #++\n  '''    ''     @''''''@          ,#''##';;''''''   ''  ''; + # #@\n  '''   `''      '''''#          ' ::+'+#'''+'''''  ''` @'   `' ` +\n  ''+   ''+      ''''           '   `''+'#++''@+'#  '' , '    +   `#\n  ''.   ''       '#@         . +++'###+'+'#@'@  '#  '' # : '  ,   # ,\n  ''    ''.     ''#            '#'      #+'#@'' ''  '' `  ;'      `\n  ''    ''      #'            '           +'    ''  ''    #'\n  ''    ''      '                            @  ''  ''`   + # '\n  ''    '',              '+  ,             ` ;  +'  '',   #` ``  , `\n  '+    ''`    '        #`   .               ; ` '  ''+   #' '   #\n  '#    ''    @        `:                     : ''` '+#   `  +  #\n  '#     ',  .        ' #         #''#,        @ '` '+   '   ':\n  ''     '+             #      `''#'''#'#,       '` ''          #   '\n  ''     ++          #  '    `#+`        #+`     '` '@           ` @\n  @'      '         @   '    #`                 @' '+.            ;\n  ''      '         `                           ;'@ ,    .\n   '.              # `                               #           #\n   +,   :         ;+,                                           '\n   @#             '@#        :            ;                    ;\n    '  ;         @  @  @         #;###+'#                  +#: `\n    ' #  '      @ ``   @       '+`   `                     +\n    :'    .      @             #            :             +\n            ,  ' #    @        '             '          #\n    :        :#  @                    `   ;   #        :\n    `        `  :#   '          '     ''+''     #   ;\n              @ +@  ` `         '   :'#           @,\n   `          #                  ''#'`     #\n   ;           # ` '                `\n   #              .'                        ; '\n   @            '                         ` '\n   ;     #   .  `+                   `@'+:``#\n     #  ;    #    @                    #    .\n     '   #         '                   '    #\n   `     +    +   .@                   '\n   ,          '   #                     `  +\n          '    '                        ,\n    # ,   '   #'.   @                   #\n       #   +'##                               ;\n     +`@   @         +                  ;     '\n                      @                 ;\n                       #                ;\n                                        @\n                                        @\n                         :\n                                             @\n                  ,    @               @\n                  ,;  #                     @\n                  #.                  @\n                                           @\n                :                         @\n\n                                   @     @\n               @                  @\n              '                  @      @\n              @                @        @\n             @               ;@        @\n             @              @          `\n            @                         @\n           +            @    @\n                       '     @\n          #\n         '                    @\n        #                     @\n    @                @        @         #\n  @                                        ;'\n                                              ;      ;;\n        @                     '                  ';     ',\n                             :                    ;   ' .,.+\n '...'    `            @    .                            ;'\n ,....     ''             `,.                     `,\n  ...`     ,,.'           '..                        '    ..\n '..''+:, '...     .,, @     @                        ;   ...'\n '..      ...' @   ...'        @@@                       .,...\n '.       ...+     .,.'              .;            ...   ,.....\n          ..      '.,.'                   :       ......,',....'\n                    ','                      ,    ......      .\n                     '                            ,..,..'\n                                               ;    ,,,..\nUse 'projects drabit' to see what he's working on, or try talking to the statue\nabout them.\nHe is in excellent shape.",
+        "daneel": "This statue of Daneel stands fairly small, about 6 feet tall, and depicts the\nmercurial wizard sitting, playing a lute, and singing, as his pet cat appears\nto accompany him on the cornetto. He looks directly into your eyes as he plays\na ballad of two lovers separated by battle and years.\nType 'projects daneel' to see what this wizard is working on.",
+        "ant": "This strange little man looks like he is up to something. His flashing black\neyes reveal either true evil, or total confusion hidden as insanity. He\ncrouches in an attack position and grins far too wide. Little antennae stick\nout of his head. His wizard robes sit arrayed on his person and it appears\npeople have spray painted the base of his statue with chaotic symbols.\nType 'projects ant' to see what this wizard is working on.",
+        "sigwald": "Sigwald - Admin.\nSigwald does a lot of invaluable mudlib work, also somehow finding time to be\nvery involved in skills & spells, races, events, and guild stats.  Sigwald also\nis responsible for the domain of Gossamer Isle outside of the city, and works\nwith Pavilion on EQ balance.  Sigwald is a major guild contributor: his credits\ninclude water mages, floggers, lava mages, exorcists, curse chanters, bannerman\nand bartenders.  Sigwald is also responsible for coding the great eq monsters\nKing Geoffrey, Frankenstein and Galadriel.",
+        "marvin": "Marvin - Admin.\nAnother hard working mudlib contributor, Marvin also works on combat. Marvin's\nwork isn't really seen by players, but without it the world that surrounds you\nwould not work as it does today.\nMarvin is also responsible for coding of Sear and the surrounding monsters,\nalso including Chara."
+      },
+      "objects": [
+        {
+          "id": "statue_marvin",
+          "key": "Statue of Marvin",
+          "aliases": [
+            "marvin",
+            "statue"
+          ],
+          "kind": "item",
+          "desc": "Marvin - Admin.\nAnother hard working mudlib contributor, Marvin also works on combat. Marvin's\nwork isn't really seen by players, but without it the world that surrounds you\nwould not work as it does today.\nMarvin is also responsible for coding of Sear and the surrounding monsters,\nalso including Chara."
+        },
+        {
+          "id": "statue_sigwald",
+          "key": "Statue of Sigwald",
+          "aliases": [
+            "sigwald",
+            "statue"
+          ],
+          "kind": "item",
+          "desc": "Sigwald - Admin.\nSigwald does a lot of invaluable mudlib work, also somehow finding time to be\nvery involved in skills & spells, races, events, and guild stats.  Sigwald also\nis responsible for the domain of Gossamer Isle outside of the city, and works\nwith Pavilion on EQ balance.  Sigwald is a major guild contributor: his credits\ninclude water mages, floggers, lava mages, exorcists, curse chanters, bannerman\nand bartenders.  Sigwald is also responsible for coding the great eq monsters\nKing Geoffrey, Frankenstein and Galadriel."
+        },
+        {
+          "id": "statue_ant",
+          "key": "Statue of Ant",
+          "aliases": [
+            "ant",
+            "statue"
+          ],
+          "kind": "item",
+          "desc": "This strange little man looks like he is up to something. His flashing black\neyes reveal either true evil, or total confusion hidden as insanity. He\ncrouches in an attack position and grins far too wide. Little antennae stick\nout of his head. His wizard robes sit arrayed on his person and it appears\npeople have spray painted the base of his statue with chaotic symbols.\nType 'projects ant' to see what this wizard is working on."
+        },
+        {
+          "id": "statue_daneel",
+          "key": "Statue of Daneel",
+          "aliases": [
+            "daneel",
+            "statue"
+          ],
+          "kind": "item",
+          "desc": "This statue of Daneel stands fairly small, about 6 feet tall, and depicts the\nmercurial wizard sitting, with a lute in hand, a cornetto across his lap, and a\nlarge cat curled up at his feet.  He seems to be wearing a generous\nhouplelande, that shows off his legs to good advantage.\nType 'projects daneel' to see what this wizard is working on."
+        },
+        {
+          "id": "statue_drabit",
+          "key": "Statue of Drabit",
+          "aliases": [
+            "drabit",
+            "statue"
+          ],
+          "kind": "item",
+          "desc": "@'        :\n                                         '             .\n                 @@@+\n              '@      @                 @                ,\n             @                               ,            @\n            @           ;\n           @                                               @\n           '                                 @\n                         '`                  ,@:            '\n                       ,               ;     ,,             @\n          ;                            '    #,,             @\n          @               ;            +    ,,.:            #\n          @            :               '   :...@\n          @                            ;   @....           '\n          @                                '...,;         ;\n          @                  ' +  @        ,...          '\n          @                 +,@      `+    ,...   `     +\n          @                                ,..     '  #\n                                       #+  ...    '\n                                           ,..   ;\n                       ;                  ;',\n                           +#             `'.   '\n                      @    '.            ,,,.\n             :       #,#   ..@@          ',:\n                  ` ,...   ..:           @,`   ;\n                ,   '...#  .,#           @  `  '\n                 ,   #...@;'.                `\n                      @..:     .       '\n               ++       @         '   :             +'\n             :,,                  #'                .'\n          ;''.'       '           '        @@ `+   ;.'\n         '''..         +    '+@@          #`@+ +   .,''@\n        '''''+'            `  @+          '@@+ '  '#+'''@\n        '''@'''#        `   ; @+         ``@@+   ''''''''\n       '''@ ''''        '  `: @'`          #+:` @'''''''''\n      +''@  @'''#       @    +@'          ..,` ,;'''''''''\n      ''@   `''''       #    . ,            +''  '''''`'''@\n     '''     ''''+      +     ,`        '+'''#' +''''# `''#\n     ''#    #'''''          ';;;;'   ';;;;;''''  ''''`  '''\n    @''    #'''''''    #    ;;;;;;;;;;;;;;;;''@  +'''   '''\n    '''    ''@'''''     @   ;'''';;;;;;;;;;;''# ;''''   '''\n   ;''#    '' ''''''        ''+'';;;;;;;;;;;''+  '''''  ''+\n   +''    #'' ''''''@       '''''';;;;;;;;;;''+  ''''   ''#\n   '''    ''  '''''''@   '   ''+''';;;;;;;;;''+` '  '+  ''@\n  @''+    '.   ''''''''# @ ; '+''+''';;;;;;;''# '#  ''  ''#\n  '''    +'     ''''''''',       '++#'';;;;;''@''   ''  ''' #++\n  '''    ''     @''''''@          ,#''##';;''''''   ''  ''; + # #@\n  '''   `''      '''''#          ' ::+'+#'''+'''''  ''` @'   `' ` +\n  ''+   ''+      ''''           '   `''+'#++''@+'#  '' , '    +   `#\n  ''.   ''       '#@         . +++'###+'+'#@'@  '#  '' # : '  ,   # ,\n  ''    ''.     ''#            '#'      #+'#@'' ''  '' `  ;'      `\n  ''    ''      #'            '           +'    ''  ''    #'\n  ''    ''      '                            @  ''  ''`   + # '\n  ''    '',              '+  ,             ` ;  +'  '',   #` ``  , `\n  '+    ''`    '        #`   .               ; ` '  ''+   #' '   #\n  '#    ''    @        `:                     : ''` '+#   `  +  #\n  '#     ',  .        ' #         #''#,        @ '` '+   '   ':\n  ''     '+             #      `''#'''#'#,       '` ''          #   '\n  ''     ++          #  '    `#+`        #+`     '` '@           ` @\n  @'      '         @   '    #`                 @' '+.            ;\n  ''      '         `                           ;'@ ,    .\n   '.              # `                               #           #\n   +,   :         ;+,                                           '\n   @#             '@#        :            ;                    ;\n    '  ;         @  @  @         #;###+'#                  +#: `\n    ' #  '      @ ``   @       '+`   `                     +\n    :'    .      @             #            :             +\n            ,  ' #    @        '             '          #\n    :        :#  @                    `   ;   #        :\n    `        `  :#   '          '     ''+''     #   ;\n              @ +@  ` `         '   :'#           @,\n   `          #                  ''#'`     #\n   ;           # ` '                `\n   #              .'                        ; '\n   @            '                         ` '\n   ;     #   .  `+                   `@'+:``#\n     #  ;    #    @                    #    .\n     '   #         '                   '    #\n   `     +    +   .@                   '\n   ,          '   #                     `  +\n          '    '                        ,\n    # ,   '   #'.   @                   #\n       #   +'##                               ;\n     +`@   @         +                  ;     '\n                      @                 ;\n                       #                ;\n                                        @\n                                        @\n                         :\n                                             @\n                  ,    @               @\n                  ,;  #                     @\n                  #.                  @\n                                           @\n                :                         @\n\n                                   @     @\n               @                  @\n              '                  @      @\n              @                @        @\n             @               ;@        @\n             @              @          `\n            @                         @\n           +            @    @\n                       '     @\n          #\n         '                    @\n        #                     @\n    @                @        @         #\n  @                                        ;'\n                                              ;      ;;\n        @                     '                  ';     ',\n                             :                    ;   ' .,.+\n '...'    `            @    .                            ;'\n ,....     ''             `,.                     `,\n  ...`     ,,.'           '..                        '    ..\n '..''+:, '...     .,, @     @                        ;   ...'\n '..      ...' @   ...'        @@@                       .,...\n '.       ...+     .,.'              .;            ...   ,.....\n          ..      '.,.'                   :       ......,',....'\n                    ','                      ,    ......      .\n                     '                            ,..,..'\n                                               ;    ,,,..\nUse 'projects drabit' to see what he's working on, or try talking to the statue\nabout them.\nHe is in excellent shape."
+        },
+        {
+          "id": "statue_vor",
+          "key": "Statue of Vor",
+          "aliases": [
+            "vor",
+            "statue"
+          ],
+          "kind": "item",
+          "desc": "...._ ..,,-======-.\n  `''<<::   o.      `\\\n       `-.\"      .cdbc`.\n          ;      ?$$$$$b.\n          ;...  .d$$$$$$!>\n        .$$$$$$P\"??$$??!!!!>.\n       ,$$$$$$P   .?!!!!!!!!!>\n       $$$$$$$k  !!!!!!!!!!!!!!>\n      d$$$$$$$$   !!!!!!!!!!!!!!:\n     d$$$$$$$$$F '!!!!!!!!!!!!!!!:\n    d$$$$$$$$$$  '!!!!!!!!!!!!!!!!>\n    $$$$$$$$$$$L !!!!!!!!!!!!!!!!!!\n   d$$$$$$$$$$$$ '!!!!!!!!!!!!!!!!!!\n   d$$$$$$$$$$$$ !!!!!XX!!!!!!!!!!!!!\n   d$$$$$$$$$$$$x!!!!!!#X!!!!!!!!!!!!>\n   3$$$$$$$$$$$$!!!!!!!!$!!!!!!!!!!!!!\n   ?$$$$$$$$$$$!!!!!!!!!$!!!!!!!!!!!!!>\n   ?$$$$$$$$$$?!!!!!!!Xd!!!!!!!!!!!!!!>\n    $$$$$$$$$?!!!!!!!WT!!!!!!!!!!!!!!!!\n    ?$$$$$$$F!!!!!!!td!!!!!!!!!!!!!!!!!\n     $$$$$$$!!!!!!!Ud!!!!!!!!!!!!!!!!!!\n     ?$$$$$$!!!!!!W?!!!!!!!!!!!!!!!!!!!>\n      $$$$$C!!!!!!E!!!!!!!!!!!!!!!!!!!!>\n      ?$$$$$!!!!!!E!!!!!!!!!!!!!!!!!!!!>\n       $$$$$X!!!!!!!!!!!!!!!!!!!!!!!!!!>\n        $$$$b!!!!9!!!!!!!!!!!!!!!!!!!!!>\n        `$$$$$C!!9!!!!!!!!!!!!!!!!!!!!!\n         ?$$$$$$bUi!!!!!!!!!!!!!!!!!!!!\n         `$$$$$$$$$$$$$b!!!!!!!!!!!!!!!\n          ?$$$$$$$$$$$$$f!!!!!!!!!!!!!!\n           $$$$$$$$$$$$$)!!!!!!!!!!!!!>\n            ?$$$$$$$$$$F!!!!!!!!!!!!!!!\n             \"$$$$$$$$$!!!!!!!!!!!!!!!!\n               \"$$$$$$$!!!!!!!!!!!!!!!!!;\n                ?$$$$$%!!!!!!!!!!!!!!!!!!;\n                 $$$$$!!!!!!!!!!!!!!!!!!!!!\n                 `$$$$P?(`-,      `'(-(-`<>.\\'-\n              ,;<(?$$$$-\";);         `\\\\ \\.<\\.'\n         =<;<<;(<;'?$P\"````\nUse 'projects vor' to see what she's working on."
+        },
+        {
+          "id": "statue_khosan",
+          "key": "Statue of Khosan",
+          "aliases": [
+            "khosan",
+            "statue"
+          ],
+          "kind": "item",
+          "desc": "Khosan - Admin.\nKhosan is responsible for lots of mudlib work, as well as being a major\ncontributor to stronghold code.  The thing about Khosan is that you can't see\nvery much of what he does, but he does a whole lot."
+        },
+        {
+          "id": "statue_magneto",
+          "key": "Statue of Magneto",
+          "aliases": [
+            "magneto",
+            "statue"
+          ],
+          "kind": "item",
+          "desc": "Magneto - Admin.\nOne of the major guild coders, Magneto's most memorable contributions recently\nwould be his guilds and skill/spell upkeep.  Some of Magneto's guilds include\nMaster Navigators, and the 4 Martial Artist bravo guilds, Toad, Crane, Tiger\nand Snake Masters. Magneto's monster credits include the very popular Ogre\narea, a number of areas on Emerald Isle, plus the immensely tough Golem in the\nlizardman area on mists."
+        },
+        {
+          "id": "statue_nyx",
+          "key": "Statue of Nyx",
+          "aliases": [
+            "nyx",
+            "statue"
+          ],
+          "kind": "item",
+          "desc": "Nyx - Admin\nStanding before you is Nyx. She is a wizard and her statue looks slightly\nconfused. It is a look Nyx herself wears often as she is never quite sure what\nis going on. Were it not for the look of bafflement, you might mistake her for\na proper wizard, all impressive and powerful. But alas, you see her for what\nshe is, a slightly cracked wizard with moments of clarity. Her blood red hair\nundulates around her as if she were underwater, and her black robes flow all\naround her, spilling off her statue base and on to the floor.\nTwo huge ravens perch above the statue, they tok and squawk loudly at you.\nBlood red flowers grow at the base of the statue. Someone has laid an offering\nof bones among the flowers."
+        },
+        {
+          "id": "statue_friski",
+          "key": "Statue of Friski",
+          "aliases": [
+            "friski",
+            "statue"
+          ],
+          "kind": "item",
+          "desc": "Friski constantly shifts between her human form and her panther form. In cat\nform she is a sleek, black panther and in human form she is a young maiden\nalways lit by the sun, even in darkness. A wreath of white daisies adorns her\nhead and waist.\nType 'projects friski' to see what this wizard is working on."
+        },
+        {
+          "id": "statue_zifnab",
+          "key": "Statue of Zifnab",
+          "aliases": [
+            "zifnab",
+            "statue"
+          ],
+          "kind": "item",
+          "desc": "Zifnab - God.\nAnother Islands of Myth 'old schooler', there isn't much Zifnab doesn't work on\nfix, or upgrade in Islands of Myth.  Officially responsible for mudlib, skill\nand spell code, clan and stronghold code, verbs and modules.  Zifnab is also\nthe Domain Lord for the Isle of Mists.  In general Zifnab does an amazing\namount of de-bugging and is a very busy Mr Fixit."
+        },
+        {
+          "id": "statue_cebcurg",
+          "key": "Statue of Cebcurg",
+          "aliases": [
+            "cebcurg",
+            "statue"
+          ],
+          "kind": "item",
+          "desc": "Cebcurg - Arch\nBefore you stands a wide marble pedestal, carved in great detail around its\nedges. On its surface, however, there appears to be no statue. A small pile of\nfine white sand gathers in the center atop the stone pedestal, in the place\nwhere a statue should be.\nType 'projects cebcurg' to see what this wizard is working on."
+        },
+        {
+          "id": "statue_tigran",
+          "key": "Statue of Tigran",
+          "aliases": [
+            "tigran",
+            "statue"
+          ],
+          "kind": "item",
+          "desc": "It's Tigran, or at least that's what the label on the nameplate states.  You\ncan't really tell by looking at the statue itself.  Sometimes it looks like a\nperson.  Other times it looks like a dragon or some other monster.  Every time\nit's looked at it changes.  Every time you look away from it, you have\nforgotten what it looked like the last time you looked at it.  The only thing\nthat stays the same is the nameplate and the base where the statue (sometimes)\nstands.\nType 'projects tigran' to see what this wizard is working on."
+        }
+      ]
+    },
+    "newbie_guild_entrance": {
+      "id": "newbie_guild_entrance",
+      "title": "Newbie Guild Entrance",
+      "description": "This room is large, and the ceiling is high. To the northwest is another room, while to the east is the Newbie Guild.",
+      "exits": {
+        "northwest": "adv_guild_entrance"
+      },
+      "boundary_exits": {
+        "east": {
+          "to_title": "Entrance to the Newbie Guild",
+          "note": "leaves Adventurer Guild, not entered further"
+        }
+      },
+      "contents": [],
+      "looks": {},
+      "objects": []
+    },
+    "silent_room": {
+      "id": "silent_room",
+      "title": "Silent room",
+      "description": "This is a silent room where no channels/tells/says can reach you.",
+      "exits": {
+        "southwest": "adv_guild_entrance"
+      },
+      "boundary_exits": {},
+      "contents": [],
+      "looks": {},
+      "objects": []
+    }
+  },
+  "notes": [
+    "Guest login is disabled on Islands of Myth. Crawl used a newly created character rdscout.",
+    "Adventurer Guild core is 7 rooms. Newbie Guild itself lies east of Newbie Guild Entrance and was not included.",
+    "North from Adventurer Guild Entrance leads outside to Cloud Road.",
+    "Portal Room lists alpha guild portals. Those exits were recorded but not followed."
+  ]
+}

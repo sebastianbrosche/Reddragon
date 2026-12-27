@@ -10,6 +10,7 @@ Combat, experience and monster commands for HOLM.
 """
 
 import random
+import re
 
 from evennia import Command
 
@@ -40,12 +41,27 @@ def _find_monster(caller, text):
     return obj, err
 
 
+def _split_kill_targets(text):
+    """Split multi-target kill phrases such as 'rat and slime', 'rat, slime', 'rat, kill slime'."""
+    if not text:
+        return []
+    parts = re.split(r"\s*,\s*|\s+and\s+", text.strip(), flags=re.IGNORECASE)
+    cleaned = []
+    for part in parts:
+        p = re.sub(r"^(?:kill|attack|ka|k)\s+", "", part.strip(), flags=re.IGNORECASE).strip()
+        if p:
+            cleaned.append(p)
+    return cleaned
+
+
 class CmdKill(Command):
     """
-    Attack a monster.
+    Attack one or more monsters.
 
     Usage:
       kill <target>
+      kill <target1> and <target2>
+      kill <target1>, <target2>
       ka <target>
       ka
     """
@@ -58,17 +74,46 @@ class CmdKill(Command):
     def func(self):
         caller = self.caller
         text = self.args.strip()
-        target, err = _find_monster(caller, text)
-        if err:
-            caller.msg(err)
+        phrases = _split_kill_targets(text)
+        if len(phrases) <= 1:
+            target, err = _find_monster(caller, phrases[0] if phrases else "")
+            if err:
+                caller.msg(err)
+                return
+            if target is None:
+                if text:
+                    caller.msg("You see no %s here to fight." % text)
+                else:
+                    caller.msg("There is nothing here to fight.")
+                return
+            combat.start_combat(caller, target)
             return
-        if target is None:
-            if text:
-                caller.msg("You see no %s here to fight." % text)
+
+        pool = _room_monsters(caller)
+        try:
+            from world import hell_overhaul
+            if caller.location:
+                for o in caller.location.contents:
+                    if o not in pool and hell_overhaul.is_city_guard(o):
+                        pool.append(hell_overhaul.make_guard_fightable(o))
+        except Exception:
+            pass
+        remaining = list(pool)
+        targets = []
+        missing = []
+        for phrase in phrases:
+            obj, err, _q = resolve(caller, phrase, remaining)
+            if obj is None:
+                missing.append(phrase)
             else:
-                caller.msg("There is nothing here to fight.")
+                targets.append(obj)
+                remaining = [m for m in remaining if m != obj]
+        if not targets:
+            caller.msg("You see no %s here to fight." % ", ".join(missing))
             return
-        combat.start_combat(caller, target)
+        if missing:
+            caller.msg("You see no %s here to fight." % ", ".join(missing))
+        combat.start_multi_combat(caller, targets)
 
 
 class CmdConsider(Command):
@@ -254,7 +299,9 @@ class CmdLoot(Command):
         if obj.db.looted:
             caller.msg("The %s has already been looted." % obj.key)
             return
-        bronze, silver = int(obj.db.bronze or 0), int(obj.db.silver or 0)
+        bronze = int(obj.db.bronze or 0)
+        silver = int(obj.db.silver or 0)
+        gold = int(obj.db.gold or 0)
         combat.ensure_player_stats(caller)
         caller.db.bronze = int(caller.db.bronze) + bronze
         try:
@@ -262,8 +309,13 @@ class CmdLoot(Command):
             add_silver(caller, silver)
         except Exception:
             caller.db.silver = int(caller.db.silver or 0) + silver
+        if gold > 0:
+            caller.db.gold = int(caller.db.gold or 0) + gold
         obj.db.looted = True
-        caller.msg("You loot %d silver and %d bronze coins from the %s." % (silver, bronze, obj.key))
+        if gold > 0:
+            caller.msg("You loot %d gold, %d silver and %d bronze coins from the %s." % (gold, silver, bronze, obj.key))
+        else:
+            caller.msg("You loot %d silver and %d bronze coins from the %s." % (silver, bronze, obj.key))
 
 
 def _is_builder(caller):

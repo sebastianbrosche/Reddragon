@@ -56,7 +56,7 @@ def add_blood_on_kill(char, target=None):
     new_val = min(100, cur + gain)
     char.db.blood_bar = new_val
     if new_val >= 100 and cur < 100:
-        char.msg("|R[BLOOD BAR 100%%]|n Your Blood Bar boils over! Type |wbloodburn|n in combat to unleash a massive critical strike!")
+        char.msg("|R[BLOOD BAR 100%]|n Your Blood Bar boils over! Type |wbloodburn|n in combat to unleash a massive critical strike!")
     elif new_val >= MIN_BURN_PCT and cur < MIN_BURN_PCT:
         char.msg("|r[BLOOD BAR %d%%]|n Enough crimson hums in your veins to trigger |wbloodburn|n." % new_val)
     return new_val

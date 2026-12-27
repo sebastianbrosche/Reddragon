@@ -104,7 +104,7 @@ def proper_verbs(item):
         return ["wield"]
     if item.db.category == "armor":
         if (item.db.slot or "") == "held":
-            return ["wear", "hold"]
+            return ["wear"]
         return ["wear"]
     return ["la"]
 
@@ -361,7 +361,7 @@ class CmdWear(Command):
     """
 
     key = "wear"
-    aliases = ["hold"]
+    aliases = ["equip", "don"]
     locks = "cmd:all()"
     help_category = "Equipment"
 
@@ -375,7 +375,10 @@ class CmdWear(Command):
         pool = carried(caller)
         targets, q = resolve_targets(caller, typed, pool)
         if not targets:
-            caller.msg("You are not carrying %s." % (q.all_noun or typed))
+            if q.all and not pool:
+                caller.msg("You are not carrying anything you can wear. Armor, clothing and jewelry can be worn; weapons are wielded instead.")
+            else:
+                caller.msg("You are not carrying %s." % (q.all_noun or typed))
             return
         if q.all:
             count = 0
@@ -388,7 +391,10 @@ class CmdWear(Command):
                 if do_wear(caller, item):
                     count += 1
             if count == 0:
-                caller.msg("You have nothing more to wear.")
+                if any(is_game_item(o) and o.db.category == "armor" for o in pool):
+                    caller.msg("You have nothing more to wear.")
+                else:
+                    caller.msg("You are not carrying anything you can wear. Armor, clothing and jewelry can be worn; weapons are wielded instead.")
             return
         item = targets[0]
         if not is_game_item(item):

@@ -37,8 +37,14 @@ def _fits(race):
 
 
 def _race_sheet(char, race):
+    enr = R.enriched(race["name"])
     lines = ["%s%s" % (race["name"], " (quest-locked race)" if race["quest_only"] else "")]
-    lines.append(race["traits"])
+    if enr and enr.get("height_cm") and enr.get("weight_kg"):
+        lines.append("  Build: ~%d cm, ~%d kg" % (int(enr["height_cm"]), int(enr["weight_kg"])))
+    if enr and enr.get("description"):
+        lines.append(enr["description"])
+    else:
+        lines.append(race["traits"])
     lines.append("")
     lines.append("  Stat baselines (normal is 10):")
     for s in R.STATS:
@@ -46,6 +52,11 @@ def _race_sheet(char, race):
         lines.append("    %-4s %-13s %3d   %6s vs normal" % (s, R.STAT_NAMES[s], base, R._plain_pct(R.pct_vs(base, R.NORMAL))))
     lines.append("")
     lines.append("  Racial special: %s" % race["special"])
+    if enr and isinstance(enr.get("perk"), dict):
+        perk = enr["perk"]
+        lines.append("  Passive perk: %s: %s" % (perk.get("name", ""), perk.get("summary", "")))
+    if enr and enr.get("homeland"):
+        lines.append("  Homeland: %s" % enr["homeland"])
     lines.append("  Best guild fits: %s" % _fits(race))
     if race["quest_only"]:
         unlocked = R.can_pick(char, race)
@@ -79,8 +90,8 @@ class CmdRaces(Command):
         R.ensure_race(caller)
         lines = ["Your race: %s" % R.current_race(caller), ""]
         lines.append("Starter races (baseline stats, normal is 10):")
-        for race in sorted(R.STARTER_RACES, key=lambda r: r["name"]):
-            lines.append("  %-11s %-34s best: %s" % (race["name"], _highlights(race), _fits(race)))
+        for idx, race in enumerate(R.ordered_starter_races(), 1):
+            lines.append("  %2d. %-11s %-32s best: %s" % (idx, race["name"], _highlights(race), _fits(race)))
         lines.append("")
         lines.append("Rare quest-locked races (earned by completing a quest):")
         for race in R.QUEST_RACES:
@@ -104,7 +115,7 @@ class CmdRace(Command):
     """
 
     key = "race"
-    aliases = ["pickrace", "choose race"]
+    aliases = ["choose race"]
     locks = "cmd:all()"
     help_category = "Character"
 
@@ -115,7 +126,11 @@ class CmdRace(Command):
         cmd = (self.cmdstring or "").lower()
         pick = cmd in ("pickrace", "choose race")
         words = args.split()
-        if words and words[0].lower() in ("pick", "choose", "become"):
+        inspect_only = False
+        if words and words[0].lower() in ("info", "inspect", "view", "show"):
+            inspect_only = True
+            words = words[1:]
+        elif words and words[0].lower() in ("pick", "choose", "become"):
             pick = True
             words = words[1:]
         name = " ".join(words)
@@ -132,6 +147,8 @@ class CmdRace(Command):
         if not race:
             caller.msg("There is no race called '%s'. Type races to see all races." % name)
             return
+        if not pick and not inspect_only and (R.is_unchosen(caller) or name.strip().isdigit()):
+            pick = True
         if not pick:
             caller.msg(_race_sheet(caller, race))
             return
@@ -142,8 +159,8 @@ class CmdRace(Command):
             caller.msg("%s is a rare quest-locked race. %s" % (race["name"], race["unlock_hint"]))
             return
         current = R.current_race(caller)
-        if current != R.GHOST and current.lower() != race["name"].lower():
-            caller.msg("You are already %s %s. To change race you must reincarnate first (type reincarnate), which returns you to Ghost form for a fresh race pick and stat roll." % (
+        if not R.is_unchosen_race(current) and current.lower() != race["name"].lower():
+            caller.msg("You are already %s %s. To change race you must reincarnate first (type reincarnate), which resets your race for a fresh pick and stat roll." % (
                 "an" if current[0] in "AEIOU" else "a", current))
             return
         if current.lower() == race["name"].lower():
@@ -154,7 +171,7 @@ class CmdRace(Command):
         caller.db.pending_race = race["name"]
         caller.db.pending_stats = rolled
         caller.db.pending_pcts = pcts
-        caller.msg("You stand before the statue of the %s and feel its nature settle over your ghostly form." % race["name"])
+        caller.msg("You stand before the statue of the %s and feel its nature settle over you." % race["name"])
         caller.msg(R.format_roll(race, rolled, pcts))
         caller.msg(_prompt())
         try:
@@ -239,6 +256,9 @@ class CmdAcceptRace(Command):
         R.apply_pools(caller)
         caller.db.hp = int(caller.db.max_hp)
         caller.db.sp = int(caller.db.max_sp)
+        enr = R.enriched(race["name"])
+        if enr and enr.get("reincarnation"):
+            caller.msg(enr["reincarnation"])
         caller.msg("The statue's essence flows into you. You are now %s %s." % (
             "an" if race["name"][0] in "AEIOU" else "a", race["name"]))
         caller.msg(R.format_roll(race, caller.db.stats, pcts, title="Your final stats as %s %s" % (

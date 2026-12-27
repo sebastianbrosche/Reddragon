@@ -29,14 +29,23 @@ def condition_line(hp, max_hp):
 
 
 def tier_word(level):
-    """Subtle descriptor for monsters that have grown past level 1."""
+    """Earned Darwinism rebirth title for each monster level past level 1."""
+    level = int(level or 1)
     if level >= 12:
         return "dreaded"
     if level >= 8:
-        return "hardened"
-    if level >= 5:
+        return "relentless"
+    if level == 7:
+        return "grizzled"
+    if level == 6:
+        return "battle-scarred"
+    if level == 5:
         return "veteran"
-    if level >= 2:
+    if level == 4:
+        return "experienced"
+    if level == 3:
+        return "hardened"
+    if level == 2:
         return "seasoned"
     return ""
 
@@ -88,15 +97,17 @@ class Monster(Character):
         return "\n".join(lines)
 
 
-def _coin_phrase(bronze, silver):
+def _coin_phrase(bronze, silver, gold=0):
     parts = []
+    if gold:
+        parts.append("%d gold coin%s" % (gold, "" if gold == 1 else "s"))
     if silver:
         parts.append("%d silver coin%s" % (silver, "" if silver == 1 else "s"))
     if bronze:
         parts.append("%d bronze coin%s" % (bronze, "" if bronze == 1 else "s"))
     if not parts:
         return "Nothing"
-    return " and ".join(parts)
+    return ", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 2 else " and ".join(parts)
 
 
 class Corpse(Object):
@@ -114,7 +125,7 @@ class Corpse(Object):
         if self.db.looted:
             lines.append("  Nothing")
         else:
-            lines.append("  " + _coin_phrase(int(self.db.bronze or 0), int(self.db.silver or 0)))
+            lines.append("  " + _coin_phrase(int(self.db.bronze or 0), int(self.db.silver or 0), int(self.db.gold or 0)))
             if self.db.flavor_loot:
                 lines.append("  " + self.db.flavor_loot)
         return "\n".join(lines)

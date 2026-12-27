@@ -225,7 +225,7 @@ def talk_watchman(char, topic=""):
     if st is None:
         char.db.quest_bounty_status = "active"
         char.db.quest_bounty_kills = 0
-        return ("The Watchman of Illium turns its hooded head toward you, and cold starlight glimmers "
+        return ("The Watchman of Valenholm turns its hooded head toward you, and cold starlight glimmers "
                 "beneath the cowl.\n"
                 "\"The streets of Illium swarm with vermin and strays,\" the Watchman says in a voice like "
                 "wind over stone. \"The Watch posts a bounty for any adventurer willing to thin them. Slay "

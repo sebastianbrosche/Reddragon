@@ -29,7 +29,9 @@ STAT_NAMES = {
 }
 NORMAL = 10          # baseline of a Ghost, and "normal" for the +/- % readout
 ROLL_SPREAD = 45     # each stat rolls between -45% and +45% of the race baseline
-GHOST = "Ghost"
+UNCHOSEN = "Unchosen"
+LEGACY_GHOST = "Ghost"
+GHOST = UNCHOSEN
 
 HP_PER_CON = 3       # max HP change per point of CON away from 10
 SP_PER_MIND = 2      # max SP change per point of average INT/WIS away from 10
@@ -244,10 +246,33 @@ ALIASES = {
 }
 
 
+def ordered_starter_races():
+    """Return starter races in deterministic alphabetical order for numbered menus."""
+    return sorted(STARTER_RACES, key=lambda r: r["name"])
+
+
+def is_unchosen_race(name):
+    """True when a character has not yet chosen a race (None, empty, Unchosen, or legacy Ghost)."""
+    if not name:
+        return True
+    low = str(name).strip().lower()
+    return low in ("", UNCHOSEN.lower(), LEGACY_GHOST.lower())
+
+
+def is_unchosen(char):
+    """True when char has not yet locked in a playable race."""
+    return is_unchosen_race(current_race(char))
+
+
 def find_race(text):
     t = " ".join((text or "").strip().lower().split())
     if not t:
         return None
+    if t.isdigit():
+        idx = int(t)
+        starters = ordered_starter_races()
+        if 1 <= idx <= len(starters):
+            return starters[idx - 1]
     t = ALIASES.get(t, t)
     if t in RACES:
         return RACES[t]
@@ -263,11 +288,11 @@ def ghost_stats():
 
 # ---------------------------------------------------------------- character state
 def ensure_race(char):
-    """Make sure the character has a race. New characters are Ghosts."""
-    if not char.db.race:
-        char.db.race = GHOST
+    """Make sure the character has a race field. New characters start as Unchosen."""
+    if not char.db.race or str(char.db.race).strip().lower() == LEGACY_GHOST.lower():
+        char.db.race = UNCHOSEN
     if not hasattr(char.db.stats, "keys") or not char.db.stats:
-        char.db.stats = ghost_stats() if char.db.race == GHOST else dict(RACES.get(str(char.db.race).lower(), {"stats": ghost_stats()})["stats"])
+        char.db.stats = ghost_stats() if is_unchosen_race(char.db.race) else dict(RACES.get(str(char.db.race).lower(), {"stats": ghost_stats()})["stats"])
     if char.db.unlocked_races is None:
         char.db.unlocked_races = []
 
@@ -364,15 +389,32 @@ def format_roll(race, rolled, pcts=None, title=None):
     return "\n".join(lines)
 
 
+def enriched(race_name):
+    """Return enriched lore/metrics/perk dict from races_enriched, or {}."""
+    if is_unchosen_race(race_name):
+        return {}
+    try:
+        from world.content_packs.races_enriched import get_enriched
+        return get_enriched(str(race_name).lower()) or {}
+    except Exception:
+        return {}
+
+
 def format_stats(char):
     ensure_race(char)
     race_name = current_race(char)
     stats = current_stats(char)
     race = RACES.get(race_name.lower())
-    lines = ["Race: %s" % race_name]
-    if race_name == GHOST:
-        lines.append("You are a Ghost, a formless soul with the neutral baseline of 10 in every stat.")
-        lines.append("Pick a race and roll your stats with: race pick <race>   (type races to see them)")
+    enr = enriched(race_name)
+    if enr and enr.get("height_cm") and enr.get("weight_kg"):
+        lines = ["Race: %s (%d cm, %d kg)" % (race_name, int(enr["height_cm"]), int(enr["weight_kg"]))]
+    else:
+        lines = ["Race: %s" % race_name]
+    if enr and isinstance(enr.get("perk"), dict) and enr["perk"].get("name"):
+        lines.append("  Perk: %s (%s)" % (enr["perk"]["name"], enr["perk"].get("summary", "")))
+    if is_unchosen_race(race_name):
+        lines.append("You have not chosen a race yet (neutral baseline of 10 in every stat).")
+        lines.append("Pick a race and roll your stats with: race <name> or race <number>   (type races to see them)")
     for s in STATS:
         base = int(race["stats"][s]) if race else NORMAL
         vn = pct_vs(stats[s], NORMAL)
@@ -400,7 +442,7 @@ def apply_pools(char):
     combat.ensure_player_stats(char)
     spells.ensure_sp(char)
     stats = current_stats(char)
-    ghost = current_race(char) == GHOST
+    ghost = is_unchosen_race(current_race(char))
     new_hp_bonus = 0 if ghost else hp_bonus(stats)
     new_sp_bonus = 0 if ghost else sp_bonus(stats)
     old_hp_bonus = int(char.db.race_hp_bonus or 0)
@@ -435,3 +477,36 @@ def reset_to_ghost(char, reason="reincarnation"):
     apply_pools(char)
     char.db.hp = int(char.db.max_hp)
     char.db.sp = int(char.db.max_sp)
+
+
+def _short_stat_summary(race):
+    diffs = [(s, int(race["stats"][s]) - NORMAL) for s in STATS if int(race["stats"][s]) != NORMAL]
+    if not diffs:
+        return "balanced (10 all)"
+    diffs.sort(key=lambda x: -abs(x[1]))
+    parts = ["%s %+d" % (k, v) for k, v in diffs[:3]]
+    return ", ".join(parts)
+
+
+def format_race_creation_prompt():
+    """Return a concise numbered race selection guide shown on new character creation."""
+    starters = ordered_starter_races()
+    lines = [
+        "|c=== Choose Your Race ===|n",
+        "Pick one of HOLM's %d starter races to roll your starting stats:" % len(starters),
+    ]
+    # Render two columns so it stays compact on phone screens.
+    half = (len(starters) + 1) // 2
+    for i in range(half):
+        left_r = starters[i]
+        left = "%2d. %-11s (%s)" % (i + 1, left_r["name"], _short_stat_summary(left_r))
+        if i + half < len(starters):
+            right_r = starters[i + half]
+            right = "%2d. %-11s (%s)" % (i + half + 1, right_r["name"], _short_stat_summary(right_r))
+            lines.append("  %-44s  %s" % (left, right))
+        else:
+            lines.append("  %s" % left)
+    lines.append("")
+    lines.append("Type |wrace <name>|n or |wrace <number>|n (for example: |wrace human|n or |wrace 1|n) to roll stats, then |waccept|n.")
+    lines.append("Type |wraces|n anytime for full traits and guild fits.")
+    return "\n".join(lines)

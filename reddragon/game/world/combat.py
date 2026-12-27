@@ -48,7 +48,14 @@ _loops = {}   # player id -> LoopingCall
 
 # ------------------------------------------------------------ player stats
 def xp_to_next(level):
-    return 100 * int(level) * int(level)
+    """Experience needed to finish the given level, from the canonical curve.
+
+    The step from `level` to `level + 1` costs xp_for_level(level + 1), so the
+    kill prompt, score and Achman's advance all agree (Level 2 costs 208).
+    """
+    from world.v4_core import xp_for_level
+
+    return int(xp_for_level(int(level) + 1))
 
 
 def ensure_player_stats(char):
@@ -82,22 +89,23 @@ def is_monster(obj):
 
 
 def weapon_bonus(char):
-    """Damage bonus from the wielded weapon."""
+    """Damage bonus from the wielded weapon(s), scaled gently for Level 1 starters."""
     bonus = 0
     for obj in char.contents:
         if not getattr(obj.db, "wielded", False):
             continue
         stats = obj.db.stats if isinstance(obj.db.stats, dict) else {}
-        extra = 3
+        dmg_b = 0
         try:
-            extra += int(float(stats.get("tp", 0))) // 3
+            dmg_b = int(obj.db.damage_bonus or 0)
         except Exception:
             pass
-        bonus += extra
+        tp_b = 0
         try:
-            bonus += int(obj.db.damage_bonus or 0)
+            tp_b = int(float(stats.get("tp", 0))) // 8
         except Exception:
             pass
+        bonus += max(1, dmg_b + tp_b)
     return bonus
 
 
@@ -119,10 +127,80 @@ def armor_reduction(char):
 
 
 def player_damage_range(char):
+    """Return (low, high) melee damage per swing.
+
+    An unarmed Level 1 adventurer hits for 1 to 3 damage. A starter weapon
+    steps this up cleanly to roughly 2 to 5 (or 2 to 6) without one-shotting.
+    """
     ensure_player_stats(char)
-    level = int(char.db.level)
+    level = max(1, int(char.db.level or 1))
     bonus = weapon_bonus(char)
-    return 3 + level + bonus, 6 + 2 * level + bonus
+    low = level + (bonus // 2)
+    high = 2 + level + bonus
+    return max(1, low), max(low, high)
+
+
+def _trained_skill_pct(char, *names):
+    """Return highest trained percentage (>0) among candidate skill names, or 0."""
+    best = 0
+    skills = getattr(char.db, "skills", None)
+    if hasattr(skills, "items"):
+        norm_targets = set()
+        for n in names:
+            low = str(n).strip().lower()
+            norm_targets.add(low)
+            norm_targets.add(low.replace("_", " "))
+            norm_targets.add(low.replace(" ", "_"))
+        for k, v in skills.items():
+            kl = str(k).strip().lower()
+            if kl in norm_targets:
+                try:
+                    best = max(best, int(v or 0))
+                except (TypeError, ValueError):
+                    pass
+    try:
+        from world import prestige
+        if hasattr(prestige, "skill_level"):
+            for n in names:
+                for variant in (n, n.replace("_", " "), n.replace(" ", "_")):
+                    val = int(prestige.skill_level(char, variant) or 0)
+                    if val > best:
+                        best = val
+    except Exception:
+        pass
+    return best
+
+
+def player_swing_count(char, rng=None):
+    """Number of melee swings this round.
+
+    Untrained players ALWAYS swing strictly once per round. Extra swings are
+    gated behind trained double_hit, multi_hit, or dual_wield skills.
+    """
+    rng = rng or random
+    swings = 1
+    dh = _trained_skill_pct(char, "double_hit", "double hit")
+    if dh > 0 and rng.random() < min(0.85, 0.25 + dh / 140.0):
+        swings += 1
+    mh = _trained_skill_pct(char, "multi_hit", "multi hit")
+    if mh > 0 and rng.random() < min(0.75, 0.15 + mh / 150.0):
+        swings += 1
+    dw = _trained_skill_pct(char, "dual_wield", "dual wield")
+    if dw > 0:
+        wielded_count = sum(1 for obj in getattr(char, "contents", []) if getattr(obj.db, "wielded", False))
+        if wielded_count >= 2 and rng.random() < min(0.85, 0.30 + dw / 140.0):
+            swings += 1
+    return swings
+
+
+def player_crit_mult(char):
+    """Critical strike multiplier, toned down at Level 1 so newbies do not burst mobs."""
+    level = max(1, int(getattr(char.db, "level", 1) or 1))
+    if level <= 2:
+        return 1.5
+    if level <= 4:
+        return 1.75
+    return 2.0
 
 
 # ------------------------------------------------------------ formatting
@@ -159,12 +237,15 @@ def in_combat(char):
     return target is not None and is_monster(target) and target.location == char.location
 
 
-def stop_combat(char, message=None):
+def stop_combat(char, message=None, keep_queue=False):
     loop = _loops.pop(char.id, None)
     if loop is not None and loop.running:
         loop.stop()
     char.ndb.combat_target = None
     char.ndb.combat_round = 0
+    char.ndb.darwin_notice_seen = set()
+    if not keep_queue:
+        char.ndb.combat_queue = []
     if message:
         char.msg(message)
 
@@ -172,6 +253,23 @@ def stop_combat(char, message=None):
 def disengage_if_left(char, source_location):
     if char.ndb.combat_target is not None and char.location != source_location:
         stop_combat(char, "You leave the fight behind.")
+
+
+def start_multi_combat(char, targets, announce=True):
+    """Engage multiple targets in sequence; killing one immediately engages the next."""
+    valid = []
+    seen = set()
+    for t in (targets or []):
+        if t is None or id(t) in seen:
+            continue
+        seen.add(id(t))
+        valid.append(t)
+    if not valid:
+        return
+    start_combat(char, valid[0], announce=announce)
+    if len(valid) > 1:
+        char.ndb.combat_queue = list(valid[1:])
+        char.msg("Queued next: %s." % ", ".join(t.tier_name() for t in valid[1:]))
 
 
 def start_combat(char, target, announce=True):
@@ -217,6 +315,43 @@ def weapon_damage_type(char):
     return "unarmed"
 
 
+def is_gentle_starter(monster):
+    """Starter street monsters (base level 2 or lower) never crit and never burst a newbie."""
+    if monster is None:
+        return False
+    db = getattr(monster, "db", None)
+    if db is None:
+        return False
+    if getattr(db, "starter_ward", False):
+        return True
+    base = getattr(db, "base_level", None)
+    try:
+        if base is not None and int(base) <= 2:
+            return True
+    except (TypeError, ValueError):
+        pass
+    try:
+        return int(getattr(db, "level", 99) or 99) <= 2 and bool(getattr(db, "is_monster", False))
+    except (TypeError, ValueError):
+        return False
+
+
+def adaptation_notice(attacker, defender, dmg_type, text):
+    """Return the adaptation text once per fight for each (attacker, defender, damage type)."""
+    ndb = getattr(attacker, "ndb", None)
+    if ndb is None:
+        return text
+    seen = getattr(ndb, "darwin_notice_seen", None)
+    if not isinstance(seen, set):
+        seen = set()
+        ndb.darwin_notice_seen = seen
+    key = (getattr(defender, "id", None) or id(defender), str(dmg_type))
+    if key in seen:
+        return ""
+    seen.add(key)
+    return text
+
+
 def apply_darwin_resistance(target, dmg, dmg_type):
     """Apply Darwinistic resistance if the monster adapted to dmg_type. Returns (dmg, pct)."""
     if not dmg_type or target is None:
@@ -225,7 +360,22 @@ def apply_darwin_resistance(target, dmg, dmg_type):
     res_map = getattr(target.db, "darwin_resist", None)
     if not hasattr(res_map, "get"):
         return dmg, 0
-    res = float(res_map.get(dmg_type, 0.0) or 0.0)
+    from world import darwinism
+    now = time.time()
+    last = getattr(target.db, "darwin_last_combat_at", None)
+    try:
+        target.db.darwin_last_combat_at = now
+    except Exception:
+        pass
+    res = darwinism.effective_resistance(
+        res_map,
+        dmg_type,
+        last,
+        now,
+        getattr(target.db, "level", None),
+        getattr(target.db, "zone_max_level", None),
+        bool(getattr(target.db, "starter_ward", False)),
+    )
     if res <= 0.0:
         return dmg, 0
     reduced = max(1, int(round(dmg * (1.0 - res))))
@@ -256,7 +406,7 @@ def _ach_dodge(char):
         return 0.0
 
 
-def _player_attacks(char, target, s):
+def _player_attacks(char, target, s, room_out=None):
     lines = []
     hits = 0
     try:
@@ -274,19 +424,47 @@ def _player_attacks(char, target, s):
 
     low, high = player_damage_range(char)
     dmg_type = weapon_damage_type(char)
-    swings = random.choice([1, 2, 2, 3])
+    swings = player_swing_count(char)
     hit_bonus = prestige.attack_hit_bonus(char)
     dmg_mult = prestige.melee_damage_mult(char)
     cleave = prestige.cleave_chance(char)
+    geo_crit_bonus = 0.0
+    try:
+        from world import sensory_geometry
+        geom = sensory_geometry.geometry_from_room(char.location)
+        if geom is not None:
+            wielded_name = None
+            for _obj in char.contents:
+                if getattr(_obj.db, "wielded", False):
+                    wielded_name = str(getattr(_obj.db, "weapon_type", None) or _obj.key or "")
+                    break
+            geo = sensory_geometry.resolve_geometry(geom, weapon=wielded_name)
+            if geo.blocked:
+                if geo.message:
+                    lines.append("|y%s|n" % geo.message)
+                return lines, 0
+            if geo.penalized and geo.message:
+                lines.append("|y%s|n" % geo.message)
+            dmg_mult *= geo.damage_multiplier
+            hit_bonus += geo.accuracy_bonus
+            geo_crit_bonus = geo.crit_bonus
+    except Exception:
+        pass
     for _ in range(swings):
         if not is_monster(target) or int(target.db.hp or 0) <= 0:
             break
         roll = random.random()
-        if roll < max(0.03, 0.12 - hit_bonus * 0.7):
-            lines.append(random.choice(MISS_LINES)[1].format(A="You", D=target.tier_name()))
+        if roll < max(0.03, 0.08 - hit_bonus * 0.5):
+            miss_pair = random.choice(MISS_LINES)
+            lines.append(miss_pair[1].format(A="You", D=target.tier_name()))
+            if room_out is not None:
+                room_out.append(miss_pair[0].format(A=char.key, D=target.tier_name()))
             continue
-        if roll < max(0.06, 0.22 - hit_bonus):
-            lines.append(random.choice(DODGE_LINES)[0].format(A="you", D=target.tier_name().capitalize()))
+        if roll < max(0.06, 0.18 - hit_bonus):
+            dodge_pair = random.choice(DODGE_LINES)
+            lines.append(dodge_pair[0].format(A="you", D=target.tier_name().capitalize()))
+            if room_out is not None:
+                room_out.append(dodge_pair[0].format(A=char.key, D=target.tier_name().capitalize()))
             continue
         apostasy_mult = 1.0
         extra_crit_chance = 0.0
@@ -297,7 +475,7 @@ def _player_attacks(char, target, s):
         except Exception:
             pass
         dmg = max(1, int(round(random.randint(low, high) * dmg_mult * _ach_damage(char, target) * apostasy_mult)))
-        crit = random.random() < 0.08 + _ach_crit(char) + extra_crit_chance
+        crit = random.random() < 0.08 + _ach_crit(char) + extra_crit_chance + geo_crit_bonus
         cleaved = cleave > 0 and random.random() < cleave
         if cleaved:
             dmg = int(round(dmg * 1.5))
@@ -307,7 +485,7 @@ def _player_attacks(char, target, s):
                 player_stats.record_crit(char, target)
             except Exception:
                 pass
-            crit_m = 2.0
+            crit_m = player_crit_mult(char)
             try:
                 from world import dm_persona
                 crit_m *= dm_persona.crit_damage_mult()
@@ -321,7 +499,11 @@ def _player_attacks(char, target, s):
         hits += 1
         line = _hit_line("You", target.tier_name(), verb, part, dmg, int(target.db.max_hp), s, crit)
         if res_pct > 0:
-            line += " |yIts scarred hide has adapted against %s blows! (%d%% resisted)|n" % (dmg_type, res_pct)
+            note = adaptation_notice(
+                char, target, dmg_type,
+                " |yIts scarred hide has adapted against %s blows! (%d%% resisted)|n" % (dmg_type, res_pct))
+            if note:
+                line += note
         best = int(char.db.best_hit or 0)
         if dmg > best and best > 0:
             line += " You feel like you have scored a new best hit!"
@@ -331,6 +513,13 @@ def _player_attacks(char, target, s):
             line += " You cleave deep!"
             prestige.practice(char, "cleave")
         lines.append(line)
+        if room_out is not None:
+            rline = "%s %s %s in the %s." % (char.key, verb, target.tier_name(), part)
+            if crit:
+                rline += " %s scores a CRITICAL hit!" % char.key
+            if cleaved:
+                rline += " %s cleaves deep!" % char.key
+            room_out.append(rline)
     if hits and int(target.db.hp) > 0:
         try:
             from world import pantheon
@@ -347,7 +536,7 @@ def _player_attacks(char, target, s):
     return lines, hits
 
 
-def _monster_attacks(char, target, s):
+def _monster_attacks(char, target, s, room_out=None):
     lines = []
     hits = 0
     low, high = int(target.db.dmg_min or 1), int(target.db.dmg_max or 2)
@@ -357,7 +546,10 @@ def _monster_attacks(char, target, s):
     extra_dodge = prestige.dodge_bonus(char)
     parry = prestige.parry_chance(char)
     ward = prestige.sanctify_reduction(char)
-    swings = random.choice([1, 1, 2])
+    if is_gentle_starter(target) and int(target.db.level or 1) <= 1:
+        swings = 1
+    else:
+        swings = random.choice([1, 1, 2])
     name = target.tier_name().capitalize()
     verb_pref = target.db.attack_verb
     for _ in range(swings):
@@ -365,10 +557,16 @@ def _monster_attacks(char, target, s):
             break
         roll = random.random()
         if roll < 0.15:
-            lines.append(random.choice(MISS_LINES)[0].format(A=name, D="you"))
+            miss_pair = random.choice(MISS_LINES)
+            lines.append(miss_pair[0].format(A=name, D="you"))
+            if room_out is not None:
+                room_out.append(miss_pair[0].format(A=name, D=char.key))
             continue
         if roll < 0.28 + extra_dodge + _ach_dodge(char):
-            lines.append(random.choice(DODGE_LINES)[1].format(A=target.tier_name(), D="You"))
+            dodge_pair = random.choice(DODGE_LINES)
+            lines.append(dodge_pair[1].format(A=target.tier_name(), D="You"))
+            if room_out is not None:
+                room_out.append(dodge_pair[0].format(A=target.tier_name(), D=char.key))
             try:
                 from world import player_stats
                 player_stats.record_dodge(char)
@@ -379,6 +577,8 @@ def _monster_attacks(char, target, s):
             continue
         if parry and random.random() < parry:
             lines.append("You parry %s's attack and turn the blow aside." % target.tier_name())
+            if room_out is not None:
+                room_out.append("%s parries %s's attack and turns the blow aside." % (char.key, target.tier_name()))
             prestige.practice(char, "parry")
             continue
         dmg = max(1, random.randint(low, high) - reduction)
@@ -390,6 +590,8 @@ def _monster_attacks(char, target, s):
         except Exception:
             pass
         crit = random.random() < 0.06
+        if crit and is_gentle_starter(target):
+            crit = False
         if crit:
             try:
                 from world import player_stats
@@ -397,6 +599,9 @@ def _monster_attacks(char, target, s):
             except Exception:
                 pass
             dmg *= 2
+        if is_gentle_starter(target) and int(char.db.level or 1) <= 1:
+            # A starter foe never bursts a Level 1 player down: one blow takes at most a fifth of full health.
+            dmg = min(dmg, max(1, int(char.db.max_hp or 60) // 5))
         verbs = list(MONSTER_HIT_VERBS)
         if verb_pref:
             verbs[1] = verb_pref
@@ -405,6 +610,11 @@ def _monster_attacks(char, target, s):
         char.db.hp = int(char.db.hp) - dmg
         hits += 1
         lines.append(_hit_line(name, "you", verb, part, dmg, int(char.db.max_hp), s, crit))
+        if room_out is not None:
+            rline = "%s %s %s in the %s." % (name, verb, char.key, part)
+            if crit:
+                rline += " %s scores a CRITICAL hit!" % name
+            room_out.append(rline)
     try:
         from world import throne
         if throne.is_sovereign_boss(target) and int(char.db.hp) > 0:
@@ -436,9 +646,10 @@ def _combat_round(char):
     char.ndb.combat_round = int(char.ndb.combat_round or 0) + 1
     char.ndb.last_combat_time = time.time()
 
-    p_lines, p_hits = _player_attacks(char, target, s)
+    room_lines = []
+    p_lines, p_hits = _player_attacks(char, target, s, room_out=room_lines)
     dead = int(target.db.hp) <= 0
-    m_lines, m_hits = ([], 0) if dead else _monster_attacks(char, target, s)
+    m_lines, m_hits = ([], 0) if dead else _monster_attacks(char, target, s, room_out=room_lines)
 
     out = ["--------|| New Round ||--------"]
     if s.get("silent"):
@@ -455,6 +666,8 @@ def _combat_round(char):
         out.extend(p_lines)
         out.extend(m_lines)
     char.msg("\n".join(out))
+    if room_lines and char.location:
+        char.location.msg_contents("\n".join(room_lines), exclude=[char])
 
     if dead:
         monster_died(char, target)
@@ -489,7 +702,7 @@ def monster_died(char, target):
         char.msg("%s beats you back and returns to watch, shield raised." % target.key)
         return
 
-    stop_combat(char)
+    stop_combat(char, keep_queue=True)
     room = target.location
     name = target.tier_name()
     char.msg("%s falls to the ground DEAD!" % name.capitalize())
@@ -523,6 +736,14 @@ def monster_died(char, target):
     else:
         killing_dmg_type = getattr(target.db, "last_damage_type", None) or weapon_damage_type(char)
         delay = monsters.on_monster_death(target, killing_damage_type=killing_dmg_type)
+    try:
+        from commands.wave3_commands import maybe_moon_crystal_drop
+
+        maybe_moon_crystal_drop(char, target, room)
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     ensure_player_stats(char)
     char.db.kills = int(char.db.kills) + 1
     unarmed = not any(getattr(o.db, "wielded", False) for o in char.contents)
@@ -598,6 +819,17 @@ def monster_died(char, target):
             "Visit Achman east of the Adventurers' Guild Entrance and type: |wadvance|n"
             % (int(char.db.xp), need, cur_level + 1)
         )
+    # Multi-target kill: automatically engage the next queued target in the room.
+    queue = list(getattr(char.ndb, "combat_queue", None) or [])
+    if queue and char.location:
+        alive_queue = [m for m in queue if is_monster(m) and m.location == char.location and int(m.db.hp or 0) > 0]
+        if alive_queue:
+            nxt = alive_queue[0]
+            rest = alive_queue[1:]
+            start_combat(char, nxt, announce=True)
+            char.ndb.combat_queue = rest
+        else:
+            char.ndb.combat_queue = []
     return delay, level
 
 

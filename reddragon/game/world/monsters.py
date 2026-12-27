@@ -68,14 +68,65 @@ def power_for_kills(kill_count):
     return ESCALATION_STEP ** max(0, int(kill_count or 0))
 
 
+# Cloud Road stays stocked with fresh Level 1 starter mobs while evolved
+# Darwinism rebirths move onto immediately adjacent Valenholm city streets.
+CLOUD_ROAD_ID = "S_12_31"
+ADJACENT_EVOLVED_ROOMS = ("I_12_30", "I_12_36", "S_11_30", "I_13_30", "S_12_27", "S_11_36", "S_13_36")
+STARTER_MAX_RESIST = 0.15
+STARTER_HOME_PREFIXES = ("S_12_",)  # Cloud Road rooms
+WANDER_MIN_SECONDS = 45.0
+WANDER_MAX_SECONDS = 90.0
+
+
+def is_starter_spec(spec):
+    """True for starter and newbie-street monsters (base level 1 playground mobs)."""
+    if not spec:
+        return False
+    if spec.get("playground") or spec.get("starter_ward"):
+        return True
+    home = str(spec.get("home") or "")
+    if home.startswith(STARTER_HOME_PREFIXES):
+        return True
+    base = spec.get("level")
+    try:
+        return base is not None and int(base) <= 3
+    except (TypeError, ValueError):
+        return False
+
+
+def coin_drops_for_level(level, coin_mult=1.0, rng=None):
+    """Return (bronze, silver, gold) coin drop scaled upward with monster level."""
+    rng = rng or random
+    lvl = max(1, int(level or 1))
+    scale = 1.0 + 0.30 * (lvl - 1)
+    bronze = max(1, int(round((rng.randint(2, 6) + lvl * 2) * scale * coin_mult)))
+    if lvl == 1:
+        silver = 1 if rng.random() < 0.20 else 0
+    else:
+        silver = max(1, int(round((lvl - 1 + (1 if rng.random() < 0.35 else 0)) * coin_mult)))
+    gold = max(0, int(round(((lvl - 2) // 2) * coin_mult))) if lvl >= 4 else 0
+    return bronze, silver, gold
+
+
 def scaled_stats(spec, kill_count):
+    """Scale HP, damage, XP, and expected coin value consistently on every rebirth."""
+    kill_count = max(0, int(kill_count or 0))
+    level = level_for_kills(kill_count)
     power = power_for_kills(kill_count)
     hp = max(1, int(round(spec["hp"] * power)))
     dmin = max(1, int(round(spec["dmg"][0] * power)))
     dmax = max(dmin, int(round(spec["dmg"][1] * power)))
     xp = max(1, int(round(spec["xp"] * power)))
-    return {"level": level_for_kills(kill_count), "max_hp": hp, "dmg_min": dmin,
-            "dmg_max": dmax, "xp": xp, "power": round(power, 4)}
+    coin_value = int(round((4 + level * 2) * (1.0 + 0.30 * (level - 1)))) + max(0, level - 1) * 10 + (max(0, (level - 2) // 2) * 100 if level >= 4 else 0)
+    return {
+        "level": level,
+        "max_hp": hp,
+        "dmg_min": dmin,
+        "dmg_max": dmax,
+        "xp": xp,
+        "coin_value": coin_value,
+        "power": round(power, 4),
+    }
 
 
 def scaling_table(monster_id=None, kills=(0, 1, 2, 3, 5, 10, 50, 100)):
@@ -210,6 +261,119 @@ def choose_respawn_room(home_room):
     return random.choice(candidates)
 
 
+def choose_adjacent_evolved_room(home_room):
+    """Pick a Valenholm street room 1 to 2 steps from Cloud Road for evolved rebirths."""
+    rooms = _illium_rooms()
+    valid = []
+    for rid in ADJACENT_EVOLVED_ROOMS:
+        rm = rooms.get(rid)
+        if rm is not None and is_street_room(rm):
+            valid.append(rm)
+    if valid:
+        return random.choice(valid), 1
+    if home_room is not None:
+        return choose_respawn_room(home_room)
+    return None, 0
+
+
+def spawn_fresh_cloud_road_starter(spec):
+    """Keep Cloud Road stocked with a fresh Level 1 starter mob so newbies never walk far."""
+    if not spec or spec.get("home") != CLOUD_ROAD_ID:
+        return None
+    rooms = _illium_rooms()
+    cloud = rooms.get(CLOUD_ROAD_ID)
+    if cloud is None:
+        return None
+    # Check if a fresh Level 1 of this species is already on Cloud Road.
+    for obj in cloud.contents:
+        if (
+            getattr(obj.db, "is_monster", False)
+            and obj.db.monster_id == spec["id"]
+            and int(obj.db.level or 1) == 1
+        ):
+            return obj
+    stats = scaled_stats(spec, 0)
+    mon = create_object("typeclasses.monsters.Monster", key=spec["key"], location=cloud)
+    mon.tags.add(MONSTER_TAG, category=MONSTER_TAG)
+    for a in spec.get("aliases", []):
+        mon.aliases.add(a)
+    mon.db.desc = spec["desc"]
+    mon.db.short_name = spec.get("short") or spec["key"]
+    mon.db.monster_id = spec["id"]
+    mon.db.spawn_slot_id = "slot_" + spec["id"]
+    mon.db.home_room_key = CLOUD_ROAD_ID
+    mon.db.kill_count = 0
+    mon.db.level = 1
+    mon.db.max_hp = stats["max_hp"]
+    mon.db.hp = stats["max_hp"]
+    mon.db.dmg_min = stats["dmg_min"]
+    mon.db.dmg_max = stats["dmg_max"]
+    mon.db.xp_reward = stats["xp"]
+    mon.db.attack_verb = spec.get("attack") or "hits"
+    mon.db.weight_kg = spec.get("weight_kg")
+    mon.db.is_monster = True
+    mon.db.starter_ward = True
+    mon.db.base_level = 1
+    mon.db.cloud_road_fresh = True
+    mon.db.darwin_resist = {}
+    mon.locks.add("puppet:false()")
+    cloud.msg_contents("A fresh %s scurries onto Cloud Road." % mon.tier_name())
+    return mon
+
+
+def seed_adjacent_evolved_mobs():
+    """Ensure adjacent streets 1 to 2 steps from Adventurers' Guild hold evolved Darwinism tiers."""
+    roster = {s["id"]: s for s in load_roster()["monsters"]}
+    rooms = _illium_rooms()
+    seed_plan = [
+        ("sewer_rat", "I_12_30", 1),        # Lv 2 seasoned sewer rat (1 step west)
+        ("cobble_goblin", "I_12_36", 2),    # Lv 3 hardened cobble goblin (1 step east)
+        ("stray_mongrel", "S_11_30", 3),    # Lv 4 experienced stray mongrel (2 steps NW)
+        ("sewer_rat", "S_13_36", 4),        # Lv 5 veteran sewer rat (2 steps SE)
+    ]
+    seeded = 0
+    for mid, room_id, kc in seed_plan:
+        spec = roster.get(mid)
+        room = rooms.get(room_id)
+        if not spec or not room:
+            continue
+        target_lvl = level_for_kills(kc)
+        tag_key = "seed_%s_%s" % (mid, room_id)
+        already = any(
+            getattr(o.db, "is_monster", False) and getattr(o.db, "evolved_seed_key", None) == tag_key
+            for o in living_monsters()
+        )
+        if already:
+            continue
+        stats = scaled_stats(spec, kc)
+        mon = create_object("typeclasses.monsters.Monster", key=spec["key"], location=room)
+        mon.tags.add(MONSTER_TAG, category=MONSTER_TAG)
+        for a in spec.get("aliases", []):
+            mon.aliases.add(a)
+        mon.db.desc = spec["desc"]
+        mon.db.short_name = spec.get("short") or spec["key"]
+        mon.db.monster_id = spec["id"]
+        mon.db.spawn_slot_id = "slot_evolved_" + tag_key
+        mon.db.home_room_key = room_id
+        mon.db.kill_count = kc
+        mon.db.level = target_lvl
+        mon.db.max_hp = stats["max_hp"]
+        mon.db.hp = stats["max_hp"]
+        mon.db.dmg_min = stats["dmg_min"]
+        mon.db.dmg_max = stats["dmg_max"]
+        mon.db.xp_reward = stats["xp"]
+        mon.db.attack_verb = spec.get("attack") or "hits"
+        mon.db.weight_kg = spec.get("weight_kg")
+        mon.db.is_monster = True
+        mon.db.starter_ward = False
+        mon.db.base_level = target_lvl
+        mon.db.evolved_seed_key = tag_key
+        mon.db.darwin_resist = {}
+        mon.locks.add("puppet:false()")
+        seeded += 1
+    return seeded
+
+
 # ------------------------------------------------------------------ monsters
 def living_monsters():
     return [o for o in ObjectDB.objects.filter(db_tags__db_key=MONSTER_TAG, db_tags__db_category=MONSTER_TAG)
@@ -227,6 +391,24 @@ def _monster_for_slot(slot_id):
     return None
 
 
+def refresh_starter_monster(mon, spec, slot):
+    """Bring a live starter-street monster back within the newbie caps."""
+    stats = scaled_stats(spec, slot.get("kill_count"))
+    mon.db.starter_ward = True
+    mon.db.base_level = 1
+    if int(mon.db.level or 1) != stats["level"]:
+        mon.db.level = stats["level"]
+        mon.db.max_hp = stats["max_hp"]
+        mon.db.hp = min(int(mon.db.hp or stats["max_hp"]), stats["max_hp"])
+        mon.db.dmg_min = stats["dmg_min"]
+        mon.db.dmg_max = stats["dmg_max"]
+        mon.db.xp_reward = stats["xp"]
+    res = mon.db.darwin_resist
+    if hasattr(res, "items") and res:
+        mon.db.darwin_resist = {k: min(float(v), STARTER_MAX_RESIST) for k, v in dict(res).items()}
+    return mon
+
+
 def spawn_slot(slot_id, room=None):
     """Spawn (or refresh) the monster for a slot at its current kill_count."""
     roster = {s["id"]: s for s in load_roster()["monsters"]}
@@ -237,6 +419,8 @@ def spawn_slot(slot_id, room=None):
     spec = roster[slot["monster_id"]]
     existing = _monster_for_slot(slot_id)
     if existing is not None:
+        if is_starter_spec(spec):
+            refresh_starter_monster(existing, spec, slot)
         return existing
     rooms = _illium_rooms()
     if room is None:
@@ -267,7 +451,21 @@ def spawn_slot(slot_id, room=None):
     mon.db.attack_verb = spec.get("attack") or "hits"
     mon.db.weight_kg = spec.get("weight_kg")
     mon.db.is_monster = True
-    mon.db.darwin_resist = dict(slot.get("darwin_resist") or {})
+    from world import darwinism
+    darwinism.fade_slot(slot, time.time())
+    if darwinism.is_starter_ward(mon.db.level if hasattr(mon.db, "level") else None,
+                                 slot.get("zone_max_level"), bool(slot.get("starter_ward"))):
+        mon.db.darwin_resist = {}
+    else:
+        mon.db.darwin_resist = dict(slot.get("darwin_resist") or {})
+    mon.db.darwin_last_combat_at = slot.get("darwin_last_combat_at")
+    mon.db.starter_ward = bool(slot.get("starter_ward")) or is_starter_spec(spec)
+    mon.db.base_level = 1
+    if mon.db.starter_ward and hasattr(mon.db.darwin_resist or {}, "items"):
+        mon.db.darwin_resist = {k: min(float(v), STARTER_MAX_RESIST)
+                                for k, v in dict(mon.db.darwin_resist or {}).items()}
+    if slot.get("zone_max_level") is not None:
+        mon.db.zone_max_level = slot.get("zone_max_level")
     mon.locks.add("puppet:false()")
     slot["monster_id_dbref"] = mon.id
     slot["current_room_key"] = room.db.illium_id or slot["home_room_key"]
@@ -309,6 +507,7 @@ def ensure_slots():
             continue
         if spawn_slot(slot_id) is not None:
             spawned += 1
+    seed_adjacent_evolved_mobs()
     ensure_maintenance_script()
     return {"slots": len(slots), "slots_created": created, "spawned": spawned,
             "living": len(living_monsters())}
@@ -340,12 +539,23 @@ def on_monster_death(monster, killing_damage_type=None):
         slot["monster_id_dbref"] = None
         slot["deaths_total"] = int(slot.get("deaths_total") or 0) + 1
         dmg_type = killing_damage_type or getattr(monster.db, "last_damage_type", None)
-        if dmg_type:
-            dres = dict(slot.get("darwin_resist") or {})
-            cur = float(dres.get(dmg_type, 0.0))
-            nxt = 0.50 if cur <= 0.0 else min(0.75, round(cur + 0.25, 2))
-            dres[dmg_type] = nxt
+        from world import darwinism
+        now_combat = time.time()
+        darwinism.fade_slot(slot, now_combat)
+        starter = darwinism.is_starter_ward(
+            getattr(monster.db, "level", None),
+            slot.get("zone_max_level"),
+            bool(slot.get("starter_ward") or getattr(monster.db, "starter_ward", False)),
+        )
+        if starter:
+            slot["darwin_resist"] = {}
+            slot["darwin_last_combat_at"] = now_combat
+        elif dmg_type:
+            dres, last_at, adapted = darwinism.record_adaptation(
+                slot.get("darwin_resist") or {}, dmg_type, now_combat)
+            nxt = float(dres.get(dmg_type, 0.0))
             slot["darwin_resist"] = dres
+            slot["darwin_last_combat_at"] = last_at
             try:
                 from world import chronicle
                 chronicle.record_adaptation(
@@ -378,7 +588,9 @@ def do_respawn(slot_id):
     home = rooms.get(slot["home_room_key"])
     room, dist = (None, None)
     if home is not None:
-        if spec.get("playground"):
+        if spec.get("home") == CLOUD_ROAD_ID and int(slot.get("kill_count") or 0) >= 1:
+            room, dist = choose_adjacent_evolved_room(home)
+        elif spec.get("playground"):
             room, dist = home, 0
         else:
             room, dist = choose_respawn_room(home)
@@ -406,6 +618,8 @@ def do_respawn(slot_id):
             )
         else:
             mon.location.msg_contents("%s prowls in, looking for trouble." % mon.tier_name().capitalize())
+    if spec.get("home") == CLOUD_ROAD_ID and int(slot.get("kill_count") or 0) >= 1:
+        spawn_fresh_cloud_road_starter(spec)
     return mon
 
 
@@ -428,8 +642,10 @@ def drop_corpse(monster):
         coin_m = dm_persona.coin_mult()
     except Exception:
         pass
-    corpse.db.bronze = max(1, int(round((random.randint(2, 6) + level) * coin_m)))
-    corpse.db.silver = 1 if random.random() < 0.15 + 0.02 * level else 0
+    bronze, silver, gold = coin_drops_for_level(level, coin_mult=coin_m)
+    corpse.db.bronze = bronze
+    corpse.db.silver = silver
+    corpse.db.gold = gold
     corpse.db.looted = False
     corpse.db.decay_at = time.time() + CORPSE_DECAY_SECONDS
     corpse.locks.add("get:false()")
@@ -499,6 +715,101 @@ def slot_report():
     return rows
 
 
+STATIONARY_KEYWORDS = ("rat", "slime", "beetle", "crab")
+WANDERING_KEYWORDS = ("cat", "alley_tom", "dog", "mongrel", "hound", "goblin", "jackal")
+
+
+def is_wandering_monster(mon):
+    """True for roaming city mobs (cats, dogs, mongrels, goblins); False for rats, slimes, and guards."""
+    if mon is None or not getattr(mon.db, "is_monster", False):
+        return False
+    if getattr(mon.db, "city_guard", False) or getattr(mon.db, "stationary", False):
+        return False
+    if getattr(mon.db, "wanders", False):
+        return True
+    ident = " ".join(
+        str(x or "").lower()
+        for x in (
+            getattr(mon.db, "monster_id", ""),
+            getattr(mon.db, "short_name", ""),
+            getattr(mon, "key", ""),
+        )
+    )
+    if any(k in ident for k in STATIONARY_KEYWORDS):
+        return False
+    return any(k in ident for k in WANDERING_KEYWORDS)
+
+
+def is_in_combat_with_anyone(mon):
+    """True if any character in the room is currently fighting mon."""
+    if mon is None or not getattr(mon, "location", None):
+        return False
+    if getattr(mon.ndb, "combat_target", None) is not None:
+        return True
+    for obj in mon.location.contents:
+        if obj == mon:
+            continue
+        if getattr(obj.ndb, "combat_target", None) == mon:
+            return True
+    return False
+
+
+def wander_monster(mon, now=None, force=False, rng=None):
+    """Move a wandering monster one step along Valenholm city streets when idle."""
+    rng = rng or random
+    now = time.time() if now is None else float(now)
+    if not is_wandering_monster(mon):
+        return False
+    if not mon.location or is_in_combat_with_anyone(mon):
+        return False
+    due = getattr(mon.ndb, "next_wander_at", None)
+    if due is None:
+        mon.ndb.next_wander_at = now + rng.uniform(WANDER_MIN_SECONDS, WANDER_MAX_SECONDS)
+        if not force:
+            return False
+    elif not force and now < float(due):
+        return False
+    valid_exits = []
+    for ex in getattr(mon.location, "exits", []) or []:
+        dest = ex.destination
+        if dest is not None and dest.location is None and is_street_room(dest):
+            valid_exits.append((ex, dest))
+    mon.ndb.next_wander_at = now + rng.uniform(WANDER_MIN_SECONDS, WANDER_MAX_SECONDS)
+    if not valid_exits:
+        return False
+    ex, dest = rng.choice(valid_exits)
+    old_room = mon.location
+    name = mon.tier_name() if hasattr(mon, "tier_name") else mon.key
+    old_room.msg_contents("%s wanders %s." % (name.capitalize(), ex.key), exclude=[mon])
+    mon.move_to(dest, quiet=True)
+    dest.msg_contents("%s wanders in." % name.capitalize(), exclude=[mon])
+    return True
+
+
+def wander_tick(now=None):
+    """Periodic hook called from maintenance_tick to roam idle city mobs."""
+    now = time.time() if now is None else float(now)
+    moved = 0
+    seen = set()
+    candidates = list(living_monsters())
+    try:
+        for obj in ObjectDB.objects.filter(db_tags__db_category="ecosystem", db_location__isnull=False):
+            if getattr(obj.db, "is_monster", False):
+                candidates.append(obj)
+    except Exception:
+        pass
+    for mon in candidates:
+        if mon.id in seen:
+            continue
+        seen.add(mon.id)
+        try:
+            if wander_monster(mon, now=now):
+                moved += 1
+        except Exception:
+            pass
+    return moved
+
+
 def maintenance_tick():
     now = time.time()
     for c in corpses():
@@ -539,6 +850,11 @@ def maintenance_tick():
     try:
         from world.ecosystem import ensure_ecosystem
         ensure_ecosystem()
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    try:
+        wander_tick(now)
     except Exception:
         from evennia.utils import logger
         logger.log_trace()

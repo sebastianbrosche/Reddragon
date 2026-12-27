@@ -36,7 +36,7 @@ STARTER_SILVER = 50
 
 FOLK = [
     {
-        "id": "sys_blacksmith", "room": "landmark_blk", "key": "The Blacksmith of Illium",
+        "id": "sys_blacksmith", "room": "landmark_blk", "key": "The Blacksmith of Valenholm",
         "aliases": ["blacksmith", "smith", "the smith"],
         "desc": "The blacksmith of Illium is a broad shouldered figure in a scorched leather apron, forearms dark with soot and old burns. Every movement is measured and sure, the habit of someone who has shaped hot iron for many years. The smith glances up from the anvil with a short nod, ready to sell materials or share the craft of the forge.",
         "role": "crafter", "teaches": ["simple blade"],
@@ -44,7 +44,7 @@ FOLK = [
         "buys": True,
     },
     {
-        "id": "sys_weaponsmith", "room": "landmark_wea", "key": "The Weaponsmith of Illium",
+        "id": "sys_weaponsmith", "room": "landmark_wea", "key": "The Weaponsmith of Valenholm",
         "aliases": ["weaponsmith", "smith", "weapon smith"],
         "desc": "The weaponsmith of Illium stands behind a counter of dark oak, a slim honing stone turning slowly in one hand. Keen eyes travel over every blade in the shop as if checking each edge from memory. The smith greets each customer with a nod, ready to match warrior and weapon.",
         "role": "merchant",
@@ -52,7 +52,7 @@ FOLK = [
         "buys": True,
     },
     {
-        "id": "sys_apothecary", "room": "landmark_ap", "key": "The Apothecary of Illium",
+        "id": "sys_apothecary", "room": "landmark_ap", "key": "The Apothecary of Valenholm",
         "aliases": ["apothecary", "herbalist"],
         "desc": "The apothecary of Illium is a slender figure in a green linen smock, fingers stained faintly with herb juice. Small glass vials chime softly in the pockets of the smock with every step. The apothecary smiles over a mortar of crushed leaves, happy to sell ingredients or explain a recipe.",
         "role": "crafter", "teaches": ["healing salve", "healing potion"],
@@ -69,7 +69,7 @@ FOLK = [
         "buys": True,
     },
     {
-        "id": "sys_pawnbroker", "room": "landmark_p", "key": "The Pawnbroker of Illium",
+        "id": "sys_pawnbroker", "room": "landmark_p", "key": "The Pawnbroker of Valenholm",
         "aliases": ["pawnbroker", "broker"],
         "desc": "The pawnbroker of Illium sits behind a caged counter, a jeweller's lens hanging from a cord around the neck. Sharp eyes weigh every object that crosses the counter, and a locked coin box rests close at hand. The pawnbroker buys almost anything an adventurer no longer needs.",
         "role": "merchant",
@@ -77,7 +77,7 @@ FOLK = [
         "buys": True,
     },
     {
-        "id": "sys_eqtrader", "room": "landmark_tr", "key": "The Illium Equipment Trader",
+        "id": "sys_eqtrader", "room": "landmark_tr", "key": "The Valenholm Equipment Trader",
         "aliases": ["trader", "eq trader", "equipment trader", "merchant"],
         "desc": "The equipment trader of Illium leans on a table heaped with cloaks, boots and belts, a measuring tape draped around the neck. The trader sizes up each visitor's gear with a practised glance and names a price without hesitation. Buying, selling and barter are the whole business of this busy exchange.",
         "role": "merchant",
@@ -125,7 +125,7 @@ FOLK = [
         "role": "blesser", "blessing": "cathedral",
     },
     {
-        "id": "sys_bank_clerk", "room": "landmark_bk", "key": "A Bank Clerk of Illium",
+        "id": "sys_bank_clerk", "room": "landmark_bk", "key": "A Bank Clerk of Valenholm",
         "aliases": ["clerk", "bank clerk", "banker", "teller"],
         "desc": "A bank clerk of Illium sits behind a barred bronze counter, spectacles low on the nose and a ledger bound in oxhide open on the desk. Beside the ledger stands a small brass rack of pigeonholes holding sealed letters for the city's couriers. The clerk accepts letters for adventurers who are away and keeps them safe until they call.",
         "role": "mail",

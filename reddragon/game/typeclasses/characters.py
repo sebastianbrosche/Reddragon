@@ -38,6 +38,15 @@ class Character(DefaultCharacter):
             player_stats.record_login(self)
         except Exception:
             pass
+        try:
+            from world import races as R
+
+            R.ensure_race(self)
+            if R.is_unchosen(self) and not getattr(self.ndb, "_race_prompt_shown", False):
+                self.ndb._race_prompt_shown = True
+                self.msg(R.format_race_creation_prompt())
+        except Exception:
+            pass
 
     def move_to(self, destination, quiet=False, move_type="move", **kwargs):
         # Walking through an exit shows the brief room view (name, exits, contents).
@@ -75,6 +84,14 @@ class Character(DefaultCharacter):
             from world.ecosystem import on_player_move
 
             on_player_move(self, source_location)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+        try:
+            from commands.wave3_commands import record_visit
+
+            record_visit(self)
         except Exception:
             from evennia.utils import logger
 

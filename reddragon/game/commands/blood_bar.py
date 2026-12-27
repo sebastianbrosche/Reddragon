@@ -19,7 +19,7 @@ class CmdBloodBurn(Command):
     """
 
     key = "bloodburn"
-    aliases = ["unleash", "burnblood"]
+    aliases = ["bb", "unleash", "burnblood"]
     locks = "cmd:all()"
     help_category = "Combat"
 
@@ -30,4 +30,4 @@ class CmdBloodBurn(Command):
 
 
 def blood_bar_commands():
-    return []
+    return [CmdBloodBurn()]

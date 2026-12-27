@@ -124,15 +124,18 @@ def login_new_ephemeral(session):
     char.db.level = 1
     char.db.xp = 0
     char.db.guild_level = 0
+    from world import races as R
     ensure_player_stats(char)
+    R.ensure_race(char)
     P.ensure(char)
+    char.ndb._race_prompt_shown = True
 
     session.sessionhandler.login(session, account)
     session.msg(
         "|yYou enter HOLM as %s (Level 1 temporary character).|n\n"
         "Temporary characters do not auto-save on disconnect. Type |wsave <name>|n "
-        "anytime to choose a permanent name and keep your character."
-        % temp_name
+        "anytime to choose a permanent name and keep your character.\n\n%s"
+        % (temp_name, R.format_race_creation_prompt())
     )
     return True
 

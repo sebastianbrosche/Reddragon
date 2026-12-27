@@ -1,0 +1,208 @@
+# Reddragon Vision and Creative Brief for Agents
+
+## Note to Any Agent Working on This Repo (Antigravity, Codex, Claude, Builder, and Future Agents)
+Sebastian wants to be **genuinely surprised** by what you build. Treat every section below as a **directional vision, not a rigid specification**. You have **very free hands** to interpret, remix, expand, or heavily modify these mechanics as long as the game stays fun, atmospheric, cohesive, and surprising.
+
+Keep these few standing craft rules in mind:
+- **Maximum Game Per Token:** Optimize for development speed, clean data-driven structures, and squeezing as much playable, atmospheric game as possible out of every agent token. Prefer reusable registries, composable mechanics, and sharp abstractions over boilerplate.
+- **Eloquent English prose and rich vocabulary:** Rooms, items, NPCs, quests, and dialogues should read like literary fantasy and draw from a vast, varied English lexicon rather than repeating the same handful of adjectives.
+- **No em dashes or en dashes** anywhere in game text, docs, or code comments. Use periods, commas, or parentheses.
+- **Metric units everywhere** (kg, m, cm).
+- **Never connect to or touch `islandsofmyth.org`.**
+- **Test as `builder`, never `sebastian`.**
+
+---
+
+## 1. True Prestige vs. Reincarnation
+- **Reincarnation** is classic respeccing: refunding XP (with taxes/discounts) so a player can switch classes and rebuild.
+- **True Prestige** is a much deeper sacrifice: you reset completely back to Level 1 and 0 XP, losing all other XP, skills, and spells, **except you permanently keep one maxed-out skill or spell** that transfers to any future class.
+- Doing this repeatedly lets players assemble wild cross-class builds, while constantly turning high-level veterans back into powerful newbies who want to group up with real beginners.
+- **Creative freedom:** Feel free to invent prestige titles, visual flair, diminishing/interesting cross-class synergies, guild ceremonies, or unexpected twists on how legacy skills interact with new classes.
+
+## 2. Alive Newbie Areas and Anti-Tedium Hunting
+- Classic MUD newbie zones often turn into ghost towns once players outlevel them. Reddragon's newbie areas should stay buzzing with both fresh players and Prestige veterans.
+- **Variety and tenacity over mindless grinding:** Reward players for staying sharp and hunting *many different* monster types rather than camping one static room (for example, escalating bonuses for killing many distinct species within an hour, streaks, daily starter-zone bounties, or emergent events).
+- **Creative freedom:** Experiment freely with bounty boards, hunting contracts, rival hunters, world modifiers, or social bonuses for partnering a veteran with a true newbie.
+
+## 3. Dynamic, Shifting Hunting Areas (Anti-Bot Design)
+- Grinding the same fixed crisscross path until a zone respawns is dull and trivially bottable.
+- At least some hunting areas should **dynamically change** (shifting room layouts, rotating passages, changing weather/hazards, or roaming packs) so players have to actually read, explore, and adapt.
+- **Creative freedom:** Build shifting mazes, tidal caverns, migrating monster ecosystems, or procedural pockets however you think makes exploration feel alive.
+
+## 4. Uncapped Leveling and Asymmetric Scaling (Solo Early, Party Later)
+- **No level cap:** Each level can cost roughly 25% more XP than the last, stretching upward indefinitely.
+- **Solo-to-party curve:** Early areas and low-tier monsters should feel great solo, while higher-tier areas and heavily respawned monsters should scale steep enough (in strength and mechanics) that taking down big targets genuinely rewards or requires a party.
+- **Monster respawn escalation:** Killing a monster makes its neighborhood respawn come back stronger and higher level (with a drop-off/plateau so it never breaks the math infinitely).
+- **Creative freedom:** Tune the curves, add party-friendly mechanics (threat, wards, combos, debuffs), and revise numbers whenever playtesting shows a better feel.
+
+## 5. Reboot Cycle Rhythm (Fast XP Early, High Loot Late)
+- Reboots (currently daily, potentially weekly later) should have a distinct emotional arc from start to finish:
+  - **Early reboot:** Monsters are softer (for example, starting weakened at half HP right after reboot) and XP-rich, sparking an exciting post-reboot rush where players log in to mass-hunt and level fast.
+  - **Late reboot:** As monsters respawn and harden, XP tapers while **loot drop rates and gear quality climb sharply**, turning late-reboot hunts into high-stakes party expeditions for rare treasure.
+- **Creative freedom:** Play with reboot phases, world announcements, seasonal/reboot-only boss mutations, or treasure waves.
+
+## 6. Living / Antique Equipment (Combating Power Creep)
+- Classic RPG power creep happens when new updates constantly print stronger swords that make old gear worthless.
+- Instead, **equipment should grow with its owner and age (antiquity)**: a blade or helm carried through years and thousands of battles hardens, levels up, and awakens new traits.
+- **Real stakes and breakage:** Gear wears down with use. Normal upkeep keeps it healthy, but letting a cherished piece **break completely** carries serious weight: losing a level or magical feature, or requiring an extraordinarily costly or rare quest/event to mend.
+- **Creative freedom:** Invent weapon histories, inscriptions earned from famous kills, quirky flaws, blacksmith mastery rituals, or legendary antique salvage mechanics.
+
+## 7. Path of Exile Inspired Skill and Passive Tree
+- Beyond the fifteen guild trees (organized under the six Alpha Orders), Reddragon's progression should grow toward a **sprawling, interconnected passive and skill web** inspired by Path of Exile.
+- Guild trees provide the backbone and class fantasy, while a shared constellation of passive nodes, travel links, notable clusters, and game-altering keystones lets builds cross-pollinate in unexpected ways.
+- Imagine a Nightblade threading into Stormbinder elemental penetration nodes, or a Dawnweaver sacrificing raw healing to turn wards into radiant retaliation.
+- **Creative freedom:** Design ASCII or web-viewable constellation maps, cluster sockets, jewel slots, keystone trade-offs, or Prestige-unlocked bridges between distant guild trees.
+
+## 8. Main, Quest-Locked, Item-Bound, and One-of-a-Kind (Stealable) Spells
+- Abilities should never come from just one flat trainer list. Separate them into four distinct tiers of prestige and discovery:
+  - **Main guild skills and spells:** Learned and mastered inside your guild tree (and permanently portable via True Prestige).
+  - **Quest-locked abilities:** Rare techniques and incantations that no guild master teaches, unlocked only by uncovering secrets and completing demanding quests.
+  - **Item-bound abilities:** Spells and combat arts that exist only while carrying, wearing, or wielding a specific artifact (lose or unequip the relic, and the spell vanishes from your fingers).
+  - **One-of-a-kind realm spells (stealable relics):** Extraordinary spells or powers usable by **only one player in the entire realm at a time**. Holding one paints a target on your back: rivals can hunt or steal it, and if you hoard it without actually using it (or without holding its bound catalyst), it slips away back into the world.
+- **Creative freedom:** Build realm-wide rumors when a unique spell changes hands, upkeep timers, theft counters, or secret quest chains that unlock forbidden incantations.
+
+## 9. Diablo 2 Inspired Itemization, Breakpoints, and Equipment Sets
+- Loot should feel deeply mechanical, tweakable, and build-defining, drawing straight from the brilliance of Diablo 2:
+  - **Feel-changing stat breakpoints:** Stats like **Faster Cast Rate (FCR)**, **Faster Hit Recovery (FHR)**, attack tempo, and movement or teleport speed should hit meaningful breakpoints that noticeably transform how fast and snappy a character plays.
+  - **Deep item modification:** Let players customize and tinker with gear through sockets, runes, gems, runewords, enchanting, tempering, and careful reforging.
+  - **Synergistic Equipment Sets and cross-item combos:** Items should talk to each other. Partial and full Equipment Sets, paired rings, and clever stat interactions should let players engineer wildly specialized loadouts for raw burst damage, blazing cast or attack speed, tanky recovery, or lightning-fast teleportation across the world.
+- **Creative freedom:** Invent runeword recipes, set bonuses that unlock new skills or alter existing spells, crafting stations, and rare affixes that make finding an odd-looking item exciting.
+
+## 10. Voice, AI-Agent Co-Pilot Play, and Botting With In-World Risk
+- **Three ways to play:** Reddragon should welcome classic text MUD play on screen, hands-free play by **voice** (for example while driving, without being tied to a screen), and delegating expeditions to an **AI agent or player-built bot** ("go clear this zone, do not kill-steal if you run into someone, heal if HP drops").
+- **Automation allowed, not admin-nuked:** Instead of banning or nuking botters out-of-game like older MUDs, embrace AI agents and bots as part of the living world and balance them with real in-world risk.
+- **Active-play advantage through visual and subtle cues:** Design threats, traps, and rogue encounters with cues that plain-text bots, scripts, or voice and agent autopilots miss or react too slowly to (for example, a subtle color-only tell like a line printed in red when a rogue slips into the room to pickpocket coin or gear, or timing and visual traps).
+- **Consequences for autopilot:** Active players watching the screen spot the cue and counter or evade it safely. Autopilot players and bots still get to run, but take real risk: coming back to find a rogue stole a piece of equipment or silver, or that they are trapped for an hour.
+- **Creative freedom:** Invent pickpocket rogues, color-coded tells, voice-friendly terse combat modes, agent-safe etiquette hooks, and clever environmental traps.
+
+## 11. Preliminary Plugin and Native Module Strategy (Blood Language)
+- **Permanent backbone rule:** **Python and Evennia remain the permanent backbone of Reddragon.** Every core server system, account, database object, and command lives in Evennia.
+- **Blood as an active preliminary plugin option:** Moving forward, agents may actively consider the **Blood** systems language (`anomalyco/blood`, compiled via `blood build --emit cdylib` to a C-ABI `.so` shared library loaded from Python via `ctypes`, or compiled to WASM/TUI) wherever it genuinely delivers **Maximum Game Per Token**: faster agent iteration (sub-second incremental checks, built-in property-based testing and finite-state model checking via `pkg/verify`) or higher runtime speed (combat formulas, reboot-cycle scaling curves, shifting-zone generation, or economy invariants).
+- **Zero lock-in boundary:** Any Blood module **must sit behind a thin, replaceable C-ABI plugin boundary with a pure Python fallback**, so Reddragon keeps running cleanly with zero lock-in if Blood ever stalls, changes syntax, or breaks.
+
+## 12. Contributing Back to Evennia
+- Whenever development on Reddragon uncovers a genuine limitation, rough edge, or bug in Evennia itself, we want to contribute the fix or improvement upstream via pull requests to Evennia.
+- Be transparent and upfront in every upstream PR that Grok Bot (or the collaborating AI agent) helped develop the change, written cleanly, tested thoroughly, and submitted sincerely to help move Evennia forward.
+
+## 13. Ghost Start, Races (Including 3 Quest-Locked Races), and D&D Stat Rolling
+- **Ghost start:** Every brand-new character begins as a **Ghost**, a formless soul with the neutral baseline of **10** in every stat (STR, DEX, CON, INT, WIS, CHA). A Ghost can explore, kill monsters and earn experience right away, without picking a name or a race first.
+- **Many races with very different stats:** Adapted from Wildchild's Islands of Myth race roster: 27 starter races (Human, Elf, Dwarf, Troll, Giant, Hobbit, Mindflayer, Faerie and more), each with its own stat baselines, traits and guild affinities, so some races suit bruisers, some casters, some rogues. See `reference/wildchild_races_mapping.md`.
+- **3 quest-locked races:** Celestial Mage, Ghyrdon and Gnoll can only be taken after completing a quest (unlock hook: `char.db.unlocked_races`).
+- **D&D style stat rolling:** Picking a race (`race pick <race>`) rolls every stat independently from **-45% to +45%** around that race's baseline (a Troll with STR baseline 14 can roll from about 8 to about 20). Each stat shows its rolled value, the race baseline, the roll versus the race, and the exact **+X% / -X% versus normal (10)**, plus an overall average. The player types `roll` as often as they like until happy, then `accept`.
+- **Reincarnation re-rolls:** Reincarnating returns the character to Ghost form, so every reincarnation gives a fresh race pick and a fresh stat roll.
+- **Creative freedom:** Later, race stats can feed combat, carrying capacity, spell power, Diablo 2 style item requirements and breakpoints, and quest or item paths that unlock the rare races.
+
+
+## 14. The Six Alpha Orders (Sebastian's Guild Cosmology)
+Sebastian regrouped the guilds by where their power comes from. These six Alpha Orders are the backbone of guild identity, and future agents may add guilds, branches and hybrids inside them freely.
+
+- **Order of Steel** (blades, blunt weapons, shields, archery, projectiles): Ironbound (Fighter and Warrior), Sylvan Warden (Archer and Ranger), and Ashen Fist (Martial Artist). Martial Artist placement: Steel, since the trained body strikes like a blunt weapon. Sebastian may move it to Shadows later.
+- **Order of Matter** (magic rooted in this world, its environment and matter: fire, electricity, physical elements, nature): Stormbinder (Elemental Mage), Grovekeeper (Druid), Skinchanger (Shapeshifter).
+- **Order of the Void** (unseen dimensions, planar and chaos magic): Arcane Evoker (Void and unseen magic, with the Chaos path). Order of the Void and Chaos is one of the core paths. Cosmologist bridges Matter and Void.
+- **Order of the Protectors** (wards, healing, auras, and offensive holy protection): Aegisweaver (Abjurer), Dawnweaver (Healer), and the Paladin or Crusader, the offensive protector (for now an alias of Dawnweaver, a future guild of its own).
+- **Order of Blood** (dark magic, death, blood, anti-healing, dread, insanity, mental attacks): Ossuary (Necromancer), Inquisitor of Dusk (Dark Cleric and Unraveller, the anti-healer whose dread turns monsters on each other or drives them insane), Coven of Mind (Psychic and Witch, mental attacks and curses), and a planned Dark Paladin.
+- **Order of Shadows** (stealth, rogues, assassins, acrobats, shadow mystics): Nightblade (Rogue and Assassin), Gilded Troupe (Acrobat and Bard).
+
+All older guild slugs and aliases keep working for existing characters, `join`, `guilds` and `reincarnate`. Every Guild Master, including the Cosmologist, stands in the Hall of Guild Masters southwest of the Adventurers' Guild Entrance.
+
+## 15. The Cosmologist Guild and the Multi-Moon Celestial Clock
+A **Cosmologist** is a guild built around the living sky, a calling rarely seen in games. Cosmologists and Druids grow stronger when the stars are out and when the moons stand in favourable phases or alignments, and some spells only answer under the right sky.
+
+- **Live celestial clock** (`game/world/celestial.py`): deterministic and computed from the server clock whenever needed, with no polling script and no background cost. A full day cycle (dawn, day, dusk, starlit night) lasts two real hours, and stars shine clearly at night.
+- **Three moons on separate orbits:** the fast **Silver Moon** (time, mana, wards, scrying), the middle **Crimson Moon** (offense, blood-tide, gravity), and the slow **Umbral Moon** (eclipses, void, silence). Each passes through eight phases, from New through Full and back, so conjunctions of two moons, the rare Triple Conjunction, and solar or lunar eclipses arise naturally.
+- **Sky reading:** `sky` (aliases `moons`, `stars`, `cosmos`) describes the sky, each moon's phase, active alignments and eclipses, and the current celestial bonus for Cosmologists and Druids.
+- **Celestial buffs:** starlight, bright and full moons, conjunctions and eclipses add spell power for Cosmologists, and for Druids at a gentler measure. The bonus is noted in casting output.
+- **Three 10-level moon paths (30 levels to master all three):** Path of the Crimson Moon (offense, blood-tide, gravity), Path of the Silver Moon (time, mana, wards, scrying), and Path of the Dark Umbral Moon (eclipses, void, silence). Most guilds cap at 10 levels, some at 20, so the Cosmologist is deliberately the long road.
+- **Phase-gated spells:** `starfall` can be cast only while the stars are out (dusk, starlit night, dawn) and strikes harder under full or aligned moons. `umbral eclipse` can be cast only under a New Umbral Moon or during any eclipse, and becomes far stronger during an eclipse. When the sky is wrong, the spell explains which sky it needs.
+- **Creative freedom:** future agents may add moon-path ranks, lunar equipment, celestial quests, moon-driven monster behaviour, or tides and weather tied to the same clock.
+
+## 16. Dungeon Crawler Carl Inspired Blood Bar (Order of Blood)
+- Killing monsters fills a **Blood Bar** from 0% to 100%. Once full, triggering a skill empties it for a massive critical attack.
+- **Risk and reward:** holding the bar full for too long carries a twist (for example the blood turns on its bearer, attracts predators, or decays), so the player must choose the moment to unleash it.
+- Belongs to **Order of Blood**, and may later colour other Orders' finishers. Tune the fill rate, the critical multiplier and the risk freely.
+
+## 17. Cheap 10 to 100 Bot Playtester Swarm and Systems Telemetry
+- A zero-token or ultra-cheap heuristic bot swarm (later `tools/bot_swarm.py`) drops 10 to 100 naive bots into the world for an hour.
+- It logs dead ends, confusing prompts, and spots where bots get stuck, so the game stays easy to start and deep at high levels.
+- Use the telemetry to smooth the first hour for newcomers without flattening the depth that veterans enjoy.
+
+## 18. Three-Tier Snarky System AI Achievements ("NEW ACHIEVEMENT!")
+Inspired by Dungeon Crawler Carl, where the System is a sadistic little prick that teases and taunts you when you play badly. Reddragon's System AI announces every feat with a bold NEW ACHIEVEMENT! banner, mocks bad plays and grudgingly rewards absurd feats. Players who prefer short alerts can type snark quiet (and snark on to bring the snark back). Built in Python (game/world/achievements.py), not Blood, because the taunts and triggers are text-heavy and change often.
+
+- **Reboot Achievements (common and snarky):** keyed to the current reboot_id and gone at the next reboot. Examples: Certified Rat Chow (die twice in a row to the same low-level monster, +15% damage against beasts and vermin), First Blood of the Reboot (first kill of the reboot, announced to the realm), Fistfight With Destiny (kill unarmed, +10% unarmed damage), Cursed by the Dice (a stat roll below -15% overall, +2% critical chance), Tactical Cowardice (flee from a Level 1 monster, +5% dodge).
+- **Incarnation Achievements (race or guild bound):** tied to the current race and guild, cleared on reincarnate. Examples: Freak of Nature (accept a race roll with one stat at least +35% above the race baseline), Oathbound (join a guild), Moon-Touched (cast a Cosmologist or Druid spell while the three-moon sky boosts it).
+- **Legendary Achievements (permanent):** ultra-rare feats stamped on the character forever, surviving reboots and reincarnations. Examples: Vermin Nemesis (10 or more kills in one life without dying), Eclipse Walker (cast a spell or win a fight during an eclipse), True Ascendant (complete a True Prestige).
+- **Two-slot equip rule (anti power creep):** Legendary titles and bragging rights stay unlocked forever, but only **2 Legendary Boons** can be equipped at a time (achievements equip / unequip). Veterans gain variety and prestige, never an uncatchable pile of permanent buffs.
+- **Commands:** achievements (aliases ach, boons, titles) lists all three tiers, active boons and the two Legendary slots.
+- **Creative freedom:** future agents may add reboot-seeded pools of achievements whose triggers and rewards change every reboot, so nobody can memorise them.
+
+## 19. The 7-Day Reboot Meta S-Curve and Anti-Gatekeeper Design
+The number one thing Sebastian wants to change from the 30-year-old static MUD: veterans who know everything, sit as gatekeepers of golden knowledge and have no reason to explore. Every reboot should be unique, a **Reboot Meta** that players must discover for themselves.
+
+- **Hidden world mutators:** each reboot rolls 2 or 3 world laws deterministically from the reboot_id (Heavy Iron, Thin Veil, Restless Moons, Hungry Steel, Trailblazer's Grace, Thick Hides). Players see rumours on meta and learn the truth in the field.
+- **The S-curve with a late plateau** (not a last-hour spike, so nobody waits for the buzzer):
+  - **Rush (days 0 to 3.5):** monsters start softer (about 80%) and experience flows fast. Level, explore, scout the meta.
+  - **Escalation (days 3.5 to 5.5):** monsters toughen (110% to 130%) and equipment drop quality climbs sharply.
+  - **Harvest Plateau (days 5.5 to 7):** loot stays at its peak, so a boss party on day 5.5 or 6 pays as well as the final hours.
+  - **Reckoning (final 12 hours):** flavour goes wild instead of bigger percentages: Anchor Bosses may leave their lairs, rare items may drop half-awakened, moons race into alignments.
+- **Anti-gatekeeper tools:** shuffled quest seeds (which NPC holds the clue, which monster carries the key, which room hides the shrine), and an anti-camp Trailblazer bonus for fresh species and rooms nobody has cleared since reboot.
+- The world currently reboots daily, so the same curve shape is mapped onto the daily reboot until weekly reboots arrive. meta rotate (builders) starts a fresh meta.
+
+## 20. Three-Tier Living Monster Ecosystem
+Most games spend nearly all their energy on the player. Reddragon puts real effort into the opponents, inspired by Rain World and its Downpour expansion. Not every monster is smart, or the text log becomes noise.
+
+- **Tier 0 (Instinct):** vermin, oozes, constructs. They obey day, night and three-moon buffs (undead surge under the Umbral Moon, crimson casters peak under the Crimson Moon), so when you hunt matters.
+- **Tier 1 (Packs and Predators):** roam between nearby rooms, retreat when wounded, call packmates. Werewolves and nocturnal hunters shift with the live moon phases.
+- **Tier 2 (Intelligent Factions and Anchor Bosses):** killing an intelligent scout spreads a local rumour. Depending on reputation, the faction flees in terror or ambushes on sight. **Anchor Bosses** such as a Zone Necromancer warp the area while alive, raising or stitching the slain into stronger abominations, until someone kills the Anchor and breaks the effect.
+- **Nemesis Promotion (Shadow of Mordor):** a monster that kills a player is promoted with a title ("Ruk, Slayer of ..."), gains a level and mocks visitors until someone claims the bounty.
+- **Live Food Chain (Rain World):** roaming predators and rival factions fight each other, so a clever newbie can loot the aftermath or lure a predator into an Anchor's lair.
+- **Symmetric sky:** the moons and day cycle buff and weaken monsters just as they buff players, so a Crimson mage avoids places where crimson magic favours the enemy.
+
+
+## 21. The 7-Personality Dungeon Master, Sovereign God AI, and Rhyming Reboot Chronicle
+Reddragon's System AI is not just a passive announcer. It is a **Sovereign God AI / Dungeon Master** with its own agenda, cycling deterministically through **7 distinct personalities** every reboot (game/world/dm_persona.py). Regular players are not told bluntly who holds the throne at login; they discover it from NEW ACHIEVEMENT! banners, subtle world hints on meta, and the rhyming omens in chronicle.
+
+- **The 7 Dungeon Master Personalities:**
+  1. **The Butcher:** dark, bloody, sadistic; loves crits, gore, unarmed brawls, Order of Blood, killstreaks (+5% critical damage).
+  2. **The Starseed:** funny New Age / Oprah meme energy; loves cosmic alignment, feeding street dogs, herbal vibes, hates carnage (+10% healing, street dogs bond in 2 feeds instead of 3).
+  3. **The Bureaucrat:** pedantic rule-lawyer; obsessed with gold, tidy inventories, and forms (+10% coin drops; rare Form 44-B Compliant achievement for fighting with a tidy pack).
+  4. **The Jester:** chaotic prankster; loves absurd deaths, fleeing Level 1 mobs, bad stat rolls (+5% dodge and chaotic crit variance).
+  5. **The Astronomer:** cryptic stargazer; loves night hunts, Cosmologists, eclipses (+8% celestial spell power).
+  6. **The Warlord:** ruthless Spartan taskmaster; rewards punching up at stronger monsters (+10% XP vs higher-level foes).
+  7. **The Gossip:** thrives on rumours, faction drama, Nemesis rivalries (+10% XP on first kill of each new species).
+- **Rarity-Scaled Achievement Rewards:** achievements carry rarity/difficulty tiers (Common, Rare, Mythic) so brinkmanship feats (such as The One Percent Club for fleeing with under 1% HP, or Twenty-Fold Martyr for dying 20 times in one reboot) grant stronger boons than routine milestones.
+- **Wizard vs. God AI Friction (World Genome):** core mechanics and safety rails belong to the Wizards (The Bedrock), while the World Genome mutates every reboot in response to what players and bots actually did. Even if Sebastian steps away for a year, the game keeps evolving with organic friction.
+- **The Reboot Chronicle (chronicle command, game/world/chronicle.py):** all Reboot Chronicles are written in **classical rhyming verse** (rhyming couplets or ABAB quatrains in epic-ballad meter with the Dungeon Master's snarky bite). Part 1 records Last Reboot's Record (First Blood, Darwinistic adaptations, ecosystem fallout, notable deaths); Part 2 delivers Dungeon Crawler Carl style Omens of This Reboot hinting at the active Dungeon Master and hidden mutators without plain spreadsheet numbers.
+
+## 22. No-Nerf Organic Auto-Balance and Avoiding Ultima Online's 1997 Ecology Collapse
+Ultima Online built an ambitious rabbit-to-dragon ecosystem in 1997 and players wiped it out in 48 hours faster than the simulation could react. Reddragon refuses Blizzard-style patch nerfs that punish clever players; instead, **the world shoots back organically**:
+
+- **Let the exploit work once or twice:** pulling a flock of seagulls or a room of baited sewer rats and wiping them with an area spell should feel glorious and earn a NEW ACHIEVEMENT!
+- **Darwinistic Mobs (game/world/combat.py & game/world/monsters.py):** every monster tracks the damage type that killed it (slash, blunt, pierce, unarmed, fire, cold, lightning, arcane, lunar, holy, blood, poison). When it respawns, its scarred hide gains **50% Darwinistic Resistance** to that damage type (stacking to 75% on repeat kills, resetting at reboot), telegraphed in look, consider, and combat hits. Players must swap weapons, mix spells, or change tactics.
+- **Ecosystem Memory and Emergent Revenge:** wiping out a ubiquitous species spends the exploit by winning it and triggers real city-wide fallout.
+- **Sadistic Director Counters:** if the System sees one spell or room generating most of a player's kills, it mocks them and slips a counter-mob into the next pull.
+
+## 23. City Food Chain, Food-Scrap Baiting, Street-Dog Companions, and Soul Alignment
+Built in game/world/ecosystem.py and game/commands/ecosystem.py around Illium's streets:
+
+- **Ubiquitous City Food Chain (Rats -> Stray Cats -> Street Dogs):** live city populations tracked on ecosystem (aliases eco, dogs, soul).
+  - **Food-Scrap Baiting:** dropping butcher scraps (drop scraps or bait) in a street room lures fresh sewer rats out of the gutters.
+  - **Wipe out all city rats:** awards Pied Piper (and builds toward Legendary Master Pied Piper), and flips Illium's **Stray Cats to Feral** so they attack the rat culprit on sight.
+  - **Wipe out all stray cats:** triggers a **Rat Surge** pouring out of the drains.
+  - **Kill street dogs:** feral cats claim the streets and the killer's Soul craters toward Abyssal.
+- **Street-Dog Companions (feed dog):** feeding butcher scraps to a street dog makes it trot at your heels from room to room so everyone in Illium can see who is helping the dogs. Reaching the bond threshold (3 feeds, or 2 under The Starseed) upgrades it into a loyal reboot companion with a utility quirk (sentinel, scavenger, or guardian that bites ambushing feral cats) and awards Hound-Friend.
+- **Soul Alignment:** numeric -100 to +100 axis shown on score (Radiant, Devout, Balanced, Tainted, Abyssal). Killing unholy foes or feeding street dogs lifts Soul toward Radiant; slaying street dogs or innocents drags it toward Abyssal. Protectors peak when Radiant, Order of Blood peaks when Abyssal, and Matter/Shadows favour true Balance.
+
+## 24. Official North Stars and March 2026 White Paper Gems
+Reddragon's five official creative North Stars:
+1. **Islands of Myth:** classic MUD pacing, guild Orders, reincarnation, alignment dynamics, and deep text atmosphere.
+2. **Dwarf Fortress:** emergent simulation, living ecosystems, weapon histories, named wounds, and rhyming chronicles.
+3. **Diablo II:** itemization thrill, S-curve loot plateaus, unidentified-gear gold sinks, and build identity.
+4. **Kingdom of Loathing:** razor-sharp wordplay, palindrome zones, absurd quests, and clever real-world references.
+5. **Discworld:** satirical fantasy that quietly teaches real-world philosophy, economics, history, chemistry, and engineering, with NPCs echoing historical thinkers such as Wittgenstein.
+
+Gems folded in from Sebastian's March 2026 Iom2 white paper ("MUD 2026 edition"):
+- **Rested-spell bursts vs. spam-ramping skills:** spells left uncast for days or months build rested potency (logging back in after a long break unleashes a celestial-grade first shot), while physical skills reward steady practice.
+- **DCC skill-cap-breaking potions:** ultra-rare consumables that crack a hard skill ceiling by +1 permanently.
+- **Diablo II unidentified-gear gold sinks:** mysterious drops that require town sages or scrolls to identify, draining excess gold cleanly.
+- **Dynamic area reversal:** high-level zones whose safe and lethal quarters flip across reboots so old maps cannot be followed blindly.

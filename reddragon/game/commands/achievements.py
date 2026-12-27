@@ -122,7 +122,8 @@ class CmdMeta(Command):
 
     Usage:
       meta
-      meta rotate     (builders only) start a fresh reboot meta
+      meta rotate           (builders only) start a fresh reboot meta
+      meta persona <name>   (builders only) switch Dungeon Master persona live
     """
 
     key = "meta"
@@ -142,6 +143,22 @@ class CmdMeta(Command):
                 return
             rid = reboot_meta.rotate(reason="manual")
             caller.msg("A fresh reboot meta begins: %s. Old reboot achievements have expired." % rid)
+        elif arg.startswith("persona"):
+            if not builder:
+                caller.msg("Only builders may switch the Dungeon Master persona.")
+                return
+            parts = arg.split(None, 1)
+            if len(parts) < 2:
+                from world import dm_persona
+                caller.msg("Available personas: %s (or 'auto')." % ", ".join(dm_persona.PERSONA_ORDER))
+                return
+            from world import dm_persona
+            persona, forced = dm_persona.set_override(parts[1])
+            if persona is None:
+                caller.msg("Unknown persona '%s'. Choose: %s, or auto." % (parts[1], ", ".join(dm_persona.PERSONA_ORDER)))
+                return
+            mode = "forced" if forced else "restored to reboot roll"
+            caller.msg("Dungeon Master persona %s: |c%s|n (%s)." % (mode, persona["name"], persona["nudge_desc"]))
         elif arg and arg != "full":
             caller.msg("Usage: meta")
             return

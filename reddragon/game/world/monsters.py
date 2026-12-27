@@ -267,6 +267,7 @@ def spawn_slot(slot_id, room=None):
     mon.db.attack_verb = spec.get("attack") or "hits"
     mon.db.weight_kg = spec.get("weight_kg")
     mon.db.is_monster = True
+    mon.db.darwin_resist = dict(slot.get("darwin_resist") or {})
     mon.locks.add("puppet:false()")
     slot["monster_id_dbref"] = mon.id
     slot["current_room_key"] = room.db.illium_id or slot["home_room_key"]
@@ -288,7 +289,7 @@ def ensure_slots():
             slots[slot_id] = {"slot_id": slot_id, "monster_id": spec["id"],
                               "home_room_key": spec["home"], "kill_count": 0,
                               "current_room_key": spec["home"], "respawn_at": None,
-                              "pending_delay": None, "monster_id_dbref": None}
+                              "pending_delay": None, "monster_id_dbref": None, "darwin_resist": {}}
             created += 1
         else:
             slots[slot_id]["home_room_key"] = spec["home"]
@@ -326,7 +327,7 @@ def _schedule(slot_id, delay):
     _pending_calls[slot_id] = reactor.callLater(max(0.0, delay), do_respawn, slot_id)
 
 
-def on_monster_death(monster):
+def on_monster_death(monster, killing_damage_type=None):
     """Record the kill, retire the monster and schedule its neighborhood respawn."""
     slot_id = monster.db.spawn_slot_id
     scr, slots = get_slots()
@@ -338,6 +339,23 @@ def on_monster_death(monster):
         slot["pending_delay"] = delay
         slot["monster_id_dbref"] = None
         slot["deaths_total"] = int(slot.get("deaths_total") or 0) + 1
+        dmg_type = killing_damage_type or getattr(monster.db, "last_damage_type", None)
+        if dmg_type:
+            dres = dict(slot.get("darwin_resist") or {})
+            cur = float(dres.get(dmg_type, 0.0))
+            nxt = 0.50 if cur <= 0.0 else min(0.75, round(cur + 0.25, 2))
+            dres[dmg_type] = nxt
+            slot["darwin_resist"] = dres
+            try:
+                from world import chronicle
+                chronicle.record_adaptation(
+                    monster.db.short_name or monster.key,
+                    dmg_type,
+                    int(round(nxt * 100)),
+                    int(slot["kill_count"]),
+                )
+            except Exception:
+                pass
         slots[slot_id] = slot
         _save_slots(scr, slots)
     monster.delete()
@@ -376,9 +394,15 @@ def do_respawn(slot_id):
         lvl = int(mon.db.level or 1)
         mhp = int(mon.db.max_hp or 1)
         if lvl > 1:
+            dres = getattr(mon.db, "darwin_resist", None) or {}
+            adapt_note = ""
+            if hasattr(dres, "items") and dres:
+                desc_parts = ["%s (%d%%)" % (k, int(round(float(v) * 100))) for k, v in sorted(dres.items()) if float(v) > 0]
+                if desc_parts:
+                    adapt_note = " Its scarred hide has adapted against %s!" % ", ".join(desc_parts)
             mon.location.msg_contents(
-                "|rA tougher %s (Level %d, %d HP) surges back into the street, ready for blood!|n"
-                % (mon.tier_name(), lvl, mhp)
+                "|rA tougher %s (Level %d, %d HP) surges back into the street, ready for blood!%s|n"
+                % (mon.tier_name(), lvl, mhp, adapt_note)
             )
         else:
             mon.location.msg_contents("%s prowls in, looking for trouble." % mon.tier_name().capitalize())
@@ -398,7 +422,13 @@ def drop_corpse(monster):
     corpse.db.source_desc = monster.db.desc
     corpse.db.is_corpse = True
     level = int(monster.db.level or 1)
-    corpse.db.bronze = random.randint(2, 6) + level
+    coin_m = 1.0
+    try:
+        from world import dm_persona
+        coin_m = dm_persona.coin_mult()
+    except Exception:
+        pass
+    corpse.db.bronze = max(1, int(round((random.randint(2, 6) + level) * coin_m)))
     corpse.db.silver = 1 if random.random() < 0.15 + 0.02 * level else 0
     corpse.db.looted = False
     corpse.db.decay_at = time.time() + CORPSE_DECAY_SECONDS
@@ -503,6 +533,12 @@ def maintenance_tick():
     try:
         from world.playground import replenish_floor_weapons
         replenish_floor_weapons()
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    try:
+        from world.ecosystem import ensure_ecosystem
+        ensure_ecosystem()
     except Exception:
         from evennia.utils import logger
         logger.log_trace()

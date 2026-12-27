@@ -304,6 +304,8 @@ def perform_reboot(reason="scheduled"):
         from world import reboot_meta
 
         stats_meta = reboot_meta.rotate(reason="daily reboot")
+        from world import ecosystem
+        ecosystem.reset_ecosystem()
     except Exception:
         from evennia.utils import logger
 

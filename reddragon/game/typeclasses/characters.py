@@ -65,6 +65,14 @@ class Character(DefaultCharacter):
             from evennia.utils import logger
 
             logger.log_trace()
+        try:
+            from world.ecosystem import on_player_move
+
+            on_player_move(self, source_location)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
 
     def at_post_unpuppet(self, account, session=None, **kwargs):
         from commands.autowalk import stop_autopilot

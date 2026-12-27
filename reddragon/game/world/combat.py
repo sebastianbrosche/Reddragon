@@ -193,6 +193,39 @@ def start_combat(char, target, announce=True):
     loop.start(ROUND_SECONDS, now=False)
 
 
+def weapon_damage_type(char):
+    """Determine the active melee damage type from the character's wielded weapon."""
+    for obj in char.contents:
+        if getattr(obj.db, "wielded", False):
+            explicit = getattr(obj.db, "damage_type", None)
+            if explicit:
+                return str(explicit).lower()
+            wtype = str(getattr(obj.db, "weapon_type", "") or "").lower()
+            name = (obj.key or "").lower()
+            combined = wtype + " " + name
+            if any(w in combined for w in ("dagger", "knife", "spear", "rapier", "pierce", "stiletto", "lance", "arrow")):
+                return "pierce"
+            if any(w in combined for w in ("blunt", "cudgel", "club", "mace", "staff", "hammer", "flail", "maul")):
+                return "blunt"
+            return "slash"
+    return "unarmed"
+
+
+def apply_darwin_resistance(target, dmg, dmg_type):
+    """Apply Darwinistic resistance if the monster adapted to dmg_type. Returns (dmg, pct)."""
+    if not dmg_type or target is None:
+        return dmg, 0
+    target.db.last_damage_type = dmg_type
+    res_map = getattr(target.db, "darwin_resist", None)
+    if not hasattr(res_map, "get"):
+        return dmg, 0
+    res = float(res_map.get(dmg_type, 0.0) or 0.0)
+    if res <= 0.0:
+        return dmg, 0
+    reduced = max(1, int(round(dmg * (1.0 - res))))
+    return reduced, int(round(res * 100))
+
+
 def _ach_damage(char, target):
     try:
         from world import achievements, reboot_meta
@@ -223,6 +256,7 @@ def _player_attacks(char, target, s):
     from world import prestige
 
     low, high = player_damage_range(char)
+    dmg_type = weapon_damage_type(char)
     swings = random.choice([1, 2, 2, 3])
     hit_bonus = prestige.attack_hit_bonus(char)
     dmg_mult = prestige.melee_damage_mult(char)
@@ -243,12 +277,21 @@ def _player_attacks(char, target, s):
         if cleaved:
             dmg = int(round(dmg * 1.5))
         if crit:
-            dmg *= 2
+            crit_m = 2.0
+            try:
+                from world import dm_persona
+                crit_m *= dm_persona.crit_damage_mult()
+            except Exception:
+                pass
+            dmg = max(1, int(round(dmg * crit_m)))
+        dmg, res_pct = apply_darwin_resistance(target, dmg, dmg_type)
         verb = _verb_for(PLAYER_HIT_VERBS, dmg, low, high * 2)
         part = random.choice(BODY_PARTS)
         target.db.hp = int(target.db.hp) - dmg
         hits += 1
         line = _hit_line("You", target.tier_name(), verb, part, dmg, int(target.db.max_hp), s, crit)
+        if res_pct > 0:
+            line += " |yIts scarred hide has adapted against %s blows! (%d%% resisted)|n" % (dmg_type, res_pct)
         best = int(char.db.best_hit or 0)
         if dmg > best and best > 0:
             line += " You feel like you have scored a new best hit!"
@@ -385,7 +428,8 @@ def monster_died(char, target):
         for drop in drops:
             char.msg("%s%s clatters onto the floor." % (drop.key[0].upper(), drop.key[1:]))
     else:
-        delay = monsters.on_monster_death(target)
+        killing_dmg_type = getattr(target.db, "last_damage_type", None) or weapon_damage_type(char)
+        delay = monsters.on_monster_death(target, killing_damage_type=killing_dmg_type)
     ensure_player_stats(char)
     char.db.kills = int(char.db.kills) + 1
     unarmed = not any(getattr(o.db, "wielded", False) for o in char.contents)
@@ -398,6 +442,12 @@ def monster_died(char, target):
             xp += extra
             char.msg("|gTrailblazer's Grace: +%d exp for your first kill of this species this reboot.|n" % extra)
         xm = achievements.xp_mult(char)
+        try:
+            from world import dm_persona
+            xm *= dm_persona.higher_level_xp_mult(char, target)
+            xm *= dm_persona.new_species_xp_mult(char, target)
+        except Exception:
+            pass
         if xm > 1.0:
             xp = int(round(xp * xm))
     except Exception:
@@ -409,6 +459,13 @@ def monster_died(char, target):
         from world import achievements
 
         achievements.on_kill(char, target, unarmed=unarmed)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    try:
+        from world import ecosystem
+
+        ecosystem.on_kill(char, target)
     except Exception:
         from evennia.utils import logger
         logger.log_trace()
@@ -519,6 +576,11 @@ def consider_text(char, target):
     lines = ["You consider %s." % target.tier_name(),
              "It is level %d. You are level %d." % (mlvl, plvl),
              verdict]
+    res = getattr(target.db, "darwin_resist", None)
+    if hasattr(res, "items") and res:
+        parts = ["%s (%d%%)" % (k, int(round(float(v) * 100))) for k, v in sorted(res.items()) if float(v) > 0]
+        if parts:
+            lines.append("|yDarwinistic adaptation: resistant to %s. Switch weapons or spells.|n" % ", ".join(parts))
     return "\n".join(lines)
 
 
@@ -605,7 +667,13 @@ def score_text(char):
                  "Arcane light   :  %s" % ("glowing" if spells.light_active(char) else "none")),
              row("Weapon bonus   :  %d" % weapon_bonus(char), "Armor absorb   :  %d" % armor_reduction(char))]
     full = fullness_text(char) or "Hungry"
-    lines.append(row("Fullness       :  %s" % full))
+    soul_str = "Balanced (0)"
+    try:
+        from world import ecosystem
+        soul_str = ecosystem.soul_text(char)
+    except Exception:
+        pass
+    lines.append(row("Fullness       :  %s" % full, "Soul           :  %s" % soul_str))
     if prestige.legacies(char):
         lines.append(row("Legacies       :  %s" % prestige.legacy_summary(char)))
     lines.append("'" + "-" * width + "'")

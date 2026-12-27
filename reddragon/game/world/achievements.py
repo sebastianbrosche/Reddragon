@@ -134,6 +134,70 @@ ACHIEVEMENTS = {
             "to hide under a table. The System respects the lack of survival instinct.",
         ],
     },
+    "pied_piper": {
+        "name": "Pied Piper",
+        "lifespan": "reboot",
+        "how": "Exterminate every living rat in the city of Illium.",
+        "boon": "+10% damage against vermin and stray cats",
+        "lines": [
+            "Every last rat in Illium is dead. Congratulations, you have broken a",
+            "centuries-old food chain before lunch. Listen closely: that yowling in the",
+            "alleys is the sound of very hungry stray cats learning your scent.",
+        ],
+    },
+    "hound_friend": {
+        "name": "Hound-Friend",
+        "lifespan": "reboot",
+        "how": "Feed a street dog until it bonds with you as a loyal reboot companion.",
+        "boon": "+5% dodge chance while your street dog trots beside you",
+        "lines": [
+            "You bought the undying devotion of a scruffy street dog with damp butcher",
+            "scraps. Half of Illium sees it trotting at your heels now. Disgustingly wholesome.",
+        ],
+    },
+    "master_pied_piper": {
+        "name": "Master Pied Piper",
+        "lifespan": "legendary",
+        "how": "Complete the Pied Piper city rat wipeout across 3 separate reboots.",
+        "boon": "+8% damage against beasts and vermin",
+        "lines": [
+            "Three reboots, three rat extinctions. The sewers of Illium speak your name",
+            "as a cautionary tale. The System salutes your commitment to ecological ruin.",
+        ],
+    },
+    "one_percent_club": {
+        "name": "The One Percent Club",
+        "lifespan": "reboot",
+        "rarity": "rare",
+        "how": "Flee a fight with less than 1% HP (or 1 HP) remaining.",
+        "boon": "+12% dodge chance (rare brinkmanship reward)",
+        "lines": [
+            "You fled from {foe} with practically nothing left between your ribs and the floor.",
+            "That was not bravery. That was a statistical miracle wearing muddy boots.",
+        ],
+    },
+    "twenty_fold_martyr": {
+        "name": "Twenty-Fold Martyr",
+        "lifespan": "reboot",
+        "rarity": "rare",
+        "how": "Die 20 times in a single reboot.",
+        "boon": "+15% damage against all foes out of sheer stubbornness (rare reward)",
+        "lines": [
+            "Twenty deaths in one reboot. The Adventurer Guild floor now has a dent shaped",
+            "like your face. At this point the System is paying you just to stop filing resurrection forms.",
+        ],
+    },
+    "form_44b_compliant": {
+        "name": "Form 44-B Compliant",
+        "lifespan": "reboot",
+        "rarity": "rare",
+        "how": "Slay a foe while The Bureaucrat holds the throne with a tidy pack (5 or fewer items).",
+        "boon": "+15% coin drops (rare by-the-book reward)",
+        "lines": [
+            "Five items or fewer, cleanly stowed, no loose pocket lint. The Bureaucrat actually",
+            "wiped away a tiny ink-stained tear. Your paperwork is immaculate.",
+        ],
+    },
     "true_ascendant": {
         "name": "True Ascendant",
         "lifespan": "legendary",
@@ -273,14 +337,29 @@ def _banner(char, slug, ctx):
     if quiet(char):
         return "|YNEW ACHIEVEMENT!|n %s (%s). Boon: %s." % (spec["name"], life, spec["boon"])
     bar = "|Y" + "*" * 62 + "|n"
+    dm_intro, dm_signoff = "", ""
+    dm_name = "The Dungeon Master"
+    try:
+        from world import dm_persona
+        dm_name = dm_persona.active_persona()["name"]
+        dm_intro, dm_signoff = dm_persona.banner_flair(slug)
+    except Exception:
+        pass
+    rarity = spec.get("rarity", "mythic" if spec["lifespan"] == "legendary" else "common").capitalize()
     lines = [bar, "|Y" + "NEW ACHIEVEMENT!".center(62) + "|n", bar,
-             "|W%s|n  |w(%s Achievement)|n" % (spec["name"], life), ""]
+             "|W%s|n  |w(%s | %s Achievement)|n" % (spec["name"], rarity, life)]
+    if dm_intro:
+        lines.append("|c[%s]|n %s" % (dm_name, dm_intro))
+    lines.append("")
     for line in spec["lines"]:
         try:
             lines.append(line.format(**ctx))
         except Exception:
             lines.append(line)
     lines.append("")
+    if dm_signoff:
+        lines.append('|c"%s"|n  (%s)' % (dm_signoff, dm_name))
+        lines.append("")
     lines.append("|gReward:|n %s" % spec["boon"])
     if spec["lifespan"] == "reboot":
         lines.append("|xThis lasts until the next reboot.|n")
@@ -363,6 +442,12 @@ def damage_mult(char, target=None, unarmed=None):
             mult *= 1.15
         if beast and "vermin_nemesis" in boons:
             mult *= 1.05
+        if beast and "pied_piper" in boons:
+            mult *= 1.10
+        if beast and "master_pied_piper" in boons:
+            mult *= 1.08
+        if "twenty_fold_martyr" in boons:
+            mult *= 1.15
         if unarmed is None:
             unarmed = not wields_weapon(char)
         if unarmed and "fistfight_with_destiny" in boons:
@@ -385,7 +470,17 @@ def crit_bonus(char):
 
 def dodge_bonus(char):
     try:
-        return 0.05 if "tactical_cowardice" in reboot_earned(char) else 0.0
+        bonus = 0.05 if "tactical_cowardice" in reboot_earned(char) else 0.0
+        if "hound_friend" in reboot_earned(char):
+            bonus += 0.05
+        if "one_percent_club" in reboot_earned(char):
+            bonus += 0.12
+        try:
+            from world import dm_persona
+            bonus += dm_persona.dodge_bonus()
+        except Exception:
+            pass
+        return bonus
     except Exception:
         return 0.0
 
@@ -427,8 +522,18 @@ def on_kill(char, monster, unarmed=None):
         char.db.ach_death_streak = {}
         # First Blood of the Reboot (realm wide)
         from world import reboot_meta
+        try:
+            from world import chronicle
+            chronicle.record_kill()
+        except Exception:
+            pass
         if reboot_meta.claim_first_blood(char):
             award(char, "first_blood_of_the_reboot")
+            try:
+                from world import chronicle
+                chronicle.record_first_blood(char.key, _monster_label(monster))
+            except Exception:
+                pass
             try:
                 from evennia.server.sessionhandler import SESSIONS
                 for sess in SESSIONS.get_sessions():
@@ -445,6 +550,12 @@ def on_kill(char, monster, unarmed=None):
             award(char, "vermin_nemesis")
         if _eclipse_now():
             award(char, "eclipse_walker")
+        try:
+            from world import dm_persona
+            if dm_persona.active_slug() == "bureaucrat" and len(list(char.contents)) <= 5:
+                award(char, "form_44b_compliant", foe=_monster_label(monster))
+        except Exception:
+            pass
     except Exception:
         _log_error()
 
@@ -460,8 +571,21 @@ def on_player_death(char, monster):
         count = int(streak.get("count", 0)) + 1 if streak.get("species") == species else 1
         char.db.ach_death_streak = {"species": species, "count": count}
         level = int(getattr(monster.db, "level", 1) or 1)
+        try:
+            from world import chronicle
+            chronicle.record_notable_death(char.key, _monster_label(monster))
+        except Exception:
+            pass
         if count >= 2 and level <= 3:
             award(char, "certified_rat_chow", foe=_monster_label(monster))
+        rid = current_reboot_id()
+        drec = char.db.ach_reboot_deaths
+        if not hasattr(drec, "get") or drec.get("reboot_id") != rid:
+            drec = {"reboot_id": rid, "count": 0}
+        dcount = int(drec.get("count", 0)) + 1
+        char.db.ach_reboot_deaths = {"reboot_id": rid, "count": dcount}
+        if dcount >= 20:
+            award(char, "twenty_fold_martyr", foe=_monster_label(monster))
     except Exception:
         _log_error()
 
@@ -472,6 +596,10 @@ def on_flee(char, monster):
             return
         if int(getattr(monster.db, "level", 1) or 1) <= 1:
             award(char, "tactical_cowardice", foe=_monster_label(monster))
+        hp = int(getattr(char.db, "hp", 1) or 1)
+        mx = max(1, int(getattr(char.db, "max_hp", 1) or 1))
+        if hp <= 1 or (hp / float(mx)) < 0.01:
+            award(char, "one_percent_club", foe=_monster_label(monster))
     except Exception:
         _log_error()
 

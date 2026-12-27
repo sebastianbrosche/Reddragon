@@ -32,6 +32,7 @@ from commands.playground import playground_commands
 from commands.races import race_commands
 from commands.celestial import celestial_commands
 from commands.achievements import achievement_commands
+from commands.ecosystem import ecosystem_commands
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -74,6 +75,8 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in celestial_commands():
             self.add(cmd)
         for cmd in achievement_commands():
+            self.add(cmd)
+        for cmd in ecosystem_commands():
             self.add(cmd)
 
 

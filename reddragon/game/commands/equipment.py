@@ -233,6 +233,11 @@ class CmdDrop(Command):
                 continue
             obj.location = caller.location
             announce(caller, "You drop %s." % obj.key, "%s drops %s." % (caller.key, obj.key))
+            try:
+                from world import ecosystem
+                ecosystem.on_drop_item(caller, obj)
+            except Exception:
+                pass
         if q.all and (skipped_kept or skipped_equipped):
             notes = []
             if skipped_kept:

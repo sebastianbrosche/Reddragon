@@ -66,6 +66,15 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Seed the Illium city food chain (stray cats, street dogs, butcher scraps).
+    try:
+        from world.ecosystem import ensure_ecosystem
+
+        ensure_ecosystem()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
 
 
 def at_server_stop():

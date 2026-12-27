@@ -101,6 +101,12 @@ def rotate(reason="manual"):
     _conf("reddragon_meta_started_at", value=time.time(), set_=True)
     _conf("reddragon_meta_first_blood", value="", set_=True)
     _conf("reddragon_meta_rotate_reason", value=reason, set_=True)
+    try:
+        from world import dm_persona, chronicle
+        dm_persona.clear_override()
+        chronicle.archive_on_rotate(rid, dm_persona.active_persona()["name"])
+    except Exception:
+        pass
     return rid
 
 
@@ -275,6 +281,17 @@ def meta_text(char=None, reveal=False):
     lines.append("Monster strength: %d%%    Loot quality: %d%%" % (
         int(round(monster_strength() * 100)), int(round(loot_quality() * 100))))
     lines.append("")
+    try:
+        from world import dm_persona
+        p = dm_persona.active_persona()
+        if reveal:
+            lines.append("Dungeon Master:   |c%s|n (%s)" % (p["name"], p["title"]))
+            lines.append("  Active nudge:   %s" % p["nudge_desc"])
+        else:
+            lines.append(p["mood_hint"])
+        lines.append("")
+    except Exception:
+        pass
     muts = mutators()
     if reveal:
         lines.append("World mutators this reboot (%d):" % len(muts))

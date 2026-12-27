@@ -326,12 +326,36 @@ def _celestial_gate(char, key):
         return True
 
 
+def spell_damage_type(spell):
+    name = (spell or "").lower()
+    if any(w in name for w in ("fire", "flame", "ember", "scorch", "burn", "inferno")):
+        return "fire"
+    if any(w in name for w in ("ice", "frost", "cold", "chill", "blizzard")):
+        return "cold"
+    if any(w in name for w in ("lightning", "spark", "thunder", "storm", "shock")):
+        return "lightning"
+    if any(w in name for w in ("star", "moon", "lunar", "eclipse", "crimson", "silver")):
+        return "lunar"
+    if any(w in name for w in ("holy", "smite", "radiant", "dawn", "light", "sanct")):
+        return "holy"
+    if any(w in name for w in ("blood", "drain", "siphon", "ossuary", "bone", "dusk")):
+        return "blood"
+    if any(w in name for w in ("poison", "venom", "rot", "plague", "thorn")):
+        return "poison"
+    return "arcane"
+
+
 def _hit(char, target, amount, spell):
     """Apply spell damage. Returns True if the monster died."""
     from world import combat
 
+    dmg_type = spell_damage_type(spell)
+    amount, res_pct = combat.apply_darwin_resistance(target, amount, dmg_type)
     target.db.hp = int(target.db.hp or 0) - amount
-    char.msg(_damage_line(char, target, amount, spell))
+    msg = _damage_line(char, target, amount, spell)
+    if res_pct > 0:
+        msg += " |yIts scarred hide has adapted against %s magic! (%d%% resisted)|n" % (dmg_type, res_pct)
+    char.msg(msg)
     if int(target.db.hp) <= 0:
         combat.monster_died(char, target)
         return True
@@ -505,6 +529,11 @@ def _cast_heal(char, key, spec):
     _chant(char, spec["chant"], spec["flourish"])
     _room_tell(char, "%s casts %s and looks steadier." % (char.key, spec["name"]))
     amount = _scaled(char, _spell_damage(char, spec["low"], spec["high"]), key)
+    try:
+        from world import dm_persona
+        amount = max(1, int(round(amount * dm_persona.heal_mult())))
+    except Exception:
+        pass
     char.db.hp = min(mx, hp + amount)
     _practise(char, key)
     _celestial_note(char, key)

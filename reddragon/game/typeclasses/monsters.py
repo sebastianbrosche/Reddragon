@@ -80,6 +80,11 @@ class Monster(Character):
         else:
             lines.append("It is level %d." % level)
         lines.append(condition_line(int(self.db.hp or 0), int(self.db.max_hp or 1)))
+        res = getattr(self.db, "darwin_resist", None)
+        if hasattr(res, "items") and res:
+            parts = ["%s (%d%%)" % (k, int(round(float(v) * 100))) for k, v in sorted(res.items()) if float(v) > 0]
+            if parts:
+                lines.append("|yDarwinistic adaptation: scarred hide resists %s. Switch weapons or spells.|n" % ", ".join(parts))
         return "\n".join(lines)
 
 

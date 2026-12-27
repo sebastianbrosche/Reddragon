@@ -12,6 +12,7 @@ Keep these few standing craft rules in mind:
 - **Metric units everywhere** (kg, m, cm).
 - **Never connect to or touch `islandsofmyth.org`.**
 - **Test as `builder`, never `sebastian`.**
+- **Editorial naming taste:** Quest, event, and item titles are edited by a human eye. Never copy clunky or quirky AI-generated phrases verbatim, such as a stray body length in meters pasted into an event title. Rewrite them into crisp, natural fantasy titles, as with "The Beached Leviathan". Metric measurements belong in prose descriptions only, where they read naturally. A generated name is a draft, never a strict requirement.
 
 ---
 
@@ -221,6 +222,26 @@ Gems folded in from Sebastian's March 2026 Iom2 white paper ("MUD 2026 edition")
 - **Near-Unkillable Raid Boss:** The sitting Monarch physically holds court in **The Sovereign Throne Room** (climb `citadel` from Central Square, then `north`) as a Level 100, 18,000 HP endgame raid boss with personality-specific combat mechanics (The Bureaucrat audits your stance and fines silver per swing; The Starseed reflects karmic damage and summons furious stray hounds; The Butcher stacks Blood Ledger damage; The Warlord rallies phantom Citadel Guards; The Jester twists strikes with palindromes; The Astronomer channels triple-moon beams; The Gossip exposes armor flaws).
 - **Thematic Regicide Backlash:** Slaying the sitting Monarch (`challenge`) does not merely drop loot. It flips the realm into a bespoke backlash for the rest of the reboot (killing **The Bureaucrat** triggers **Absolute Chaos** with wild shop price swings and chaotic crits; killing **The Warlord** triggers the **Uprising of the Suppressed**; each of the Seven carries its own backlash), etches the slayer in rhyming verse in `chronicle`, and awards the permanent **Legendary Achievement: Regicide**.
 - **Reboot-Long Ascendancy Games (Sebastian's upgrade, planned):** A Monarch is crowned at the start of each reboot, and the other six Great Ones do not sit idle. All week they actively scheme, whisper and spark world events, while the actions of players subtly tip the scales over who wins the next Crown. Each Monarch pursues a real **Ruling Agenda**: hiking taxes so innkeepers turn grumpy, sending city guards after tax-dodgers or raiding hidden stashes, or triggering **Mass Extinction Events** such as culling the street dogs or unleashing demons on the streets. A Regicide in the middle of a reboot hijacks and accelerates the Ascendancy, throwing the contest into chaos.
+
+### 25.1 Exiled Monarch Islands (Planned)
+- **Banishment:** The six Great Ones who do not hold the Sovereign Throne are banished to the outer islands of the HOLM archipelago. They keep no legal authority on the main island, Illium: no laws, no taxes, no guards of their own in the capital.
+- **Scheming all week:** On their exile islands they scheme, smuggle, and recruit throughout the entire 7-day reboot. Each exile island becomes a small court with its own harbour, smugglers, mercenaries, and loyalists, which gives players a real reason to sail out into the archipelago instead of camping Illium.
+- **Omens and rumour:** Omens and predictions about the coming Ascendancy circulate through taverns and harbours, and the rumour of the week shifts which NPCs favour which claimant.
+
+### 25.2 Kingmaker Quests and Persistent Sovereign Brands (Planned)
+- **Kingmaker Quests:** Players can sail to an exiled Monarch's island and run intrigue quests to raise that Monarch's odds of winning the next reboot's Crown: recruiting an army, bribing harbourmasters, stealing seals, or sabotaging tax convoys. Players can equally play **Loyalist** and sabotage those plots to help the sitting Monarch remain in power.
+- **Persistent Sovereign Brand:** Assisting a Monarch grants a **Sovereign Brand**, a tattoo or oath-mark that survives into the next reboot and decides how the new reign treats you.
+- **One Brand at a time:** Swearing to a rival burns and scars over the old Brand. Nobody can hedge across all six exiles and collect every reward.
+- **Royal Favor (your backed Monarch wins the next Crown):** Major political, economic, and access advantages: tax immunity, entry to the Royal Vaults, private island ports, guard backup, and exclusive Patron quests. Rewards stay political and economic, never raw PvP combat stat inflation, so the leaderboard stays fair.
+- **Treason Risk (your backed Monarch loses, or main-island guards catch a rebel Brand):** A **Traitor's Mark**, higher taxes, bounty hunters, or a full outlaw run that requires disguises in town.
+- **The Double Agent:** A player can take an exile's secret manifest, sail back to Illium, and sell the exile out to the sitting Monarch's Spymaster for immediate gold and favor. The exile's odds for the next Crown crash, and if that exile ever wins a later reboot, it remembers the betrayal and starts a lasting blood feud.
+
+### 25.3 Multi-Reboot Dynasties and the Tyrant's Spiral (Planned)
+- **The Crown can stay:** There is not always a new Monarch. Players who help the sitting Monarch remain in power are rewarded too, and a Monarch may reign for a second, third, or fourth consecutive reboot, growing in power each time.
+- **Reign 1 (Fresh Crown):** Standard Ruling Agenda and standard NPC loyalties.
+- **Reign 2 (Entrenched):** The sitting Monarch grows stronger in the Throne Room, Loyalists unlock deeper Royal Vault perks, and opposing merchants protest by cutting stock or hiking prices.
+- **Reign 3 and beyond (The Reign of Terror):** Opposing NPCs **board up their shops in Illium and physically relocate** to their favoured exiled Monarch's outer island. There they reopen as black-market or rebel vendors with smuggled gear and escalating **Regicide Bounties**.
+- **A shifting centre of gravity:** A long Dynasty moves the life of the archipelago. The capital becomes a gilded fortress for Loyalists while the outer islands turn into thriving pirate and rebel hubs, until players topple the Tyrant or ride the dark age all the way down. When the Tyrant finally falls, the exiled merchants sail home and reopen in Illium.
 
 ## 26. NPC Factional Loyalties (Implemented)
 - Town barkeepers, smiths, apothecaries, enchanters, and merchants (including **Innkeeper Orla** at The Fiery Flagon) each favour one of the Seven Monarchs.

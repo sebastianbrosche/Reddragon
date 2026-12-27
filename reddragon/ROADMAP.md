@@ -1,38 +1,139 @@
-# Reddragon roadmap and reference index
+# HOLM roadmap: one major feature drop per 7-day reboot
 
-Reddragon is Sebastian's Evennia MUD. It started as a recreation of the Islands of Myth (IoM) Adventurer Guild and is growing into his own game. This file indexes every local reference archive and lays out the build pipeline, so future work can find the source material without going back online.
+**HOLM** is Sebastian's Evennia MUD, named on 27 Dec 2026 (Old Norse and Old English for a small island). It replaces the working codename Reddragon. The code stays in the GitHub repository `sebastianbrosche/Reddragon` and the local folder `/workspace/reddragon`.
 
-Last updated: 27 Dec 2026, 09:00 Lisbon time.
+Last updated: 27 Dec 2026, Lisbon time.
 
-## Progression and world pillars (Sebastian, 27 Dec 2026)
+## Release principle
 
-Sebastian's design from the morning of 27 Dec 2026 gives Reddragon a long term progression loop built around Prestige, and a plan to make newbie areas lively and experience grinding interesting. The work is ordered in two milestones.
+Sebastian's core rule: **one major feature drop per 7-day reboot.** New systems are never dumped on players all at once. Each reboot ships one headline feature (often a new island rising from the mist), and the rhyming Reboot Chronicle (`chronicle`) teases the next drop in verse before it arrives.
 
-### Milestone 1: Starter classes, mastery, Reincarnation and True Prestige (built 27 Dec 2026)
+Many systems below already exist as working prototypes in the repository. "Live" in the baseline means built and passing the bot swarm. The reboot plan decides the order in which those prototypes are polished and released to players, one drop at a time.
 
-1. Starter classes. Every adventurer begins as an Adventurer and chooses a calling at the Adventurers' Guild Entrance with `class <name>`: Warrior (attack, parry, cleave), Mage (spark, fire wave, arcane light, spellcraft), Rogue (attack, dodge, backstab) or Cleric (minor heal, sanctify, mace mastery, arcane light). An Adventurer who has not chosen yet keeps the basic attack and the four starter spells.
-2. Skill and spell mastery from 0% to 100%. `skills` (and `spells`) show the class, every skill and spell, its mastery, the Prestige rank and the Prestige Legacies. `train <skill or spell> [amount]` spends lifetime experience to raise mastery (10% at a time by default), and using a skill or spell in battle or casting has a small chance to raise it by 1% for free. Mastery matters: attack raises melee hit chance and damage, parry and dodge turn blows aside, cleave and backstab strike harder, mace mastery adds blunt damage, spellcraft boosts spell damage and lowers spell point costs, and spark, fire wave, minor heal, arcane light and sanctify grow stronger with mastery.
-3. Reincarnation (respec). `reincarnate` shows a preview with the experience spent on training, the classic 10% reincarnation tax and the refund. `reincarnate <class> confirm` refunds that experience, resets non legacy mastery and switches class. Prestige Legacies always stay at 100%.
-4. True Prestige. Once at least one skill or spell reaches 100%, `prestige` explains the mechanic and lists eligible masteries, `prestige <skill or spell>` previews the sacrifice, and `prestige <skill or spell> confirm` keeps that mastery at 100% forever as a Prestige Legacy that works in any future class, raises the Prestige rank (Prestige I, Prestige II and so on), and returns the adventurer to level 1 with 0 experience as an Adventurer. Equipment, coins and completed quests stay. Because each Prestige starts over, a veteran becomes a powerful newbie again and has reason to adventure alongside new players. `score`, `ss`, `finger`, `xpwho`, `ap` and `skills` show the Prestige rank and Legacies.
+## Already Live and Verified (Current Prototype Baseline)
 
-Code: `game/world/prestige.py` (classes, mastery, bonuses, experience pool) and `game/commands/prestige.py` (class, skills, train, reincarnate, prestige, cleave, backstab), with mastery effects wired into `game/world/combat.py` and `game/world/spells.py`.
+Verified on 27 Dec 2026 with `tools/bot_swarm.py`: six archetype bots, 53 of 53 checks passing, zero tracebacks after `evennia reload`.
 
-### Milestone 2: Lively newbie areas and interesting grinding (next up)
+| System | Modules | Main commands | Swarm coverage |
+| --- | --- | --- | --- |
+| Ghost start, races, stat rolling | `game/world/races.py`, `game/commands/races.py` | `races`, `race`, `roll`, `accept`, `stats` | Rule-Follower |
+| Six Alpha Orders, fifteen guilds, mastery, Reincarnation, True Prestige | `game/world/guilds.py`, `game/world/prestige.py`, `game/commands/prestige.py`, `game/commands/playground.py` | `guilds`, `guild`, `class`, `skills`, `train`, `use`, `reincarnate`, `prestige` | Rule-Follower |
+| Three-moon celestial clock | `game/world/celestial.py`, `game/commands/celestial.py` | `sky` (`moons`, `stars`, `cosmos`) | Explorer |
+| Combat, monsters, Darwinistic resistance | `game/world/combat.py`, `game/world/monsters.py`, `game/commands/combat.py` | `kill`, `consider`, `flee`, `loot`, `score`, `ss` | Raider |
+| Spells and profiles | `game/world/spells.py`, `game/commands/spells.py` | `cast`, `spells`, `finger`, `xpwho`, `ap` | Indirect |
+| Equipment, shops, crafting | `game/world/equipment.py`, `game/world/evennia_systems.py`, `game/commands/equipment.py`, `game/commands/systems.py` | `get`, `wear`, `wield`, `equipment`, `inventory`, `list`, `buy`, `sell`, `menu`, `craft` | Grinder, Socializer |
+| Reboot and 7-Day Reboot Meta | `game/world/reboot.py`, `game/world/reboot_meta.py` | `reboot`, `meta` | Indirect |
+| Snarky achievements | `game/world/achievements.py`, `game/commands/achievements.py` | `achievements`, `snark` | Rule-Follower |
+| 7-Personality Sovereign Dungeon Master | `game/world/dm_persona.py` | shown through `meta`, `throne`, achievements | Explorer |
+| Rhyming Reboot Chronicle | `game/world/chronicle.py`, `game/commands/ecosystem.py` | `chronicle` | Explorer, Raider |
+| Sovereign Throne Room, Regicide, thematic backlash | `game/world/throne.py`, `game/commands/throne.py` | `throne`, `challenge`, `citadel` | Raider |
+| NPC factional loyalties | `game/world/npc_loyalty.py` | `menu`, `buy` | Grinder |
+| Pantheon and deity worship | `game/world/pantheon.py`, `game/commands/pantheon.py` | `pantheon`, `worship`, `pray`, `tithe`, `forsake`, `atone`, `descent`, `godbane` | Explorer, Grinder, Gremlin, Raider |
+| Paladin secret multi-god worship | `game/world/pantheon.py` | `worship <god> secret` | Raider |
+| DCC Blood Bar | `game/world/blood_bar.py`, `game/commands/blood_bar.py` | `bloodburn` (`unleash`) | Raider, Gremlin |
+| City food chain, street dogs, Soul Alignment | `game/world/ecosystem.py`, `game/commands/ecosystem.py` | `ecosystem`, `bait`, `feed` | Gremlin |
+| Classic MUD behaviour, map, autopilot, emotes, quests | `game/commands/movement.py`, `look.py`, `mapcmd.py`, `autowalk.py`, `emotes.py`, `aliases.py`, `quests.py` | `look`, `map`, `autopilot`, `emoteapropos`, `command`, `talk`, `quests`, `who` | Explorer, Socializer |
+| 6-archetype bot swarm | `tools/bot_swarm.py` | run from the shell | All 53 checks |
 
-1. Hourly monster variety XP bonus. Killing many distinct monster species within a rolling 1 hour window earns bonus experience, rewarding tenacious hunters who roam and vary their prey instead of repeating one target.
-2. Daily newbie zone bounties. Daily quests in the newbie areas, resetting with the 04:00 Lisbon daily reboot, that make staying and grinding in those areas worthwhile.
-3. Dynamic shifting hunting areas. At least some hunting areas change their layout over time, so no fixed crisscross bot path can clear, wait for respawns and repeat forever.
+## Reboot-by-Reboot Release Plan (Reboot 1 through Reboot 12)
+
+| Reboot | Drop theme | Headline feature | Island |
+| --- | --- | --- | --- |
+| 1 | The First Holm | Core foundation | Illium Holm |
+| 2 | The Ascendancy Dawns | Sovereign DM, Chronicle, Throne raid | Sovereign Citadel |
+| 3 | Beneath the Cobbles | Food chain polish and Cockroach Lair | Undercroft and Cockroach Keys |
+| 4 | The Turning Tides | Archipelago expansion and Live Lunar Tides | Sunken Causeway and Coral Reefs |
+| 5 | Steel, Blood and Antiquity | Diablo II itemization, living gear, Blood Bar polish | Forge and Sage Hall |
+| 6 | The Living Swarm | Persistent autonomous party player-bots and chat channel | Shifting Woods of Illium |
+| 7 | Claws on the Shore | Warring Territory Fronts (Seals vs. Crabs) | Brineholm and Krill Shoals |
+| 8 | Mirrors and Philosophers | Palindrome Vault and real-world learning | Palindrome Atoll |
+| 9 | Wings of Contagion | Plague and Zombie Outbreak vectors | Pestilent Skerry |
+| 10 | The Constellation Web | Path of Exile passive web, rare races, unique spells | Umbral Skerry |
+| 11 | Gods of Flesh and Rust | Full Pantheon world events | Obsidian Caldera |
+| 12 | The Sovereign Speaks | Tier 3 LLM Divine Decrees and permanent hosting | Full archipelago |
+
+### Reboot 1: The First Holm (Core Foundation)
+- **Ship:** Ghost start, races and stat rolling, Six Alpha Orders and guilds, mastery, Reincarnation, True Prestige, three-moon `sky`, combat, spells, equipment, shops, Illium town.
+- **Target files:** `game/world/races.py`, `guilds.py`, `prestige.py`, `celestial.py`, `combat.py`, `spells.py`, `equipment.py`, `illium.py`, `playground.py`.
+- **Exit gate:** `builder` goes from Ghost to race roll to guild join to True Prestige I with zero tracebacks.
+
+### Reboot 2: The Ascendancy Dawns (Sovereign DM, Chronicle and Throne)
+- **Ship:** 7 Sovereign personalities with full literary descriptions, 7-Day Reboot Meta and S-curve, snarky achievements, rhyming `chronicle`, Sovereign Throne Room raid boss, Regicide and thematic backlash, NPC loyalties with discounts and secret menus.
+- **Target files:** `game/world/dm_persona.py`, `reboot_meta.py`, `achievements.py`, `chronicle.py`, `throne.py`, `npc_loyalty.py`.
+- **Chronicle tease:** the verse hints at scratching under the cobbles.
+- **Exit gate:** `meta` rotation swaps Monarchs and shop moods, the chronicle rhymes with zero em or en dashes, and the Raider bot earns Regicide.
+
+### Reboot 3: Beneath the Cobbles (Food Chain and Cockroach Lair)
+- **Ship:** Polish the city food chain, baiting, street-dog companions and Soul Alignment. Add mice, ferrets, pigeons and seagulls. Build the Diablo II Maggot Lair style **Cockroach Lair** under Illium's basements: 0.9 m single-file tunnels, larvae, egg clutches, giant roaches, Brood Queen. Cockroaches can never be fully wiped out; a **flushing skill or spell** (smoke, boiling lye, alchemical flush) drives them out of the cracks.
+- **Target files:** `game/world/ecosystem.py`, `game/commands/ecosystem.py`, `game/world/undercroft.py`, new `game/world/cockroach_lair.py`, new flushing skill in `game/world/guilds.py`.
+- **Exit gate:** Wiping the rats flips cats feral and awards Pied Piper; a two-character party clears the lair in single file using the flushing skill.
+
+### Reboot 4: The Turning Tides (Island Archipelago and Live Lunar Tides)
+- **Ship:** First archipelago expansion beyond Illium Holm. A deterministic tide height from the three-moon clock (about -2.4 m at Abyssal Low Tide to about +3.1 m at Crimson Spring Surge). Coastal rooms show the waterline in meters. Low tide opens the Sunken Causeway, reefs, sunken temples and basement sea-tunnels; high tide floods them with drowning risk and clear warnings.
+- **Target files:** `game/world/celestial.py` (tide calculator), new `game/world/tides.py`, new `game/world/archipelago.py`, `game/commands/celestial.py` (`sky` shows tide and next turn), `game/typeclasses/rooms.py`.
+- **Exit gate:** Tide rooms open and flood only from the celestial clock; `sky` reports tide height in meters.
+
+### Reboot 5: Steel, Blood and Antiquity (Diablo II Itemization and Living Gear)
+- **Ship:** Faster Cast Rate and Faster Hit Recovery breakpoints, sockets, runes, runewords, Equipment Sets, unidentified drops with a town sage gold sink, living and antique equipment that levels with its owner and can break, Blood Bar risk while held full.
+- **Target files:** `game/world/equipment.py`, `game/commands/equipment.py`, `game/world/blood_bar.py`, new `game/world/itemization.py`.
+- **Exit gate:** Breakpoint gear visibly speeds combat; a broken antique loses a rank until a rare repair.
+
+### Reboot 6: The Living Swarm (Persistent Autonomous Party Player-Bots and Chat Channel)
+- **Ship:** Turn the six `tools/bot_swarm.py` archetypes into persistent zero-LLM residents so the realm is never empty. Bots form Islands of Myth style Parties or hunt solo and banter on a live chat channel. Add the hourly species-variety XP bonus, daily newbie bounties, and the first shifting hunting area. Bot economy quarantine so bots never inflate silver.
+- **Target files:** `tools/bot_swarm.py`, new `game/world/playerbots.py`, new `game/world/parties.py`, Evennia channels in `game/typeclasses/channels.py`, `game/world/combat.py` (variety bonus), `game/world/quests.py` (bounties).
+- **Exit gate:** A one-hour run leaves bots online, in parties, and chatting, with a telemetry report of dead ends and confusing prompts.
+
+### Reboot 7: Claws on the Shore (Warring Territory Fronts)
+- **Ship:** Brineholm and Krill Shoals with Seals vs. Crabs style contested fronts that push back and forth. Players pick a side to finish quests, and beating one side causes consequences (plague, resource shift). Tier 1 roaming packs, Tier 2 rumor networks, Nemesis Promotion, first Anchor Boss. Tier 1 Utility-AI motivations (hunger, territory, loyalty, fear).
+- **Target files:** new `game/world/warfronts.py`, new `game/world/utility_ai.py`, `game/world/monsters.py`, `game/typeclasses/monsters.py`.
+- **Exit gate:** Helping either side measurably shifts island control and unlocks side-specific rewards.
+
+### Reboot 8: Mirrors and Philosophers (Palindrome Vault and Real-World Learning)
+- **Ship:** Palindrome Atoll and the Palindrome Vault (Kingdom of Loathing wordplay), Discworld style NPCs that teach real philosophy, economics, history and engineering, and in-world anti-bot pickpocket rogues with color-only tells.
+- **Target files:** new `game/world/palindrome_vault.py`, new `game/world/learning_npcs.py`, `game/typeclasses/monsters.py`.
+- **Exit gate:** Vault puzzles reward real wordplay; active players dodge pickpockets while plain-text bots lose coin.
+
+### Reboot 9: Wings of Contagion (Plague and Zombie Outbreak Vectors)
+- **Ship:** The Pestilent Skerry. Plague, pest and Zombie Outbreak events spreading through rats, mice, pigeons and seagulls, with seagulls carrying contagion across islands. Species-specific mutations in predators. A metric real-chemistry Alchemy Bench for cures. Rested-spell bursts and rare skill-cap potions.
+- **Target files:** new `game/world/contagion.py`, `game/world/ecosystem.py`, new `game/world/alchemy.py`, `game/world/spells.py`.
+- **Exit gate:** An unchecked Illium outbreak reaches an outer holm through seagulls unless players cull flocks or brew the antidote.
+
+### Reboot 10: The Constellation Web (PoE Passives, Rare Races and Unique Spells)
+- **Ship:** Path of Exile style passive and skill web bridging the Six Alpha Orders, unlock quests for Celestial Mage, Ghyrdon and Gnoll, one-of-a-kind stealable realm spells, dynamic area reversal on the Umbral Skerry.
+- **Target files:** new `game/world/constellation.py`, `game/world/guilds.py`, `game/world/races.py`, `game/world/spells.py`.
+- **Exit gate:** Only one player holds a unique spell at a time, and hoarding it unused returns it to the world.
+
+### Reboot 11: Gods of Flesh and Rust (Full Pantheon World Events)
+- **Ship:** Tune Belief Is Power, Paladin and Crusader paths with secret multi-god worship and Jealous Discovery, Apostasy atonement quests, God-Bane relic hunts, scheduled Divine Descent world events on the Obsidian Caldera.
+- **Target files:** `game/world/pantheon.py`, `game/commands/pantheon.py`, `game/world/throne.py`.
+- **Exit gate:** A descended god stays invulnerable until a raid uses its God-Bane relic, and the chronicle records the Deicide.
+
+### Reboot 12: The Sovereign Speaks (Tier 3 LLM Divine Decrees and Permanent Hosting)
+- **Ship:** Cheap or local LLM upper brain for the Sovereign DM and Pantheon Gods, choosing only from structured, schema-validated **Divine Decrees** on dramatic triggers, never writing code or polling. Permanent hosting: a small Hetzner server for static telnet plus web client, or a Cloudflare Tunnel for the web client first. Optional Blood engine plugin behind a C-ABI boundary with pure Python fallback (`blood_core/`, local only).
+- **Target files:** new `game/world/divine_decrees.py`, `game/world/dm_persona.py`, `game/world/pantheon.py`, deploy notes in `README.md`.
+- **Exit gate:** Two conflicting decrees fire in one 7-day reboot, stay inside Bedrock rules, and appear in the next chronicle.
+
+## Open Decisions Queue
+
+Only genuine choices left for Sebastian:
+
+1. **Regicide outcome:** If players kill the sitting Monarch mid-reboot, does another of the Seven seize the throne at once (world flips live), or does a lawless Interregnum run until the reboot ends? The prototype currently applies the thematic backlash.
+2. **Permanent hosting:** A small Hetzner server (about EUR 4 to 5 per month, static telnet and web) or a free Cloudflare Tunnel for the web client only.
+3. **Reboot length for release drops:** The world currently reboots daily, while the release cadence is written for 7-day reboots. When do weekly reboots start?
+4. **GitHub repository name:** Keep `sebastianbrosche/Reddragon` or rename the repository to HOLM later.
+
+## Reference and style appendix
 
 ## Hard rules for reference work
 
 1. Never log in to, connect to, or touch islandsofmyth.org with any bot, script, or browser. Sebastian said "don't login again" and "don't touch iom" on 26 Dec 2026 after bots logged in and out many times. Links to islandsofmyth.org inside the archives are recorded but never followed.
 2. ZombieMUD is the new live reference MUD (Sebastian, 26 Dec 2026: "use zombie mud instead and don't log in 100 times there"). Strict single-session rule: open one persistent session (guest if available), keep it open, pace commands politely, and never log in and out repeatedly. If the session drops, reconnect at most once and report it.
 3. Reference sites are read only for offline copies. Nothing from a reference site is posted or changed.
-4. No em dashes or en dashes in any Reddragon text.
+4. No em dashes or en dashes in any HOLM text.
 
 ## Prose Style Guide
 
-Standing rule from Sebastian (26 Dec 2026): "always rewrite everything like room descriptions into this style, no emdashes." Every room, NPC, item, statue, plaque and quest description in Reddragon is rewritten in this rich literary fantasy prose, never copied in the plain reference wording. Reference text is source material only.
+Standing rule from Sebastian (26 Dec 2026): "always rewrite everything like room descriptions into this style, no emdashes." Every room, NPC, item, statue, plaque and quest description in HOLM is rewritten in this rich literary fantasy prose, never copied in the plain reference wording. Reference text is source material only.
 
 Gold standard, Sebastian's own rewrite of the Adventurer Guild Entrance (use it verbatim for that room and as the model for every other description):
 
@@ -43,7 +144,7 @@ Rules for every builder and importer:
 1. Rooms get 3 to 4 tight, vivid sentences: what the place is, its light, scale and atmosphere, and where it leads when that matters.
 2. NPCs and objects get 1 to 3 evocative sentences. Keep functional lines (for example "Type 'projects ant' to see what this wizard is working on.") and keep tabular data (plaque rankings) intact below a short prose introduction.
 3. ASCII art descriptions (such as the statues of Drabit and Vor) keep the art exactly, with a short prose line above it.
-4. Replace reference lore names such as "Islands of Myth" with "Reddragon" or "the realm" so the game reads as Sebastian's own.
+4. Replace reference lore names such as "Islands of Myth" with "HOLM" or "the realm" so the game reads as Sebastian's own.
 5. Never use em dashes or en dashes. Use periods, commas, or parentheses.
 6. Keep ids, exits, aliases and structure unchanged when rewriting.
 
@@ -112,7 +213,7 @@ Mirror notes:
 - Status: no local archive yet.
 - Rule: one persistent session only (see hard rules above). Any capture is saved under `reference/zombiemud/` and indexed here.
 
-## Reddragon build pipeline
+## HOLM build pipeline
 
 1. Collect references offline. Mirror public guide sites into `reference/` and index them here. Done for silvanthalas and daranmadrox.
 2. Build structured data. Parse maps, rooms, guilds, equipment, levels and quests into JSON under `reference/*/parsed/` and `data/`. Done for daranmadrox. The Gossamer map graph is built from silvanthalas.

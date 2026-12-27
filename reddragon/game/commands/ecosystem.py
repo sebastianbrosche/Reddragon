@@ -1,5 +1,5 @@
 """
-City Ecosystem, Street Dog, Baiting, and Reboot Chronicle commands for Reddragon.
+City Ecosystem, Street Dog, Baiting, and Reboot Chronicle commands for HOLM.
 
   feed <dog>            offer butcher scraps to a street dog so it follows and bonds
   bait                  drop butcher scraps on the ground to lure sewer rats

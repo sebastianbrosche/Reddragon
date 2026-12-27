@@ -1,5 +1,5 @@
 #!/bin/bash
-# Start Reddragon locally, rebuild the Adventurer Guild if needed, and open tunnels.
+# Start HOLM locally, rebuild the Adventurer Guild if needed, and open tunnels.
 set -e
 ROOT=/workspace/reddragon
 export PATH="$ROOT/venv/bin:$PATH"
@@ -33,4 +33,4 @@ if ! pgrep -f 'cloudflared tunnel' >/dev/null; then
   setsid nohup "$ROOT/bin/cloudflared" tunnel --protocol http2 --url http://localhost:4001 --no-autoupdate \
     > "$ROOT/logs/web_tunnel.log" 2>&1 < /dev/null &
 fi
-echo "Reddragon is starting. Telnet is localhost:4000. Public address is in logs/tunnel.log."
+echo "HOLM is starting. Telnet is localhost:4000. Public address is in logs/tunnel.log."

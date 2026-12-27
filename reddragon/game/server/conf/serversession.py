@@ -1,5 +1,5 @@
 """
-ServerSession for Reddragon.
+ServerSession for HOLM.
 """
 
 from evennia.server.serversession import ServerSession as BaseServerSession

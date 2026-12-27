@@ -1,5 +1,5 @@
 """
-Reboot Meta engine for Reddragon.
+Reboot Meta engine for HOLM.
 
 Every reboot rolls 2 or 3 hidden world mutators, deterministically from the
 reboot_id, so each reboot has its own meta that veterans must rediscover.

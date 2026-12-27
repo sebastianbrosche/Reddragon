@@ -1,5 +1,5 @@
 """
-Characters for Reddragon.
+Characters for HOLM.
 """
 
 from evennia.objects.objects import DefaultCharacter

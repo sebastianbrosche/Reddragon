@@ -1,10 +1,10 @@
 """
-Live multi-moon celestial clock for Reddragon.
+Live multi-moon celestial clock for HOLM.
 
 The sky is computed on demand from the server clock, so there is no polling
 script and no background cost. Every call is deterministic for a given moment.
 
-The heavens of Reddragon:
+The heavens of HOLM:
   - A day and night cycle of dawn, day, dusk and starlit night. One full cycle
     lasts DAY_SECONDS of real time (two hours), so every play session sees the
     sky turn.
@@ -287,7 +287,7 @@ def sky_text(char=None, when=None):
         "dusk": "Dusk gathers in violet veils. The first stars prick through the fading light, and the moons grow bold.",
         "starlit night": "A starlit night spreads overhead, a vast dark vault strewn with cold and glittering stars.",
     }
-    lines = ["The Heavens over Reddragon", "=" * 72, openings[tod]]
+    lines = ["The Heavens over HOLM", "=" * 72, openings[tod]]
     lines.append("Time of day: %s. Stars: %s." % (tod, "visible" if s["stars"] else "hidden by daylight"))
     lines.append("")
     lines.append("The Three Moons:")

@@ -1,10 +1,10 @@
 """
-Connection screen for Reddragon.
+Connection screen for HOLM.
 """
 
 CONNECTION_SCREEN = """
 ==============================================================
- Welcome to |gReddragon|n!
+ Welcome to |gHOLM|n!
 
  Type your character name to log in (no password needed), e.g.:
       |wSebastian|n

@@ -1,5 +1,5 @@
 {
-  "_comment": "Reddragon starter equipment and consumables. Stats come from the offline Daran Madrox archive (reference/daranmadrox). Descriptions are rewritten in the Reddragon literary prose style (see ROADMAP.md). Spawned by @synceq.",
+  "_comment": "HOLM starter equipment and consumables. Stats come from the offline Daran Madrox archive (reference/daranmadrox). Descriptions are rewritten in the HOLM literary prose style (see ROADMAP.md). Spawned by @synceq.",
   "spawn_room": "adv_guild_entrance",
   "items": [
     {

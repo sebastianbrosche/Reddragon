@@ -1,5 +1,5 @@
 """
-Shared target resolution for Reddragon item commands.
+Shared target resolution for HOLM item commands.
 
 Understands:
   articles        la a staff, la an amulet, get the circlet

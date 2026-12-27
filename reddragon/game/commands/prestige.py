@@ -1,5 +1,5 @@
 """
-Guild, class, mastery, Reincarnation, and True Prestige commands for Reddragon.
+Guild, class, mastery, Reincarnation, and True Prestige commands for HOLM.
 
   guilds                               list all 5 Alpha Orders and 14 playable guilds
   guild <name>                         inspect a guild's full skill/spell tree and prerequisites
@@ -22,7 +22,7 @@ from world import prestige as P
 
 class CmdGuilds(Command):
     """
-    List all six Alpha Orders and fifteen playable guilds of Reddragon.
+    List all six Alpha Orders and fifteen playable guilds of HOLM.
 
     Usage:
       guilds
@@ -70,7 +70,7 @@ class CmdGuild(Command):
 
 class CmdClass(Command):
     """
-    Show or join a Reddragon guild (starter aliases warrior, mage, rogue, cleric also work).
+    Show or join a HOLM guild (starter aliases warrior, mage, rogue, cleric also work).
 
     Usage:
       class

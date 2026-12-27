@@ -1,5 +1,5 @@
 """
-Combat playground commands for Reddragon:
+Combat playground commands for HOLM:
   save [name]       Save a temporary N-login character under a permanent name.
   advance [guild]   Spend experience with Achman (east) to level up, or at the
                     Hall of Guild Masters (southwest) to advance guild levels.
@@ -241,7 +241,7 @@ class CmdAdvance(Command):
 
 class CmdJoinGuild(Command):
     """
-    Show your current guild or swear an oath to one of the fifteen Reddragon guilds.
+    Show your current guild or swear an oath to one of the fifteen HOLM guilds.
     Requires Level 3 (advance with Achman east of the Adventurers' Guild Entrance)
     and must be spoken in the Hall of Guild Masters (southwest).
 

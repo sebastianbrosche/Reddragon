@@ -1,10 +1,10 @@
 """
-Combat playground setup for Reddragon:
+Combat playground setup for HOLM:
   - Starter newbie weapons lying on the ground at the Adventurers\' Guild Entrance
     and on Cloud Road just to the north (with automatic floor replenishment).
   - Achman the Judge in the Level Room (east of Adventurers\' Guild Entrance).
   - Hall of Guild Masters (southwest of Adventurers\' Guild Entrance) populated
-    with Guild Master NPCs for every Reddragon guild.
+    with Guild Master NPCs for every HOLM guild.
   - Conversation handlers for Achman and all Guild Masters.
 """
 
@@ -328,7 +328,7 @@ def ensure_achman_room():
         "This grand chamber rises to a lofty, vaulted ceiling, lending it the solemn "
         "air of a hall of judgment. At its centre stands a towering podium of dark, "
         "polished wood, and upon it sits Achman the Judge, enthroned in a high-backed "
-        "chair built into the podium itself. He governs the levels of Reddragon and "
+        "chair built into the podium itself. He governs the levels of HOLM and "
         "raises worthy adventurers as their experience grows. Type |wtalk achman|n "
         "to hear his counsel, or |wadvance|n when you have earned enough experience "
         "to gain a level."
@@ -368,7 +368,7 @@ def ensure_guild_masters_hall():
     room.db.desc = (
         "This wide circular chamber hums with quiet arcane power beneath a ring of "
         "stone banners, one for each of the six Alpha Orders. Until their permanent guildhalls are raised "
-        "across Illium and the wider realm, the Guild Masters of every Reddragon "
+        "across Illium and the wider realm, the Guild Masters of every HOLM "
         "order gather here together to greet promising recruits. Newcomers must "
         "first reach Level 3 with Achman (east of the Adventurers\' Guild Entrance) "
         "before swearing to a guild with |wjoin <guild>|n, and may then rise in "
@@ -395,7 +395,7 @@ def ensure_guild_masters_hall():
         npc.tags.add(GUILD_MASTER_TAG, category="playground_npc")
         npc.locks.add("puppet:false();get:false()")
         npc.db.guild_master_for = gname
-        npc.db.guild_order = gdata.get("order", "Reddragon Order")
+        npc.db.guild_order = gdata.get("order", "HOLM Order")
         npc.aliases.clear()
         npc.aliases.add(personal.lower())
         parts = personal.lower().split()

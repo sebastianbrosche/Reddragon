@@ -1,5 +1,5 @@
 """
-Race and stat-rolling commands for Reddragon.
+Race and stat-rolling commands for HOLM.
 
   races                     list starter races and the 3 quest-locked races
   race                      show your current race and stats
@@ -51,7 +51,7 @@ def _race_sheet(char, race):
         unlocked = R.can_pick(char, race)
         lines.append("  Unlock: %s %s" % (race["unlock_hint"], "You have unlocked it." if unlocked else "You have not unlocked it yet."))
         if race["estimated"]:
-            lines.append("  Note: the old race tables list this race but give no stat row, so these baselines are Reddragon estimates.")
+            lines.append("  Note: the old race tables list this race but give no stat row, so these baselines are HOLM estimates.")
     lines.append("")
     lines.append("  Pick it and roll your stats with: race pick %s" % race["name"].lower())
     return "\n".join(lines)
@@ -63,7 +63,7 @@ def _prompt():
 
 class CmdRaces(Command):
     """
-    List the races of Reddragon.
+    List the races of HOLM.
 
     Usage:
       races

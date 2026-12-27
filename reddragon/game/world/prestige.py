@@ -1,8 +1,8 @@
 """
-Guild classes, skill and spell mastery, Reincarnation, and True Prestige for Reddragon.
+Guild classes, skill and spell mastery, Reincarnation, and True Prestige for HOLM.
 
 Every adventurer begins as an Adventurer and may join any of the fifteen
-Reddragon guilds (organized under six Alpha Orders) at the Adventurers' Guild
+HOLM guilds (organized under six Alpha Orders) at the Adventurers' Guild
 Entrance. Legacy starter names (warrior, mage, rogue, cleric) remain supported
 as aliases for Ironbound, Arcane Evoker, Nightblade, and Dawnweaver.
 

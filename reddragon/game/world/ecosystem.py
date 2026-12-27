@@ -1,5 +1,5 @@
 """
-City Food Chain and Soul Alignment for Reddragon.
+City Food Chain and Soul Alignment for HOLM.
 
 Implements the living urban ecosystem around Illium:
   - Ubiquitous city populations: Sewer Rats -> Stray Cats -> Street Dogs.

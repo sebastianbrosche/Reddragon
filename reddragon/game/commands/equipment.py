@@ -1,5 +1,5 @@
 """
-Equipment, inventory, keep and consumable commands for Reddragon.
+Equipment, inventory, keep and consumable commands for HOLM.
 
   get / take        pick items up from the ground
   drop              put items down (kept items are protected)

@@ -1,5 +1,5 @@
 """
-Look command for Reddragon, with Islands of Myth style shortcuts.
+Look command for HOLM, with Islands of Myth style shortcuts.
 
 look, l, la, look at <target> and la <target> all work. A leading "at" is
 stripped. Targets match by exact name, alias, or word prefixes, so

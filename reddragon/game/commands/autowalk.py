@@ -1,5 +1,5 @@
 """
-Autopilot auto-walk for Reddragon.
+Autopilot auto-walk for HOLM.
 
   autopilot            start walking to rooms you have not visited yet
   autopilot <seconds>  set the pause in each room (default 5) and start

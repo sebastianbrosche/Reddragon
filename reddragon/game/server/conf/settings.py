@@ -1,10 +1,10 @@
 r"""
-Evennia settings file for Reddragon.
+Evennia settings file for HOLM.
 """
 
 from evennia.settings_default import *
 
-SERVERNAME = "Reddragon"
+SERVERNAME = "HOLM"
 COMMAND_PARSER = "server.conf.cmdparser.cmdparser"
 
 TELNET_PORTS = [4000]
@@ -36,5 +36,5 @@ try:
 except ImportError:
     print("secret_settings.py file not found or failed to import.")
 
-# Reddragon crafting recipes (Evennia crafting contrib).
+# HOLM crafting recipes (Evennia crafting contrib).
 CRAFT_RECIPE_MODULES = ["world.crafting_recipes"]

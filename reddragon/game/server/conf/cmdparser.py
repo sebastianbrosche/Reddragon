@@ -1,5 +1,5 @@
 """
-Reddragon command parser.
+HOLM command parser.
 
 Expands the player's custom command aliases (see commands/aliases.py) and
 then hands the text to Evennia's default parser.

@@ -1,5 +1,5 @@
 """
-Races, the Ghost start, and D&D style stat rolling for Reddragon.
+Races, the Ghost start, and D&D style stat rolling for HOLM.
 
 Every brand-new character starts as a Ghost: neutral baseline 10 in every
 stat (STR, DEX, CON, INT, WIS, CHA). A Ghost can explore, kill monsters and
@@ -34,7 +34,7 @@ GHOST = "Ghost"
 HP_PER_CON = 3       # max HP change per point of CON away from 10
 SP_PER_MIND = 2      # max SP change per point of average INT/WIS away from 10
 
-# Guild columns of the Islands of Myth race poster, mapped to Reddragon guilds.
+# Guild columns of the Islands of Myth race poster, mapped to HOLM guilds.
 POSTER_GUILDS = [
     "Ironbound", "Ashen Fist", "Grovekeeper", "Sylvan Warden", "Skinchanger",
     "Dawnweaver", "Inquisitor of Dusk", "Gilded Troupe", "Stormbinder",
@@ -200,7 +200,7 @@ for _r in [
           "Wide, hulking beasts with thick green scales. Incredibly strong and resistant to fire, cold and physical harm, but hardly thinking.",
           "Can dig through stone back to the Adventurers' Guild."),
     # The three quest-unlocked super races. The archives list them and their
-    # specials, but publish no stat row, so these baselines are Reddragon estimates.
+    # specials, but publish no stat row, so these baselines are HOLM estimates.
     _race("Celestial Mage", {"exp": 100, "dark": False, "corpses": False},
           {"STR": -1, "WIS": 3, "INT": 4, "DEX": 1, "CON": -1, "CHA": 3},
           [1, 1, 3, 2, 3, 4, 3, 2, 4, 4, 4, 4, 3, 2],

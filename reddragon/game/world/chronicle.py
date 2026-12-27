@@ -1,5 +1,5 @@
 """
-The Reboot Chronicle for Reddragon (Classical Rhyming Verse).
+The Reboot Chronicle for HOLM (Classical Rhyming Verse).
 
 Two parts, rendered in epic-ballad rhyming couplets with the Dungeon Master's
 snarky bite by the chronicle command:

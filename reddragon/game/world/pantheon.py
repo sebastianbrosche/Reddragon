@@ -1,5 +1,5 @@
 """
-The Pantheon of Gods and Deity Worship (Third Character Pillar for Reddragon).
+The Pantheon of Gods and Deity Worship (Third Character Pillar for HOLM).
 
 Completely separate from the Sovereign Dungeon Master AI! The gods think they
 rule the cosmos, while the snarky Sovereign on the Citadel Throne treats them

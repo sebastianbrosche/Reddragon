@@ -1,5 +1,5 @@
 """
-Quest, conversation, fullness and reboot commands for Reddragon.
+Quest, conversation, fullness and reboot commands for HOLM.
 
   talk / greet / hail / ask <npc>   speak with someone (Maren Vale gives her quest)
   quest / quests                    show quest progress and reward status

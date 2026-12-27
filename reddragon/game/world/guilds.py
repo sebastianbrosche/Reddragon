@@ -1,8 +1,8 @@
 """
-Guild roster, multi-tier branch trees, and ability catalogue for Reddragon.
+Guild roster, multi-tier branch trees, and ability catalogue for HOLM.
 
 Adapted from the classic guild-tree MUD progression and renamed into original
-Reddragon fantasy orders, now arranged under Sebastian's six Alpha Orders:
+HOLM fantasy orders, now arranged under Sebastian's six Alpha Orders:
 Steel, Matter, Void (and Chaos), Protectors, Blood, and Shadows.
 
 Every skill and spell carries an explicit origin tag:
@@ -34,7 +34,7 @@ ORDER_NOTES = {
     "Cosmologist": "Bridges Order of Matter and Order of the Void: it reads the real sky of this world, yet draws on unseen tides.",
 }
 
-# Backward-compatible starter names mapped to canonical Reddragon guilds.
+# Backward-compatible starter names mapped to canonical HOLM guilds.
 LEGACY_CLASS_MAP = {
     "warrior": "Ironbound",
     "mage": "Arcane Evoker",
@@ -691,7 +691,7 @@ def unique_abilities(char):
 
 def guilds_roster_text():
     lines = [
-        "The Six Alpha Orders and Fifteen Guilds of Reddragon",
+        "The Six Alpha Orders and Fifteen Guilds of HOLM",
         "=" * 72,
     ]
     for order_name, order_desc in ALPHA_ORDERS:

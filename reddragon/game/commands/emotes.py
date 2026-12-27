@@ -1,5 +1,5 @@
 """
-Soul emotes for Reddragon, built from the Islands of Myth emote lists that
+Soul emotes for HOLM, built from the Islands of Myth emote lists that
 were captured earlier and saved locally in data/emotes.json.
 
 Each emote has rules describing its arguments:

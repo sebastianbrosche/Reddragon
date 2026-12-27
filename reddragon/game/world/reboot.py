@@ -1,5 +1,5 @@
 """
-Daily world reboot for Reddragon.
+Daily world reboot for HOLM.
 
 Once every day at 04:00 Europe/Lisbon (Lisbon local time) the world reboots:
   1. Everyone online sees a reboot announcement.
@@ -361,7 +361,7 @@ class DailyRebootScript(DefaultScript):
 
     def at_script_creation(self):
         self.key = SCRIPT_KEY
-        self.desc = "Reddragon daily world reboot at 04:00 Lisbon time"
+        self.desc = "HOLM daily world reboot at 04:00 Lisbon time"
         self.interval = 60
         self.persistent = True
         self.start_delay = True

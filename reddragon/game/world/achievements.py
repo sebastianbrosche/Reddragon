@@ -1,5 +1,5 @@
 """
-Snarky System AI achievements for Reddragon ("NEW ACHIEVEMENT!").
+Snarky System AI achievements for HOLM ("NEW ACHIEVEMENT!").
 
 Inspired by Dungeon Crawler Carl: a sadistic, sarcastic System AI that mocks
 bad plays and grudgingly rewards absurd feats.

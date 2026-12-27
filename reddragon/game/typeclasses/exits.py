@@ -1,5 +1,5 @@
 """
-Exits for Reddragon.
+Exits for HOLM.
 """
 
 from evennia.objects.objects import DefaultExit

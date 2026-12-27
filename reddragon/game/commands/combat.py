@@ -1,5 +1,5 @@
 """
-Combat, experience and monster commands for Reddragon.
+Combat, experience and monster commands for HOLM.
 
   kill <target>, ka, attack   start fighting a monster
   consider <target>, con      compare a monster's level with yours

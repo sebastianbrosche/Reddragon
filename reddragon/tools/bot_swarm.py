@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Reddragon 6-Archetype Smart Python Playtester Bot Swarm (Zero-LLM-Cost).
+HOLM 6-Archetype Smart Python Playtester Bot Swarm (Zero-LLM-Cost).
 
 Connects 6 autonomous telnet bots to localhost:4000 exercising real Evennia
 game loops across six distinct MMO player archetypes:
@@ -384,7 +384,7 @@ def main():
     results.insert(3, (raider_name, raider_checks, raider_log))
 
     print("\n" + "=" * 72)
-    print(" REDDRAGON 6-ARCHETYPE BOT SWARM BATTLE-TEST REPORT")
+    print(" HOLM 6-ARCHETYPE BOT SWARM BATTLE-TEST REPORT")
     print("=" * 72)
     total_pass = 0
     total_checks = 0

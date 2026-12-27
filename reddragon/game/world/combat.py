@@ -1,5 +1,5 @@
 """
-Playable combat and experience for Reddragon.
+Playable combat and experience for HOLM.
 
 Combat runs in 3 second rounds driven by a Twisted LoopingCall. Each round
 both sides trade one to three blows, with hits, misses, dodges, body

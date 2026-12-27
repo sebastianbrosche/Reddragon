@@ -1,5 +1,5 @@
 """
-Idempotent spawner for the Reddragon starter equipment and consumables.
+Idempotent spawner for the HOLM starter equipment and consumables.
 
 Reads data/starter_equipment.json and makes sure the expected number of each
 item exists in the world (on the ground, in any room, or carried by anyone).

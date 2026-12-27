@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small telnet test client for Reddragon."""
+"""Small telnet test client for HOLM."""
 import re
 import socket
 import sys

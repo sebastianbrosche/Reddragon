@@ -1,5 +1,5 @@
 """
-Login handler for Reddragon.
+Login handler for HOLM.
 
   <name>          Log in directly to an existing account (no password needed).
   N               Create a fresh Level 1 ephemeral character with a temporary
@@ -129,7 +129,7 @@ def login_new_ephemeral(session):
 
     session.sessionhandler.login(session, account)
     session.msg(
-        "|yYou enter Reddragon as %s (Level 1 temporary character).|n\n"
+        "|yYou enter HOLM as %s (Level 1 temporary character).|n\n"
         "Temporary characters do not auto-save on disconnect. Type |wsave <name>|n "
         "anytime to choose a permanent name and keep your character."
         % temp_name

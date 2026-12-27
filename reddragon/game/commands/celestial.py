@@ -1,5 +1,5 @@
 """
-Sky reading command for Reddragon.
+Sky reading command for HOLM.
 
   sky        read the live sky: time of day, stars, the three moons and their phases
   moons      alias of sky
@@ -14,7 +14,7 @@ from world import celestial
 
 class CmdSky(Command):
     """
-    Read the heavens over Reddragon.
+    Read the heavens over HOLM.
 
     Usage:
       sky

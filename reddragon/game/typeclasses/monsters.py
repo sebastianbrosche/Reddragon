@@ -1,5 +1,5 @@
 """
-Monster and corpse typeclasses for Reddragon town monsters.
+Monster and corpse typeclasses for HOLM town monsters.
 
 A Monster is a character that cannot be puppeted. It carries its spawn slot,
 level, hit points, damage range and experience reward as Attributes.

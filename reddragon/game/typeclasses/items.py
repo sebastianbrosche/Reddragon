@@ -1,5 +1,5 @@
 """
-Game items for Reddragon: equipment, weapons and consumables.
+Game items for HOLM: equipment, weapons and consumables.
 
 Every spawned starter item is a GameItem tagged with its catalog id in the
 tag category "starter_eq". State that changes while playing (kept, worn,

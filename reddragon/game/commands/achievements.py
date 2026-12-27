@@ -1,5 +1,5 @@
 """
-Achievement and Reboot Meta commands for Reddragon.
+Achievement and Reboot Meta commands for HOLM.
 
   achievements                 show Reboot, Incarnation and Legendary achievements
   achievements equip <name>    equip a Legendary Boon (at most 2)

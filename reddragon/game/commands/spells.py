@@ -1,5 +1,5 @@
 """
-Spellcasting and classic profile commands for Reddragon.
+Spellcasting and classic profile commands for HOLM.
 
   spells                 list the spells you know, their SP cost and what they do
   cast <spell> [target]  cast a spell (spark, fire wave, minor heal, arcane light)
@@ -186,7 +186,7 @@ class CmdFinger(Command):
         name = self.args.strip()
         target = caller if not name or name.lower() in ("me", "self") else find_player(name)
         if target is None:
-            caller.msg("No adventurer named %s is known in Reddragon." % name)
+            caller.msg("No adventurer named %s is known in HOLM." % name)
             return
         combat.ensure_player_stats(target)
         spells.ensure_sp(target)
@@ -263,7 +263,7 @@ class CmdXpWho(Command):
             rows.append((int(p.db.level), int(p.db.xp), p.key, int(p.db.kills), len(quests_completed(p)), tag))
         rows.sort(key=lambda r: (-r[0], -r[1], r[2].lower()))
         sep = "+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+="
-        lines = ["         Adventurers online in Reddragon, ranked by level and experience",
+        lines = ["         Adventurers online in HOLM, ranked by level and experience",
                  "%-18s %6s %12s %8s %8s  %s" % ("Name", "Level", "Experience", "Kills", "Quests", "Class"),
                  sep]
         for level, xp, name, kills, quests, tag in rows:

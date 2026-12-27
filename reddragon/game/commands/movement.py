@@ -1,5 +1,5 @@
 """
-Exact directional movement for Reddragon.
+Exact directional movement for HOLM.
 
 Every direction command is registered on the character cmdset at a priority
 above the exit objects (ExitCmdSet uses priority 101). The command then looks

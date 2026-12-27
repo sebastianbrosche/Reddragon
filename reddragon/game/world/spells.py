@@ -1,5 +1,5 @@
 """
-Spellcasting for Reddragon across all fifteen guilds and special spell origins.
+Spellcasting for HOLM across all fifteen guilds and special spell origins.
 
 Every spell is registered from world.guilds.ABILITIES (kind == "spell"),
 supporting single-target attacks, room-wide AoE blasts, life-draining spells,

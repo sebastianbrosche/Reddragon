@@ -1,5 +1,5 @@
 """
-Classic LPMud custom command aliases for Reddragon.
+Classic LPMud custom command aliases for HOLM.
 
   command                      list your aliases
   command <alias> <expansion>  create or change an alias

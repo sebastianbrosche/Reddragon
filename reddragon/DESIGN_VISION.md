@@ -1,4 +1,6 @@
-# Reddragon Vision and Creative Brief for Agents
+# HOLM Vision and Creative Brief for Agents
+
+**HOLM** is the official name of this game, chosen by Sebastian on 27 Dec 2026. It replaces the working codename Reddragon. In Old Norse and Old English a *holm* is a small island. The code still lives in the GitHub repository `sebastianbrosche/Reddragon` and the local folder `/workspace/reddragon`, and those technical paths keep their old names so nothing breaks.
 
 ## Note to Any Agent Working on This Repo (Antigravity, Codex, Claude, Builder, and Future Agents)
 Sebastian wants to be **genuinely surprised** by what you build. Treat every section below as a **directional vision, not a rigid specification**. You have **very free hands** to interpret, remix, expand, or heavily modify these mechanics as long as the game stays fun, atmospheric, cohesive, and surprising.
@@ -20,7 +22,7 @@ Keep these few standing craft rules in mind:
 - **Creative freedom:** Feel free to invent prestige titles, visual flair, diminishing/interesting cross-class synergies, guild ceremonies, or unexpected twists on how legacy skills interact with new classes.
 
 ## 2. Alive Newbie Areas and Anti-Tedium Hunting
-- Classic MUD newbie zones often turn into ghost towns once players outlevel them. Reddragon's newbie areas should stay buzzing with both fresh players and Prestige veterans.
+- Classic MUD newbie zones often turn into ghost towns once players outlevel them. HOLM's newbie areas should stay buzzing with both fresh players and Prestige veterans.
 - **Variety and tenacity over mindless grinding:** Reward players for staying sharp and hunting *many different* monster types rather than camping one static room (for example, escalating bonuses for killing many distinct species within an hour, streaks, daily starter-zone bounties, or emergent events).
 - **Creative freedom:** Experiment freely with bounty boards, hunting contracts, rival hunters, world modifiers, or social bonuses for partnering a veteran with a true newbie.
 
@@ -48,7 +50,7 @@ Keep these few standing craft rules in mind:
 - **Creative freedom:** Invent weapon histories, inscriptions earned from famous kills, quirky flaws, blacksmith mastery rituals, or legendary antique salvage mechanics.
 
 ## 7. Path of Exile Inspired Skill and Passive Tree
-- Beyond the fifteen guild trees (organized under the six Alpha Orders), Reddragon's progression should grow toward a **sprawling, interconnected passive and skill web** inspired by Path of Exile.
+- Beyond the fifteen guild trees (organized under the six Alpha Orders), HOLM's progression should grow toward a **sprawling, interconnected passive and skill web** inspired by Path of Exile.
 - Guild trees provide the backbone and class fantasy, while a shared constellation of passive nodes, travel links, notable clusters, and game-altering keystones lets builds cross-pollinate in unexpected ways.
 - Imagine a Nightblade threading into Stormbinder elemental penetration nodes, or a Dawnweaver sacrificing raw healing to turn wards into radiant retaliation.
 - **Creative freedom:** Design ASCII or web-viewable constellation maps, cluster sockets, jewel slots, keystone trade-offs, or Prestige-unlocked bridges between distant guild trees.
@@ -69,19 +71,19 @@ Keep these few standing craft rules in mind:
 - **Creative freedom:** Invent runeword recipes, set bonuses that unlock new skills or alter existing spells, crafting stations, and rare affixes that make finding an odd-looking item exciting.
 
 ## 10. Voice, AI-Agent Co-Pilot Play, and Botting With In-World Risk
-- **Three ways to play:** Reddragon should welcome classic text MUD play on screen, hands-free play by **voice** (for example while driving, without being tied to a screen), and delegating expeditions to an **AI agent or player-built bot** ("go clear this zone, do not kill-steal if you run into someone, heal if HP drops").
+- **Three ways to play:** HOLM should welcome classic text MUD play on screen, hands-free play by **voice** (for example while driving, without being tied to a screen), and delegating expeditions to an **AI agent or player-built bot** ("go clear this zone, do not kill-steal if you run into someone, heal if HP drops").
 - **Automation allowed, not admin-nuked:** Instead of banning or nuking botters out-of-game like older MUDs, embrace AI agents and bots as part of the living world and balance them with real in-world risk.
 - **Active-play advantage through visual and subtle cues:** Design threats, traps, and rogue encounters with cues that plain-text bots, scripts, or voice and agent autopilots miss or react too slowly to (for example, a subtle color-only tell like a line printed in red when a rogue slips into the room to pickpocket coin or gear, or timing and visual traps).
 - **Consequences for autopilot:** Active players watching the screen spot the cue and counter or evade it safely. Autopilot players and bots still get to run, but take real risk: coming back to find a rogue stole a piece of equipment or silver, or that they are trapped for an hour.
 - **Creative freedom:** Invent pickpocket rogues, color-coded tells, voice-friendly terse combat modes, agent-safe etiquette hooks, and clever environmental traps.
 
 ## 11. Preliminary Plugin and Native Module Strategy (Blood Language)
-- **Permanent backbone rule:** **Python and Evennia remain the permanent backbone of Reddragon.** Every core server system, account, database object, and command lives in Evennia.
+- **Permanent backbone rule:** **Python and Evennia remain the permanent backbone of HOLM.** Every core server system, account, database object, and command lives in Evennia.
 - **Blood as an active preliminary plugin option:** Moving forward, agents may actively consider the **Blood** systems language (`anomalyco/blood`, compiled via `blood build --emit cdylib` to a C-ABI `.so` shared library loaded from Python via `ctypes`, or compiled to WASM/TUI) wherever it genuinely delivers **Maximum Game Per Token**: faster agent iteration (sub-second incremental checks, built-in property-based testing and finite-state model checking via `pkg/verify`) or higher runtime speed (combat formulas, reboot-cycle scaling curves, shifting-zone generation, or economy invariants).
-- **Zero lock-in boundary:** Any Blood module **must sit behind a thin, replaceable C-ABI plugin boundary with a pure Python fallback**, so Reddragon keeps running cleanly with zero lock-in if Blood ever stalls, changes syntax, or breaks.
+- **Zero lock-in boundary:** Any Blood module **must sit behind a thin, replaceable C-ABI plugin boundary with a pure Python fallback**, so HOLM keeps running cleanly with zero lock-in if Blood ever stalls, changes syntax, or breaks.
 
 ## 12. Contributing Back to Evennia
-- Whenever development on Reddragon uncovers a genuine limitation, rough edge, or bug in Evennia itself, we want to contribute the fix or improvement upstream via pull requests to Evennia.
+- Whenever development on HOLM uncovers a genuine limitation, rough edge, or bug in Evennia itself, we want to contribute the fix or improvement upstream via pull requests to Evennia.
 - Be transparent and upfront in every upstream PR that Grok Bot (or the collaborating AI agent) helped develop the change, written cleanly, tested thoroughly, and submitted sincerely to help move Evennia forward.
 
 ## 13. Ghost Start, Races (Including 3 Quest-Locked Races), and D&D Stat Rolling
@@ -127,7 +129,7 @@ A **Cosmologist** is a guild built around the living sky, a calling rarely seen 
 - Use the telemetry to smooth the first hour for newcomers without flattening the depth that veterans enjoy.
 
 ## 18. Three-Tier Snarky System AI Achievements ("NEW ACHIEVEMENT!")
-Inspired by Dungeon Crawler Carl, where the System is a sadistic little prick that teases and taunts you when you play badly. Reddragon's System AI announces every feat with a bold NEW ACHIEVEMENT! banner, mocks bad plays and grudgingly rewards absurd feats. Players who prefer short alerts can type snark quiet (and snark on to bring the snark back). Built in Python (game/world/achievements.py), not Blood, because the taunts and triggers are text-heavy and change often.
+Inspired by Dungeon Crawler Carl, where the System is a sadistic little prick that teases and taunts you when you play badly. HOLM's System AI announces every feat with a bold NEW ACHIEVEMENT! banner, mocks bad plays and grudgingly rewards absurd feats. Players who prefer short alerts can type snark quiet (and snark on to bring the snark back). Built in Python (game/world/achievements.py), not Blood, because the taunts and triggers are text-heavy and change often.
 
 - **Reboot Achievements (common and snarky):** keyed to the current reboot_id and gone at the next reboot. Examples: Certified Rat Chow (die twice in a row to the same low-level monster, +15% damage against beasts and vermin), First Blood of the Reboot (first kill of the reboot, announced to the realm), Fistfight With Destiny (kill unarmed, +10% unarmed damage), Cursed by the Dice (a stat roll below -15% overall, +2% critical chance), Tactical Cowardice (flee from a Level 1 monster, +5% dodge).
 - **Incarnation Achievements (race or guild bound):** tied to the current race and guild, cleared on reincarnate. Examples: Freak of Nature (accept a race roll with one stat at least +35% above the race baseline), Oathbound (join a guild), Moon-Touched (cast a Cosmologist or Druid spell while the three-moon sky boosts it).
@@ -149,7 +151,7 @@ The number one thing Sebastian wants to change from the 30-year-old static MUD: 
 - The world currently reboots daily, so the same curve shape is mapped onto the daily reboot until weekly reboots arrive. meta rotate (builders) starts a fresh meta.
 
 ## 20. Three-Tier Living Monster Ecosystem
-Most games spend nearly all their energy on the player. Reddragon puts real effort into the opponents, inspired by Rain World and its Downpour expansion. Not every monster is smart, or the text log becomes noise.
+Most games spend nearly all their energy on the player. HOLM puts real effort into the opponents, inspired by Rain World and its Downpour expansion. Not every monster is smart, or the text log becomes noise.
 
 - **Tier 0 (Instinct):** vermin, oozes, constructs. They obey day, night and three-moon buffs (undead surge under the Umbral Moon, crimson casters peak under the Crimson Moon), so when you hunt matters.
 - **Tier 1 (Packs and Predators):** roam between nearby rooms, retreat when wounded, call packmates. Werewolves and nocturnal hunters shift with the live moon phases.
@@ -160,7 +162,7 @@ Most games spend nearly all their energy on the player. Reddragon puts real effo
 
 
 ## 21. The 7-Personality Dungeon Master, Sovereign God AI, and Rhyming Reboot Chronicle
-Reddragon's System AI is not just a passive announcer. It is a **Sovereign God AI / Dungeon Master** with its own agenda, cycling deterministically through **7 distinct personalities** every reboot (game/world/dm_persona.py). Regular players are not told bluntly who holds the throne at login; they discover it from NEW ACHIEVEMENT! banners, subtle world hints on meta, and the rhyming omens in chronicle.
+HOLM's System AI is not just a passive announcer. It is a **Sovereign God AI / Dungeon Master** with its own agenda, cycling deterministically through **7 distinct personalities** every reboot (game/world/dm_persona.py). Regular players are not told bluntly who holds the throne at login; they discover it from NEW ACHIEVEMENT! banners, subtle world hints on meta, and the rhyming omens in chronicle.
 
 - **The 7 Dungeon Master Personalities:**
   1. **The Butcher:** dark, bloody, sadistic; loves crits, gore, unarmed brawls, Order of Blood, killstreaks (+5% critical damage).
@@ -175,7 +177,7 @@ Reddragon's System AI is not just a passive announcer. It is a **Sovereign God A
 - **The Reboot Chronicle (chronicle command, game/world/chronicle.py):** all Reboot Chronicles are written in **classical rhyming verse** (rhyming couplets or ABAB quatrains in epic-ballad meter with the Dungeon Master's snarky bite). Part 1 records Last Reboot's Record (First Blood, Darwinistic adaptations, ecosystem fallout, notable deaths); Part 2 delivers Dungeon Crawler Carl style Omens of This Reboot hinting at the active Dungeon Master and hidden mutators without plain spreadsheet numbers.
 
 ## 22. No-Nerf Organic Auto-Balance and Avoiding Ultima Online's 1997 Ecology Collapse
-Ultima Online built an ambitious rabbit-to-dragon ecosystem in 1997 and players wiped it out in 48 hours faster than the simulation could react. Reddragon refuses Blizzard-style patch nerfs that punish clever players; instead, **the world shoots back organically**:
+Ultima Online built an ambitious rabbit-to-dragon ecosystem in 1997 and players wiped it out in 48 hours faster than the simulation could react. HOLM refuses Blizzard-style patch nerfs that punish clever players; instead, **the world shoots back organically**:
 
 - **Let the exploit work once or twice:** pulling a flock of seagulls or a room of baited sewer rats and wiping them with an area spell should feel glorious and earn a NEW ACHIEVEMENT!
 - **Darwinistic Mobs (game/world/combat.py & game/world/monsters.py):** every monster tracks the damage type that killed it (slash, blunt, pierce, unarmed, fire, cold, lightning, arcane, lunar, holy, blood, poison). When it respawns, its scarred hide gains **50% Darwinistic Resistance** to that damage type (stacking to 75% on repeat kills, resetting at reboot), telegraphed in look, consider, and combat hits. Players must swap weapons, mix spells, or change tactics.
@@ -194,7 +196,7 @@ Built in game/world/ecosystem.py and game/commands/ecosystem.py around Illium's 
 - **Soul Alignment:** numeric -100 to +100 axis shown on score (Radiant, Devout, Balanced, Tainted, Abyssal). Killing unholy foes or feeding street dogs lifts Soul toward Radiant; slaying street dogs or innocents drags it toward Abyssal. Protectors peak when Radiant, Order of Blood peaks when Abyssal, and Matter/Shadows favour true Balance.
 
 ## 24. Official North Stars and March 2026 White Paper Gems
-Reddragon's five official creative North Stars:
+HOLM's five official creative North Stars:
 1. **Islands of Myth:** classic MUD pacing, guild Orders, reincarnation, alignment dynamics, and deep text atmosphere.
 2. **Dwarf Fortress:** emergent simulation, living ecosystems, weapon histories, named wounds, and rhyming chronicles.
 3. **Diablo II:** itemization thrill, S-curve loot plateaus, unidentified-gear gold sinks, and build identity.
@@ -239,3 +241,20 @@ Gems folded in from Sebastian's March 2026 Iom2 white paper ("MUD 2026 edition")
 - **Expanded Urban and Wild Food Chain:** Extend the Illium rat, feral cat, and street dog food chain outward into rooftop birds (pigeons, seagulls), cellar vermin, and surrounding wild predators so culling any single tier ripples across both city streets and nearby wilds.
 - **The Cockroach Lair (Diablo II Maggot-Lair Inspired):** Beneath Illium's damp basements lies a claustrophobic network of narrow, single-file masonry tunnels packed with writhing larvae, pulsing egg clutches, giant roaches, and bloated cellar rats. Cockroaches are effectively un-eradicable by ordinary blades alone; clearing an infestation properly requires learning and using a dedicated **flushing skill** (smoke, boiling lye, or alchemical flush) to drive clutches out of the cracks.
 - **Plague and Zombie Outbreak Events:** When urban vermin populations spike unchecked, dynamic **Plague and Zombie Outbreak** world events can erupt, spreading contagion across districts through rats, pigeons, and seagulls acting as live disease vectors until players contain the carriers, purge the nests, or rally Cathedral healers.
+
+## 30. HOLM's Island-Based Archipelago World
+HOLM takes its shape from the Islands of Myth principle Sebastian loves: a world of separate islands, each with its own areas and its own feel.
+
+- **Distinct islands (holms):** HOLM is an archipelago of islands separated by cold, navigable water, shoals, and shifting sandbars. Each island is its own biome, culture, and ecosystem, so a cobbled merchant port on Illium Holm feels nothing like a basalt skerry or a mirrored atoll. Food chains are semi-isolated, so wiping out foxes on one island does not wipe them out on another.
+- **New islands per reboot:** Because the world is an archipelago, each major feature drop can arrive as a new island rising from the mist, a new ferry route opening at the harbor, or a drowned ruin surfacing at low tide. No awkward retcons of existing land.
+- **Seagulls carry plagues across islands:** Flocks of seagulls scavenge Illium's harbor and fly between holms. During a Plague or Zombie Outbreak, infected seagulls carry contagion across open water, turning a local basement outbreak into an archipelago-wide crisis unless players cull the flocks or brew a cure. Low-tide land bridges and merchant ferries (with stowaway rats) are secondary routes.
+- **Three Moons drive Live Tides:** The deterministic three-moon clock (`game/world/celestial.py`) sets the sea level from the Silver, Crimson, and Umbral Moon positions, computed from the server clock with no polling. Low tide and Abyssal Low Tide expose sunken temples, reefs, tidal causeways, and basement sea-tunnels. High tide floods them again, and anyone caught inside must swim, breathe water, or take drowning damage. Coastal rooms state the waterline in meters and warn when the tide turns.
+- **Planned islands:** Illium Holm (live), the Undercroft and Cockroach Keys, the Sunken Causeway and Coral Reefs, Brineholm and Krill Shoals (war fronts), Palindrome Atoll, the Pestilent Skerry, the Umbral Skerry, and the Obsidian Caldera.
+
+## 31. The 3-Tier Intelligence Architecture
+HOLM does not hook every goblin or tavern keeper to an LLM. Intelligence is split into three tiers so the realm feels alive at almost no token cost.
+
+- **Tier 1: Zero-LLM Utility-AI NPCs and Monsters (pure Python).** Creatures and townsfolk act on motivations such as hunger, territory, faction loyalty, fear, and politics. This powers **Warring Territory Fronts** (like the Seals vs. Crabs in Dungeon Crawler Carl): factions push borders back and forth, players pick a side to finish a quest, and beating one side brings consequences such as a plague outbreak or a shift in resources. Innkeepers and tavern hosts stay simple, friendly NPCs.
+- **Tier 2: Zero-LLM Autonomous Player-Bots (pure Python).** The six archetypes (Explorer, Rule-Follower, Grinder, Killer, Chaos Gremlin, Socializer), first built as `tools/bot_swarm.py`, grow into persistent residents so the realm is never empty when Sebastian logs in. They form **Parties** (Islands of Myth style) or hunt solo, worship gods, and banter on a live chat channel.
+- **Tier 3: Cheap or Local LLM Upper Brain for the Sovereign Dungeon Master and the Pantheon Gods only.** The Monarch on the Throne and the Gods hold conflicting agendas, like the friction in Dwarf Fortress, and make unexpected calls with severe consequences.
+- **Guardrail for Tier 3:** The LLM never writes raw game code and never polls every tick. It picks from a fixed menu of structured **Divine Decrees** (shift a mutator, spark a plague, curse a faction, descend to a zone, crown a champion, compose a verse), fired only on dramatic triggers (reboot start, Regicide, Divine Descent, major ecology shifts) or macro intervals, and validated against the Wizards' Bedrock rules.

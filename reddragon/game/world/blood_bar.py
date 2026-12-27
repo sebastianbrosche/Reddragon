@@ -1,5 +1,5 @@
 """
-Dungeon Crawler Carl inspired Blood Bar for Reddragon.
+Dungeon Crawler Carl inspired Blood Bar for HOLM.
 
 Every kill charges a character's Blood Bar from 0% to 100%. Once charged to at
 least 50%, the player can type 'bloodburn' (or 'unleash') in combat to drain

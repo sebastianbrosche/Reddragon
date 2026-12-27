@@ -1,5 +1,5 @@
 """
-Starter crafting recipes for Reddragon, built on Evennia's own crafting contrib
+Starter crafting recipes for HOLM, built on Evennia's own crafting contrib
 (evennia.contrib.game_systems.crafting).
 
 Each recipe is a CraftingRecipe. Ingredients carry a tag in the category

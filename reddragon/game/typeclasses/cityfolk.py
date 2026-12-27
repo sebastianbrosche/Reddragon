@@ -1,5 +1,5 @@
 """
-City folk for Reddragon: Watchmen of Illium and Illium City Guards.
+City folk for HOLM: Watchmen of Illium and Illium City Guards.
 
 They are characters that cannot be puppeted. Looking at one shows its
 description, a framed equipment box of its guard gear, and its condition.

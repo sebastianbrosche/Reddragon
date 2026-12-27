@@ -31,6 +31,7 @@ from commands.prestige import prestige_commands, CmdSkills
 from commands.playground import playground_commands
 from commands.races import race_commands
 from commands.celestial import celestial_commands
+from commands.achievements import achievement_commands
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -71,6 +72,8 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in race_commands():
             self.add(cmd)
         for cmd in celestial_commands():
+            self.add(cmd)
+        for cmd in achievement_commands():
             self.add(cmd)
 
 

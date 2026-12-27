@@ -247,6 +247,12 @@ def _scaled(char, amount, key):
 
     amount = amount * prestige.spell_power_mult(char, key)
     amount = amount * _celestial_mult(char, key)
+    try:
+        from world import achievements
+
+        amount = amount * achievements.spell_mult(char)
+    except Exception:
+        pass
     return max(1, int(round(amount)))
 
 
@@ -258,6 +264,10 @@ def _celestial_mult(char, key):
 
         state = celestial.sky_state()
         bonus, _ = celestial.spell_bonus_for(char, state)
+        from world import reboot_meta
+
+        if bonus > 0:
+            bonus += reboot_meta.celestial_extra()
         mult = 1.0 + bonus
         if key in celestial.PHASE_GATES:
             extra, _ = celestial.sky_empowers(key, state)
@@ -289,6 +299,9 @@ def _celestial_note(char, key):
             extra, text = celestial.sky_empowers(key, state)
             if extra > 1.0:
                 char.msg("|Y%s|n" % text)
+        from world import achievements
+
+        achievements.on_cast(char, key, bonus if celestial.char_guild(char) in celestial.SKY_ATTUNED else 0)
     except Exception:
         from evennia.utils import logger
 

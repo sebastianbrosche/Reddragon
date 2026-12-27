@@ -193,6 +193,30 @@ def start_combat(char, target, announce=True):
     loop.start(ROUND_SECONDS, now=False)
 
 
+def _ach_damage(char, target):
+    try:
+        from world import achievements, reboot_meta
+        return achievements.damage_mult(char, target) * reboot_meta.beast_taken_mult(target)
+    except Exception:
+        return 1.0
+
+
+def _ach_crit(char):
+    try:
+        from world import achievements
+        return achievements.crit_bonus(char)
+    except Exception:
+        return 0.0
+
+
+def _ach_dodge(char):
+    try:
+        from world import achievements
+        return achievements.dodge_bonus(char)
+    except Exception:
+        return 0.0
+
+
 def _player_attacks(char, target, s):
     lines = []
     hits = 0
@@ -213,8 +237,8 @@ def _player_attacks(char, target, s):
         if roll < max(0.06, 0.22 - hit_bonus):
             lines.append(random.choice(DODGE_LINES)[0].format(A="you", D=target.tier_name().capitalize()))
             continue
-        dmg = max(1, int(round(random.randint(low, high) * dmg_mult)))
-        crit = random.random() < 0.08
+        dmg = max(1, int(round(random.randint(low, high) * dmg_mult * _ach_damage(char, target))))
+        crit = random.random() < 0.08 + _ach_crit(char)
         cleaved = cleave > 0 and random.random() < cleave
         if cleaved:
             dmg = int(round(dmg * 1.5))
@@ -261,7 +285,7 @@ def _monster_attacks(char, target, s):
         if roll < 0.15:
             lines.append(random.choice(MISS_LINES)[0].format(A=name, D="you"))
             continue
-        if roll < 0.28 + extra_dodge:
+        if roll < 0.28 + extra_dodge + _ach_dodge(char):
             lines.append(random.choice(DODGE_LINES)[1].format(A=target.tier_name(), D="You"))
             if extra_dodge and roll >= 0.28:
                 prestige.practice(char, "dodge")
@@ -364,8 +388,30 @@ def monster_died(char, target):
         delay = monsters.on_monster_death(target)
     ensure_player_stats(char)
     char.db.kills = int(char.db.kills) + 1
+    unarmed = not any(getattr(o.db, "wielded", False) for o in char.contents)
+    try:
+        from world import achievements, reboot_meta
+
+        bonus = reboot_meta.trailblazer_bonus(char, target)
+        if bonus:
+            extra = int(round(xp * bonus))
+            xp += extra
+            char.msg("|gTrailblazer's Grace: +%d exp for your first kill of this species this reboot.|n" % extra)
+        xm = achievements.xp_mult(char)
+        if xm > 1.0:
+            xp = int(round(xp * xm))
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     char.db.xp = int(char.db.xp) + xp
     char.msg("You receive %d exp." % xp)
+    try:
+        from world import achievements
+
+        achievements.on_kill(char, target, unarmed=unarmed)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     if corpse is not None:
         char.msg("The lifeless body of %s lies on the ground." % (corpse.db.short_name or name))
     try:
@@ -405,6 +451,13 @@ def player_died(char, target):
         spells.restore_sp(char)
     except Exception:
         pass
+    try:
+        from world import achievements
+
+        achievements.on_player_death(char, target)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     guild = guild_entrance()
     if guild is not None:
         char.move_to(guild, quiet=True)

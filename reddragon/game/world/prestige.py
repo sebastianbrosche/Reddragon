@@ -305,7 +305,14 @@ def spell_power_mult(char, key):
 def spell_cost(char, key, base):
     """Spell point cost after spellcraft efficiency (up to 30% cheaper), minimum 1."""
     discount = 0.30 * _m(char, "spellcraft") / 100.0
-    return max(1, int(round(int(base) * (1.0 - discount))))
+    cost = max(1, int(round(int(base) * (1.0 - discount))))
+    try:
+        from world import reboot_meta
+
+        cost = max(1, int(round(cost * reboot_meta.spell_cost_mult())))
+    except Exception:
+        pass
+    return cost
 
 
 def light_seconds(char, base):

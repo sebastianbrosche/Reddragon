@@ -300,6 +300,14 @@ def perform_reboot(reason="scheduled"):
     moment = now_lisbon()
     set_state("reboot_count", number)
     set_state("last_reboot_at", moment.isoformat())
+    try:
+        from world import reboot_meta
+
+        stats_meta = reboot_meta.rotate(reason="daily reboot")
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     set_state("last_reboot_reason", reason)
     if reason == "scheduled":
         set_state("last_reboot_slot", _slot_before(moment).isoformat())

@@ -147,7 +147,16 @@ class CmdFlee(Command):
     def func(self):
         caller = self.caller
         fighting = caller.ndb.combat_target is not None
+        foe = caller.ndb.combat_target if fighting else None
         combat.stop_combat(caller)
+        if foe is not None:
+            try:
+                from world import achievements
+
+                achievements.on_flee(caller, foe)
+            except Exception:
+                from evennia.utils import logger
+                logger.log_trace()
         room = caller.location
         exits = [e for e in (room.exits if room else []) if e.destination is not None]
         if not fighting:

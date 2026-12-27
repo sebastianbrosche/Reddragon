@@ -331,6 +331,12 @@ class CmdJoinGuild(Command):
 
         caller.db.char_class = target
         caller.db.guild_level = 1
+        try:
+            from world import achievements
+
+            achievements.on_join_guild(caller, target)
+        except Exception:
+            pass
         caller.msg(
             "|gThe Guild Master inscribes your name upon the rolls of %s (%s)!|n"
             % (target, P.CLASSES[target]["order"])

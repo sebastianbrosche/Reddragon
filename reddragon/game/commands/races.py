@@ -157,6 +157,12 @@ class CmdRace(Command):
         caller.msg("You stand before the statue of the %s and feel its nature settle over your ghostly form." % race["name"])
         caller.msg(R.format_roll(race, rolled, pcts))
         caller.msg(_prompt())
+        try:
+            from world import achievements
+
+            achievements.on_roll(caller, rolled, pcts, race)
+        except Exception:
+            pass
 
 
 class CmdPickRace(CmdRace):
@@ -190,6 +196,12 @@ class CmdRoll(Command):
         caller.msg(R.format_roll(race, rolled, pcts, title="New stat roll for %s %s" % (
             "an" if race["name"][0] in "AEIOU" else "a", race["name"])))
         caller.msg(_prompt())
+        try:
+            from world import achievements
+
+            achievements.on_roll(caller, rolled, pcts, race)
+        except Exception:
+            pass
 
 
 class CmdAcceptRace(Command):
@@ -233,6 +245,12 @@ class CmdAcceptRace(Command):
             "an" if race["name"][0] in "AEIOU" else "a", race["name"])))
         caller.msg("Hit Points: %d (%d). Spell Points: %d (%d)." % (
             int(caller.db.hp), int(caller.db.max_hp), int(caller.db.sp), int(caller.db.max_sp)))
+        try:
+            from world import achievements
+
+            achievements.on_accept_race(caller, caller.db.stats, pcts, race)
+        except Exception:
+            pass
         if caller.location:
             caller.location.msg_contents("%s takes on the form of %s %s." % (
                 caller.key, "an" if race["name"][0] in "AEIOU" else "a", race["name"]), exclude=[caller])

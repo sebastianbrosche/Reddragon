@@ -125,3 +125,35 @@ A **Cosmologist** is a guild built around the living sky, a calling rarely seen 
 - A zero-token or ultra-cheap heuristic bot swarm (later `tools/bot_swarm.py`) drops 10 to 100 naive bots into the world for an hour.
 - It logs dead ends, confusing prompts, and spots where bots get stuck, so the game stays easy to start and deep at high levels.
 - Use the telemetry to smooth the first hour for newcomers without flattening the depth that veterans enjoy.
+
+## 18. Three-Tier Snarky System AI Achievements ("NEW ACHIEVEMENT!")
+Inspired by Dungeon Crawler Carl, where the System is a sadistic little prick that teases and taunts you when you play badly. Reddragon's System AI announces every feat with a bold NEW ACHIEVEMENT! banner, mocks bad plays and grudgingly rewards absurd feats. Players who prefer short alerts can type snark quiet (and snark on to bring the snark back). Built in Python (game/world/achievements.py), not Blood, because the taunts and triggers are text-heavy and change often.
+
+- **Reboot Achievements (common and snarky):** keyed to the current reboot_id and gone at the next reboot. Examples: Certified Rat Chow (die twice in a row to the same low-level monster, +15% damage against beasts and vermin), First Blood of the Reboot (first kill of the reboot, announced to the realm), Fistfight With Destiny (kill unarmed, +10% unarmed damage), Cursed by the Dice (a stat roll below -15% overall, +2% critical chance), Tactical Cowardice (flee from a Level 1 monster, +5% dodge).
+- **Incarnation Achievements (race or guild bound):** tied to the current race and guild, cleared on reincarnate. Examples: Freak of Nature (accept a race roll with one stat at least +35% above the race baseline), Oathbound (join a guild), Moon-Touched (cast a Cosmologist or Druid spell while the three-moon sky boosts it).
+- **Legendary Achievements (permanent):** ultra-rare feats stamped on the character forever, surviving reboots and reincarnations. Examples: Vermin Nemesis (10 or more kills in one life without dying), Eclipse Walker (cast a spell or win a fight during an eclipse), True Ascendant (complete a True Prestige).
+- **Two-slot equip rule (anti power creep):** Legendary titles and bragging rights stay unlocked forever, but only **2 Legendary Boons** can be equipped at a time (achievements equip / unequip). Veterans gain variety and prestige, never an uncatchable pile of permanent buffs.
+- **Commands:** achievements (aliases ach, boons, titles) lists all three tiers, active boons and the two Legendary slots.
+- **Creative freedom:** future agents may add reboot-seeded pools of achievements whose triggers and rewards change every reboot, so nobody can memorise them.
+
+## 19. The 7-Day Reboot Meta S-Curve and Anti-Gatekeeper Design
+The number one thing Sebastian wants to change from the 30-year-old static MUD: veterans who know everything, sit as gatekeepers of golden knowledge and have no reason to explore. Every reboot should be unique, a **Reboot Meta** that players must discover for themselves.
+
+- **Hidden world mutators:** each reboot rolls 2 or 3 world laws deterministically from the reboot_id (Heavy Iron, Thin Veil, Restless Moons, Hungry Steel, Trailblazer's Grace, Thick Hides). Players see rumours on meta and learn the truth in the field.
+- **The S-curve with a late plateau** (not a last-hour spike, so nobody waits for the buzzer):
+  - **Rush (days 0 to 3.5):** monsters start softer (about 80%) and experience flows fast. Level, explore, scout the meta.
+  - **Escalation (days 3.5 to 5.5):** monsters toughen (110% to 130%) and equipment drop quality climbs sharply.
+  - **Harvest Plateau (days 5.5 to 7):** loot stays at its peak, so a boss party on day 5.5 or 6 pays as well as the final hours.
+  - **Reckoning (final 12 hours):** flavour goes wild instead of bigger percentages: Anchor Bosses may leave their lairs, rare items may drop half-awakened, moons race into alignments.
+- **Anti-gatekeeper tools:** shuffled quest seeds (which NPC holds the clue, which monster carries the key, which room hides the shrine), and an anti-camp Trailblazer bonus for fresh species and rooms nobody has cleared since reboot.
+- The world currently reboots daily, so the same curve shape is mapped onto the daily reboot until weekly reboots arrive. meta rotate (builders) starts a fresh meta.
+
+## 20. Three-Tier Living Monster Ecosystem
+Most games spend nearly all their energy on the player. Reddragon puts real effort into the opponents, inspired by Rain World and its Downpour expansion. Not every monster is smart, or the text log becomes noise.
+
+- **Tier 0 (Instinct):** vermin, oozes, constructs. They obey day, night and three-moon buffs (undead surge under the Umbral Moon, crimson casters peak under the Crimson Moon), so when you hunt matters.
+- **Tier 1 (Packs and Predators):** roam between nearby rooms, retreat when wounded, call packmates. Werewolves and nocturnal hunters shift with the live moon phases.
+- **Tier 2 (Intelligent Factions and Anchor Bosses):** killing an intelligent scout spreads a local rumour. Depending on reputation, the faction flees in terror or ambushes on sight. **Anchor Bosses** such as a Zone Necromancer warp the area while alive, raising or stitching the slain into stronger abominations, until someone kills the Anchor and breaks the effect.
+- **Nemesis Promotion (Shadow of Mordor):** a monster that kills a player is promoted with a title ("Ruk, Slayer of ..."), gains a level and mocks visitors until someone claims the bounty.
+- **Live Food Chain (Rain World):** roaming predators and rival factions fight each other, so a clever newbie can loot the aftermath or lure a predator into an Anchor's lair.
+- **Symmetric sky:** the moons and day cycle buff and weaken monsters just as they buff players, so a Crimson mage avoids places where crimson magic favours the enemy.

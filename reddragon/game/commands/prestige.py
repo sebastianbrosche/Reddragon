@@ -118,6 +118,12 @@ class CmdClass(Command):
             return
         caller.db.char_class = target
         caller.msg("The guild masters inscribe your name upon the rolls of %s (%s)." % (target, P.CLASSES[target]["order"]))
+        try:
+            from world import achievements
+
+            achievements.on_join_guild(caller, target)
+        except Exception:
+            pass
         caller.msg("You are now %s %s. %s" % ("an" if target[0] in "AEIOU" else "a", target, P.CLASSES[target]["desc"]))
         if P.legacies(caller):
             caller.msg("Your Prestige Legacies remain with you: %s." % P.legacy_summary(caller))
@@ -302,6 +308,16 @@ class CmdReincarnate(Command):
             from evennia.utils import logger
 
             logger.log_trace()
+        try:
+            from world import achievements
+
+            had = bool(caller.db.ach_incarnation)
+            achievements.clear_incarnation(caller)
+            caller.msg("Your Incarnation achievements fade with your old life. Reboot and Legendary achievements remain.")
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
 
 
 def _eligible(char):
@@ -414,6 +430,15 @@ class CmdPrestige(Command):
             caller.location.msg_contents("A column of golden flame rises around %s, who emerges reborn as %s." % (
                 caller.key, rank), exclude=[caller])
         caller.msg("Browse all 14 guilds with: guilds. Join one with: join <guild>.")
+        try:
+            from world import achievements
+
+            achievements.clear_incarnation(caller)
+            achievements.on_true_prestige(caller)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
 
 
 def _room_monsters(caller):

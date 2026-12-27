@@ -1,0 +1,270 @@
+Islands of Myth reference log, 27 Dec 2026 (pasted by Sebastian): death, HELL, Charon and the Tunnel of Flame return.
+
+A floating moonflower vine
+
+ga
+[ vine ]: You aren't able to take it.
+[ gold ]: You get 4289 gold coins.
+
+n
+Intersection of Titan and Illuminated [exits: east, north, south and west]
+An Illium City Guard
+A statue of Shirija
+A floating moonflower vine
+
+ka
+You attack Illium City Guard.
+
+--------| New Round |--------
+[ 6] (  0%) You lightly hit Illium City Guard.
+Illium City Guard prepares himself to use a skill.
+[15] (  5%) Illium City Guard eviscerates you in your head.
+[16] (  6%) Illium City Guard catapults you with power delivering a hard hit with his
+    Guard's Shield.
+[15] (  5%) Illium City Guard eviscerates you with his Guard's Sword.
+[15] (  5%) Illium City Guard eviscerates you in your torso with his Guard's Sword.
+
+--------| New Round |--------
+You get a lucky hit!
+[11] (  0%) You slam Illium City Guard.
+You feel like you have scored a new best hit!
+[16] (  6%) Illium City Guard bisects you.
+You dodge Illium City Guard's attack.
+Illium City Guard almost fumbles as he misses you.
+You dodge Illium City Guard's attack.
+
+--------| New Round |--------
+Illium City Guard splits his legs, falls to the ground, and dodges your attack.
+Illium City Guard performs an excellent display of weapon skill.
+[18] (  9%) Illium City Guard splits your torso!
+[16] (  6%) Illium City Guard catapults you with power delivering a hard hit with his
+    Guard's Shield.
+Illium City Guard fumbles and hits himself!
+You spin quickly avoiding Illium City Guard's attack.
+Illium City Guard performs an excellent display of weapon skill.
+[18] (  9%) Illium City Guard splits your head!
+You yell 'Exit stage west'!
+You run away!
+Wisps twirl in the air.
+On Illuminated Road between Gossamer and Titan [exits: east, west and south]
+A floating moonflower vine, (emitting darkness)
+
+You run into the room huffing and puffing.
+
+e
+Illium City Guard says 'Are there are no worthy opponents in this land? You are
+    surely not one, Sebbe.'
+Illium City Guard gets a lucky hit!
+[17] (  8%) Illium City Guard severs you into pieces with his Guard's Sword.
+You try to FLEE!
+You are in SHOCK and CAN NOT MOVE!
+[15] (  5%) Illium City Guard crushes you.
+You flee in terror, east!
+You run away!
+Drawbridge to the Mysterious Castle Hagworth! [exits: north and out]
+
+You run into the room huffing and puffing.
+Drawbridge to the Mysterious Castle Hagworth! [exits: north and out]
+
+wimpy 0
+Wimpy now set to: 0%
+You never flee.
+
+w
+It doesn't seem possible to go that direction.
+
+e
+It doesn't seem possible to go that direction.
+
+s
+It doesn't seem possible to go that direction.
+
+n
+Foyer of the Castle [exits: north and south]
+A crumbling ghost
+A rotting wight
+
+s
+Drawbridge to the Mysterious Castle Hagworth! [exits: north and out]
+
+out
+Illium City Guard recognizes Sebbe and attacks!
+[16] (  6%) Illium City Guard bisects you with his Guard's Sword.
+[15] (  6%) Illium City Guard crushes you.
+Intersection of Titan and Illuminated [exits: east, north, south and west]
+An Illium City Guard
+A statue of Shirija
+A floating moonflower vine
+
+--------| New Round |--------
+Illium City Guard spins quickly avoiding your attack.
+Illium City Guard tumbles between your feet.
+Illium City Guard prepares himself to use a skill.
+You dodge Illium City Guard's attack.
+You spin quickly avoiding Illium City Guard's attack.
+[15] (  6%) Illium City Guard eviscerates you.
+You wish your wounds would stop BLEEDING!
+Illium City Guard fails to hit you.
+
+--------| New Round |--------
+[ 6] (  0%) You lightly hit Illium City Guard.
+Illium City Guard performs an excellent display of weapon skill.
+[17] (  8%) Illium City Guard severs you into pieces.
+You are about to DIE!
+[16] (  6%) Illium City Guard catapults you with power delivering a hard hit with his
+    Guard's Shield.
+You wish your wounds would stop BLEEDING!
+You are about to DIE!
+Illium City Guard slips and misses you.
+[16] (  6%) Illium City Guard bisects you.
+You fall to the ground DEAD!
+[death]: Sebbe died (Illium City Guard).
+You drop to the ground with an audible Thump.
+Your corpse is sucked away.
+You land in HELL.
+HELL [exits: east, west and south]
+    Hot FLAMES welcome you to
+
+      ___ ______________.____    .____
+     /   |   \_   _____/|    |   |    |
+    /    ~    \    __)_ |    |   |    |
+    \    Y    /        \|    |___|    |___
+     \___|_  /_______  /|_______ \_______ \
+           \/        \/         \/       \/
+
+Flames lick up around you as you land in the fiery pits of the underworld.
+Screams of pain and anguish echo all around you, though you can see no one
+through the flames. Though you are dead, your hair crackles and your skin
+burns. Welcome to the afterlife!
+
+There are some oddly purple flames to the southwest, while a simple sign reads,
+'You may pray to kreativ for a free resurrection.'
+
+Lucifer Morningstar
+
+la Lucifer
+Standing here in all his splendor, welcoming you to your monstrous eternity, is
+Satan.  His glowing golden curls frame his perfect choir boy face. His rosy
+complexion and crystal blue eyes give him the face of an angel. He is dressed
+in a red cloak, and the only sign of his fall from grace are the hideous
+bat-like wings that protrude from his back. He looks like he is plotting his
+revenge.. but that must be your imagination playing games with you.
+
+e
+Hall of Resurrection [exits: west]
+
+l
+Hall of Resurrection [exits: west]
+ This hall is filled with the souls of those not yet ready to die; here they
+will burn for eternity. They wait for a second chance; or a redemption of
+sorts. They pray to the powerful clerics of the living to revive them to their
+old bodies and their old lives. Until such a time, here they sit waiting in
+flames.
+
+w
+Lucifer Morningstar sneers at you and says, 'Enjoy your stay'.
+HELL [exits: east, west and south]
+Lucifer Morningstar
+
+n
+It doesn't seem possible to go that direction.
+
+w
+Hall of Reincarnation [exits: east]
+
+l
+Hall of Reincarnation [exits: east]
+ This is the hall for souls who no longer want their old lives, their old
+bodies, or their old abilities. Their screams can be heard as they are ripped
+from hell and thrust into a new fresh body. Ripped from the body they knew, and
+were comfortable in, to become awkward in a body never before known to them.
+Here they wait, for a rebirth.
+
+e
+Lucifer Morningstar sneers at you and says, 'Enjoy your stay'.
+HELL [exits: east, west and south]
+Lucifer Morningstar
+
+s
+Docks of the River Acheron [exits: north]
+A longboat floating at the end of the dock.
+Standing on the longboat:
+  Charon, the Ferryman
+
+la ferryman
+A stooped figure is hunched over in his boat. His cloaks are tattered and his
+rowing stick is slowly rotting. As he looks up at you, you see his face is that
+of a skull covered with a film of skin. A red glow emanates from his eye
+sockets and he beckons you to step aboard.
+
+embark
+Get serious.
+
+talk to ferryman
+Charon tells you: I am capable of returning you to the Land of the Living, for
+    a fee of course.  Please enter/board my boat if you wish to return to the
+    living.
+
+enter boat
+You step onto the longboat.
+The boat drifts off slowly into the fog.
+
+Charon, the Ferryman leans on his rowing stick.
+
+The fog begins to thin as you near the other side.
+
+You feel a slight bump as the boat comes to rest.
+Charon, the Ferryman sneers, 'Until we meet again mortal.....
+Charon, the Ferryman reaches out and touches Sebbe...
+You shiver
+You feel drained.
+You step from the boat.
+
+l
+Edge of Life [exits: east]
+ You stand on a creaking dock. At one end of the dock is the place where Charon
+stops to drop people off, and at the other a glowing red tunnel. All you have
+to do is make it through that tunnel, and the blood of life will rush through
+your veins once more, but the horrors that can be seen in there, the pain and
+suffering....is it worth it?
+
+e
+Tunnel of Flame [exits: east and west]
+
+l
+Tunnel of Flame [exits: east and west]
+ Vines of red death seep down the walls. Burning coals warm the floors. And the
+screams of the tortured ring out. On the wall visions of death linger. Images
+line the walls.
+
+e
+Tunnel of Flame [exits: east and west]
+
+l
+Tunnel of Flame [exits: east and west]
+ You hear faint screaming in this portion of the tunnel. The tunnel is slightly
+warmer than the outside air. The images on the walls depict graphic scenes.
+
+e
+Tunnel of Flame [exits: east and west]
+
+l
+Tunnel of Flame [exits: east and west]
+ The tunnel is cool here, very similiar to the outside temperature of the Land
+of the Living. Images line the walls. To the east is the way out, the tunnel
+continues deeper to the west.
+
+e
+Tunnel of Flame [exits: east and west]
+
+l
+Tunnel of Flame [exits: east and west]
+ This tunnel radiates evil. To the east is the way out, to the west the tunnel
+descends into the darkness below.
+
+e
+You enter the land of the living once more.
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+Formula: Feet: Lesser Dexterity lies at your feet.
+Formula: Chest: Lesser Mana lies here.

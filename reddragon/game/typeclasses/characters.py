@@ -79,6 +79,14 @@ class Character(DefaultCharacter):
             from evennia.utils import logger
 
             logger.log_trace()
+        try:
+            from world import hell_overhaul
+
+            hell_overhaul.on_enter_room(self, source_location)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
 
     def at_post_unpuppet(self, account, session=None, **kwargs):
         from commands.autowalk import stop_autopilot

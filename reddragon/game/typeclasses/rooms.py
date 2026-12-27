@@ -150,6 +150,35 @@ def _illium_appearance(self, looker, **kwargs):
     return chr(10).join(parts)
 
 
+def _hell_appearance(self, looker, **kwargs):
+    """Islands of Myth style room view for Hell: 'HELL [exits: east, west and south]'."""
+    header = "%s [exits: %s]" % (self.key, _join_exits(illium_exit_names(self)))
+    parts = [header]
+    brief = bool(looker and getattr(looker.ndb, "reddragon_brief", False))
+    desc = self.db.desc
+    if desc and not brief:
+        parts.append(desc)
+    contents = [o for o in self.contents if not _is_exit(o) and o != looker]
+    boat = next((o for o in contents if o.tags.has("hell_longboat", category="hell_prop")), None)
+    chars = []
+    for o in contents:
+        if looker and not o.access(looker, "view"):
+            continue
+        if o is boat:
+            parts.append("A longboat floating at the end of the dock.")
+        elif _is_character(o) or o.attributes.get("hell_npc"):
+            chars.append(o)
+        else:
+            parts.append(o.get_display_name(looker))
+    on_boat = [c for c in chars if boat is not None and c.attributes.get("stands_on_longboat")]
+    others = [c for c in chars if c not in on_boat]
+    parts.extend(c.get_display_name(looker) for c in others)
+    if on_boat:
+        parts.append("Standing on the longboat:")
+        parts.extend("  " + c.get_display_name(looker) for c in on_boat)
+    return chr(10).join(parts)
+
+
 _default_room_appearance = Room.return_appearance
 
 
@@ -157,6 +186,8 @@ def _return_appearance(self, looker, **kwargs):
     if (self.attributes.get("illium_room") or self.attributes.get("map_zone") == "illium"
             or self.attributes.get("undercroft_room")):
         return _illium_appearance(self, looker, **kwargs)
+    if self.tags.has(category="hell_id"):
+        return _hell_appearance(self, looker, **kwargs)
     text = _default_room_appearance(self, looker, **kwargs)
     glow = _light_line(looker)
     if glow:

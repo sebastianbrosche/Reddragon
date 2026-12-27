@@ -42,7 +42,7 @@ class PackTests(unittest.TestCase):
         self.assertEqual(hell.validate(), [])
 
     def test_room_count_and_hidden(self):
-        self.assertTrue(14 <= len(hell.ROOMS) <= 18)
+        self.assertTrue(14 <= len(hell.ROOMS) <= 24)
         hidden = hell.hidden_rooms()
         self.assertEqual(len(hidden), 2)
         for r in hidden:
@@ -52,8 +52,8 @@ class PackTests(unittest.TestCase):
 
     def test_named_rooms_present(self):
         titles = " | ".join(r["title"] for r in hell.ROOMS)
-        for name in ("Ashen Crossroads", "Hall of Resurrection", "Chamber of Reincarnation",
-                     "Cinder Ferry Landing", "Ember Causeway", "Vault of Unpaid Oaths",
+        for name in ("HELL", "Hall of Resurrection", "Hall of Reincarnation",
+                     "Docks of the River Acheron", "Edge of Life", "Tunnel of Flame", "Ember Causeway", "Vault of Unpaid Oaths",
                      "Bridge of Ash", "Sunken Reliquary", "Ferryman's Pier",
                      "Pit of Quiet Regret", "Cleric's Cloister", "Loom of Second Skins"):
             self.assertIn(name, titles)
@@ -61,7 +61,7 @@ class PackTests(unittest.TestCase):
     def test_hub_directions(self):
         hub = hell.rooms_by_id()["hell_hub"]["exits"]
         self.assertEqual(hub["east"], "hell_resurrection")
-        self.assertEqual(hub["north"], "hell_reincarnate")
+        self.assertEqual(hub["west"], "hell_reincarnate")
         self.assertEqual(hub["south"], "hell_ferry")
 
     def test_exits_bidirectional_and_known(self):
@@ -73,7 +73,7 @@ class PackTests(unittest.TestCase):
 
     def test_all_rooms_reachable(self):
         rooms = hell.rooms_by_id()
-        seen, stack = set(), ["hell_hub"]
+        seen, stack = set(), ["hell_hub", "hell_edge_of_life"]
         while stack:
             cur = stack.pop()
             if cur in seen:
@@ -94,8 +94,8 @@ class PackTests(unittest.TestCase):
     def test_npcs_quests_guardians(self):
         self.assertTrue(3 <= len(hell.NPCS) <= 5)
         names = [n["short"] for n in hell.NPCS]
-        for n in ("Soul-Mender", "Loom-Keeper", "Ferryman"):
-            self.assertIn(n, names)
+        for n in ("Soul-Mender", "Loom-Keeper", "Charon"):
+            self.assertIn(n, names + [a for m in hell.NPCS for a in m['aliases']] + [m['short'] for m in hell.NPCS])
         self.assertEqual(len(hell.QUESTS), 2)
         self.assertGreaterEqual(len(hell.GUARDIANS), 3)
         rooms = hell.rooms_by_id()

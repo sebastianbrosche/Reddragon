@@ -25,6 +25,15 @@ def _room_monsters(caller):
 
 def _find_monster(caller, text):
     pool = _room_monsters(caller)
+    try:
+        from world import hell_overhaul
+
+        if caller.location:
+            for o in caller.location.contents:
+                if o not in pool and hell_overhaul.is_city_guard(o):
+                    pool.append(hell_overhaul.make_guard_fightable(o))
+    except Exception:
+        pass
     if not text:
         return (pool[0] if pool else None), None
     obj, err, q = resolve(caller, text, pool)

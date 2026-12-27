@@ -21,6 +21,9 @@ def gear_box(rows):
 class CityNPC(Character):
     """A stationary city NPC with a fixed equipment display."""
 
+    def tier_name(self):
+        return self.db.short_name or self.key
+
     def return_appearance(self, looker, **kwargs):
         lines = [self.db.desc or "You see nothing special."]
         gear = self.db.gear or []

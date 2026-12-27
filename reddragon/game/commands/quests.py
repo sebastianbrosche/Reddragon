@@ -72,6 +72,17 @@ class CmdTalk(Command):
                 target = cand
                 topic = " ".join(words[split:])
                 break
+        if target is not None and ("ferryman" in (target.key or "").lower()
+                                   or "ferryman" in [a.lower() for a in target.aliases.all()]):
+            try:
+                from commands.v5_commands import try_ferryman_request
+
+                if try_ferryman_request(caller, topic):
+                    return
+            except Exception:
+                from evennia.utils import logger
+
+                logger.log_trace()
         if target is not None and not is_quest_giver(target):
             try:
                 from world.city_quests import handle_talk

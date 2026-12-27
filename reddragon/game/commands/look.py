@@ -104,7 +104,7 @@ class CmdReddragonLook(CmdLook):
     """
 
     key = "look"
-    aliases = ["l", "ls", "la", "examine", "ex"]
+    aliases = ["l", "ls", "examine", "ex"]  # la belongs to the character sheet command (commands/stats_commands.py)
     locks = "cmd:all()"
 
     def func(self):

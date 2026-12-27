@@ -1796,7 +1796,33 @@ class CmdScales(Command):
 
 class CmdFerryAlias(CmdFerry):
     key = "ferry"
-    aliases = []
+    aliases = ["embark", "cross", "ride", "passage"]
+
+
+def _at_cinder_ferry(caller):
+    """True when the caller is a soul in Hell."""
+    from world import hell_overhaul
+
+    return hell_overhaul.is_dead_soul(caller)
+
+
+def mentions_ferryman(text):
+    low = (text or "").lower()
+    return any(w in low for w in ("ferryman", "ferry man", "boatman", "charon"))
+
+
+def try_ferryman_request(caller, text=""):
+    """Talking to Charon explains the toll; asking for passage boards the longboat."""
+    if not _at_cinder_ferry(caller):
+        return False
+    from world import hell_overhaul
+
+    low = (text or "").lower()
+    if any(w in low for w in ("passage", "cross", "boat", "ride", "take me")):
+        hell_overhaul.start_crossing(caller, 0)
+    else:
+        caller.msg(hell_overhaul.charon_talk(caller))
+    return True
 
 
 def v5_commands():

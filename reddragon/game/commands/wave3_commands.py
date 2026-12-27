@@ -378,6 +378,10 @@ class CmdFerry(_HellExit):
                 self.caller.msg("Offer how many Moon-Silt? Use: ferry <number>.")
                 return
             qty = int(arg)
+        from world import hell_overhaul
+
+        hell_overhaul.start_crossing(self.caller, qty)
+        return
         res = _hell().take_ferry(self.caller, qty)
         if not res.get("ok"):
             self.caller.msg(res["message"])

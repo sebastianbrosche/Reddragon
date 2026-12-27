@@ -40,6 +40,8 @@ walking.
 
 import os
 
+from world.hell_overhaul import HELL_ASCII, HELL_PROSE  # noqa: E402
+
 AREA_ID = "hell"
 AREA_NAME = "Hell: The Ashen Underworld"
 ISLAND = "hell"
@@ -139,9 +141,9 @@ def _room(rid, title, desc, exits, width_m, ceiling_m, enclosure,
 
 ROOMS = [
     _room(
-        "hell_hub", "The Ashen Crossroads, Gates of Hell",
-        "You wake on warm grey ash beneath a vault of black stone so high it is lost in smoke. Three great arches of polished obsidian rise from the crossroads, each carved with a single word in letters of dull gold: RESURRECTION to the east, REINCARNATION to the north, and PASSAGE to the south. Rivers of slow embers run in channels on either side of the square, and iron shade-braziers burn with pale blue flames that whisper names as you pass. The ash is soft underfoot, and the air smells of cold stone and burnt cedar. The crossroads is about 30 m across, roofed some 40 m overhead. West, a long causeway of black basalt leads away between the ember rivers.",
-        {"east": "hell_resurrection", "north": "hell_reincarnate", "south": "hell_ferry", "west": "hell_ember_causeway"},
+        "hell_hub", "HELL",
+        HELL_ASCII.replace("|", "||") + "\n\n" + HELL_PROSE,
+        {"east": "hell_resurrection", "west": "hell_reincarnate", "south": "hell_ferry"},
         30.0, 40.0, "cavernous", sound_mask="murmur", sight_mask="smoke", terrain="ashen plaza",
         ambient=["A shade-brazier whispers a name, and it might be yours.", "Embers drift upward from the channels like slow orange snow.", "Somewhere far off, a bell tolls once and is swallowed by the dark."],
         details={"arches": "The obsidian arches are smooth as glass. Each bears one word in dull gold: RESURRECTION, REINCARNATION and PASSAGE.",
@@ -152,7 +154,7 @@ ROOMS = [
     ),
     _room(
         "hell_resurrection", "Hall of Resurrection",
-        "Tall columns of white marble rise on both sides of a long hall, each wound with a garland of dried silver leaves. At the far end stands a stone font filled with clear, still water that glows faintly from within. Beside it waits the Soul-Mender, a solemn figure in grey robes, hands folded, patient as the stone itself. The hall is about 18 m long and 8 m wide, with a vaulted ceiling 12 m above. West returns to the Ashen Crossroads, and east an arched doorway opens into a quiet cloister. To be restored to life, ask the Soul-Mender to resurrect you.",
+        "This hall is filled with the souls of those not yet ready to die; here they will burn for eternity. They wait for a second chance, or a redemption of sorts. They pray to the powerful clerics of the living to revive them to their old bodies and their old lives. Until such a time, here they sit waiting in flames. Tall columns of white marble rise on both sides of a long hall, each wound with a garland of dried silver leaves. At the far end stands a stone font filled with clear, still water that glows faintly from within. Beside it waits the Soul-Mender, a solemn figure in grey robes, hands folded, patient as the stone itself. The hall is about 18 m long and 8 m wide, with a vaulted ceiling 12 m above. West returns to HELL, and east an arched doorway opens into a quiet cloister. To be restored to life, type resurrect (or res, revive, rise).",
         {"west": "hell_hub", "east": "hell_cleric_cloister"},
         8.0, 12.0, "hall", terrain="marble hall",
         ambient=["Water drips once into the font, though its surface stays perfectly still.", "The Soul-Mender murmurs a prayer too soft to follow."],
@@ -183,9 +185,9 @@ ROOMS = [
         hidden=True, hidden_hint="In the Cleric's Cloister, look behind the row of lamps and go down through the crack in the wall.",
     ),
     _room(
-        "hell_reincarnate", "Chamber of Reincarnation",
-        "The chamber is round, its walls hung with countless threads of every colour, stretching from the floor into darkness above like the strings of an enormous loom. In the centre stands a great wooden frame where the Loom-Keeper works, a tall, thin figure with fingers stained in dye, weaving a shape that looks very much like a sleeping body. Bolts of woven skin and fur rest on stone tables, waiting. The chamber is about 14 m across, and the threads vanish upward beyond sight. South returns to the Ashen Crossroads, east a doorway hung with thread leads to the Loom of Second Skins, and west a passage opens toward a vault. To take a fresh body, ask the Loom-Keeper to reincarnate you.",
-        {"south": "hell_hub", "east": "hell_loom", "west": "hell_vault_oaths"},
+        "hell_reincarnate", "Hall of Reincarnation",
+        "This is the hall for souls who no longer want their old lives, their old bodies, or their old abilities. Their screams can be heard as they are ripped from hell and thrust into a new fresh body. Ripped from the body they knew, and were comfortable in, to become awkward in a body never before known to them. Here they wait, for a rebirth. The chamber is round, its walls hung with countless threads of every colour, stretching from the floor into darkness above like the strings of an enormous loom. In the centre stands a great wooden frame where the Loom-Keeper works, a tall, thin figure with fingers stained in dye, weaving a shape that looks very much like a sleeping body. Bolts of woven skin and fur rest on stone tables, waiting. The chamber is about 14 m across, and the threads vanish upward beyond sight. East returns to HELL, north a doorway hung with thread leads to the Loom of Second Skins, and west a passage opens toward a vault. A fresh body is woven only by a live experienced Healer, who casts reborn or reincarnate on you here.",
+        {"east": "hell_hub", "north": "hell_loom", "west": "hell_vault_oaths"},
         14.0, None, "cavernous", sound_mask="murmur", terrain="loom chamber",
         ambient=["The threads hum faintly, like a harp played in another room.", "The Loom-Keeper's shuttle clicks back and forth without pause."],
         details={"threads": "Each thread is a life. Some are bright and new, others faded and frayed.",
@@ -195,8 +197,8 @@ ROOMS = [
     ),
     _room(
         "hell_loom", "Loom of Second Skins",
-        "Rows of smaller looms fill this long workshop, each holding a half-finished body: a scaled arm here, a furred shoulder there, a pair of folded wings waiting for their owner. Spools of thread in the colours of every race of the realm hang from pegs along the walls. The air smells of dye, wool and warm wax. The workshop is about 16 m long and 6 m wide, roofed 5 m above. West returns to the Chamber of Reincarnation. High on the north wall, a ladder of knotted thread climbs into a dark opening.",
-        {"west": "hell_reincarnate", "up": "hell_pattern_loft"},
+        "Rows of smaller looms fill this long workshop, each holding a half-finished body: a scaled arm here, a furred shoulder there, a pair of folded wings waiting for their owner. Spools of thread in the colours of every race of the realm hang from pegs along the walls. The air smells of dye, wool and warm wax. The workshop is about 16 m long and 6 m wide, roofed 5 m above. South returns to the Hall of Reincarnation. High on the north wall, a ladder of knotted thread climbs into a dark opening.",
+        {"south": "hell_reincarnate", "up": "hell_pattern_loft"},
         6.0, 5.0, "hall", terrain="workshop",
         ambient=["A half-finished hand on a loom twitches its fingers.", "Spools rattle softly on their pegs."],
         details={"bodies": "The half-finished bodies are beautiful in a strange way, like statues waiting to wake.",
@@ -215,7 +217,7 @@ ROOMS = [
     ),
     _room(
         "hell_vault_oaths", "Vault of Unpaid Oaths",
-        "Iron shelves line this cold vault from floor to ceiling, stacked with scrolls, sealed letters and knotted cords, each one a promise made in life and never kept. Some shelves sag under the weight. A heavy iron desk stands in the middle, where the Oath Warden sits recording new arrivals in a book as thick as a shield. The vault is about 12 m long and 7 m wide, with a ceiling 6 m above. East returns to the Chamber of Reincarnation, and south a passage leads to a basalt causeway.",
+        "Iron shelves line this cold vault from floor to ceiling, stacked with scrolls, sealed letters and knotted cords, each one a promise made in life and never kept. Some shelves sag under the weight. A heavy iron desk stands in the middle, where the Oath Warden sits recording new arrivals in a book as thick as a shield. The vault is about 12 m long and 7 m wide, with a ceiling 6 m above. East returns to the Hall of Reincarnation, and south a passage leads to a basalt causeway.",
         {"east": "hell_reincarnate", "south": "hell_ember_causeway"},
         7.0, 6.0, "hall", terrain="vault",
         ambient=["Scrolls rustle on the shelves as if someone were reading them.", "The Oath Warden's pen scratches steadily."],
@@ -225,8 +227,8 @@ ROOMS = [
     ),
     _room(
         "hell_ember_causeway", "The Ember Causeway",
-        "A long causeway of black basalt runs between two channels of glowing embers, and the heat rises in shimmering waves. Statues of hooded mourners stand at intervals along the edges, their faces worn away. Ash drifts across the stones and gathers in the cracks. The causeway is about 5 m wide and open to the smoky dark above. East leads to the Ashen Crossroads, north a passage climbs to an iron vault, and south the causeway ends at a narrow bridge.",
-        {"east": "hell_hub", "north": "hell_vault_oaths", "south": "hell_bridge_ash"},
+        "A long causeway of black basalt runs between two channels of glowing embers, and the heat rises in shimmering waves. Statues of hooded mourners stand at intervals along the edges, their faces worn away. Ash drifts across the stones and gathers in the cracks. The causeway is about 5 m wide and open to the smoky dark above. East a worn path climbs to the Pit of Quiet Regret, north a passage climbs to an iron vault, and south the causeway ends at a narrow bridge.",
+        {"east": "hell_pit_regret", "north": "hell_vault_oaths", "south": "hell_bridge_ash"},
         5.0, None, "open", sight_mask="smoke", terrain="basalt causeway", safe=False,
         ambient=["The embers crackle and pop in the channels.", "Heat prickles your skin."],
         details={"statues": "The mourner statues have no faces left, only smooth hollows where features once were."},
@@ -252,8 +254,8 @@ ROOMS = [
         hooks=["hell_guardian", "treasure"],
     ),
     _room(
-        "hell_ferry", "The Cinder Ferry Landing",
-        "A stone quay juts over a wide, slow river of dark water veined with glowing cinders. A flat-bottomed ferry of black wood is tied to an iron post, and beside it stands the Ferryman, tall and hooded, holding a long pole and a shallow bowl for payment. Pale crystals of Moon-Silt glint in the bowl, left by souls who bargained for an easier crossing. The landing is about 15 m wide, open to the smoky dark. North returns to the Ashen Crossroads, east a wooden pier runs along the river, and west a worn path leads down into a hollow. To cross at once, ask the Ferryman for passage.",
+        "hell_ferry", "Docks of the River Acheron",
+        "A stone quay juts over the wide, slow River Acheron, its dark water veined with glowing cinders. A longboat of black wood floats at the end of the dock, and Charon, the Ferryman, stands in it, stooped over his rowing stick. A shallow bowl of pale Moon-Silt crystals rests at his feet, left by souls who bargained for an easier crossing. The docks are about 15 m wide, open to the smoky dark. North, worn steps climb back to HELL, east a wooden pier runs along the river, and west a worn path leads down into a hollow. Talk to the Ferryman to hear his price, then enter boat, board or embark. To cross at once, type ferry (or ask the Ferryman for passage).",
         {"north": "hell_hub", "east": "hell_ferryman_pier", "west": "hell_pit_regret"},
         15.0, None, "open", sound_mask="murmur", sight_mask="smoke", terrain="cinder quay",
         ambient=["The dark river laps against the quay with a hiss of cooling cinders.", "The Ferryman taps the pole once against the stones."],
@@ -265,7 +267,7 @@ ROOMS = [
     ),
     _room(
         "hell_ferryman_pier", "Ferryman's Pier",
-        "A weathered wooden pier runs along the cinder river, its planks dark with age. Coils of rope, spare poles and a small hut of black timber stand along it, and lanterns of blue flame hang from posts. From here the river stretches away into the smoke, carrying distant ferries whose lanterns bob like stars. The pier is about 4 m wide and 25 m long. West returns to the Cinder Ferry Landing.",
+        "A weathered wooden pier runs along the cinder river, its planks dark with age. Coils of rope, spare poles and a small hut of black timber stand along it, and lanterns of blue flame hang from posts. From here the river stretches away into the smoke, carrying distant ferries whose lanterns bob like stars. The pier is about 4 m wide and 25 m long. West returns to the Docks of the River Acheron.",
         {"west": "hell_ferry"},
         4.0, None, "open", sight_mask="smoke", terrain="wooden pier",
         ambient=["Lanterns creak on their posts.", "A distant ferry bell rings across the river."],
@@ -275,12 +277,54 @@ ROOMS = [
     ),
     _room(
         "hell_pit_regret", "Pit of Quiet Regret",
-        "A worn path descends into a shallow hollow where grey shades sit in silence on the stones, heads bowed, remembering things they left undone. No one speaks here, and even footsteps seem muffled. A few shades look up as you pass, then look away again. The hollow is about 12 m across, open to the smoky dark. East climbs back to the Cinder Ferry Landing.",
-        {"east": "hell_ferry"},
+        "A worn path descends into a shallow hollow where grey shades sit in silence on the stones, heads bowed, remembering things they left undone. No one speaks here, and even footsteps seem muffled. A few shades look up as you pass, then look away again. The hollow is about 12 m across, open to the smoky dark. East climbs back to the Docks of the River Acheron, and west a worn path leads down to the Ember Causeway.",
+        {"east": "hell_ferry", "west": "hell_ember_causeway"},
         12.0, None, "open", sound_mask="muffled", sight_mask="smoke", terrain="ash hollow", safe=False,
         ambient=["A shade sighs, very softly.", "The silence here feels heavy, like deep snow."],
         details={"shades": "The shades are faint and grey. Their faces are calm but sad, lost in memory."},
         hooks=["hell_guardian", "quest_giver"],
+    ),
+    _room(
+        "hell_edge_of_life", "Edge of Life",
+        "You stand on a creaking dock. At one end of the dock is the place where Charon stops to drop people off, and at the other a glowing red tunnel. All you have to do is make it through that tunnel, and the blood of life will rush through your veins once more, but the horrors that can be seen in there, the pain and suffering, is it worth it?",
+        {"east": "hell_tunnel_1"},
+        12.0, None, "open", sound_mask="murmur", sight_mask="smoke", terrain="creaking dock",
+        ambient=["The dock creaks underfoot, though no water moves below it.", "A red glow pulses from the tunnel mouth to the east."],
+        details={"tunnel": "The tunnel mouth glows dull red, and warm air breathes out of it like a sleeping beast."},
+        hooks=["return_walk", "safe_hub"],
+    ),
+    _room(
+        "hell_tunnel_1", "Tunnel of Flame",
+        "Vines of red death seep down the walls. Burning coals warm the floors. And the screams of the tortured ring out. On the wall visions of death linger. Images line the walls.",
+        {"west": "hell_edge_of_life", "east": "hell_tunnel_2"},
+        3.0, 3.0, "tunnel", sound_mask="loud", terrain="flame tunnel",
+        ambient=["A scream rises somewhere ahead and fades into the crackle of coals."],
+        hooks=["return_walk", "safe_hub"],
+    ),
+    _room(
+        "hell_tunnel_2", "Tunnel of Flame",
+        "You hear faint screaming in this portion of the tunnel. The tunnel is slightly warmer than the outside air. The images on the walls depict graphic scenes.",
+        {"west": "hell_tunnel_1", "east": "hell_tunnel_3"},
+        3.0, 3.0, "tunnel", terrain="flame tunnel",
+        ambient=["Faint screams drift along the tunnel, too distant to place."],
+        hooks=["return_walk", "safe_hub"],
+    ),
+    _room(
+        "hell_tunnel_3", "Tunnel of Flame",
+        "The tunnel is cool here, very similar to the outside temperature of the Land of the Living. Images line the walls. To the east is the way out, the tunnel continues deeper to the west.",
+        {"west": "hell_tunnel_2", "east": "hell_tunnel_4"},
+        3.0, 3.0, "tunnel", terrain="flame tunnel",
+        ambient=["Cool air drifts in from the east, smelling of rain and stone.", "The images on the walls seem to watch you pass."],
+        hooks=["return_walk", "safe_hub"],
+    ),
+    _room(
+        "hell_tunnel_4", "Tunnel of Flame",
+        "This tunnel radiates evil. To the east is the way out, to the west the tunnel descends into the darkness below. Step east and you enter the land of the living once more.",
+        {"west": "hell_tunnel_3"},
+        3.0, 3.0, "tunnel", sight_mask="dim", terrain="flame tunnel",
+        ambient=["A pale light glimmers at the eastern end of the tunnel."],
+        details={"light": "The light to the east is daylight, faint but real."},
+        hooks=["return_walk", "return_to_life", "safe_hub"],
     ),
 ]
 
@@ -304,7 +348,7 @@ MONSTERS = [
              "hell_reincarnate", 40, 2000, (0, 0), 0, "weaves",
              "The Loom-Keeper is tall and thin, with fingers stained in every colour of dye. They weave fresh bodies for souls who wish to return in a new shape, and they never hurry.",
              behavior={"npc": True, "service": "reincarnate", "peaceful": True}, flags=["npc", "peaceful", "death_service"]),
-    _monster("ferryman", "the Ferryman", "Ferryman", ["ferryman", "ferry man", "boatman"],
+    _monster("ferryman", "Charon, the Ferryman", "Charon", ["ferryman", "ferry man", "boatman", "charon"],
              "hell_ferry", 40, 2000, (0, 0), 0, "poles the ferry",
              "The Ferryman is tall and hooded, wrapped in a cloak the colour of cinders. One long grey hand holds a pole, the other a shallow bowl for payment. The Ferryman accepts Moon-Silt gladly.",
              behavior={"npc": True, "service": "ferry", "peaceful": True, "accepts": MOON_SILT_ID}, flags=["npc", "peaceful", "death_service"]),
@@ -599,7 +643,7 @@ def enter_hell(character, death_site=None, killer=None):
         "action": "enter_hell",
         "room": ARRIVAL_ROOM,
         "death_site": death_site,
-        "message": "Darkness takes you. You wake on warm grey ash at the Ashen Crossroads, beneath the obsidian arches of the Gates of Hell. East lies the Hall of Resurrection, north the Chamber of Reincarnation, and south the Cinder Ferry Landing.",
+        "message": "Darkness takes you. You land in HELL. East lies the Hall of Resurrection, west the Hall of Reincarnation, and south the Docks of the River Acheron.",
         "options": get_hell_options(character),
     }
 
@@ -801,12 +845,12 @@ def get_hell_options(character):
              "destination": RETURN_ROOM, "speed": "slow and solemn",
              "summary": "Return to %s with a small penalty and all your gear." % RETURN_ROOM_NAME},
             {"key": "reincarnate", "command": "reincarnate", "room": REINCARNATION_ROOM,
-             "direction": "north", "attendant": "the Loom-Keeper", "name": "Chamber of Reincarnation",
+             "direction": "west", "attendant": "the Loom-Keeper", "name": "Hall of Reincarnation",
              "penalty_pct": REINCARNATION_PENALTY_PCT, "xp_cost": rei_actual, "xp_planned": rei_planned,
              "destination": RETURN_ROOM, "races": available_races(character),
              "summary": "Take a fresh body, of your own race or a new one, for a moderate cost. True Prestige, Task Points, Wishes and Legacy items stay."},
             {"key": "ferry", "command": "ferry", "room": FERRY_ROOM,
-             "direction": "south", "attendant": "the Ferryman", "name": "The Cinder Ferry Landing",
+             "direction": "south", "attendant": "Charon, the Ferryman", "name": "Docks of the River Acheron",
              "penalty_pct": FERRY_PENALTY_PCT, "xp_cost": fer_actual, "xp_planned": fer_planned,
              "penalty_pct_with_silt": silt_pct, "xp_cost_with_silt": silt_actual,
              "moon_silt_usable": usable, "destination": ferry_dest, "speed": "instant",
@@ -830,7 +874,8 @@ def validate():
                 continue
             if rooms[dest]["exits"].get(OPPOSITE[d]) != r["id"]:
                 problems.append("%s %s -> %s not bidirectional" % (r["id"], d, dest))
-    seen, stack = set(), [ARRIVAL_ROOM]
+    # The return walk is reached by Charon's longboat, not by walking from the hub.
+    seen, stack = set(), [ARRIVAL_ROOM, "hell_edge_of_life"]
     while stack:
         cur = stack.pop()
         if cur in seen or cur not in rooms:
@@ -840,10 +885,10 @@ def validate():
     for rid in rooms:
         if rid not in seen:
             problems.append("%s unreachable from hub" % rid)
-    if not 14 <= len(ROOMS) <= 18:
+    if not 14 <= len(ROOMS) <= 24:
         problems.append("room count %d outside 14 to 18" % len(ROOMS))
     hub = rooms.get(ARRIVAL_ROOM, {}).get("exits", {})
-    for d, want in (("east", RESURRECTION_ROOM), ("north", REINCARNATION_ROOM), ("south", FERRY_ROOM)):
+    for d, want in (("east", RESURRECTION_ROOM), ("west", REINCARNATION_ROOM), ("south", FERRY_ROOM)):
         if hub.get(d) != want:
             problems.append("hub %s is not %s" % (d, want))
     hidden = [r for r in ROOMS if r["hidden"]]

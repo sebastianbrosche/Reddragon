@@ -175,6 +175,12 @@ def disengage_if_left(char, source_location):
 
 
 def start_combat(char, target, announce=True):
+    try:
+        from world import hell_overhaul
+
+        hell_overhaul.remember_guard_attack(char, target)
+    except Exception:
+        pass
     from twisted.internet.task import LoopingCall
 
     ensure_player_stats(char)
@@ -453,6 +459,14 @@ def _combat_round(char):
     if dead:
         monster_died(char, target)
         return
+    try:
+        from world import hell_overhaul
+
+        if int(char.db.hp) > 0 and hell_overhaul.check_wimpy(char):
+            return
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     if int(char.db.hp) <= 0:
         try:
             from world import pantheon
@@ -467,6 +481,13 @@ def _combat_round(char):
 
 def monster_died(char, target):
     from world import monsters
+
+    if getattr(target.db, "city_guard", False):
+        # City guards are never slain: they beat the attacker back and stand their post.
+        stop_combat(char)
+        target.db.hp = int(target.db.max_hp or 900)
+        char.msg("%s beats you back and returns to watch, shield raised." % target.key)
+        return
 
     stop_combat(char)
     room = target.location
@@ -590,10 +611,10 @@ def player_died(char, target):
         pass
 
     stop_combat(char)
-    if is_monster(target):
-        char.msg("%s strikes you down and the world goes dark." % target.tier_name().capitalize())
-    else:
-        char.msg("You collapse and the world goes dark.")
+    from world import hell_overhaul
+
+    char.msg("You fall to the ground DEAD!")
+    hell_overhaul.broadcast_death(char, target)
     if char.location:
         char.location.msg_contents("%s collapses to the ground." % char.key, exclude=[char])
     ensure_player_stats(char)
@@ -610,6 +631,27 @@ def player_died(char, target):
         achievements.on_player_death(char, target)
     except Exception:
         from evennia.utils import logger
+        logger.log_trace()
+    # Wave 3: the soul wakes in Hell and chooses a road back (resurrect, reborn, ferry).
+    try:
+        from world.areas import hell
+        from evennia.utils.search import search_object_by_tag
+
+        hub = search_object_by_tag(key="hell_hub", category="hell_id")
+        if hub:
+            site = char.location
+            res = hell.enter_hell(char, death_site=site, killer=getattr(target, "key", None))
+            char.db.death_site = site
+            char.move_to(hub[0], quiet=True)
+            char.db.hell_returning = False
+            for line in hell_overhaul.after_death_lines():
+                char.msg(line)
+            char.msg(hell_overhaul.hell_banner())
+            char.msg("Type hell to see your roads back: resurrect, ferry, or wait for a live Healer to cast reborn.")
+            return
+    except Exception:
+        from evennia.utils import logger
+
         logger.log_trace()
     guild = guild_entrance()
     if guild is not None:

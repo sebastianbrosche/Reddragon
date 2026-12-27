@@ -1366,3 +1366,108 @@ def jealous_discovery_script(patron, secrets):
         "faction_reactions": reactions,
     }
 
+
+
+# ---------------------------------------------------------------------------
+# Share-of-Belief God Tiers (Wave 3 fix)
+# ---------------------------------------------------------------------------
+# A god's power tier depends on its SHARE of active worshippers, not on raw
+# counts. Raw counts drift upward as the world fills with characters, and bot
+# swarm characters would inflate them further, so only real, active
+# worshippers count. A small floor keeps the tiers sensible when only a
+# handful of real players are online (3 players still work great).
+
+BELIEF_ACTIVE_FLOOR = 3
+# Share thresholds (fraction of the effective worshipper pool).
+SHARE_MAJOR = 0.40
+SHARE_RISING = 0.25
+SHARE_SMALL = 0.10
+
+SHARE_TIER_LABELS = {
+    "major": "Major God (Mighty and Stable)",
+    "rising": "Rising God (Steady)",
+    "small": "Small God (Hungry and Reckless)",
+    "starving": "Starving Small God (Desperate and Volatile)",
+}
+
+
+def _is_bot_record(rec):
+    if isinstance(rec, dict):
+        if rec.get("is_bot") or rec.get("bot"):
+            return True
+        name = str(rec.get("name", "") or "").lower()
+        return name.startswith("bot_") or name.startswith("swarm_")
+    return False
+
+
+def real_worshipper_counts(worshippers):
+    """Count real active worshippers per god.
+
+    worshippers may be a mapping of god to a raw count, a mapping of god to a
+    list of worshipper records (names or dicts with is_bot), or a flat list of
+    records with a "god" key. Bot swarm characters are never counted.
+    """
+    counts = {}
+    if isinstance(worshippers, dict):
+        for god, val in worshippers.items():
+            if isinstance(val, (int, float)):
+                counts[god] = counts.get(god, 0) + max(0, int(val))
+            elif isinstance(val, (list, tuple, set)):
+                counts[god] = counts.get(god, 0) + sum(1 for r in val if not _is_bot_record(r))
+    else:
+        for rec in worshippers or ():
+            if _is_bot_record(rec):
+                continue
+            if isinstance(rec, dict) and rec.get("active", True) is False:
+                continue
+            god = rec.get("god") if isinstance(rec, dict) else None
+            if god:
+                counts[god] = counts.get(god, 0) + 1
+    return counts
+
+
+def belief_shares(worshippers, floor=BELIEF_ACTIVE_FLOOR):
+    """Share of active worshippers for each god.
+
+    The denominator is the larger of the real worshipper total and the floor,
+    so with very few players online one worshipper does not make a god
+    overwhelmingly dominant, while 3 real players still produce clear tiers.
+    """
+    counts = real_worshipper_counts(worshippers)
+    total = sum(counts.values())
+    denom = float(max(total, int(floor), 1))
+    return {god: round(n / denom, 4) for god, n in counts.items()}
+
+
+def tier_for_share(share):
+    if share >= SHARE_MAJOR:
+        return "major"
+    if share >= SHARE_RISING:
+        return "rising"
+    if share >= SHARE_SMALL:
+        return "small"
+    return "starving"
+
+
+def god_power_tier(slug, worshippers, floor=BELIEF_ACTIVE_FLOOR):
+    """Power tier of one god from its share of active real worshippers."""
+    counts = real_worshipper_counts(worshippers)
+    shares = belief_shares(worshippers, floor)
+    share = shares.get(slug, 0.0)
+    tier = tier_for_share(share)
+    return {
+        "god": slug,
+        "real_worshippers": counts.get(slug, 0),
+        "share": share,
+        "tier": tier,
+        "label": SHARE_TIER_LABELS[tier],
+        "small_god": tier in ("small", "starving"),
+    }
+
+
+def all_god_power_tiers(worshippers, floor=BELIEF_ACTIVE_FLOOR):
+    gods = list(DEITY_KEYS)
+    for g in real_worshipper_counts(worshippers):
+        if g not in gods:
+            gods.append(g)
+    return {g: god_power_tier(g, worshippers, floor) for g in gods}

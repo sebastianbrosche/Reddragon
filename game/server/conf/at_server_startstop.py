@@ -84,6 +84,15 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Ensure the Wave 2 island packs and Hell are spawned and linked.
+    try:
+        from world.areas.loader import spawn_wave3_areas
+
+        spawn_wave3_areas()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Ensure the Sovereign Antechamber, Throne Room, and sitting Monarch are ready.
     try:
         from world.throne import ensure_throne_room

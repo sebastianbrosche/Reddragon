@@ -1498,3 +1498,231 @@ def dynasty_after_transition(previous_monarch_key, previous_reigns, new_monarch_
     if previous_monarch_key == new_monarch_key:
         return int(previous_reigns) + 1
     return 1
+
+
+# ---------------------------------------------------------------------------
+# 4. Wave 3 fairness fixes: Crown votes, Sovereign Brand limits,
+#    Weight of the Crown, and the 24 hour Empty Chair
+# ---------------------------------------------------------------------------
+
+# Bot swarm characters carry no political weight. Only real players vote.
+BOT_VOTE_WEIGHT = 0.0
+REAL_VOTE_WEIGHT = 1.0
+
+
+def _voter_is_bot(vote):
+    if isinstance(vote, dict):
+        if vote.get("is_bot") or vote.get("bot") or vote.get("bot_swarm"):
+            return True
+        name = str(vote.get("voter", vote.get("name", "")) or "").lower()
+        return name.startswith("bot_") or name.startswith("swarm_")
+    return False
+
+
+def _vote_choice(vote):
+    if isinstance(vote, dict):
+        return vote.get("choice", vote.get("monarch", vote.get("agenda")))
+    if isinstance(vote, (list, tuple)) and vote:
+        return vote[0]
+    return None
+
+
+def tally_crown_votes(votes, choices=None):
+    """Tally Ascendancy Crown or Ruling Agenda votes from real players only.
+
+    Each vote is a dict {"voter": name, "choice": key, "is_bot": bool} or a
+    pair (choice, is_bot). Bot swarm characters contribute 0 percent weight,
+    so a swarm can never crown a Monarch or set the Ruling Agenda.
+    """
+    tally = {}
+    if choices:
+        for c in choices:
+            tally[c] = 0.0
+    real_votes = 0
+    bot_votes = 0
+    for vote in votes or ():
+        choice = _vote_choice(vote)
+        is_bot = _voter_is_bot(vote)
+        if isinstance(vote, (list, tuple)) and len(vote) > 1:
+            is_bot = is_bot or bool(vote[1])
+        if choice is None:
+            continue
+        if is_bot:
+            bot_votes += 1
+            tally.setdefault(choice, 0.0)
+            tally[choice] += BOT_VOTE_WEIGHT
+            continue
+        real_votes += 1
+        tally.setdefault(choice, 0.0)
+        tally[choice] += REAL_VOTE_WEIGHT
+    total = sum(tally.values())
+    winner = None
+    if total > 0:
+        best = max(tally.values())
+        leaders = sorted(c for c, v in tally.items() if v == best)
+        winner = leaders[0] if len(leaders) == 1 else None
+    return {
+        "tally": tally,
+        "real_votes": real_votes,
+        "bot_votes_ignored": bot_votes,
+        "bot_weight": BOT_VOTE_WEIGHT,
+        "total_weight": total,
+        "winner": winner,
+        "tie": total > 0 and winner is None,
+    }
+
+
+def tally_agenda_votes(votes, choices=None):
+    """Ruling Agenda votes use the same real-players-only rule as Crown votes."""
+    return tally_crown_votes(votes, choices)
+
+
+# Sovereign Brand debuff limits. Negative Brand outcomes never lock a player
+# out forever: taxes are capped, debuffs expire, and cleansing is possible.
+BRAND_NEGATIVE_TAX_CAP = 1.5
+BRAND_DEBUFF_MAX_REBOOTS = 2
+BRAND_DEBUFF_SECONDS = 48 * 60 * 60
+BRAND_DEBUFF_MARKS = ("traitors_mark", "blood_feud")
+
+
+def capped_brand_tax(tax_multiplier):
+    """Cap a negative Brand tax multiplier at BRAND_NEGATIVE_TAX_CAP."""
+    mult = float(tax_multiplier)
+    if mult <= 1.0:
+        return mult
+    return min(mult, BRAND_NEGATIVE_TAX_CAP)
+
+
+def limit_brand_debuff(result, player_state=None, reboot_index=0, now=None):
+    """Apply fair limits to a reboot transition result.
+
+    Blood Feud and Traitor's Mark taxes are capped, and the debuff records
+    when it expires (after 2 reboots or 48 hours, whichever comes first).
+    """
+    out = copy.deepcopy(result)
+    if out.get("outcome") in ("blood_feud", "traitors_mark"):
+        before = float(out.get("tax_multiplier", 1.0))
+        out["tax_multiplier"] = capped_brand_tax(before)
+        out["tax_capped"] = out["tax_multiplier"] < before
+        out["permanent"] = False
+        out["expires_after_reboot"] = int(reboot_index) + BRAND_DEBUFF_MAX_REBOOTS
+        if now is not None:
+            out["expires_at"] = float(now) + BRAND_DEBUFF_SECONDS
+        out["cleanse_hint"] = "Seek atonement at the Cathedral to cleanse this mark early."
+        if player_state is not None:
+            debuffs = player_state.setdefault("brand_debuffs", {})
+            debuffs[out["outcome"]] = {
+                "since_reboot": int(reboot_index),
+                "expires_after_reboot": out["expires_after_reboot"],
+                "expires_at": out.get("expires_at"),
+            }
+    else:
+        out["permanent"] = False
+    return out
+
+
+def expire_brand_debuffs(player_state, reboot_index=0, now=None):
+    """Remove Brand debuffs that reached their reboot or time limit."""
+    expired = []
+    debuffs = player_state.get("brand_debuffs") or {}
+    for name, info in list(debuffs.items()):
+        by_reboot = int(reboot_index) >= int(info.get("expires_after_reboot", 10 ** 9))
+        by_time = (
+            now is not None
+            and info.get("expires_at") is not None
+            and float(now) >= float(info["expires_at"])
+        )
+        if by_reboot or by_time:
+            expired.append(name)
+            del debuffs[name]
+            marks = player_state.setdefault("marks", [])
+            if name in marks:
+                marks.remove(name)
+            if name == "blood_feud":
+                player_state["blood_feuds"] = []
+    player_state["brand_debuffs"] = debuffs
+    return {"expired": expired, "marks": list(player_state.get("marks", []))}
+
+
+def cleanse_sovereign_brand(player_state):
+    """Cleanse negative Brand marks, Blood Feuds and debuffs (atonement)."""
+    marks = player_state.setdefault("marks", [])
+    removed = [m for m in marks if m in BRAND_DEBUFF_MARKS]
+    player_state["marks"] = [m for m in marks if m not in BRAND_DEBUFF_MARKS]
+    feuds = list(player_state.get("blood_feuds", []))
+    player_state["blood_feuds"] = []
+    player_state["brand_debuffs"] = {}
+    player_state["brand_discovered"] = False
+    return {
+        "cleansed_marks": removed,
+        "cleansed_feuds": feuds,
+        "text": "The old grudges burn away. Your name is clean before the Crown once more.",
+    }
+
+
+# Weight of the Crown. Each consecutive reign adds upkeep and fracture risk,
+# so no dynasty can hold an unbreakable permanent monopoly.
+CROWN_UPKEEP_PER_REIGN = 0.20
+CROWN_FRACTURE_PER_REIGN = 0.12
+CROWN_FRACTURE_MAX = 0.85
+CROWN_CRACK_THRESHOLD = 0.50
+
+
+def weight_of_the_crown(consecutive_reigns):
+    """Upkeep multiplier, fracture risk and cracks for a dynasty's Nth reign."""
+    reigns = int(consecutive_reigns)
+    if reigns < 1:
+        raise AscendancyError("consecutive_reigns must be at least 1.")
+    extra = reigns - 1
+    fracture = round(min(CROWN_FRACTURE_MAX, CROWN_FRACTURE_PER_REIGN * extra), 4)
+    return {
+        "consecutive_reigns": reigns,
+        "weight": extra,
+        "upkeep_multiplier": round(1.0 + CROWN_UPKEEP_PER_REIGN * extra, 4),
+        "fracture_risk": fracture,
+        "cracked": fracture >= CROWN_CRACK_THRESHOLD,
+        "text": (
+            "The Crown sits lightly on a new dynasty."
+            if extra == 0
+            else "The Weight of the Crown grows with every consecutive reign. Upkeep rises and cracks spread through the dynasty."
+        ),
+    }
+
+
+# 24 hour Empty Chair Regicide.
+EMPTY_CHAIR_SECONDS = 24 * 60 * 60
+
+
+def empty_chair_status(last_active_at, now):
+    """If the ruling Monarch has been inactive for 24 hours, the throne opens."""
+    if last_active_at is None:
+        inactive = float(EMPTY_CHAIR_SECONDS)
+    else:
+        inactive = max(0.0, float(now) - float(last_active_at))
+    opens = inactive >= EMPTY_CHAIR_SECONDS
+    return {
+        "inactive_seconds": inactive,
+        "inactive_hours": round(inactive / 3600.0, 2),
+        "empty_chair": opens,
+        "challenge_open": opens,
+        "text": (
+            "The throne has stood empty for a full day. Any worthy challenger may claim it by regicide."
+            if opens
+            else "The ruling Monarch is still active. The throne is not open to an Empty Chair claim."
+        ),
+    }
+
+
+def claim_empty_chair(last_active_at, now, challenger, challenger_is_bot=False):
+    """Claim an abandoned throne. Only real players may claim it."""
+    status = empty_chair_status(last_active_at, now)
+    if challenger_is_bot:
+        return {"claimed": False, "reason": "bot", "text": "Bot swarm characters cannot claim the Crown."}
+    if not status["empty_chair"]:
+        return {"claimed": False, "reason": "monarch_active", "text": status["text"]}
+    return {
+        "claimed": True,
+        "challenger": challenger,
+        "reason": "empty_chair",
+        "text": "%s claims the empty throne. The absent Monarch is deposed by regicide." % challenger,
+    }

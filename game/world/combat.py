@@ -219,7 +219,22 @@ def apply_darwin_resistance(target, dmg, dmg_type):
     res_map = getattr(target.db, "darwin_resist", None)
     if not hasattr(res_map, "get"):
         return dmg, 0
-    res = float(res_map.get(dmg_type, 0.0) or 0.0)
+    from world import darwinism
+    now = time.time()
+    last = getattr(target.db, "darwin_last_combat_at", None)
+    try:
+        target.db.darwin_last_combat_at = now
+    except Exception:
+        pass
+    res = darwinism.effective_resistance(
+        res_map,
+        dmg_type,
+        last,
+        now,
+        getattr(target.db, "level", None),
+        getattr(target.db, "zone_max_level", None),
+        bool(getattr(target.db, "starter_ward", False)),
+    )
     if res <= 0.0:
         return dmg, 0
     reduced = max(1, int(round(dmg * (1.0 - res))))
@@ -509,6 +524,14 @@ def monster_died(char, target):
     else:
         killing_dmg_type = getattr(target.db, "last_damage_type", None) or weapon_damage_type(char)
         delay = monsters.on_monster_death(target, killing_damage_type=killing_dmg_type)
+    try:
+        from commands.wave3_commands import maybe_moon_crystal_drop
+
+        maybe_moon_crystal_drop(char, target, room)
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     ensure_player_stats(char)
     char.db.kills = int(char.db.kills) + 1
     unarmed = not any(getattr(o.db, "wielded", False) for o in char.contents)
@@ -606,6 +629,24 @@ def player_died(char, target):
         achievements.on_player_death(char, target)
     except Exception:
         from evennia.utils import logger
+        logger.log_trace()
+    # Wave 3: the soul wakes in Hell and chooses a road back (resurrect, reborn, ferry).
+    try:
+        from world.areas import hell
+        from evennia.utils.search import search_object_by_tag
+
+        hub = search_object_by_tag(key="hell_hub", category="hell_id")
+        if hub:
+            site = char.location
+            res = hell.enter_hell(char, death_site=site, killer=getattr(target, "key", None))
+            char.db.death_site = site
+            char.move_to(hub[0], quiet=True)
+            char.msg(res["message"])
+            char.msg("Type hell to see the three roads back, or resurrect, reborn or ferry.")
+            return
+    except Exception:
+        from evennia.utils import logger
+
         logger.log_trace()
     guild = guild_entrance()
     if guild is not None:

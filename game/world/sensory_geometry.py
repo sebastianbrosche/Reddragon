@@ -95,10 +95,12 @@ class RoomGeometry:
 
     width_m and ceiling_m are meters. enclosure is one of ENCLOSURES.
     sound_mask and sight_mask default to the unmasked values quiet and clear.
+    ceiling_m may be None for outdoor rooms under open sky. Open sky never
+    limits overhead or wide swinging attacks.
     """
 
     width_m: float
-    ceiling_m: float
+    ceiling_m: Optional[float]
     enclosure: str = "open"
     sound_mask: str = "quiet"
     sight_mask: str = "clear"
@@ -107,14 +109,19 @@ class RoomGeometry:
     def __post_init__(self) -> None:
         if self.width_m <= 0:
             raise ValueError("width_m must be greater than 0 meters")
-        if self.ceiling_m <= 0:
-            raise ValueError("ceiling_m must be greater than 0 meters")
+        if self.ceiling_m is not None and self.ceiling_m <= 0:
+            raise ValueError("ceiling_m must be greater than 0 meters, or None for open sky")
         if self.enclosure not in ENCLOSURES:
             raise ValueError("unknown enclosure %r, expected one of %s" % (self.enclosure, ", ".join(ENCLOSURES)))
         if self.sound_mask not in SOUND_MASKS:
             raise ValueError("unknown sound_mask %r, expected one of %s" % (self.sound_mask, ", ".join(SOUND_MASKS)))
         if self.sight_mask not in SIGHT_MASKS:
             raise ValueError("unknown sight_mask %r, expected one of %s" % (self.sight_mask, ", ".join(SIGHT_MASKS)))
+
+    @property
+    def open_sky(self) -> bool:
+        """True when the room has no ceiling (outdoor, open sky)."""
+        return self.ceiling_m is None
 
     @property
     def is_narrow(self) -> bool:
@@ -138,7 +145,7 @@ class RoomGeometry:
         """Plain dict suitable for storing on a room's attributes."""
         return {
             "width_m": float(self.width_m),
-            "ceiling_m": float(self.ceiling_m),
+            "ceiling_m": None if self.ceiling_m is None else float(self.ceiling_m),
             "enclosure": self.enclosure,
             "sound_mask": self.sound_mask,
             "sight_mask": self.sight_mask,
@@ -177,12 +184,14 @@ def geometry_from_tags(tags: Optional[Dict[str, object]], default: RoomGeometry 
     """Build a RoomGeometry from room attributes.
 
     Missing keys fall back to default, so rooms that have not been tagged
-    yet behave like an open plaza.
+    yet behave like an open plaza. An explicit ceiling_m of None means open
+    sky and is kept as None.
     """
     tags = tags or {}
+    raw_ceiling = tags.get("ceiling_m", default.ceiling_m)
     return RoomGeometry(
         width_m=float(tags.get("width_m", default.width_m)),
-        ceiling_m=float(tags.get("ceiling_m", default.ceiling_m)),
+        ceiling_m=None if raw_ceiling is None else float(raw_ceiling),
         enclosure=str(tags.get("enclosure", default.enclosure)),
         sound_mask=str(tags.get("sound_mask", default.sound_mask)),
         sight_mask=str(tags.get("sight_mask", default.sight_mask)),
@@ -227,8 +236,16 @@ class GeometryResult:
     message: str = ""
 
 
+def _ceiling_below(room: RoomGeometry, limit_m: float) -> bool:
+    """True when the ceiling is lower than limit_m. Open sky (None) never is."""
+    ceiling = room.ceiling_m
+    if ceiling is None:
+        return False
+    return float(ceiling) < limit_m
+
+
 def _wide_arc_message(room: RoomGeometry, blocked: bool, label: str) -> str:
-    tight_ceiling = room.ceiling_m < WIDE_ARC_MIN_CEILING_M
+    tight_ceiling = _ceiling_below(room, WIDE_ARC_MIN_CEILING_M)
     tight_width = room.width_m < WIDE_ARC_MIN_WIDTH_M
     if room.enclosure == "tunnel":
         place = "The tunnel"
@@ -291,9 +308,9 @@ def resolve_geometry(
 
     if category == "wide_arc":
         too_narrow = room.width_m < WIDE_ARC_MIN_WIDTH_M
-        too_low = room.ceiling_m < WIDE_ARC_MIN_CEILING_M
+        too_low = _ceiling_below(room, WIDE_ARC_MIN_CEILING_M)
         if too_narrow or too_low:
-            blocked = room.width_m < WIDE_ARC_BLOCK_WIDTH_M or room.ceiling_m < WIDE_ARC_BLOCK_CEILING_M
+            blocked = room.width_m < WIDE_ARC_BLOCK_WIDTH_M or _ceiling_below(room, WIDE_ARC_BLOCK_CEILING_M)
             result.penalized = not blocked
             result.blocked = blocked
             result.allowed = not blocked
@@ -573,14 +590,22 @@ def geometry_from_room(room) -> Optional[RoomGeometry]:
     raw_enc = getattr(db, "enclosure", None)
     sound_mask = getattr(db, "sound_mask", None)
     sight_mask = getattr(db, "sight_mask", None)
-    if all(v is None for v in (width_m, ceiling_m, raw_enc, sound_mask, sight_mask)):
+    open_sky_tag = getattr(db, "open_sky", None)
+    if all(v is None for v in (width_m, ceiling_m, raw_enc, sound_mask, sight_mask)) and not open_sky_tag:
         return None
     enc = _ENCLOSURE_ALIASES.get(str(raw_enc or "open").strip().lower(), "open")
     if width_m is not None and float(width_m) <= 1.0 and enc == "enclosed":
         enc = "tunnel"
+    if ceiling_m is None and enc == "open":
+        # Outdoor room with no ceiling: open sky.
+        ceiling_val = None
+    elif ceiling_m is None:
+        ceiling_val = OPEN_PLAZA.ceiling_m
+    else:
+        ceiling_val = float(ceiling_m)
     tags = {
         "width_m": float(width_m) if width_m is not None else OPEN_PLAZA.width_m,
-        "ceiling_m": float(ceiling_m) if ceiling_m is not None else OPEN_PLAZA.ceiling_m,
+        "ceiling_m": ceiling_val,
         "enclosure": enc,
         "sound_mask": str(sound_mask or "quiet").strip().lower(),
         "sight_mask": str(sight_mask or "clear").strip().lower(),
@@ -613,10 +638,13 @@ def room_geometry_hint(room) -> List[str]:
         return []
     lines = []
     if has_tight:
-        lines.append(
-            "|x[Space: %s, %.1f m wide, %.1f m ceiling]|n"
-            % (raw_enc, geom.width_m, geom.ceiling_m)
-        )
+        if geom.ceiling_m is None:
+            lines.append("|x[Space: %s, %.1f m wide, open sky]|n" % (raw_enc, geom.width_m))
+        else:
+            lines.append(
+                "|x[Space: %s, %.1f m wide, %.1f m ceiling]|n"
+                % (raw_enc, geom.width_m, geom.ceiling_m)
+            )
     for sline in room_sense_lines(geom):
         lines.append("|c%s|n" % sline)
     return lines

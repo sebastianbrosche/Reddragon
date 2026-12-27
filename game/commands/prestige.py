@@ -362,7 +362,7 @@ class CmdReincarnate(Command):
 
 def _eligible(char):
     legs = P.legacies(char)
-    return [k for k in P.SKILL_ORDER if k not in legs and P.mastery(char, k) >= 100]
+    return [k for k in P.SKILL_ORDER if k not in legs and P.mastery(char, k) >= 100 and P.legacy_allowed(k)]
 
 
 class CmdPrestige(Command):
@@ -416,6 +416,10 @@ class CmdPrestige(Command):
             return
         if key in legs:
             caller.msg("Your %s is already a Prestige Legacy. Choose a different skill or spell." % key)
+            return
+        blocked = P.legacy_block_reason(key)
+        if blocked:
+            caller.msg(blocked)
             return
         if key not in eligible:
             caller.msg("Your %s is at %d%% mastery. Only a skill or spell mastered to 100%% can become a Prestige Legacy." % (

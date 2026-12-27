@@ -97,6 +97,42 @@ def legacies(char):
     return [k for k in char.db.prestige_legacies if k in SKILLS]
 
 
+# Origins that may become a Prestige Legacy. Only guild tree abilities
+# (main) and freestanding guild tree abilities qualify. Quest rewards, bound
+# item powers and one-of-a-kind unique realm relics never carry over.
+LEGACY_ALLOWED_ORIGINS = ("main", "freestanding")
+
+
+def ability_origin(key):
+    """Origin tag of a skill or spell: main, quest, item, unique or freestanding."""
+    spec = SKILLS.get(key)
+    if not spec:
+        return None
+    return spec.get("origin", "main")
+
+
+def legacy_allowed(key):
+    """True when this ability may be carried over through True Prestige."""
+    return ability_origin(key) in LEGACY_ALLOWED_ORIGINS
+
+
+def legacy_block_reason(key):
+    """Plain reason why an ability cannot become a Prestige Legacy, or None."""
+    origin = ability_origin(key)
+    if origin in LEGACY_ALLOWED_ORIGINS:
+        return None
+    if origin == "unique":
+        return ("%s is a one-of-a-kind unique relic spell. Unique spells belong to the realm, "
+                "not to one soul, and can never be carried over through True Prestige." % key)
+    if origin == "quest":
+        return ("%s is a quest reward, not a guild tree ability. Only main guild abilities "
+                "mastered to 100%% can become a Prestige Legacy." % key)
+    if origin == "item":
+        return ("%s is granted by a bound item, not a guild tree ability. Only main guild abilities "
+                "mastered to 100%% can become a Prestige Legacy." % key)
+    return "%s cannot become a Prestige Legacy. Only main guild abilities qualify." % key
+
+
 def prestige_rank(char):
     ensure(char)
     return int(char.db.prestige_rank or 0)

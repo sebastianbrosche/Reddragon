@@ -519,7 +519,25 @@ def _find_by_tag(key, category):
     return found[0] if found else None
 
 
+PACK_TAG_CATEGORIES = {
+    "coastlines": "coast_id",
+    "cockroach_lair": "roach_id",
+    "illium_outskirts": "outskirts_id",
+    "ravenmoor": "ravenmoor_id",
+    "verdant_holm": "verdant_id",
+    "frostmere": "frostmere_id",
+    "sunward_twinned": "sunward_id",
+    "hell": "hell_id",
+}
+
+
 def _resolve_external_room(rid):
+    rid = str(rid)
+    if ":" in rid:
+        pack, _, room = rid.partition(":")
+        cat = PACK_TAG_CATEGORIES.get(pack)
+        if cat:
+            return _find_by_tag(room, cat)
     for cat in ("illium_id", "undercroft_id", "coast_id", "roach_id"):
         obj = _find_by_tag(rid, cat)
         if obj is not None:
@@ -549,13 +567,20 @@ def spawn_area_module(mod):
     """Idempotently spawn or update all rooms, exits, entrances, and monsters from a Wave 1 area module."""
     from evennia.utils.create import create_object
 
-    tag_cat = mod.TAG
-    mon_cat = mod.MONSTER_TAG
+    tag_cat = getattr(mod, "TAG", None) or PACK_TAG_CATEGORIES.get(mod.AREA_ID) or (mod.AREA_ID + "_id")
+    mon_cat = getattr(mod, "MONSTER_TAG", None) or (mod.AREA_ID + "_monster")
     exit_aliases = getattr(mod, "EXIT_ALIASES", {})
     stats = {"rooms_created": 0, "rooms_updated": 0, "exits_created": 0, "monsters_created": 0}
     room_map = {}
 
-    for spec in mod.ROOMS:
+    rooms = []
+    for raw in mod.ROOMS:
+        spec = dict(raw)
+        spec["id"] = spec.get("id") or spec.get("key")
+        spec["title"] = spec.get("title") or spec.get("name")
+        rooms.append(spec)
+
+    for spec in rooms:
         rid = spec["id"]
         obj = _find_by_tag(rid, tag_cat)
         if obj is None:
@@ -577,9 +602,12 @@ def spawn_area_module(mod):
         obj.db.visibility = spec.get("visibility") or "clear"
         obj.db.terrain = spec.get("terrain") or "land"
         obj.db.safe = bool(spec.get("safe", False))
+        band = spec.get("level_band") or getattr(mod, "LEVEL_BAND", None)
+        if band:
+            obj.db.level_band = list(band)
         room_map[rid] = obj
 
-    for spec in mod.ROOMS:
+    for spec in rooms:
         src = room_map[spec["id"]]
         for direction, dest_id in (spec.get("exits") or {}).items():
             dest = room_map.get(dest_id) or _resolve_external_room(dest_id)
@@ -593,7 +621,7 @@ def spawn_area_module(mod):
                 stats["exits_created"] += 1
 
     for ent in getattr(mod, "ENTRANCES", []):
-        ext_id = ent.get("illium_room") or ent.get("undercroft_room")
+        ext_id = ent.get("illium_room") or ent.get("undercroft_room") or ent.get("external_room")
         if not ext_id:
             continue
         ext_room = _resolve_external_room(ext_id)
@@ -616,7 +644,11 @@ def spawn_area_module(mod):
         existing = _find_by_tag(mid, mon_cat)
         if existing is not None:
             continue
-        mon = create_object("typeclasses.monsters.Monster", key=mspec["key"], location=room)
+        if "npc" in (mspec.get("flags") or []):
+            mon = create_object("typeclasses.objects.Object", key=mspec["key"], location=room)
+            mon.locks.add("get:false()")
+        else:
+            mon = create_object("typeclasses.monsters.Monster", key=mspec["key"], location=room)
         mon.tags.add(mid, category=mon_cat)
         mon.aliases.clear()
         for al in mspec.get("aliases", []):
@@ -647,3 +679,13 @@ def spawn_wave1_areas():
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
+
+
+def spawn_wave3_areas():
+    """Spawn or sync the Wave 2 island packs and Hell (idempotent)."""
+    from world.areas import frostmere, hell, illium_outskirts, ravenmoor, sunward_twinned, verdant_holm
+
+    out = {}
+    for mod in (illium_outskirts, ravenmoor, verdant_holm, frostmere, sunward_twinned, hell):
+        out[mod.AREA_ID] = spawn_area_module(mod)
+    return out

@@ -683,6 +683,12 @@ def record_visit(char):
         char.msg("|gYou discover a new place. Exploration reward: %d XP.|n" % res["xp"])
         try:
             char.db.xp = int(char.db.xp or 0) + int(res["xp"])
+            try:
+                from world import player_stats
+
+                player_stats.record_xp(char, int(res["xp"]))
+            except Exception:
+                pass
         except Exception:
             pass
     if res.get("task_points"):

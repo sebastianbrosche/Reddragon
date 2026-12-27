@@ -1,0 +1,226 @@
+Islands of Myth reference log, Sebbe, 27 Dec 2026
+Source: Sebastian's pasted IoM sessions (classic telnet play).
+Purpose: mechanics and layout reference for HOLM (Reddragon MUD).
+
+======================================================================
+1. LOGIN BANNER AND PROTOCOLS
+======================================================================
+Welcome to Islands of Myth!
+Discord : https://discord.gg/gSctHJRVvQ
+Facebook: https://www.facebook.com/groups/11655590400/
+New Gear & info site from Tomten: http://iominfo.vlp.se
+
+RDMP - Red Dragon Mud Protocol supported
+MCCP - Mud Client Compression Protocol Supported
+MCCP - Compression is enabled.
+
+Login shows status effects as flavour lines:
+  You wear prismatic amulet.
+  Your brain pulses.
+  You feel witty.
+  Your brain feels like a sponge.
+  You feel cool.
+  You feel resistant.
+  You feel Peckish.
+
+Clan TOTD: Duh, Wazzup?.
+
+======================================================================
+2. MAIL (LimaLib Mailer)
+======================================================================
+mail
+--- LimaLib Mailer ---
+Current headers:
+N 17  Vargh           (Thu Jun 23) pots
+N 18  Soulfire        (Thu Jun 30) witch set
+N 19  Temuthril       (Sat Jul  9) pastebin
+N 20  Temuthril       (Wed Aug  3) party gold
+N 21  Wildchild       (Thu Aug 18) Oggy
+N 22  Zarp            (Sun Sep  4) Clan tattoo
+N 23  Evalic          (Sun Sep  4)
+N 24  Lostego         (Sat Nov  5) FWD: drugged
+N 25  Lostego         (Sat Nov  5) FWD: away
+[17 of 25] mail:
+
+Message layout:
+To     : Sebbe
+From   : Vargh
+Date   : Thu Jun 23 14:14:57 2022
+Subject: pots
+---------------------------------------
+<body>
+
+Mail can carry item lists (attachments), e.g. Soulfire's "witch set" listed
+items such as Magical Leggings of Tiamat (Frayed) (kept), Legendary Focus
+Crystal (kept), Cursed Diadem of Curses (kept).
+Mail supports multiple To and Cc recipients, and forwards (FWD:).
+Mailbox capacity shown on score: Mail : 0/25.
+
+======================================================================
+3. PORTAL CHANT (gp / ep) AND GUILD ROOMS
+======================================================================
+gp
+You begin to chant.
+You finish the chant.
+You mutter the words 'cape om ell'
+You create a magical portal to the adventurers guild.
+
+ep
+Adventurer Guild Entrance [exits: north, southwest, east, west, south,
+southeast and northeast]
+Formula: Feet: Lesser Dexterity lies in the room.
+Formula: Chest: Lesser Mana lies here, discarded.
+
+w
+Plaque Rooms [exits: east]
+
+Note: formulas (alchemy recipes) appear as room items named by slot,
+e.g. "Formula: Feet: Lesser Dexterity".
+
+======================================================================
+4. SCORE LAYOUT
+======================================================================
+score
+,----------------------------------------------------------------------------.
+| Sebbe the Snakeman   (Disciples)                                           |
+| Level          :  198                Open Guild Levels :   81              |
+|                                                                            |
+| Experience     :      66,810,873     Explored          : 39.13% (41.80%)   |
+| Next level     :     100,000,000     Rooms Explored    :         6,836     |
+| Guild Level    :      47,351,880     Gold on hand      :     3,969,008     |
+| To Next Level  :      33,189,127     Gold in bank      :     3,143,687     |
+| To Guild Level :               0                                           |
+|----------------------------------------------------------------------------|
+| Strength     :  107 | Hit Points     :  2234 ( 2234) | AC       : VLow     |
+| Dexterity    :  170 | Spell Points   :  7334 ( 7598) | Size     : 4'4"     |
+| Constitution :  117 | Endurance Pts. :  1802 ( 1802) | Weight   : 108 lb   |
+| Stamina      :  119 | Hunger         : Peckish       | Stealth  : 18%      |
+| Intelligence :  429 | Wimpy          : 50%           | Hiding   : No       |
+| Wisdom       :  255 | Growth         : Full          | Poisoned : No       |
+| Charisma     :   68 | Alignment      : God Like      | TaskPts. : 51       |
+|----------------------------------------------------------------------------|
+| alpha   : evoker (20)                      | Mail          : 0/25          |
+| gamma   : navigator (10),                  | Kills         : 110,191       |
+|           traveler (10),                   `-------------------------------|
+|           evoker of elements (10),                                         |
+|           evoker of ether (10)                                             |
+| bravo   : evoker of flames (5), evoker of lightning (5),                   |
+|           evoker of force (5), evoker of acid (5), enchanter (2),          |
+|           evoker of ice (5), evoker of vacuum (5), evoker of magic (5),    |
+|           evoker of poison (5)                                             |
+| omicron : sorcerer (15)                                                    |
+`----------------------------------------------------------------------------'
+
+Mechanics: guild levels grouped by tier (alpha, bravo, gamma, omicron),
+each guild with its guild level in parentheses. Seven stats. AC shown as a
+word (VLow). Alignment shown as a word (God Like). TaskPts tracked.
+
+======================================================================
+5. HELP SPELL CARD
+======================================================================
+help spell fire wave
+==============================================================================
+Help on spell          :  Fire wave
+Guild Level            :  Bravo
+Spell type             :  Area
+Average damage         :  Incredible
+Damage type            :  Fire
+Sp Cost                :  658
+Casting time           :  6 rounds
+Affecting skills       :  fire evocation
+Affecting stats        :  int
+Base Experience Cost   :  1470
+==============================================================================
+Evokers of flames specialize into the creation of powerful spell of fire
+energy. Fire wave is an area spell that allow the evoker to summon a huge wave
+of fire energy that will engulf all of his opponents into magical flames.
+==============================================================================
+Created By             :  Sigwald
+==============================================================================
+
+Help topic? [?]:
+
+======================================================================
+6. OVERLAND MINIMAP (9 wide by 5 tall) AND ROOM VIEW
+======================================================================
+Room header lists exits: [exits: northwest, north, east, southwest,
+northeast, west, south and southeast]
+
+The minimap is drawn to the left of the room description lines:
+
+rmland [exits: northwest, north, east, southwest, northeast, west, south and
+southeast]
+wwwwwwwwp Small patches of grass lie at your feet, while farm animals roam
+ffff?ffwp freely throughout the fields.
+ffff*ffwp
+fffffffwp
+f?fffffwp
+
+A sheep is eating here
+A very large light grey smokey quartz lies at your feet.
+140 gold coins.
+
+Legend seen: w = water/edge, f = field, p = path/road, ? = unknown or
+special feature, * = player position.
+
+======================================================================
+7. LA ME (character inspection)
+======================================================================
+la me
+=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+Sebbe the Snakeman
+She is a member of the snakeman race.
+She participated in the Mud's 10th birthday event.
+im in it for the double exp, man.
+
+=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
+
+   ........................................................................
+   .                      Prismatic amulet [amulet]                       .
+   ........................................................................
+She has 1 scar.
+She wears a tattoo of a Loyal Order Of Moose.
+She is in excellent shape.
+
+Layout: separator, "<Name> the <Race>", race membership line, event badges,
+custom bio/plan, separator, dotted gear box with "<Item> [<slot>]", scar
+count, clan tattoo line, health condition.
+
+======================================================================
+8. XPWHO (experience earned over the last 2 hours)
+======================================================================
+xpwho
+         Exp earned over the last 2 hours
+Name              30 Minutes   60 Minutes   90 Minutes  120 Minutes
++=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=
+Wildchild             16,384       57,344       73,728       98,304
+Temuthril            344,064      344,064      344,064      344,064
+Wox                6,959,104   13,715,456   20,000,768   26,130,432
++=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=
+Next update in 20m21s.
+
+======================================================================
+9. SUMMARY (session and lifetime combat statistics)
+======================================================================
+summary
+SUMMARY
+Login time: 5m20s  Exp Earned: 0
+________________________________________________________________
+|       Combat Category   |   Today's session | Total to date  |
+'--------------------------------------------------------------'
+|  Experience per minute  |         0         |     102635     |
+|   Criticals inflicted   |         0         |      99905     |
+|     Criticals taken     |         0         |      6221      |
+|     Stuns inflicted     |         0         |      66671     |
+|       Stuns taken       |         0         |       777      |
+|     Dodges performed    |         0         |     101261     |
+|         # deaths        |         0         |       84       |
+|         # reincs        |         0         |       10       |
+'--------------------------------------------------------------'
+
+======================================================================
+10. HOLM IMPLEMENTATION NOTE
+======================================================================
+HOLM implements la (alias lookat), xpwho and summary from sections 7 to 9
+in world/player_stats.py and commands/stats_commands.py. Stun counters
+exist but stay at 0 until HOLM combat gets a stun mechanic.

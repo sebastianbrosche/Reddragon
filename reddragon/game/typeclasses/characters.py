@@ -32,6 +32,12 @@ class Character(DefaultCharacter):
         from commands.autowalk import mark_visited
 
         mark_visited(self)
+        try:
+            from world import player_stats
+
+            player_stats.record_login(self)
+        except Exception:
+            pass
 
     def move_to(self, destination, quiet=False, move_type="move", **kwargs):
         # Walking through an exit shows the brief room view (name, exits, contents).
@@ -79,6 +85,12 @@ class Character(DefaultCharacter):
 
         if not self.sessions.count():
             stop_autopilot(self)
+            try:
+                from world import player_stats
+
+                player_stats.record_logout(self)
+            except Exception:
+                pass
         super().at_post_unpuppet(account, session=session, **kwargs)
 
     def return_appearance(self, looker, **kwargs):

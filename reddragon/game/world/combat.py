@@ -296,6 +296,11 @@ def _player_attacks(char, target, s):
         if cleaved:
             dmg = int(round(dmg * 1.5))
         if crit:
+            try:
+                from world import player_stats
+                player_stats.record_crit(char, target)
+            except Exception:
+                pass
             crit_m = 2.0
             try:
                 from world import dm_persona
@@ -358,6 +363,11 @@ def _monster_attacks(char, target, s):
             continue
         if roll < 0.28 + extra_dodge + _ach_dodge(char):
             lines.append(random.choice(DODGE_LINES)[1].format(A=target.tier_name(), D="You"))
+            try:
+                from world import player_stats
+                player_stats.record_dodge(char)
+            except Exception:
+                pass
             if extra_dodge and roll >= 0.28:
                 prestige.practice(char, "dodge")
             continue
@@ -375,6 +385,11 @@ def _monster_attacks(char, target, s):
             pass
         crit = random.random() < 0.06
         if crit:
+            try:
+                from world import player_stats
+                player_stats.record_crit(target, char)
+            except Exception:
+                pass
             dmg *= 2
         verbs = list(MONSTER_HIT_VERBS)
         if verb_pref:
@@ -518,6 +533,11 @@ def monster_died(char, target):
     except Exception:
         pass
     char.db.xp = int(char.db.xp) + xp
+    try:
+        from world import player_stats
+        player_stats.record_xp(char, xp)
+    except Exception:
+        pass
     char.msg("You receive %d exp." % xp)
     try:
         from world import blood_bar
@@ -562,6 +582,12 @@ def monster_died(char, target):
 
 def player_died(char, target):
     from world.monsters import guild_entrance
+
+    try:
+        from world import player_stats
+        player_stats.record_death(char)
+    except Exception:
+        pass
 
     stop_combat(char)
     if is_monster(target):

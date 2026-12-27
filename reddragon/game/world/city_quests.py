@@ -123,6 +123,12 @@ def grant_xp(char, amount):
 
     combat.ensure_player_stats(char)
     char.db.xp = int(char.db.xp) + int(amount)
+    try:
+        from world import player_stats
+
+        player_stats.record_xp(char, int(amount))
+    except Exception:
+        pass
     ups = []
     while int(char.db.xp) >= combat.xp_to_next(int(char.db.level)):
         char.db.xp = int(char.db.xp) - combat.xp_to_next(int(char.db.level))

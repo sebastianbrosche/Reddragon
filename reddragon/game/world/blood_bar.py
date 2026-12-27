@@ -119,6 +119,12 @@ def execute_bloodburn(char):
     dmg = max(5, int(round(base * mult)))
     char.db.blood_bar = 0
     target.db.hp = int(target.db.hp) - dmg
+    try:
+        from world import player_stats
+
+        player_stats.record_crit(char, target)
+    except Exception:
+        pass
 
     best = int(char.db.best_hit or 0)
     if dmg > best:

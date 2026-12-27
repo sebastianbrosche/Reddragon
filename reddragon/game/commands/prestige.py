@@ -332,6 +332,12 @@ class CmdReincarnate(Command):
         caller.db.mastery = m
         caller.db.mastery_spent = {}
         caller.db.char_class = target
+        try:
+            from world import player_stats
+
+            player_stats.record_reinc(caller)
+        except Exception:
+            pass
         caller.msg("The guild masters unbind your old training. %d experience returns to you (%d kept as the reincarnation tax)." % (refund, tax))
         caller.msg("You are reincarnated as %s %s. Level %d, experience %d." % (
             "an" if target[0] in "AEIOU" else "a", target, int(caller.db.level), int(caller.db.xp)))
@@ -539,6 +545,12 @@ def _special_strike(caller, target, skill, mult, crit_chance, opening):
     crit = random.random() < crit_chance
     if crit:
         dmg *= 2
+        try:
+            from world import player_stats
+
+            player_stats.record_crit(caller, target)
+        except Exception:
+            pass
     target.db.hp = int(target.db.hp or 0) - dmg
     line = combat._hit_line(
         "You",

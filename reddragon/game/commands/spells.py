@@ -320,4 +320,4 @@ class CmdAdventureProfile(Command):
 
 
 def spell_commands():
-    return [CmdSpells(), CmdCast(), CmdFinger(), CmdXpWho(), CmdAdventureProfile()]
+    return [CmdSpells(), CmdCast(), CmdFinger(), CmdAdventureProfile()]

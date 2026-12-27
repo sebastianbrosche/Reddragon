@@ -712,6 +712,12 @@ def reincarnate_soul(character, new_race=None):
     if chosen is not None:
         _set(character, "race", chosen)
     _set(character, "reincarnations", int(_get(character, "reincarnations", 0)) + 1)
+    try:
+        from world import player_stats
+
+        player_stats.record_reinc(character)
+    except Exception:
+        pass
     dest, dest_name = _leave_hell(character, RETURN_ROOM, RETURN_ROOM_NAME)
     _set(character, "last_return_path", "reincarnation")
     # Preservation is guaranteed: nothing above touches these, and this asserts it.

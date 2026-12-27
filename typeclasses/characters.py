@@ -1,0 +1,215 @@
+"""
+Characters for HOLM.
+"""
+
+from evennia.objects.objects import DefaultCharacter
+from evennia.utils.search import search_object_by_tag
+
+
+OPPOSITE_DIR = {
+    "north": "south",
+    "south": "north",
+    "east": "west",
+    "west": "east",
+    "northeast": "southwest",
+    "southwest": "northeast",
+    "northwest": "southeast",
+    "southeast": "northwest",
+    "up": "below",
+    "down": "above",
+    "in": "outside",
+    "out": "inside",
+}
+
+NON_ARTICLE_DIRS = {"below", "above", "outside", "inside"}
+
+
+def adventurer_guild_start():
+    found = search_object_by_tag(key="adv_guild_entrance", category="iom_id")
+    return found[0] if found else None
+
+
+class Character(DefaultCharacter):
+    def at_object_creation(self):
+        room = adventurer_guild_start()
+        if room:
+            self.location = room
+            self.home = room
+        self.aliases.add("me")
+        self.aliases.add("self")
+
+    def msg(self, text=None, from_obj=None, session=None, options=None, **kwargs):
+        try:
+            from commands.preferences import color_enabled, strip_ansi_markup
+
+            if not color_enabled(self):
+                if isinstance(text, str):
+                    text = strip_ansi_markup(text)
+                elif isinstance(text, tuple) and len(text) >= 1 and isinstance(text[0], str):
+                    text = (strip_ansi_markup(text[0]),) + text[1:]
+                opts = dict(options) if isinstance(options, dict) else {}
+                opts["nocolor"] = True
+                options = opts
+        except Exception:
+            pass
+        return super().msg(text=text, from_obj=from_obj, session=session, options=options, **kwargs)
+
+    def announce_move_from(self, destination, msg=None, mapping=None, move_type="move", **kwargs):
+        """Short classic MUD departure line: 'Kaelen leaves south.'"""
+        if not self.location:
+            return
+        if msg:
+            return super().announce_move_from(
+                destination, msg=msg, mapping=mapping, move_type=move_type, **kwargs
+            )
+        location = self.location
+        exit_obj = kwargs.get("exit_obj")
+        if exit_obj is None:
+            exits = [
+                o for o in location.contents
+                if o.location is location and o.destination is destination
+            ]
+            exit_obj = exits[0] if exits else None
+        if exit_obj is not None and exit_obj.key:
+            text = "|m%s|n leaves %s." % (self.key, exit_obj.key)
+        else:
+            text = "|m%s|n leaves." % self.key
+        location.msg_contents((text, {"type": move_type}), exclude=(self,), from_obj=self)
+
+    def announce_move_to(self, source_location, msg=None, mapping=None, move_type="move", **kwargs):
+        """Short classic MUD arrival line: 'Kaelen arrives from the north.' or 'Kaelen arrives.'"""
+        if not source_location and self.location and self.location.has_account:
+            return super().announce_move_to(
+                source_location, msg=msg, mapping=mapping, move_type=move_type, **kwargs
+            )
+        if not self.location:
+            return
+        if msg:
+            return super().announce_move_to(
+                source_location, msg=msg, mapping=mapping, move_type=move_type, **kwargs
+            )
+        destination = self.location
+        exit_obj = kwargs.get("exit_obj")
+        dir_key = None
+        if exit_obj is not None and exit_obj.key:
+            dir_key = exit_obj.key.lower()
+        elif source_location:
+            exits = [
+                o for o in source_location.contents
+                if o.location is source_location and o.destination is destination
+            ]
+            if exits and exits[0].key:
+                dir_key = exits[0].key.lower()
+        opp = OPPOSITE_DIR.get(dir_key) if dir_key else None
+        if opp:
+            if opp in NON_ARTICLE_DIRS:
+                text = "|m%s|n arrives from %s." % (self.key, opp)
+            else:
+                text = "|m%s|n arrives from the %s." % (self.key, opp)
+        else:
+            text = "|m%s|n arrives." % self.key
+        destination.msg_contents((text, {"type": move_type}), exclude=(self,), from_obj=self)
+
+    def at_post_puppet(self, **kwargs):
+        # Character creation passes Limbo as the location, which overrides
+        # at_object_creation. Move anyone still standing in Limbo into the
+        # Adventurer Guild the first time they enter the game.
+        room = adventurer_guild_start()
+        if room and self.location and self.location.key == "Limbo":
+            self.location = room
+            self.home = room
+        super().at_post_puppet(**kwargs)
+        from commands.autowalk import mark_visited
+
+        mark_visited(self)
+        try:
+            from world import player_stats
+
+            player_stats.record_login(self)
+        except Exception:
+            pass
+        try:
+            from world import races as R
+
+            R.ensure_race(self)
+            if R.is_unchosen(self) and not getattr(self.ndb, "_race_prompt_shown", False):
+                self.ndb._race_prompt_shown = True
+                self.msg(R.format_race_creation_prompt())
+        except Exception:
+            pass
+
+    def move_to(self, destination, quiet=False, move_type="move", **kwargs):
+        # Walking through an exit shows the brief room view (name, exits, contents).
+        brief = move_type == "traverse"
+        if brief:
+            self.ndb.reddragon_brief = True
+        try:
+            return super().move_to(destination, quiet=quiet, move_type=move_type, **kwargs)
+        finally:
+            if brief:
+                self.ndb.reddragon_brief = False
+
+    def at_post_move(self, source_location, move_type="move", **kwargs):
+        super().at_post_move(source_location, move_type=move_type, **kwargs)
+        from commands.autowalk import mark_visited
+
+        mark_visited(self)
+        try:
+            from world.combat import disengage_if_left
+
+            disengage_if_left(self, source_location)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+        try:
+            from world.quests import check_stop
+
+            check_stop(self)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+        try:
+            from world.ecosystem import on_player_move
+
+            on_player_move(self, source_location)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+        try:
+            from commands.wave3_commands import record_visit
+
+            record_visit(self)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+        try:
+            from world import hell_overhaul
+
+            hell_overhaul.on_enter_room(self, source_location)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+
+    def at_post_unpuppet(self, account, session=None, **kwargs):
+        from commands.autowalk import stop_autopilot
+
+        if not self.sessions.count():
+            stop_autopilot(self)
+            try:
+                from world import player_stats
+
+                player_stats.record_logout(self)
+            except Exception:
+                pass
+        super().at_post_unpuppet(account, session=session, **kwargs)
+
+    def return_appearance(self, looker, **kwargs):
+        text = super().return_appearance(looker, **kwargs)
+        from commands.equipment import equipment_box
+
+        return text + "\n\n" + equipment_box(self)

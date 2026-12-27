@@ -1,0 +1,148 @@
+from evennia import default_cmds
+from evennia.commands.default.syscommands import SystemMultimatch
+
+from commands.aliases import CmdCommandAlias, CmdUncommand
+from commands.autowalk import CmdAutopilot, CmdPausePilot
+from commands.equipment import (
+    CmdDrop,
+    CmdEquipment,
+    CmdGet,
+    CmdInventory,
+    CmdKeep,
+    CmdRemove,
+    CmdSyncEq,
+    CmdUnkeep,
+    CmdUnwield,
+    CmdWear,
+    CmdWield,
+    consumable_commands,
+)
+from commands.emotes import CmdEmoteApropos, CmdShowEmote
+from commands.look import CmdReddragonLook
+from commands.mapcmd import CmdMap
+from commands.syncillium import CmdSyncIllium
+from commands.movement import CmdWarp, movement_commands
+from commands.nomatch import CmdReddragonNoMatch
+from commands.syncworld import CmdSyncWorld
+from commands.quests import quest_commands
+from commands.combat import combat_commands
+from commands.spells import spell_commands
+from commands.prestige import prestige_commands, CmdSkills
+from commands.playground import playground_commands
+from commands.races import race_commands
+from commands.celestial import celestial_commands
+from commands.achievements import achievement_commands
+from commands.ecosystem import ecosystem_commands
+from commands.throne import throne_commands
+from commands.pantheon import pantheon_commands
+from commands.blood_bar import blood_bar_commands
+from commands.events import event_commands
+from commands.ascendancy import ascendancy_commands
+from commands.wishes import wish_commands
+from commands.wave3_commands import wave3_commands
+from commands.v4_commands import v4_commands
+from commands.v5_commands import v5_commands
+from commands.hell_commands import hell_overhaul_commands
+from commands.stats_commands import stats_commands
+from commands.plaque_commands import plaque_commands
+from commands.preferences import preference_commands
+from commands.chat import chat_commands
+from commands.smart_help import smart_help_commands
+
+
+class CharacterCmdSet(default_cmds.CharacterCmdSet):
+    key = "DefaultCharacter"
+
+    def at_cmdset_creation(self):
+        super().at_cmdset_creation()
+        self.add(CmdSyncWorld())
+        self.add(CmdReddragonLook())
+        for cmd in movement_commands():
+            self.add(cmd)
+        self.add(CmdWarp())
+        self.add(CmdEmoteApropos())
+        self.add(CmdShowEmote())
+        self.add(CmdCommandAlias())
+        self.add(CmdUncommand())
+        self.add(CmdAutopilot())
+        self.add(CmdPausePilot())
+        self.add(CmdMap())
+        self.add(CmdSyncIllium())
+        self.add(CmdReddragonNoMatch())
+        for cmd in (CmdGet(), CmdDrop(), CmdKeep(), CmdUnkeep(), CmdWear(), CmdRemove(),
+                    CmdWield(), CmdUnwield(), CmdEquipment(), CmdInventory(), CmdSyncEq()):
+            self.add(cmd)
+        for cmd in consumable_commands():
+            self.add(cmd)
+        for cmd in quest_commands():
+            self.add(cmd)
+        for cmd in combat_commands():
+            self.add(cmd)
+        for cmd in spell_commands():
+            self.add(cmd)
+        self.add(CmdSkills())
+        for cmd in prestige_commands():
+            self.add(cmd)
+        for cmd in playground_commands():
+            self.add(cmd)
+        for cmd in race_commands():
+            self.add(cmd)
+        for cmd in celestial_commands():
+            self.add(cmd)
+        for cmd in achievement_commands():
+            self.add(cmd)
+        for cmd in ecosystem_commands():
+            self.add(cmd)
+        for cmd in throne_commands():
+            self.add(cmd)
+        for cmd in pantheon_commands():
+            self.add(cmd)
+        for cmd in blood_bar_commands():
+            self.add(cmd)
+        for cmd in event_commands():
+            self.add(cmd)
+        for cmd in ascendancy_commands():
+            self.add(cmd)
+        for cmd in wish_commands():
+            self.add(cmd)
+        for cmd in wave3_commands():
+            self.add(cmd)
+        for cmd in v4_commands():
+            self.add(cmd)
+        for cmd in v5_commands():
+            self.add(cmd)
+        for cmd in stats_commands():
+            self.add(cmd)
+        for cmd in plaque_commands():
+            self.add(cmd)
+        for cmd in hell_overhaul_commands():
+            self.add(cmd)
+        for cmd in preference_commands():
+            self.add(cmd)
+        for cmd in chat_commands():
+            self.add(cmd)
+        for cmd in smart_help_commands():
+            self.add(cmd)
+
+
+class AccountCmdSet(default_cmds.AccountCmdSet):
+    key = "DefaultAccount"
+
+    def at_cmdset_creation(self):
+        super().at_cmdset_creation()
+        self.add(CmdSyncWorld())
+        self.add(CmdReddragonNoMatch())
+
+
+class UnloggedinCmdSet(default_cmds.UnloggedinCmdSet):
+    key = "DefaultUnloggedin"
+
+    def at_cmdset_creation(self):
+        super().at_cmdset_creation()
+
+
+class SessionCmdSet(default_cmds.SessionCmdSet):
+    key = "DefaultSession"
+
+    def at_cmdset_creation(self):
+        super().at_cmdset_creation()

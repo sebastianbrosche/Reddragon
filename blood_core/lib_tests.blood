@@ -1,0 +1,100 @@
+namespace reddragon_blood
+
+test "xp exact early levels" {
+    assert xp_for_level(0u32) == 0u64
+    assert xp_for_level(1u32) == 100u64
+    assert xp_for_level(2u32) == 125u64
+    assert xp_for_level(3u32) == 156u64
+    assert xp_for_level(4u32) == 195u64
+    assert xp_for_level(5u32) == 243u64
+}
+
+test "respawn exact values" {
+    assert respawn_scale_pct(0u32) == 100u32
+    assert respawn_scale_pct(20u32) == 200u32
+    assert respawn_scale_pct(60u32) == 250u32
+    assert respawn_scale_pct(std.u32.MAX) == 299u32
+}
+
+test "reboot exact values" {
+    let a = reboot_modifiers(0u32, 24u32)
+    assert a.hp_pct == 50u32 && a.loot_pct == 100u32
+    let b = reboot_modifiers(12u32, 24u32)
+    assert b.hp_pct == 75u32 && b.loot_pct == 200u32
+    let c = reboot_modifiers(24u32, 24u32)
+    assert c.hp_pct == 100u32 && c.loot_pct == 300u32
+    let d = reboot_modifiers(1000u32, 24u32)
+    assert d.hp_pct == 100u32 && d.loot_pct == 300u32
+    let e = reboot_modifiers(5u32, 0u32)
+    assert e.hp_pct == 100u32 && e.loot_pct == 300u32
+}
+
+test "xp never decreases and never wraps, over every level up to 400" {
+    let prev: u64 = xp_for_level(0u32)
+    for l in 1u32..=400u32 {
+        let cur = xp_for_level(l)
+        assert cur >= prev
+        assert cur >= 100u64
+        prev = cur
+    }
+    assert xp_for_level(400u32) == std.u64.MAX
+    assert xp_for_level(std.u32.MAX) == std.u64.MAX
+}
+
+test "property: xp is monotonic and never below 100 for level 1 and up" {
+    verify.property(name: "xp_monotonic", seed: 27u64, trials: 400u64) { mut t =>
+        let a: u32 = t.draw<u32>()
+        let b: u32 = t.draw<u32>()
+        let lo = if a < b { a } else { b }
+        let hi = if a < b { b } else { a }
+        let x = xp_for_level(lo)
+        let y = xp_for_level(hi)
+        let low_ok = if lo >= 1u32 { x >= 100u64 } else { x == 0u64 }
+        low_ok && y >= x
+    }
+}
+
+test "property: xp grows by about 25 percent each level until it saturates" {
+    verify.property(name: "xp_growth", seed: 5u64, trials: 300u64) { mut t =>
+        let l: u32 = t.uint_span(1u64, 170u64).to_u32()
+        let a = xp_for_level(l)
+        let b = xp_for_level(l + 1u32)
+        // b = floor(a * 5 / 4), allowing the rounding loss of the previous step
+        b >= a && b * 4u64 <= a * 5u64 && b * 4u64 + 4u64 > a * 5u64
+    }
+}
+
+test "property: respawn strength is monotonic, at least 100 and below 300" {
+    verify.property(name: "respawn_bounds", seed: 11u64, trials: 500u64) { mut t =>
+        let k: u32 = t.draw<u32>()
+        let s = respawn_scale_pct(k)
+        let next = if k == std.u32.MAX { s } else { respawn_scale_pct(k + 1u32) }
+        s >= 100u32 && s < 300u32 && next >= s
+    }
+}
+
+test "property: respawn gains shrink as kills pile up" {
+    verify.property(name: "respawn_diminishing", seed: 3u64, trials: 300u64) { mut t =>
+        let k: u32 = t.uint_span(0u64, 100000u64).to_u32()
+        let early = respawn_scale_pct(k + 10u32) - respawn_scale_pct(k)
+        let later = respawn_scale_pct(k + 1010u32) - respawn_scale_pct(k + 1000u32)
+        later <= early
+    }
+}
+
+test "property: reboot curve stays in bounds and rises with the hours" {
+    verify.property(name: "reboot_curve", seed: 9u64, trials: 500u64) { mut t =>
+        let cycle: u32 = t.uint_span(1u64, 1000u64).to_u32()
+        let h1: u32 = t.uint_span(0u64, 2000u64).to_u32()
+        let h2: u32 = t.uint_span(0u64, 2000u64).to_u32()
+        let lo = if h1 < h2 { h1 } else { h2 }
+        let hi = if h1 < h2 { h2 } else { h1 }
+        let a = reboot_modifiers(lo, cycle)
+        let b = reboot_modifiers(hi, cycle)
+        let bounds = a.hp_pct >= 50u32 && a.hp_pct <= 100u32 && a.loot_pct >= 100u32 && a.loot_pct <= 300u32
+        let rising = b.hp_pct >= a.hp_pct && b.loot_pct >= a.loot_pct
+        let end = reboot_modifiers(std.u32.MAX, std.u32.MAX)
+        bounds && rising && end.hp_pct == 100u32 && end.loot_pct == 300u32
+    }
+}
+

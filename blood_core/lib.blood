@@ -1,0 +1,83 @@
+namespace reddragon_blood
+
+/// XP needed to go from `level` to `level + 1`.
+///
+/// Level 0 needs 0 XP. Level 1 needs 100 XP, and every level after that
+/// needs 25% more than the one before (integer math, rounded down):
+/// 100, 125, 156, 195, ... The curve has no level cap. Once the value
+/// would pass the largest u64, it stays at that largest value, so the
+/// result never wraps around and never goes down.
+pub fn xp_for_level(level: u32) -> u64 {
+    if level == 0u32 {
+        return 0u64
+    }
+    let xp: u64 = 100u64
+    let i: u32 = 1u32
+    while i < level {
+        let scaled = try {
+            xp.checked_mul(5u64)?
+        } catch {
+            std.Overflow {} => std.u64.MAX,
+        }
+        xp = if scaled == std.u64.MAX { std.u64.MAX } else { scaled / 4u64 }
+        if xp == std.u64.MAX {
+            return xp
+        }
+        i += 1u32
+    }
+    xp
+}
+
+/// Monster respawn strength as a percentage, after `kill_count` kills in its area.
+///
+/// Starts at 100%. Each kill adds strength, but each added kill adds less
+/// than the one before, and the value never reaches 300%.
+/// Formula: 100 + 200 * k / (k + 20).
+pub fn respawn_scale_pct(kill_count: u32) -> u32 {
+    let k = kill_count.to_u64()
+    let bonus = 200u64 * k / (k + 20u64)
+    (100u64 + bonus).to_u32()
+}
+
+/// HP multiplier and loot-rate multiplier, both as percentages,
+/// for a point in the reboot cycle.
+@repr(C) @derive(Copy)
+pub struct RebootModifiers {
+    pub hp_pct: u32,
+    pub loot_pct: u32,
+}
+
+/// Reboot curve from early fast XP to late high loot.
+///
+/// Right after reboot (hour 0): monsters have 50% HP and loot is 100%.
+/// At the end of the cycle: monsters have 100% HP and loot is 300%.
+/// In between both rise in a straight line. Hours past the cycle stay
+/// at the end values. A cycle of 0 hours counts as the end of the cycle.
+pub fn reboot_modifiers(hours_since_reboot: u32, cycle_hours: u32) -> RebootModifiers {
+    if cycle_hours == 0u32 {
+        return RebootModifiers { hp_pct: 100u32, loot_pct: 300u32 }
+    }
+    let cycle = cycle_hours.to_u64()
+    let h = if hours_since_reboot > cycle_hours { cycle } else { hours_since_reboot.to_u64() }
+    let hp = 50u64 + 50u64 * h / cycle
+    let loot = 100u64 + 200u64 * h / cycle
+    RebootModifiers { hp_pct: hp.to_u32(), loot_pct: loot.to_u32() }
+}
+
+/// C ABI: XP needed for `level`. See `xp_for_level`.
+@export("rd_xp_for_level")
+pub fn rd_xp_for_level(level: u32) -> u64 {
+    xp_for_level(level)
+}
+
+/// C ABI: respawn strength percentage. See `respawn_scale_pct`.
+@export("rd_respawn_scale_pct")
+pub fn rd_respawn_scale_pct(kill_count: u32) -> u32 {
+    respawn_scale_pct(kill_count)
+}
+
+/// C ABI: reboot modifiers, returned by value. See `reboot_modifiers`.
+@export("rd_reboot_modifiers")
+pub fn rd_reboot_modifiers(hours_since_reboot: u32, cycle_hours: u32) -> RebootModifiers {
+    reboot_modifiers(hours_since_reboot, cycle_hours)
+}

@@ -1,0 +1,6 @@
+Package {
+    name: "reddragon_blood"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["rd_xp_for_level", "rd_respawn_scale_pct", "rd_reboot_modifiers"] }
+    test_deps: [Dep { name: "verify", source: .Blood }]
+}

@@ -34,6 +34,15 @@ def _glow(obj):
         return ""
 
 
+def _light_line(looker):
+    try:
+        from world.spells import light_line
+
+        return light_line(looker)
+    except Exception:
+        return ""
+
+
 def ground_lines(room, looker):
     """Islands of Myth style lines for things lying in the room."""
     lines = []
@@ -135,6 +144,9 @@ def _illium_appearance(self, looker, **kwargs):
         parts.append(things)
     if chars:
         parts.append(chars)
+    glow = _light_line(looker)
+    if glow:
+        parts.append(glow)
     return chr(10).join(parts)
 
 
@@ -145,7 +157,11 @@ def _return_appearance(self, looker, **kwargs):
     if (self.attributes.get("illium_room") or self.attributes.get("map_zone") == "illium"
             or self.attributes.get("undercroft_room")):
         return _illium_appearance(self, looker, **kwargs)
-    return _default_room_appearance(self, looker, **kwargs)
+    text = _default_room_appearance(self, looker, **kwargs)
+    glow = _light_line(looker)
+    if glow:
+        text = text.rstrip("\n") + "\n" + glow
+    return text
 
 
 Room.return_appearance = _return_appearance

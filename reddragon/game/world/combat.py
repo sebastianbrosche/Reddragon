@@ -174,7 +174,7 @@ def disengage_if_left(char, source_location):
         stop_combat(char, "You leave the fight behind.")
 
 
-def start_combat(char, target):
+def start_combat(char, target, announce=True):
     from twisted.internet.task import LoopingCall
 
     ensure_player_stats(char)
@@ -184,9 +184,10 @@ def start_combat(char, target):
     stop_combat(char)
     char.ndb.combat_target = target
     char.ndb.combat_round = 0
-    char.msg("You attack %s!" % target.tier_name())
-    if char.location:
-        char.location.msg_contents("%s attacks %s!" % (char.key, target.tier_name()), exclude=[char])
+    if announce:
+        char.msg("You attack %s!" % target.tier_name())
+        if char.location:
+            char.location.msg_contents("%s attacks %s!" % (char.key, target.tier_name()), exclude=[char])
     loop = LoopingCall(combat_round, char)
     _loops[char.id] = loop
     loop.start(ROUND_SECONDS, now=False)
@@ -352,6 +353,12 @@ def monster_died(char, target):
         char.db.level = int(char.db.level) + 1
         char.db.max_hp = BASE_MAX_HP + HP_PER_LEVEL * (int(char.db.level) - 1)
         char.db.hp = int(char.db.max_hp)
+        try:
+            from world import spells
+
+            spells.restore_sp(char)
+        except Exception:
+            pass
         char.msg("You have gained a level! You are now level %d." % int(char.db.level))
     return delay, level
 
@@ -368,10 +375,16 @@ def player_died(char, target):
         char.location.msg_contents("%s collapses to the ground." % char.key, exclude=[char])
     ensure_player_stats(char)
     char.db.hp = int(char.db.max_hp)
+    try:
+        from world import spells
+
+        spells.restore_sp(char)
+    except Exception:
+        pass
     guild = guild_entrance()
     if guild is not None:
         char.move_to(guild, quiet=True)
-    char.msg("You wake up safely in the Adventurer Guild Entrance, your wounds healed.")
+    char.msg("You wake up safely in the Adventurer Guild Entrance, your wounds healed and your spell points restored.")
     if guild is not None:
         guild.msg_contents("%s wakes up on the guild floor, looking shaken." % char.key, exclude=[char])
 
@@ -382,14 +395,25 @@ def regen_tick():
     for obj in ObjectDB_players():
         if obj.db.max_hp is None:
             continue
-        if in_combat(obj):
-            continue
-        last = obj.ndb.last_combat_time
-        if last and now - last < ROUND_SECONDS:
-            continue
-        hp, mx = int(obj.db.hp or 0), int(obj.db.max_hp)
-        if hp < mx:
-            obj.db.hp = min(mx, hp + max(REGEN_MIN, int(round(mx * REGEN_FRACTION))))
+        _regen_one(obj, now)
+    try:
+        from world import spells
+
+        spells.regen_sp_tick()
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+
+
+def _regen_one(obj, now):
+    if in_combat(obj):
+        return
+    last = obj.ndb.last_combat_time
+    if last and now - last < ROUND_SECONDS:
+        return
+    hp, mx = int(obj.db.hp or 0), int(obj.db.max_hp)
+    if hp < mx:
+        obj.db.hp = min(mx, hp + max(REGEN_MIN, int(round(mx * REGEN_FRACTION))))
 
 
 def ObjectDB_players():
@@ -434,12 +458,35 @@ def fullness_text(char):
 
 def short_status(char):
     ensure_player_stats(char)
-    return "HP:%d (%d)  Level:%d  XP:%d  Kills:%d" % (
-        int(char.db.hp), int(char.db.max_hp), int(char.db.level), int(char.db.xp), int(char.db.kills))
+    from world import spells
+
+    spells.ensure_sp(char)
+    parts = ["HP:%d (%d)" % (int(char.db.hp), int(char.db.max_hp)),
+             "SP:%d (%d)" % (int(char.db.sp), int(char.db.max_sp)),
+             "Level:%d" % int(char.db.level),
+             "XP:%d" % int(char.db.xp),
+             "Kills:%d" % int(char.db.kills),
+             "Coins:%s" % coins_short(char)]
+    full = fullness_text(char)
+    parts.append("Fullness:%s" % ("Full" if full and full.startswith("Full") else (full or "Hungry")))
+    return "  ".join(parts)
+
+
+def coins_short(char):
+    try:
+        from world.evennia_systems import silver
+
+        s = silver(char)
+    except Exception:
+        s = int(char.db.silver or 0)
+    return "%ds %db" % (s, int(char.db.bronze or 0))
 
 
 def score_text(char):
     ensure_player_stats(char)
+    from world import spells
+
+    spells.ensure_sp(char)
     level = int(char.db.level)
     need = xp_to_next(level)
     width = 76
@@ -461,13 +508,14 @@ def score_text(char):
              row("Level          :  %d" % level, "Kills          :  %d" % int(char.db.kills)),
              row("Experience     :  %d" % int(char.db.xp), "Next level     :  %d" % need),
              row("To Next Level  :  %d" % max(0, need - int(char.db.xp)),
-                 "Coins          :  %d silver, %d bronze" % (int(char.db.silver or 0), int(char.db.bronze or 0))),
+                 "Coins          :  %s" % coins_short(char).replace("s ", " silver, ").replace("b", " bronze")),
              mid,
              row("Hit Points     :  %d (%d)" % (int(char.db.hp), int(char.db.max_hp)),
                  "Damage         :  %d to %d" % (low, high)),
+             row("Spell Points   :  %d (%d)" % (int(char.db.sp), int(char.db.max_sp)),
+                 "Arcane light   :  %s" % ("glowing" if spells.light_active(char) else "none")),
              row("Weapon bonus   :  %d" % weapon_bonus(char), "Armor absorb   :  %d" % armor_reduction(char))]
-    full = fullness_text(char)
-    if full:
-        lines.append(row("Fullness       :  %s" % full))
+    full = fullness_text(char) or "Hungry"
+    lines.append(row("Fullness       :  %s" % full))
     lines.append("'" + "-" * width + "'")
     return "\n".join(lines)

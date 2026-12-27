@@ -100,6 +100,11 @@ class CmdTalk(Command):
             else:
                 caller.msg("%s has nothing to tell you right now." % target.key)
             return
+        # Talking to someone who is not here should say so plainly, not fall
+        # through to a social emote such as "You talk maren."
+        if target is None and verb in ("talk", "greet", "hail"):
+            caller.msg("You do not see anyone by that name here.")
+            return
         # Not the quest giver: behave like the usual social emote.
         if try_emote(caller, self.raw_string.strip()):
             return

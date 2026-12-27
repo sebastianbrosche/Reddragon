@@ -398,15 +398,29 @@ class CmdTraits(Command):
 
 def _blessings_text(caller):
     handler = sysmod.buffs_of(caller)
-    view = handler.view(handler.visible)
-    if not view:
+    try:
+        view = handler.view(handler.visible)
+    except Exception:
+        view = {}
+    from world import spells
+
+    lit = spells.light_active(caller)
+    if not view and not lit:
         return "No blessing rests on you right now."
+    if not view and lit:
+        mins = spells.light_minutes_left(caller)
+        return ("Blessings on you:\n  Arcane Light (%d minute%s left)\n"
+                "    A floating mote of pale lantern-light drifts beside you." % (mins, "" if mins == 1 else "s"))
     lines = ["Blessings on you:"]
     for key, (name, flavor) in view.items():
         buff = handler.get(key)
         left = buff.timeleft if buff else 0
         lines.append("  %s (%s left)" % (name, sysmod.minutes_text(left)))
         lines.append("    %s" % flavor)
+    if lit:
+        mins = spells.light_minutes_left(caller)
+        lines.append("  Arcane Light (%d minute%s left)" % (mins, "" if mins == 1 else "s"))
+        lines.append("    A floating mote of pale lantern-light drifts beside you.")
     return "\n".join(lines)
 
 

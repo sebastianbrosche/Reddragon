@@ -47,6 +47,12 @@ def add_blood_on_kill(char, target=None):
             gain = int(round(gain * 1.5))
     except Exception:
         pass
+    try:
+        from world import world_events
+        if world_events.blood_moon_active():
+            gain = int(round(gain * world_events.blood_mult()))
+    except Exception:
+        pass
     new_val = min(100, cur + gain)
     char.db.blood_bar = new_val
     if new_val >= 100 and cur < 100:

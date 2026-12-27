@@ -344,6 +344,61 @@ def equipped_legendaries(char):
     return [s for s in eq if s in owned][:LEGENDARY_SLOTS]
 
 
+# ------------------------------------------------------------ Legendary Boon swap lock
+# Players may swap their 2 equipped Legendary Boons only while out of combat and
+# resting in a safe town or shrine room. This stops mid-fight macro hot-swapping.
+BOON_SHRINE_ROOMS = {
+    "adv_guild_entrance": "Adventurer Guild Entrance",
+    "landmark_ff": "The Fiery Flagon",
+    "landmark_ca": "Cathedral of Illium",
+    "landmark_pv": "Pavilion of Gods",
+}
+
+
+def _room_ids(room):
+    ids = set()
+    if room is None:
+        return ids
+    for cat in ("illium_id", "iom_id"):
+        try:
+            ids.update(room.tags.get(category=cat, return_list=True) or [])
+        except Exception:
+            pass
+    return ids
+
+
+def in_boon_shrine(char):
+    """Return the shrine name if char stands in a safe town or shrine room, else ''."""
+    room = getattr(char, "location", None)
+    ids = _room_ids(room)
+    for rid, name in BOON_SHRINE_ROOMS.items():
+        if rid in ids:
+            return name
+    if room is not None and getattr(room.db, "boon_shrine", False):
+        return room.key
+    return ""
+
+
+def boon_swap_check(char):
+    """Return (allowed, reason). Legendary Boons swap only out of combat, at a shrine."""
+    try:
+        from world import combat
+        if combat.in_combat(char):
+            return False, (
+                "You cannot swap Legendary Boons in the middle of a fight. The System AI "
+                "notes that destiny is not a wardrobe."
+            )
+    except Exception:
+        pass
+    if not in_boon_shrine(char):
+        return False, (
+            "Legendary Boons can only be swapped while resting in a safe town or shrine: "
+            "the Adventurer Guild Entrance, The Fiery Flagon, the Cathedral of Illium, "
+            "or the Pavilion of Gods."
+        )
+    return True, ""
+
+
 def has(char, slug):
     life = ACHIEVEMENTS[slug]["lifespan"]
     if life == "reboot":

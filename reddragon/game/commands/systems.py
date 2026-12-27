@@ -213,17 +213,17 @@ def _merchant_or_hint(caller, verb):
     return None
 
 
-def _merchant_stock(merchant):
+def _merchant_stock(merchant, buyer=None):
     try:
         from world import npc_loyalty
-        return npc_loyalty.effective_stock(merchant)
+        return npc_loyalty.effective_stock(merchant, buyer)
     except Exception:
         return "neutral", "", [(n, p, False) for n, p in (merchant.db.sells or [])]
 
 
-def _match_stock(merchant, text):
+def _match_stock(merchant, text, buyer=None):
     text = text.lower().strip()
-    _, _, stock = _merchant_stock(merchant)
+    _, _, stock = _merchant_stock(merchant, buyer)
     for n, p, _sec in stock:
         if n == text:
             return n, p
@@ -257,7 +257,7 @@ class CmdList(Command):
         merchant = _merchant_or_hint(caller, "trade")
         if not merchant:
             return
-        mood, greeting, stock = _merchant_stock(merchant)
+        mood, greeting, stock = _merchant_stock(merchant, caller)
         lines = []
         if greeting:
             lines.append("|y%s|n" % greeting)
@@ -269,7 +269,34 @@ class CmdList(Command):
             tag_note = " |r(Grumpy +15% Rival-Reign Markup)|n"
         elif mood == "chaos":
             tag_note = " |R(ABSOLUTE CHAOS: Wild Price Swings!)|n"
+        sanctuary_note = ""
+        try:
+            from world import npc_loyalty
+            if mood == "chaos" and any(
+                npc_loyalty.is_sanctuary_ration(merchant, n, sec, caller) for n, _p, sec in stock
+            ):
+                sanctuary_note = (
+                    "|g[SANCTUARY RATIONING]|n Bread, water and basic ale stay at fair prices "
+                    "for Level 1 to 5 newcomers, whatever the chaos outside."
+                )
+        except Exception:
+            pass
+        scar_note = ""
+        try:
+            from world import ecosystem
+            if ecosystem.soul_scar_active(caller):
+                scar_note = (
+                    "|y%s eyes you sideways. 'Your soul keeps changing coats, friend. "
+                    "Light one day, dark the next. We notice.'|n" % merchant.key
+                )
+        except Exception:
+            pass
+        if scar_note:
+            lines.append(scar_note)
+            lines.append("")
         lines.append("%s offers these goods for sale:%s" % (merchant.key, tag_note))
+        if sanctuary_note:
+            lines.append(sanctuary_note)
         lines.append("")
         for name, price, is_secret in stock:
             label = sysmod.GOODS[name]["key"]
@@ -307,7 +334,7 @@ class CmdBuy(Command):
         if not text:
             caller.msg("Buy what? Type list to see what %s sells." % merchant.key)
             return
-        name, price = _match_stock(merchant, text)
+        name, price = _match_stock(merchant, text, caller)
         if name is None:
             caller.msg("%s does not sell '%s'. Type list to see the goods for sale." % (merchant.key, text))
             return

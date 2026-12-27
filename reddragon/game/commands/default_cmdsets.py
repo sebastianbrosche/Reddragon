@@ -36,6 +36,7 @@ from commands.ecosystem import ecosystem_commands
 from commands.throne import throne_commands
 from commands.pantheon import pantheon_commands
 from commands.blood_bar import blood_bar_commands
+from commands.events import event_commands
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -86,6 +87,8 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in pantheon_commands():
             self.add(cmd)
         for cmd in blood_bar_commands():
+            self.add(cmd)
+        for cmd in event_commands():
             self.add(cmd)
 
 

@@ -220,6 +220,7 @@ Gems folded in from Sebastian's March 2026 Iom2 white paper ("MUD 2026 edition")
   7. **The Gossip** (Sovereign Queen of Whispers, Rumour, and Velvet Scandal)
 - **Near-Unkillable Raid Boss:** The sitting Monarch physically holds court in **The Sovereign Throne Room** (climb `citadel` from Central Square, then `north`) as a Level 100, 18,000 HP endgame raid boss with personality-specific combat mechanics (The Bureaucrat audits your stance and fines silver per swing; The Starseed reflects karmic damage and summons furious stray hounds; The Butcher stacks Blood Ledger damage; The Warlord rallies phantom Citadel Guards; The Jester twists strikes with palindromes; The Astronomer channels triple-moon beams; The Gossip exposes armor flaws).
 - **Thematic Regicide Backlash:** Slaying the sitting Monarch (`challenge`) does not merely drop loot. It flips the realm into a bespoke backlash for the rest of the reboot (killing **The Bureaucrat** triggers **Absolute Chaos** with wild shop price swings and chaotic crits; killing **The Warlord** triggers the **Uprising of the Suppressed**; each of the Seven carries its own backlash), etches the slayer in rhyming verse in `chronicle`, and awards the permanent **Legendary Achievement: Regicide**.
+- **Reboot-Long Ascendancy Games (Sebastian's upgrade, planned):** A Monarch is crowned at the start of each reboot, and the other six Great Ones do not sit idle. All week they actively scheme, whisper and spark world events, while the actions of players subtly tip the scales over who wins the next Crown. Each Monarch pursues a real **Ruling Agenda**: hiking taxes so innkeepers turn grumpy, sending city guards after tax-dodgers or raiding hidden stashes, or triggering **Mass Extinction Events** such as culling the street dogs or unleashing demons on the streets. A Regicide in the middle of a reboot hijacks and accelerates the Ascendancy, throwing the contest into chaos.
 
 ## 26. NPC Factional Loyalties (Implemented)
 - Town barkeepers, smiths, apothecaries, enchanters, and merchants (including **Innkeeper Orla** at The Fiery Flagon) each favour one of the Seven Monarchs.
@@ -258,3 +259,58 @@ HOLM does not hook every goblin or tavern keeper to an LLM. Intelligence is spli
 - **Tier 2: Zero-LLM Autonomous Player-Bots (pure Python).** The six archetypes (Explorer, Rule-Follower, Grinder, Killer, Chaos Gremlin, Socializer), first built as `tools/bot_swarm.py`, grow into persistent residents so the realm is never empty when Sebastian logs in. They form **Parties** (Islands of Myth style) or hunt solo, worship gods, and banter on a live chat channel.
 - **Tier 3: Cheap or Local LLM Upper Brain for the Sovereign Dungeon Master and the Pantheon Gods only.** The Monarch on the Throne and the Gods hold conflicting agendas, like the friction in Dwarf Fortress, and make unexpected calls with severe consequences.
 - **Guardrail for Tier 3:** The LLM never writes raw game code and never polls every tick. It picks from a fixed menu of structured **Divine Decrees** (shift a mutator, spark a plague, curse a faction, descend to a zone, crown a champion, compose a verse), fired only on dramatic triggers (reboot start, Regicide, Divine Descent, major ecology shifts) or macro intervals, and validated against the Wizards' Bedrock rules.
+
+## 32. Sensory Combat: Acoustics and Visibility (Planned)
+Sebastian's favourite pick from the outside feedback round: the senses decide what a fight lets you know.
+
+- **Sound masks movement:** When the surf roar rises above a tide of +1.4 m, when heavy rain drums on roofs and sand, or when nearby monsters are screaming, footsteps are swallowed. You cannot hear someone slip into the room, and you have to see them to know they are there. Verbal spell cues are muffled too, so a caster's chant no longer warns the room.
+- **Silent threats win:** Under masking noise, silent melee, backstabs and visual-only hand signals become far deadlier, and listening skills lose their edge.
+- **Sight fails differently:** Fog, smoke and darkness strip visual tells. Each needs its own answer: a carried light or `arcane light`, infravision, a wind-clearing spell that blows fog and smoke away, or echo-sense skills that read a room by sound.
+- **Design rule:** Every room carries a noise level and a visibility level, and perception checks (ambush, stealth, trap spotting) read those levels instead of assuming perfect senses.
+
+## 33. Room Geometry and Spatial Physics (Planned)
+The size of the space shapes how a fight plays out, a classic Dungeons and Dragons lesson.
+
+- **Metric room tags:** Every room gets `width_m`, `ceiling_m`, and `enclosure` (`open`, `tight`, or `confined`).
+- **Narrow tunnels and tight corridors:** Sideways swings such as Whirlwind, and huge two-handed blades, scrape the walls and fail or suffer heavy penalties. Bows, spears, daggers and thrusting weapons shine straight down the choke.
+- **Confined rooms:** Casting Fireball in a tight cellar or tunnel makes the blast rebound off the stone and roast the caster and the whole party, with a snarky `NEW ACHIEVEMENT!` for friendly-fire cremation.
+- **Open beaches and squares:** Wide sweeps, leaps and big area spells work at full power, while surf roar and wind bring the sensory rules from section 32 into play.
+
+## 34. Freestanding Cross-Order Guilds and the Trap Assassin (Planned)
+Like the Traveler in Islands of Myth, some guilds stand outside the Six Alpha Orders and welcome anyone.
+
+- **Cartographer (any Order):** Surveys and maps shifting areas before walking in, reads terrain to predict traps and hazards at bottlenecks, doorways and narrow stairs, and sends out scouts (a pigeon, a dog, a hired runner). A scout that never returns is itself a warning.
+- **Traveler (any Order):** Pitches a campfire whose soothing glow makes everyone nearby heal faster, and forages, hunts and cooks food.
+- **Navigator (any caster, any Order):** Teleportation, summoning party members, and opening guild portals between the holms of the archipelago.
+- **Trap Assassin (its own guild under Order of Shadows, Diablo II style):** Rigs tripwires, caltrops, spring blades, needles on chests and pit-falls, with a cap on traps per room so nobody stacks a doorway into a one-shot. Traps can be tripped remotely by tossing a stone, firing a bolt or pulling a linked wire, which turns a rigged tile into a weapon against lured packs. Remote tripping needs line of sight, a projectile, a linked wire, or a fresh Cartographer scout ping.
+
+## 35. HOLM Coastlines and the Rotating Event and Quest Pool (Prototype Live)
+The shoreline should always be noisy, messy and full of things to poke, loot or kill: driftwood and flotsam, message bottles, crabs, burrowing sand worms, barnacle golems disguised as boulders, and fifty seagulls circling a beach as a natural signal that something washed ashore.
+
+- **A huge pool, never all at once:** Many quests are tied to events, many are always available, and events appear depending on conditions. Some events are public, some are hidden, and some only appear sometimes. Every tidal event is tied to storms and tides.
+- **Prototype:** `game/world/world_events.py` and the `events` command. At most 3 events run together. Builders use `events trigger <key> [force]` and `events clear`.
+- **The curated 10-event pool:**
+  1. The Powder-Keg Galleon (storm and tide, public): coins and unidentified rings rain on the sand while seagulls dive-bomb.
+  2. The Ghost Ship Boarding (storm and tide, public): the chest cabin is randomized and the sinking time varies by a minute or two.
+  3. The Beached Leviathan (storm and tide, public): signalled by 50 circling seagulls, contested by crabs, dogs and sharks.
+  4. The Kraken's Reach (storm and tide, public): 8 tentacles across 8 beach rooms.
+  5. The Blood Moon Frenzy (Blood Moon, public): tied to the live three-moon clock, 2x XP and 2x Blood Bar charge.
+  6. The Living Bounty (roaming, public): a crowned Nemesis flees and hides, tracked by Cartographers.
+  7. The Taxman's Broken Axle (town civic, public): grabbing spilled bags flags you Tax Evader for 10 minutes.
+  8. The Great Tavern Brawl (town civic, public): non-lethal, mugs and chairs, the winner drinks free at Orla's.
+  9. The Escaped Menagerie (town civic, public): calming animals alive pays huge, especially under The Starseed.
+  10. The Midnight Alley Auction (night alley, hidden until discovered): five mystery crates, antique gear or an angry badger.
+- **Cut from the pool:** The Naked Sprint, The Frog Rain, The Cursed Hot Potato (a grief magnet) and The Doppelganger Invasion (echo-clones stay reserved for the Archive of Misprints).
+
+## 36. Anti-Exploit Locks (Prototype Live)
+- **Legendary Boon swap lock:** `achievements equip` and `achievements unequip` only work out of combat and inside a safe town or shrine room (Adventurer Guild Entrance, The Fiery Flagon, Cathedral of Illium, Pavilion of Gods). No mid-fight macro hot-swapping.
+- **Soul Ping-Pong cooldown:** Two swings to the opposite side of the Soul within 10 minutes start a 15 minute cooldown that refuses further opposite swings, and leave a reputation scar that merchants remark on for an hour.
+- **Starter-Ward Sanctuary Rationing:** During Regicide Backlash (The Bureaucrat's Absolute Chaos), bread, spring water and basic ale sold by Innkeeper Orla stay at fair base prices for Level 1 to 5 newcomers. Spiced mead, pies, secret menus, high-tier gear and outer vendors still swing wildly.
+
+## 37. Red-Team Wins Worth Keeping (Planned)
+- **Audit Shades (Bureaucrat endgame):** A late-reboot tax collapse spawns Audit Shades that latch onto hoarded silver piles and slow movement until someone spends or burns the surplus.
+- **The Archive of Misprints:** A future sub-island holding unique realm spells that expired from hoarding, guarded by echo-clones of the last owner's build.
+- **Chronicle as live ammo:** Merchants misread cryptic couplets in the rhyming chronicle as prophecy and shift their prices on the bad reading, never on omniscient truth.
+- **Single-file tactical strip:** In narrow tunnels, a one-line strip above combat ticks (`[Vanguard: Bram 62% | Mid: Lyra | Rear: Rook <FLANKED>]`) keeps who is blocking, poisoned or flanked readable.
+- **True Prestige Order Friction and Dormant Library:** Cross-order legacies cost extra SP or stamina, or clash outside their native moon, and only a few legacy slots are active per incarnation. The rest wait in a dormant library swapped at shrines.
+- **Skipped:** Cartographic Drift (a map that lies about room contents feels like a bug to honest players) and heavy bot-bound tag bureaucracy (keep player-bot quarantine simple).

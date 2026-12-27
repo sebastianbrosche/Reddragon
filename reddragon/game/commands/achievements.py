@@ -62,6 +62,10 @@ class CmdAchievements(Command):
         if slug not in A.legendary_earned(caller):
             caller.msg("You have not earned %s yet. How to earn it: %s" % (spec["name"], spec["how"]))
             return
+        allowed, why = A.boon_swap_check(caller)
+        if not allowed:
+            caller.msg(why)
+            return
         eq = A.equipped_legendaries(caller)
         if verb == "equip":
             if slug in eq:

@@ -366,6 +366,157 @@ def run_raider():
     return "4. The Killer / Level 1,000 Raider", checks, bot.log, chronicle_after
 
 
+def _orm_setup():
+    sys.path.insert(0, "/workspace/reddragon/game")
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "server.conf.settings")
+    import django
+    django.setup()
+    import evennia
+    evennia._init()
+
+
+def prepare_lock_checks():
+    """Give playbot_gremlin two Legendary achievements, park it at the Guild Entrance, reset Soul."""
+    _orm_setup()
+    from evennia.accounts.models import AccountDB
+    from evennia.utils.search import search_object_by_tag
+    from world import world_events
+    world_events.clear_events()
+    ge = search_object_by_tag(key="adv_guild_entrance", category="iom_id")
+    ch = list(AccountDB.objects.filter(username__iexact="playbot_gremlin").first().characters)[0]
+    if ge:
+        ch.location = ge[0]
+    ch.db.ach_legendary = {"vermin_nemesis": {"at": 0}, "regicide": {"at": 0}}
+    ch.db.ach_legendary_equipped = []
+    ch.db.soul = 0
+    ch.db.soul_last_dir = 0
+    ch.db.soul_flip_times = []
+    ch.db.soul_cooldown_until = 0
+    ch.db.soul_scar_until = 0
+    nb = list(AccountDB.objects.filter(username__iexact="playbot_newbie").first().characters)[0]
+    tav = search_object_by_tag(key="landmark_ff", category="illium_id")
+    if tav:
+        nb.location = tav[0]
+    nb.db.level = 1
+
+
+def run_lock_checks():
+    """
+    After Regicide (Absolute Chaos): events pool, Legendary Boon swap lock,
+    Soul Ping-Pong cooldown, and Starter-Ward Sanctuary Rationing.
+    """
+    prepare_lock_checks()
+    checks = {}
+    logs = []
+
+    # Explorer bot (ordinary player): events listing and permission refusal.
+    bot = TelnetBot("playbot_explorer")
+    try:
+        bot.connect()
+        ev = bot.cmd("events")
+        checks["events_lists_pool"] = "HOLM World Events" in ev and "Event pool: 10 events" in ev
+        checks["events_shows_eligibility"] = "Storm and tide events" in ev and "Blood Moon events" in ev
+        checks["events_shows_standing_quests"] = "Standing quests (always available)" in ev
+        checks["events_trigger_refused_for_players"] = "Only builders" in bot.cmd("events trigger brawl")
+    finally:
+        bot.close()
+    logs += bot.log
+
+    # Raider bot holds Builder permission: drive the event pool.
+    bot = TelnetBot("playbot_raider")
+    try:
+        bot.connect()
+        bot.cmd("events clear")
+        out = bot.cmd("events trigger leviathan")
+        checks["events_storm_gate"] = ("waits for storms and tides" in out) or ("The Beached Leviathan begins." in out)
+        out = bot.cmd("events trigger brawl")
+        checks["events_trigger_brawl"] = "The Great Tavern Brawl begins." in out and "Last One on Their Feet" in out
+        out = bot.cmd("events trigger auction force")
+        checks["events_trigger_hidden_auction"] = "The Midnight Alley Auction begins." in out
+        out = bot.cmd("events trigger menagerie")
+        checks["events_trigger_menagerie"] = "The Escaped Menagerie begins." in out
+        out = bot.cmd("events trigger taxman")
+        checks["events_cap_three_active"] = "already busy with 3 events" in out
+    finally:
+        bot.close()
+    logs += bot.log
+
+    bot = TelnetBot("playbot_explorer")
+    try:
+        bot.connect()
+        ev = bot.cmd("events")
+        checks["events_public_visible"] = "The Great Tavern Brawl" in ev and "The Escaped Menagerie" in ev
+        checks["events_hidden_stays_hidden"] = "Midnight Alley Auction" not in ev
+    finally:
+        bot.close()
+    logs += bot.log
+
+    # Gremlin: Legendary Boon swap lock and Soul Ping-Pong.
+    bot = TelnetBot("playbot_gremlin")
+    try:
+        bot.connect()
+        out = bot.cmd("achievements equip vermin nemesis")
+        checks["boon_equip_allowed_at_shrine"] = "You equip the Legendary Boon Vermin Nemesis" in out
+        bot.cmd("north")
+        out = bot.cmd("achievements unequip vermin nemesis")
+        checks["boon_swap_locked_outside_shrine"] = "only be swapped while resting" in out
+        bot.cmd("south")
+        out = bot.cmd("achievements unequip vermin nemesis")
+        checks["boon_unequip_allowed_back_at_shrine"] = "You unequip the Legendary Boon Vermin Nemesis" in out
+    finally:
+        bot.close()
+    logs += bot.log
+
+    _soul_pingpong_orm(checks)
+
+    # Newbie level 1 at Orla's during Absolute Chaos.
+    bot = TelnetBot("playbot_newbie")
+    try:
+        bot.connect()
+        bot.cmd("warp")
+        for step in ("north", "east", "north", "north", "east", "east", "south", "east"):
+            bot.cmd(step, wait=0.8)
+        checks["newbie_reaches_fiery_flagon"] = "Fiery Flagon" in bot.cmd("look")
+        menu = bot.cmd("menu")
+        checks["sanctuary_rationing_note"] = "SANCTUARY RATIONING" in menu
+        checks["sanctuary_bread_fair_price"] = "loaf of bread" in menu and "2 silver" in menu
+        checks["sanctuary_chaos_still_swings"] = "ABSOLUTE CHAOS" in menu
+        checks["sanctuary_buy_bread"] = "for 2 silver" in bot.cmd("buy bread")
+    finally:
+        bot.close()
+    logs += bot.log
+
+    bot = TelnetBot("playbot_raider")
+    try:
+        bot.connect()
+        checks["events_clear"] = "Cleared" in bot.cmd("events clear")
+        checks["events_quiet_after_clear"] = "Nothing stirs" in bot.cmd("events")
+    finally:
+        bot.close()
+    logs += bot.log
+    return "7. Event Pool and Anti-Exploit Locks", checks, logs
+
+
+def _soul_pingpong_orm(checks):
+    """Drive shift_soul directly: +5, -20, +5 should trip the ping-pong lock."""
+    _orm_setup()
+    from evennia.accounts.models import AccountDB
+    from world import ecosystem
+    ch = list(AccountDB.objects.filter(username__iexact="playbot_gremlin").first().characters)[0]
+    ecosystem.shift_soul(ch, 5, "feeding a street dog")
+    ecosystem.shift_soul(ch, -20, "slaying a street dog")
+    ecosystem.shift_soul(ch, 5, "feeding a street dog")
+    before = ecosystem.soul_score(ch)
+    ecosystem.shift_soul(ch, -20, "slaying a street dog")
+    after = ecosystem.soul_score(ch)
+    checks["soul_pingpong_cooldown"] = ecosystem.soul_cooldown_left(ch) > 0 and after == before
+    checks["soul_pingpong_merchant_scar"] = ecosystem.soul_scar_active(ch)
+    ch.db.soul = 0
+    ch.db.soul_last_dir = 0
+    ch.db.soul_cooldown_until = 0
+    ch.db.soul_scar_until = 0
+
+
 def main():
     setup_bots_in_evennia()
     # Run Explorer, Newbie, Grinder, Gremlin, Socializer concurrently first (while Bureaucrat is alive so Orla gives 20% discount!)
@@ -382,6 +533,9 @@ def main():
     # trigger Absolute Chaos Backlash, and execute Divine Descent + God-Bane Deicide!
     raider_name, raider_checks, raider_log, chronicle_excerpt = run_raider()
     results.insert(3, (raider_name, raider_checks, raider_log))
+
+    # After Absolute Chaos: event pool and anti-exploit locks.
+    results.append(run_lock_checks())
 
     print("\n" + "=" * 72)
     print(" HOLM 6-ARCHETYPE BOT SWARM BATTLE-TEST REPORT")

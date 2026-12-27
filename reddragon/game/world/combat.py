@@ -510,6 +510,13 @@ def monster_died(char, target):
     except Exception:
         from evennia.utils import logger
         logger.log_trace()
+    try:
+        from world import world_events
+        if world_events.blood_moon_active():
+            xp = int(round(xp * world_events.xp_mult()))
+            char.msg("|r[BLOOD MOON FRENZY]|n Double experience under the Crimson Moon!")
+    except Exception:
+        pass
     char.db.xp = int(char.db.xp) + xp
     char.msg("You receive %d exp." % xp)
     try:

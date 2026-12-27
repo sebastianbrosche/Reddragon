@@ -161,8 +161,57 @@ def soul_text(char):
     return "%s (%+d)" % (soul_label(sc), sc) if sc != 0 else "Balanced (0)"
 
 
+# ------------------------------------------------------------ Soul Ping-Pong lock
+# Trivial loops such as "feed 5 dogs, then kill 5 dogs" used to flip a soul
+# between Radiant and Abyssal on demand. Rapid swings to the opposite side now
+# meet a cooldown, and merchants remember the smell of opportunism.
+SOUL_FLIP_WINDOW = 600.0      # seconds in which opposite swings are counted
+SOUL_FLIP_LIMIT = 2          # opposite swings inside the window before the lock bites
+SOUL_COOLDOWN = 900.0        # seconds during which opposite swings are refused
+SOUL_SCAR_SECONDS = 3600.0   # seconds merchants remember the scar
+
+
+def soul_scar_active(char):
+    return float(getattr(char.db, "soul_scar_until", 0) or 0) > time.time()
+
+
+def soul_cooldown_left(char):
+    return max(0, int(float(getattr(char.db, "soul_cooldown_until", 0) or 0) - time.time()))
+
+
+def _soul_pingpong_gate(char, delta):
+    """Return True if this soul shift is allowed, False if the cooldown refuses it."""
+    now = time.time()
+    direction = 1 if delta > 0 else -1
+    last_dir = int(getattr(char.db, "soul_last_dir", 0) or 0)
+    if soul_cooldown_left(char) > 0 and last_dir and direction != last_dir:
+        mins = max(1, int(round(soul_cooldown_left(char) / 60.0)))
+        char.msg(
+            "|yYour Soul is still settling from swinging back and forth. It refuses to turn "
+            "the other way for about %d more minute%s.|n" % (mins, "" if mins == 1 else "s")
+        )
+        return False
+    if last_dir and direction != last_dir:
+        flips = [t for t in (getattr(char.db, "soul_flip_times", None) or []) if now - float(t) <= SOUL_FLIP_WINDOW]
+        flips.append(now)
+        char.db.soul_flip_times = flips
+        if len(flips) >= SOUL_FLIP_LIMIT:
+            char.db.soul_cooldown_until = now + SOUL_COOLDOWN
+            char.db.soul_scar_until = now + SOUL_SCAR_SECONDS
+            char.db.soul_flip_times = []
+            char.msg(
+                "|r[SOUL PING-PONG]|n Your Soul has lurched from light to dark and back too often. "
+                "It stiffens for 15 minutes, and the merchants of Illium will remember the smell "
+                "of opportunism for an hour."
+            )
+    char.db.soul_last_dir = direction
+    return True
+
+
 def shift_soul(char, delta, reason=""):
     if not delta:
+        return soul_score(char)
+    if not _soul_pingpong_gate(char, delta):
         return soul_score(char)
     old = soul_score(char)
     old_label = soul_label(old)
@@ -608,6 +657,10 @@ def ecosystem_text(char):
     bar = "=" * 64
     lines = [bar, " Illium City Ecosystem & Soul", bar]
     lines.append("Your Soul:         |W%s|n" % soul_text(char))
+    if soul_cooldown_left(char) > 0:
+        lines.append("Soul Cooldown:     |yopposite swings refused for about %d min|n" % max(1, int(round(soul_cooldown_left(char) / 60.0))))
+    if soul_scar_active(char):
+        lines.append("Reputation Scar:   |rmerchants remember your soul ping-pong|n")
     lines.append("")
     lines.append("Live City Populations:")
     lines.append("  Sewer Rats       : %d" % counts["rats"])

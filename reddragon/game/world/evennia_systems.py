@@ -109,7 +109,8 @@ FOLK = [
             "Type 'menu' or 'list' to inspect her drinks and hot tavern fare."
         ),
         "role": "merchant",
-        "sells": [("illium ale", 3), ("spiced mead", 5), ("roasted boar pie", 6)],
+        "sells": [("illium ale", 3), ("spiced mead", 5), ("roasted boar pie", 6),
+                  ("loaf of bread", 2), ("flask of spring water", 1)],
         "buys": True,
     },
     {
@@ -165,6 +166,17 @@ GOODS = {
         "plural": "empty vials",
         "desc": "This small glass vial is clean and empty, with a cork stopper tied to its neck by a thread. It is ready to hold a potion.",
         "material": "glass", "weight": 0.1, "tag": "vial", "value": 3,
+    },
+    "loaf of bread": {
+        "key": "a loaf of bread",
+        "aliases": ["bread", "loaf", "bread loaf"],
+        "plural": "loaves of bread",
+        "desc": (
+            "A round loaf of dark rye bread, about 20 cm across, with a flour-dusted crust "
+            "that crackles when pressed. Plain, honest food, and exactly what a hungry "
+            "newcomer needs."
+        ),
+        "material": "baked rye", "weight": 0.5, "value": 2,
     },
     "flask of spring water": {
         "key": "Flask of spring water", "aliases": ["water", "spring water", "flask of water", "flask"],

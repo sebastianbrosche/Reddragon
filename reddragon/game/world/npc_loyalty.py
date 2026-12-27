@@ -318,13 +318,48 @@ def mood_for(npc):
     return "grumpy", 1.15, spec["grumpy_greeting"], False
 
 
-def effective_stock(npc):
+# ------------------------------------------------------------ Starter-Ward Sanctuary Rationing
+# During Regicide Backlash (The Bureaucrat's Absolute Chaos) prices swing wildly.
+# Newbies must never be soft-locked out of food, so basic starter rations sold by
+# starter-ward vendors stay at fair base prices for Level 1 to 5 characters.
+# High-tier gear, secret menus and outer vendors still swing with the chaos.
+SANCTUARY_MAX_LEVEL = 5
+SANCTUARY_RATIONS = ("loaf of bread", "flask of spring water", "illium ale")
+SANCTUARY_VENDORS = ("venue_orla", "venue_baker")
+
+
+def sanctuary_active():
+    try:
+        from world import throne
+        return throne.active_backlash() == "absolute_chaos"
+    except Exception:
+        return False
+
+
+def is_sanctuary_ration(npc, item_name, is_secret, buyer):
+    if is_secret or buyer is None:
+        return False
+    if not sanctuary_active():
+        return False
+    if _sys_id(npc) not in SANCTUARY_VENDORS:
+        return False
+    if item_name not in SANCTUARY_RATIONS:
+        return False
+    lvl = int(getattr(buyer.db, "level", 1) or 1)
+    return lvl <= SANCTUARY_MAX_LEVEL
+
+
+def effective_stock(npc, buyer=None):
     """
     Return (mood_key, greeting, [(item_name, adjusted_price, is_secret), ...]).
+    Pass the buyer so Starter-Ward Sanctuary Rationing can protect newbies.
     """
     mood, mult, greeting, unlock_secret = mood_for(npc)
     items = []
     for name, base_price in (npc.db.sells or []):
+        if mood == "chaos" and is_sanctuary_ration(npc, name, False, buyer):
+            items.append((name, max(1, int(base_price)), False))
+            continue
         adj = max(1, int(round(base_price * mult)))
         items.append((name, adj, False))
     if unlock_secret:

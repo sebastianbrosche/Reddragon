@@ -12,7 +12,7 @@ Many systems below already exist as working prototypes in the repository. "Live"
 
 ## Already Live and Verified (Current Prototype Baseline)
 
-Verified on 27 Dec 2026 with `tools/bot_swarm.py`: six archetype bots, 53 of 53 checks passing, zero tracebacks after `evennia reload`.
+Verified on 27 Dec 2026 with `tools/bot_swarm.py`: six archetype bots, all checks passing, zero tracebacks after `evennia reload`. The swarm now also covers the `events` pool, the Legendary Boon swap lock and Starter-Ward Sanctuary Rationing.
 
 | System | Modules | Main commands | Swarm coverage |
 | --- | --- | --- | --- |
@@ -33,7 +33,9 @@ Verified on 27 Dec 2026 with `tools/bot_swarm.py`: six archetype bots, 53 of 53 
 | DCC Blood Bar | `game/world/blood_bar.py`, `game/commands/blood_bar.py` | `bloodburn` (`unleash`) | Raider, Gremlin |
 | City food chain, street dogs, Soul Alignment | `game/world/ecosystem.py`, `game/commands/ecosystem.py` | `ecosystem`, `bait`, `feed` | Gremlin |
 | Classic MUD behaviour, map, autopilot, emotes, quests | `game/commands/movement.py`, `look.py`, `mapcmd.py`, `autowalk.py`, `emotes.py`, `aliases.py`, `quests.py` | `look`, `map`, `autopilot`, `emoteapropos`, `command`, `talk`, `quests`, `who` | Explorer, Socializer |
-| 6-archetype bot swarm | `tools/bot_swarm.py` | run from the shell | All 53 checks |
+| Rotating world event and quest pool (10 curated events) | `game/world/world_events.py`, `game/commands/events.py` | `events`, `events trigger`, `events clear` | Explorer, Raider |
+| Anti-exploit locks: Boon swap lock, Soul Ping-Pong cooldown, Sanctuary Rationing | `game/world/achievements.py`, `game/world/ecosystem.py`, `game/world/npc_loyalty.py` | `achievements equip`, `ecosystem`, `menu` | Gremlin, Newbie |
+| 6-archetype bot swarm | `tools/bot_swarm.py` | run from the shell | All checks |
 
 ## Reboot-by-Reboot Release Plan (Reboot 1 through Reboot 12)
 
@@ -62,26 +64,31 @@ Verified on 27 Dec 2026 with `tools/bot_swarm.py`: six archetype bots, 53 of 53 
 - **Target files:** `game/world/dm_persona.py`, `reboot_meta.py`, `achievements.py`, `chronicle.py`, `throne.py`, `npc_loyalty.py`.
 - **Chronicle tease:** the verse hints at scratching under the cobbles.
 - **Exit gate:** `meta` rotation swaps Monarchs and shop moods, the chronicle rhymes with zero em or en dashes, and the Raider bot earns Regicide.
+- **Also in this drop (prototype live):** Town civic events (Taxman's Broken Axle, Great Tavern Brawl, Escaped Menagerie), Blood Moon Frenzy, merchants misreading chronicle couplets, Audit Shades during a tax collapse, and the three anti-exploit locks.
 
 ### Reboot 3: Beneath the Cobbles (Food Chain and Cockroach Lair)
 - **Ship:** Polish the city food chain, baiting, street-dog companions and Soul Alignment. Add mice, ferrets, pigeons and seagulls. Build the Diablo II Maggot Lair style **Cockroach Lair** under Illium's basements: 0.9 m single-file tunnels, larvae, egg clutches, giant roaches, Brood Queen. Cockroaches can never be fully wiped out; a **flushing skill or spell** (smoke, boiling lye, alchemical flush) drives them out of the cracks.
 - **Target files:** `game/world/ecosystem.py`, `game/commands/ecosystem.py`, `game/world/undercroft.py`, new `game/world/cockroach_lair.py`, new flushing skill in `game/world/guilds.py`.
 - **Exit gate:** Wiping the rats flips cats feral and awards Pied Piper; a two-character party clears the lair in single file using the flushing skill.
+- **Also in this drop:** Room Geometry tags (`width_m`, `ceiling_m`, `enclosure`) so the 0.9 m Cockroach Lair tunnels block Whirlwind and huge blades, favour thrusts and bows, and rebound Fireball onto the caster and party. Single-file tactical strip for readable tunnel combat. Trap Assassin guild under Order of Shadows.
 
 ### Reboot 4: The Turning Tides (Island Archipelago and Live Lunar Tides)
 - **Ship:** First archipelago expansion beyond Illium Holm. A deterministic tide height from the three-moon clock (about -2.4 m at Abyssal Low Tide to about +3.1 m at Crimson Spring Surge). Coastal rooms show the waterline in meters. Low tide opens the Sunken Causeway, reefs, sunken temples and basement sea-tunnels; high tide floods them with drowning risk and clear warnings.
 - **Target files:** `game/world/celestial.py` (tide calculator), new `game/world/tides.py`, new `game/world/archipelago.py`, `game/commands/celestial.py` (`sky` shows tide and next turn), `game/typeclasses/rooms.py`.
 - **Exit gate:** Tide rooms open and flood only from the celestial clock; `sky` reports tide height in meters.
+- **Also in this drop:** HOLM coastlines come alive (driftwood, message bottles, crabs, sand worms, seagull signals) and the storm and tide events ship: Powder-Keg Galleon, Ghost Ship Boarding, The Beached Leviathan, Kraken's Reach. Sensory Combat: surf roar above +1.4 m and heavy rain mask footsteps and verbal cast cues. Freestanding Cartographer and Traveler guilds, Navigator for casters.
 
 ### Reboot 5: Steel, Blood and Antiquity (Diablo II Itemization and Living Gear)
 - **Ship:** Faster Cast Rate and Faster Hit Recovery breakpoints, sockets, runes, runewords, Equipment Sets, unidentified drops with a town sage gold sink, living and antique equipment that levels with its owner and can break, Blood Bar risk while held full.
 - **Target files:** `game/world/equipment.py`, `game/commands/equipment.py`, `game/world/blood_bar.py`, new `game/world/itemization.py`.
 - **Exit gate:** Breakpoint gear visibly speeds combat; a broken antique loses a rank until a rare repair.
+- **Also in this drop:** True Prestige Order Friction and the Dormant Library of legacy slots, swapped only at shrines (the Legendary Boon swap lock is already live).
 
 ### Reboot 6: The Living Swarm (Persistent Autonomous Party Player-Bots and Chat Channel)
 - **Ship:** Turn the six `tools/bot_swarm.py` archetypes into persistent zero-LLM residents so the realm is never empty. Bots form Islands of Myth style Parties or hunt solo and banter on a live chat channel. Add the hourly species-variety XP bonus, daily newbie bounties, and the first shifting hunting area. Bot economy quarantine so bots never inflate silver.
 - **Target files:** `tools/bot_swarm.py`, new `game/world/playerbots.py`, new `game/world/parties.py`, Evennia channels in `game/typeclasses/channels.py`, `game/world/combat.py` (variety bonus), `game/world/quests.py` (bounties).
 - **Exit gate:** A one-hour run leaves bots online, in parties, and chatting, with a telemetry report of dead ends and confusing prompts.
+- **Also in this drop:** Hidden and night events such as the Midnight Alley Auction, plus the roaming Living Bounty for Cartographers to track.
 
 ### Reboot 7: Claws on the Shore (Warring Territory Fronts)
 - **Ship:** Brineholm and Krill Shoals with Seals vs. Crabs style contested fronts that push back and forth. Players pick a side to finish quests, and beating one side causes consequences (plague, resource shift). Tier 1 roaming packs, Tier 2 rumor networks, Nemesis Promotion, first Anchor Boss. Tier 1 Utility-AI motivations (hunger, territory, loyalty, fear).
@@ -102,6 +109,7 @@ Verified on 27 Dec 2026 with `tools/bot_swarm.py`: six archetype bots, 53 of 53 
 - **Ship:** Path of Exile style passive and skill web bridging the Six Alpha Orders, unlock quests for Celestial Mage, Ghyrdon and Gnoll, one-of-a-kind stealable realm spells, dynamic area reversal on the Umbral Skerry.
 - **Target files:** new `game/world/constellation.py`, `game/world/guilds.py`, `game/world/races.py`, `game/world/spells.py`.
 - **Exit gate:** Only one player holds a unique spell at a time, and hoarding it unused returns it to the world.
+- **Also in this drop:** The Archive of Misprints, holding expired hoarded realm spells guarded by echo-clones of the last owner's build. Fog, smoke and darkness counters (light, infravision, wind-clearing, echo-sense).
 
 ### Reboot 11: Gods of Flesh and Rust (Full Pantheon World Events)
 - **Ship:** Tune Belief Is Power, Paladin and Crusader paths with secret multi-god worship and Jealous Discovery, Apostasy atonement quests, God-Bane relic hunts, scheduled Divine Descent world events on the Obsidian Caldera.

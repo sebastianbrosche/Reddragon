@@ -40,6 +40,7 @@ from commands.events import event_commands
 from commands.ascendancy import ascendancy_commands
 from commands.wishes import wish_commands
 from commands.wave3_commands import wave3_commands
+from commands.v4_commands import v4_commands
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -98,6 +99,8 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in wish_commands():
             self.add(cmd)
         for cmd in wave3_commands():
+            self.add(cmd)
+        for cmd in v4_commands():
             self.add(cmd)
 
 

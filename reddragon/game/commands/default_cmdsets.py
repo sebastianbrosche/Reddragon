@@ -27,6 +27,7 @@ from commands.syncworld import CmdSyncWorld
 from commands.quests import quest_commands
 from commands.combat import combat_commands
 from commands.spells import spell_commands
+from commands.prestige import prestige_commands, CmdSkills
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -58,6 +59,9 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in combat_commands():
             self.add(cmd)
         for cmd in spell_commands():
+            self.add(cmd)
+        self.add(CmdSkills())
+        for cmd in prestige_commands():
             self.add(cmd)
 
 

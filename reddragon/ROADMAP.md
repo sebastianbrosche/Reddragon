@@ -2,7 +2,26 @@
 
 Reddragon is Sebastian's Evennia MUD. It started as a recreation of the Islands of Myth (IoM) Adventurer Guild and is growing into his own game. This file indexes every local reference archive and lays out the build pipeline, so future work can find the source material without going back online.
 
-Last updated: 26 Dec 2026, 22:42 Lisbon time.
+Last updated: 27 Dec 2026, 09:00 Lisbon time.
+
+## Progression and world pillars (Sebastian, 27 Dec 2026)
+
+Sebastian's design from the morning of 27 Dec 2026 gives Reddragon a long term progression loop built around Prestige, and a plan to make newbie areas lively and experience grinding interesting. The work is ordered in two milestones.
+
+### Milestone 1: Starter classes, mastery, Reincarnation and True Prestige (built 27 Dec 2026)
+
+1. Starter classes. Every adventurer begins as an Adventurer and chooses a calling at the Adventurers' Guild Entrance with `class <name>`: Warrior (attack, parry, cleave), Mage (spark, fire wave, arcane light, spellcraft), Rogue (attack, dodge, backstab) or Cleric (minor heal, sanctify, mace mastery, arcane light). An Adventurer who has not chosen yet keeps the basic attack and the four starter spells.
+2. Skill and spell mastery from 0% to 100%. `skills` (and `spells`) show the class, every skill and spell, its mastery, the Prestige rank and the Prestige Legacies. `train <skill or spell> [amount]` spends lifetime experience to raise mastery (10% at a time by default), and using a skill or spell in battle or casting has a small chance to raise it by 1% for free. Mastery matters: attack raises melee hit chance and damage, parry and dodge turn blows aside, cleave and backstab strike harder, mace mastery adds blunt damage, spellcraft boosts spell damage and lowers spell point costs, and spark, fire wave, minor heal, arcane light and sanctify grow stronger with mastery.
+3. Reincarnation (respec). `reincarnate` shows a preview with the experience spent on training, the classic 10% reincarnation tax and the refund. `reincarnate <class> confirm` refunds that experience, resets non legacy mastery and switches class. Prestige Legacies always stay at 100%.
+4. True Prestige. Once at least one skill or spell reaches 100%, `prestige` explains the mechanic and lists eligible masteries, `prestige <skill or spell>` previews the sacrifice, and `prestige <skill or spell> confirm` keeps that mastery at 100% forever as a Prestige Legacy that works in any future class, raises the Prestige rank (Prestige I, Prestige II and so on), and returns the adventurer to level 1 with 0 experience as an Adventurer. Equipment, coins and completed quests stay. Because each Prestige starts over, a veteran becomes a powerful newbie again and has reason to adventure alongside new players. `score`, `ss`, `finger`, `xpwho`, `ap` and `skills` show the Prestige rank and Legacies.
+
+Code: `game/world/prestige.py` (classes, mastery, bonuses, experience pool) and `game/commands/prestige.py` (class, skills, train, reincarnate, prestige, cleave, backstab), with mastery effects wired into `game/world/combat.py` and `game/world/spells.py`.
+
+### Milestone 2: Lively newbie areas and interesting grinding (next up)
+
+1. Hourly monster variety XP bonus. Killing many distinct monster species within a rolling 1 hour window earns bonus experience, rewarding tenacious hunters who roam and vary their prey instead of repeating one target.
+2. Daily newbie zone bounties. Daily quests in the newbie areas, resetting with the 04:00 Lisbon daily reboot, that make staying and grinding in those areas worthwhile.
+3. Dynamic shifting hunting areas. At least some hunting areas change their layout over time, so no fixed crisscross bot path can clear, wait for respawns and repeat forever.
 
 ## Hard rules for reference work
 

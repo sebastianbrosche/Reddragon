@@ -217,6 +217,10 @@ class CmdFinger(Command):
             ("Status", status),
             ("Born on", _fmt_time(created)),
         ]
+        from world import prestige
+
+        extra = prestige.profile_lines(target)
+        rows[1:1] = extra
         lines = ["%s the Adventurer" % target.key, bar]
         for label, value in rows:
             lines.append("%20s : %s" % (label, value))
@@ -250,14 +254,20 @@ class CmdXpWho(Command):
         rows = []
         for p in players:
             combat.ensure_player_stats(p)
-            rows.append((int(p.db.level), int(p.db.xp), p.key, int(p.db.kills), len(quests_completed(p))))
+            from world import prestige
+
+            prestige.ensure(p)
+            tag = prestige.char_class(p)
+            if prestige.prestige_rank(p):
+                tag += ", " + prestige.prestige_label(p)
+            rows.append((int(p.db.level), int(p.db.xp), p.key, int(p.db.kills), len(quests_completed(p)), tag))
         rows.sort(key=lambda r: (-r[0], -r[1], r[2].lower()))
         sep = "+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+="
         lines = ["         Adventurers online in Reddragon, ranked by level and experience",
-                 "%-18s %6s %12s %8s %8s" % ("Name", "Level", "Experience", "Kills", "Quests"),
+                 "%-18s %6s %12s %8s %8s  %s" % ("Name", "Level", "Experience", "Kills", "Quests", "Class"),
                  sep]
-        for level, xp, name, kills, quests in rows:
-            lines.append("%-18s %6d %12s %8d %8d" % (name[:18], level, "{:,}".format(xp), kills, quests))
+        for level, xp, name, kills, quests, tag in rows:
+            lines.append("%-18s %6d %12s %8d %8d  %s" % (name[:18], level, "{:,}".format(xp), kills, quests, tag))
         if not rows:
             lines.append("No adventurers are online right now.")
         lines.append(sep)
@@ -288,9 +298,14 @@ class CmdAdventureProfile(Command):
         done = quests_completed(char)
         bless = blessings_list(char)
         full = combat.fullness_text(char) or "Hungry"
+        from world import prestige
+
+        prestige.ensure(char)
         lines = [bar,
                  "ADVENTURE PROFILE OF %s THE ADVENTURER" % char.key.upper(),
                  bar,
+                 "Class          : %-12s Prestige       : %s" % (
+                     prestige.char_class(char), prestige.prestige_label(char) or "none"),
                  "Level          : %-12d Experience     : %d" % (int(char.db.level), int(char.db.xp)),
                  "Hit Points     : %-12s Spell Points   : %d (%d)" % (
                      "%d (%d)" % (int(char.db.hp), int(char.db.max_hp)), int(char.db.sp), int(char.db.max_sp)),
@@ -299,6 +314,7 @@ class CmdAdventureProfile(Command):
                  "Quests done    : %-12d Kills          : %d" % (len(done), int(char.db.kills)),
                  "Coins          : %s" % coins_text(char),
                  "Blessings      : %s" % (", ".join(bless) if bless else "none"),
+                 "Legacies       : %s" % prestige.legacy_summary(char),
                  bar]
         char.msg("\n".join(lines))
 

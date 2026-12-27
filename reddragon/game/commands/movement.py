@@ -92,3 +92,43 @@ def movement_commands():
         cmd.direction = direction
         commands.append(cmd)
     return commands
+
+
+class CmdWarp(Command):
+    """
+    Teleport back to the Adventurers' Guild Entrance.
+
+    Usage:
+      warp
+    """
+
+    key = "warp"
+    locks = "cmd:all()"
+    help_category = "Travel"
+
+    def func(self):
+        from evennia.objects.models import ObjectDB
+
+        caller = self.caller
+        dest = ObjectDB.objects.filter(db_key__iexact="Adventurer Guild Entrance").first()
+        if not dest:
+            dest = ObjectDB.objects.filter(db_key__icontains="Adventurer Guild Entrance").first()
+        if not dest:
+            caller.msg("The Adventurers' Guild Entrance could not be found.")
+            return
+        if caller.location == dest:
+            caller.msg("You are already in the Adventurers' Guild Entrance.")
+            return
+        old_loc = caller.location
+        if old_loc:
+            old_loc.msg_contents(
+                f"{caller.key} vanishes in a bright swirl of arcane light.",
+                exclude=[caller],
+            )
+        caller.msg("A bright swirl of arcane light folds around you and carries you back to the Adventurers' Guild.")
+        caller.move_to(dest, quiet=True)
+        dest.msg_contents(
+            f"{caller.key} arrives in a shimmer of arcane light.",
+            exclude=[caller],
+        )
+        caller.msg(dest.return_appearance(caller))

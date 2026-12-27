@@ -196,20 +196,28 @@ def start_combat(char, target, announce=True):
 def _player_attacks(char, target, s):
     lines = []
     hits = 0
+    from world import prestige
+
     low, high = player_damage_range(char)
     swings = random.choice([1, 2, 2, 3])
+    hit_bonus = prestige.attack_hit_bonus(char)
+    dmg_mult = prestige.melee_damage_mult(char)
+    cleave = prestige.cleave_chance(char)
     for _ in range(swings):
         if not is_monster(target) or int(target.db.hp or 0) <= 0:
             break
         roll = random.random()
-        if roll < 0.12:
+        if roll < max(0.03, 0.12 - hit_bonus * 0.7):
             lines.append(random.choice(MISS_LINES)[1].format(A="You", D=target.tier_name()))
             continue
-        if roll < 0.22:
+        if roll < max(0.06, 0.22 - hit_bonus):
             lines.append(random.choice(DODGE_LINES)[0].format(A="you", D=target.tier_name().capitalize()))
             continue
-        dmg = random.randint(low, high)
+        dmg = max(1, int(round(random.randint(low, high) * dmg_mult)))
         crit = random.random() < 0.08
+        cleaved = cleave > 0 and random.random() < cleave
+        if cleaved:
+            dmg = int(round(dmg * 1.5))
         if crit:
             dmg *= 2
         verb = _verb_for(PLAYER_HIT_VERBS, dmg, low, high * 2)
@@ -222,7 +230,14 @@ def _player_attacks(char, target, s):
             line += " You feel like you have scored a new best hit!"
         if dmg > best:
             char.db.best_hit = dmg
+        if cleaved:
+            line += " You cleave deep!"
+            prestige.practice(char, "cleave")
         lines.append(line)
+    if hits:
+        prestige.practice(char, "attack")
+        if prestige.knows(char, "mace mastery"):
+            prestige.practice(char, "mace mastery")
     return lines, hits
 
 
@@ -230,7 +245,12 @@ def _monster_attacks(char, target, s):
     lines = []
     hits = 0
     low, high = int(target.db.dmg_min or 1), int(target.db.dmg_max or 2)
+    from world import prestige
+
     reduction = armor_reduction(char)
+    extra_dodge = prestige.dodge_bonus(char)
+    parry = prestige.parry_chance(char)
+    ward = prestige.sanctify_reduction(char)
     swings = random.choice([1, 1, 2])
     name = target.tier_name().capitalize()
     verb_pref = target.db.attack_verb
@@ -241,10 +261,18 @@ def _monster_attacks(char, target, s):
         if roll < 0.15:
             lines.append(random.choice(MISS_LINES)[0].format(A=name, D="you"))
             continue
-        if roll < 0.28:
+        if roll < 0.28 + extra_dodge:
             lines.append(random.choice(DODGE_LINES)[1].format(A=target.tier_name(), D="You"))
+            if extra_dodge and roll >= 0.28:
+                prestige.practice(char, "dodge")
+            continue
+        if parry and random.random() < parry:
+            lines.append("You parry %s's attack and turn the blow aside." % target.tier_name())
+            prestige.practice(char, "parry")
             continue
         dmg = max(1, random.randint(low, high) - reduction)
+        if ward:
+            dmg = max(1, int(round(dmg * (1.0 - ward))))
         crit = random.random() < 0.06
         if crit:
             dmg *= 2
@@ -469,6 +497,13 @@ def short_status(char):
              "Coins:%s" % coins_short(char)]
     full = fullness_text(char)
     parts.append("Fullness:%s" % ("Full" if full and full.startswith("Full") else (full or "Hungry")))
+    try:
+        from world import prestige
+
+        if prestige.prestige_rank(char):
+            parts.append(prestige.prestige_label(char))
+    except Exception:
+        pass
     return "  ".join(parts)
 
 
@@ -503,8 +538,13 @@ def score_text(char):
         return "||" + text[:width] + "||"
 
     low, high = player_damage_range(char)
+    from world import prestige
+
+    prestige.ensure(char)
     lines = [bar,
              row("%s the Adventurer" % char.key),
+             row("Class          :  %s" % prestige.char_class(char),
+                 ("Prestige       :  %s" % prestige.prestige_label(char)) if prestige.prestige_rank(char) else ""),
              row("Level          :  %d" % level, "Kills          :  %d" % int(char.db.kills)),
              row("Experience     :  %d" % int(char.db.xp), "Next level     :  %d" % need),
              row("To Next Level  :  %d" % max(0, need - int(char.db.xp)),
@@ -517,5 +557,7 @@ def score_text(char):
              row("Weapon bonus   :  %d" % weapon_bonus(char), "Armor absorb   :  %d" % armor_reduction(char))]
     full = fullness_text(char) or "Hungry"
     lines.append(row("Fullness       :  %s" % full))
+    if prestige.legacies(char):
+        lines.append(row("Legacies       :  %s" % prestige.legacy_summary(char)))
     lines.append("'" + "-" * width + "'")
     return "\n".join(lines)

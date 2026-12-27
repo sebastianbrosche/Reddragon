@@ -34,23 +34,10 @@ def cancel_autologin(session):
 
 
 def schedule_autologin(session):
-    """Wait 3 seconds, then log in as sebastian if the client stayed silent."""
+    """No silent auto-login (prevents test clients from bumping sebastian). Prompt for name."""
     if getattr(session, "logged_in", False):
         return
-    if getattr(session, "_reddragon_autologin_cancelled", False):
-        return
-    if getattr(session, "_reddragon_autologin_pending", False):
-        return
-    session._reddragon_autologin_pending = True
-    session._reddragon_autologin_call = reactor.callLater(
-        AUTOLOGIN_DELAY, autologin, session, WIZARD_ACCOUNT
-    )
-    try:
-        session.msg(
-            "Connecting as sebastian in 3s... (or type 'login builder' now)"
-        )
-    except Exception:
-        pass
+    session._reddragon_autologin_pending = False
 
 
 def _session_alive(session):
@@ -104,9 +91,16 @@ def _parse_login_request(text):
         password = parts[2] if len(parts) >= 3 else None
         if name in (BUILDER_ACCOUNT, WIZARD_ACCOUNT):
             return name, password
+        from evennia.accounts.models import AccountDB
+        if AccountDB.objects.filter(username__iexact=name).exists():
+            return name, password
         return None
-    if len(parts) == 1 and verb == BUILDER_ACCOUNT:
-        return BUILDER_ACCOUNT, None
+    if len(parts) == 1:
+        if verb in (BUILDER_ACCOUNT, WIZARD_ACCOUNT):
+            return verb, None
+        from evennia.accounts.models import AccountDB
+        if AccountDB.objects.filter(username__iexact=verb).exists():
+            return verb, None
     return None
 
 
@@ -127,7 +121,7 @@ def handle_prelogin_text(session, text):
         return False
     name, password = parsed
     if name == "":
-        login_named(session, WIZARD_ACCOUNT)
+        session.msg("Type your name to enter (e.g. Sebastian).")
         return True
     if name == BUILDER_ACCOUNT and password is not None:
         from evennia.accounts.models import AccountDB

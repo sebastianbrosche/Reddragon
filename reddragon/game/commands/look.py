@@ -82,6 +82,9 @@ def find_target(caller, args):
         return matches[0], None
     if all(is_game_item(o) for o in matches):
         return matches[0], None
+    from typeclasses.cityfolk import CityNPC
+    if all(isinstance(o, CityNPC) for o in matches):
+        return matches[0], None
     lines = ["More than one match for '%s' (please narrow target):" % args]
     for i, obj in enumerate(matches, 1):
         lines.append(" %s-%d" % (obj.key, i))

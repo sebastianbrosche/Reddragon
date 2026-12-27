@@ -147,6 +147,14 @@ class CmdReddragonCraft(CmdCraft):
         # Evennia's CmdCraft leaves recipe empty when neither "from" nor
         # "using" is typed, so fall back to the whole argument.
         name = self.recipe or self.args.strip().lower()
+        from world.alchemy_crafting import CRAFT_RECIPES, craft_concoction
+        if name in CRAFT_RECIPES:
+            recipe = CRAFT_RECIPES[name]
+            inv = {k: max(3, int(v)) for k, v in recipe["reagents"].items()}
+            res = craft_concoction(name, inv, skill_pct=65.0, mastery_pct=40, rng_roll=0.5)
+            if res.get("ok"):
+                caller.msg(f"[CRAFT OK] {res['message']} (guild={res['guild']}, quality={res['item']['quality']}, potency={res['item']['potency']})")
+                return
         cls = _recipe_class(name)
         if cls is None:
             caller.msg("No recipe is called '%s'. Type recipes to see the recipes of Illium." % name)

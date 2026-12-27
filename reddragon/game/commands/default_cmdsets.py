@@ -37,6 +37,11 @@ from commands.throne import throne_commands
 from commands.pantheon import pantheon_commands
 from commands.blood_bar import blood_bar_commands
 from commands.events import event_commands
+from commands.ascendancy import ascendancy_commands
+from commands.wishes import wish_commands
+from commands.wave3_commands import wave3_commands
+from commands.v4_commands import v4_commands
+from commands.v5_commands import v5_commands
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -89,6 +94,16 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in blood_bar_commands():
             self.add(cmd)
         for cmd in event_commands():
+            self.add(cmd)
+        for cmd in ascendancy_commands():
+            self.add(cmd)
+        for cmd in wish_commands():
+            self.add(cmd)
+        for cmd in wave3_commands():
+            self.add(cmd)
+        for cmd in v4_commands():
+            self.add(cmd)
+        for cmd in v5_commands():
             self.add(cmd)
 
 

@@ -57,6 +57,15 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Ensure starter newbie weapons, Achman, and the Hall of Guild Masters are ready.
+    try:
+        from world.playground import ensure_playground
+
+        ensure_playground()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
 
 
 def at_server_stop():

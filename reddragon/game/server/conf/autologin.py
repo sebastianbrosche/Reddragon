@@ -1,18 +1,16 @@
 """
-Delayed auto login for Reddragon.
+Login handler for Reddragon.
 
-A new telnet or webclient session waits 3 seconds. If nothing is typed,
-the session logs in as the wizard account "sebastian".
-
-Any input during those 3 seconds cancels the timer:
-  Enter (empty line) logs in as sebastian immediately.
-  login builder, builder, or connect builder [password] logs in as builder.
-  login sebastian or connect sebastian logs in as sebastian.
-  Anything else stays on the unlogged-in command set.
-
-The timer is also cancelled if the session disconnects.
+  <name>          Log in directly to an existing account (no password needed).
+  N               Create a fresh Level 1 ephemeral character with a temporary
+                  name (e.g. Wanderer-482) and enter the Adventurers' Guild
+                  Entrance immediately. Does NOT auto-save on disconnect; type
+                  'save <name>' in-game to claim a permanent name and keep it.
+  login builder   Log in as the builder test account.
 """
 
+import random
+import secrets
 from twisted.internet import reactor
 
 WIZARD_ACCOUNT = "sebastian"
@@ -63,6 +61,129 @@ def login_named(session, account_name):
     return True
 
 
+def _unique_temp_name():
+    from evennia.accounts.models import AccountDB
+    from evennia.objects.models import ObjectDB
+
+    for _ in range(100):
+        cand = "Wanderer-%d" % random.randint(100, 9999)
+        if (
+            not AccountDB.objects.filter(username__iexact=cand).exists()
+            and not ObjectDB.objects.filter(db_key__iexact=cand).exists()
+        ):
+            return cand
+    return "Wanderer-%s" % secrets.token_hex(3)
+
+
+def login_new_ephemeral(session):
+    """Create a fresh Level 1 ephemeral character with a temporary name and log in."""
+    if getattr(session, "logged_in", False):
+        return False
+    if not _session_alive(session):
+        return False
+
+    from evennia.utils import logger
+    from typeclasses.accounts import Account
+    from typeclasses.characters import adventurer_guild_start
+    from world.combat import ensure_player_stats
+    from world import prestige as P
+
+    temp_name = _unique_temp_name()
+    password = secrets.token_urlsafe(16)
+    account, acc_errs = Account.create(username=temp_name, email="", password=password)
+    if not account:
+        logger.log_err("Ephemeral account creation failed: %s" % (acc_errs,))
+        session.msg("Could not create a temporary character right now. Please try again.")
+        return False
+
+    account.db.ephemeral = True
+    start_room = adventurer_guild_start()
+    existing_chars = list(account.characters.all())
+    char = existing_chars[0] if existing_chars else None
+    char_errs = []
+    if char is None:
+        char, char_errs = account.create_character(
+            key=temp_name,
+            typeclass="typeclasses.characters.Character",
+            location=start_room,
+            home=start_room,
+        )
+    if not char:
+        logger.log_err("Ephemeral character creation failed: %s" % (char_errs,))
+        try:
+            account.delete()
+        except Exception:
+            pass
+        session.msg("Could not create a temporary character right now. Please try again.")
+        return False
+
+    if start_room:
+        char.location = start_room
+        char.home = start_room
+    char.db.ephemeral = True
+    char.db.level = 1
+    char.db.xp = 0
+    char.db.guild_level = 0
+    ensure_player_stats(char)
+    P.ensure(char)
+
+    session.sessionhandler.login(session, account)
+    session.msg(
+        "|yYou enter Reddragon as %s (Level 1 temporary character).|n\n"
+        "Temporary characters do not auto-save on disconnect. Type |wsave <name>|n "
+        "anytime to choose a permanent name and keep your character."
+        % temp_name
+    )
+    return True
+
+
+def _cleanup_ephemeral_account(account_id):
+    """Delete an unsaved ephemeral account and its character after disconnect."""
+    from evennia.accounts.models import AccountDB
+    from evennia.utils import logger
+    from typeclasses.characters import adventurer_guild_start
+
+    try:
+        account = AccountDB.objects.filter(id=account_id).first()
+        if not account:
+            return
+        if not account.db.ephemeral:
+            return
+        if account.sessions.all():
+            return
+        start_room = adventurer_guild_start()
+        chars = list(account.characters.all())
+        for char in chars:
+            try:
+                from world.combat import stop_combat
+                stop_combat(char)
+            except Exception:
+                pass
+            # Return any playground floor weapons back to the guild entrance before deletion.
+            for item in list(char.contents):
+                if item.db.playground_weapon_id and start_room:
+                    item.db.wielded = False
+                    item.db.worn_slot = None
+                    item.move_to(start_room, quiet=True)
+            try:
+                char.delete()
+            except Exception:
+                logger.log_trace()
+        try:
+            account.delete()
+        except Exception:
+            logger.log_trace()
+    except Exception:
+        logger.log_trace()
+
+
+def schedule_ephemeral_cleanup(account):
+    """Schedule deletion of an unsaved ephemeral account once disconnect finishes."""
+    if not account or not getattr(account.db, "ephemeral", False):
+        return
+    reactor.callLater(0.5, _cleanup_ephemeral_account, account.id)
+
+
 def autologin(session, account_name=WIZARD_ACCOUNT):
     session._reddragon_autologin_call = None
     session._reddragon_autologin_pending = False
@@ -79,6 +200,7 @@ def _parse_login_request(text):
     """
     Return (account_name, password_or_none) for a recognized login line.
     Return ("", None) for an empty line (Enter).
+    Return ("__NEW__", None) for N (new temporary Level 1 character).
     Return None if the line is not a login request.
     """
     stripped = (text or "").strip()
@@ -86,6 +208,8 @@ def _parse_login_request(text):
         return "", None
     parts = stripped.split()
     verb = parts[0].lower()
+    if len(parts) == 1 and verb == "n":
+        return "__NEW__", None
     if verb in ("login", "connect", "conn", "con", "co") and len(parts) >= 2:
         name = parts[1].lower()
         password = parts[2] if len(parts) >= 3 else None
@@ -112,7 +236,6 @@ def handle_prelogin_text(session, text):
     """
     if getattr(session, "logged_in", False):
         return False
-    # Any input cancels the delayed sebastian login.
     session._reddragon_autologin_cancelled = True
     cancel_autologin(session)
 
@@ -121,7 +244,10 @@ def handle_prelogin_text(session, text):
         return False
     name, password = parsed
     if name == "":
-        session.msg("Type your name to enter (e.g. Sebastian).")
+        session.msg("Type your character name to enter (e.g. Sebastian), or type N for a new Level 1 character.")
+        return True
+    if name == "__NEW__":
+        login_new_ephemeral(session)
         return True
     if name == BUILDER_ACCOUNT and password is not None:
         from evennia.accounts.models import AccountDB

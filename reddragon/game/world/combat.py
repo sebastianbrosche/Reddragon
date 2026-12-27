@@ -375,19 +375,15 @@ def monster_died(char, target):
     except Exception:
         from evennia.utils import logger
         logger.log_trace()
-    # level ups
-    while int(char.db.xp) >= xp_to_next(int(char.db.level)):
-        char.db.xp = int(char.db.xp) - xp_to_next(int(char.db.level))
-        char.db.level = int(char.db.level) + 1
-        char.db.max_hp = BASE_MAX_HP + HP_PER_LEVEL * (int(char.db.level) - 1)
-        char.db.hp = int(char.db.max_hp)
-        try:
-            from world import spells
-
-            spells.restore_sp(char)
-        except Exception:
-            pass
-        char.msg("You have gained a level! You are now level %d." % int(char.db.level))
+    # Notify when ready to advance with Achman (east of the Adventurers' Guild Entrance).
+    cur_level = int(char.db.level)
+    need = xp_to_next(cur_level)
+    if int(char.db.xp) >= need:
+        char.msg(
+            "|gYou have enough experience (%d / %d) to reach Level %d! "
+            "Visit Achman east of the Adventurers' Guild Entrance and type: |wadvance|n"
+            % (int(char.db.xp), need, cur_level + 1)
+        )
     return delay, level
 
 

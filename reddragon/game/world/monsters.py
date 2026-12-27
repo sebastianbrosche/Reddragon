@@ -32,21 +32,22 @@ from evennia.utils.search import search_object_by_tag, search_script
 
 DATA_PATH = os.environ.get("REDDRAGON_MONSTERS_JSON", "/workspace/reddragon/data/illium_monsters.json")
 
-RESPAWN_DELAY = 60          # live default, seconds
+RESPAWN_DELAY = 0.5         # instant escalating respawn, seconds
 MIN_STEPS = 5
 MAX_STEPS = 10
 CORPSE_DECAY_SECONDS = 240
 
-MAX_EXTRA_LEVELS = 15       # level plateaus at 16
-MAX_EXTRA_POWER = 3.0       # power plateaus at 4.0 times the Level 1 values
+ESCALATION_STEP = 1.25      # +25% compounded HP, damage, and XP per kill
+MAX_EXTRA_LEVELS = 15       # retained for compatibility
+MAX_EXTRA_POWER = 3.0       # retained for compatibility
 DECAY_K = 13.0
 
 STATE_SCRIPT_KEY = "illium_monster_slots"
 MAINT_SCRIPT_KEY = "illium_monster_maintenance"
 MONSTER_TAG = "illium_monster"
-SAFE_ROOM_NAMES = ("adventurer guild entrance",)
+SAFE_ROOM_NAMES = ("adventurer guild entrance", "level room", "hall of guild masters", "portal room")
 
-# In memory only. Tests may shorten the delay; a reload restores the live 60 s.
+# In memory only. Tests may shorten the delay; a reload restores the live default.
 _respawn_delay_override = None
 _pending_calls = {}
 
@@ -58,11 +59,13 @@ def curve(kill_count):
 
 
 def level_for_kills(kill_count):
-    return 1 + int(round(MAX_EXTRA_LEVELS * curve(kill_count)))
+    """Each kill raises the monster by 1 full level (Lv 1 -> Lv 2 -> Lv 3...)."""
+    return 1 + max(0, int(kill_count or 0))
 
 
 def power_for_kills(kill_count):
-    return 1.0 + MAX_EXTRA_POWER * curve(kill_count)
+    """Compounded +25% more HP, damage, and XP per kill (1.25 ** kills)."""
+    return ESCALATION_STEP ** max(0, int(kill_count or 0))
 
 
 def scaled_stats(spec, kill_count):
@@ -351,11 +354,16 @@ def do_respawn(slot_id):
         return None
     if _monster_for_slot(slot_id) is not None:
         return _monster_for_slot(slot_id)
+    roster = {s["id"]: s for s in load_roster()["monsters"]}
+    spec = roster.get(slot["monster_id"], {})
     rooms = _illium_rooms()
     home = rooms.get(slot["home_room_key"])
     room, dist = (None, None)
     if home is not None:
-        room, dist = choose_respawn_room(home)
+        if spec.get("playground"):
+            room, dist = home, 0
+        else:
+            room, dist = choose_respawn_room(home)
     slot["respawn_at"] = None
     slot["last_respawn_distance"] = dist
     slot["last_respawn_room"] = room.db.illium_id if room is not None else None
@@ -365,7 +373,15 @@ def do_respawn(slot_id):
     _save_slots(scr, slots)
     mon = spawn_slot(slot_id, room=room)
     if mon is not None and mon.location:
-        mon.location.msg_contents("%s prowls in, looking for trouble." % mon.tier_name().capitalize())
+        lvl = int(mon.db.level or 1)
+        mhp = int(mon.db.max_hp or 1)
+        if lvl > 1:
+            mon.location.msg_contents(
+                "|rA tougher %s (Level %d, %d HP) surges back into the street, ready for blood!|n"
+                % (mon.tier_name(), lvl, mhp)
+            )
+        else:
+            mon.location.msg_contents("%s prowls in, looking for trouble." % mon.tier_name().capitalize())
     return mon
 
 
@@ -481,6 +497,12 @@ def maintenance_tick():
     try:
         from world.undercroft import maintenance
         maintenance()
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    try:
+        from world.playground import replenish_floor_weapons
+        replenish_floor_weapons()
     except Exception:
         from evennia.utils import logger
         logger.log_trace()

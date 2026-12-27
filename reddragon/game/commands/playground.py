@@ -1,0 +1,352 @@
+"""
+Combat playground commands for Reddragon:
+  save [name]       Save a temporary N-login character under a permanent name.
+  advance [guild]   Spend experience with Achman (east) to level up, or at the
+                    Hall of Guild Masters (southwest) to advance guild levels.
+  join <guild>      Join one of the fourteen guilds once you reach Level 3.
+"""
+
+import re
+from evennia import Command
+from evennia.accounts.models import AccountDB
+from evennia.objects.models import ObjectDB
+
+from world import combat, prestige as P
+from world import playground as PG
+
+RESERVED_NAMES = {
+    "n", "new", "guest", "login", "connect", "conn", "con", "co",
+    "quit", "exit", "logout", "builder", "sebastian", "admin", "wizard",
+    "help", "save", "achman",
+}
+
+NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{1,19}$")
+
+
+class CmdSave(Command):
+    """
+    Save your character permanently.
+
+    Usage:
+      save
+      save <name>
+
+    Characters created by typing N at login start with a temporary name and
+    do not auto-save on disconnect. Type 'save <name>' to claim a permanent
+    name so you can log back in next time by typing that name.
+    """
+
+    key = "save"
+    locks = "cmd:all()"
+    help_category = "Character"
+
+    def func(self):
+        caller = self.caller
+        account = caller.account
+        is_ephemeral = bool(caller.db.ephemeral) or (
+            bool(account) and bool(account.db.ephemeral)
+        )
+        arg = self.args.strip()
+
+        if not is_ephemeral:
+            caller.msg(
+                "%s is already saved permanently. Next time you connect, simply type |w%s|n at the login screen."
+                % (caller.key, account.username if account else caller.key)
+            )
+            return
+
+        if not arg:
+            caller.msg(
+                "You are playing an unsaved temporary character (%s).\n"
+                "If you disconnect without saving, this character will vanish.\n"
+                "Pick a permanent name with: |wsave <name>|n"
+                % caller.key
+            )
+            return
+
+        name = arg.split()[0]
+        if not NAME_RE.match(name):
+            caller.msg(
+                "Please choose a name between 2 and 20 characters, starting with a letter "
+                "and using only letters, numbers, hyphens, or underscores."
+            )
+            return
+
+        if name.lower() in RESERVED_NAMES:
+            caller.msg("The name '%s' is reserved. Please pick another name." % name)
+            return
+
+        existing_acc = AccountDB.objects.filter(username__iexact=name).first()
+        if existing_acc and (not account or existing_acc.id != account.id):
+            caller.msg("The name '%s' is already taken. Please pick another name." % name)
+            return
+
+        existing_char = ObjectDB.objects.filter(
+            db_key__iexact=name,
+            db_typeclass_path__icontains="characters",
+        ).first()
+        if existing_char and existing_char.id != caller.id:
+            caller.msg("A character named '%s' already exists. Please pick another name." % name)
+            return
+
+        if account:
+            account.username = name
+            account.save()
+            account.db.ephemeral = False
+        caller.key = name
+        caller.save()
+        caller.db.ephemeral = False
+
+        caller.msg(
+            "|gSaved!|n You are now |w%s|n. Your character is permanent and will no longer "
+            "vanish on disconnect. Next time you connect, just type |w%s|n at the login screen."
+            % (name, name)
+        )
+
+
+class CmdAdvance(Command):
+    """
+    Spend earned experience to gain a character level with Achman (east of the
+    Adventurers' Guild Entrance) or a guild level at the Hall of Guild Masters
+    (southwest of the Adventurers' Guild Entrance).
+
+    Usage:
+      advance
+      advance guild
+    """
+
+    key = "advance"
+    aliases = ["levelup", "level up"]
+    locks = "cmd:all()"
+    help_category = "Character"
+
+    def func(self):
+        caller = self.caller
+        combat.ensure_player_stats(caller)
+        P.ensure(caller)
+        arg = self.args.strip().lower()
+
+        wants_guild = arg in ("guild", "order", "rank", "class") or (
+            arg == "" and PG.is_in_guild_masters_hall(caller) and P.char_class(caller) != "Adventurer"
+        )
+
+        if wants_guild:
+            self._advance_guild(caller)
+        else:
+            self._advance_level(caller)
+
+    def _advance_level(self, caller):
+        if not PG.is_in_achman_room(caller):
+            caller.msg(
+                "Visit Achman the Judge, east of the Adventurers' Guild Entrance, to advance your level."
+            )
+            return
+
+        level = int(caller.db.level or 1)
+        xp = int(caller.db.xp or 0)
+        need = combat.xp_to_next(level)
+        if xp < need:
+            caller.msg(
+                'Achman checks his ledger: "You hold %d experience and need %d for Level %d (%d more to go). '
+                'Head north onto Cloud Road and slay more monsters."'
+                % (xp, need, level + 1, need - xp)
+            )
+            return
+
+        caller.db.xp = xp - need
+        new_level = level + 1
+        caller.db.level = new_level
+        new_max_hp = combat.BASE_MAX_HP + combat.HP_PER_LEVEL * (new_level - 1)
+        caller.db.max_hp = max(int(caller.db.max_hp or 0) + combat.HP_PER_LEVEL, new_max_hp)
+        caller.db.hp = int(caller.db.max_hp)
+        sp_line = ""
+        try:
+            from world import spells
+
+            spells.restore_sp(caller)
+            sp_line = " and %d SP" % int(caller.db.max_sp or 0)
+        except Exception:
+            pass
+
+        caller.msg(
+            "|gAchman raises his gavel and proclaims you Level %d!|n\n"
+            "  Spent: %d XP (Remaining: %d XP)\n"
+            "  Vitals: %d max HP (+%d)%s, fully restored."
+            % (new_level, need, int(caller.db.xp), int(caller.db.max_hp), combat.HP_PER_LEVEL, sp_line)
+        )
+        if new_level == PG.GUILD_LEVEL_GATE and P.char_class(caller) == "Adventurer":
+            caller.msg(
+                "|yYou have reached Level %d!|n You may now walk |wsouthwest|n from the "
+                "Adventurers' Guild Entrance into the Hall of Guild Masters, inspect all "
+                "fourteen orders with |wguilds|n, and swear your oath with |wjoin <guild>|n."
+                % PG.GUILD_LEVEL_GATE
+            )
+        elif int(caller.db.xp) >= combat.xp_to_next(new_level):
+            caller.msg(
+                "You still have enough experience (%d / %d) to advance again! Type |wadvance|n."
+                % (int(caller.db.xp), combat.xp_to_next(new_level))
+            )
+
+    def _advance_guild(self, caller):
+        if not PG.is_in_guild_masters_hall(caller):
+            caller.msg(
+                "Visit the Hall of Guild Masters, southwest of the Adventurers' Guild Entrance, "
+                "to advance your guild level."
+            )
+            return
+
+        cur_guild = P.char_class(caller)
+        level = int(caller.db.level or 1)
+        if cur_guild == "Adventurer":
+            if level < PG.GUILD_LEVEL_GATE:
+                caller.msg(
+                    "You must reach Level %d with Achman (east of the Adventurers' Guild Entrance) "
+                    "before you can join a guild. You are currently Level %d."
+                    % (PG.GUILD_LEVEL_GATE, level)
+                )
+            else:
+                caller.msg(
+                    "You have not sworn to a guild yet. Type |wguilds|n to view the fourteen orders, "
+                    "then |wjoin <guild>|n."
+                )
+            return
+
+        gl = int(caller.db.guild_level or 1)
+        need = PG.guild_xp_to_next(gl)
+        xp = int(caller.db.xp or 0)
+        if xp < need:
+            caller.msg(
+                "You are Guild Level %d in %s. Advancing to Guild Level %d requires %d experience "
+                "(you hold %d, need %d more)."
+                % (gl, cur_guild, gl + 1, need, xp, need - xp)
+            )
+            return
+
+        caller.db.xp = xp - need
+        new_gl = gl + 1
+        caller.db.guild_level = new_gl
+        caller.db.max_hp = int(caller.db.max_hp or combat.BASE_MAX_HP) + 5
+        caller.db.hp = int(caller.db.max_hp)
+        if caller.db.max_sp is not None:
+            caller.db.max_sp = int(caller.db.max_sp) + 8
+            caller.db.sp = int(caller.db.max_sp)
+
+        caller.msg(
+            "|gThe Guild Master of %s raises you to Guild Level %d!|n\n"
+            "  Spent: %d XP (Remaining: %d XP)\n"
+            "  Guild bonus: +5 max HP, +8 max SP. Type |wguild %s|n to inspect your tree."
+            % (cur_guild, new_gl, need, int(caller.db.xp), cur_guild.lower())
+        )
+
+
+class CmdJoinGuild(Command):
+    """
+    Show your current guild or swear an oath to one of the fourteen Reddragon guilds.
+    Requires Level 3 (advance with Achman east of the Adventurers' Guild Entrance)
+    and must be spoken in the Hall of Guild Masters (southwest).
+
+    Usage:
+      join <guild>
+      class
+      class <guild>
+    """
+
+    key = "class"
+    aliases = ["classes", "choose class", "join", "joinguild"]
+    locks = "cmd:all()"
+    help_category = "Character"
+
+    def func(self):
+        caller = self.caller
+        combat.ensure_player_stats(caller)
+        P.ensure(caller)
+        current = P.char_class(caller)
+        level = int(caller.db.level or 1)
+        gl = int(caller.db.guild_level or 0)
+        name = self.args.strip()
+
+        if not name:
+            lines = [
+                "You are %s (%s), Level %d%s%s." % (
+                    current,
+                    P.CLASSES[current]["order"],
+                    level,
+                    (", Guild Level %d" % gl) if current != "Adventurer" and gl else "",
+                    (", " + P.prestige_label(caller)) if P.prestige_rank(caller) else "",
+                ),
+                "Quick starter aliases: warrior (Ironbound), mage (Arcane Evoker), rogue (Nightblade), cleric (Dawnweaver).",
+                "Type |wguilds|n to view all fourteen guilds across the five Alpha Orders, or |wguild <name>|n to inspect a tree.",
+            ]
+            if current == "Adventurer":
+                if level < PG.GUILD_LEVEL_GATE:
+                    lines.append(
+                        "Reach Level %d with Achman (east of the Adventurers' Guild Entrance), then visit the Hall of Guild Masters (southwest) and type: |wjoin <guild>|n."
+                        % PG.GUILD_LEVEL_GATE
+                    )
+                else:
+                    lines.append(
+                        "You are Level %d! Walk southwest to the Hall of Guild Masters and swear your oath with: |wjoin <guild>|n."
+                        % level
+                    )
+            else:
+                lines.append(
+                    "Advance your guild rank at the Hall of Guild Masters (southwest) with |wadvance guild|n, or respec with |wreincarnate <guild>|n."
+                )
+            caller.msg("\n".join(lines))
+            return
+
+        target = P.find_class(name)
+        if target is None or target == "Adventurer":
+            caller.msg("There is no playable guild called '%s'. Type |wguilds|n to see all fourteen orders." % name)
+            return
+        if current == target:
+            caller.msg(
+                "You are already a member of %s (Guild Level %d). Type |wadvance guild|n here to rise in rank."
+                % (target, max(1, gl))
+            )
+            return
+        if current != "Adventurer":
+            caller.msg(
+                "You are already sworn to %s. To change guilds, respec with: |wreincarnate %s|n"
+                % (current, target.lower())
+            )
+            return
+
+        if level < PG.GUILD_LEVEL_GATE:
+            caller.msg(
+                "You must reach Level %d before joining %s (you are currently Level %d).\n"
+                "Slay monsters north of the Adventurers' Guild Entrance, visit Achman to the east, "
+                "and type |wadvance|n until you reach Level %d."
+                % (PG.GUILD_LEVEL_GATE, target, level, PG.GUILD_LEVEL_GATE)
+            )
+            return
+
+        if not PG.is_in_guild_masters_hall(caller):
+            caller.msg(
+                "Walk |wsouthwest|n from the Adventurers' Guild Entrance into the Hall of Guild Masters "
+                "to swear your oath to %s."
+                % target
+            )
+            return
+
+        caller.db.char_class = target
+        caller.db.guild_level = 1
+        caller.msg(
+            "|gThe Guild Master inscribes your name upon the rolls of %s (%s)!|n"
+            % (target, P.CLASSES[target]["order"])
+        )
+        caller.msg(
+            "You are now %s %s (Guild Level 1). %s"
+            % ("an" if target[0] in "AEIOU" else "a", target, P.CLASSES[target]["desc"])
+        )
+        if P.legacies(caller):
+            caller.msg("Your Prestige Legacies remain with you: %s." % P.legacy_summary(caller))
+        caller.msg(
+            "Type |wskills|n to see your skills and spells, |wguild %s|n to inspect your tree, "
+            "or |wadvance guild|n when you have experience to rise in rank."
+            % target.lower()
+        )
+
+
+def playground_commands():
+    return [CmdSave(), CmdAdvance(), CmdJoinGuild()]

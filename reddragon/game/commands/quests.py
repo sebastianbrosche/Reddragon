@@ -77,6 +77,10 @@ class CmdTalk(Command):
                 from world.city_quests import handle_talk
 
                 reply = handle_talk(caller, target, topic)
+                if reply is None:
+                    from world.playground import handle_playground_talk
+
+                    reply = handle_playground_talk(caller, target, topic)
             except Exception:
                 from evennia.utils import logger
 

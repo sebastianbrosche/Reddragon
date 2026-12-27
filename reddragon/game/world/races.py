@@ -44,13 +44,36 @@ POSTER_GUILDS = [
 ]
 
 
-def _race(name, iom, mods, poster, traits, special, quest_only=False, unlock_hint="", estimated=False):
+# Carnivorous, bestial, monstrous, feral, or undead blood-feeding races that can eat raw corpses.
+CORPSE_EATING_RACES = {
+    "goblin",
+    "grorrark",
+    "kobold",
+    "lizardman",
+    "mindflayer",
+    "thrikhren",
+    "troll",
+    "gnoll",
+    "vampire",
+    "snakeman",
+    "minotaur",
+    "gargoyle",
+    "xorn",
+}
+
+
+def _race(name, iom, mods, poster, traits, special, quest_only=False, unlock_hint="", estimated=False, can_eat_corpse=None):
     base = {s: NORMAL + int(mods.get(s, 0)) for s in STATS}
     fits = [g for g, score in zip(POSTER_GUILDS, poster) if score >= 4]
     good = [g for g, score in zip(POSTER_GUILDS, poster) if score == 3]
+    if can_eat_corpse is None:
+        eat_corpse = bool(iom.get("corpses", False)) or (name.lower() in CORPSE_EATING_RACES)
+    else:
+        eat_corpse = bool(can_eat_corpse)
     return {
         "name": name,
         "iom": iom,
+        "can_eat_corpse": eat_corpse,
         "stats": base,
         "poster": dict(zip(POSTER_GUILDS, poster)),
         "best_guilds": fits,
@@ -262,6 +285,22 @@ def is_unchosen_race(name):
 def is_unchosen(char):
     """True when char has not yet locked in a playable race."""
     return is_unchosen_race(current_race(char))
+
+
+def can_eat_corpse(char_or_race):
+    """Return True if the character's race (or race name) can feast on raw corpses."""
+    if char_or_race is None:
+        return False
+    if isinstance(char_or_race, str):
+        rname = char_or_race
+    else:
+        rname = current_race(char_or_race)
+    if is_unchosen_race(rname):
+        return False
+    spec = find_race(rname)
+    if spec is None:
+        return False
+    return bool(spec.get("can_eat_corpse", False))
 
 
 def find_race(text):

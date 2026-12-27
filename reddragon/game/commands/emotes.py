@@ -36,6 +36,7 @@ PREPOSITIONS = {
     "kiss": "",
     "lick": "",
     "poke": "",
+    "nudge": "",
     "kick": "",
     "pat": "",
     "tickle": "",
@@ -55,14 +56,33 @@ PREPOSITIONS = {
 IRREGULAR_S = {"be": "is"}
 
 
+# Built-in playful socials guaranteed available even if absent from emotes.json.
+BUILTIN_SOCIALS = {
+    "kick": ["", "LIV", "LIV STR", "OBJ"],
+    "nudge": ["", "LIV", "LIV STR", "OBJ"],
+    "poke": ["", "LIV", "LIV STR", "OBJ"],
+    "nod": ["", "LIV", "LIV STR", "STR"],
+    "bow": ["", "LIV", "STR", "STR LIV"],
+    "cheer": ["", "LIV", "LIV STR", "STR"],
+    "laugh": ["", "LIV", "LIV STR", "OBJ", "STR"],
+}
+
+
 def load_emotes():
     try:
         mtime = os.path.getmtime(EMOTES_PATH)
     except OSError:
-        return {}
+        return dict(BUILTIN_SOCIALS)
     if _CACHE["mtime"] != mtime:
         with open(EMOTES_PATH, encoding="utf-8") as f:
-            _CACHE["data"] = json.load(f)
+            data = json.load(f)
+        for k, rules in BUILTIN_SOCIALS.items():
+            existing = list(data.get(k) or [])
+            for r in rules:
+                if r not in existing:
+                    existing.append(r)
+            data[k] = existing
+        _CACHE["data"] = data
         _CACHE["mtime"] = mtime
     return _CACHE["data"]
 
@@ -159,6 +179,90 @@ def try_emote(caller, raw_string):
             elif hasattr(obj, "msg") and (obj.has_account or _is_living(obj)):
                 if obj.has_account:
                     obj.msg(others_msg)
+
+    # Playful custom social flavor for kick, nudge, and poke (strictly non-combat).
+    if name in ("nudge", "kick", "poke"):
+        if not rest:
+            if name == "nudge":
+                emit("You nudge the air beside you, looking for trouble.",
+                     "%s nudges the air playfully." % actor)
+            elif name == "kick":
+                emit("You kick at a loose cobblestone.",
+                     "%s kicks at a loose cobblestone." % actor)
+            else:
+                emit("You poke at the empty air.",
+                     "%s pokes at the empty air." % actor)
+            return True
+
+        words = rest.split()
+        if len(words) > 1 and words[0].lower() in ("at", "to"):
+            words = words[1:]
+        target = None
+        adverb = ""
+        for split in range(len(words), 0, -1):
+            t = _match_target(caller, " ".join(words[:split]))
+            if t and t != "ambiguous":
+                target = t
+                adverb = " ".join(words[split:])
+                break
+        if target is None:
+            caller.msg("There is no %s here." % rest)
+            return True
+
+        tail = (" " + adverb) if adverb else ""
+        tname = target.tier_name() if hasattr(target, "tier_name") else target.key
+        is_mon = bool(getattr(target.db, "is_monster", False))
+        is_liv = _is_living(target)
+
+        if target == caller:
+            if name == "nudge":
+                emit("You nudge yourself in the ribs%s." % tail,
+                     "%s nudges themselves in the ribs%s." % (actor, tail))
+            elif name == "kick":
+                emit("You kick yourself in the shin%s. Ouch." % tail,
+                     "%s kicks themselves in the shin%s." % (actor, tail))
+            else:
+                emit("You poke yourself thoughtfully%s." % tail,
+                     "%s pokes themselves thoughtfully%s." % (actor, tail))
+            return True
+
+        if name == "nudge":
+            emit(
+                "You nudge %s in the ribs%s." % (tname, tail),
+                "%s nudges %s in the ribs%s." % (actor, tname, tail),
+                target=target,
+                target_msg="%s nudges you in the ribs%s." % (actor, tail),
+            )
+            return True
+
+        if name == "kick":
+            if is_mon:
+                emit(
+                    "You give %s a sharp boot to the flank%s." % (tname, tail),
+                    "%s gives %s a sharp boot to the flank%s." % (actor, tname, tail),
+                )
+            elif is_liv:
+                emit(
+                    "You give %s a playful kick in the shin%s." % (tname, tail),
+                    "%s gives %s a playful kick in the shin%s." % (actor, tname, tail),
+                    target=target,
+                    target_msg="%s gives you a playful kick in the shin%s." % (actor, tail),
+                )
+            else:
+                emit(
+                    "You kick %s with the toe of your boot%s." % (tname, tail),
+                    "%s kicks %s with the toe of their boot%s." % (actor, tname, tail),
+                )
+            return True
+
+        if name == "poke":
+            emit(
+                "You poke %s playfully%s." % (tname, tail),
+                "%s pokes %s playfully%s." % (actor, tname, tail),
+                target=target,
+                target_msg="%s pokes you playfully%s." % (actor, tail),
+            )
+            return True
 
     if not rest:
         if () in available or not available:

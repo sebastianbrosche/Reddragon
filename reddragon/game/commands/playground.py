@@ -162,6 +162,12 @@ class CmdAdvance(Command):
             plaques.on_advance(caller)
         except Exception:
             pass
+        try:
+            from world import achievements
+
+            achievements.on_level_up(caller, new_level)
+        except Exception:
+            pass
         new_max_hp = combat.BASE_MAX_HP + combat.HP_PER_LEVEL * (new_level - 1)
         caller.db.max_hp = max(int(caller.db.max_hp or 0) + combat.HP_PER_LEVEL, new_max_hp)
         caller.db.hp = int(caller.db.max_hp)
@@ -276,6 +282,17 @@ class CmdJoinGuild(Command):
         level = int(caller.db.level or 1)
         gl = int(caller.db.guild_level or 0)
         name = self.args.strip()
+        if not name or name.lower() in ("guild", "this guild", "here", "order"):
+            loc = caller.location
+            hall_guild = getattr(loc.db, "guild_hall_for", None) if loc else None
+            if not hall_guild and loc:
+                for obj in loc.contents:
+                    gmf = getattr(obj.db, "guild_master_for", None)
+                    if gmf:
+                        hall_guild = gmf
+                        break
+            if hall_guild:
+                name = hall_guild
         try:
             from world import subguilds
 

@@ -220,6 +220,10 @@ def _hit_line(attacker_name, defender_name, verb, part, amount, target_max, s, c
     line = "%s%s %s %s in the %s." % (_prefix(amount, target_max, s), attacker_name, verb, defender_name, part)
     if crit:
         line += " %s %s a CRITICAL hit!" % (attacker_name, "score" if attacker_name == "You" else "scores")
+    if attacker_name == "You":
+        return ("|Y%s|n" if crit else "|G%s|n") % line
+    if defender_name == "you":
+        return "|r%s|n" % line
     return line
 
 
@@ -289,7 +293,7 @@ def start_combat(char, target, announce=True):
     char.ndb.combat_target = target
     char.ndb.combat_round = 0
     if announce:
-        char.msg("You attack %s!" % target.tier_name())
+        char.msg("|cYou attack %s!|n" % target.tier_name())
         if char.location:
             char.location.msg_contents("%s attacks %s!" % (char.key, target.tier_name()), exclude=[char])
     loop = LoopingCall(combat_round, char)
@@ -427,6 +431,14 @@ def _player_attacks(char, target, s, room_out=None):
     swings = player_swing_count(char)
     hit_bonus = prestige.attack_hit_bonus(char)
     dmg_mult = prestige.melee_damage_mult(char)
+    try:
+        from world import corpse_ecosystem
+        fervor = corpse_ecosystem.righteous_fervor_bonuses(char)
+        if fervor["active"]:
+            dmg_mult *= fervor["damage_mult"]
+            hit_bonus += fervor["hit_bonus"]
+    except Exception:
+        pass
     cleave = prestige.cleave_chance(char)
     geo_crit_bonus = 0.0
     try:
@@ -651,7 +663,7 @@ def _combat_round(char):
     dead = int(target.db.hp) <= 0
     m_lines, m_hits = ([], 0) if dead else _monster_attacks(char, target, s, room_out=room_lines)
 
-    out = ["--------|| New Round ||--------"]
+    out = ["\n|c--------|| New Round ||--------|n"]
     if s.get("silent"):
         if p_hits:
             out.append("You hit %s %d time%s." % (target.tier_name(), p_hits, "" if p_hits == 1 else "s"))
@@ -705,9 +717,9 @@ def monster_died(char, target):
     stop_combat(char, keep_queue=True)
     room = target.location
     name = target.tier_name()
-    char.msg("%s falls to the ground DEAD!" % name.capitalize())
+    char.msg("|Y%s falls to the ground DEAD!|n" % name.capitalize())
     if room:
-        room.msg_contents("%s falls to the ground DEAD!" % name.capitalize(), exclude=[char])
+        room.msg_contents("|Y%s falls to the ground DEAD!|n" % name.capitalize(), exclude=[char])
     from world.undercroft import is_dungeon_monster
 
     from world import throne, pantheon

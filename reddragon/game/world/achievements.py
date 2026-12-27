@@ -1,22 +1,25 @@
 """
-Snarky System AI achievements for HOLM ("NEW ACHIEVEMENT!").
+Sovereign Achievements and Decrees for HOLM (Valenholm).
 
-Inspired by Dungeon Crawler Carl: a sadistic, sarcastic System AI that mocks
-bad plays and grudgingly rewards absurd feats.
-
-Three lifespans (approved by Sebastian):
+Three lifespans:
   1. Reboot       keyed to the current reboot_id, expires when the reboot rotates.
   2. Incarnation  bound to the current race and guild, cleared on reincarnate.
-  3. Legendary    permanent, survives reboots and reincarnations. At most two
-                  Legendary Boons can be equipped at a time.
+  3. Legendary    permanent, survives reboots and reincarnations. Reserved strictly
+                  for Server-First feats (tracked globally) and true late-game feats.
+                  At most two Legendary Boons can be equipped at a time.
+
+Default unlock notifications are a single compact line. Players read the full
+bespoke Sovereign decree on demand with: achievements read <title or number>.
 
 Every hook is wrapped so an achievement bug can never break combat, casting,
-race rolling or prestige.
+race rolling, guild oaths, or prestige.
 """
 
+import json
 import time
 
 LEGENDARY_SLOTS = 2
+SERVER_FIRSTS_CONF_KEY = "reddragon_server_firsts"
 
 BEAST_WORDS = (
     "rat", "hound", "dog", "beetle", "ferret", "magpie", "tom", "cat", "weasel", "crab",
@@ -25,210 +28,328 @@ BEAST_WORDS = (
 )
 
 # lifespan: reboot | incarnation | legendary
+# Only true Server-First feats and true Late-Game feats may use lifespan == "legendary".
 ACHIEVEMENTS = {
-    # ---------------------------------------------------------- reboot
+    # ---------------------------------------------------------- reboot (temporary)
     "certified_rat_chow": {
         "name": "Certified Rat Chow",
         "lifespan": "reboot",
-        "how": "Die twice in a row to the same low-level monster.",
+        "tier": "Reboot",
+        "issuer": "The High Marshal of Valenholm",
+        "how": "Fall twice in a row to the same low-level monster.",
         "boon": "+15% damage against beasts and vermin",
         "lines": [
-            "Twice. You died to {foe} TWICE. In a row.",
-            "The System has watched toddlers with soup spoons show more tactical discipline.",
-            "Fine. Have a grudge. It is the only weapon you seem able to hold onto.",
+            "Word reached the garrison that {foe} bested you twice in succession.",
+            "High Sovereign Valen permits no citizen of Valenholm to lose their nerve",
+            "to gutter vermin. Take this writ of vengeance and settle the score.",
         ],
     },
     "first_blood_of_the_reboot": {
         "name": "First Blood of the Reboot",
         "lifespan": "reboot",
-        "how": "Be the first to kill a monster in this reboot.",
-        "boon": "bragging rights, broadcast to the whole realm",
+        "tier": "Reboot",
+        "issuer": "High Sovereign Valen",
+        "how": "Be the first to slay a monster in this reboot.",
+        "boon": "realm recognition for this reboot",
         "lines": [
-            "The world has barely finished putting itself back together, and you have already",
-            "murdered something. Congratulations, {name}. Somewhere a very small creature",
-            "had plans for today.",
+            "The bells of Valenholm had barely stilled from the turning of the realm",
+            "when {name} drew the first blood of the new cycle.",
+            "Let the watchtowers mark your blade swift and ready.",
         ],
     },
     "fistfight_with_destiny": {
         "name": "Fistfight With Destiny",
         "lifespan": "reboot",
-        "how": "Kill a monster with no weapon wielded.",
+        "tier": "Reboot",
+        "issuer": "The High Marshal of Valenholm",
+        "how": "Slay a monster with no weapon wielded.",
         "boon": "+10% unarmed damage",
         "lines": [
-            "You killed {foe} with your bare hands. No blade, no staff, no shame.",
-            "The System is not impressed. The System is, however, taking notes.",
+            "You brought down {foe} with bare knuckles alone, refusing steel or staff.",
+            "The Crown of Valenholm respects a fighter who needs no iron to hold a street.",
         ],
     },
     "cursed_by_the_dice": {
         "name": "Cursed by the Dice",
         "lifespan": "reboot",
+        "tier": "Reboot",
+        "issuer": "The Crown of Valenholm",
         "how": "Roll stats averaging below -15% overall.",
-        "boon": "+2% critical hit chance (pity, mostly)",
+        "boon": "+2% critical hit chance",
         "lines": [
-            "Oh dear. The dice looked at you, looked at each other, and agreed.",
-            "That roll was not unlucky. That roll was personal.",
-            "Here, have a sliver of luck. You clearly cannot be trusted to find your own.",
+            "Fortune dealt you a grim hand at your birthright roll, {name}.",
+            "By decree of High Sovereign Valen, those who march forward anyway",
+            "shall carry the Crown's small grace in battle.",
         ],
     },
     "tactical_cowardice": {
-        "name": "Tactical Cowardice",
+        "name": "Tactical Withdrawal",
         "lifespan": "reboot",
+        "tier": "Reboot",
+        "issuer": "The High Marshal of Valenholm",
         "how": "Flee from a Level 1 monster.",
         "boon": "+5% dodge chance",
         "lines": [
-            "You ran away from {foe}. A Level 1 monster. The System is adding this",
-            "to your permanent record, well, your record until the next reboot.",
-            "On the bright side, nobody dodges quite like someone who is already leaving.",
-        ],
-    },
-    # ---------------------------------------------------------- incarnation
-    "freak_of_nature": {
-        "name": "Freak of Nature",
-        "lifespan": "incarnation",
-        "how": "Accept a race roll with one stat at least +35% above the race baseline.",
-        "boon": "a title for this race and guild",
-        "lines": [
-            "One of your stats came out at {stat}. That is not a body, that is a clerical error.",
-            "Enjoy it while this incarnation lasts. The System will be watching for abuse.",
-        ],
-    },
-    "oathbound": {
-        "name": "Oathbound",
-        "lifespan": "incarnation",
-        "how": "Join any guild in the Hall of Guild Masters.",
-        "boon": "a title for this race and guild",
-        "lines": [
-            "You swore an oath to {guild}. The guild masters smiled politely.",
-            "They have seen thousands swear the same oath. Most of them are compost now.",
-        ],
-    },
-    "moon_touched": {
-        "name": "Moon-Touched",
-        "lifespan": "incarnation",
-        "how": "Cast a Cosmologist or Druid spell while the three-moon sky boosts it.",
-        "boon": "a title for this race and guild",
-        "lines": [
-            "The moons leaned down and lent you their light. Do not let it go to your head.",
-            "They do this for everyone with the right guild badge. You are not special.",
-            "You are, however, briefly luminous.",
-        ],
-    },
-    # ---------------------------------------------------------- legendary
-    "vermin_nemesis": {
-        "name": "Vermin Nemesis",
-        "lifespan": "legendary",
-        "how": "Slay 10 or more monsters in one life without dying.",
-        "boon": "+5% damage against beasts and vermin",
-        "lines": [
-            "Ten monsters dead and you still breathing. The rats of Illium now whisper",
-            "your name in the sewers, and they do not whisper it kindly.",
-        ],
-    },
-    "eclipse_walker": {
-        "name": "Eclipse Walker",
-        "lifespan": "legendary",
-        "how": "Cast a spell or win a fight during a solar or lunar eclipse.",
-        "boon": "+5% spell power",
-        "lines": [
-            "The sky went dark and you kept going. Most mortals use an eclipse as an excuse",
-            "to hide under a table. The System respects the lack of survival instinct.",
+            "You broke off from {foe} before the fight was lost.",
+            "Valenholm has plenty of graves for heroes who forgot how to run.",
+            "Keep your footing light while this cycle endures.",
         ],
     },
     "pied_piper": {
-        "name": "Pied Piper",
+        "name": "Pied Piper of Valenholm",
         "lifespan": "reboot",
-        "how": "Exterminate every living rat in the city of Illium.",
+        "tier": "Reboot",
+        "issuer": "The Crown of Valenholm",
+        "how": "Clear every living rat from the streets of Valenholm.",
         "boon": "+10% damage against vermin and stray cats",
         "lines": [
-            "Every last rat in Illium is dead. Congratulations, you have broken a",
-            "centuries-old food chain before lunch. Listen closely: that yowling in the",
-            "alleys is the sound of very hungry stray cats learning your scent.",
+            "Not a single sewer rat remains alive within the walls of Valenholm.",
+            "The granary wardens send their gratitude, though the alley cats now prowl hungry.",
         ],
     },
     "hound_friend": {
         "name": "Hound-Friend",
         "lifespan": "reboot",
-        "how": "Feed a street dog until it bonds with you as a loyal reboot companion.",
+        "tier": "Reboot",
+        "issuer": "High Sovereign Valen",
+        "how": "Feed a street dog until it bonds with you as a loyal companion.",
         "boon": "+5% dodge chance while your street dog trots beside you",
         "lines": [
-            "You bought the undying devotion of a scruffy street dog with damp butcher",
-            "scraps. Half of Illium sees it trotting at your heels now. Disgustingly wholesome.",
-        ],
-    },
-    "master_pied_piper": {
-        "name": "Master Pied Piper",
-        "lifespan": "legendary",
-        "how": "Complete the Pied Piper city rat wipeout across 3 separate reboots.",
-        "boon": "+8% damage against beasts and vermin",
-        "lines": [
-            "Three reboots, three rat extinctions. The sewers of Illium speak your name",
-            "as a cautionary tale. The System salutes your commitment to ecological ruin.",
+            "A stray hound of Valenholm has sworn itself to your heels.",
+            "The Crown favours those who earn loyalty without coin or chain.",
         ],
     },
     "one_percent_club": {
         "name": "The One Percent Club",
         "lifespan": "reboot",
+        "tier": "Reboot",
         "rarity": "rare",
-        "how": "Flee a fight with less than 1% HP (or 1 HP) remaining.",
-        "boon": "+12% dodge chance (rare brinkmanship reward)",
+        "issuer": "The High Marshal of Valenholm",
+        "how": "Escape a fight with less than 1% HP (or 1 HP) remaining.",
+        "boon": "+12% dodge chance",
         "lines": [
-            "You fled from {foe} with practically nothing left between your ribs and the floor.",
-            "That was not bravery. That was a statistical miracle wearing muddy boots.",
+            "You slipped away from {foe} with a single breath left between you and the flagstones.",
+            "The Sovereign's healers call that sheer stubbornness, and reward your footwork.",
         ],
     },
     "twenty_fold_martyr": {
         "name": "Twenty-Fold Martyr",
         "lifespan": "reboot",
+        "tier": "Reboot",
         "rarity": "rare",
-        "how": "Die 20 times in a single reboot.",
-        "boon": "+15% damage against all foes out of sheer stubbornness (rare reward)",
+        "issuer": "High Sovereign Valen",
+        "how": "Fall twenty times in a single reboot and keep rising.",
+        "boon": "+15% damage against all foes",
         "lines": [
-            "Twenty deaths in one reboot. The Adventurer Guild floor now has a dent shaped",
-            "like your face. At this point the System is paying you just to stop filing resurrection forms.",
+            "Twenty times you fell in the streets of Valenholm, and twenty times you stood back up.",
+            "The Crown grants a boon of iron grit to those who refuse to stay down.",
         ],
     },
-    "form_44b_compliant": {
-        "name": "Form 44-B Compliant",
-        "lifespan": "reboot",
-        "rarity": "rare",
-        "how": "Slay a foe while The Bureaucrat holds the throne with a tidy pack (5 or fewer items).",
-        "boon": "+15% coin drops (rare by-the-book reward)",
+    # ---------------------------------------------------------- incarnation (temporary)
+    "rising_blade": {
+        "name": "Rising Blade of Valenholm",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "The Crown of Valenholm",
+        "how": "Reach Level 2 or higher in this incarnation.",
+        "boon": "a mark of readiness for this incarnation",
         "lines": [
-            "Five items or fewer, cleanly stowed, no loose pocket lint. The Bureaucrat actually",
-            "wiped away a tiny ink-stained tear. Your paperwork is immaculate.",
+            "You have stepped beyond your first uncertain hours in Valenholm, {name}.",
+            "May your steel hold true as the deeper roads open before you.",
+        ],
+    },
+    "freak_of_nature": {
+        "name": "Blessed Bloodline",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "High Sovereign Valen",
+        "how": "Accept a race roll with one stat at least +35% above baseline.",
+        "boon": "a title for this race and guild",
+        "lines": [
+            "The royal heralds took note when your birthright roll struck {stat}.",
+            "Such natural talent is rare in Valenholm. Spend it on deeds worthy of song.",
+        ],
+    },
+    "oathbound": {
+        "name": "Oathbound",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "The Silver Seal of Valenholm",
+        "how": "Swear an oath to a guild in the Hall of Guild Masters.",
+        "boon": "a guild title for this incarnation",
+        "lines": [
+            "By witness of the Silver Seal, {name} has taken the oath of {guild}.",
+            "Serve your order well in this life, for the realm remembers those who keep faith.",
+        ],
+    },
+    "moon_touched": {
+        "name": "Moon-Touched",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "The Sovereign's Chancery of Valenholm",
+        "how": "Cast a Cosmologist or Druid spell while the three-moon sky boosts it.",
+        "boon": "a title for this race and guild",
+        "lines": [
+            "The three moons lent their tide to your spellwork over Valenholm.",
+            "The Chancery records your attunement for the span of this incarnation.",
+        ],
+    },
+    "vermin_nemesis": {
+        "name": "Vermin Nemesis",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "The High Marshal of Valenholm",
+        "how": "Slay 10 or more monsters in one life without dying.",
+        "boon": "+5% damage against beasts and vermin",
+        "lines": [
+            "Ten foes laid low without a single fall. The watch captains of Valenholm",
+            "speak your name with quiet respect along the lantern posts.",
+        ],
+    },
+    # ---------------------------------------------------------- legendary: Server-First feats (permanent)
+    "first_paladin": {
+        "name": "First Oath of the Silver Dawn",
+        "lifespan": "legendary",
+        "tier": "Server-First Legendary",
+        "rarity": "legendary",
+        "server_first": True,
+        "issuer": "High Sovereign Valen",
+        "how": "Be the first adventurer in Valenholm's history to swear the Paladin oath.",
+        "boon": "+5% melee and holy damage, enhanced corpse purification fervor (permanent)",
+        "lines": [
+            "Hear this decree from the High Throne of Valenholm.",
+            "{name} stood first before the altar and took the sacred oath of the Paladin.",
+            "When shadow gathers at the gates, let history remember who raised the silver shield first.",
+            "This boon is sealed in perpetuity and endures across every age and rebirth.",
+        ],
+    },
+    "first_mage": {
+        "name": "First Flame of the Arcane Spire",
+        "lifespan": "legendary",
+        "tier": "Server-First Legendary",
+        "rarity": "legendary",
+        "server_first": True,
+        "issuer": "High Sovereign Valen",
+        "how": "Be the first adventurer in Valenholm's history to join a Mage or Arcane guild.",
+        "boon": "+5% spell power (permanent)",
+        "lines": [
+            "By royal seal of High Sovereign Valen, {name} is named the First Flame.",
+            "You were the first mortal of this realm to bind your name to the Arcane arts.",
+            "May the ley-lines of Valenholm answer your call across every incarnation.",
+        ],
+    },
+    "first_barbarian": {
+        "name": "First Blood of the Iron Wilds",
+        "lifespan": "legendary",
+        "tier": "Server-First Legendary",
+        "rarity": "legendary",
+        "server_first": True,
+        "issuer": "High Sovereign Valen",
+        "how": "Be the first adventurer in Valenholm's history to join a Barbarian or Ironbound order.",
+        "boon": "+5% melee damage (permanent)",
+        "lines": [
+            "Let the war-horns sound from the battlements of Valenholm.",
+            "{name} was the first to claim the untamed fury of the Iron Wilds.",
+            "The Crown sets your name in bronze upon the Hall of Firsts forever.",
+        ],
+    },
+    "first_level_50": {
+        "name": "First Sovereign Champion",
+        "lifespan": "legendary",
+        "tier": "Server-First Legendary",
+        "rarity": "legendary",
+        "server_first": True,
+        "issuer": "High Sovereign Valen",
+        "how": "Be the first adventurer in Valenholm's history to reach Level 50.",
+        "boon": "+5% experience from kills (permanent)",
+        "lines": [
+            "No living soul before {name} had climbed to the fiftieth rung of mastery.",
+            "High Sovereign Valen names you First Champion of Valenholm, your banner",
+            "hung beside the Crown's own for as long as the city endures.",
+        ],
+    },
+    "first_world_boss": {
+        "name": "First Breaker of Calamity",
+        "lifespan": "legendary",
+        "tier": "Server-First Legendary",
+        "rarity": "legendary",
+        "server_first": True,
+        "issuer": "High Sovereign Valen",
+        "how": "Be the first adventurer in Valenholm's history to slay a World Boss.",
+        "boon": "+8% damage against bosses (permanent)",
+        "lines": [
+            "When {foe} threatened to shatter the borders of Valenholm, {name} struck the killing blow.",
+            "You are the first of this age to topple a World Boss. Your name is carved into the Sovereign Stone.",
+        ],
+    },
+    # ---------------------------------------------------------- legendary: Late-Game feats (permanent)
+    "eclipse_walker": {
+        "name": "Eclipse Walker",
+        "lifespan": "legendary",
+        "tier": "Legendary",
+        "late_game": True,
+        "issuer": "The Sovereign's Chancery of Valenholm",
+        "how": "Cast a spell or win a fight during a solar or lunar eclipse.",
+        "boon": "+5% spell power (permanent)",
+        "lines": [
+            "While the heavens darkened over Valenholm and lesser folk barred their doors,",
+            "{name} stood beneath the black sun and prevailed.",
+            "The Crown honours your steady hand with an enduring arcane blessing.",
+        ],
+    },
+    "master_pied_piper": {
+        "name": "Master Pied Piper",
+        "lifespan": "legendary",
+        "tier": "Legendary",
+        "late_game": True,
+        "issuer": "The Crown of Valenholm",
+        "how": "Complete the Valenholm rat wipeout across 3 separate reboots.",
+        "boon": "+8% damage against beasts and vermin (permanent)",
+        "lines": [
+            "Three cycles, three complete clearings of the undercity.",
+            "The Crown of Valenholm grants you permanent mastery over every creeping pest in the realm.",
         ],
     },
     "regicide": {
         "name": "Regicide",
         "lifespan": "legendary",
+        "tier": "Legendary",
         "rarity": "legendary",
+        "late_game": True,
+        "issuer": "The Crown of Valenholm",
         "how": "Slay the sitting Sovereign Monarch in the Sovereign Throne Room.",
-        "boon": "+10% damage against all foes (permanent Legendary Boon)",
+        "boon": "+10% damage against all foes (permanent)",
         "lines": [
-            "You marched up the Citadel stairs and killed {foe} right on the Sovereign Throne.",
-            "The Ascendancy Games were supposed to be OUR show, {name}, not yours.",
-            "Enjoy the crown of ashes and the backlash you just dumped on Illium.",
+            "You ascended the Citadel stairs and struck down {foe} upon the Sovereign Throne.",
+            "The bells of Valenholm toll in stunned silence, {name}.",
+            "History bends around the hand that topples a crown.",
         ],
     },
     "godslayer": {
         "name": "Godslayer",
         "lifespan": "legendary",
+        "tier": "Legendary",
         "rarity": "legendary",
+        "late_game": True,
+        "issuer": "High Sovereign Valen",
         "how": "Strip a manifesting God Avatar's immortality with God-Bane and slay it.",
-        "boon": "+8% critical hit chance against bosses and immortals",
+        "boon": "+8% critical hit chance against bosses and immortals (permanent)",
         "lines": [
-            "You shattered the immortality of {foe} and left a deity bleeding on the flagstones.",
-            "The Cathedral clergy are fainting in rows. The Dungeon Master is taking furious notes.",
+            "You shattered the immortality of {foe} and left a deity bleeding upon the flagstones of Valenholm.",
+            "High Sovereign Valen seals this decree in gold: no mortal blade has ever struck higher.",
         ],
     },
     "true_ascendant": {
         "name": "True Ascendant",
         "lifespan": "legendary",
+        "tier": "Legendary",
+        "late_game": True,
+        "issuer": "High Sovereign Valen",
         "how": "Complete a True Prestige.",
-        "boon": "+3% experience from kills",
+        "boon": "+3% experience from kills (permanent)",
         "lines": [
-            "You gave up everything and kept one thing. That is either enlightenment",
-            "or a very expensive mistake. The System will wait and see which.",
+            "You surrendered all you had built and stepped into rebirth carrying only wisdom.",
+            "The High Throne of Valenholm salutes an Ascendant who walks the long road.",
         ],
     },
 }
@@ -238,6 +359,9 @@ LIFESPAN_LABEL = {
     "incarnation": "Incarnation",
     "legendary": "Legendary",
 }
+
+MAGE_GUILDS = {"mage", "arcane evoker", "stormbinder", "elemental", "cosmologist", "necromancer", "coven of mind", "aegisweaver"}
+BARBARIAN_GUILDS = {"barbarian", "ironbound", "berserker", "warrior", "ashen fist"}
 
 
 # ------------------------------------------------------------ helpers
@@ -277,9 +401,9 @@ def current_reboot_id():
 
 def _race(char):
     try:
-        return char.db.race or "Ghost"
+        return char.db.race or "Unchosen"
     except Exception:
-        return "Ghost"
+        return "Unchosen"
 
 
 def _guild(char):
@@ -316,6 +440,67 @@ def wields_weapon(char):
     return any(getattr(obj.db, "wielded", False) for obj in char.contents)
 
 
+# ------------------------------------------------------------ global Server-First registry
+def _get_server_firsts():
+    try:
+        from evennia.server.models import ServerConfig
+        val = ServerConfig.objects.conf(SERVER_FIRSTS_CONF_KEY, default="{}")
+        if isinstance(val, str):
+            parsed = json.loads(val) if val.strip() else {}
+            if isinstance(parsed, dict):
+                return parsed
+        elif isinstance(val, dict):
+            return dict(val)
+    except Exception:
+        _log_error()
+    return {}
+
+
+def _save_server_firsts(data):
+    try:
+        from evennia.server.models import ServerConfig
+        ServerConfig.objects.conf(SERVER_FIRSTS_CONF_KEY, value=json.dumps(dict(data)))
+    except Exception:
+        _log_error()
+
+
+def server_first_holder(slug):
+    """Return the record dict for who claimed a Server-First slug, or None."""
+    return _get_server_firsts().get(slug)
+
+
+def all_server_firsts():
+    """Return a copy of all claimed Server-First records."""
+    return _get_server_firsts()
+
+
+def claim_server_first(slug, char):
+    """Atomically claim a global Server-First feat if unclaimed. Returns True if char won it."""
+    if char is None or slug not in ACHIEVEMENTS:
+        return False
+    firsts = _get_server_firsts()
+    if slug in firsts:
+        return False
+    firsts[slug] = {
+        "char_key": str(char.key),
+        "char_id": getattr(char, "id", None),
+        "at": time.time(),
+    }
+    _save_server_firsts(firsts)
+    return True
+
+
+def reset_server_first(slug=None):
+    """Reset one Server-First claim (or all if slug is None). Used by tests and admin cleanup."""
+    if slug is None:
+        _save_server_firsts({})
+        return
+    firsts = _get_server_firsts()
+    if slug in firsts:
+        del firsts[slug]
+        _save_server_firsts(firsts)
+
+
 # ------------------------------------------------------------ earned sets
 def reboot_earned(char):
     rid = current_reboot_id()
@@ -338,6 +523,16 @@ def legendary_earned(char):
     return {k: v for k, v in _store(char, "ach_legendary").items() if k in ACHIEVEMENTS}
 
 
+def all_earned_ordered(char):
+    """Return a deterministic list of (index, slug, record) for all achievements char holds."""
+    merged = []
+    for bucket in (legendary_earned(char), incarnation_earned(char), reboot_earned(char)):
+        for slug, rec in bucket.items():
+            merged.append((slug, rec))
+    merged.sort(key=lambda item: float(item[1].get("at", 0) or 0))
+    return [(i + 1, slug, rec) for i, (slug, rec) in enumerate(merged)]
+
+
 def equipped_legendaries(char):
     eq = list(getattr(char.db, "ach_legendary_equipped", None) or [])
     owned = legendary_earned(char)
@@ -345,12 +540,10 @@ def equipped_legendaries(char):
 
 
 # ------------------------------------------------------------ Legendary Boon swap lock
-# Players may swap their 2 equipped Legendary Boons only while out of combat and
-# resting in a safe town or shrine room. This stops mid-fight macro hot-swapping.
 BOON_SHRINE_ROOMS = {
     "adv_guild_entrance": "Adventurer Guild Entrance",
     "landmark_ff": "The Fiery Flagon",
-    "landmark_ca": "Cathedral of Illium",
+    "landmark_ca": "Cathedral of Valenholm",
     "landmark_pv": "Pavilion of Gods",
 }
 
@@ -359,7 +552,7 @@ def _room_ids(room):
     ids = set()
     if room is None:
         return ids
-    for cat in ("illium_id", "iom_id"):
+    for cat in ("illium_id", "iom_id", "valenholm_id"):
         try:
             ids.update(room.tags.get(category=cat, return_list=True) or [])
         except Exception:
@@ -385,22 +578,25 @@ def boon_swap_check(char):
         from world import combat
         if combat.in_combat(char):
             return False, (
-                "You cannot swap Legendary Boons in the middle of a fight. The System AI "
-                "notes that destiny is not a wardrobe."
+                "You cannot swap Legendary Boons in the middle of a fight. "
+                "Step back to a safe shrine in Valenholm first."
             )
     except Exception:
         pass
     if not in_boon_shrine(char):
         return False, (
             "Legendary Boons can only be swapped while resting in a safe town or shrine: "
-            "the Adventurer Guild Entrance, The Fiery Flagon, the Cathedral of Illium, "
+            "the Adventurer Guild Entrance, The Fiery Flagon, the Cathedral of Valenholm, "
             "or the Pavilion of Gods."
         )
     return True, ""
 
 
 def has(char, slug):
-    life = ACHIEVEMENTS[slug]["lifespan"]
+    spec = ACHIEVEMENTS.get(slug)
+    if not spec:
+        return False
+    life = spec["lifespan"]
     if life == "reboot":
         return slug in reboot_earned(char)
     if life == "incarnation":
@@ -408,45 +604,83 @@ def has(char, slug):
     return slug in legendary_earned(char)
 
 
-# ------------------------------------------------------------ awarding
-def _banner(char, slug, ctx):
+# ------------------------------------------------------------ formatting & decrees
+def _tier_label(spec):
+    return spec.get("tier") or LIFESPAN_LABEL.get(spec["lifespan"], "Reboot")
+
+
+def compact_notice(slug):
+    """Single-line default notification shown on achievement unlock."""
     spec = ACHIEVEMENTS[slug]
-    life = LIFESPAN_LABEL[spec["lifespan"]]
-    if quiet(char):
-        return "|YNEW ACHIEVEMENT!|n %s (%s). Boon: %s." % (spec["name"], life, spec["boon"])
-    bar = "|Y" + "*" * 62 + "|n"
-    dm_intro, dm_signoff = "", ""
-    dm_name = "The Dungeon Master"
-    try:
-        from world import dm_persona
-        dm_name = dm_persona.active_persona()["name"]
-        dm_intro, dm_signoff = dm_persona.banner_flair(slug)
-    except Exception:
-        pass
-    rarity = spec.get("rarity", "mythic" if spec["lifespan"] == "legendary" else "common").capitalize()
-    lines = [bar, "|Y" + "NEW ACHIEVEMENT!".center(62) + "|n", bar,
-             "|W%s|n  |w(%s | %s Achievement)|n" % (spec["name"], rarity, life)]
-    if dm_intro:
-        lines.append("|c[%s]|n %s" % (dm_name, dm_intro))
-    lines.append("")
+    tier = _tier_label(spec)
+    return (
+        "|Y[Achievement Unlocked]|n %s (%s). "
+        "Type |wachievements read %s|n to read the Sovereign's decree."
+        % (spec["name"], tier, spec["name"].lower())
+    )
+
+
+def format_decree(char, slug, ctx=None):
+    """Render the full bespoke Sovereign decree for an achievement on demand."""
+    spec = ACHIEVEMENTS[slug]
+    tier = _tier_label(spec)
+    issuer = spec.get("issuer") or "High Sovereign Valen"
+    full = {"name": char.key, "foe": "your foe", "guild": _guild(char), "stat": "remarkable"}
+    if isinstance(ctx, dict):
+        full.update({k: v for k, v in ctx.items() if v is not None})
+
+    bar = "|y" + "=" * 62 + "|n"
+    lines = [
+        bar,
+        "|YROYAL DECREE OF VALENHOLM|n",
+        "|W%s|n  |w(%s)|n" % (spec["name"], tier),
+        "|cIssued by: %s|n" % issuer,
+        "",
+    ]
     for line in spec["lines"]:
         try:
-            lines.append(line.format(**ctx))
+            lines.append("  " + line.format(**full))
         except Exception:
-            lines.append(line)
+            lines.append("  " + line)
     lines.append("")
-    if dm_signoff:
-        lines.append('|c"%s"|n  (%s)' % (dm_signoff, dm_name))
-        lines.append("")
-    lines.append("|gReward:|n %s" % spec["boon"])
+    lines.append("|gBoon:|n %s" % spec["boon"])
     if spec["lifespan"] == "reboot":
-        lines.append("|xThis lasts until the next reboot.|n")
+        lines.append("|xDuration: Temporary, lasts until the next reboot.|n")
     elif spec["lifespan"] == "incarnation":
-        lines.append("|xThis lasts while you remain %s and %s.|n" % (_race(char), _guild(char)))
+        lines.append("|xDuration: Temporary, lasts while you remain %s and %s.|n" % (_race(char), _guild(char)))
     else:
-        lines.append("|xLegendary and permanent. Equip it with: achievements equip %s|n" % slug.replace("_", " "))
+        lines.append("|xDuration: Permanent Legendary Boon. Equip with: achievements equip %s|n" % spec["name"].lower())
     lines.append(bar)
     return "\n".join(lines)
+
+
+def read_decree_text(char, query):
+    """Resolve an achievement by number or title and return its Sovereign decree."""
+    raw = (query or "").strip()
+    if not raw:
+        return "Read which decree? Type |wachievements|n to see your unlocked decrees, then |wachievements read <title or number>|n."
+
+    earned = all_earned_ordered(char)
+    if raw.isdigit():
+        idx = int(raw)
+        for num, slug, rec in earned:
+            if num == idx:
+                return format_decree(char, slug, ctx=rec.get("ctx"))
+        return "You have no unlocked achievement numbered %d. Type |wachievements|n to list yours." % idx
+
+    slug = find_achievement(raw)
+    if not slug:
+        return "No achievement matches '%s'. Type |wachievements|n to see your list." % raw
+    if not has(char, slug):
+        spec = ACHIEVEMENTS[slug]
+        return "You have not unlocked %s yet. How to earn it: %s" % (spec["name"], spec["how"])
+
+    rec = {}
+    for _, s, r in earned:
+        if s == slug:
+            rec = r
+            break
+    return format_decree(char, slug, ctx=rec.get("ctx"))
 
 
 def award(char, slug, **ctx):
@@ -457,30 +691,29 @@ def award(char, slug, **ctx):
             return False
         life = spec["lifespan"]
         now = time.time()
+        full = {"name": char.key, "foe": "your foe", "guild": _guild(char), "stat": "remarkable"}
+        full.update({k: v for k, v in ctx.items() if v is not None})
+
         if life == "reboot":
             data = _store(char, "ach_reboot")
             data = {k: v for k, v in data.items() if hasattr(v, "get") and v.get("reboot_id") == current_reboot_id()}
-            data[slug] = {"reboot_id": current_reboot_id(), "at": now}
+            data[slug] = {"reboot_id": current_reboot_id(), "at": now, "ctx": full}
             char.db.ach_reboot = data
         elif life == "incarnation":
             data = incarnation_earned(char)
-            data[slug] = {"race": _race(char), "guild": _guild(char), "at": now}
+            data[slug] = {"race": _race(char), "guild": _guild(char), "at": now, "ctx": full}
             char.db.ach_incarnation = data
         else:
             data = legendary_earned(char)
-            data[slug] = {"at": now}
+            data[slug] = {"at": now, "ctx": full}
             char.db.ach_legendary = data
             eq = equipped_legendaries(char)
             if len(eq) < LEGENDARY_SLOTS:
                 eq.append(slug)
                 char.db.ach_legendary_equipped = eq
-                ctx.setdefault("auto_equipped", True)
-        full = {"name": char.key, "foe": "your foe", "guild": _guild(char), "stat": "absurd"}
-        full.update({k: v for k, v in ctx.items() if v is not None})
-        char.msg(_banner(char, slug, full))
-        if life == "legendary" and ctx.get("auto_equipped"):
-            char.msg("|gThe Legendary Boon is equipped (%d of %d slots used).|n" % (
-                len(equipped_legendaries(char)), LEGENDARY_SLOTS))
+
+        # Compact 1-line notification only (no multi-line ***** popup box).
+        char.msg(compact_notice(slug))
         return True
     except Exception:
         _log_error()
@@ -506,6 +739,7 @@ def clear_all(char):
 # ------------------------------------------------------------ boons
 def _active_boons(char):
     active = set(reboot_earned(char))
+    active.update(incarnation_earned(char))
     active.update(equipped_legendaries(char))
     return active
 
@@ -516,6 +750,7 @@ def damage_mult(char, target=None, unarmed=None):
     try:
         boons = _active_boons(char)
         beast = target is not None and is_beast(target)
+        is_boss = target is not None and bool(getattr(target.db, "is_world_boss", False) or getattr(target.db, "is_boss", False))
         if beast and "certified_rat_chow" in boons:
             mult *= 1.15
         if beast and "vermin_nemesis" in boons:
@@ -526,6 +761,14 @@ def damage_mult(char, target=None, unarmed=None):
             mult *= 1.08
         if "twenty_fold_martyr" in boons:
             mult *= 1.15
+        if "first_paladin" in boons:
+            mult *= 1.05
+        if "first_barbarian" in boons:
+            mult *= 1.05
+        if is_boss and "first_world_boss" in boons:
+            mult *= 1.08
+        if "regicide" in boons:
+            mult *= 1.10
         if unarmed is None:
             unarmed = not wields_weapon(char)
         if unarmed and "fistfight_with_destiny" in boons:
@@ -539,7 +782,10 @@ def damage_mult(char, target=None, unarmed=None):
 
 def crit_bonus(char):
     try:
-        bonus = 0.02 if "cursed_by_the_dice" in reboot_earned(char) else 0.0
+        boons = _active_boons(char)
+        bonus = 0.02 if "cursed_by_the_dice" in boons else 0.0
+        if "godslayer" in boons:
+            bonus += 0.08
         from world import reboot_meta
         return bonus + reboot_meta.crit_bonus()
     except Exception:
@@ -565,14 +811,26 @@ def dodge_bonus(char):
 
 def spell_mult(char):
     try:
-        return 1.05 if "eclipse_walker" in equipped_legendaries(char) else 1.0
+        eq = equipped_legendaries(char)
+        mult = 1.0
+        if "eclipse_walker" in eq:
+            mult *= 1.05
+        if "first_mage" in eq:
+            mult *= 1.05
+        return mult
     except Exception:
         return 1.0
 
 
 def xp_mult(char):
     try:
-        return 1.03 if "true_ascendant" in equipped_legendaries(char) else 1.0
+        eq = equipped_legendaries(char)
+        mult = 1.0
+        if "true_ascendant" in eq:
+            mult *= 1.03
+        if "first_level_50" in eq:
+            mult *= 1.05
+        return mult
     except Exception:
         return 1.0
 
@@ -593,12 +851,26 @@ def _eclipse_now():
         return False
 
 
+def _broadcast_server_first(char, slug):
+    try:
+        from evennia.server.sessionhandler import SESSIONS
+        spec = ACHIEVEMENTS[slug]
+        line = "|Y[Sovereign Herald]|n %s has claimed the Server-First Legendary feat: %s!" % (
+            char.key, spec["name"]
+        )
+        for sess in SESSIONS.get_sessions():
+            puppet = sess.get_puppet()
+            if puppet is not None and puppet != char:
+                puppet.msg(line)
+    except Exception:
+        pass
+
+
 def on_kill(char, monster, unarmed=None):
     try:
         if unarmed is None:
             unarmed = not wields_weapon(char)
         char.db.ach_death_streak = {}
-        # First Blood of the Reboot (realm wide)
         from world import reboot_meta
         try:
             from world import chronicle
@@ -617,7 +889,7 @@ def on_kill(char, monster, unarmed=None):
                 for sess in SESSIONS.get_sessions():
                     puppet = sess.get_puppet()
                     if puppet is not None and puppet != char:
-                        puppet.msg("|YThe System announces:|n %s drew the first blood of this reboot." % char.key)
+                        puppet.msg("|Y[Valenholm Herald]|n %s drew the first blood of this reboot." % char.key)
             except Exception:
                 pass
         if unarmed:
@@ -628,12 +900,23 @@ def on_kill(char, monster, unarmed=None):
             award(char, "vermin_nemesis")
         if _eclipse_now():
             award(char, "eclipse_walker")
-        try:
-            from world import dm_persona
-            if dm_persona.active_slug() == "bureaucrat" and len(list(char.contents)) <= 5:
-                award(char, "form_44b_compliant", foe=_monster_label(monster))
-        except Exception:
-            pass
+        if getattr(monster.db, "is_world_boss", False):
+            if claim_server_first("first_world_boss", char):
+                award(char, "first_world_boss", foe=_monster_label(monster))
+                _broadcast_server_first(char, "first_world_boss")
+    except Exception:
+        _log_error()
+
+
+def on_level_up(char, new_level):
+    try:
+        lvl = int(new_level or 1)
+        if lvl >= 2:
+            award(char, "rising_blade")
+        if lvl >= 50:
+            if claim_server_first("first_level_50", char):
+                award(char, "first_level_50")
+                _broadcast_server_first(char, "first_level_50")
     except Exception:
         _log_error()
 
@@ -704,7 +987,27 @@ def on_accept_race(char, rolled, pcts, race):
 
 
 def on_join_guild(char, guild):
-    award(char, "oathbound", guild=guild)
+    """Handle guild join achievements: Server-First Legendary for first ever, else Incarnation."""
+    try:
+        g = str(guild or "").strip().lower()
+        if g == "paladin":
+            if claim_server_first("first_paladin", char):
+                award(char, "first_paladin", guild=guild)
+                _broadcast_server_first(char, "first_paladin")
+                return
+        elif g in MAGE_GUILDS:
+            if claim_server_first("first_mage", char):
+                award(char, "first_mage", guild=guild)
+                _broadcast_server_first(char, "first_mage")
+                return
+        elif g in BARBARIAN_GUILDS:
+            if claim_server_first("first_barbarian", char):
+                award(char, "first_barbarian", guild=guild)
+                _broadcast_server_first(char, "first_barbarian")
+                return
+        award(char, "oathbound", guild=guild)
+    except Exception:
+        _log_error()
 
 
 def on_cast(char, key, celestial_bonus):
@@ -726,34 +1029,55 @@ def achievements_text(char):
     lines = []
     bar = "=" * 64
     lines.append(bar)
-    lines.append(" Achievements of %s   (System AI registry)" % char.key)
+    lines.append(" Sovereign Registry of %s   (Valenholm)" % char.key)
     lines.append(bar)
+
+    earned = all_earned_ordered(char)
+    index_by_slug = {slug: num for num, slug, _ in earned}
+
+    if earned:
+        lines.append("|YUnlocked Decrees|n  (type |wachievements read <number or title>|n)")
+        for num, slug, _ in earned:
+            spec = ACHIEVEMENTS[slug]
+            tag = " |c(equipped)|n" if slug in equipped_legendaries(char) else ""
+            lines.append("  %2d. |g[x]|n %-30s (%s)%s" % (num, spec["name"], _tier_label(spec), tag))
+        lines.append("")
+
     rid = current_reboot_id()
     reb = reboot_earned(char)
-    lines.append("|YReboot Achievements|n  (reboot %s, gone at the next reboot)" % rid)
+    lines.append("|YReboot Achievements|n  (temporary, cycle %s)" % rid)
     for slug, spec in ACHIEVEMENTS.items():
         if spec["lifespan"] != "reboot":
             continue
         mark = "|g[x]|n" if slug in reb else "[ ]"
-        lines.append("  %s %-26s %s" % (mark, spec["name"], spec["boon"] if slug in reb else spec["how"]))
+        lines.append("  %s %-28s %s" % (mark, spec["name"], spec["boon"] if slug in reb else spec["how"]))
+
     inc = incarnation_earned(char)
     lines.append("")
-    lines.append("|YIncarnation Achievements|n  (%s, %s; cleared on reincarnate)" % (_race(char), _guild(char)))
+    lines.append("|YIncarnation Achievements|n  (temporary, %s / %s)" % (_race(char), _guild(char)))
     for slug, spec in ACHIEVEMENTS.items():
         if spec["lifespan"] != "incarnation":
             continue
         mark = "|g[x]|n" if slug in inc else "[ ]"
-        lines.append("  %s %-26s %s" % (mark, spec["name"], spec["boon"] if slug in inc else spec["how"]))
+        lines.append("  %s %-28s %s" % (mark, spec["name"], spec["boon"] if slug in inc else spec["how"]))
+
     leg = legendary_earned(char)
     eq = equipped_legendaries(char)
+    firsts = all_server_firsts()
     lines.append("")
-    lines.append("|YLegendary Achievements|n  (permanent)")
+    lines.append("|YLegendary Achievements|n  (permanent: Server-First and Late-Game only)")
     for slug, spec in ACHIEVEMENTS.items():
         if spec["lifespan"] != "legendary":
             continue
         mark = "|g[x]|n" if slug in leg else "[ ]"
         tag = " |c(equipped)|n" if slug in eq else ""
-        lines.append("  %s %-26s %s%s" % (mark, spec["name"], spec["boon"] if slug in leg else spec["how"], tag))
+        if spec.get("server_first") and slug in firsts and slug not in leg:
+            holder = firsts[slug].get("char_key", "another hero")
+            detail = "Claimed by %s" % holder
+        else:
+            detail = spec["boon"] if slug in leg else spec["how"]
+        lines.append("  %s %-28s %s%s" % (mark, spec["name"], detail, tag))
+
     lines.append("")
     slots = [ACHIEVEMENTS[s]["name"] for s in eq]
     while len(slots) < LEGENDARY_SLOTS:
@@ -763,7 +1087,6 @@ def achievements_text(char):
     for slug in sorted(_active_boons(char)):
         boons.append("%s: %s" % (ACHIEVEMENTS[slug]["name"], ACHIEVEMENTS[slug]["boon"]))
     lines.append("Active boons: " + ("; ".join(boons) if boons else "none"))
-    lines.append("System AI voice: %s (snark quiet / snark on)" % ("quiet" if quiet(char) else "full snark"))
-    lines.append("Equip with: achievements equip <name>   Unequip with: achievements unequip <name>")
+    lines.append("Read decree: |wachievements read <name or #>|n   Equip: |wachievements equip <name>|n")
     lines.append(bar)
     return "\n".join(lines)

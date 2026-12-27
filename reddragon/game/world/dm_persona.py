@@ -139,7 +139,7 @@ PERSONAS = {
             "Illium devolves into Absolute Chaos: shop prices swing wildly and lawless "
             "critical strikes erupt in every alley."
         ),
-        "ach_intro": "The Bureaucrat adjusts brass spectacles and stamps Form 44-B in triplicate.",
+        "ach_intro": "The Sovereign Chancery seals the dispatch.",
         "ach_signoffs": [
             "Logged, initialled, and filed under Minor Disturbances. Please tidy your corpses.",
             "Your compliance has been noted. Your inventory, however, remains a disgrace.",
@@ -320,7 +320,6 @@ PERSONAS = {
 PERSONA_ORDER = [
     "butcher",
     "starseed",
-    "bureaucrat",
     "jester",
     "astronomer",
     "warlord",

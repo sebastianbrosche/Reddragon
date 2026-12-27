@@ -26,6 +26,7 @@ from commands.nomatch import CmdReddragonNoMatch
 from commands.syncworld import CmdSyncWorld
 from commands.quests import quest_commands
 from commands.combat import combat_commands
+from commands.corpse import corpse_commands
 from commands.spells import spell_commands
 from commands.prestige import prestige_commands, CmdSkills
 from commands.playground import playground_commands
@@ -45,6 +46,9 @@ from commands.v5_commands import v5_commands
 from commands.hell_commands import hell_overhaul_commands
 from commands.stats_commands import stats_commands
 from commands.plaque_commands import plaque_commands
+from commands.preferences import preference_commands
+from commands.chat import chat_commands
+from commands.smart_help import smart_help_commands
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -74,6 +78,8 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in quest_commands():
             self.add(cmd)
         for cmd in combat_commands():
+            self.add(cmd)
+        for cmd in corpse_commands():
             self.add(cmd)
         for cmd in spell_commands():
             self.add(cmd)
@@ -113,6 +119,12 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in plaque_commands():
             self.add(cmd)
         for cmd in hell_overhaul_commands():
+            self.add(cmd)
+        for cmd in preference_commands():
+            self.add(cmd)
+        for cmd in chat_commands():
+            self.add(cmd)
+        for cmd in smart_help_commands():
             self.add(cmd)
 
 

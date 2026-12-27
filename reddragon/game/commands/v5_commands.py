@@ -727,6 +727,14 @@ class CmdUse(Command):
         slug = _slugify(name)
 
         # 2. Folded bespoke ability commands
+        if slug in ("purify_corpse", "burn_corpse") or (slug in ("purify", "burn") and (not rest or "corpse" in rest.lower() or "body" in rest.lower())):
+            from commands.corpse import CmdPurifyCorpse
+            cmd = CmdPurifyCorpse()
+            cmd.caller = self.caller
+            cmd.args = rest if slug in ("purify", "burn") else (rest or "corpse")
+            cmd.func()
+            return
+
         if slug in ("blood_burn", "bloodburn"):
             from world import blood_bar
             _, msg = blood_bar.execute_bloodburn(self.caller)
@@ -1451,6 +1459,11 @@ class CmdFerry(Command):
     priority = 105
 
     def func(self):
+        # Dead souls cannot board mortal island ferries, even at a dock.
+        def _is_dead_soul(caller):
+            from world import hell_overhaul
+            return bool(hell_overhaul.is_dead_soul(caller) or getattr(caller.db, "is_dead", False))
+
         # In Hell, ferry ALWAYS delegates to Hell's Cinder Ferry!
         if _is_in_hell(self.caller):
             from commands.wave3_commands import CmdFerry as HellCmdFerry
@@ -1458,6 +1471,10 @@ class CmdFerry(Command):
             cmd.caller = self.caller
             cmd.args = self.args
             cmd.func()
+            return
+
+        if _is_dead_soul(self.caller):
+            self.caller.msg("Dead souls cannot board mortal island ferries. Seek Charon at the Cinder Ferry.")
             return
 
         dest = self.args.strip()
@@ -1799,6 +1816,27 @@ class CmdFerryAlias(CmdFerry):
     aliases = ["embark", "cross", "ride", "passage"]
 
 
+class CmdPayFerryman(Command):
+    """
+    Pay Charon the Ferryman in Hell to cross the Cinder River.
+
+    Usage:
+      pay ferryman
+      pay charon
+    """
+
+    key = "pay"
+    locks = "cmd:all()"
+    help_category = "Travel"
+
+    def func(self):
+        if not _at_cinder_ferry(self.caller):
+            self.caller.msg("Pay whom? Merchants use 'buy <item>' and Charon waits only at the Cinder Ferry in Hell.")
+            return
+        from world import hell_overhaul
+        hell_overhaul.start_crossing(self.caller, 0)
+
+
 def _at_cinder_ferry(caller):
     """True when the caller is a soul in Hell."""
     from world import hell_overhaul
@@ -1828,6 +1866,7 @@ def try_ferryman_request(caller, text=""):
 def v5_commands():
     return [
         CmdFerryAlias(),
+        CmdPayFerryman(),
         CmdCast(),
         CmdUse(),
         CmdParty(),

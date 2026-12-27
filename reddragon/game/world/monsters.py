@@ -649,6 +649,11 @@ def drop_corpse(monster):
     corpse.db.looted = False
     corpse.db.decay_at = time.time() + CORPSE_DECAY_SECONDS
     corpse.locks.add("get:false()")
+    try:
+        from world import corpse_ecosystem
+        corpse_ecosystem.stamp_corpse_metadata(corpse, monster)
+    except Exception:
+        pass
     return corpse
 
 
@@ -855,6 +860,13 @@ def maintenance_tick():
         logger.log_trace()
     try:
         wander_tick(now)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    try:
+        from world import corpse_ecosystem
+        corpse_ecosystem.scavenger_feed_tick(now)
+        corpse_ecosystem.cleanup_grave_mounds(now)
     except Exception:
         from evennia.utils import logger
         logger.log_trace()

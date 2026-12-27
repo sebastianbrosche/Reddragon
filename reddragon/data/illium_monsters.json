@@ -1,0 +1,344 @@
+{
+  "area": "Illium City",
+  "note": "Level 1 town monsters. Each entry is one spawn slot. kill_count starts at 0 (Level 1).",
+  "respawn_seconds": 60,
+  "respawn_min_steps": 5,
+  "respawn_max_steps": 10,
+  "monsters": [
+    {
+      "id": "sewer_rat",
+      "key": "a sewer rat",
+      "short": "sewer rat",
+      "aliases": [
+        "rat",
+        "sewer rat"
+      ],
+      "home": "S_12_31",
+      "hp": 24,
+      "dmg": [
+        2,
+        4
+      ],
+      "xp": 30,
+      "weight_kg": 1.2,
+      "length_cm": 45,
+      "attack": "bites",
+      "desc": "A lean sewer rat the colour of wet slate crouches low against the cobbles, whiskers quivering as it scents the street. Its tail is a pale rope nearly as long as its body, and its yellow teeth have been sharpened on drain grates and discarded bones. It weighs perhaps 1.2 kg and measures about 45 cm from nose to tail tip, yet it watches passers by with the boldness of a creature that has never learned to fear boots."
+    },
+    {
+      "id": "alley_hound",
+      "key": "a mangy alley hound",
+      "short": "mangy alley hound",
+      "aliases": [
+        "hound",
+        "dog",
+        "alley hound",
+        "mangy hound"
+      ],
+      "home": "I_12_30",
+      "hp": 30,
+      "dmg": [
+        2,
+        5
+      ],
+      "xp": 36,
+      "weight_kg": 18,
+      "length_cm": null,
+      "attack": "bites",
+      "desc": "A mangy alley hound prowls the kerb with ribs showing beneath a patchy coat of dun and grey. One ear is torn, and old scars cross its muzzle like pale seams in leather. It stands about 55 cm at the shoulder and weighs roughly 18 kg, lean from hunger and quick to bare its teeth at anyone who comes too close."
+    },
+    {
+      "id": "gutter_urchin",
+      "key": "a brazen gutter urchin",
+      "short": "brazen gutter urchin",
+      "aliases": [
+        "urchin",
+        "gutter urchin",
+        "brazen urchin"
+      ],
+      "home": "I_12_36",
+      "hp": 26,
+      "dmg": [
+        2,
+        4
+      ],
+      "xp": 32,
+      "weight_kg": 32,
+      "length_cm": null,
+      "attack": "swings a stick at",
+      "desc": "A brazen gutter urchin, barely 1.3 m tall and no more than 32 kg, plants grubby feet in the middle of the street and dares the world to object. A patched jerkin hangs from narrow shoulders, and a stout stick rests across one arm like a sceptre. Bright, calculating eyes flick from purse to pocket, weighing every stranger as a mark."
+    },
+    {
+      "id": "cellar_beetle",
+      "key": "a glossy cellar beetle",
+      "short": "glossy cellar beetle",
+      "aliases": [
+        "beetle",
+        "cellar beetle"
+      ],
+      "home": "S_11_30",
+      "hp": 22,
+      "dmg": [
+        1,
+        4
+      ],
+      "xp": 28,
+      "weight_kg": 0.8,
+      "length_cm": 30,
+      "attack": "snaps its mandibles at",
+      "desc": "A glossy cellar beetle the size of a dinner plate clacks across the stones on six hooked legs. Its carapace is a deep oil black shot with green, and curved mandibles open and close with a dry ticking sound. It weighs about 0.8 kg and stretches nearly 30 cm long, a cellar dweller grown fat on spilled grain and grown bold enough to wander the open street."
+    },
+    {
+      "id": "street_cutpurse",
+      "key": "a belligerent street cutpurse",
+      "short": "belligerent street cutpurse",
+      "aliases": [
+        "cutpurse",
+        "thief",
+        "street cutpurse"
+      ],
+      "home": "S_13_36",
+      "hp": 28,
+      "dmg": [
+        2,
+        5
+      ],
+      "xp": 35,
+      "weight_kg": 64,
+      "length_cm": null,
+      "attack": "slashes at",
+      "desc": "A belligerent street cutpurse lounges against a doorway with a short knife tucked into a frayed sash. A hood shadows a narrow face, though the sneer beneath it is plain enough. Wiry and quick, perhaps 64 kg, the cutpurse sizes up every passer by with open contempt and seems eager to settle any quarrel with steel."
+    },
+    {
+      "id": "dock_ferret",
+      "key": "a rabid dock ferret",
+      "short": "rabid dock ferret",
+      "aliases": [
+        "ferret",
+        "dock ferret",
+        "rabid ferret"
+      ],
+      "home": "I_10_30",
+      "hp": 20,
+      "dmg": [
+        2,
+        5
+      ],
+      "xp": 30,
+      "weight_kg": 1.5,
+      "length_cm": 50,
+      "attack": "bites",
+      "desc": "A rabid dock ferret writhes along the gutter, its cream fur matted and its eyes glazed with fever. Foam flecks its jaws, and it snaps at shadows, at boots, at anything that moves. It weighs around 1.5 kg and runs about 50 cm from nose to tail, small enough to slip between ankles and savage enough to make that a real danger."
+    },
+    {
+      "id": "cobblestone_magpie",
+      "key": "a pilfering cobblestone magpie",
+      "short": "pilfering cobblestone magpie",
+      "aliases": [
+        "magpie",
+        "bird",
+        "cobblestone magpie"
+      ],
+      "home": "S_14_30",
+      "hp": 18,
+      "dmg": [
+        1,
+        3
+      ],
+      "xp": 26,
+      "weight_kg": 0.25,
+      "length_cm": 45,
+      "attack": "pecks",
+      "desc": "A pilfering cobblestone magpie struts between the paving stones, black and white plumage gleaming with a blue green sheen along the wings. A stolen brass button glints in its beak, and it cocks its head at every glint of metal. It weighs barely 0.25 kg, yet its sharp beak and fearless hopping make it a nuisance to anyone carrying something shiny."
+    },
+    {
+      "id": "tavern_brawler",
+      "key": "a drunken tavern brawler",
+      "short": "drunken tavern brawler",
+      "aliases": [
+        "brawler",
+        "drunk",
+        "tavern brawler",
+        "drunken brawler"
+      ],
+      "home": "S_14_43",
+      "hp": 34,
+      "dmg": [
+        3,
+        5
+      ],
+      "xp": 40,
+      "weight_kg": 92,
+      "length_cm": null,
+      "attack": "punches",
+      "desc": "A drunken tavern brawler sways in the street with a tankard still clutched in one fist and ale soaking his beard. His knuckles are split and swollen from a long night of quarrels, and his broad shoulders fill a stained linen shirt. He weighs a solid 92 kg and glowers at the world as though it owes him another drink and a fight to go with it."
+    },
+    {
+      "id": "alley_tom",
+      "key": "a stray alley tom",
+      "short": "stray alley tom",
+      "aliases": [
+        "tom",
+        "cat",
+        "alley tom",
+        "stray cat"
+      ],
+      "home": "I_17_36",
+      "hp": 20,
+      "dmg": [
+        1,
+        4
+      ],
+      "xp": 28,
+      "weight_kg": 4.5,
+      "length_cm": null,
+      "attack": "claws",
+      "desc": "A stray alley tom with a torn left ear sits atop a rain barrel, tail curled neatly around its paws. Its ginger fur is streaked with soot, and its green eyes follow every movement with cool disdain. It weighs about 4.5 kg, and the scars along its flanks speak of many rooftop battles won against larger rivals."
+    },
+    {
+      "id": "market_weasel",
+      "key": "a snarling market weasel",
+      "short": "snarling market weasel",
+      "aliases": [
+        "weasel",
+        "market weasel"
+      ],
+      "home": "I_26_30",
+      "hp": 19,
+      "dmg": [
+        1,
+        4
+      ],
+      "xp": 27,
+      "weight_kg": 0.9,
+      "length_cm": 38,
+      "attack": "bites",
+      "desc": "A snarling market weasel slips between the legs of the crowd, russet along the back and cream beneath the throat. Its lips are drawn back from needle teeth in a permanent snarl, and a smear of stolen sausage grease shines on its chin. It weighs under 1 kg and measures some 38 cm, a sinuous thief of stalls and baskets."
+    },
+    {
+      "id": "cobble_crab",
+      "key": "a quarrelsome cobble crab",
+      "short": "quarrelsome cobble crab",
+      "aliases": [
+        "crab",
+        "cobble crab"
+      ],
+      "home": "S_10_4",
+      "hp": 26,
+      "dmg": [
+        2,
+        4
+      ],
+      "xp": 31,
+      "weight_kg": 2.2,
+      "length_cm": 28,
+      "attack": "pinches",
+      "desc": "A quarrelsome cobble crab sidles along the gutter on armoured legs, claws raised like a prize fighter's fists. Its shell is mottled brown and green and crusted with river mud, and it clicks its pincers at anything that draws near. It weighs about 2.2 kg across a shell 28 cm wide, stubborn and ill tempered as a slammed door."
+    },
+    {
+      "id": "roof_pigeon",
+      "key": "a bellicose roof pigeon",
+      "short": "bellicose roof pigeon",
+      "aliases": [
+        "pigeon",
+        "roof pigeon",
+        "bird"
+      ],
+      "home": "I_15_30",
+      "hp": 17,
+      "dmg": [
+        1,
+        3
+      ],
+      "xp": 25,
+      "weight_kg": 0.35,
+      "length_cm": 33,
+      "attack": "buffets",
+      "desc": "A bellicose roof pigeon struts with its chest puffed out, slate grey feathers shimmering purple and green at the neck. It pecks furiously at crumbs and at the toes of anyone who steps too close to its chosen patch of street. It weighs about 0.35 kg and spans 33 cm, small but loud and astonishingly unwilling to give ground."
+    },
+    {
+      "id": "rag_picker",
+      "key": "a sour tempered rag picker",
+      "short": "sour tempered rag picker",
+      "aliases": [
+        "rag picker",
+        "picker",
+        "ragpicker"
+      ],
+      "home": "I_26_5",
+      "hp": 29,
+      "dmg": [
+        2,
+        5
+      ],
+      "xp": 35,
+      "weight_kg": 58,
+      "length_cm": null,
+      "attack": "swings a hooked pole at",
+      "desc": "A sour tempered rag picker trudges along with a bulging sack over one shoulder and a hooked pole in hand. Layers of salvaged cloth hang from a stooped frame, and a scowl has settled permanently into the lined face. The rag picker weighs perhaps 58 kg and mutters complaints at every passer by, quick to jab the hooked pole at anyone who laughs."
+    },
+    {
+      "id": "boar_piglet",
+      "key": "a mud caked boar piglet",
+      "short": "mud caked boar piglet",
+      "aliases": [
+        "piglet",
+        "boar",
+        "boar piglet",
+        "pig"
+      ],
+      "home": "S_19_6",
+      "hp": 27,
+      "dmg": [
+        2,
+        5
+      ],
+      "xp": 33,
+      "weight_kg": 14,
+      "length_cm": null,
+      "attack": "charges",
+      "desc": "A mud caked boar piglet roots noisily between the cobbles, striped brown bristles plastered with river clay. Tiny tusks are just beginning to show at the corners of its snout, and it squeals defiance whenever it is disturbed. It weighs about 14 kg and charges with the reckless courage of a youngster that has not yet learned caution."
+    },
+    {
+      "id": "lantern_imp",
+      "key": "a prickly lantern imp",
+      "short": "prickly lantern imp",
+      "aliases": [
+        "imp",
+        "lantern imp",
+        "prickly imp"
+      ],
+      "home": "I_8_43",
+      "hp": 23,
+      "dmg": [
+        2,
+        4
+      ],
+      "xp": 32,
+      "weight_kg": 6,
+      "length_cm": null,
+      "attack": "scratches",
+      "desc": "A prickly lantern imp clings to the iron bracket of a street lamp, no taller than 60 cm and weighing perhaps 6 kg. Its skin is the dusky red of cooling embers, and small horns curl back above pointed ears. It hisses at the lamplighter's memory and flings sparks at anyone who lingers beneath its perch."
+    },
+    {
+      "id": "street_jackal",
+      "key": "a scruffy street jackal",
+      "short": "scruffy street jackal",
+      "aliases": [
+        "jackal",
+        "street jackal"
+      ],
+      "home": "I_28_45",
+      "hp": 31,
+      "dmg": [
+        3,
+        5
+      ],
+      "xp": 38,
+      "weight_kg": 11,
+      "length_cm": null,
+      "attack": "snaps at",
+      "desc": "A scruffy street jackal slinks along the foot of the city wall, sandy coat rough with burrs and dust. Its tall ears swivel toward every sound, and its narrow muzzle is lifted to test the wind. It weighs around 11 kg, wary and hungry, and its amber eyes measure each stranger as either threat or meal."
+    }
+  ]
+}

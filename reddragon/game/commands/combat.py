@@ -1,0 +1,332 @@
+"""
+Combat, experience and monster commands for Reddragon.
+
+  kill <target>, ka, attack   start fighting a monster
+  consider <target>, con      compare a monster's level with yours
+  xp, score, ss               level, HP, XP, kills, coins, fullness
+  flee                        break off the fight and step away
+  combat ...                  combat display settings
+  loot <corpse>               take the coins from a corpse
+"""
+
+import random
+
+from evennia import Command
+
+from commands.targeting import resolve
+from world import combat
+
+
+def _room_monsters(caller):
+    if not caller.location:
+        return []
+    return [o for o in caller.location.contents if combat.is_monster(o)]
+
+
+def _find_monster(caller, text):
+    pool = _room_monsters(caller)
+    if not text:
+        return (pool[0] if pool else None), None
+    obj, err, q = resolve(caller, text, pool)
+    return obj, err
+
+
+class CmdKill(Command):
+    """
+    Attack a monster.
+
+    Usage:
+      kill <target>
+      ka <target>
+      ka
+    """
+
+    key = "kill"
+    aliases = ["ka", "attack", "k"]
+    locks = "cmd:all()"
+    help_category = "Combat"
+
+    def func(self):
+        caller = self.caller
+        text = self.args.strip()
+        target, err = _find_monster(caller, text)
+        if err:
+            caller.msg(err)
+            return
+        if target is None:
+            if text:
+                caller.msg("You see no %s here to fight." % text)
+            else:
+                caller.msg("There is nothing here to fight.")
+            return
+        combat.start_combat(caller, target)
+
+
+class CmdConsider(Command):
+    """
+    Judge how strong a monster is compared with you.
+
+    Usage:
+      consider <target>
+      con <target>
+    """
+
+    key = "consider"
+    aliases = ["con"]
+    locks = "cmd:all()"
+    help_category = "Combat"
+
+    def func(self):
+        caller = self.caller
+        text = self.args.strip()
+        target, err = _find_monster(caller, text)
+        if err:
+            caller.msg(err)
+            return
+        if target is None:
+            caller.msg("Consider what?" if not text else "You see no %s here." % text)
+            return
+        caller.msg(combat.consider_text(caller, target))
+
+
+class CmdScore(Command):
+    """
+    Show your level, hit points, experience and kills.
+
+    Usage:
+      score
+      xp
+      ss
+    """
+
+    key = "score"
+    aliases = ["xp", "sc"]
+    locks = "cmd:all()"
+    help_category = "Combat"
+
+    def func(self):
+        caller = self.caller
+        if (self.cmdstring or "").lower() == "xp":
+            combat.ensure_player_stats(caller)
+            level = int(caller.db.level)
+            need = combat.xp_to_next(level)
+            caller.msg("Level %d. Experience: %d. Next level: %d. To next level: %d. Kills: %d." % (
+                level, int(caller.db.xp), need, max(0, need - int(caller.db.xp)), int(caller.db.kills)))
+            return
+        caller.msg(combat.score_text(caller))
+
+
+class CmdShortStatus(Command):
+    """
+    Show a short status line.
+
+    Usage:
+      ss
+    """
+
+    key = "ss"
+    locks = "cmd:all()"
+    help_category = "Combat"
+
+    def func(self):
+        self.caller.msg(combat.short_status(self.caller))
+
+
+class CmdFlee(Command):
+    """
+    Break off a fight and step away through a random exit.
+
+    Usage:
+      flee
+    """
+
+    key = "flee"
+    locks = "cmd:all()"
+    help_category = "Combat"
+
+    def func(self):
+        caller = self.caller
+        fighting = caller.ndb.combat_target is not None
+        combat.stop_combat(caller)
+        room = caller.location
+        exits = [e for e in (room.exits if room else []) if e.destination is not None]
+        if not fighting:
+            caller.msg("You are not fighting anyone.")
+        if not exits:
+            if fighting:
+                caller.msg("You break away from the fight, but there is nowhere to run.")
+            return
+        ex = random.choice(exits)
+        if fighting:
+            caller.msg("You flee %s!" % ex.key)
+        caller.ndb.reddragon_brief = True
+        try:
+            ex.at_traverse(caller, ex.destination)
+        finally:
+            caller.ndb.reddragon_brief = False
+
+
+def _onoff(word):
+    word = (word or "").lower()
+    if word in ("on", "yes", "1"):
+        return True
+    if word in ("off", "no", "0"):
+        return False
+    return None
+
+
+class CmdCombat(Command):
+    """
+    Combat display settings.
+
+    Usage:
+      combat
+      combat status
+      combat silent on/off
+      combat number on/off
+      combat percent on/off
+    """
+
+    key = "combat"
+    locks = "cmd:all()"
+    help_category = "Combat"
+
+    def func(self):
+        caller = self.caller
+        s = combat.settings(caller)
+        args = self.args.strip().lower().split()
+        if args and args[0] != "status":
+            name = args[0]
+            if name not in ("silent", "number", "percent"):
+                caller.msg("Usage: combat [status | silent on/off | number on/off | percent on/off]")
+                return
+            value = _onoff(args[1]) if len(args) > 1 else None
+            if value is None:
+                value = not s.get(name, False)
+            s[name] = value
+            caller.db.combat_settings = s
+            caller.msg("Combat %s is now %s." % (name, "on" if value else "off"))
+        caller.msg("Combat settings: silent %s, number %s, percent %s." % (
+            "on" if s["silent"] else "off", "on" if s["number"] else "off", "on" if s["percent"] else "off"))
+
+
+class CmdLoot(Command):
+    """
+    Take the coins from a corpse.
+
+    Usage:
+      loot <corpse>
+    """
+
+    key = "loot"
+    aliases = ["loot corpse"]
+    locks = "cmd:all()"
+    help_category = "Combat"
+
+    def func(self):
+        caller = self.caller
+        text = self.args.strip() or "corpse"
+        pool = [o for o in (caller.location.contents if caller.location else []) if o.db.is_corpse]
+        obj, err, q = resolve(caller, text, pool)
+        if obj is None and pool and text in ("corpse", "body"):
+            obj = pool[0]
+        if obj is None:
+            caller.msg("You see no %s here." % text)
+            return
+        if obj.db.looted:
+            caller.msg("The %s has already been looted." % obj.key)
+            return
+        bronze, silver = int(obj.db.bronze or 0), int(obj.db.silver or 0)
+        combat.ensure_player_stats(caller)
+        caller.db.bronze = int(caller.db.bronze) + bronze
+        try:
+            from world.evennia_systems import add_silver
+            add_silver(caller, silver)
+        except Exception:
+            caller.db.silver = int(caller.db.silver or 0) + silver
+        obj.db.looted = True
+        caller.msg("You loot %d silver and %d bronze coins from the %s." % (silver, bronze, obj.key))
+
+
+def _is_builder(caller):
+    if (caller.key or "").lower() == "builder":
+        return True
+    account = getattr(caller, "account", None)
+    return bool(account and (account.username or "").lower() == "builder")
+
+
+class CmdMonsterDebug(Command):
+    """
+    Builder tools for town monsters.
+
+    Usage:
+      monsterdebug status
+      monsterdebug curve [monster id]
+      monsterdebug respawn <slot id>
+      monsterdebug delay <seconds> or default
+      monsterdebug reset
+    """
+
+    key = "monsterdebug"
+    locks = "cmd:all()"
+    help_category = "Combat"
+
+    def func(self):
+        from world import monsters
+
+        caller = self.caller
+        if not _is_builder(caller):
+            caller.msg("Huh? (Type 'help' for help.)")
+            return
+        args = self.args.strip().split()
+        action = args[0].lower() if args else "status"
+        if action == "curve":
+            mid, rows = monsters.scaling_table(args[1] if len(args) > 1 else None)
+            lines = ["Scaling for %s (kill_count, level, max HP, damage, XP, power):" % mid]
+            for r in rows:
+                lines.append("  kills %3d  level %2d  hp %3d  dmg %d to %d  xp %3d  power %.3f" % (
+                    r["kill_count"], r["level"], r["max_hp"], r["dmg_min"], r["dmg_max"], r["xp"], r["power"]))
+            caller.msg("\n".join(lines))
+            return
+        if action == "respawn" and len(args) > 1:
+            slot = args[1] if args[1].startswith("slot_") else "slot_" + args[1]
+            mon = monsters.do_respawn(slot)
+            caller.msg("Respawned %s: %s" % (slot, "none" if mon is None else "%s level %d in %s" % (
+                mon.key, mon.db.level, mon.location.key if mon.location else "?")))
+            return
+        if action == "delay":
+            if len(args) > 1 and args[1] != "default":
+                monsters.set_respawn_delay(float(args[1]))
+            else:
+                monsters.set_respawn_delay(None)
+            caller.msg("Respawn delay is now %s seconds." % monsters.respawn_delay())
+            return
+        if action == "reset":
+            caller.msg("Reset: %s" % monsters.reset_all_monsters())
+            return
+        if action == "hurt":
+            from world import combat
+            combat.ensure_player_stats(caller)
+            caller.db.hp = 1
+            caller.msg("Test: your HP is now 1.")
+            return
+        if action == "collapse":
+            from world import combat
+            combat.ensure_player_stats(caller)
+            caller.db.hp = 0
+            combat.player_died(caller, None)
+            return
+        if action == "ensure":
+            caller.msg("Ensure: %s" % monsters.ensure_slots())
+            return
+        lines = ["Respawn delay: %s s. Corpses: %d." % (monsters.respawn_delay(), len(monsters.corpses()))]
+        for r in monsters.slot_report():
+            lines.append("%s kills=%s alive=%s lvl=%s room=%s (%s) home=%s respawn_in=%s delay=%s last_dist=%s timer=%s" % (
+                r["slot"], r["kill_count"], r["alive"], r["level"], r["room"], r["room_id"], r["home"],
+                r["respawn_in"], r["scheduled_delay"], r["last_respawn_distance"], r["timer_active"]))
+        caller.msg("\n".join(lines))
+
+
+def combat_commands():
+    return [CmdKill(), CmdConsider(), CmdScore(), CmdShortStatus(), CmdFlee(),
+            CmdCombat(), CmdLoot(), CmdMonsterDebug()]

@@ -1,0 +1,113 @@
+"""
+Monster and corpse typeclasses for Reddragon town monsters.
+
+A Monster is a character that cannot be puppeted. It carries its spawn slot,
+level, hit points, damage range and experience reward as Attributes.
+A Corpse is a fixed object left where a monster died. It can be looked at
+and looted, and it decays after a few minutes.
+"""
+
+from typeclasses.characters import Character
+from typeclasses.objects import Object
+
+
+def condition_line(hp, max_hp):
+    if max_hp <= 0:
+        return "It is in awful condition."
+    ratio = hp / float(max_hp)
+    if ratio >= 0.99:
+        return "It is in excellent shape."
+    if ratio >= 0.75:
+        return "It has a few bruises."
+    if ratio >= 0.5:
+        return "It has some small wounds and bruises."
+    if ratio >= 0.25:
+        return "It has quite a few wounds."
+    if ratio > 0.1:
+        return "It is bleeding freely from many wounds."
+    return "It is in awful condition."
+
+
+def tier_word(level):
+    """Subtle descriptor for monsters that have grown past level 1."""
+    if level >= 12:
+        return "dreaded"
+    if level >= 8:
+        return "hardened"
+    if level >= 5:
+        return "veteran"
+    if level >= 2:
+        return "seasoned"
+    return ""
+
+
+class Monster(Character):
+    """A hostile town monster."""
+
+    def at_object_creation(self):
+        self.locks.add("puppet:false()")
+        self.locks.add("get:false()")
+        self.db.is_monster = True
+
+    def tier_name(self):
+        base = self.db.short_name or self.key
+        word = tier_word(int(self.db.level or 1))
+        if not word:
+            return base
+        article = ""
+        rest = base
+        for art in ("a ", "an ", "the "):
+            if base.startswith(art):
+                article = art
+                rest = base[len(art):]
+                break
+        name = word + " " + rest
+        if article:
+            article = "an " if name[0].lower() in "aeiou" else "a "
+        return article + name
+
+    def get_display_name(self, looker=None, **kwargs):
+        return self.tier_name()
+
+    def return_appearance(self, looker, **kwargs):
+        lines = [self.db.desc or "You see nothing special."]
+        level = int(self.db.level or 1)
+        word = tier_word(level)
+        if word:
+            lines.append("It is a %s foe, level %d." % (word, level))
+        else:
+            lines.append("It is level %d." % level)
+        lines.append(condition_line(int(self.db.hp or 0), int(self.db.max_hp or 1)))
+        return "\n".join(lines)
+
+
+def _coin_phrase(bronze, silver):
+    parts = []
+    if silver:
+        parts.append("%d silver coin%s" % (silver, "" if silver == 1 else "s"))
+    if bronze:
+        parts.append("%d bronze coin%s" % (bronze, "" if bronze == 1 else "s"))
+    if not parts:
+        return "Nothing"
+    return " and ".join(parts)
+
+
+class Corpse(Object):
+    """The remains of a slain monster."""
+
+    def at_object_creation(self):
+        self.locks.add("get:false()")
+        self.db.is_corpse = True
+
+    def get_display_name(self, looker=None, **kwargs):
+        return "The lifeless body of %s lies on the ground." % (self.db.short_name or self.key)
+
+    def return_appearance(self, looker, **kwargs):
+        lines = ["This corpse used to be:", self.db.source_desc or "You see nothing special.", "It contains:"]
+        if self.db.looted:
+            lines.append("  Nothing")
+        else:
+            lines.append("  " + _coin_phrase(int(self.db.bronze or 0), int(self.db.silver or 0)))
+            if self.db.flavor_loot:
+                lines.append("  " + self.db.flavor_loot)
+        return "\n".join(lines)

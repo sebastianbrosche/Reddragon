@@ -50,6 +50,14 @@ class Character(DefaultCharacter):
 
         mark_visited(self)
         try:
+            from world.combat import disengage_if_left
+
+            disengage_if_left(self, source_location)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+        try:
             from world.quests import check_stop
 
             check_stop(self)

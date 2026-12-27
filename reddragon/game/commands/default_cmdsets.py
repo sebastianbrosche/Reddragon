@@ -25,6 +25,7 @@ from commands.movement import CmdWarp, movement_commands
 from commands.nomatch import CmdReddragonNoMatch
 from commands.syncworld import CmdSyncWorld
 from commands.quests import quest_commands
+from commands.combat import combat_commands
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -52,6 +53,8 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in consumable_commands():
             self.add(cmd)
         for cmd in quest_commands():
+            self.add(cmd)
+        for cmd in combat_commands():
             self.add(cmd)
 
 

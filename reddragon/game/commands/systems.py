@@ -213,14 +213,22 @@ def _merchant_or_hint(caller, verb):
     return None
 
 
+def _merchant_stock(merchant):
+    try:
+        from world import npc_loyalty
+        return npc_loyalty.effective_stock(merchant)
+    except Exception:
+        return "neutral", "", [(n, p, False) for n, p in (merchant.db.sells or [])]
+
+
 def _match_stock(merchant, text):
     text = text.lower().strip()
-    stock = [(n, p) for n, p in (merchant.db.sells or [])]
-    for n, p in stock:
+    _, _, stock = _merchant_stock(merchant)
+    for n, p, _sec in stock:
         if n == text:
             return n, p
     hits = []
-    for n, p in stock:
+    for n, p, _sec in stock:
         aliases = [n] + list(sysmod.GOODS.get(n, {}).get("aliases", []))
         if any(a == text for a in aliases) or any(a.startswith(text) for a in aliases) or text in n:
             hits.append((n, p))
@@ -231,14 +239,15 @@ def _match_stock(merchant, text):
 
 class CmdList(Command):
     """
-    See what the merchant here sells.
+    See what the merchant or barkeeper here sells (including loyalty discounts and secret menu items).
 
     Usage:
       list
+      menu
     """
 
     key = "list"
-    aliases = ["wares", "shop"]
+    aliases = ["wares", "shop", "menu"]
     locks = "cmd:all()"
     help_category = "Trade"
 
@@ -248,10 +257,26 @@ class CmdList(Command):
         merchant = _merchant_or_hint(caller, "trade")
         if not merchant:
             return
-        lines = ["%s offers these goods for sale:" % merchant.key, ""]
-        for name, price in merchant.db.sells or []:
-            lines.append("  %-28s %s" % (sysmod.GOODS[name]["key"], sysmod.coin_text(price)))
-        if not merchant.db.sells:
+        mood, greeting, stock = _merchant_stock(merchant)
+        lines = []
+        if greeting:
+            lines.append("|y%s|n" % greeting)
+            lines.append("")
+        tag_note = ""
+        if mood == "happy":
+            tag_note = " |g(20% Loyalty Discount + Secret Menu Unlocked!)|n"
+        elif mood == "grumpy":
+            tag_note = " |r(Grumpy +15% Rival-Reign Markup)|n"
+        elif mood == "chaos":
+            tag_note = " |R(ABSOLUTE CHAOS: Wild Price Swings!)|n"
+        lines.append("%s offers these goods for sale:%s" % (merchant.key, tag_note))
+        lines.append("")
+        for name, price, is_secret in stock:
+            label = sysmod.GOODS[name]["key"]
+            if is_secret:
+                label += " |Y[SECRET MENU]|n"
+            lines.append("  %-34s %s" % (label, sysmod.coin_text(price)))
+        if not stock:
             lines.append("  Nothing today.")
         lines.append("")
         if merchant.db.buys:

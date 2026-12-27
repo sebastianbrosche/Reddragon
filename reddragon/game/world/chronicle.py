@@ -106,6 +106,8 @@ def _blank_record(rid="", persona_name=""):
         "notable_deaths": [],
         "top_adapted": None,
         "total_kills": 0,
+        "regicide": None,
+        "deicides": [],
     }
 
 
@@ -168,6 +170,27 @@ def record_adaptation(monster_name, dmg_type, pct, kills):
         _save_json("reddragon_chronicle_current", rec)
 
 
+def record_regicide(killer_name, monarch_name, backlash_name, death_verse=None):
+    rec = current_record()
+    rec["regicide"] = {
+        "killer": killer_name,
+        "monarch": monarch_name,
+        "backlash": backlash_name,
+        "verse": list(death_verse) if death_verse else [],
+    }
+    _save_json("reddragon_chronicle_current", rec)
+
+
+def record_deicide(killer_name, god_name):
+    rec = current_record()
+    deicides = list(rec.get("deicides") or [])
+    entry = "%s slew the Avatar of %s" % (killer_name, god_name)
+    if entry not in deicides:
+        deicides.append(entry)
+    rec["deicides"] = deicides[-4:]
+    _save_json("reddragon_chronicle_current", rec)
+
+
 def archive_on_rotate(new_rid, new_persona_name):
     """Seal the outgoing reboot into Last Reboot's Record and open a fresh ledger."""
     old = current_record()
@@ -200,6 +223,17 @@ def _format_last_record(rec):
     for ev in (rec.get("ecosystem_events") or [])[:3]:
         lines.append("  The alleys shifted as the food chain bent:")
         lines.append("    %s" % ev)
+    reg = rec.get("regicide")
+    if reg:
+        lines.append("  Then bold %s climbed the Citadel stair," % reg.get("killer", "a hero"))
+        lines.append("  And struck %s down from the Sovereign chair!" % reg.get("monarch", "the Monarch"))
+        for vline in (reg.get("verse") or [])[:2]:
+            lines.append("    %s" % vline)
+        lines.append("  So %s swept through street and gate," % reg.get("backlash", "Chaos"))
+        lines.append("  While bards sang loud of a Monarch's fate.")
+    for dc in (rec.get("deicides") or [])[:2]:
+        lines.append("  Even the heavens bled beneath mortal steel:")
+        lines.append("    %s, and made the altars kneel." % dc)
     if rec.get("notable_deaths"):
         lines.append("  And on the guild-house floor, bruised and red:")
         lines.append("    %s, so the tavern jesters said." % rec["notable_deaths"][-1])
@@ -251,5 +285,14 @@ def chronicle_text(char=None):
     else:
         lines.append("  Rats, cats, and street dogs keep an uneasy peace,")
         lines.append("  Until some reckless hand bids mercy cease.")
+    reg = cur.get("regicide")
+    if reg:
+        lines.append("  The Sovereign Throne stands broken, red, and bare:")
+        lines.append("    %s slew %s upon the Citadel stair!" % (reg.get("killer", "A hero"), reg.get("monarch", "the Monarch")))
+        lines.append("  Now %s walks the cobbles unrestrained," % reg.get("backlash", "Chaos"))
+        lines.append("  Till the next Ascendancy is fought and gained.")
+    for dc in (cur.get("deicides") or [])[:2]:
+        lines.append("  A God came down and learned how mortals bite:")
+        lines.append("    %s beneath the watching night." % dc)
     lines.append(bar)
     return "\n".join(lines)

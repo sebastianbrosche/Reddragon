@@ -75,6 +75,15 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Ensure the Sovereign Antechamber, Throne Room, and sitting Monarch are ready.
+    try:
+        from world.throne import ensure_throne_room
+
+        ensure_throne_room()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
 
 
 def at_server_stop():

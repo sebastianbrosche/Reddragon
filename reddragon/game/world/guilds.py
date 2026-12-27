@@ -160,9 +160,26 @@ GUILDS = {
         ],
     },
     # ------------------------------------------------- Protectors and Blood
+    "Paladin": {
+        "order": "Order of the Protectors",
+        "aliases": ["paladin", "crusader", "holy warrior", "templar"],
+        "role": "Holy warriors and Crusaders who channel Pantheon devotion into steel, shields, and secret multi-god oaths.",
+        "desc": (
+            "Oath-bound champions of the Order of the Protectors who pair heavy arms with "
+            "direct Pantheon synergy (+25% devotion and miracle grace). Veteran Paladins "
+            "branch into Crusader and unlock secret multi-god worship at Level 20+."
+        ),
+        "skills": ["attack", "mace mastery", "sanctify", "radiant ward", "dawn judgment", "parry"],
+        "tree": [
+            {"tier": 1, "name": "Paladin", "prereq": "None", "grants": ["attack", "mace mastery", "sanctify"]},
+            {"tier": 2, "name": "Crusader", "prereq": "20 levels in Paladin", "grants": ["radiant ward", "dawn judgment"]},
+            {"tier": 2, "name": "Oathkeeper", "prereq": "20 levels in Paladin", "grants": ["parry", "sanctify"]},
+            {"tier": 3, "name": "Secret Polytheist / High Crusader", "prereq": "Level 20+ Paladin devotion", "grants": ["dawn judgment"]},
+        ],
+    },
     "Dawnweaver": {
         "order": "Order of the Protectors",
-        "aliases": ["dawnweaver", "cleric", "weaver", "priest", "healer", "paladin", "crusader"],
+        "aliases": ["dawnweaver", "cleric", "weaver", "priest", "healer"],
         "role": "Radiance-sworn healers, confessors, and templars who mend and ward.",
         "desc": "Servants of the dawn who knit torn flesh, raise sunlit shields, and call down radiant judgment.",
         "skills": ["mace mastery", "minor heal", "sanctify", "arcane light", "sunlit mend", "radiant ward", "cleanse spirit", "dawn judgment"],
@@ -292,7 +309,7 @@ GUILD_ORDER = [
     "Ironbound", "Ashen Fist", "Sylvan Warden",
     "Stormbinder", "Grovekeeper", "Skinchanger",
     "Arcane Evoker", "Cosmologist",
-    "Aegisweaver", "Dawnweaver",
+    "Aegisweaver", "Paladin", "Dawnweaver",
     "Ossuary", "Inquisitor of Dusk", "Coven of Mind",
     "Gilded Troupe", "Nightblade",
 ]

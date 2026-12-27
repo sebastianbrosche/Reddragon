@@ -198,6 +198,29 @@ ACHIEVEMENTS = {
             "wiped away a tiny ink-stained tear. Your paperwork is immaculate.",
         ],
     },
+    "regicide": {
+        "name": "Regicide",
+        "lifespan": "legendary",
+        "rarity": "legendary",
+        "how": "Slay the sitting Sovereign Monarch in the Sovereign Throne Room.",
+        "boon": "+10% damage against all foes (permanent Legendary Boon)",
+        "lines": [
+            "You marched up the Citadel stairs and killed {foe} right on the Sovereign Throne.",
+            "The Ascendancy Games were supposed to be OUR show, {name}, not yours.",
+            "Enjoy the crown of ashes and the backlash you just dumped on Illium.",
+        ],
+    },
+    "godslayer": {
+        "name": "Godslayer",
+        "lifespan": "legendary",
+        "rarity": "legendary",
+        "how": "Strip a manifesting God Avatar's immortality with God-Bane and slay it.",
+        "boon": "+8% critical hit chance against bosses and immortals",
+        "lines": [
+            "You shattered the immortality of {foe} and left a deity bleeding on the flagstones.",
+            "The Cathedral clergy are fainting in rows. The Dungeon Master is taking furious notes.",
+        ],
+    },
     "true_ascendant": {
         "name": "True Ascendant",
         "lifespan": "legendary",

@@ -33,6 +33,9 @@ from commands.races import race_commands
 from commands.celestial import celestial_commands
 from commands.achievements import achievement_commands
 from commands.ecosystem import ecosystem_commands
+from commands.throne import throne_commands
+from commands.pantheon import pantheon_commands
+from commands.blood_bar import blood_bar_commands
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -77,6 +80,12 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in achievement_commands():
             self.add(cmd)
         for cmd in ecosystem_commands():
+            self.add(cmd)
+        for cmd in throne_commands():
+            self.add(cmd)
+        for cmd in pantheon_commands():
+            self.add(cmd)
+        for cmd in blood_bar_commands():
             self.add(cmd)
 
 

@@ -1,12 +1,14 @@
 """
-The 7-Personality Dungeon Master for Reddragon.
+The 7-Personality Dungeon Master and the Seven Sovereigns of the Ascendancy Games.
 
-Each reboot deterministically crowns one of seven distinct Dungeon Master
-personalities from the reboot_id. Regular players are not told bluntly at login
-who holds the throne; they discover it from the attitude of NEW ACHIEVEMENT!
-banners, subtle world omens in chronicle, and the rumours on meta.
+Between every reboot, the Seven Great Ones wage the Ascendancy Games. Six fall,
+and the sole survivor claims the Sovereign Throne above Illium until the next
+reboot (or until a raid party commits Regicide).
 
-Builders may inspect the active persona on meta and test any persona live with:
+Regular players discover who holds the throne from NEW ACHIEVEMENT! banners,
+rhyming omens in chronicle, NPC tavern loyalties, and the throne command.
+
+Builders may inspect and override the active persona with:
   meta persona <name>
   meta persona auto
 """
@@ -19,9 +21,38 @@ PERSONAS = {
         "slug": "butcher",
         "name": "The Butcher",
         "title": "Lord of the Cleaver",
+        "monarch_title": "Sovereign King of Gore and the Red Ledger",
         "mood_hint": "The Dungeon Master's mood feels... bloody, wet, and eager for carnage.",
         "omen": "The cobbles smell of copper before a single blade is drawn. Someone upstairs wants red on the flagstones.",
         "nudge_desc": "+5% critical hit damage and extra gore flavour",
+        "court_desc": (
+            "The Butcher slouches across the Sovereign Throne in a stiff leather apron "
+            "caked with dried rust, boots planted upon a footstool of butchered oak. "
+            "Across his lap rests a two-metre iron cleaver notched like a saw, its edge "
+            "still weeping dark marrow onto the marble steps. His crown is a hoop of "
+            "hammered hooks that clink softly whenever he laughs, and the entire throne "
+            "room reeks of brine, tallow, and wet copper."
+        ),
+        "battle_taunts": [
+            "The Butcher drags his cleaver along the marble, throwing bright sparks. 'Step closer. I prefer fresh cuts.'",
+            "The Butcher weighs your ribs with a squinting eye. 'Too stringy for roast, good enough for mince.'",
+            "The Butcher licks a drop of crimson from his knuckle. 'Now that is the colour a throne room ought to wear!'",
+        ],
+        "death_verse": (
+            "The Butcher's cleaver split upon the floor,",
+            "His red ledger closed, and drank no more.",
+        ),
+        "backlash_slug": "blood_famine",
+        "backlash_name": "The Blood Famine",
+        "backlash_desc": (
+            "With the Butcher slain, the realm starves for carnage. Blades thirst twice as "
+            "fiercely and every kill charges your Blood Bar 50% faster, yet monsters strike "
+            "with feral desperation."
+        ),
+        "backlash_announcement": (
+            "The cleaver shatters! A hollow hunger sweeps across Illium as The Blood Famine "
+            "takes hold, sharpening every blade and maddening every beast in the alleys."
+        ),
         "ach_intro": "The Butcher wipes a cleaver on a stained apron and grins down at you.",
         "ach_signoffs": [
             "More blood next time. Do not make me ask twice.",
@@ -33,9 +64,37 @@ PERSONAS = {
         "slug": "starseed",
         "name": "The Starseed",
         "title": "Channeler of Cosmic Alignment",
+        "monarch_title": "Sovereign Queen of Lavender, Quartz, and Stray Hounds",
         "mood_hint": "The Dungeon Master's mood feels... barefoot, crystal-charged, and smelling of herbal tea.",
         "omen": "Quartz pebbles have arranged themselves into spirals along Cloud Road, and the stray dogs look like they are about to get their own talk-show giveaway.",
         "nudge_desc": "+10% healing power and street dogs bond in 2 feeds instead of 3",
+        "court_desc": (
+            "The Starseed sits cross-legged atop a cushion of lavender velvet draped over "
+            "the Sovereign Throne, barefoot and swathed in seven metres of unbleached linen. "
+            "Amethyst clusters orbit her temples at a leisurely drift while a pack of "
+            "pampered stray hounds dozes across the dais, each wearing a woven hemp collar. "
+            "She sips lukewarm chamomile from a cracked clay mug and regards mortal violence "
+            "with the serene condescension of someone who insists she was born in the Pleiades."
+        ),
+        "battle_taunts": [
+            "The Starseed tilts her head and chimes a tiny brass bowl. 'Your aura is honestly embarrassing right now.'",
+            "The Starseed sighs over her herbal tea. 'I am sending your violence right back to the universe, darling.'",
+            "The Starseed snaps her fingers and the stray hounds bare their teeth. 'Manifest some manners!'",
+        ],
+        "death_verse": (
+            "Her quartz ring shattered in a lavender haze,",
+            "And stray hounds howled beneath the broken rays.",
+        ),
+        "backlash_slug": "shattered_chakras",
+        "backlash_name": "Shattered Chakras",
+        "backlash_desc": (
+            "With the Starseed dethroned, cosmic harmony fractures across Illium. Stray "
+            "hounds howl in wild packs and crystal static jolts every spellcaster."
+        ),
+        "backlash_announcement": (
+            "A discordant chime rings from the Citadel! The Starseed's crystals burst into "
+            "glittering dust, plunging Illium into Shattered Chakras."
+        ),
         "ach_intro": "The Starseed aligns three quartz crystals, sips chamomile tea, and beams at your aura.",
         "ach_signoffs": [
             "You get a street dog! And you get a street dog! Put down the rusty sword and manifest abundance.",
@@ -47,9 +106,39 @@ PERSONAS = {
         "slug": "bureaucrat",
         "name": "The Bureaucrat",
         "title": "Chief Clerk of the Realm",
+        "monarch_title": "Grand Vizier of Form, Seal, and Triplicate Order",
         "mood_hint": "The Dungeon Master's mood feels... pedantic, dry, and smelling of ink.",
         "omen": "Freshly stamped ordinances flutter from every lamppost, and every corpse left unlooted feels like an audit waiting to happen.",
         "nudge_desc": "+10% coin drops from slain foes",
+        "court_desc": (
+            "The Bureaucrat sits ramrod straight behind a three-metre mahogany desk bolted "
+            "directly over the Sovereign Throne, spectacles perched halfway down a sharp nose. "
+            "Towers of beige ledgers rise on either side like battlements, each tied with "
+            "crimson ribbon and weighed down by brass inkwells. A heavy rubber seal hangs "
+            "from his golden chain of office, and his quill scratches without pause as he "
+            "tallies every unpaid tax, untidy satchel, and unpermitted sword-swing in Illium."
+        ),
+        "battle_taunts": [
+            "The Bureaucrat peers over his spectacles. 'Did you file Form 19-C for lethal assault? I thought not.'",
+            "The Bureaucrat stamps a parchment with deafening force. 'That swing incurs a forty-silver surcharge.'",
+            "The Bureaucrat tuts at your posture. 'Disorderly conduct, unlicensed blade, and atrocious footwork.'",
+        ],
+        "death_verse": (
+            "The Grand Vizier fell among his ink and seals,",
+            "And order broke beneath chaotic heels.",
+        ),
+        "backlash_slug": "absolute_chaos",
+        "backlash_name": "Absolute Chaos",
+        "backlash_desc": (
+            "With the Bureaucrat dead, every ordinance in Illium collapses overnight. "
+            "Merchants panic and swing prices wildly, guards abandon their ledgers, and "
+            "chaotic critical hits surge across the realm."
+        ),
+        "backlash_announcement": (
+            "Ledgers rain like snow from the Citadel windows! With The Bureaucrat slain, "
+            "Illium devolves into Absolute Chaos: shop prices swing wildly and lawless "
+            "critical strikes erupt in every alley."
+        ),
         "ach_intro": "The Bureaucrat adjusts brass spectacles and stamps Form 44-B in triplicate.",
         "ach_signoffs": [
             "Logged, initialled, and filed under Minor Disturbances. Please tidy your corpses.",
@@ -61,9 +150,36 @@ PERSONAS = {
         "slug": "jester",
         "name": "The Jester",
         "title": "Prince of Pratfalls",
+        "monarch_title": "Sovereign Monarch of Palindromes and Crooked Rules",
         "mood_hint": "The Dungeon Master's mood feels... crooked, giggly, and deeply untrustworthy.",
         "omen": "Bells jingle in empty alleys with nobody in sight, and the dice rattle inside pockets all by themselves.",
         "nudge_desc": "+5% dodge chance and chaotic critical hit variance",
+        "court_desc": (
+            "The Jester hangs upside down from the canopy of the Sovereign Throne, booted "
+            "heels hooked over the gilded finials while motley sleeves trail nearly to the "
+            "floor. Three weighted brass dice orbit his gloved fingertips and a silver crown "
+            "worn sideways carries tiny bells that chime in perfect palindromic rhythm. "
+            "His grin is painted two centimetres wider than a human mouth has any right to be."
+        ),
+        "battle_taunts": [
+            "The Jester cackles and flips mid-air. 'Madam, in Eden, I am Adam! Now catch this!'",
+            "The Jester tosses a handful of painted confetti that stings like iron filings.",
+            "The Jester points at your boots. 'A Toyota! Racecar! Wait, why are you bleeding?'",
+        ],
+        "death_verse": (
+            "The motley bells fell silent on the stair,",
+            "And half a punchline froze upon the air.",
+        ),
+        "backlash_slug": "solemn_silence",
+        "backlash_name": "The Solemn Silence",
+        "backlash_desc": (
+            "With the Jester gone, mirth drains from Illium. Every jest falls flat, "
+            "crooked luck stiffens into grim certainty, and every blow lands harder and heavier."
+        ),
+        "backlash_announcement": (
+            "Every bell in the Citadel cracks at once. The Jester is dead, and The Solemn "
+            "Silence settles over Illium like damp wool."
+        ),
         "ach_intro": "The Jester tumbles out of nowhere with a handful of confetti and a wicked cackle.",
         "ach_signoffs": [
             "Oh, that was hilarious. Do something even dumber next!",
@@ -75,9 +191,37 @@ PERSONAS = {
         "slug": "astronomer",
         "name": "The Astronomer",
         "title": "Watcher of Three Moons",
+        "monarch_title": "Sovereign Queen of the Silver Orbits and Celestial Silence",
         "mood_hint": "The Dungeon Master's mood feels... distant, starlit, and hushed.",
         "omen": "Brass astrolabes tick in the towers of Illium, and the three moons seem to lean a fraction closer to the rooftops.",
         "nudge_desc": "+8% celestial spell power",
+        "court_desc": (
+            "The Astronomer sits motionless beneath a vaulted oculus open to the cold sky, "
+            "wrapped in velvet indigo stitched with silver ephemerides. Three clockwork "
+            "orreries turn around the Sovereign Throne without a sound, mirroring the red, "
+            "silver, and pale blue moons above Illium. Her eyes reflect starlight rather "
+            "than torchlight, and she speaks as though your whole life were a brief footnote "
+            "between two eclipses."
+        ),
+        "battle_taunts": [
+            "The Astronomer adjusts a brass lens. 'Your trajectory terminates four centimetres left of glory.'",
+            "The Astronomer lifts one gloved hand and starlight bends through the dome.",
+            "The Astronomer murmurs coldly. 'Three moons witness your hubris, little spark.'",
+        ],
+        "death_verse": (
+            "Her brass astrolabe stopped at a broken hour,",
+            "And three cold moons withdrew their silver power.",
+        ),
+        "backlash_slug": "lunar_eclipse",
+        "backlash_name": "The Triple Eclipse",
+        "backlash_desc": (
+            "With the Astronomer slain, the three moons lock into a dark syzygy. Arcane "
+            "currents surge unpredictably and shadows lengthen across every street."
+        ),
+        "backlash_announcement": (
+            "The sky above Illium dims as all three moons slide into alignment! The Triple "
+            "Eclipse begins, flooding every alley with volatile starlight."
+        ),
         "ach_intro": "The Astronomer turns a brass telescope down from the heavens and murmurs your name.",
         "ach_signoffs": [
             "The Silver Moon remembers. Look up before you strike.",
@@ -89,9 +233,39 @@ PERSONAS = {
         "slug": "warlord",
         "name": "The Warlord",
         "title": "Iron Taskmaster",
+        "monarch_title": "Sovereign King of Might, Conquest, and Iron Discipline",
         "mood_hint": "The Dungeon Master's mood feels... stern, armoured, and contemptuous of cowards.",
         "omen": "Drums echo faintly from the outer wall, and weak prey suddenly feels beneath a true warrior's steel.",
         "nudge_desc": "+10% experience against monsters higher level than you",
+        "court_desc": (
+            "The Warlord occupies the Sovereign Throne in full blackened plate weighing "
+            "forty kilograms, gauntleted fists resting upon the pommel of a notched "
+            "greatsword planted upright between his greaves. Captured guild banners hang "
+            "in ragged rows behind the dais, and iron braziers burn with acrid pitch. "
+            "His scarred jaw never softens; he rules Illium by the simple creed that the "
+            "strong take the high road and the weak keep their heads down in the gutters."
+        ),
+        "battle_taunts": [
+            "The Warlord rises two full metres in blackened steel. 'At last, someone who dares punch upward!'",
+            "The Warlord bangs his gauntlet against his breastplate. 'Citadel Guard, hold the line!'",
+            "The Warlord sneers through his visor. 'Is that a sword-arm or a soup-ladle?'",
+        ],
+        "death_verse": (
+            "The Iron King crashed down upon his shield,",
+            "And every gutter rebel claimed the field.",
+        ),
+        "backlash_slug": "uprising_of_the_suppressed",
+        "backlash_name": "Uprising of the Suppressed",
+        "backlash_desc": (
+            "With the Warlord broken, the underclass he crushed rises up overnight! "
+            "Gutter rats, stray beasts, and alley rebels surge in power and boldness, "
+            "rewarding extra XP to anyone brave enough to hold the streets."
+        ),
+        "backlash_announcement": (
+            "Iron drums fall silent, and a roar rises from the slums! With The Warlord "
+            "slain, the Uprising of the Suppressed erupts across Illium as every downtrodden "
+            "beast and street rebel surges in fury."
+        ),
         "ach_intro": "The Warlord slams a gauntleted fist against a war table and barks an order.",
         "ach_signoffs": [
             "Adequate. Now find something stronger than you and break it.",
@@ -103,9 +277,37 @@ PERSONAS = {
         "slug": "gossip",
         "name": "The Gossip",
         "title": "Whisper of the Alleys",
+        "monarch_title": "Sovereign Queen of Whispers, Rumour, and Velvet Scandal",
         "mood_hint": "The Dungeon Master's mood feels... nosy, amused, and hungry for scandal.",
         "omen": "Shutters creak open a crack along Cloud Road, and half the city already seems to know what you did before you do it.",
         "nudge_desc": "+10% experience on your first kill of each new species this reboot",
+        "court_desc": (
+            "The Gossip reclines on silk bolsters across the Sovereign Throne, snapping a "
+            "lacquered fan painted with the floor-plan of every tavern bedroom in Illium. "
+            "Silver speaking-tubes snake down from the ceiling beside her ear, carrying "
+            "faint murmurs from the market, the cathedral, and the guild halls. Her eyes "
+            "glitter with wicked delight; she knows which knight cheated his tailor and "
+            "which priest pockets the bronze tithes."
+        ),
+        "battle_taunts": [
+            "The Gossip fans herself languidly. 'Oh, everyone already heard how badly you rolled your stats.'",
+            "The Gossip leans forward with a poisonous smile. 'Wait until I tell the Guild Master about that gap in your guard!'",
+            "The Gossip laughs behind her sleeve. 'Darling, your reputation is bleeding faster than you are.'",
+        ],
+        "death_verse": (
+            "The Queen of Whispers choked on her last tale,",
+            "And every secret spilled beyond the pale.",
+        ),
+        "backlash_slug": "great_exposure",
+        "backlash_name": "The Great Exposure",
+        "backlash_desc": (
+            "With the Gossip silenced, her sealed whisper-tubes burst open across Illium. "
+            "Every hidden flaw is exposed, raising critical hit chances across the city."
+        ),
+        "backlash_announcement": (
+            "A thousand sealed letters flutter down from the Citadel spire! The Gossip is "
+            "slain, and The Great Exposure lays bare every weak spot in Illium."
+        ),
         "ach_intro": "The Gossip leans over a windowsill, eyes bright with fresh scandal.",
         "ach_signoffs": [
             "Oh, wait until the tavern hears about this one.",
@@ -189,11 +391,32 @@ def banner_flair(slug_seed=""):
 # ------------------------------------------------------------ live nudges
 def crit_damage_mult():
     slug = active_slug()
+    mult = 1.0
     if slug == "butcher":
-        return 1.05
-    if slug == "jester":
-        return random.choice([0.92, 1.0, 1.12, 1.18])
-    return 1.0
+        mult *= 1.05
+    elif slug == "jester":
+        mult *= random.choice([0.92, 1.0, 1.12, 1.18])
+    try:
+        from world import throne
+        bl = throne.active_backlash()
+        if bl == "absolute_chaos":
+            mult *= random.choice([0.85, 1.15, 1.35])
+        elif bl == "solemn_silence":
+            mult *= 1.15
+    except Exception:
+        pass
+    return mult
+
+
+def crit_chance_bonus():
+    try:
+        from world import throne
+        bl = throne.active_backlash()
+        if bl in ("absolute_chaos", "great_exposure"):
+            return 0.08
+    except Exception:
+        pass
+    return 0.0
 
 
 def heal_mult():
@@ -205,22 +428,41 @@ def coin_mult():
 
 
 def dodge_bonus():
+    try:
+        from world import throne
+        if throne.active_backlash() == "solemn_silence":
+            return 0.0
+    except Exception:
+        pass
     return 0.05 if active_slug() == "jester" else 0.0
 
 
 def celestial_bonus():
-    return 0.08 if active_slug() == "astronomer" else 0.0
+    bonus = 0.08 if active_slug() == "astronomer" else 0.0
+    try:
+        from world import throne
+        if throne.active_backlash() == "lunar_eclipse":
+            bonus += 0.12
+    except Exception:
+        pass
+    return bonus
 
 
 def higher_level_xp_mult(char, target):
-    if active_slug() != "warlord":
-        return 1.0
+    mult = 1.0
+    if active_slug() == "warlord":
+        try:
+            if int(target.db.level or 1) > int(char.db.level or 1):
+                mult *= 1.10
+        except Exception:
+            pass
     try:
-        if int(target.db.level or 1) > int(char.db.level or 1):
-            return 1.10
+        from world import throne
+        if throne.active_backlash() == "uprising_of_the_suppressed":
+            mult *= 1.15
     except Exception:
         pass
-    return 1.0
+    return mult
 
 
 def new_species_xp_mult(char, target):

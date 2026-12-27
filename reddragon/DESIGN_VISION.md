@@ -206,3 +206,36 @@ Gems folded in from Sebastian's March 2026 Iom2 white paper ("MUD 2026 edition")
 - **DCC skill-cap-breaking potions:** ultra-rare consumables that crack a hard skill ceiling by +1 permanently.
 - **Diablo II unidentified-gear gold sinks:** mysterious drops that require town sages or scrolls to identify, draining excess gold cleanly.
 - **Dynamic area reversal:** high-level zones whose safe and lethal quarters flip across reboots so old maps cannot be followed blindly.
+
+## 25. The Ascendancy Games, Sovereign Throne Room, and Thematic Regicide Backlash (Implemented)
+- **The Ascendancy Games (War of the Seven):** Between reboots, the Seven Great Ones fight for the **Sovereign Throne** above Central Square in Illium. Six fall, and the sole survivor rules the realm until the next reboot:
+  1. **The Butcher** (Sovereign King of Gore and the Red Ledger)
+  2. **The Starseed** (Sovereign Queen of Lavender, Quartz, and Stray Hounds)
+  3. **The Bureaucrat** (Grand Vizier of Form, Seal, and Triplicate Order)
+  4. **The Jester** (Sovereign Monarch of Palindromes and Crooked Rules)
+  5. **The Astronomer** (Sovereign Queen of the Silver Orbits and Celestial Silence)
+  6. **The Warlord** (Sovereign King of Might, Conquest, and Iron Discipline)
+  7. **The Gossip** (Sovereign Queen of Whispers, Rumour, and Velvet Scandal)
+- **Near-Unkillable Raid Boss:** The sitting Monarch physically holds court in **The Sovereign Throne Room** (climb `citadel` from Central Square, then `north`) as a Level 100, 18,000 HP endgame raid boss with personality-specific combat mechanics (The Bureaucrat audits your stance and fines silver per swing; The Starseed reflects karmic damage and summons furious stray hounds; The Butcher stacks Blood Ledger damage; The Warlord rallies phantom Citadel Guards; The Jester twists strikes with palindromes; The Astronomer channels triple-moon beams; The Gossip exposes armor flaws).
+- **Thematic Regicide Backlash:** Slaying the sitting Monarch (`challenge`) does not merely drop loot. It flips the realm into a bespoke backlash for the rest of the reboot (killing **The Bureaucrat** triggers **Absolute Chaos** with wild shop price swings and chaotic crits; killing **The Warlord** triggers the **Uprising of the Suppressed**; each of the Seven carries its own backlash), etches the slayer in rhyming verse in `chronicle`, and awards the permanent **Legendary Achievement: Regicide**.
+
+## 26. NPC Factional Loyalties (Implemented)
+- Town barkeepers, smiths, apothecaries, enchanters, and merchants (including **Innkeeper Orla** at The Fiery Flagon) each favour one of the Seven Monarchs.
+- When their favoured Monarch holds the Throne, they greet players warmly, grant a **20% loyalty discount**, and unlock exclusive **Secret Menu** wares (`menu` / `list` / `buy`).
+- When a rival rules, they grumble about the Ascendancy Games, add a **+15% markup**, and keep their finest stock locked away. During The Bureaucrat's **Absolute Chaos** backlash, prices swing wildly.
+
+## 27. The Pantheon of Gods, Belief Is Power, and Paladin Multi-God Synergy (Implemented)
+- **Third Character Pillar:** Completely separate from the Sovereign Dungeon Master AI. Players inspect the six deities with `pantheon`, swear allegiance with `worship <god>`, `pray`, and `tithe <silver>` at the Cathedral of Illium or Pavilion of Gods.
+- **Belief Is Power (Discworld):** **Major Gods** (Solarius, Vaelora, Khorvath) have dozens of faithful and grant strong, stable miracles. **Small Gods** (Nyxara, Pippin, Vexis) cling to 1 to 3 worshippers, starving and desperate, granting volatile, oversized miracles that can scorch or drain the worshipper.
+- **Combat Miracles and Apostasy Wrath:** High devotion can trigger a nick-of-time **Miracle Save** (cheating death at 1 HP) or a **Divine Smite** on wounded foes. Abandoning a god with `forsake` inflicts immediate **Apostasy Wrath** (Smited, Tainted, or Marked for Death) until you `atone`.
+- **Paladin / Crusader Synergy and Secret Multi-God Worship:** **Paladin** (with **Crusader** as its Tier 2 branching path under the Order of the Protectors) gains +25% devotion and +15% miracle grace. High-level Paladins/Crusaders (Level 20+) and Level 50+ veterans can secretly worship up to two additional gods (`worship <god> secret`) to stack boons, risking **Jealous Discovery** (especially when stacking rival deities like Solarius and Vexis), where both gods strike back at once.
+- **Divine Descent and God-Bane Deicide:** When a God physically manifests in Illium (`descent <god>`), their Avatar is completely invulnerable to normal steel and spells until an attacker uses a **God-Bane Relic** (a Shard of Unbelief, via `godbane`) to open a 45-second mortality window. Slaying the Avatar etches **Deicide** into `chronicle` and awards **Legendary Achievement: Godslayer**.
+
+## 28. The Blood Bar (Implemented)
+- Inspired by Dungeon Crawler Carl, every kill charges a character's **Blood Bar** (0% to 100%, shown in `score` and `ss`).
+- Once charged to at least 50%, typing `bloodburn` (or `unleash`) in combat drains the bar to deliver a massive 2.5x to 4.0x critical strike accompanied by snarky commentary from whichever Sovereign sits on the Throne.
+
+## 29. Planned Expansion: Urban/Wild Food Chain, Cockroach Lair, and Plague/Zombie Outbreaks
+- **Expanded Urban and Wild Food Chain:** Extend the Illium rat, feral cat, and street dog food chain outward into rooftop birds (pigeons, seagulls), cellar vermin, and surrounding wild predators so culling any single tier ripples across both city streets and nearby wilds.
+- **The Cockroach Lair (Diablo II Maggot-Lair Inspired):** Beneath Illium's damp basements lies a claustrophobic network of narrow, single-file masonry tunnels packed with writhing larvae, pulsing egg clutches, giant roaches, and bloated cellar rats. Cockroaches are effectively un-eradicable by ordinary blades alone; clearing an infestation properly requires learning and using a dedicated **flushing skill** (smoke, boiling lye, or alchemical flush) to drive clutches out of the cracks.
+- **Plague and Zombie Outbreak Events:** When urban vermin populations spike unchecked, dynamic **Plague and Zombie Outbreak** world events can erupt, spreading contagion across districts through rats, pigeons, and seagulls acting as live disease vectors until players contain the carriers, purge the nests, or rally Cathedral healers.

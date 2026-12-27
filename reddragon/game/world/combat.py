@@ -253,6 +253,17 @@ def _ach_dodge(char):
 def _player_attacks(char, target, s):
     lines = []
     hits = 0
+    try:
+        from world import pantheon
+        if pantheon.is_invulnerable_avatar(target):
+            lines.append(
+                "|YYour blows pass harmlessly through %s's immortal radiance! "
+                "Use a God-Bane Relic (|wgodbane|Y) to strip its immortality first!|n"
+                % target.tier_name()
+            )
+            return lines, 0
+    except Exception:
+        pass
     from world import prestige
 
     low, high = player_damage_range(char)
@@ -271,8 +282,16 @@ def _player_attacks(char, target, s):
         if roll < max(0.06, 0.22 - hit_bonus):
             lines.append(random.choice(DODGE_LINES)[0].format(A="you", D=target.tier_name().capitalize()))
             continue
-        dmg = max(1, int(round(random.randint(low, high) * dmg_mult * _ach_damage(char, target))))
-        crit = random.random() < 0.08 + _ach_crit(char)
+        apostasy_mult = 1.0
+        extra_crit_chance = 0.0
+        try:
+            from world import pantheon, dm_persona
+            apostasy_mult = pantheon.apostasy_damage_dealt_mult(char)
+            extra_crit_chance = dm_persona.crit_chance_bonus()
+        except Exception:
+            pass
+        dmg = max(1, int(round(random.randint(low, high) * dmg_mult * _ach_damage(char, target) * apostasy_mult)))
+        crit = random.random() < 0.08 + _ach_crit(char) + extra_crit_chance
         cleaved = cleave > 0 and random.random() < cleave
         if cleaved:
             dmg = int(round(dmg * 1.5))
@@ -301,6 +320,15 @@ def _player_attacks(char, target, s):
             line += " You cleave deep!"
             prestige.practice(char, "cleave")
         lines.append(line)
+    if hits and int(target.db.hp) > 0:
+        try:
+            from world import pantheon
+            smite_dmg, smite_lines = pantheon.try_divine_smite(char, target)
+            if smite_dmg > 0:
+                target.db.hp = int(target.db.hp) - smite_dmg
+                lines.extend(smite_lines)
+        except Exception:
+            pass
     if hits:
         prestige.practice(char, "attack")
         if prestige.knows(char, "mace mastery"):
@@ -340,6 +368,11 @@ def _monster_attacks(char, target, s):
         dmg = max(1, random.randint(low, high) - reduction)
         if ward:
             dmg = max(1, int(round(dmg * (1.0 - ward))))
+        try:
+            from world import pantheon
+            dmg = max(1, int(round(dmg * pantheon.apostasy_damage_taken_mult(char))))
+        except Exception:
+            pass
         crit = random.random() < 0.06
         if crit:
             dmg *= 2
@@ -351,6 +384,12 @@ def _monster_attacks(char, target, s):
         char.db.hp = int(char.db.hp) - dmg
         hits += 1
         lines.append(_hit_line(name, "you", verb, part, dmg, int(char.db.max_hp), s, crit))
+    try:
+        from world import throne
+        if throne.is_sovereign_boss(target) and int(char.db.hp) > 0:
+            lines.extend(throne.on_sovereign_round(char, target))
+    except Exception:
+        pass
     return lines, hits
 
 
@@ -400,6 +439,14 @@ def _combat_round(char):
         monster_died(char, target)
         return
     if int(char.db.hp) <= 0:
+        try:
+            from world import pantheon
+            saved, save_msg = pantheon.try_miracle_save(char)
+            if saved:
+                char.msg(save_msg)
+                return
+        except Exception:
+            pass
         player_died(char, target)
 
 
@@ -414,13 +461,23 @@ def monster_died(char, target):
         room.msg_contents("%s falls to the ground DEAD!" % name.capitalize(), exclude=[char])
     from world.undercroft import is_dungeon_monster
 
+    from world import throne, pantheon
+
+    is_sov = throne.is_sovereign_boss(target)
+    is_god = pantheon.is_divine_avatar(target)
     dungeon = is_dungeon_monster(target)
     xp = int(target.db.xp_reward or 0)
     level = int(target.db.level or 1)
     if target.attributes.get("undercroft_boss") and char.attributes.get("quest_cisterns_status") == "active":
         char.db.quest_cisterns_boss = True
-    corpse = None if dungeon else monsters.drop_corpse(target)
-    if dungeon:
+    corpse = None if (dungeon or is_sov or is_god) else monsters.drop_corpse(target)
+    if is_sov:
+        throne.on_sovereign_slain(char, target)
+        delay = 0
+    elif is_god:
+        pantheon.on_divine_avatar_slain(char, target)
+        delay = 0
+    elif dungeon:
         from world import undercroft
 
         drops = undercroft.on_dungeon_death(target, killer=char)
@@ -455,6 +512,12 @@ def monster_died(char, target):
         logger.log_trace()
     char.db.xp = int(char.db.xp) + xp
     char.msg("You receive %d exp." % xp)
+    try:
+        from world import blood_bar
+        blood_bar.add_blood_on_kill(char, target)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     try:
         from world import achievements
 
@@ -606,6 +669,11 @@ def short_status(char):
              "XP:%d" % int(char.db.xp),
              "Kills:%d" % int(char.db.kills),
              "Coins:%s" % coins_short(char)]
+    try:
+        from world import blood_bar
+        parts.append("Blood:%s" % blood_bar.blood_label(char))
+    except Exception:
+        pass
     full = fullness_text(char)
     parts.append("Fullness:%s" % ("Full" if full and full.startswith("Full") else (full or "Hungry")))
     try:
@@ -674,6 +742,19 @@ def score_text(char):
     except Exception:
         pass
     lines.append(row("Fullness       :  %s" % full, "Soul           :  %s" % soul_str))
+    blood_str = "0%"
+    patron_str = "None"
+    try:
+        from world import blood_bar, pantheon
+        blood_str = blood_bar.blood_label(char)
+        pg = pantheon.primary_god(char)
+        if pg:
+            patron_str = "%s (%d)" % (pantheon.DEITIES[pg]["short"], pantheon.devotion(char, pg))
+            if pantheon.secret_gods(char):
+                patron_str += " +%d secret" % len(pantheon.secret_gods(char))
+    except Exception:
+        pass
+    lines.append(row("Blood Bar      :  %s" % blood_str, "Patron Deity   :  %s" % patron_str))
     if prestige.legacies(char):
         lines.append(row("Legacies       :  %s" % prestige.legacy_summary(char)))
     lines.append("'" + "-" * width + "'")

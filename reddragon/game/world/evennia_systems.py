@@ -100,14 +100,27 @@ FOLK = [
     },
     {
         "id": "venue_orla", "room": "landmark_ff", "key": "Innkeeper Orla",
-        "aliases": ["orla", "innkeeper", "innkeeper orla"],
-        "desc": "Innkeeper Orla stands behind the bar of the Fiery Flagon.",
-        "role": "innkeeper",
+        "aliases": ["orla", "innkeeper", "innkeeper orla", "barkeeper", "bartender"],
+        "desc": (
+            "Innkeeper Orla leans across the scarred oak bar of the Fiery Flagon with "
+            "a pewter tankard in one hand and a neatly ruled excise ledger in the other. "
+            "Brass lanterns glint off rows of amber bottles behind her, and she watches "
+            "the Ascendancy Games with sharp opinions about whoever sits on the Throne. "
+            "Type 'menu' or 'list' to inspect her drinks and hot tavern fare."
+        ),
+        "role": "merchant",
+        "sells": [("illium ale", 3), ("spiced mead", 5), ("roasted boar pie", 6)],
+        "buys": True,
     },
     {
         "id": "venue_aldric", "room": "landmark_ca", "key": "Prelate Aldric",
         "aliases": ["aldric", "prelate", "prelate aldric"],
-        "desc": "Prelate Aldric keeps the sanctuary of the Cathedral of Illium.",
+        "desc": (
+            "Prelate Aldric stands beneath the stained-glass rose of the Cathedral of "
+            "Illium in silver-trimmed vestments, tending six distinct altars that glow "
+            "for the Major and Small Gods of the Pantheon. Pilgrims gather here to type "
+            "'pantheon', swear 'worship <god>', 'pray', or 'tithe <silver>'."
+        ),
         "role": "blesser", "blessing": "cathedral",
     },
     {
@@ -183,6 +196,27 @@ GOODS = {
         "desc": "This polished moonstone is milky white with a soft blue sheen that moves as the stone turns. Enchanters set moonstones into charms and anklets.",
         "material": "moonstone", "weight": 0.05, "tag": "moonstone", "value": 12,
     },
+    "illium ale": {
+        "key": "a tankard of Illium Ale",
+        "aliases": ["ale", "illium ale", "beer", "tankard", "drink"],
+        "plural": "tankards of Illium Ale",
+        "desc": "A frosty pewter tankard of dark malted Illium ale crowned with two centimetres of creamy foam.",
+        "material": "brewed ale", "weight": 0.5, "value": 3,
+    },
+    "spiced mead": {
+        "key": "a flagon of Spiced Mead",
+        "aliases": ["mead", "spiced mead", "flagon"],
+        "plural": "flagons of Spiced Mead",
+        "desc": "Warm golden honey-mead steeped with clove, orange peel, and a sharp winter kick.",
+        "material": "honey mead", "weight": 0.5, "value": 5,
+    },
+    "roasted boar pie": {
+        "key": "a Roasted Boar Pie",
+        "aliases": ["pie", "boar pie", "roasted boar pie", "food"],
+        "plural": "Roasted Boar Pies",
+        "desc": "A steaming flaky crust stuffed with peppered wild boar, shallots, and dark gravy, weighing 0.4 kg.",
+        "material": "baked meat pie", "weight": 0.4, "value": 6,
+    },
     "simple iron blade": {
         "key": "Simple iron blade", "aliases": ["blade", "iron blade", "simple blade", "knife"],
         "desc": "This simple iron blade is short and straight, with a plain edge and a grip wound with leather.",
@@ -191,6 +225,12 @@ GOODS = {
                   "length": "35 cm", "valid_verbs": ["wield"], "craft": "It was well crafted."},
     },
 }
+
+try:
+    from world.npc_loyalty import SECRET_GOODS as _SECRET_GOODS
+    GOODS.update(_SECRET_GOODS)
+except Exception:
+    pass
 
 # What shops pay for goods players sell, by crafting tag or item key.
 BUY_PRICES = {

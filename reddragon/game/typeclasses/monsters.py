@@ -51,6 +51,8 @@ class Monster(Character):
 
     def tier_name(self):
         base = self.db.short_name or self.key
+        if self.attributes.get("proper_name"):
+            return base
         word = tier_word(int(self.db.level or 1))
         if not word:
             return base

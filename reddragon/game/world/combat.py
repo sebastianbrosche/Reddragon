@@ -94,6 +94,10 @@ def weapon_bonus(char):
         except Exception:
             pass
         bonus += extra
+        try:
+            bonus += int(obj.db.damage_bonus or 0)
+        except Exception:
+            pass
     return bonus
 
 
@@ -107,7 +111,11 @@ def armor_reduction(char):
         stats = obj.db.stats if isinstance(obj.db.stats, dict) else {}
         if "phys" in str(stats.get("resists", "")):
             reduction += 1
-    return min(reduction, 8)
+        try:
+            reduction += int(obj.db.armor_bonus or 0)
+        except Exception:
+            pass
+    return min(reduction, 10)
 
 
 def player_damage_range(char):
@@ -308,16 +316,36 @@ def monster_died(char, target):
     char.msg("%s falls to the ground DEAD!" % name.capitalize())
     if room:
         room.msg_contents("%s falls to the ground DEAD!" % name.capitalize(), exclude=[char])
-    corpse = monsters.drop_corpse(target)
+    from world.undercroft import is_dungeon_monster
+
+    dungeon = is_dungeon_monster(target)
     xp = int(target.db.xp_reward or 0)
     level = int(target.db.level or 1)
-    delay = monsters.on_monster_death(target)
+    if target.attributes.get("undercroft_boss") and char.attributes.get("quest_cisterns_status") == "active":
+        char.db.quest_cisterns_boss = True
+    corpse = None if dungeon else monsters.drop_corpse(target)
+    if dungeon:
+        from world import undercroft
+
+        drops = undercroft.on_dungeon_death(target, killer=char)
+        delay = undercroft.RESPAWN_DELAY
+        for drop in drops:
+            char.msg("%s%s clatters onto the floor." % (drop.key[0].upper(), drop.key[1:]))
+    else:
+        delay = monsters.on_monster_death(target)
     ensure_player_stats(char)
     char.db.kills = int(char.db.kills) + 1
     char.db.xp = int(char.db.xp) + xp
     char.msg("You receive %d exp." % xp)
     if corpse is not None:
         char.msg("The lifeless body of %s lies on the ground." % (corpse.db.short_name or name))
+    try:
+        from world.city_quests import on_monster_kill
+
+        on_monster_kill(char, target)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     # level ups
     while int(char.db.xp) >= xp_to_next(int(char.db.level)):
         char.db.xp = int(char.db.xp) - xp_to_next(int(char.db.level))

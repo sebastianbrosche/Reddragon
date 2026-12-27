@@ -478,6 +478,12 @@ def maintenance_tick():
     except Exception:
         from evennia.utils import logger
         logger.log_trace()
+    try:
+        from world.undercroft import maintenance
+        maintenance()
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
 
 
 class MonsterMaintenance(DefaultScript):

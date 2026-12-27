@@ -278,6 +278,23 @@ def perform_reboot(reason="scheduled"):
     eq = sync_equipment(reset=False)
     npcs = restore_illium_npcs()
     monsters = reset_monster_escalation()
+    try:
+        from world.undercroft import reset_undercroft
+
+        dungeon = reset_undercroft()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+        dungeon = {}
+    try:
+        from world.city_quests import apply_venue_identity
+
+        apply_venue_identity()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     hunger = clear_character_flags()
 
     moment = now_lisbon()
@@ -302,6 +319,7 @@ def perform_reboot(reason="scheduled"):
     stats.update(npcs)
     stats["monster_manager"] = monsters["manager_called"]
     stats["monster_tiers_reset"] = monsters["objects_reset"]
+    stats.update(dungeon)
 
     _broadcast("|yThe world has rebooted (reboot %d). You may feel hungry again. The next daily "
                "reboot is %s.|n" % (number, _fmt(next_reboot_at())))

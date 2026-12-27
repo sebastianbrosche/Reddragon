@@ -99,6 +99,18 @@ FOLK = [
         "role": "blesser", "blessing": "cathedral",
     },
     {
+        "id": "venue_orla", "room": "landmark_ff", "key": "Innkeeper Orla",
+        "aliases": ["orla", "innkeeper", "innkeeper orla"],
+        "desc": "Innkeeper Orla stands behind the bar of the Fiery Flagon.",
+        "role": "innkeeper",
+    },
+    {
+        "id": "venue_aldric", "room": "landmark_ca", "key": "Prelate Aldric",
+        "aliases": ["aldric", "prelate", "prelate aldric"],
+        "desc": "Prelate Aldric keeps the sanctuary of the Cathedral of Illium.",
+        "role": "blesser", "blessing": "cathedral",
+    },
+    {
         "id": "sys_bank_clerk", "room": "landmark_bk", "key": "A Bank Clerk of Illium",
         "aliases": ["clerk", "bank clerk", "banker", "teller"],
         "desc": "A bank clerk of Illium sits behind a barred bronze counter, spectacles low on the nose and a ledger bound in oxhide open on the desk. Beside the ledger stands a small brass rack of pigeonholes holding sealed letters for the city's couriers. The clerk accepts letters for adventurers who are away and keeps them safe until they call.",
@@ -249,6 +261,23 @@ def setup_systems():
 
     tag_formulae()
     install_cmdsets()
+    # Give the shop keepers their names and voices, and build the Sunken Cisterns.
+    try:
+        from world.city_quests import apply_venue_identity
+
+        apply_venue_identity()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    try:
+        from world.undercroft import sync_undercroft
+
+        sync_undercroft()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     return created
 
 

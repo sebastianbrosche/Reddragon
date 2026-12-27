@@ -142,7 +142,8 @@ _default_room_appearance = Room.return_appearance
 
 
 def _return_appearance(self, looker, **kwargs):
-    if self.attributes.get("illium_room") or self.attributes.get("map_zone") == "illium":
+    if (self.attributes.get("illium_room") or self.attributes.get("map_zone") == "illium"
+            or self.attributes.get("undercroft_room")):
         return _illium_appearance(self, looker, **kwargs)
     return _default_room_appearance(self, looker, **kwargs)
 

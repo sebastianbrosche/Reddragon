@@ -25,6 +25,16 @@ class CmdSyncIllium(Command):
         from world.illium import sync_illium
 
         stats = sync_illium()
+        # The city sync rewrites room descriptions, so restore the cistern
+        # entrance text and the named venue folk afterwards.
+        try:
+            from world.evennia_systems import setup_systems
+
+            setup_systems()
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
         self.caller.msg(
             "Illium City synced. Rooms created %d, updated %d. Exits created %d, updated %d. "
             "NPCs created %d, updated %d. Decor created %d, updated %d. Guild linked: %s."

@@ -72,6 +72,22 @@ class CmdTalk(Command):
                 target = cand
                 topic = " ".join(words[split:])
                 break
+        if target is not None and not is_quest_giver(target):
+            try:
+                from world.city_quests import handle_talk
+
+                reply = handle_talk(caller, target, topic)
+            except Exception:
+                from evennia.utils import logger
+
+                logger.log_trace()
+                reply = None
+            if reply is not None:
+                caller.msg(reply)
+                if caller.location:
+                    caller.location.msg_contents(
+                        "%s speaks with %s." % (caller.key, target.key), exclude=[caller])
+                return
         if target is not None and is_quest_giver(target):
             caller.msg(talk_to_giver(caller, topic))
             if caller.location:
@@ -198,7 +214,11 @@ def reboot_report(stats):
             stats["monster_tiers_reset"],
             (" via " + stats["monster_manager"]) if stats.get("monster_manager") else "",
             stats["fullness_cleared"],
-        )
+        ) + ((" Sunken Cisterns reset: %d dungeon monsters removed, %d respawned, %d pieces of "
+              "dungeon clutter cleared.") % (stats.get("dungeon_monsters_removed", 0),
+                                             stats.get("dungeon_monsters_living", 0),
+                                             stats.get("dungeon_clutter_removed", 0))
+             if "dungeon_monsters_living" in stats else "")
     )
 
 

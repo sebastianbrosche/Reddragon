@@ -236,6 +236,14 @@ def quest_log(char):
                                               if char.attributes.get("quest_illium_reward") else "not yet"))
         if char.attributes.get("quest_illium_eaten"):
             lines.append("Reward eaten: yes.")
+    try:
+        from world.city_quests import quest_lines
+
+        lines.extend(quest_lines(char))
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     lines.append(fullness_line(char))
     return "\n".join(lines)
 

@@ -1,0 +1,218 @@
+{
+  "area": "The Sunken Cisterns of Illium",
+  "entrance": {
+    "room": "I_15_26",
+    "sentence": "Near the southern rim of the square, an old iron grate sits in the paving, its bars furred with moss and beaded with cold droplets. A narrow stair of worn stone descends beneath it into darkness, and a faint smell of damp earth and old water rises from below. Those curious enough may go down through the grate to the Sunken Cisterns of Illium."
+  },
+  "rooms": [
+    {
+      "id": "uc_stairs",
+      "title": "Mossy Cistern Stairs",
+      "desc": "A steep stair of pale limestone spirals down from the iron grate above, each tread hollowed by centuries of careful feet and slick with a velvet coat of moss. Water trickles along the walls in thin silver threads, gathering in a shallow runnel that murmurs beside your boots. The noise of Central Square fades overhead until only dripping remains, patient and echoing. At the foot of the stair a low arch opens northward into a wider darkness, while the grate above offers the way back up to the square.",
+      "exits": {
+        "up": "I_15_26",
+        "north": "uc_concourse"
+      },
+      "aliases": {
+        "up": [
+          "back",
+          "out",
+          "grate",
+          "u"
+        ]
+      }
+    },
+    {
+      "id": "uc_concourse",
+      "title": "Flooded Concourse",
+      "desc": "This broad concourse once welcomed the water carriers of old Illium, and its vaulted ceiling still bears faded murals of river maidens pouring urns. Now a sheet of cold water, perhaps 20 cm deep, covers the cracked floor and reflects the faint blue glow of luminous fungi clustered along the pillars. Broken amphorae lie half submerged, and ripples spread from somewhere unseen whenever the silence grows too deep. The stair climbs south behind you, a colonnade continues east, and a cramped passage squeezes west into shadow.",
+      "exits": {
+        "south": "uc_stairs",
+        "east": "uc_sluice",
+        "west": "uc_cache"
+      }
+    },
+    {
+      "id": "uc_cache",
+      "title": "Smuggler's Cache Alcove",
+      "desc": "A low alcove, barely 3 m across, hides behind a collapsed section of the concourse wall. Someone long ago stacked oilcloth bundles here, and though most have rotted to black rags, a few still smell faintly of lamp oil and foreign spices. Scratched into the damp plaster is a tally of marks, counted and recounted by nervous hands. The only way out is east, back to the Flooded Concourse.",
+      "exits": {
+        "east": "uc_concourse"
+      }
+    },
+    {
+      "id": "uc_sluice",
+      "title": "Sluicegate Gallery",
+      "desc": "Iron sluicegates, red with rust and thick as castle doors, divide this long gallery into channels where the city's water once rushed in regulated torrents. Great toothed wheels stand frozen above the gates, their chains hanging slack and furred with orange flakes. The water here runs faster, tugging at your ankles, and the clang of dripping metal rings like distant hammer blows. The concourse lies west, and a descending ramp leads south into a vaulted chamber.",
+      "exits": {
+        "west": "uc_concourse",
+        "south": "uc_vault"
+      }
+    },
+    {
+      "id": "uc_vault",
+      "title": "Vault of Weeping Masonry",
+      "desc": "The ceiling of this vault sags under the weight of the city above, and moisture beads along every seam of the ancient stonework before falling in slow, mournful drops. Pale mineral tears have hardened into slender stalactites, some as long as a forearm, and the walls glisten as though the masonry itself were grieving. Niches carved into the stone once held offering urns, now empty and furred with grey mould. The ramp climbs north to the sluicegates, and a low doorway gapes east.",
+      "exits": {
+        "north": "uc_sluice",
+        "east": "uc_sump"
+      }
+    },
+    {
+      "id": "uc_sump",
+      "title": "Alchemist's Forgotten Sump",
+      "desc": "A forgotten workshop lies drowned at the bottom of this sump, its stone tables tilted and its shelves collapsed into the murky water. Cracked retorts, copper tubing green with verdigris and jars of cloudy residue hint at experiments abandoned in great haste. The air tastes of brine and bitter minerals, and a faint phosphorescence drifts across the surface like spilled moonlight. A doorway leads west to the weeping vault, and a bronze framed passage climbs north.",
+      "exits": {
+        "west": "uc_vault",
+        "north": "uc_archway"
+      }
+    },
+    {
+      "id": "uc_archway",
+      "title": "Archway of Tarnished Bronze",
+      "desc": "A monumental arch of bronze spans the passage here, once bright as a sunrise and now dulled to the colour of old moss. Reliefs along its curve show armoured wardens standing guard over flowing water, though time has worn their faces smooth and solemn. Beyond the arch the sound of a great reservoir swells, deep and resonant, like breath inside a cavern. The sump lies south, and the passage continues north beneath the arch.",
+      "exits": {
+        "south": "uc_sump",
+        "north": "uc_reservoir"
+      }
+    },
+    {
+      "id": "uc_reservoir",
+      "title": "The Warden's Reservoir",
+      "desc": "The Sunken Cisterns open at last into a vast reservoir, its black water stretching away beneath a dome lost in darkness. Stone walkways cross the water on squat pillars, and at the centre rises a circular dais ringed by tarnished bronze braziers that burn with a cold green flame. The air is heavy and still, and every footstep returns from the dome as a hollow whisper. This is the seat of the ancient guardian of the cisterns, and the archway south is the only way back.",
+      "exits": {
+        "south": "uc_archway"
+      }
+    }
+  ],
+  "monsters": [
+    {
+      "id": "cistern_ooze",
+      "key": "a luminescent cistern ooze",
+      "short": "luminescent cistern ooze",
+      "aliases": [
+        "ooze",
+        "cistern ooze",
+        "luminescent ooze"
+      ],
+      "room": "uc_concourse",
+      "level": 2,
+      "hp": 42,
+      "dmg": [
+        3,
+        6
+      ],
+      "xp": 55,
+      "attack": "engulfs",
+      "desc": "A luminescent cistern ooze spreads across the flooded floor like a pool of liquid glass lit from within by a soft blue radiance. Bits of broken pottery and old coins drift slowly inside its translucent body, and thin tendrils of slime reach outward whenever something warm draws near. It spans nearly a metre across and leaves a glistening trail wherever it slides."
+    },
+    {
+      "id": "iron_sentinel",
+      "key": "a rusted iron sentinel",
+      "short": "rusted iron sentinel",
+      "aliases": [
+        "sentinel",
+        "iron sentinel",
+        "rusted sentinel"
+      ],
+      "room": "uc_sluice",
+      "level": 3,
+      "hp": 58,
+      "dmg": [
+        4,
+        7
+      ],
+      "xp": 80,
+      "attack": "batters",
+      "desc": "A rusted iron sentinel stands guard beside the sluicegates, a hulking construct of riveted plates and grinding joints built to watch the waterworks. Orange corrosion flakes from its limbs with every stiff movement, and a dull amber light burns behind the slit of its helm. It grips a heavy iron rod nearly 2 m long, and it turns toward intruders with a groan of protesting metal."
+    },
+    {
+      "id": "vault_ratking",
+      "key": "a damp vault ratking",
+      "short": "damp vault ratking",
+      "aliases": [
+        "ratking",
+        "rat king",
+        "vault ratking"
+      ],
+      "room": "uc_vault",
+      "level": 4,
+      "hp": 70,
+      "dmg": [
+        4,
+        8
+      ],
+      "xp": 105,
+      "attack": "bites",
+      "desc": "A damp vault ratking crouches among the offering niches, a grotesque knot of many rats whose tails have grown together into one writhing mass. Dozens of red eyes glitter in the gloom, and a chorus of squeaks rises from its tangled bodies whenever it shifts. Its fur is soaked and matted with vault slime, and its teeth are yellow chisels worn sharp on old bone."
+    },
+    {
+      "id": "sump_stalker",
+      "key": "a pale sump stalker",
+      "short": "pale sump stalker",
+      "aliases": [
+        "stalker",
+        "sump stalker",
+        "pale stalker"
+      ],
+      "room": "uc_sump",
+      "level": 3,
+      "hp": 60,
+      "dmg": [
+        4,
+        7
+      ],
+      "xp": 85,
+      "attack": "rakes",
+      "desc": "A pale sump stalker clings to the tilted shelves of the drowned workshop, its hairless skin white as candle wax and almost luminous in the gloom. Long, webbed fingers end in hooked claws, and its wide black eyes have grown huge from a lifetime without sunlight. It moves with an eerie, fluid grace, slipping between shadow and water without a sound."
+    },
+    {
+      "id": "vaelgor",
+      "key": "Vaelgor, the Tarnished Warden",
+      "short": "Vaelgor, the Tarnished Warden",
+      "aliases": [
+        "vaelgor",
+        "warden",
+        "tarnished warden",
+        "vaelgor the tarnished warden"
+      ],
+      "room": "uc_reservoir",
+      "level": 5,
+      "hp": 110,
+      "dmg": [
+        5,
+        9
+      ],
+      "xp": 220,
+      "attack": "cleaves",
+      "boss": true,
+      "proper_name": true,
+      "desc": "Vaelgor, the Tarnished Warden, towers nearly 3 m tall upon the central dais, a giant figure encased in bronze armour gone green and mottled with age. Beneath the crested helm, two cold green flames burn where eyes should be, and a heavy mantle of corroded mail hangs from shoulders broad as a doorway. In gauntleted hands the Warden carries a long bronze glaive etched with the sigils of the old water guilds. A signet ring of tarnished bronze gleams on one finger, the ancient seal of the cistern keepers."
+    }
+  ],
+  "loot": {
+    "signet": {
+      "key": "a tarnished warden's signet",
+      "aliases": [
+        "signet",
+        "warden's signet",
+        "tarnished signet",
+        "ring",
+        "warden signet"
+      ],
+      "desc": "This heavy signet ring is cast from bronze darkened by centuries beneath the city, yet the seal on its face remains crisp: a tower above three flowing waves, the mark of the ancient keepers of the cisterns. It is cool to the touch and surprisingly weighty for its size, and faint traces of green flame seem to flicker in the grooves of the engraving.",
+      "weight": 0.05
+    },
+    "glaive": {
+      "key": "Vaelgor's bronze glaive",
+      "aliases": [
+        "glaive",
+        "bronze glaive",
+        "vaelgor's glaive",
+        "vaelgors glaive"
+      ],
+      "desc": "This long bronze glaive once belonged to Vaelgor, the Tarnished Warden of the Sunken Cisterns. Its curved blade still holds a keen edge despite the green patina that mottles the metal, and flowing sigils of the old water guilds run along the shaft like ripples frozen in bronze.",
+      "weight": 3.4
+    }
+  }
+}

@@ -133,7 +133,16 @@ class CmdReddragonCraft(CmdCraft):
             return
         named = [x for x in list(self.ingredients) + list(self.tools) if x]
         if named or " from " in self.args or " using " in self.args:
-            return super().func()
+            before = len(caller.contents)
+            super().func()
+            if len(caller.contents) > before or any(o.attributes.get("crafted") for o in caller.contents):
+                try:
+                    from world.city_quests import on_craft
+
+                    on_craft(caller)
+                except Exception:
+                    pass
+            return
 
         # Evennia's CmdCraft leaves recipe empty when neither "from" nor
         # "using" is typed, so fall back to the whole argument.
@@ -179,6 +188,13 @@ class CmdReddragonCraft(CmdCraft):
         if result:
             for obj in result:
                 obj.location = caller
+        if result:
+            try:
+                from world.city_quests import on_craft
+
+                on_craft(caller)
+            except Exception:
+                pass
 
 
 # ---------------------------------------------------------------------------

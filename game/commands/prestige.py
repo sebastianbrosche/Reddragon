@@ -278,8 +278,8 @@ class CmdReincarnate(Command):
       reincarnate <guild> confirm
     """
 
-    key = "reincarnate"
-    aliases = ["reinc", "respec"]
+    key = "respec"
+    aliases = []
     locks = "cmd:all()"
     help_category = "Character"
 
@@ -362,7 +362,10 @@ class CmdReincarnate(Command):
 
 def _eligible(char):
     legs = P.legacies(char)
-    return [k for k in P.SKILL_ORDER if k not in legs and P.mastery(char, k) >= 100 and P.legacy_allowed(k)]
+    return [
+        k for k in P.SKILL_ORDER
+        if k not in legs and P.mastery(char, k) >= P.racial_mastery_cap(char, k) and P.legacy_allowed(k)
+    ]
 
 
 class CmdPrestige(Command):
@@ -422,8 +425,9 @@ class CmdPrestige(Command):
             caller.msg(blocked)
             return
         if key not in eligible:
-            caller.msg("Your %s is at %d%% mastery. Only a skill or spell mastered to 100%% can become a Prestige Legacy." % (
-                key, P.mastery(caller, key)))
+            req_cap = P.racial_mastery_cap(caller, key)
+            caller.msg("Your %s is at %d%% mastery. Reach your racial mastery cap (%d%%) to make it a Prestige Legacy." % (
+                key, P.mastery(caller, key), req_cap))
             return
         if not confirm:
             lost = [k for k in P.SKILL_ORDER if k != key and k not in legs and P.mastery(caller, k) > 0]
@@ -703,7 +707,7 @@ class CmdBackstab(Command):
 
 
 def prestige_commands():
-    return [CmdGuilds(), CmdGuild(), CmdClass(), CmdTrain(), CmdReincarnate(), CmdPrestige(), CmdUse(), CmdCleave(), CmdBackstab()]
+    return [CmdGuilds(), CmdGuild(), CmdClass(), CmdTrain(), CmdReincarnate(), CmdPrestige(), CmdUse()]
 
 
 class CmdSkills(Command):

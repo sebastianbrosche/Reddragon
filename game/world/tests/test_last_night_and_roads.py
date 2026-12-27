@@ -47,8 +47,8 @@ class TestLastNightScheduleAndChapters(unittest.TestCase):
     def test_should_trigger_final_15_minutes_only(self):
         self.assertFalse(ln.LastNightDirector.should_trigger(0.0))
         self.assertFalse(ln.LastNightDirector.should_trigger(167.5))
-        self.assertTrue(ln.LastNightDirector.should_trigger(167.75))
-        self.assertTrue(ln.LastNightDirector.should_trigger(167.99))
+        self.assertTrue(ln.LastNightDirector.should_trigger(175.75))
+        self.assertTrue(ln.LastNightDirector.should_trigger(175.99))
 
     def test_four_chapter_weekly_narrative_rhythm(self):
         ch1 = ln.get_weekly_chapter(10.0)

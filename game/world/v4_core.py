@@ -61,8 +61,11 @@ EARLY_STEP_TIME_GROWTH: float = 1.095  # +9.5% step time per level, early game
 LATE_STEP_TIME_GROWTH: float = 1.005   # +0.5% step time per level, later game
 STEP_TIME_KNEE_LEVEL: int = 45        # last step that grows at the early rate
 
-# Legacy names kept for callers that read the old Bug #4 curve constants.
-BASE_LEVEL_2_XP: int = 1000
+# Canonical curve knees (two intentional, independent axes):
+#   XP_CURVE_KNEE_LEVEL = 30: kill XP/hr growth slows from 1.20x/lv to 1.06x/lv.
+#   STEP_TIME_KNEE_LEVEL = 45: target solo step-time growth slows from +9.5%/lv to +0.5%/lv.
+# All leveling times are empirical solo baselines for the living autobalancer, not hard limits.
+BASE_LEVEL_2_XP: int = int(round(FIRST_STEP_HOURS * 2500.0))  # 208 XP (5 min at 2,500 XP/hr)
 EARLY_XP_GROWTH_RATE: float = 0.25
 LATE_XP_GROWTH_RATE: float = 0.08
 XP_CURVE_KNEE_LEVEL: int = 30
@@ -217,11 +220,35 @@ class IncarnationState:
     skills: Dict[str, int] = field(default_factory=dict)
 
 
+def required_mastery_for_prestige(
+    race: Optional[str] = None,
+    skill_kind: str = "skill",
+) -> int:
+    """Return the required mastery ceiling for True Prestige.
+
+    Sebastian canon (27 Dec 2026): True Prestige requires maxing the skill or
+    spell to the character's racial cap (for example, 95% for Human) without
+    requiring an over-cap elixir. When race is omitted, falls back to
+    PRESTIGE_REQUIRED_MASTERY (100%).
+    """
+    if not race:
+        return PRESTIGE_REQUIRED_MASTERY
+    kind = "spell" if str(skill_kind or "").strip().lower() == "spell" else "skill"
+    try:
+        from world import potions_and_scrolls as PS
+        caps = PS.get_racial_caps(race)
+        return int(caps.get(kind + "_max_pct", PRESTIGE_REQUIRED_MASTERY))
+    except Exception:
+        return PRESTIGE_REQUIRED_MASTERY
+
+
 def can_god_sacrifice(
     level: int,
     skills: Dict[str, int],
     soul: SoulPrestigeState,
     skill_key: str,
+    race: Optional[str] = None,
+    skill_kind: str = "skill",
 ) -> Tuple[bool, str]:
     """Validate whether a character may perform a God-Sacrifice for skill_key."""
     req_level = soul.required_level_for_next_sacrifice()
@@ -229,9 +256,13 @@ def can_god_sacrifice(
         return False, f"Requires Level {req_level} for your next God-Sacrifice (currently Level {level})."
     if skill_key in soul.kept_skills:
         return False, f"Skill {skill_key!r} is already permanently unlocked on your soul."
+    req_mastery = required_mastery_for_prestige(race=race, skill_kind=skill_kind)
     mastery = int(skills.get(skill_key, 0))
-    if mastery < PRESTIGE_REQUIRED_MASTERY:
-        return False, f"Skill {skill_key!r} must be at 100% mastery before sacrifice (currently {mastery}%)."
+    if mastery < req_mastery:
+        return (
+            False,
+            f"Skill {skill_key!r} must reach your racial mastery cap ({req_mastery}%) before sacrifice (currently {mastery}%).",
+        )
     return True, "Eligible for God-Sacrifice."
 
 
@@ -242,13 +273,24 @@ def perform_god_sacrifice(
     god_name: str,
     new_guild: Optional[str] = None,
     reboot_number: int = 0,
+    race: Optional[str] = None,
+    skill_kind: str = "skill",
 ) -> Dict[str, Any]:
     """Sacrifice a character to a God to permanently unlock one maxed skill.
 
     In the new life, every kept skill starts at 0% (untrained) so the player
     must spend XP to refill it.
     """
-    ok, reason = can_god_sacrifice(char_state.level, char_state.skills, soul, skill_key)
+    eff_race = race if race is not None else getattr(char_state, "race", None)
+    req_mastery = required_mastery_for_prestige(race=eff_race, skill_kind=skill_kind)
+    ok, reason = can_god_sacrifice(
+        char_state.level,
+        char_state.skills,
+        soul,
+        skill_key,
+        race=eff_race,
+        skill_kind=skill_kind,
+    )
     if not ok:
         return {"ok": False, "reason": reason}
 
@@ -259,6 +301,7 @@ def perform_god_sacrifice(
         "skill": skill_key,
         "level_at_sacrifice": prior_level,
         "reboot": reboot_number,
+        "required_mastery": req_mastery,
     })
 
     # Reset mortal incarnation to Level 1 and start all kept skills at 0%
@@ -272,6 +315,7 @@ def perform_god_sacrifice(
         "ok": True,
         "god": god_name,
         "unlocked_skill": skill_key,
+        "required_mastery": req_mastery,
         "kept_skills": list(soul.kept_skills),
         "new_level": char_state.level,
         "next_required_level": soul.required_level_for_next_sacrifice(),
@@ -1241,13 +1285,13 @@ class ThroneState:
 # Bug #1: Low-tide phase shift (+8 hours every reboot)
 LOW_TIDE_WINDOW_COUNT: int = 7
 LOW_TIDE_SPACING_HOURS: float = 22.5
-LOW_TIDE_DURATION_HOURS: float = 1.5
+LOW_TIDE_DURATION_HOURS: float = 2.0
 LOW_TIDE_PHASE_SHIFT_HOURS: float = 8.0
 
 
 def low_tide_windows_for_reboot(
     reboot_number: int,
-    cycle_hours: float = 168.0,
+    cycle_hours: float = 176.0,
 ) -> List[Dict[str, float]]:
     """Return the 7 low-tide windows for reboot_number, shifted +8 h per reboot.
 

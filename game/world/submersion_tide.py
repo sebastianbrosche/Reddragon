@@ -42,7 +42,7 @@ except Exception:  # pragma: no cover
         _celestial = None
 
 HOUR = 1.0
-CYCLE_HOURS = 168.0
+CYCLE_HOURS = 176.0
 POST_FLOOD_HOURS = 6.0
 CONVERGENCE_WARNING_HOURS = 12.0
 GREAT_SUBMERSION_HOURS = 0.25

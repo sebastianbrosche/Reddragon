@@ -255,42 +255,25 @@ class CmdRange(Command):
         steady_note = "Your footing is steady." if dist.steady else "Your footing is mobile."
         caller.msg(
             f"{CD.describe_band(dist.band)} Foe: {dist.foe_name}. {steady_note} "
-            "Use 'advance', 'stepback', or 'hold' to control distance."
+            "Use 'close', 'stepback', or 'hold' to control distance."
         )
 
 
-class CmdAdvance(Command):
-    """Step one combat range band closer to your foe (or advance level at Achman).
+class CmdClose(Command):
+    """Step one combat range band closer to your foe.
 
     Usage:
-      advance
-      advance guild
+      close
+      stepin
     """
 
-    key = "advance"
-    aliases = ["levelup", "level up"]
+    key = "close"
+    aliases = ["stepin", "step_in", "closein"]
     locks = "cmd:all()"
     help_category = "Combat"
 
     def func(self):
         caller = self.caller
-        arg = self.args.strip().lower()
-        # Preserve Playground Achman / Guild Masters Hall level advancement.
-        try:
-            from world import playground as PG
-            from commands.playground import CmdAdvance as PlaygroundAdvance
-
-            if arg in ("guild", "order", "rank", "class", "level") or (
-                arg == "" and (PG.is_in_achman_room(caller) or PG.is_in_guild_masters_hall(caller))
-            ):
-                pg_cmd = PlaygroundAdvance()
-                pg_cmd.caller = caller
-                pg_cmd.args = self.args
-                pg_cmd.func()
-                return
-        except Exception:
-            pass
-
         dist = _get_distance(caller)
         msg = CD.advance(dist)
         _save_distance(caller, dist)
@@ -393,7 +376,7 @@ class CmdVolatile(Command):
         elif arg in ("off", "stable", "disable"):
             caller.db.v4_combat_style = CD.CombatStyle.STABLE.value
 
-        style = CD.normalize_style(getattr(caller.db, "v4_combat_style", CD.CombatStyle.STABLE.value))
+        style = CD.normalize_style((caller.db.v4_combat_style or CD.CombatStyle.STABLE.value))
         state = _get_volatile_state(caller)
         is_sanc = _room_is_sanctuary(caller.location)
         warn = (
@@ -465,7 +448,7 @@ class CmdRollItem(Command):
     """
 
     key = "rollitem"
-    locks = "cmd:all()"
+    locks = "cmd:perm(Builder)"
     help_category = "Equipment"
 
     def func(self):
@@ -516,7 +499,7 @@ class CmdBosses(Command):
     """
 
     key = "bosses"
-    locks = "cmd:all()"
+    locks = "cmd:perm(Builder)"
     help_category = "World"
 
     def func(self):
@@ -567,7 +550,7 @@ class CmdChampions(Command):
     """
 
     key = "champions"
-    locks = "cmd:all()"
+    locks = "cmd:perm(Builder)"
     help_category = "World"
 
     def func(self):
@@ -596,7 +579,7 @@ class CmdDungeons(Command):
     """
 
     key = "dungeons"
-    locks = "cmd:all()"
+    locks = "cmd:perm(Builder)"
     help_category = "World"
 
     def func(self):
@@ -652,7 +635,7 @@ class CmdLastNight(Command):
 
     key = "lastnight"
     aliases = ["flood", "bonfire"]
-    locks = "cmd:all()"
+    locks = "cmd:perm(Builder)"
     help_category = "World"
 
     def func(self):
@@ -698,7 +681,7 @@ class CmdGuildKit(Command):
 
     key = "guildkit"
     aliases = ["kit"]
-    locks = "cmd:all()"
+    locks = "cmd:perm(Builder)"
     help_category = "Character"
 
     def func(self):
@@ -743,15 +726,11 @@ def v4_commands() -> List[Command]:
     return [
         CmdAssess(),
         CmdRange(),
-        CmdAdvance(),
+        CmdClose(),
         CmdStepback(),
         CmdHold(),
         CmdCastStop(),
-        CmdVolatile(),
-        CmdChannelVoid(),
-        CmdStabilizeCrystal(),
         CmdRollItem(),
-        CmdAppraise(),
         CmdBosses(),
         CmdChampions(),
         CmdDungeons(),

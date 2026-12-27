@@ -374,9 +374,31 @@ def backstab_crit_chance(char):
 
 
 # ------------------------------------------------------------ views
+def racial_mastery_cap(char, key):
+    """Return the character's racial mastery ceiling for a skill or spell (no elixir)."""
+    race = None
+    if isinstance(char, str):
+        race = char
+    else:
+        db = getattr(char, "db", None)
+        race = getattr(db, "race", None) if db is not None else None
+    race = (race or "human").strip().lower()
+    norm_key = normalize(key) if key else None
+    spec = SKILLS.get(norm_key or key) if key else None
+    kind = (spec.get("kind", "skill") if isinstance(spec, dict) else "skill").lower()
+    if kind not in ("skill", "spell"):
+        kind = "skill"
+    try:
+        from world import potions_and_scrolls as PS
+        caps = PS.get_racial_caps(race)
+        return int(caps.get(kind + "_max_pct", 95))
+    except Exception:
+        return 95
+
+
 def mastery_tag(char, key):
     if key in legacies(char):
-        return "100% Legacy"
+        return "Legacy"
     return "%d%%" % mastery(char, key)
 
 

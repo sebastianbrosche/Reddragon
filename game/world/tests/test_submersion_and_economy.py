@@ -44,16 +44,16 @@ class TestPhases(unittest.TestCase):
         self.assertEqual(st.get_phase(6), st.NORMAL_TIDE)
         s, e = st.low_tide_windows()[0]
         self.assertEqual(st.get_phase((s + e) / 2.0), st.ABYSSAL_LOW_TIDE)
-        self.assertEqual(st.get_phase(156), st.CONVERGENCE_WARNING)
-        self.assertEqual(st.get_phase(167.7), st.CONVERGENCE_WARNING)
-        self.assertEqual(st.get_phase(167.8), st.GREAT_SUBMERSION)
-        self.assertEqual(st.get_phase(168), st.POST_FLOOD_DRAIN)
+        self.assertEqual(st.get_phase(164), st.CONVERGENCE_WARNING)
+        self.assertEqual(st.get_phase(175.7), st.CONVERGENCE_WARNING)
+        self.assertEqual(st.get_phase(175.8), st.GREAT_SUBMERSION)
+        self.assertEqual(st.get_phase(176), st.POST_FLOOD_DRAIN)
         self.assertEqual(st.get_phase(-0.1), st.GREAT_SUBMERSION)
 
     def test_every_phase_is_known(self):
         seen = set()
         h = 0.0
-        while h < 168:
+        while h < 176:
             seen.add(st.get_phase(h))
             h += 1.0 / 12.0
         self.assertEqual(seen, set(st.PHASES))

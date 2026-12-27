@@ -35,8 +35,10 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 # ---------------------------------------------------------------- constants
 
 LAST_NIGHT_DURATION_MINUTES = 15.0
-LAST_NIGHT_START_HOUR = 167.75
-CYCLE_HOURS = 168.0
+# Canonical Three-Moon cycle is 176 hours (7 days and 8 hours) so 176 % 24 == 8,
+# naturally shifting each Great Submersion +8 hours UTC (18:00 -> 02:00 -> 10:00 -> 18:00).
+CYCLE_HOURS = 176.0
+LAST_NIGHT_START_HOUR = 175.75
 
 # Water climbs 9 m per wave across the 15-minute climax.
 WAVE_RISE_M = 9.0
@@ -51,15 +53,122 @@ RESET_HOUR_SHIFT_PER_REBOOT = 8
 VALENHOLM_HIGH_PLAZA = "valenholm_high_plaza"
 HELL_ASHEN_CROSSROADS = "hell_ashen_crossroads"
 
-# Elevation tiers (meters above normal waterline).
+# Elevation tiers (meters above normal waterline) with explicit names and flood effects.
 ELEVATION_TIERS: Tuple[Dict[str, Any], ...] = (
-    {"key": "seabed", "label": "Exposed Seabed", "min_m": -10.0, "max_m": 0.0, "flood_wave": 0},
-    {"key": "beaches_docks", "label": "Beaches and Docks", "min_m": 0.0, "max_m": 9.0, "flood_wave": 1},
-    {"key": "low_streets", "label": "Low Streets", "min_m": 9.0, "max_m": 18.0, "flood_wave": 2},
-    {"key": "hills", "label": "Hills and Ridges", "min_m": 18.0, "max_m": 27.0, "flood_wave": 3},
-    {"key": "towers_peaks", "label": "Towers and Lower Peaks", "min_m": 27.0, "max_m": 36.0, "flood_wave": 4},
-    {"key": "sky_castles", "label": "High Peaks and Sky Castles", "min_m": 36.0, "max_m": 120.0, "flood_wave": 5},
+    {
+        "key": "seabed",
+        "label": "Exposed Seabed",
+        "min_m": -10.0,
+        "max_m": 0.0,
+        "flood_wave": 0,
+        "bonfire_safe": False,
+        "effect_summary": "Submerged immediately at Wave 0; players are rescued to Hell with 0% XP penalty.",
+    },
+    {
+        "key": "beaches_docks",
+        "label": "Beaches and Docks",
+        "min_m": 0.0,
+        "max_m": 9.0,
+        "flood_wave": 1,
+        "bonfire_safe": False,
+        "effect_summary": "First coastal surf at Wave 1 (9 m); slowed wading then submerged to Hell (0% XP penalty).",
+    },
+    {
+        "key": "low_streets",
+        "label": "Low Streets",
+        "min_m": 9.0,
+        "max_m": 18.0,
+        "flood_wave": 2,
+        "bonfire_safe": False,
+        "effect_summary": "Floods at Wave 2 (18 m); ankle-deep slow and waist-deep stamina drain before submersion.",
+    },
+    {
+        "key": "hills",
+        "label": "Hills and Ridges",
+        "min_m": 18.0,
+        "max_m": 27.0,
+        "flood_wave": 3,
+        "bonfire_safe": False,
+        "effect_summary": "Mid-ground refuge until Wave 3 (27 m); heavy surge combat penalty as water nears crest.",
+    },
+    {
+        "key": "towers_peaks",
+        "label": "Towers and Lower Peaks",
+        "min_m": 27.0,
+        "max_m": 36.0,
+        "flood_wave": 4,
+        "bonfire_safe": False,
+        "effect_summary": "Upper refuge until Wave 4 (36 m); final staging climb toward Summit Bonfires.",
+    },
+    {
+        "key": "sky_castles",
+        "label": "High Peaks and Sky Castles",
+        "min_m": 36.0,
+        "max_m": 120.0,
+        "flood_wave": 5,
+        "bonfire_safe": True,
+        "effect_summary": "Summit Bonfire and Chronicle safe zone; hosts the Tide-Risen Final Boss showdown.",
+    },
 )
+
+# Depth-relative flood band effects during The Last Night climbing flood.
+FLOOD_BAND_EFFECTS: Dict[str, Dict[str, Any]] = {
+    "summit_safe": {
+        "band": "summit_safe",
+        "name": "Summit Bonfire Safe Zone",
+        "movement_mult": 1.0,
+        "stamina_drain_per_round": 0,
+        "combat_penalty_pct": 0,
+        "rescue_to_hell": False,
+        "xp_penalty_pct": 0,
+        "bonfire_safe": True,
+        "effect": "Dry summit ground; Summit Bonfire active for Chronicle deeds and Final Boss battle.",
+    },
+    "dry_ground": {
+        "band": "dry_ground",
+        "name": "Dry Ground",
+        "movement_mult": 1.0,
+        "stamina_drain_per_round": 0,
+        "combat_penalty_pct": 0,
+        "rescue_to_hell": False,
+        "xp_penalty_pct": 0,
+        "bonfire_safe": False,
+        "effect": "Normal movement and combat; climb higher before the next 9 m wave.",
+    },
+    "ankle_deep": {
+        "band": "ankle_deep",
+        "name": "Ankle-Deep Surge",
+        "movement_mult": 0.75,
+        "stamina_drain_per_round": 2,
+        "combat_penalty_pct": 5,
+        "rescue_to_hell": False,
+        "xp_penalty_pct": 0,
+        "bonfire_safe": False,
+        "effect": "Rising surf slows movement by 25% and drains 2 stamina per round.",
+    },
+    "waist_deep": {
+        "band": "waist_deep",
+        "name": "Waist-Deep Torrent",
+        "movement_mult": 0.50,
+        "stamina_drain_per_round": 6,
+        "combat_penalty_pct": 15,
+        "rescue_to_hell": False,
+        "xp_penalty_pct": 0,
+        "bonfire_safe": False,
+        "effect": "Heavy current halves movement, drains 6 stamina per round, and imposes -15% combat accuracy.",
+    },
+    "submerged": {
+        "band": "submerged",
+        "name": "Submerged",
+        "movement_mult": 0.0,
+        "stamina_drain_per_round": 0,
+        "combat_penalty_pct": 100,
+        "rescue_to_hell": True,
+        "xp_penalty_pct": 0,
+        "bonfire_safe": False,
+        "effect": "Room drowned; player wakes safely at The Ashen Crossroads in Hell with 0% XP penalty and hears all Summit Bonfire broadcasts.",
+    },
+}
 
 SUMMIT_MIN_ELEVATION_M = 36.0
 
@@ -77,36 +186,72 @@ TIDE_RISEN_BOSSES: Tuple[Dict[str, Any], ...] = (
         "key": "silt_crowned_leviathan",
         "name": "The Silt-Crowned Leviathan",
         "title": "Dread Sovereign of the Rising Deep",
+        "base_level": 50,
+        "summit_zone": "sky_citadel_beacon",
         "mass_kg": 18500,
         "telegraph_seconds": 6,
         "signature_cue": "The Leviathan draws a wall of black brine across the summit ridge.",
+        "signature_mechanic": {
+            "name": "Black Brine Undertow",
+            "effect": "6 s telegraphed ridge-wide wave dealing heavy blunt/water damage and knocking unbraced defenders back one band.",
+            "counter": "brace or block",
+        },
+        "loot_rewards": ("silt_crowned_scale", "moon_silt_cache", "chronicle_slayer_ribbon"),
+        "chronicle_hook": "Front-page Chronicle headline naming every surviving defender who dealt damage.",
         "chronicle_epithet": "whose salt-armoured hide cracked beneath the summit fires",
     },
     {
         "key": "maelstrom_herald",
         "name": "Vaelor, the Maelstrom Herald",
         "title": "Voice of the Three Aligned Moons",
+        "base_level": 55,
+        "summit_zone": "aethelgard_cloud_spire",
         "mass_kg": 420,
         "telegraph_seconds": 6,
         "signature_cue": "Three lunar rings flare above Vaelor as thunder coils around the peak.",
+        "signature_mechanic": {
+            "name": "Tri-Moon Storm Chorus",
+            "effect": "6 s telegraphed lightning burst across the summit; deals amplified shock damage to casters mid-chant unless dodged or warded.",
+            "counter": "dodge or ward",
+        },
+        "loot_rewards": ("lunar_tuning_shard", "moon_silt_cache", "chronicle_slayer_ribbon"),
+        "chronicle_hook": "Front-page Chronicle verse line commemorating the silencing of the flood-hymn.",
         "chronicle_epithet": "who sang the flood-hymn until blades silenced the storm",
     },
     {
         "key": "abyssal_tide_warden",
         "name": "The Abyssal Tide-Warden",
         "title": "Keeper of Drowned Harbours",
+        "base_level": 52,
+        "summit_zone": "mt_olympus_summit_watch",
         "mass_kg": 3400,
         "telegraph_seconds": 6,
         "signature_cue": "Anchor chains rattle upward as the Tide-Warden swings its rusted fluke.",
+        "signature_mechanic": {
+            "name": "Harbour Chain Sweep",
+            "effect": "6 s telegraphed wide anchor-fluke sweep hitting all front-rank fighters and applying a 1-round stagger if unparried.",
+            "counter": "parry or duck",
+        },
+        "loot_rewards": ("drowned_harbour_link", "moon_silt_cache", "chronicle_slayer_ribbon"),
+        "chronicle_hook": "Front-page Chronicle tally of defenders who broke the Tide-Warden's iron chains.",
         "chronicle_epithet": "who dragged harbour iron up the mountain slopes",
     },
     {
         "key": "brine_forged_colossus",
         "name": "The Brine-Forged Colossus",
         "title": "Wreck-Built Titan of the Outer Shelf",
+        "base_level": 58,
+        "summit_zone": "highland_keep_belfry",
         "mass_kg": 12200,
         "telegraph_seconds": 6,
         "signature_cue": "Oak ribs groan as the Colossus lifts a ship-mast like a club.",
+        "signature_mechanic": {
+            "name": "Mast-Breaker Slam",
+            "effect": "6 s telegraphed overhead mast slam that splinters ground cover and deals heavy physical damage to the primary tank.",
+            "counter": "block or stepback",
+        },
+        "loot_rewards": ("salt_petrified_oak_core", "moon_silt_cache", "chronicle_slayer_ribbon"),
+        "chronicle_hook": "Front-page Chronicle banner noting the bonfire fuel harvested from the Colossus.",
         "chronicle_epithet": "whose splintered hull fed the last bonfires of the cycle",
     },
 )
@@ -152,7 +297,7 @@ WEEKLY_CHAPTERS: Tuple[Dict[str, Any], ...] = (
         "name": "The Gathering Waters",
         "days": (7,),
         "start_hour": 144.0,
-        "end_hour": 168.0,
+        "end_hour": 176.0,
         "mandatory_xp_sprint": False,
         "mood": "Harbour bells ring without hands, surf climbs the seawalls, and survivors prepare for The Last Night.",
         "world_cue": "All three moons climb toward alignment while scouts haul dry timber up to the summit bonfires.",
@@ -189,6 +334,21 @@ def get_weekly_reset_hour_utc(reboot_number: int, base_hour_utc: int = BASE_RESE
     if reboot_number < 0:
         raise ValueError("reboot_number must be non-negative")
     return (int(base_hour_utc) + int(reboot_number) * RESET_HOUR_SHIFT_PER_REBOOT) % 24
+
+
+def get_cycle_reset_schedule(count: int = 6, base_hour_utc: int = BASE_RESET_HOUR_UTC) -> List[Dict[str, Any]]:
+    """Return aligned reboot schedules for reboots 0..(count-1) on the 176h cycle."""
+    rows: List[Dict[str, Any]] = []
+    for n in range(int(count)):
+        reset_h = get_weekly_reset_hour_utc(n, base_hour_utc=base_hour_utc)
+        rows.append({
+            "reboot_number": n,
+            "cycle_index_1based": n + 1,
+            "elapsed_total_hours": int(n * CYCLE_HOURS),
+            "reset_hour_utc": reset_h,
+            "submersion_utc": f"{reset_h:02d}:00 UTC",
+        })
+    return rows
 
 
 def get_submersion_schedule(reboot_number: int, base_hour_utc: int = BASE_RESET_HOUR_UTC) -> Dict[str, Any]:
@@ -230,6 +390,30 @@ def classify_elevation_tier(elevation_m: float) -> Dict[str, Any]:
     return copy.deepcopy(ELEVATION_TIERS[-1])
 
 
+def evaluate_flood_band(elevation_m: float, water_level_m: float) -> Dict[str, Any]:
+    """Return the active flood band and mechanical effects for a room at elevation_m."""
+    elev = float(elevation_m)
+    water = float(water_level_m)
+    if elev <= water:
+        band_key = "submerged"
+    elif elev >= SUMMIT_MIN_ELEVATION_M:
+        band_key = "summit_safe"
+    else:
+        clearance = elev - water
+        if clearance <= 0.25:
+            band_key = "waist_deep"
+        elif clearance <= 1.0:
+            band_key = "ankle_deep"
+        else:
+            band_key = "dry_ground"
+    out = copy.deepcopy(FLOOD_BAND_EFFECTS[band_key])
+    out["elevation_m"] = elev
+    out["water_level_m"] = water
+    out["clearance_m"] = round(elev - water, 2)
+    out["tier"] = classify_elevation_tier(elev)["key"]
+    return out
+
+
 # ---------------------------------------------------------------- data models
 
 @dataclass
@@ -261,6 +445,11 @@ class TideRisenBoss:
     signature_cue: str
     chronicle_epithet: str
     reward_silver_pool: int
+    base_level: int = 50
+    summit_zone: str = "sky_citadel_beacon"
+    signature_mechanic: Dict[str, Any] = field(default_factory=dict)
+    loot_rewards: Tuple[str, ...] = ()
+    chronicle_hook: str = ""
     defeated: bool = False
     damage_by_player: Dict[str, int] = field(default_factory=dict)
 
@@ -280,7 +469,12 @@ class TideRisenBoss:
             "telegraph_damage": self.telegraph_damage,
             "telegraph_seconds": self.telegraph_seconds,
             "mass_kg": self.mass_kg,
+            "base_level": self.base_level,
+            "summit_zone": self.summit_zone,
             "signature_cue": self.signature_cue,
+            "signature_mechanic": copy.deepcopy(self.signature_mechanic),
+            "loot_rewards": list(self.loot_rewards),
+            "chronicle_hook": self.chronicle_hook,
             "chronicle_epithet": self.chronicle_epithet,
             "reward_silver_pool": self.reward_silver_pool,
             "defeated": self.defeated,
@@ -330,6 +524,11 @@ def build_scaled_boss(
         signature_cue=template["signature_cue"],
         chronicle_epithet=template["chronicle_epithet"],
         reward_silver_pool=reward_silver_pool,
+        base_level=int(template["base_level"]),
+        summit_zone=str(template["summit_zone"]),
+        signature_mechanic=copy.deepcopy(template["signature_mechanic"]),
+        loot_rewards=tuple(template["loot_rewards"]),
+        chronicle_hook=str(template["chronicle_hook"]),
     )
 
 

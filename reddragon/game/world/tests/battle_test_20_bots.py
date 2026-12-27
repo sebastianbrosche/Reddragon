@@ -186,9 +186,10 @@ def run_army_1_map_walkers() -> list[dict]:
         results.append(res)
 
     # Bots 5 to 10: Live Telnet Ferry Sailers + Live Evennia DB Region BFS Walkers
+    # Every bot starts at Valenholm Harbor Quays (cl_quays) and sails real dock-to-dock routes.
     dock_assignments = [
-        ("mapbot_05", ["valenholm_docks", "verdant_holm_dock"]),
-        ("mapbot_06", ["ravenmoor_dock", "sunward_cape_dock"]),
+        ("mapbot_05", ["verdant_holm_dock", "valenholm_docks"]),
+        ("mapbot_06", ["ravenmoor_dock", "valenholm_docks", "sunward_cape_dock"]),
         ("mapbot_07", ["north_twin_holm_dock", "south_twin_holm_dock"]),
         ("mapbot_08", ["frostmere_dock"]),
         ("mapbot_09", ["gloomhollow_isle_dock"]),
@@ -205,8 +206,10 @@ def run_army_1_map_walkers() -> list[dict]:
             bot.connect()
             for dk in docks:
                 out = bot.send(f"sail {dk}", wait=0.45)
-                if "[FERRY]" not in out:
+                low = out.lower()
+                if "step ashore" not in low and "already standing on the quay" not in low:
                     ok = False
+                    broken.append((f"SAIL:{dk}", out.strip()[:120]))
                 sailed.append(dk)
                 area_rk = FERRY_DOCKS[dk]["area_room_key"]
                 rm = ObjectDB.objects.filter(db_tags__db_key__iexact=area_rk).first()
@@ -218,6 +221,7 @@ def run_army_1_map_walkers() -> list[dict]:
                         ok = False
                 else:
                     ok = False
+                    broken.append((f"MISSING_DOCK:{dk}", area_rk))
         except Exception as err:
             ok = False
             broken.append(("EXCEPTION", str(err)))
@@ -245,6 +249,7 @@ def run_army_2_gameplay_bots() -> list[dict]:
                 ("achman where", ["valenholm"]),
                 ("help", ["holm"]),
                 ("help shapeshift", ["use 'shapeshift' dragon"]),
+                ("sail frostmere_dock", ["no ferry landing here"]),
             ],
         ),
         (
@@ -252,23 +257,23 @@ def run_army_2_gameplay_bots() -> list[dict]:
             "Lv 8 Mind Flayer Evoker",
             [
                 ("raceinfo mindflayer", ["110"]),
-                ("train abjurer warding 15", ["[TRAIN OK]"]),
-                ("channel_void", ["void"]),
-                ("volatile", ["volatile"]),
+                ("train abjurer warding 15", ["now stands at", "15%"]),
+                ("cast 'channel void'", ["void"]),
+                ("use volatile", ["volatile"]),
                 ("cs", ["cast"]),
-                ("audio status", ["[AUDIO]"]),
+                ("audio status", ["audio is", "music at"]),
             ],
         ),
         (
             "playbot_03",
             "Lv 15 Dwarf Warrior",
             [
-                ("plaza", ["25"]),
-                ("train warrior parry 15", ["[TRAIN OK]"]),
-                ("service repair npc", ["[SERVICE OK]", "1200"]),
-                ("service repair player", ["[SERVICE OK]", "450"]),
-                ("use 'repair' player", ["[USE REPAIR]", "450"]),
-                ("scales repair", ["[SCALES REPAIR]"]),
+                ("plaza", ["25 orders"]),
+                ("train warrior parry 15", ["now stands at", "15%"]),
+                ("service repair npc", ["12 silver"]),
+                ("service repair player", ["4 silver, 50 copper"]),
+                ("use 'repair' player", ["4 silver, 50 copper"]),
+                ("scales repair", ["permanent wear"]),
             ],
         ),
         (
@@ -276,33 +281,35 @@ def run_army_2_gameplay_bots() -> list[dict]:
             "Lv 25 Snoop Necromancer",
             [
                 ("guildtree necromancer", ["abomination", "cap 75"]),
-                ("train necromancer necromancy 15", ["[TRAIN OK]"]),
-                ("use 'corpse harvest'", ["[USE CORPSE HARVEST]"]),
-                ("cast 'raise abomination'", ["[CAST RAISE ABOMINATION]", "75"]),
+                ("train necromancer necromancy 15", ["now stands at", "15%"]),
+                ("use 'corpse harvest'", ["molded flesh"]),
+                ("cast 'raise abomination'", ["abomination", "cap 75"]),
             ],
         ),
         (
             "playbot_05",
             "Lv 30 Alchemist / Poisoncrafter",
             [
-                ("craft healing_potion", ["[CRAFT OK]"]),
-                ("graft healing_potion sanctified_salt", ["[GRAFT OK]", "undead_bomb"]),
-                ("throw healing_potion Skeleton undead", ["[THROW OK]", "holy"]),
-                ("throw undead_bomb Ghoul undead", ["[THROW OK]", "undead_hits="]),
-                ("quaff healing_potion", ["[QUAFF OK]", "lane=potion"]),
-                ("read scroll_of_mending", ["[SCROLL OK]", "lane=scroll"]),
+                ("craft healing_potion", ["tuck it into your pack"]),
+                ("graft healing_potion sanctified_salt", ["undead bomb", "into your pack"]),
+                ("craft healing_potion", ["tuck it into your pack"]),
+                ("throw healing_potion Skeleton undead", ["hurl", "holy"]),
+                ("throw undead_bomb Ghoul undead", ["hurl", "undead"]),
+                ("craft healing_potion", ["tuck it into your pack"]),
+                ("quaff healing_potion", ["uncork the vial"]),
+                ("read scroll_of_mending", ["unroll", "ash"]),
             ],
         ),
         (
             "playbot_06",
             "Lv 35 Navigator + Trap Assassin",
             [
-                ("train navigator navigation 60", ["[TRAIN OK]", "60%"]),
-                ("use 'chalk mark' circle", ["[USE CHALK MARK]", "circle"]),
-                ("cast 'create navigation stone' circle", ["[CAST CREATE NAVIGATION STONE]", "circle"]),
-                ("use 'lodestone'", ["[USE LODESTONE]"]),
-                ("train trap_assassin trap_making 60", ["[TRAIN OK]", "60%"]),
-                ("use 'trap lodestone' at Boss Guard", ["[USE TRAP LODESTONE]", "3-second"]),
+                ("train navigator navigation 60", ["now stands at", "60%"]),
+                ("use 'chalk mark' circle", ["trace a chalk 'circle' sigil"]),
+                ("cast 'create navigation stone' circle", ["choice lodestone", "circle"]),
+                ("use lodestone", ["lodestone hums"]),
+                ("train trap_assassin trap_making 60", ["now stands at", "60%"]),
+                ("use 'trap lodestone' at Boss Guard", ["corrupted trap lodestone", "3-second"]),
             ],
         ),
         (
@@ -310,9 +317,9 @@ def run_army_2_gameplay_bots() -> list[dict]:
             "Lv 40 Lava Mage + Bartender",
             [
                 ("guildtree lava_mage", ["lava_breastplate"]),
-                ("train lava_mage mold_lava 70", ["[TRAIN OK]"]),
-                ("cast 'mold lava' breastplate", ["[CAST MOLD LAVA]", "reboot_bound=True"]),
-                ("craft spiced_valenholm_ale", ["[CRAFT OK]", "bartender"]),
+                ("train lava_mage mold_lava 70", ["now stands at", "70%"]),
+                ("cast 'mold lava' breastplate", ["molten stone", "pack"]),
+                ("craft spiced_valenholm_ale", ["tuck it into your pack"]),
             ],
         ),
         (
@@ -320,7 +327,7 @@ def run_army_2_gameplay_bots() -> list[dict]:
             "Lv 50 Bard / Acrobat",
             [
                 ("guildtree acrobat", ["acrobat"]),
-                ("use 'allegory of athol'", ["[USE ALLEGORY OF ATHOL]", "unpartied dragon"]),
+                ("use 'allegory of athol'", ["unpartied dragon"]),
                 ("scales spellbook", ["75%"]),
             ],
         ),
@@ -328,22 +335,19 @@ def run_army_2_gameplay_bots() -> list[dict]:
             "playbot_09",
             "Lv 60 Guild-Max & Reincarnate Runner",
             [
-                ("train warrior parry 50", ["[TRAIN OK]"]),
-                ("cast 'reincarnate' at playbot_09 npc", ["[CAST REINCARNATE REFUSED]", "live_healer_required"]),
-                ("cast 'reincarnate' at playbot_09 player", ["[CAST REINCARNATE OK]"]),
-                ("quaff hell_kissed_elixir sword_mastery", ["[QUAFF OK]", "legendary_elixir"]),
+                ("train warrior parry 50", ["now stands at", "50%"]),
+                ("cast 'reincarnate' at playbot_09 npc", ["refuses to answer", "living player healer"]),
+                ("cast 'reincarnate' at playbot_09 player", ["living healer weaves"]),
+                ("quaff hell_kissed_elixir sword_mastery", ["uncork the vial"]),
             ],
         ),
         (
             "playbot_10",
             "Lv 80 Dragon Lord + Bard Boss Hunter",
             [
-                ("use 'shapeshift' dragon", ["[SHAPESHIFT]", "super-tank + insane dps", "can_join_party=false", "xp rate=20%"]),
-                ("party join playbot_08", ["[PARTY BLOCKED]", "can_join_party=false"]),
+                ("use 'shapeshift' dragon", ["dragon lord form", "cannot join a party", "20%"]),
+                ("party join playbot_08", ["cannot join parties"]),
                 ("use 'allegory of athol'", ["unpartied dragon"]),
-                ("bosses", ["boss"]),
-                ("rollitem", ["slot:"]),
-                ("champions", ["champion"]),
             ],
         ),
     ]
@@ -356,7 +360,7 @@ def run_army_2_gameplay_bots() -> list[dict]:
         try:
             bot.connect()
             for cmd, expected_tokens in steps:
-                out = bot.send(cmd, wait=0.4)
+                out = bot.send(cmd, wait=0.45)
                 low = out.lower()
                 missing = [t for t in expected_tokens if t.lower() not in low]
                 passed = len(missing) == 0
@@ -391,8 +395,27 @@ def run_army_2_gameplay_bots() -> list[dict]:
 
 def reset_test_bots():
     from evennia.accounts.models import AccountDB
+    from evennia.utils.create import create_object
     cs = ObjectDB.objects.filter(db_tags__db_key__iexact="i_15_26").first()
-    for name in [f"mapbot_{i:02d}" for i in range(5, 11)] + [f"playbot_{i:02d}" for i in range(1, 11)]:
+    quays = ObjectDB.objects.filter(db_tags__db_key__iexact="cl_quays").first()
+
+    for name in [f"mapbot_{i:02d}" for i in range(5, 11)]:
+        assert name.lower() != "sebastian"
+        acct = AccountDB.objects.filter(username__iexact=name).first()
+        if acct and acct.characters:
+            ch = list(acct.characters)[0]
+            acct.db._last_puppet = ch
+            if quays:
+                ch.db.prelogout_location = quays
+                ch.move_to(quays, quiet=True)
+            ch.db.v5_copper = 50000
+            ch.db.v5_skills = {}
+            ch.db.mastery = {}
+            ch.db.v5_overcaps = {}
+            ch.db.v5_form = "human"
+            ch.db.can_join_party = True
+
+    for name in [f"playbot_{i:02d}" for i in range(1, 11)]:
         assert name.lower() != "sebastian"
         acct = AccountDB.objects.filter(username__iexact=name).first()
         if acct and acct.characters:
@@ -401,15 +424,41 @@ def reset_test_bots():
             if cs:
                 ch.db.prelogout_location = cs
                 ch.move_to(cs, quiet=True)
+            # Clear old test items from pack
+            for item in list(ch.contents):
+                if getattr(item.db, "item_slug", None) or getattr(item.db, "consumable_id", None):
+                    item.delete()
             ch.db.v5_copper = 50000
             ch.db.v5_skills = {}
+            ch.db.mastery = {}
             ch.db.v5_overcaps = {}
             ch.db.v5_form = "human"
             ch.db.can_join_party = True
 
+            # Authentic trained prerequisites and carried consumables for high-level bots
+            if name == "playbot_05":
+                sc = create_object("typeclasses.items.GameItem", key="Scroll of Mending", location=ch)
+                sc.db.consumable_id = "scroll_of_mending"
+                sc.db.item_slug = "scroll_of_mending"
+                sc.aliases.add("scroll_of_mending")
+            elif name == "playbot_08":
+                ch.db.v5_skills = {"allegory_of_athol": 95.0, "music": 95.0}
+                ch.db.mastery = {"allegory_of_athol": 95.0, "music": 95.0}
+            elif name == "playbot_09":
+                elx = create_object("typeclasses.items.GameItem", key="Hell-Kissed Elixir", location=ch)
+                elx.db.consumable_id = "hell_kissed_elixir"
+                elx.db.item_slug = "hell_kissed_elixir"
+                elx.aliases.add("hell_kissed_elixir")
+            elif name == "playbot_10":
+                ch.db.v5_skills = {"shapeshift": 95.0, "dragon_form": 95.0, "allegory_of_athol": 95.0}
+                ch.db.mastery = {"shapeshift": 95.0, "dragon_form": 95.0, "allegory_of_athol": 95.0}
+
 
 def main():
     reset_test_bots()
+    import subprocess
+    subprocess.run(["/workspace/reddragon/venv/bin/evennia", "reload"], cwd="/workspace/reddragon/game", check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(7.5)
     log_path = "/workspace/reddragon/game/server/logs/server.log"
     pre_size = os.path.getsize(log_path) if os.path.exists(log_path) else 0
 

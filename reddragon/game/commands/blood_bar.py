@@ -30,4 +30,4 @@ class CmdBloodBurn(Command):
 
 
 def blood_bar_commands():
-    return [CmdBloodBurn()]
+    return []

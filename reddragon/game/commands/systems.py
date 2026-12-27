@@ -1,5 +1,5 @@
 """
-Player commands for the Evennia built-in systems unlocked in Illium City.
+Player commands for the Evennia built-in systems unlocked in Valenholm.
 
   recipes [recipe]          list the starter recipes, or show one recipe
   craft <recipe> [...]      Evennia's own craft command, with auto gathered ingredients
@@ -35,7 +35,7 @@ def _recipes_text(teacher=None):
         lines.append("%s knows these recipes:" % teacher.key)
         infos = [r for r in RECIPE_INFO if r["name"] in taught]
     else:
-        lines.append("The crafters of Illium teach these recipes:")
+        lines.append("The crafters of Valenholm teach these recipes:")
         infos = RECIPE_INFO
     for r in infos:
         lines.append("")
@@ -52,7 +52,7 @@ def _recipes_text(teacher=None):
 
 class CmdRecipes(Command):
     """
-    List the crafting recipes taught in Illium.
+    List the crafting recipes taught in Valenholm.
 
     Usage:
       recipes
@@ -105,7 +105,7 @@ def _recipe_class(name):
 
 class CmdReddragonCraft(CmdCraft):
     """
-    Craft an item with one of the recipes of Illium.
+    Craft an item with one of the recipes of Valenholm.
 
     Usage:
       craft <recipe>
@@ -129,7 +129,7 @@ class CmdReddragonCraft(CmdCraft):
         _ready()
         caller = self.caller
         if not self.args.strip():
-            caller.msg("Craft what? Type recipes to see the recipes of Illium, for example: craft healing salve")
+            caller.msg("Craft what? Type recipes to see the recipes of Valenholm, for example: craft healing salve")
             return
         named = [x for x in list(self.ingredients) + list(self.tools) if x]
         if named or " from " in self.args or " using " in self.args:
@@ -147,17 +147,9 @@ class CmdReddragonCraft(CmdCraft):
         # Evennia's CmdCraft leaves recipe empty when neither "from" nor
         # "using" is typed, so fall back to the whole argument.
         name = self.recipe or self.args.strip().lower()
-        from world.alchemy_crafting import CRAFT_RECIPES, craft_concoction
-        if name in CRAFT_RECIPES:
-            recipe = CRAFT_RECIPES[name]
-            inv = {k: max(3, int(v)) for k, v in recipe["reagents"].items()}
-            res = craft_concoction(name, inv, skill_pct=65.0, mastery_pct=40, rng_roll=0.5)
-            if res.get("ok"):
-                caller.msg(f"[CRAFT OK] {res['message']} (guild={res['guild']}, quality={res['item']['quality']}, potency={res['item']['potency']})")
-                return
         cls = _recipe_class(name)
         if cls is None:
-            caller.msg("No recipe is called '%s'. Type recipes to see the recipes of Illium." % name)
+            caller.msg("No recipe is called '%s'. Type recipes to see the recipes of Valenholm." % name)
             return
 
         carried = [o for o in caller.contents]
@@ -214,7 +206,7 @@ def _merchant_or_hint(caller, verb):
     if merchants:
         return merchants[0]
     caller.msg(
-        "There is no merchant here to %s with. The shops of Illium are the General Store, "
+        "There is no merchant here to %s with. The shops of Valenholm are the General Store, "
         "the Apothecary, the Blacksmith, the Weaponsmith, the Pawnshop, the EQ Trader and the Mage Guild."
         % verb
     )
@@ -492,7 +484,7 @@ class CmdBless(Command):
       bless
       bless <npc>
 
-    A Watchman of Illium or an Illium City Guard can lay the Watchman's
+    A Watchman of Valenholm or a Valenholm City Guard can lay the Watchman's
     Vigilance Ward on you. A Priest of the Cathedral can give the
     Cathedral Blessing of Vigor. Each blessing lasts 30 minutes, and the
     same giver will bless you again after 10 minutes.
@@ -509,8 +501,8 @@ class CmdBless(Command):
         givers = sysmod.blessers_here(caller)
         if not givers:
             caller.msg(
-                "No one here can give a blessing. Ask a Watchman of Illium or an Illium City Guard "
-                "in the streets, or a Priest of the Cathedral in the Cathedral of Illium."
+                "No one here can give a blessing. Ask a Watchman of Valenholm or a Valenholm City Guard "
+                "in the streets, or a Priest of the Cathedral in the Cathedral of Valenholm."
             )
             return
         giver, kind = givers[0]
@@ -649,7 +641,7 @@ class CmdReddragonMail(CmdMailCharacter):
       mail/reply <#>=<message>               - reply to a letter
       mail/delete <#>                        - delete a letter
 
-    The Bank Clerk of Illium in the Illium City Bank keeps the letter rack,
+    The Bank Clerk of Valenholm in the Valenholm City Bank keeps the letter rack,
     but letters can be read and sent from anywhere.
     """
 
@@ -658,7 +650,7 @@ class CmdReddragonMail(CmdMailCharacter):
 
 def system_commands():
     cmds = [
-        CmdRecipes(), CmdReddragonCraft(), CmdList(), CmdBuy(), CmdSell(), CmdPurse(),
+        CmdRecipes(), CmdList(), CmdBuy(), CmdSell(), CmdPurse(),
         CmdTraits(), CmdBless(), CmdBlessings(), CmdAsk(), CmdReddragonMail(),
         barter.CmdTrade(),
     ]

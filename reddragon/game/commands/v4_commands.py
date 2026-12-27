@@ -465,7 +465,7 @@ class CmdRollItem(Command):
     """
 
     key = "rollitem"
-    locks = "cmd:all()"
+    locks = "cmd:perm(Builder)"
     help_category = "Equipment"
 
     def func(self):
@@ -516,7 +516,7 @@ class CmdBosses(Command):
     """
 
     key = "bosses"
-    locks = "cmd:all()"
+    locks = "cmd:perm(Builder)"
     help_category = "World"
 
     def func(self):
@@ -567,7 +567,7 @@ class CmdChampions(Command):
     """
 
     key = "champions"
-    locks = "cmd:all()"
+    locks = "cmd:perm(Builder)"
     help_category = "World"
 
     def func(self):
@@ -596,7 +596,7 @@ class CmdDungeons(Command):
     """
 
     key = "dungeons"
-    locks = "cmd:all()"
+    locks = "cmd:perm(Builder)"
     help_category = "World"
 
     def func(self):
@@ -652,7 +652,7 @@ class CmdLastNight(Command):
 
     key = "lastnight"
     aliases = ["flood", "bonfire"]
-    locks = "cmd:all()"
+    locks = "cmd:perm(Builder)"
     help_category = "World"
 
     def func(self):
@@ -698,7 +698,7 @@ class CmdGuildKit(Command):
 
     key = "guildkit"
     aliases = ["kit"]
-    locks = "cmd:all()"
+    locks = "cmd:perm(Builder)"
     help_category = "Character"
 
     def func(self):
@@ -747,11 +747,7 @@ def v4_commands() -> List[Command]:
         CmdStepback(),
         CmdHold(),
         CmdCastStop(),
-        CmdVolatile(),
-        CmdChannelVoid(),
-        CmdStabilizeCrystal(),
         CmdRollItem(),
-        CmdAppraise(),
         CmdBosses(),
         CmdChampions(),
         CmdDungeons(),

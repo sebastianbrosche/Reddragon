@@ -16,7 +16,7 @@ from world import chronicle as C
 class CmdFeed(Command):
     """
     Feed butcher scraps or leftover food to a street dog so it follows you
-    around Illium and bonds as a reboot companion.
+    around Valenholm and bonds as a reboot companion.
 
     Usage:
       feed <dog>
@@ -91,7 +91,7 @@ class CmdBait(Command):
 
 class CmdEcosystem(Command):
     """
-    Inspect the live Illium city food chain (rats, stray cats, street dogs),
+    Inspect the live Valenholm city food chain (rats, stray cats, street dogs),
     your Soul alignment, and any street dogs following you.
 
     Usage:

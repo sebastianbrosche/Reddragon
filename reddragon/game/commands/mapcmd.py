@@ -1,7 +1,7 @@
 """
-The Illium City map command.
+The Valenholm map command.
 
-Draws Sebastian's ASCII Map of Illium City with the legend, and marks the
+Draws Sebastian's ASCII Map of Valenholm with the legend, and marks the
 player's current position with a bright yellow @.
 """
 
@@ -22,7 +22,7 @@ def _room_map_pos(room):
 
 class CmdMap(Command):
     """
-    Show the map of Illium City.
+    Show the map of Valenholm.
 
     Usage:
       map
@@ -60,7 +60,7 @@ class CmdMap(Command):
         if room.tags.has("adv_guild_entrance", category="iom_id"):
             note = "You are inside the Adventurers' Guild."
         elif kind == "fountain":
-            note = "You are inside the Heart of Illium, the fountain of Central Square."
+            note = "You are inside the Heart of Valenholm, the fountain of Central Square."
         elif kind == "landmark":
             note = "You are inside %s." % room.key
         out.append("")

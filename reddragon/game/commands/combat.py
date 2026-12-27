@@ -277,7 +277,7 @@ class CmdMonsterDebug(Command):
     """
 
     key = "monsterdebug"
-    locks = "cmd:all()"
+    locks = "cmd:perm(Builder)"
     help_category = "Combat"
 
     def func(self):

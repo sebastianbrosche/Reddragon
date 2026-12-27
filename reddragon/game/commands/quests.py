@@ -214,7 +214,7 @@ class CmdAdminReboot(CmdReboot):
 def reboot_report(stats):
     return (
         "World reboot %d complete (%s). Ground clutter removed: %d. Starter items cleared from "
-        "the ground: %d, respawned: %d, now on the guild floor: %d. Illium NPCs respawned: %d of "
+        "the ground: %d, respawned: %d, now on the guild floor: %d. Valenholm NPCs respawned: %d of "
         "%d. Monster escalation reset: %d objects%s. Fullness cleared on %d characters."
         % (
             stats["reboot_count"], stats["reason"], stats["ground_clutter_removed"],

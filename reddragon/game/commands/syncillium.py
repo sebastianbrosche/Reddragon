@@ -1,5 +1,5 @@
 """
-Wizard command that builds or updates Illium City in place.
+Wizard command that builds or updates Valenholm in place.
 """
 
 from evennia import Command
@@ -7,7 +7,7 @@ from evennia import Command
 
 class CmdSyncIllium(Command):
     """
-    Build or update Illium City without disconnecting players.
+    Build or update Valenholm without disconnecting players.
 
     Usage:
       @syncillium
@@ -35,8 +35,16 @@ class CmdSyncIllium(Command):
             from evennia.utils import logger
 
             logger.log_trace()
+        try:
+            from world.areas.loader import spawn_wave1_areas
+
+            spawn_wave1_areas()
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
         self.caller.msg(
-            "Illium City synced. Rooms created %d, updated %d. Exits created %d, updated %d. "
+            "Valenholm synced. Rooms created %d, updated %d. Exits created %d, updated %d. "
             "NPCs created %d, updated %d. Decor created %d, updated %d. Guild linked: %s."
             % (
                 stats["rooms_created"], stats["rooms_updated"],

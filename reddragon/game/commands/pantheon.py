@@ -18,7 +18,7 @@ from world import pantheon
 
 class CmdPantheon(Command):
     """
-    Inspect the Pantheon of Illium, live Belief counts, and your devotion.
+    Inspect the Pantheon of Valenholm, live Belief counts, and your devotion.
 
     Usage:
       pantheon
@@ -51,7 +51,7 @@ class CmdWorship(Command):
     def func(self):
         parts = (self.args or "").strip().split()
         if not parts:
-            self.caller.msg("Worship whom? Type 'pantheon' to see the gods of Illium.")
+            self.caller.msg("Worship whom? Type 'pantheon' to see the gods of Valenholm.")
             return
         secret = False
         if len(parts) >= 2 and parts[-1].lower() == "secret":
@@ -65,7 +65,7 @@ class CmdWorship(Command):
 class CmdPray(Command):
     """
     Pray to your patron deity to raise Devotion and receive a small grace.
-    Praying inside the Cathedral of Illium or Pavilion of Gods grants double favour.
+    Praying inside the Cathedral of Valenholm or Pavilion of Gods grants double favour.
 
     Usage:
       pray
@@ -188,6 +188,5 @@ def pantheon_commands():
         CmdTithe(),
         CmdForsake(),
         CmdAtone(),
-        CmdGodBane(),
         CmdDescent(),
     ]

@@ -2079,7 +2079,7 @@ def create_reboot_gear(gear_slug: str, mastery_pct: float = 50.0) -> dict[str, A
     if gear_slug not in REBOOT_BOUND_GEAR:
         raise KeyError(f"Unknown reboot-bound gear: {gear_slug}")
     template = REBOOT_BOUND_GEAR[gear_slug]
-    scale = 1.0 + max(0.0, min(120.0, float(mastery_pct))) / 250.0
+    scale = 1.0 + max(0.0, min(125.0, float(mastery_pct))) / 250.0
     item = {
         "slug": gear_slug,
         "name": template["name"],
@@ -2266,7 +2266,7 @@ def quote_guild_service(
         }
 
     # Live player provider
-    pct = max(0.0, min(120.0, float(player_skill_pct)))
+    pct = max(0.0, min(125.0, float(player_skill_pct)))
     gold = 0 if (friend_discount and svc["friend_free_allowed"]) else int(svc["player_typical_gold"])
     return {
         "service": service_slug,
@@ -2283,7 +2283,7 @@ def quote_guild_service(
 # ======================================================================
 
 def _clamp_pct(value: float) -> float:
-    return max(0.0, min(120.0, float(value)))
+    return max(0.0, min(125.0, float(value)))
 
 
 def get_ability(ability_slug: str) -> dict[str, Any]:
@@ -2302,7 +2302,7 @@ def compute_mastery_modifiers(
     """
     Compute concrete mastery modifiers for a given skill or spell based on
     every governing mastery skill in MASTERY_LINKS.
-    Supports standard 0 to 100% and legendary over-cap skills up to 120%.
+    Supports standard 0 to 100% and legendary over-cap skills up to 125%.
     """
     ability = get_ability(ability_slug)
     is_spell = ability["kind"] == "spell"
@@ -2357,7 +2357,7 @@ def evaluate_ability(
     """
     Evaluate an ability's live combat/crafting output combining:
       - Base ability stats
-      - Character's trained skill/spell percentage (0 to 120%)
+      - Character's trained skill/spell percentage (0 to 125%)
       - All governing mastery modifiers from compute_mastery_modifiers()
       - Active CROSS_SKILL_SYNERGIES
     """
@@ -2365,7 +2365,7 @@ def evaluate_ability(
     ctx = context or {}
 
     base_pct = _clamp_pct(player_skills.get(ability_slug, 50.0))
-    proficiency_mult = 0.50 + (base_pct / 100.0) * 0.50  # 0.50x at 0%, 1.00x at 100%, 1.10x at 120%
+    proficiency_mult = 0.50 + (base_pct / 100.0) * 0.50  # 0.50x at 0%, 1.00x at 100%, 1.125x at 125%
 
     mods = compute_mastery_modifiers(ability_slug, player_skills)
 

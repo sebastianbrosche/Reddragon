@@ -4,6 +4,7 @@
 Sebastian wants to be **genuinely surprised** by what you build. Treat every section below as a **directional vision, not a rigid specification**. You have **very free hands** to interpret, remix, expand, or heavily modify these mechanics as long as the game stays fun, atmospheric, cohesive, and surprising.
 
 Keep these few standing craft rules in mind:
+- **Maximum Game Per Token:** Optimize for development speed, clean data-driven structures, and squeezing as much playable, atmospheric game as possible out of every agent token. Prefer reusable registries, composable mechanics, and sharp abstractions over boilerplate.
 - **Eloquent English prose and rich vocabulary:** Rooms, items, NPCs, quests, and dialogues should read like literary fantasy and draw from a vast, varied English lexicon rather than repeating the same handful of adjectives.
 - **No em dashes or en dashes** anywhere in game text, docs, or code comments. Use periods, commas, or parentheses.
 - **Metric units everywhere** (kg, m, cm).
@@ -45,3 +46,40 @@ Keep these few standing craft rules in mind:
 - Instead, **equipment should grow with its owner and age (antiquity)**: a blade or helm carried through years and thousands of battles hardens, levels up, and awakens new traits.
 - **Real stakes and breakage:** Gear wears down with use. Normal upkeep keeps it healthy, but letting a cherished piece **break completely** carries serious weight: losing a level or magical feature, or requiring an extraordinarily costly or rare quest/event to mend.
 - **Creative freedom:** Invent weapon histories, inscriptions earned from famous kills, quirky flaws, blacksmith mastery rituals, or legendary antique salvage mechanics.
+
+## 7. Path of Exile Inspired Skill and Passive Tree
+- Beyond the fourteen adapted guild trees (organized under the five Alpha Orders), Reddragon's progression should grow toward a **sprawling, interconnected passive and skill web** inspired by Path of Exile.
+- Guild trees provide the backbone and class fantasy, while a shared constellation of passive nodes, travel links, notable clusters, and game-altering keystones lets builds cross-pollinate in unexpected ways.
+- Imagine a Nightblade threading into Stormbinder elemental penetration nodes, or a Dawnweaver sacrificing raw healing to turn wards into radiant retaliation.
+- **Creative freedom:** Design ASCII or web-viewable constellation maps, cluster sockets, jewel slots, keystone trade-offs, or Prestige-unlocked bridges between distant guild trees.
+
+## 8. Main, Quest-Locked, Item-Bound, and One-of-a-Kind (Stealable) Spells
+- Abilities should never come from just one flat trainer list. Separate them into four distinct tiers of prestige and discovery:
+  - **Main guild skills and spells:** Learned and mastered inside your guild tree (and permanently portable via True Prestige).
+  - **Quest-locked abilities:** Rare techniques and incantations that no guild master teaches, unlocked only by uncovering secrets and completing demanding quests.
+  - **Item-bound abilities:** Spells and combat arts that exist only while carrying, wearing, or wielding a specific artifact (lose or unequip the relic, and the spell vanishes from your fingers).
+  - **One-of-a-kind realm spells (stealable relics):** Extraordinary spells or powers usable by **only one player in the entire realm at a time**. Holding one paints a target on your back: rivals can hunt or steal it, and if you hoard it without actually using it (or without holding its bound catalyst), it slips away back into the world.
+- **Creative freedom:** Build realm-wide rumors when a unique spell changes hands, upkeep timers, theft counters, or secret quest chains that unlock forbidden incantations.
+
+## 9. Diablo 2 Inspired Itemization, Breakpoints, and Equipment Sets
+- Loot should feel deeply mechanical, tweakable, and build-defining, drawing straight from the brilliance of Diablo 2:
+  - **Feel-changing stat breakpoints:** Stats like **Faster Cast Rate (FCR)**, **Faster Hit Recovery (FHR)**, attack tempo, and movement or teleport speed should hit meaningful breakpoints that noticeably transform how fast and snappy a character plays.
+  - **Deep item modification:** Let players customize and tinker with gear through sockets, runes, gems, runewords, enchanting, tempering, and careful reforging.
+  - **Synergistic Equipment Sets and cross-item combos:** Items should talk to each other. Partial and full Equipment Sets, paired rings, and clever stat interactions should let players engineer wildly specialized loadouts for raw burst damage, blazing cast or attack speed, tanky recovery, or lightning-fast teleportation across the world.
+- **Creative freedom:** Invent runeword recipes, set bonuses that unlock new skills or alter existing spells, crafting stations, and rare affixes that make finding an odd-looking item exciting.
+
+## 10. Voice, AI-Agent Co-Pilot Play, and Botting With In-World Risk
+- **Three ways to play:** Reddragon should welcome classic text MUD play on screen, hands-free play by **voice** (for example while driving, without being tied to a screen), and delegating expeditions to an **AI agent or player-built bot** ("go clear this zone, do not kill-steal if you run into someone, heal if HP drops").
+- **Automation allowed, not admin-nuked:** Instead of banning or nuking botters out-of-game like older MUDs, embrace AI agents and bots as part of the living world and balance them with real in-world risk.
+- **Active-play advantage through visual and subtle cues:** Design threats, traps, and rogue encounters with cues that plain-text bots, scripts, or voice and agent autopilots miss or react too slowly to (for example, a subtle color-only tell like a line printed in red when a rogue slips into the room to pickpocket coin or gear, or timing and visual traps).
+- **Consequences for autopilot:** Active players watching the screen spot the cue and counter or evade it safely. Autopilot players and bots still get to run, but take real risk: coming back to find a rogue stole a piece of equipment or silver, or that they are trapped for an hour.
+- **Creative freedom:** Invent pickpocket rogues, color-coded tells, voice-friendly terse combat modes, agent-safe etiquette hooks, and clever environmental traps.
+
+## 11. Preliminary Plugin and Native Module Strategy (Blood Language)
+- **Permanent backbone rule:** **Python and Evennia remain the permanent backbone of Reddragon.** Every core server system, account, database object, and command lives in Evennia.
+- **Blood as an active preliminary plugin option:** Moving forward, agents may actively consider the **Blood** systems language (`anomalyco/blood`, compiled via `blood build --emit cdylib` to a C-ABI `.so` shared library loaded from Python via `ctypes`, or compiled to WASM/TUI) wherever it genuinely delivers **Maximum Game Per Token**: faster agent iteration (sub-second incremental checks, built-in property-based testing and finite-state model checking via `pkg/verify`) or higher runtime speed (combat formulas, reboot-cycle scaling curves, shifting-zone generation, or economy invariants).
+- **Zero lock-in boundary:** Any Blood module **must sit behind a thin, replaceable C-ABI plugin boundary with a pure Python fallback**, so Reddragon keeps running cleanly with zero lock-in if Blood ever stalls, changes syntax, or breaks.
+
+## 12. Contributing Back to Evennia
+- Whenever development on Reddragon uncovers a genuine limitation, rough edge, or bug in Evennia itself, we want to contribute the fix or improvement upstream via pull requests to Evennia.
+- Be transparent and upfront in every upstream PR that Grok Bot (or the collaborating AI agent) helped develop the change, written cleanly, tested thoroughly, and submitted sincerely to help move Evennia forward.

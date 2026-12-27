@@ -1,0 +1,667 @@
+"""
+Guild roster, multi-tier branch trees, and ability catalogue for Reddragon.
+
+Adapted from the five Alpha Orders and fourteen guild trees of classic
+guild-tree MUD progression, renamed into original Reddragon fantasy orders.
+
+Every skill and spell carries an explicit origin tag:
+  main    guild tree ability trained in your guild (or carried via True Prestige)
+  quest   rare ability unlocked only by completing a specific quest
+  item    ability available only while wielding or wearing a bound artifact
+  unique  one-of-a-kind realm relic usable by only one adventurer at a time
+"""
+
+ALPHA_ORDERS = [
+    ("Order of Steel", "Martial masters of steel, shield, and unarmed discipline."),
+    ("Order of the Veil", "Arcane scholars of wards, storms, evocation, bone, and mind."),
+    ("Order of Dawn and Dusk", "Devoted servants of sunlit mending and stern dusk penance."),
+    ("Order of Shadows", "Acrobats, balladeers, venom brewers, and quiet assassins."),
+    ("Order of the Wild", "Custodians of earth, shifting pelts, and woodland craft."),
+]
+
+# Backward-compatible starter names mapped to canonical Reddragon guilds.
+LEGACY_CLASS_MAP = {
+    "warrior": "Ironbound",
+    "mage": "Arcane Evoker",
+    "rogue": "Nightblade",
+    "cleric": "Dawnweaver",
+}
+
+GUILDS = {
+    "Adventurer": {
+        "order": "Unaligned",
+        "aliases": ["adventurer", "adv", "none"],
+        "role": "Unaligned newcomer of the Adventurers' Guild.",
+        "desc": "A newcomer of the guild who has not yet sworn to one of the fourteen orders. Knows the basic attack and four starter spells.",
+        "skills": ["attack", "spark", "fire wave", "minor heal", "arcane light"],
+        "tree": [
+            {"tier": 1, "name": "Adventurer", "prereq": "None", "grants": ["attack", "spark", "fire wave", "minor heal", "arcane light"]},
+        ],
+    },
+    # ------------------------------------------------- Order of Steel
+    "Ironbound": {
+        "order": "Order of Steel",
+        "aliases": ["ironbound", "warrior", "war", "fighter"],
+        "role": "Armored frontline fighters of steel, shield, and battle stances.",
+        "desc": "Masters of steel and shield who anchor the line with heavy blows, iron stances, and war cries.",
+        "skills": ["attack", "parry", "cleave", "iron stance", "sunder blow", "war cry", "shield wall", "blade dance"],
+        "tree": [
+            {"tier": 1, "name": "Ironbound", "prereq": "None", "grants": ["attack", "parry", "cleave"]},
+            {"tier": 2, "name": "Bloodreaver", "prereq": "20 levels in Ironbound", "grants": ["sunder blow", "war cry"]},
+            {"tier": 2, "name": "Bulwark of the Crown", "prereq": "20 levels in Ironbound", "grants": ["iron stance", "shield wall"]},
+            {"tier": 2, "name": "Oathknight", "prereq": "20 levels in Ironbound", "grants": ["blade dance"]},
+            {"tier": 3, "name": "Wildlander", "prereq": "10 Bloodreaver + 10 Bulwark or Oathknight", "grants": ["war cry"]},
+            {"tier": 3, "name": "Steel Dancer", "prereq": "10 Oathknight + 10 Bloodreaver or Bulwark", "grants": ["blade dance"]},
+            {"tier": 3, "name": "Lashwarden", "prereq": "10 Bloodreaver + 10 Bulwark or Oathknight", "grants": ["sunder blow"]},
+            {"tier": 3, "name": "Aegis Master", "prereq": "10 Bulwark + 10 Oathknight", "grants": ["shield wall"]},
+        ],
+    },
+    "Ashen Fist": {
+        "order": "Order of Steel",
+        "aliases": ["ashen fist", "ashenfist", "martial artist", "martialartist", "monk", "ma"],
+        "role": "Unarmed disciplinarians of breath, stance forms, and blistering hand strikes.",
+        "desc": "Ascetics of the open palm who temper bone and breath into lethal animal forms and wyrm strikes.",
+        "skills": ["attack", "unarmed strike", "focus breath", "tiger claw", "iron palm", "inner calm", "wyrm palm"],
+        "tree": [
+            {"tier": 1, "name": "Ashen Fist", "prereq": "None", "grants": ["attack", "unarmed strike", "focus breath"]},
+            {"tier": 2, "name": "Wyrmfist Disciple", "prereq": "20 levels in Ashen Fist", "grants": ["tiger claw", "iron palm"]},
+            {"tier": 2, "name": "Stillwater Mystic", "prereq": "20 levels in Ashen Fist", "grants": ["inner calm"]},
+            {"tier": 3, "name": "Crane, Viper, Tiger, and Toad Sages", "prereq": "10 levels in Wyrmfist Disciple", "grants": ["tiger claw", "iron palm"]},
+            {"tier": 3, "name": "Crescent Moon Initiate", "prereq": "10 levels in Stillwater Mystic", "grants": ["inner calm"]},
+            {"tier": 4, "name": "Wyrm Sovereign", "prereq": "Mastery across the four animal forms", "grants": ["wyrm palm"]},
+        ],
+    },
+    # ------------------------------------------------- Order of the Veil
+    "Aegisweaver": {
+        "order": "Order of the Veil",
+        "aliases": ["aegisweaver", "abjurer", "abj"],
+        "role": "Arcane wardens of reflective barriers, runic shields, and spell disruption.",
+        "desc": "Scholars of protective geometry who turn hostile sorcery aside and seal foes beneath earthen wards.",
+        "skills": ["spellcraft", "arcane light", "warding veil", "mirror barrier", "disrupt arcana", "earthbind", "runic shield"],
+        "tree": [
+            {"tier": 1, "name": "Aegisweaver", "prereq": "None", "grants": ["spellcraft", "arcane light", "warding veil"]},
+            {"tier": 2, "name": "Prism Warden", "prereq": "20 levels in Aegisweaver", "grants": ["mirror barrier"]},
+            {"tier": 2, "name": "Conduit Master", "prereq": "20 levels in Aegisweaver", "grants": ["disrupt arcana"]},
+            {"tier": 2, "name": "Earthguard", "prereq": "20 levels in Aegisweaver", "grants": ["earthbind"]},
+            {"tier": 2, "name": "Dread Herald", "prereq": "20 levels in Aegisweaver", "grants": ["disrupt arcana"]},
+            {"tier": 3, "name": "High Sentinel, Mirror Magus, Unbinder, Arch-Aegis", "prereq": "10 levels in two Tier 2 branches", "grants": ["runic shield"]},
+        ],
+    },
+    "Stormbinder": {
+        "order": "Order of the Veil",
+        "aliases": ["stormbinder", "elemental", "elementalist", "elem"],
+        "role": "Elementalists who fuse air, earth, fire, and water into magma, mist, and void.",
+        "desc": "Commanders of primal elements who hurl frost lances, volcanic stone, and chaining tempests.",
+        "skills": ["spellcraft", "fire wave", "arcane light", "cinder armor", "frost lance", "magma boulder", "mist shroud", "chain tempest"],
+        "tree": [
+            {"tier": 1, "name": "Stormbinder", "prereq": "None", "grants": ["spellcraft", "fire wave", "arcane light"]},
+            {"tier": 2, "name": "Gale, Stone, Cinder, and Tide Shapers", "prereq": "20 levels in Stormbinder", "grants": ["cinder armor", "frost lance"]},
+            {"tier": 3, "name": "Magma Shaper", "prereq": "10 Stone Shaper + 10 Cinder Shaper", "grants": ["magma boulder"]},
+            {"tier": 3, "name": "Vapor Shaper", "prereq": "10 Gale Shaper + 10 Tide Shaper", "grants": ["mist shroud"]},
+            {"tier": 4, "name": "Void Shaper", "prereq": "10 Magma Shaper + 10 Vapor Shaper", "grants": ["chain tempest"]},
+        ],
+    },
+    "Arcane Evoker": {
+        "order": "Order of the Veil",
+        "aliases": ["arcane evoker", "evoker", "mage", "sorcerer", "evo"],
+        "role": "High-output arcane artillery weaving elemental and aetheric blasts.",
+        "desc": "Scholars of pure arcane force who channel sparks, rolling fire waves, prismatic bolts, and aether surges.",
+        "skills": ["spellcraft", "spark", "fire wave", "arcane light", "prismatic bolt", "force lance", "aether surge"],
+        "tree": [
+            {"tier": 1, "name": "Arcane Evoker", "prereq": "None", "grants": ["spellcraft", "spark", "fire wave", "arcane light"]},
+            {"tier": 2, "name": "Conduit of Elements", "prereq": "20 levels in Arcane Evoker", "grants": ["prismatic bolt"]},
+            {"tier": 2, "name": "Conduit of Aether", "prereq": "20 levels in Arcane Evoker", "grants": ["force lance"]},
+            {"tier": 3, "name": "Eight Convergent Aspects (Acid, Flame, Force, Frost, Storm, Arcana, Venom, Vacuum)", "prereq": "10 Conduit of Elements + 10 Conduit of Aether", "grants": ["prismatic bolt", "force lance"]},
+            {"tier": 4, "name": "Arch-Sorcerer", "prereq": "Progressive mastery across 3 to all 8 Aspects", "grants": ["aether surge"]},
+        ],
+    },
+    "Ossuary": {
+        "order": "Order of the Veil",
+        "aliases": ["ossuary", "necromancer", "necro"],
+        "role": "Scholars of bone, grave rites, life-siphoning, and grim soul craft.",
+        "desc": "Quiet keepers of the bone halls who drain vitality from foes, shatter remains, and cloak themselves in marrow wards.",
+        "skills": ["spellcraft", "spark", "siphon life", "corpse burst", "mind rend", "bone ward", "grave rites"],
+        "tree": [
+            {"tier": 1, "name": "Ossuary", "prereq": "None", "grants": ["spellcraft", "spark", "siphon life"]},
+            {"tier": 2, "name": "Marrow Weaver", "prereq": "20 levels in Ossuary", "grants": ["bone ward"]},
+            {"tier": 2, "name": "Grave Speaker", "prereq": "20 levels in Ossuary", "grants": ["grave rites", "corpse burst"]},
+            {"tier": 2, "name": "Hex Binder", "prereq": "20 levels in Ossuary", "grants": ["mind rend"]},
+            {"tier": 3, "name": "Dread Sovereign, Ash Embalmer, Plague Scourge, Stygian Adept", "prereq": "10 levels in two Tier 2 branches", "grants": ["corpse burst", "mind rend"]},
+            {"tier": 4, "name": "Crimson Kin and Monarch of Ash", "prereq": "Mastery across Tier 3 orders", "grants": ["siphon life", "bone ward"]},
+        ],
+    },
+    "Coven of Mind": {
+        "order": "Order of the Veil",
+        "aliases": ["coven of mind", "coven", "psychic", "psychics", "witch", "warlock"],
+        "role": "Dreamweavers, telekinetics, and coven warlocks bending thought and talismans.",
+        "desc": "Seers of nocturnal visions and psychic force who pierce minds, weave aetheric shields, and unspool enemy charms.",
+        "skills": ["spellcraft", "arcane light", "clairvoyance", "aetheric shield", "mind lance", "dream of titans", "diffuse magic"],
+        "tree": [
+            {"tier": 1, "name": "Coven of Mind", "prereq": "None", "grants": ["spellcraft", "arcane light", "clairvoyance"]},
+            {"tier": 2, "name": "Dream Mystic", "prereq": "20 levels in Coven of Mind", "grants": ["dream of titans"]},
+            {"tier": 2, "name": "Force Bender", "prereq": "20 levels in Coven of Mind", "grants": ["mind lance", "aetheric shield"]},
+            {"tier": 2, "name": "Hearth Witch", "prereq": "20 levels in Coven of Mind", "grants": ["diffuse magic"]},
+            {"tier": 3, "name": "Cauldron Sage, Dreamweaver, Mind Sovereign, Night Watcher", "prereq": "10 levels in two Tier 2 branches", "grants": ["dream of titans", "diffuse magic"]},
+        ],
+    },
+    # ------------------------------------------------- Order of Dawn and Dusk
+    "Dawnweaver": {
+        "order": "Order of Dawn and Dusk",
+        "aliases": ["dawnweaver", "cleric", "weaver", "priest", "healer"],
+        "role": "Radiance-sworn healers, confessors, and templars who mend and ward.",
+        "desc": "Servants of the dawn who knit torn flesh, raise sunlit shields, and call down radiant judgment.",
+        "skills": ["mace mastery", "minor heal", "sanctify", "arcane light", "sunlit mend", "radiant ward", "cleanse spirit", "dawn judgment"],
+        "tree": [
+            {"tier": 1, "name": "Dawnweaver", "prereq": "None", "grants": ["mace mastery", "minor heal", "sanctify", "arcane light"]},
+            {"tier": 2, "name": "Oath Confessor", "prereq": "20 levels in Dawnweaver", "grants": ["cleanse spirit"]},
+            {"tier": 2, "name": "Sun Mender", "prereq": "20 levels in Dawnweaver", "grants": ["sunlit mend"]},
+            {"tier": 2, "name": "Vow Martyr", "prereq": "20 levels in Dawnweaver", "grants": ["radiant ward"]},
+            {"tier": 3, "name": "Living Avatar, Banisher, Shield of Dawn, Sun Templar", "prereq": "10 levels in two Tier 2 branches", "grants": ["dawn judgment"]},
+            {"tier": 4, "name": "High Prelate", "prereq": "Mastery across Tier 3 branches", "grants": ["sunlit mend", "dawn judgment"]},
+        ],
+    },
+    "Inquisitor of Dusk": {
+        "order": "Order of Dawn and Dusk",
+        "aliases": ["inquisitor of dusk", "inquisitor", "unraveller", "unraveler", "dusk"],
+        "role": "Stern zealots who brand foes with penance, flay spirits, and trade blood for ruin.",
+        "desc": "Judges of the twilight cloister who scour enemies with dusk brands, blood tithes, and unyielding iron penance.",
+        "skills": ["mace mastery", "sanctify", "dusk brand", "soul flay", "blood tithe", "anathema", "iron penance"],
+        "tree": [
+            {"tier": 1, "name": "Inquisitor of Dusk", "prereq": "None", "grants": ["mace mastery", "sanctify", "dusk brand"]},
+            {"tier": 2, "name": "Pain Binder", "prereq": "20 levels in Inquisitor of Dusk", "grants": ["iron penance"]},
+            {"tier": 2, "name": "Hex Tormentor", "prereq": "20 levels in Inquisitor of Dusk", "grants": ["soul flay"]},
+            {"tier": 2, "name": "Blood Offerer", "prereq": "20 levels in Inquisitor of Dusk", "grants": ["blood tithe"]},
+            {"tier": 3, "name": "Votaries of Shadows, Iron, Ash, and Ruin", "prereq": "10 levels in two or three Tier 2 branches", "grants": ["anathema"]},
+        ],
+    },
+    # ------------------------------------------------- Order of Shadows
+    "Gilded Troupe": {
+        "order": "Order of Shadows",
+        "aliases": ["gilded troupe", "troupe", "acrobat", "bard", "minstrel"],
+        "role": "Nimble performers, brawlers, and balladeers whose songs rally and unsettle.",
+        "desc": "Tumbling duelists and silver-tongued minstrels who weave acrobatic footwork with inspiring warsongs.",
+        "skills": ["attack", "dodge", "troupe stance", "warsong", "hymn of clarity", "glory ballad", "limber grace"],
+        "tree": [
+            {"tier": 1, "name": "Gilded Troupe", "prereq": "None", "grants": ["attack", "dodge", "troupe stance"]},
+            {"tier": 2, "name": "Balladeer", "prereq": "20 levels in Gilded Troupe", "grants": ["warsong", "hymn of clarity"]},
+            {"tier": 2, "name": "Blade Juggler", "prereq": "20 levels in Gilded Troupe", "grants": ["limber grace"]},
+            {"tier": 2, "name": "Alley Brawler", "prereq": "20 levels in Gilded Troupe", "grants": ["troupe stance"]},
+            {"tier": 3, "name": "Standard Bearer, Tavern Keeper, Court Minstrel", "prereq": "10 levels in two Tier 2 branches", "grants": ["glory ballad"]},
+            {"tier": 4, "name": "Master Gleeman and Grand Troubadour", "prereq": "10 levels in all three Tier 3 branches", "grants": ["warsong", "glory ballad"]},
+        ],
+    },
+    "Nightblade": {
+        "order": "Order of Shadows",
+        "aliases": ["nightblade", "rogue", "lurker", "thief", "assassin"],
+        "role": "Shadow-walkers, venom brewers, and sudden assassins striking from ambush.",
+        "desc": "Swift shadows who slip behind unguarded foes to deliver devastating backstabs, venom coats, and throat strikes.",
+        "skills": ["attack", "dodge", "backstab", "shadowstep", "venom coat", "honed eye", "throat strike"],
+        "tree": [
+            {"tier": 1, "name": "Nightblade", "prereq": "None", "grants": ["attack", "dodge", "backstab"]},
+            {"tier": 2, "name": "Whisper Assassin", "prereq": "20 levels in Nightblade", "grants": ["throat strike"]},
+            {"tier": 2, "name": "Venom Brewer", "prereq": "20 levels in Nightblade", "grants": ["venom coat"]},
+            {"tier": 2, "name": "Alley Brawler", "prereq": "20 levels in Nightblade", "grants": ["honed eye"]},
+            {"tier": 2, "name": "Veil Trickster", "prereq": "20 levels in Nightblade", "grants": ["shadowstep"]},
+            {"tier": 3, "name": "Shadow Disciple, Silent Hand, Tavern Keeper, Master Assassin", "prereq": "10 levels in two Tier 2 branches", "grants": ["throat strike", "shadowstep"]},
+        ],
+    },
+    # ------------------------------------------------- Order of the Wild
+    "Grovekeeper": {
+        "order": "Order of the Wild",
+        "aliases": ["grovekeeper", "druid", "grove"],
+        "role": "Custodians of stone, soil, herbs, and storm channeling the living earth.",
+        "desc": "Wardens of ancient roots who hurl stone, summon tempests, harden flesh like granite, and mend with earthen warmth.",
+        "skills": ["mace mastery", "minor heal", "earthen touch", "hurl boulder", "call tempest", "stone skin", "wild harmony"],
+        "tree": [
+            {"tier": 1, "name": "Grovekeeper", "prereq": "None", "grants": ["mace mastery", "minor heal", "earthen touch"]},
+            {"tier": 2, "name": "Beast Speaker", "prereq": "20 levels in Grovekeeper", "grants": ["wild harmony"]},
+            {"tier": 2, "name": "Root Herbalist", "prereq": "20 levels in Grovekeeper", "grants": ["earthen touch"]},
+            {"tier": 2, "name": "Sky Watcher", "prereq": "20 levels in Grovekeeper", "grants": ["call tempest"]},
+            {"tier": 3, "name": "Stone Adept", "prereq": "10 Beast Speaker + 10 Sky Watcher", "grants": ["hurl boulder", "stone skin"]},
+            {"tier": 3, "name": "Soil Shaman", "prereq": "10 Beast Speaker + 10 Root Herbalist", "grants": ["wild harmony"]},
+            {"tier": 4, "name": "Deep Earth Chanter", "prereq": "10 Stone Adept + 10 Soil Shaman", "grants": ["call tempest", "stone skin"]},
+        ],
+    },
+    "Skinchanger": {
+        "order": "Order of the Wild",
+        "aliases": ["skinchanger", "shapeshifter", "shifter"],
+        "role": "Primal shapeshifters calling upon lupine, ursine, feline, avian, and wyrm forms.",
+        "desc": "Fierce changelings who rend prey with feral claws, savage bites, and caustic wyrm breath.",
+        "skills": ["attack", "dodge", "feral claw", "rending bite", "beast shift", "caustic gale", "predator instinct"],
+        "tree": [
+            {"tier": 1, "name": "Skinchanger", "prereq": "None", "grants": ["attack", "dodge", "feral claw"]},
+            {"tier": 2, "name": "Beast Speaker", "prereq": "20 levels in Skinchanger", "grants": ["predator instinct"]},
+            {"tier": 2, "name": "Feral Aspect", "prereq": "20 levels in Skinchanger", "grants": ["beast shift"]},
+            {"tier": 2, "name": "Savage Fang", "prereq": "20 levels in Skinchanger", "grants": ["rending bite"]},
+            {"tier": 3, "name": "Pack Mender, Pack Trainer, Alpha Beast", "prereq": "10 levels in two Tier 2 branches", "grants": ["beast shift", "rending bite"]},
+            {"tier": 4, "name": "Wyrm Aspect", "prereq": "Mastery across Tier 3 forms", "grants": ["caustic gale"]},
+        ],
+    },
+    "Sylvan Warden": {
+        "order": "Order of the Wild",
+        "aliases": ["sylvan warden", "woodsman", "ranger", "sylvan", "warden"],
+        "role": "Woodland rangers who infuse steel with ember and storm and bind foes in roots.",
+        "desc": "Tireless scouts of the deep boughs who lash out with whirling branches, snare foes in willow roots, and channel storm infusions.",
+        "skills": ["attack", "dodge", "willow roots", "whirling boughs", "ember infusion", "storm infusion", "pathfinder"],
+        "tree": [
+            {"tier": 1, "name": "Sylvan Warden", "prereq": "None", "grants": ["attack", "dodge", "willow roots"]},
+            {"tier": 2, "name": "Beast Speaker", "prereq": "20 levels in Sylvan Warden", "grants": ["pathfinder"]},
+            {"tier": 2, "name": "Root Herbalist", "prereq": "20 levels in Sylvan Warden", "grants": ["ember infusion"]},
+            {"tier": 2, "name": "Bough Guard", "prereq": "20 levels in Sylvan Warden", "grants": ["whirling boughs"]},
+            {"tier": 2, "name": "Glade Ward", "prereq": "20 levels in Sylvan Warden", "grants": ["storm infusion"]},
+            {"tier": 3, "name": "Grove Protector, Canopy Scout, Pack Trainer", "prereq": "10 levels in two Tier 2 branches", "grants": ["ember infusion", "storm infusion"]},
+            {"tier": 4, "name": "Timber Sovereign", "prereq": "10 Grove Protector + 10 Canopy Scout", "grants": ["whirling boughs"]},
+        ],
+    },
+}
+
+GUILD_ORDER = [
+    "Adventurer",
+    "Ironbound", "Ashen Fist",
+    "Aegisweaver", "Stormbinder", "Arcane Evoker", "Ossuary", "Coven of Mind",
+    "Dawnweaver", "Inquisitor of Dusk",
+    "Gilded Troupe", "Nightblade",
+    "Grovekeeper", "Skinchanger", "Sylvan Warden",
+]
+PLAYABLE_GUILDS = [g for g in GUILD_ORDER if g != "Adventurer"]
+
+
+# ------------------------------------------------------------ abilities catalogue
+ABILITIES = {
+    # --- Core skills (kept verbatim for full backward compatibility)
+    "attack": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+               "desc": "Melee weapon mastery. Raises your chance to hit and the damage of every blow."},
+    "parry": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+              "desc": "Defensive deflection. Sometimes turns an incoming blow aside with your weapon."},
+    "cleave": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.5,
+               "desc": "A heavy two-handed strike that bites deep. Use: cleave <monster>."},
+    "dodge": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+              "desc": "Footwork and instinct. Gives you extra evasion against monster attacks."},
+    "backstab": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.8, "ambush": True,
+                 "desc": "A vicious opening strike from surprise, often a critical hit. Use: backstab <monster>."},
+    "mace mastery": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+                     "desc": "Blunt weapon mastery. Adds damage to every melee blow, more with a mace, hammer or staff."},
+    "spellcraft": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+                   "desc": "Arcane discipline. Boosts spell damage and lowers the spell point cost of your spells."},
+
+    # --- Core starter spells
+    "spark": {"kind": "spell", "origin": "main", "style": "attack", "cost": 4, "low": 6, "high": 10,
+              "chant": "sil ven ori", "flourish": "A bright spark of arcane force leaps from your fingertips!",
+              "aliases": ["sparks"],
+              "desc": "A bright bead of arcane force leaps from your fingertips and bursts against one foe."},
+    "fire wave": {"kind": "spell", "origin": "main", "style": "aoe", "cost": 10, "low": 9, "high": 14,
+                  "chant": "fieir pahr too", "flourish": "You make the air CLAP with arcane magic!",
+                  "aliases": ["firewave", "fire", "wave", "fw"],
+                  "desc": "A rolling sheet of flame sweeps the room, searing your chosen foe or every hostile monster near you."},
+    "minor heal": {"kind": "spell", "origin": "main", "style": "heal", "cost": 6, "low": 10, "high": 16,
+                   "chant": "ver solis mend", "flourish": "Warm amber light knits your wounds.",
+                   "aliases": ["heal", "minorheal"],
+                   "desc": "A gentle warmth knits torn flesh and steadies the breath, restoring a portion of your hit points."},
+    "arcane light": {"kind": "spell", "origin": "main", "style": "light", "cost": 3, "low": 0, "high": 0,
+                     "chant": "lumos verin", "flourish": "A pale lantern-mote gathers above your shoulder.",
+                     "aliases": ["light", "arcanelight"],
+                     "desc": "A floating mote of pale lantern-light gathers about you, brightening the dark and sharpening your spells."},
+    "sanctify": {"kind": "spell", "origin": "main", "style": "ward", "cost": 8, "low": 0, "high": 0,
+                 "chant": "lux aegis dawn", "flourish": "A holy ward settles over you like warm dawn light.",
+                 "aliases": ["sanct", "ward"],
+                 "desc": "A holy ward settles over you like warm dawn light, softening the blows of your enemies for a time."},
+
+    # --- Ironbound & Ashen Fist skills
+    "iron stance": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+                    "desc": "Grounded martial posture that bolsters parry and softens incoming blows."},
+    "sunder blow": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.65,
+                    "desc": "A bone-rattling overhead blow that cracks guard and armor. Use: use sunder blow <monster>."},
+    "war cry": {"kind": "skill", "origin": "main", "style": "buff", "cost": 0, "power": 1.0,
+                "desc": "A thunderous battle shout that steels your nerves and restores vigor. Use: use war cry."},
+    "shield wall": {"kind": "skill", "origin": "main", "style": "ward", "cost": 0, "power": 1.0,
+                    "desc": "Brace behind steel to turn away incoming strikes for a time. Use: use shield wall."},
+    "blade dance": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.75,
+                    "desc": "A whirling sequence of steel arcs that slices deep. Use: use blade dance <monster>."},
+    "unarmed strike": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+                       "desc": "Hardened fists and palms that turn bare-handed blows into lethal strikes."},
+    "focus breath": {"kind": "skill", "origin": "main", "style": "buff", "cost": 0, "power": 1.0,
+                     "desc": "Draw breath to center your spirit and knit light wounds. Use: use focus breath."},
+    "tiger claw": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.6,
+                   "desc": "A raking feline strike aimed at vulnerable joints. Use: use tiger claw <monster>."},
+    "iron palm": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.7,
+                  "desc": "A resonant palm thrust that rattles bone through armor. Use: use iron palm <monster>."},
+    "inner calm": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+                   "desc": "Stillwater discipline that sharpens evasion and steadies combat tempo."},
+    "wyrm palm": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.95,
+                  "desc": "A blistering master strike carrying the shockwave of a dragon's roar. Use: use wyrm palm <monster>."},
+
+    # --- Aegisweaver, Stormbinder, Arcane Evoker, Ossuary, Coven of Mind spells
+    "warding veil": {"kind": "spell", "origin": "main", "style": "ward", "cost": 7,
+                     "chant": "velum aegis", "flourish": "A translucent veil of runes wraps around your shoulders.",
+                     "desc": "Weaves a shimmering arcane veil that blunts incoming blows."},
+    "mirror barrier": {"kind": "spell", "origin": "main", "style": "ward", "cost": 10,
+                       "chant": "speculum arcanum", "flourish": "Glass-bright wards orbit you like mirrored shards.",
+                       "desc": "Raises a reflective barrier that absorbs heavy punishment."},
+    "disrupt arcana": {"kind": "spell", "origin": "main", "style": "attack", "cost": 8, "low": 10, "high": 15,
+                       "chant": "frangere nexus", "flourish": "A jagged pulse of unbinding force snaps outward!",
+                       "desc": "Tears at a foe's magical essence with a sharp bolt of disruption."},
+    "earthbind": {"kind": "spell", "origin": "main", "style": "attack", "cost": 9, "low": 11, "high": 16,
+                  "chant": "terra vinculum", "flourish": "Crag-stones erupt around your foe's feet!",
+                  "desc": "Calls up crushing stone tendrils to bruise and anchor a single foe."},
+    "runic shield": {"kind": "spell", "origin": "main", "style": "ward", "cost": 11,
+                     "chant": "sigillum ferri", "flourish": "An interlocking ring of iron-bright runes locks into place.",
+                     "desc": "Forges an arch-aegis of layered runes around your body."},
+    "cinder armor": {"kind": "spell", "origin": "main", "style": "ward", "cost": 8,
+                     "chant": "cinis lorica", "flourish": "A mantle of glowing embers settles over your cloak.",
+                     "desc": "Cloaks you in a crackling shell of living cinders."},
+    "frost lance": {"kind": "spell", "origin": "main", "style": "attack", "cost": 7, "low": 9, "high": 15,
+                    "chant": "glacies hasta", "flourish": "A spear of rime-white ice streaks from your outstretched palm!",
+                    "desc": "Hurls a razor-edged lance of winter frost at one foe."},
+    "magma boulder": {"kind": "spell", "origin": "main", "style": "attack", "cost": 12, "low": 14, "high": 21,
+                      "chant": "ignis petra", "flourish": "A molten sphere of volcanic stone hurtles forward!",
+                      "desc": "Fuses earth and fire into a searing volcanic boulder."},
+    "mist shroud": {"kind": "spell", "origin": "main", "style": "ward", "cost": 9,
+                    "chant": "nebula velum", "flourish": "Cool silver mist coils around your silhouette.",
+                    "desc": "Blurs your outline in swirling vapor, turning strikes aside."},
+    "chain tempest": {"kind": "spell", "origin": "main", "style": "aoe", "cost": 14, "low": 13, "high": 20,
+                      "chant": "fulgur catenam", "flourish": "Forked arcs of violet lightning leap across the room!",
+                      "desc": "Unleashes a roaring elemental storm that strikes every hostile foe nearby."},
+    "prismatic bolt": {"kind": "spell", "origin": "main", "style": "attack", "cost": 8, "low": 10, "high": 16,
+                       "chant": "prisma sagitta", "flourish": "A multi-hued lance of pure evocation streaks forth!",
+                       "desc": "Fires a refracted bolt cycling through flame, frost, and storm."},
+    "force lance": {"kind": "spell", "origin": "main", "style": "attack", "cost": 11, "low": 13, "high": 19,
+                    "chant": "vis aetheris", "flourish": "A colorless spear of raw kinetic force slams into your foe!",
+                    "desc": "Drives an unstoppable lance of compressed aether through a target."},
+    "aether surge": {"kind": "spell", "origin": "main", "style": "buff", "cost": 4,
+                     "chant": "aether renascor", "flourish": "A bright tide of arcane clarity floods your veins.",
+                     "desc": "Draws ambient aether back into your spirit, steadying health and focus."},
+    "siphon life": {"kind": "spell", "origin": "main", "style": "drain", "cost": 9, "low": 9, "high": 15,
+                    "chant": "vita haurio", "flourish": "A pallid thread of crimson vitality coils back into your palm.",
+                    "desc": "Drains a foe's life force to knit your own wounds."},
+    "corpse burst": {"kind": "spell", "origin": "main", "style": "aoe", "cost": 12, "low": 12, "high": 18,
+                     "chant": "ossa fractura", "flourish": "A grim concussive wave of grave-ash tears through the room!",
+                     "desc": "Detonates lingering grave resonance against every hostile creature present."},
+    "mind rend": {"kind": "spell", "origin": "main", "style": "attack", "cost": 10, "low": 12, "high": 18,
+                  "chant": "mens scindo", "flourish": "An unseen spike of cold dread pierces your enemy's skull.",
+                  "desc": "Lacerates a foe's thoughts with ruthless necromantic focus."},
+    "bone ward": {"kind": "spell", "origin": "main", "style": "ward", "cost": 9,
+                  "chant": "ossea murus", "flourish": "Pale splinters of spectral marrow knit into a ribs-like shield.",
+                  "desc": "Surrounds you with a rattling bulwark of conjured bone."},
+    "grave rites": {"kind": "spell", "origin": "main", "style": "buff", "cost": 6,
+                    "chant": "requiem umbra", "flourish": "Cold lantern-smoke curls around you, restoring dark vigor.",
+                    "desc": "Performs a quiet ossuary rite that restores vitality."},
+    "clairvoyance": {"kind": "spell", "origin": "main", "style": "buff", "cost": 5,
+                     "chant": "oculus mentis", "flourish": "Your inner sight widens, clarifying every shadow nearby.",
+                     "desc": "Sharpens psychic awareness and steadies your composure."},
+    "aetheric shield": {"kind": "spell", "origin": "main", "style": "ward", "cost": 9,
+                        "chant": "scutum mentis", "flourish": "A taut dome of telekinetic pressure hums around you.",
+                        "desc": "Bends kinetic force into a resilient psychic barrier."},
+    "mind lance": {"kind": "spell", "origin": "main", "style": "attack", "cost": 9, "low": 11, "high": 17,
+                   "chant": "cuspis psychis", "flourish": "A needle of white-hot thought drives straight into your foe!",
+                   "desc": "Impales a single target with focused telekinetic will."},
+    "dream of titans": {"kind": "spell", "origin": "main", "style": "buff", "cost": 8,
+                        "chant": "somnium gigantum", "flourish": "Ancient dream-strength surges through your limbs.",
+                        "desc": "Channels titanic dream-vitality to mend and fortify you."},
+    "diffuse magic": {"kind": "spell", "origin": "main", "style": "attack", "cost": 8, "low": 10, "high": 15,
+                      "chant": "solvere arcanum", "flourish": "A rippling wave of coven silver unravels hostile energy!",
+                      "desc": "Strikes a target with unraveling coven force."},
+
+    # --- Dawnweaver & Inquisitor of Dusk spells
+    "sunlit mend": {"kind": "spell", "origin": "main", "style": "heal", "cost": 10, "low": 18, "high": 28,
+                    "chant": "solis sanitas", "flourish": "Golden warmth pours over you like morning light.",
+                    "desc": "Calls down rich sunlit healing to restore substantial hit points."},
+    "radiant ward": {"kind": "spell", "origin": "main", "style": "ward", "cost": 10,
+                     "chant": "corona fidei", "flourish": "A halo of steady dawn-fire shields your frame.",
+                     "desc": "Surrounds you in consecrated radiance that blunts enemy blows."},
+    "cleanse spirit": {"kind": "spell", "origin": "main", "style": "heal", "cost": 7, "low": 12, "high": 19,
+                       "chant": "purga anima", "flourish": "A cool breeze of chapel incense washes fatigue away.",
+                       "desc": "Purifies spirit and body, restoring health and calm."},
+    "dawn judgment": {"kind": "spell", "origin": "main", "style": "attack", "cost": 11, "low": 13, "high": 20,
+                      "chant": "judicium lucis", "flourish": "A pillar of incandescent dawn light crashes downward!",
+                      "desc": "Smites a single foe with unforgiving sunlit radiance."},
+    "dusk brand": {"kind": "spell", "origin": "main", "style": "attack", "cost": 7, "low": 9, "high": 15,
+                   "chant": "nota vesperi", "flourish": "A smoldering sigil of dusk sears across your foe!",
+                   "desc": "Marks a target with a burning brand of twilight judgment."},
+    "soul flay": {"kind": "spell", "origin": "main", "style": "attack", "cost": 11, "low": 13, "high": 19,
+                  "chant": "anima flagella", "flourish": "Violet lashes of dusk light scourge your enemy!",
+                  "desc": "Scourges a target's spirit with relentless inquisitorial power."},
+    "blood tithe": {"kind": "spell", "origin": "main", "style": "drain", "cost": 9, "low": 10, "high": 16,
+                    "chant": "sanguis decima", "flourish": "Dark penitential fire draws strength from your foe into you.",
+                    "desc": "Exacts a crimson tithe, wounding a foe to restore your own health."},
+    "anathema": {"kind": "spell", "origin": "main", "style": "aoe", "cost": 13, "low": 12, "high": 19,
+                 "chant": "maledictio vesperi", "flourish": "A booming decree of dusk shakes the stones underfoot!",
+                 "desc": "Pronounces ruin upon every hostile creature in the room."},
+    "iron penance": {"kind": "spell", "origin": "main", "style": "ward", "cost": 9,
+                     "chant": "ferrum paenitentia", "flourish": "Stern iron-gray light hardens around your shoulders.",
+                     "desc": "Turns suffering into resolve, softening incoming blows."},
+
+    # --- Gilded Troupe & Nightblade skills/songs
+    "troupe stance": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+                      "desc": "Balanced acrobatic footing that heightens dodge and deft movement."},
+    "warsong": {"kind": "spell", "origin": "main", "style": "buff", "cost": 6,
+                "chant": "cantus ferri", "flourish": "Your ringing battle ballad lifts your heart and steadies your sword arm!",
+                "desc": "A stirring ballad that restores vigor and steel resolve."},
+    "hymn of clarity": {"kind": "spell", "origin": "main", "style": "heal", "cost": 7, "low": 12, "high": 18,
+                        "chant": "hymnus lucidus", "flourish": "Clear notes echo through the air, knitting your breath and wounds.",
+                        "desc": "A lyrical hymn that mends weariness and light wounds."},
+    "glory ballad": {"kind": "spell", "origin": "main", "style": "ward", "cost": 8,
+                     "chant": "gloria cantata", "flourish": "An inspiring refrain surrounds you with bold poise.",
+                     "desc": "Rallies your spirit with legendary verse, turning aside blows."},
+    "limber grace": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+                     "desc": "Supple tumbling reflexes that add steady evasion in combat."},
+    "shadowstep": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.65,
+                   "desc": "Slip through the dim edge of sight to strike an exposed flank. Use: use shadowstep <monster>."},
+    "venom coat": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.55,
+                   "desc": "Lash out with a venom-slick blade that bites deep. Use: use venom coat <monster>."},
+    "honed eye": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+                  "desc": "Razor-sharp perception that improves accuracy and critical openings."},
+    "throat strike": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.85,
+                      "desc": "A lethal, surgical lunge aimed at a foe's weakest point. Use: use throat strike <monster>."},
+
+    # --- Grovekeeper, Skinchanger, Sylvan Warden abilities
+    "earthen touch": {"kind": "spell", "origin": "main", "style": "heal", "cost": 8, "low": 14, "high": 22,
+                      "chant": "terra tactus", "flourish": "Deep moss-cool vitality rises from the ground into your limbs.",
+                      "desc": "Draws quiet restorative strength from soil and root."},
+    "hurl boulder": {"kind": "spell", "origin": "main", "style": "attack", "cost": 9, "low": 11, "high": 17,
+                     "chant": "saxum jacio", "flourish": "A jagged slab of granite tears free and slams into your foe!",
+                     "desc": "Launches a heavy stone boulder with crushing earth magic."},
+    "call tempest": {"kind": "spell", "origin": "main", "style": "aoe", "cost": 13, "low": 12, "high": 19,
+                     "chant": "procella veni", "flourish": "Thunder cracks overhead as gale and hail sweep the room!",
+                     "desc": "Summons a localized storm that batters every hostile foe nearby."},
+    "stone skin": {"kind": "spell", "origin": "main", "style": "ward", "cost": 9,
+                   "chant": "cutis lapidis", "flourish": "Your skin takes on the slate-gray resilience of riverbed stone.",
+                   "desc": "Hardens your body against blades and claws."},
+    "wild harmony": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+                     "desc": "Attunement with the living wild that sharpens both spell and staff."},
+    "feral claw": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.55,
+                   "desc": "A savage sweeping rake with shifted claws. Use: use feral claw <monster>."},
+    "rending bite": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.75,
+                     "desc": "Lunges forward with lupine jaws to tear deep. Use: use rending bite <monster>."},
+    "beast shift": {"kind": "skill", "origin": "main", "style": "ward", "cost": 0, "power": 1.0,
+                    "desc": "Assume a thickened ursine hide that shrugs off punishment. Use: use beast shift."},
+    "caustic gale": {"kind": "spell", "origin": "main", "style": "aoe", "cost": 12, "low": 12, "high": 18,
+                     "chant": "draco halitus", "flourish": "An acrid, emerald wind rolls across every enemy before you!",
+                     "desc": "Exhales a wyrm-born gust of caustic vapor across the room."},
+    "predator instinct": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+                          "desc": "Hunter's reflexes that heighten both evasion and melee ferocity."},
+    "willow roots": {"kind": "spell", "origin": "main", "style": "attack", "cost": 8, "low": 10, "high": 15,
+                     "chant": "salix radix", "flourish": "Tough, whipping roots burst from the floor to snare your foe!",
+                     "desc": "Calls up lashing woodland roots to bruise and bind a target."},
+    "whirling boughs": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.65,
+                        "desc": "A sweeping woodland flourish that batters an enemy back. Use: use whirling boughs <monster>."},
+    "ember infusion": {"kind": "spell", "origin": "main", "style": "attack", "cost": 9, "low": 11, "high": 17,
+                       "chant": "ignis infusio", "flourish": "Crackling hearth-flame arcs from your weapon into your foe!",
+                       "desc": "Channels woodland ember force into a searing burst."},
+    "storm infusion": {"kind": "spell", "origin": "main", "style": "attack", "cost": 10, "low": 12, "high": 18,
+                       "chant": "tonitrus infusio", "flourish": "Bright lightning snaps along your forearm and strikes home!",
+                       "desc": "Channels crackling sky-fire into a blistering shock."},
+    "pathfinder": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+                   "desc": "Woodland instinct that improves footing, dodge, and precision."},
+
+    # --- Special Quest-Locked Abilities (scaffolding hooks)
+    "sunfire lance": {"kind": "spell", "origin": "quest", "style": "attack", "cost": 12, "low": 16, "high": 24,
+                      "chant": "solis hasta", "flourish": "A blinding spear of solar fire tears across the chamber!",
+                      "source_note": "Quest unlock: Trials of the Sunken Spire",
+                      "desc": "A forbidden solar incantation earned only through ancient questing."},
+    "oathbreaker ward": {"kind": "spell", "origin": "quest", "style": "ward", "cost": 10,
+                         "chant": "foedus fractum", "flourish": "Obsidian ribbons of sworn defiance coil about you.",
+                         "source_note": "Quest unlock: The Oathbreaker's Vault",
+                         "desc": "A defiant ward granted only to those who survive the Oathbreaker's trial."},
+    "whisper of the old city": {"kind": "skill", "origin": "quest", "style": "strike", "cost": 0, "power": 1.9,
+                                "source_note": "Quest unlock: Secrets of Old Red Dragon City",
+                                "desc": "A forgotten street-fighter's feint passed down in the old ruins."},
+    "wyrmscale fortitude": {"kind": "skill", "origin": "quest", "style": "passive", "cost": 0, "power": 1.0,
+                            "source_note": "Quest unlock: The Wyrm's Crucible",
+                            "desc": "Hardens skin and nerve against lethal blows."},
+
+    # --- Special Item-Bound Abilities (scaffolding hooks)
+    "blink step": {"kind": "spell", "origin": "item", "style": "buff", "cost": 6,
+                   "chant": "passus lucis", "flourish": "You flicker half a pace through lantern-light, shrugging off fatigue.",
+                   "source_note": "Item-bound: Boots of the Flickering Lantern",
+                   "desc": "A swift displacement charm usable only while wearing its bound boots."},
+    "ashen siphon": {"kind": "spell", "origin": "item", "style": "drain", "cost": 10, "low": 12, "high": 19,
+                     "chant": "cinis haurio", "flourish": "Gray sparks leap from the Ashen Signet, draining your foe.",
+                     "source_note": "Item-bound: Ashen Signet",
+                     "desc": "A life-drinking signet spell that vanishes the instant the ring is removed."},
+
+    # --- Special One-of-a-Kind Realm Relics (single holder at a time)
+    "crown of the red dragon": {"kind": "spell", "origin": "unique", "style": "aoe", "cost": 15, "low": 18, "high": 28,
+                                "chant": "draco ruber imperat", "flourish": "A phantom crown of crimson fire blazes above your brow!",
+                                "source_note": "One-of-a-kind realm relic: only one adventurer in the world may hold it at a time.",
+                                "desc": "Calls down the sovereign breath of the Red Dragon upon every hostile foe in sight."},
+    "eye of the eclipsed sun": {"kind": "spell", "origin": "unique", "style": "attack", "cost": 14, "low": 20, "high": 30,
+                                "chant": "sol obscuratus", "flourish": "A ring of black-gold fire opens in the air and sears your foe!",
+                                "source_note": "One-of-a-kind realm relic: stealable and requires active use to retain.",
+                                "desc": "Unleashes an eclipsed solar beam known to only one soul across the realm."},
+}
+
+ABILITY_ORDER = list(ABILITIES.keys())
+
+ABILITY_ALIASES = {
+    "mace": "mace mastery", "maces": "mace mastery", "macemastery": "mace mastery",
+    "firewave": "fire wave", "fire": "fire wave", "fw": "fire wave",
+    "heal": "minor heal", "minorheal": "minor heal",
+    "light": "arcane light", "arcanelight": "arcane light",
+    "spell craft": "spellcraft", "back stab": "backstab",
+    "sunder": "sunder blow", "warcry": "war cry", "shieldwall": "shield wall",
+    "bladedance": "blade dance", "unarmed": "unarmed strike",
+    "tiger": "tiger claw", "ironpalm": "iron palm", "wyrmpalm": "wyrm palm",
+    "frost": "frost lance", "magma": "magma boulder", "tempest": "chain tempest",
+    "prismatic": "prismatic bolt", "forcelance": "force lance", "siphon": "siphon life",
+    "corpse": "corpse burst", "mindrend": "mind rend", "mindlance": "mind lance",
+    "sunlit": "sunlit mend", "judgment": "dawn judgment", "duskbrand": "dusk brand",
+    "soulflay": "soul flay", "bloodtithe": "blood tithe", "throat": "throat strike",
+    "boulder": "hurl boulder", "stoneskin": "stone skin", "claw": "feral claw",
+    "bite": "rending bite", "roots": "willow roots", "boughs": "whirling boughs",
+}
+
+# In-memory registry of single-holder unique realm abilities (persisted via Evennia ServerConfig when available).
+_UNIQUE_HOLDERS = {}
+
+
+# ------------------------------------------------------------ lookups & views
+def resolve_guild(name):
+    """Resolve a guild name, legacy starter class, or alias to its canonical guild key."""
+    text = " ".join((name or "").strip().lower().replace("_", " ").split())
+    if not text:
+        return None
+    if text in LEGACY_CLASS_MAP:
+        return LEGACY_CLASS_MAP[text]
+    for gname in GUILD_ORDER:
+        if gname.lower() == text:
+            return gname
+    for gname in GUILD_ORDER:
+        if text in GUILDS[gname].get("aliases", []):
+            return gname
+    hits = [gname for gname in GUILD_ORDER if gname.lower().startswith(text)]
+    if len(hits) == 1:
+        return hits[0]
+    alias_hits = [gname for gname in GUILD_ORDER if any(a.startswith(text) for a in GUILDS[gname].get("aliases", []))]
+    uniq = list(dict.fromkeys(alias_hits))
+    if len(uniq) == 1:
+        return uniq[0]
+    return None
+
+
+def quest_abilities(char):
+    raw = char.attributes.get("quest_abilities") or []
+    return [k for k in raw if k in ABILITIES and ABILITIES[k]["origin"] == "quest"]
+
+
+def item_abilities(char):
+    found = []
+    for obj in getattr(char, "contents", []) or []:
+        if getattr(obj.db, "worn", False) or getattr(obj.db, "wielded", False):
+            grants = getattr(obj.db, "grants_ability", None)
+            if isinstance(grants, str) and grants in ABILITIES and grants not in found:
+                found.append(grants)
+            elif isinstance(grants, (list, tuple)):
+                for g in grants:
+                    if g in ABILITIES and g not in found:
+                        found.append(g)
+    return found
+
+
+def unique_holder(key):
+    return _UNIQUE_HOLDERS.get(key)
+
+
+def claim_unique_ability(char, key):
+    if key not in ABILITIES or ABILITIES[key]["origin"] != "unique":
+        return False
+    _UNIQUE_HOLDERS[key] = char.key
+    return True
+
+
+def unique_abilities(char):
+    return [k for k, holder in _UNIQUE_HOLDERS.items() if holder == char.key and k in ABILITIES]
+
+
+def guilds_roster_text():
+    lines = [
+        "The Five Alpha Orders and Fourteen Guilds of Reddragon",
+        "=" * 72,
+    ]
+    for order_name, order_desc in ALPHA_ORDERS:
+        lines.append("")
+        lines.append("%s (%s)" % (order_name, order_desc))
+        for gname in PLAYABLE_GUILDS:
+            spec = GUILDS[gname]
+            if spec["order"] != order_name:
+                continue
+            starter = ""
+            for leg, canon in LEGACY_CLASS_MAP.items():
+                if canon == gname:
+                    starter = " [alias: %s]" % leg
+                    break
+            lines.append("  %-19s %s%s" % (gname, spec["role"], starter))
+    lines.append("")
+    lines.append("Inspect any guild's full tree with: guild <name>")
+    lines.append("Join a guild at the Adventurers' Guild Entrance with: join <name> (or class <name>)")
+    lines.append("Respec into another guild anytime with: reincarnate <name>")
+    return "\n".join(lines)
+
+
+def guild_detail_text(guild_name):
+    gname = resolve_guild(guild_name)
+    if not gname:
+        return None
+    spec = GUILDS[gname]
+    lines = [
+        "%s (%s)" % (gname, spec["order"]),
+        "=" * 72,
+        spec["desc"],
+        "",
+        "Guild Progression Tree:",
+    ]
+    for node in spec["tree"]:
+        grants = ", ".join(node["grants"])
+        lines.append("  Tier %d | %-28s | Prereq: %s" % (node["tier"], node["name"], node["prereq"]))
+        lines.append("         Grants: %s" % grants)
+    lines.append("")
+    lines.append("Main Guild Skills and Spells (%d):" % len(spec["skills"]))
+    for key in spec["skills"]:
+        ab = ABILITIES[key]
+        tag = "spell, %d SP" % ab["cost"] if ab["kind"] == "spell" else "skill"
+        lines.append("  %-16s (%-12s) %s" % (key, tag, ab["desc"]))
+    aliases = [a for a in spec.get("aliases", []) if a != gname.lower()]
+    if aliases:
+        lines.append("")
+        lines.append("Accepted aliases: %s" % ", ".join(aliases))
+    lines.append("Join at the Adventurers' Guild Entrance with: join %s" % gname.lower())
+    return "\n".join(lines)

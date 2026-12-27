@@ -1,0 +1,149 @@
+IoM reference log, 27 Dec 2026, Sebastian [t908u]: guild Portal Room and interactive Guild Master menu.
+
+sw
+Portal Room [exits: abjurer, elemental, woodsman, shifter, martial_artist,
+lurker, druid, acrobat, northeast, weaver, evoker, unraveller, psychics and warrior]
+
+
+abjurer
+Abjurer Guild Hall [exits: north, east and west]
+A huge white marble plaque.
+Jorgan the thrikhren abjurer
+
+
+talk to jorgan
+=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+Welcome to the Abjurer guild Hall.
+=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+  a)  Guild description                 b)  Guild information
+  c)  List skills                       d)  List spells
+  e)  Join the guild                    f)  Advance a level
+  g)  Train a skill                     h)  Study a spell
+  i)  Train skill as far as you can     j)  Study spell as far as you can
+  k)  Estimate a skill                  l)  Estimate a spell
+  m)  Get help on a skill               n)  Get help on a spell
+  o)  Get new skill                     p)  Get new spell
+ id)  Id guild item (costs 50k)         q)  Quit
+=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+
+[abcdefghijklmnopidq]
+a
+Abjurers are mages who have chosen to study the art of converting magical
+energy into protective shields. They learn how to create minor shields to
+protect against almost all of the damage types. They also learn how to enhance
+stun resistance. Abjurers are given a magical shield as a symbol of their guild
+membership and to aid them in their protection abilities.
+[Hit enter to return to menu]
+(menu repeats)
+
+b
+   ------------------------------------------------------------------------
+   |         Guild info on abjurer. A alpha level abjurer guild.          |
+   |            ---------------------------------------------             |
+   |                              [Level 01]                              |
+   |                    New Spells: light and darkness                    |
+   |                              [Level 02]                              |
+   |                        New Spells: magic dart                        |
+   |                              [Level 03]                              |
+   |                         New Skills: ceremony                         |
+   |                              [Level 04]                              |
+   |                       New Spells: mind sponge                        |
+   |                              [Level 05]                              |
+   |                       New Skills: essence eye                        |
+   |                              [Level 06]                              |
+   |                      New Spells: spectral push                       |
+   |                              [Level 08]                              |
+   |                     New Skills: magical economy                      |
+   |                              [Level 09]                              |
+   |                    New Skills: honor of the gods                     |
+   |                              [Level 10]                              |
+   |                       New Spells: magic blast                        |
+   |                              [Level 11]                              |
+   |                      New Spells: aura of force                       |
+   |                              [Level 12]                              |
+   |                  New Spells: lesser magical shield                   |
+   |                              [Level 13]                              |
+   |                    New Spells: lesser fire shield                    |
+   |                              [Level 14]                              |
+   |                   New Spells: lesser poison shield                   |
+   |                              [Level 14]                              |
+   |                         New Skills: casting                          |
+   |                              [Level 15]                              |
+   |             New Spells: lesser cold shield and iron will             |
+   |                              [Level 16]                              |
+   |                  New Spells: lesser psionic shield                   |
+   |                              [Level 17]                              |
+   |                    New Spells: lesser acid shield                    |
+   |                              [Level 18]                              |
+---- (1-38-79%)[h]:
+   |                New Spells: lesser asphyxiation shield                |
+   |                              [Level 19]                              |
+   |                  New Spells: lesser electric shield                  |
+   |                              [Level 19]                              |
+   |                    New Skills: protection ritual                     |
+   |                              [Level 20]                              |
+   |                  New Spells: lesser physical shield                  |
+   |                                                                      |
+   |            ---------------------------------------------             |
+   ------------------------------------------------------------------------
+[Hit enter to return to menu]
+
+c
+.----------------------------------------------------------------------.
+| Skills                           | Lvl |  %  | Max | Exp:   |  $     |
++----------------------------------------------------------------------+
+| ceremony                         | 3   | 10  | 110 | 314    | 8      |
+| essence eye                      | 5   | 10  | 110 | 534    | 15     |
+| magical economy                  | 8   | 10  | 110 | 534    | 15     |
+| honor of the gods                | 9   | 10  | 110 | 534    | 15     |
+| casting                          | 14  | 55  | 110 | 246.8K | 7.1K   |
+| protection ritual                | 19  |  -  | 110 | unaval | unaval |
++----------------------------------------------------------------------+
+| Total: 6        |
+'-----------------'
+[Hit enter to return to menu]
+
+d
+.----------------------------------------------------------------------.
+| Spells                           | Lvl |  %  | Max | Exp:   |  $     |
++----------------------------------------------------------------------+
+| light                            | 1   | 10  | 100 | 199    | 5      |
+| darkness                         | 1   | 10  | 100 | 187    | 5      |
+| magic dart                       | 2   | 10  | 100 | 221    | 6      |
+| mind sponge                      | 4   | 10  | 100 | 442    | 12     |
+| spectral push                    | 6   | 10  | 100 | 265    | 7      |
+| magic blast                      | 10  | 10  | 100 | 332    | 9      |
+| aura of force                    | 11  |  -  | 100 | unaval | unaval |
+| lesser magical shield            | 12  |  -  | 100 | unaval | unaval |
+| lesser fire shield               | 13  |  -  | 100 | unaval | unaval |
+| lesser poison shield             | 14  |  -  | 100 | unaval | unaval |
+| lesser cold shield               | 15  |  -  | 100 | unaval | unaval |
+| iron will                        | 15  |  -  | 100 | unaval | unaval |
+| lesser psionic shield            | 16  |  -  | 100 | unaval | unaval |
+| lesser acid shield               | 17  |  -  | 100 | unaval | unaval |
+| lesser asphyxiation shield       | 18  |  -  | 100 | unaval | unaval |
+| lesser electric shield           | 19  |  -  | 100 | unaval | unaval |
+| lesser physical shield           | 20  |  -  | 100 | unaval | unaval |
++----------------------------------------------------------------------+
+| Total: 17       |
+'-----------------'
+[Hit enter to return to menu]
+
+e
+You still need 584268 more experience to advance.
+Jorgan shakes its head at you.
+(menu repeats)
+
+q
+
+la jorgan
+This insectile creature is renowned for his ability to protect others.
+Perhaps, if you ask nicely, he will teach you the ancient arts of abjuration.
+
+Mechanics noted:
+- sw from Adventurer Guild Entrance leads to the Portal Room; named guild exits lead to each guild hall.
+- talk to <guildmaster> opens a letter menu; each info page ends with [Hit enter to return to menu].
+- b lists unlocks per guild level, skills and spells separately.
+- c and d tables: Lvl (guild level needed), current %, racial Max, Exp and coin cost of the next step; unaval and "-" when the guild level is not reached.
+- e/f use real experience and report the exact shortfall.
+- q leaves the menu.

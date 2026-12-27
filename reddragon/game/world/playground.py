@@ -262,7 +262,15 @@ def is_in_guild_masters_hall(char):
         return False
     if gm and loc.id == gm.id:
         return True
-    return (loc.key or "").strip().lower() in ("hall of guild masters", "portal room")
+    key = (loc.key or "").strip().lower()
+    if key in ("hall of guild masters", "portal room"):
+        return True
+    try:
+        if loc.tags.get(category="guild_hall"):
+            return True
+    except Exception:
+        pass
+    return key.endswith("guild hall")
 
 
 def _apply_weapon_spec(obj, spec):
@@ -357,10 +365,20 @@ def ensure_achman_room():
 
 
 def ensure_guild_masters_hall():
-    """Configure the Hall of Guild Masters (southwest) and populate all Guild Master NPCs."""
+    """Configure the Portal Room (southwest) and give each guild its own Guild Hall."""
     room = guild_masters_room()
     if not room:
         return 0
+    try:
+        from world.guild_menu import ensure_portal_room
+
+        result = ensure_portal_room()
+        if result.get("portal"):
+            return int(result.get("halls", 0))
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     if room.key != "Hall of Guild Masters":
         room.key = "Hall of Guild Masters"
     room.aliases.add("Portal Room")

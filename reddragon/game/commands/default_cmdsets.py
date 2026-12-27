@@ -44,6 +44,7 @@ from commands.v4_commands import v4_commands
 from commands.v5_commands import v5_commands
 from commands.hell_commands import hell_overhaul_commands
 from commands.stats_commands import stats_commands
+from commands.plaque_commands import plaque_commands
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -108,6 +109,8 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in v5_commands():
             self.add(cmd)
         for cmd in stats_commands():
+            self.add(cmd)
+        for cmd in plaque_commands():
             self.add(cmd)
         for cmd in hell_overhaul_commands():
             self.add(cmd)

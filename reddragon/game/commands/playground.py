@@ -156,6 +156,12 @@ class CmdAdvance(Command):
         caller.db.xp = xp - need
         new_level = level + 1
         caller.db.level = new_level
+        try:
+            from world import plaques
+
+            plaques.on_advance(caller)
+        except Exception:
+            pass
         new_max_hp = combat.BASE_MAX_HP + combat.HP_PER_LEVEL * (new_level - 1)
         caller.db.max_hp = max(int(caller.db.max_hp or 0) + combat.HP_PER_LEVEL, new_max_hp)
         caller.db.hp = int(caller.db.max_hp)
@@ -225,6 +231,12 @@ class CmdAdvance(Command):
         caller.db.xp = xp - need
         new_gl = gl + 1
         caller.db.guild_level = new_gl
+        try:
+            from world import plaques
+
+            plaques.on_advance(caller)
+        except Exception:
+            pass
         caller.db.max_hp = int(caller.db.max_hp or combat.BASE_MAX_HP) + 5
         caller.db.hp = int(caller.db.max_hp)
         if caller.db.max_sp is not None:
@@ -264,6 +276,28 @@ class CmdJoinGuild(Command):
         level = int(caller.db.level or 1)
         gl = int(caller.db.guild_level or 0)
         name = self.args.strip()
+        try:
+            from world import subguilds
+
+            low = name.lower()
+            sub = None
+            if low in ("firemage", "fire mage"):
+                sub = "Firemage"
+            elif low in ("air mage", "airmage"):
+                sub = "Air Mage"
+            elif low in ("water mage", "watermage"):
+                sub = "Water Mage"
+            if sub:
+                loc = caller.location
+                if any(subguilds.sub_master_guild(o) == sub for o in (loc.contents if loc else [])):
+                    caller.msg(subguilds.join_sub_guild(caller, sub))
+                else:
+                    caller.msg("The master of the %s is not here. Their hall lies through the portals in Ether, down from the Elemental Guild Hall." % sub)
+                return
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
 
         if not name:
             lines = [

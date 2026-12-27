@@ -85,6 +85,16 @@ class CmdTalk(Command):
                 logger.log_trace()
         if target is not None and not is_quest_giver(target):
             try:
+                from world.guild_menu import try_guild_master_talk
+
+                if try_guild_master_talk(caller, target, topic):
+                    return
+            except Exception:
+                from evennia.utils import logger
+
+                logger.log_trace()
+        if target is not None and not is_quest_giver(target):
+            try:
                 from world.city_quests import handle_talk
 
                 reply = handle_talk(caller, target, topic)

@@ -1,0 +1,1050 @@
+"""
+Classic interactive Guild Master menu and the Portal Room guild halls for HOLM.
+
+Modelled on Sebastian's Islands of Myth log (reference/iom_log_20261227_guild_menu.txt):
+
+  sw from the Adventurer Guild Entrance -> Portal Room with named guild exits
+  <guild exit>                          -> that guild's Guild Hall and its Guild Master
+  talk to <guildmaster>                 -> the classic letter menu (a to p, id, q)
+
+Menu options:
+  a) Guild description        b) Guild information (unlocks per guild level)
+  c) List skills              d) List spells
+  e) Join the guild           f) Advance a level
+  g) Train a skill            h) Study a spell
+  i) Train skill as far as you can   j) Study spell as far as you can
+  k) Estimate a skill         l) Estimate a spell
+  m) Get help on a skill      n) Get help on a spell
+  o) Get new skill            p) Get new spell
+  id) Id guild item           q) Quit
+
+Training spends real unspent experience (db.xp) and real coins (db.silver and
+db.bronze, 1 silver = 100 bronze) and writes db.mastery. Racial ceilings come
+from potions_and_scrolls.RACIAL_TRAINING_CAPS through prestige.racial_mastery_cap.
+
+No em dashes or en dashes.
+"""
+
+import textwrap
+
+RULE = "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-="
+MAX_GUILD_LEVEL = 20
+GUILD_LEVEL_GATE = 3
+ID_FEE_BRONZE = 5000  # 50 silver, the classic "costs 50k" guild item identification
+HALL_TAG_CATEGORY = "guild_hall"
+PORTAL_TAG = "portal_room"
+
+MENU_CHOICES = "abcdefghijklmnopidq"
+
+# Portal Room exit key (classic IoM name) -> canonical HOLM guild.
+PORTAL_EXITS = [
+    ("warrior", "Ironbound"),
+    ("martial_artist", "Ashen Fist"),
+    ("woodsman", "Sylvan Warden"),
+    ("elemental", "Stormbinder"),
+    ("druid", "Grovekeeper"),
+    ("shifter", "Skinchanger"),
+    ("evoker", "Arcane Evoker"),
+    ("cosmologist", "Cosmologist"),
+    ("abjurer", "Aegisweaver"),
+    ("paladin", "Paladin"),
+    ("weaver", "Dawnweaver"),
+    ("necromancer", "Ossuary"),
+    ("unraveller", "Inquisitor of Dusk"),
+    ("psychics", "Coven of Mind"),
+    ("acrobat", "Gilded Troupe"),
+    ("lurker", "Nightblade"),
+    ("cartographers", "Cartographers' Guild"),
+    ("travelers", "Travelers' Guild"),
+    ("navigators", "Navigators' Guild"),
+    ("trap_assassin", "Order of the Trap Assassin"),
+]
+
+# Guild Level at which each tree tier first opens.
+TIER_LEVELS = {1: 1, 2: 5, 3: 12, 4: 18}
+
+STYLE_DAMAGE = {
+    "attack": "arcane",
+    "aoe": "fire or elemental",
+    "strike": "physical",
+    "heal": "healing",
+    "ward": "protective ward",
+    "buff": "enhancement",
+    "debuff": "curse",
+    "light": "light",
+    "passive": "none (passive)",
+    "summon": "summoning",
+    "utility": "none (utility)",
+}
+
+
+# ------------------------------------------------------------------ lookups
+def _G():
+    from world import guilds
+    return guilds
+
+
+def _P():
+    from world import prestige
+    return prestige
+
+
+def canonical_guild(name):
+    try:
+        return _G().resolve_guild(name)
+    except Exception:
+        return None
+
+
+def is_freestanding(guild):
+    try:
+        return bool(_G().is_freestanding(guild))
+    except Exception:
+        return False
+
+
+def guild_master_guild(npc):
+    """Canonical guild taught by this NPC, or None if it is not a Guild Master."""
+    if npc is None:
+        return None
+    gname = getattr(npc.db, "guild_master_for", None)
+    if not gname:
+        try:
+            tagged = npc.tags.get("guild_master", category="playground_npc")
+        except Exception:
+            tagged = None
+        if not tagged:
+            return None
+    guild = canonical_guild(gname) if gname else None
+    return guild or gname
+
+
+def ability_kind(key):
+    spec = _G().ALL_ABILITIES.get(key) or {}
+    kind = str(spec.get("kind", "skill")).lower()
+    return "spell" if kind == "spell" else "skill"
+
+
+def guild_abilities(guild, kind=None):
+    """[(ability, guild_level_required)] for a guild, optionally filtered by kind."""
+    G = _G()
+    data = G.GUILDS.get(guild) or {}
+    skills = list(data.get("skills") or [])
+    first_tier = {}
+    for node in data.get("tree") or []:
+        tier = int(node.get("tier", 1) or 1)
+        for ab in node.get("grants") or []:
+            if ab not in first_tier or tier < first_tier[ab]:
+                first_tier[ab] = tier
+    out = []
+    seen = set()
+    counters = {}
+    for ab in skills:
+        if ab in seen:
+            continue
+        seen.add(ab)
+        tier = first_tier.get(ab, 1)
+        base = TIER_LEVELS.get(tier, 1 + 4 * (tier - 1))
+        idx = counters.get(tier, 0)
+        counters[tier] = idx + 1
+        lvl = min(MAX_GUILD_LEVEL, base + idx)
+        if kind is None or ability_kind(ab) == kind:
+            out.append((ab, lvl))
+    out.sort(key=lambda x: (x[1], skills.index(x[0])))
+    return out
+
+
+def unlock_level(guild, ability):
+    for ab, lvl in guild_abilities(guild):
+        if ab == ability:
+            return lvl
+    return None
+
+
+# ------------------------------------------------------------------ player state
+def member_of(char, guild):
+    P = _P()
+    if is_freestanding(guild):
+        return P.freestanding_guild(char) == guild
+    return P.char_class(char) == guild
+
+
+def guild_level_of(char, guild):
+    if not member_of(char, guild):
+        return 0
+    if is_freestanding(guild):
+        levels = char.db.freestanding_levels
+        if isinstance(levels, dict) or hasattr(levels, "get"):
+            return max(1, int(levels.get(guild, 1) or 1))
+        return 1
+    return max(1, int(char.db.guild_level or 1))
+
+
+def set_guild_level(char, guild, level):
+    if is_freestanding(guild):
+        levels = dict(char.db.freestanding_levels or {})
+        levels[guild] = int(level)
+        char.db.freestanding_levels = levels
+    else:
+        char.db.guild_level = int(level)
+
+
+def guild_xp_to_next(level):
+    return 150 * max(1, int(level or 1))
+
+
+def raw_mastery(char, ability):
+    P = _P()
+    P.ensure(char)
+    if ability in P.legacies(char):
+        return 100
+    try:
+        return max(0, int(char.db.mastery.get(ability, 0) or 0))
+    except Exception:
+        return 0
+
+
+def set_mastery(char, ability, value):
+    m = dict(char.db.mastery or {})
+    m[ability] = int(value)
+    char.db.mastery = m
+
+
+def racial_cap(char, ability):
+    try:
+        return int(_P().racial_mastery_cap(char, ability))
+    except Exception:
+        return 95
+
+
+def step_xp(pct):
+    return int(_P().step_cost(int(pct)))
+
+
+def step_coins(pct):
+    """Coin price (bronze) of raising mastery from pct to pct + 1."""
+    return 2 + int(pct) // 5
+
+
+def purse_bronze(char):
+    return int(char.db.silver or 0) * 100 + int(char.db.bronze or 0)
+
+
+def spend_bronze(char, amount):
+    total = purse_bronze(char) - int(amount)
+    total = max(0, total)
+    char.db.silver = total // 100
+    char.db.bronze = total % 100
+
+
+def coins_text(bronze):
+    bronze = int(bronze)
+    if bronze >= 100:
+        s, b = divmod(bronze, 100)
+        return "%d silver%s" % (s, (", %d bronze" % b) if b else "")
+    return "%d bronze" % bronze
+
+
+def learned_set(char, guild):
+    data = char.db.guild_menu_learned
+    if not (isinstance(data, dict) or hasattr(data, "get")):
+        return set()
+    return set(data.get(guild, []) or [])
+
+
+def mark_learned(char, guild, abilities):
+    data = dict(char.db.guild_menu_learned or {})
+    cur = list(data.get(guild, []) or [])
+    for ab in abilities:
+        if ab not in cur:
+            cur.append(ab)
+    data[guild] = cur
+    char.db.guild_menu_learned = data
+
+
+def available_now(char, guild, kind):
+    gl = guild_level_of(char, guild)
+    return [(ab, lvl) for ab, lvl in guild_abilities(guild, kind) if lvl <= gl]
+
+
+def unclaimed(char, guild, kind):
+    known = learned_set(char, guild)
+    # Abilities the character already has mastery in count as learned.
+    return [(ab, lvl) for ab, lvl in available_now(char, guild, kind)
+            if ab not in known and raw_mastery(char, ab) <= 0]
+
+
+def is_trainable(char, guild, ability):
+    if not member_of(char, guild):
+        return False
+    lvl = unlock_level(guild, ability)
+    return lvl is not None and lvl <= guild_level_of(char, guild)
+
+
+def in_guild_halls(char):
+    loc = getattr(char, "location", None)
+    if not loc:
+        return False
+    try:
+        from world import playground as PG
+        if PG.is_in_guild_masters_hall(char):
+            return True
+    except Exception:
+        pass
+    try:
+        if loc.tags.get(category=HALL_TAG_CATEGORY):
+            return True
+    except Exception:
+        pass
+    key = (loc.key or "").strip().lower()
+    return key in ("portal room", "hall of guild masters") or key.endswith("guild hall")
+
+
+# ------------------------------------------------------------------ formatting
+def _short(n):
+    n = int(n)
+    if n >= 1000000:
+        return "%.1fM" % (n / 1000000.0)
+    if n >= 10000:
+        return "%.1fK" % (n / 1000.0)
+    return str(n)
+
+
+def menu_text(guild):
+    title = "Welcome to the %s guild Hall." % guild
+    rows = [
+        ("a)", "Guild description", "b)", "Guild information"),
+        ("c)", "List skills", "d)", "List spells"),
+        ("e)", "Join the guild", "f)", "Advance a level"),
+        ("g)", "Train a skill", "h)", "Study a spell"),
+        ("i)", "Train skill as far as you can", "j)", "Study spell as far as you can"),
+        ("k)", "Estimate a skill", "l)", "Estimate a spell"),
+        ("m)", "Get help on a skill", "n)", "Get help on a spell"),
+        ("o)", "Get new skill", "p)", "Get new spell"),
+        ("id)", "Id guild item (costs 50 silver)", "q)", "Quit"),
+    ]
+    lines = [RULE, title, RULE]
+    for k1, t1, k2, t2 in rows:
+        lines.append("%4s  %-32s%4s  %s" % (k1, t1, k2, t2))
+    lines.append(RULE)
+    lines.append("")
+    lines.append("[%s]" % MENU_CHOICES)
+    return "\n".join(lines)
+
+
+def description_text(guild):
+    G = _G()
+    data = G.GUILDS.get(guild) or {}
+    lines = []
+    desc = data.get("desc") or "This order trains dedicated adventurers."
+    lines.extend(textwrap.wrap(desc, 74))
+    role = data.get("role")
+    if role and role != desc:
+        lines.append("")
+        lines.extend(textwrap.wrap(role, 74))
+    order = data.get("order")
+    if order:
+        lines.append("")
+        lines.append("Order: %s" % order)
+    try:
+        from world import guild_mastery as GM
+        spec = GM.BOUND_GUILD_ITEMS.get(guild)
+    except Exception:
+        spec = None
+    if spec:
+        lines.append("")
+        lines.extend(textwrap.wrap(
+            "Guild symbol: %s. %s" % (spec.get("name", "guild emblem"), spec.get("desc", "")), 74))
+    tree = data.get("tree") or []
+    branches = [n.get("name") for n in tree if int(n.get("tier", 1) or 1) > 1 and n.get("name")]
+    if branches:
+        lines.append("")
+        lines.extend(textwrap.wrap("Paths of advancement: %s." % "; ".join(branches), 74))
+    lines.append("")
+    lines.append("[Hit enter to return to menu]")
+    return "\n".join(lines)
+
+
+def _box(lines, width=72):
+    inner = width - 4
+    out = ["   " + "-" * width + "   "]
+    for ln in lines:
+        if ln is None:
+            out.append("   |" + " " * (width - 2) + "|   ")
+            continue
+        out.append("   | " + ln.center(inner) + " |   ")
+    out.append("   " + "-" * width + "   ")
+    return out
+
+
+def information_text(char, guild):
+    G = _G()
+    data = G.GUILDS.get(guild) or {}
+    kind_word = "freestanding" if is_freestanding(guild) else "alpha level"
+    head = "Guild info on %s. A %s guild of %s." % (
+        guild.lower(), kind_word, data.get("order", "HOLM"))
+    body = [head, "-" * 45]
+    by_level = {}
+    for kind in ("skill", "spell"):
+        for ab, lvl in guild_abilities(guild, kind):
+            by_level.setdefault(lvl, {"skill": [], "spell": []})[kind].append(ab)
+    for lvl in sorted(by_level):
+        for kind, label in (("skill", "New Skills"), ("spell", "New Spells")):
+            names = by_level[lvl][kind]
+            if not names:
+                continue
+            body.append("[Level %02d]" % lvl)
+            text = _join_names(names)
+            for piece in textwrap.wrap("%s: %s" % (label, text), 66):
+                body.append(piece)
+    gl = guild_level_of(char, guild)
+    body.append(None)
+    if gl:
+        body.append("You stand at Guild Level %d." % gl)
+    else:
+        body.append("You are not yet a member of this guild.")
+    body.append("-" * 45)
+    lines = _box(body)
+    lines.append("")
+    lines.append("[Hit enter to return to menu]")
+    return "\n".join(lines)
+
+
+def _join_names(names):
+    names = list(names)
+    if len(names) <= 1:
+        return "".join(names)
+    return ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def list_text(char, guild, kind):
+    label = "Skills" if kind == "skill" else "Spells"
+    width = 70
+    top = "." + "-" * width + "."
+    sep = "+" + "-" * width + "+"
+    head = "| %-32s | %-3s | %-3s | %-3s | %-6s | %-6s |" % (label, "Lvl", "%", "Max", "Exp:", "$")
+    lines = [top, head, sep]
+    rows = guild_abilities(guild, kind)
+    cap_default = None
+    for ab, lvl in rows:
+        cap = racial_cap(char, ab)
+        cap_default = cap
+        if is_trainable(char, guild, ab):
+            cur = raw_mastery(char, ab)
+            if cur >= cap:
+                pct, xp, coins = str(cur), "max", "max"
+            else:
+                pct, xp, coins = str(cur), _short(step_xp(cur)), _short(step_coins(cur))
+        else:
+            pct, xp, coins = "-", "unaval", "unaval"
+        lines.append("| %-32s | %-3d | %3s | %-3d | %-6s | %-6s |" % (
+            ab[:32], lvl, pct, cap, xp, coins))
+    lines.append(sep)
+    lines.append("| %-68s |" % ("Total: %d" % len(rows)))
+    lines.append("'" + "-" * 17 + "'")
+    lines.append("")
+    lines.append("[Hit enter to return to menu]")
+    return "\n".join(lines)
+
+
+def help_card(char, guild, ability):
+    spec = _G().ALL_ABILITIES.get(ability) or {}
+    kind = ability_kind(ability)
+    style = str(spec.get("style", "passive"))
+    lvl = unlock_level(guild, ability)
+    rule = "-" * 70
+    lines = [rule, "%s  (%s)" % (ability, guild), rule]
+    lines.append("Guild Level      : %s" % (lvl if lvl is not None else "?"))
+    lines.append("Type             : %s, %s" % (kind, style))
+    lines.append("Damage type      : %s" % STYLE_DAMAGE.get(style, style))
+    if kind == "spell":
+        lines.append("SP Cost          : %s" % spec.get("cost", 0))
+        lines.append("Casting time     : one combat round")
+        if spec.get("chant"):
+            lines.append("Chant            : %s" % spec.get("chant"))
+    else:
+        lines.append("SP Cost          : none")
+        lines.append("Use time         : one combat round" if style != "passive" else "Use time         : passive, always active")
+    lines.append("Affecting skills : %s mastery, your level" % ability)
+    cur = raw_mastery(char, ability)
+    lines.append("Base XP cost     : %d experience and %s for the next step" % (
+        step_xp(cur), coins_text(step_coins(cur))))
+    lines.append("Racial maximum   : %d%%" % racial_cap(char, ability))
+    lines.append(rule)
+    lines.extend(textwrap.wrap(spec.get("desc") or "No description is recorded.", 70))
+    lines.append(rule)
+    lines.append("")
+    lines.append("[Hit enter to return to menu]")
+    return "\n".join(lines)
+
+
+# ------------------------------------------------------------------ actions
+def _master_name(master, guild):
+    if master is not None:
+        try:
+            from world.playground import GUILD_MASTER_NAMES
+            return GUILD_MASTER_NAMES.get(guild, master.key)
+        except Exception:
+            return master.key
+    return "The Guild Master"
+
+
+def join_guild(char, guild, master=None):
+    P = _P()
+    P.ensure(char)
+    name = _master_name(master, guild)
+    if member_of(char, guild):
+        return "You are already a member of %s (Guild Level %d)." % (guild, guild_level_of(char, guild))
+    if is_freestanding(guild):
+        from world import freestanding_guilds as FG
+        current = P.char_class(char)
+        ok, reason = FG.can_join(
+            guild,
+            None if current == "Adventurer" else current,
+            alpha_level=int(char.db.level or 1),
+            current_freestanding=P.freestanding_guild(char),
+        )
+        if not ok:
+            return "%s\n%s shakes their head at you." % (reason, name)
+        char.db.freestanding_guild = guild
+        levels = dict(char.db.freestanding_levels or {})
+        levels.setdefault(guild, 1)
+        char.db.freestanding_levels = levels
+        return "You are inscribed on the rolls of the %s (Freestanding Guild)." % guild
+    current = P.char_class(char)
+    if current != "Adventurer":
+        return ("You are already sworn to %s. To change guilds, respec with: reincarnate %s\n"
+                "%s shakes their head at you." % (current, guild.lower(), name))
+    level = int(char.db.level or 1)
+    if level < GUILD_LEVEL_GATE:
+        return ("You must reach Level %d before joining %s (you are currently Level %d).\n"
+                "%s shakes their head at you." % (GUILD_LEVEL_GATE, guild, level, name))
+    char.db.char_class = guild
+    char.db.guild_level = 1
+    try:
+        from world import achievements
+        achievements.on_join_guild(char, guild)
+    except Exception:
+        pass
+    mark_learned(char, guild, [ab for ab, lvl in available_now(char, guild, "skill") + available_now(char, guild, "spell")])
+    return ("|g%s inscribes your name upon the rolls of %s (%s)!|n\n"
+            "You are now %s %s (Guild Level 1)." % (
+                name, guild, (_G().GUILDS.get(guild) or {}).get("order", ""),
+                "an" if guild[0] in "AEIOU" else "a", guild))
+
+
+def advance_guild(char, guild, master=None):
+    name = _master_name(master, guild)
+    if not member_of(char, guild):
+        return ("You are not a member of %s. Choose e) Join the guild first.\n"
+                "%s shakes their head at you." % (guild, name))
+    gl = guild_level_of(char, guild)
+    if gl >= MAX_GUILD_LEVEL:
+        return "You are already Guild Level %d in %s, the highest rank taught here." % (gl, guild)
+    need = guild_xp_to_next(gl)
+    xp = int(char.db.xp or 0)
+    if xp < need:
+        return ("You still need %d more experience to advance.\n%s shakes their head at you."
+                % (need - xp, name))
+    char.db.xp = xp - need
+    set_guild_level(char, guild, gl + 1)
+    try:
+        from world import plaques
+        plaques.on_advance(char)
+    except Exception:
+        pass
+    char.db.max_hp = int(char.db.max_hp or 0) + 5
+    char.db.hp = int(char.db.max_hp)
+    if char.db.max_sp is not None:
+        char.db.max_sp = int(char.db.max_sp) + 8
+        char.db.sp = int(char.db.max_sp)
+    new = available_now(char, guild, "skill") + available_now(char, guild, "spell")
+    fresh = [ab for ab, lvl in new if lvl == gl + 1]
+    msg = ("|g%s raises you to Guild Level %d in %s!|n\n"
+           "  Spent: %d XP (Remaining: %d XP). Guild bonus: +5 max HP, +8 max SP."
+           % (name, gl + 1, guild, need, int(char.db.xp)))
+    if fresh:
+        msg += "\n  Newly available: %s. Choose o) or p) to learn them." % ", ".join(fresh)
+    return msg
+
+
+def resolve_ability(guild, text, kind):
+    text = " ".join((text or "").strip().lower().replace("_", " ").split())
+    if not text:
+        return None
+    options = [ab for ab, lvl in guild_abilities(guild, kind)]
+    if text in options:
+        return text
+    norm = _P().normalize(text)
+    if norm in options:
+        return norm
+    hits = [ab for ab in options if ab.startswith(text)]
+    if len(hits) == 1:
+        return hits[0]
+    hits = [ab for ab in options if text in ab]
+    if len(hits) == 1:
+        return hits[0]
+    return None
+
+
+def _train_guard(char, guild, ability, kind):
+    word = "skill" if kind == "skill" else "spell"
+    if not member_of(char, guild):
+        return "You are not a member of %s, so you cannot train its %ss here." % (guild, word)
+    if not is_trainable(char, guild, ability):
+        return "%s opens at Guild Level %d. You are Guild Level %d." % (
+            ability, unlock_level(guild, ability), guild_level_of(char, guild))
+    return None
+
+
+def train_once(char, guild, ability, kind):
+    """Train one percent. Returns (ok, message, xp_spent, coins_spent, gained)."""
+    guard = _train_guard(char, guild, ability, kind)
+    if guard:
+        return False, guard, 0, 0, 0
+    cur = raw_mastery(char, ability)
+    cap = racial_cap(char, ability)
+    if cur >= cap:
+        return False, "Your %s is already at your racial maximum of %d%%." % (ability, cap), 0, 0, 0
+    xp_cost = step_xp(cur)
+    coin_cost = step_coins(cur)
+    xp = int(char.db.xp or 0)
+    if xp < xp_cost:
+        return False, ("Raising %s from %d%% to %d%% costs %d experience, and you have %d."
+                       % (ability, cur, cur + 1, xp_cost, xp)), 0, 0, 0
+    if purse_bronze(char) < coin_cost:
+        return False, ("Raising %s from %d%% to %d%% costs %s, and you carry %s."
+                       % (ability, cur, cur + 1, coins_text(coin_cost), coins_text(purse_bronze(char)))), 0, 0, 0
+    char.db.xp = xp - xp_cost
+    spend_bronze(char, coin_cost)
+    set_mastery(char, ability, cur + 1)
+    s = dict(char.db.mastery_spent or {})
+    s[ability] = int(s.get(ability, 0) or 0) + xp_cost
+    char.db.mastery_spent = s
+    mark_learned(char, guild, [ability])
+    verb = "train" if kind == "skill" else "study"
+    return True, ("You %s %s and spend %d experience and %s. Your %s rises from %d%% to %d%%."
+                  % (verb, ability, xp_cost, coins_text(coin_cost), ability, cur, cur + 1)), xp_cost, coin_cost, 1
+
+
+def train_far(char, guild, ability, kind):
+    guard = _train_guard(char, guild, ability, kind)
+    if guard:
+        return guard
+    start = raw_mastery(char, ability)
+    cap = racial_cap(char, ability)
+    if start >= cap:
+        return "Your %s is already at your racial maximum of %d%%." % (ability, cap)
+    total_xp = 0
+    total_coins = 0
+    steps = 0
+    stop = ""
+    while True:
+        ok, msg, xp, coins, gained = train_once(char, guild, ability, kind)
+        if not ok:
+            stop = msg
+            break
+        total_xp += xp
+        total_coins += coins
+        steps += gained
+    end = raw_mastery(char, ability)
+    lines = []
+    if steps:
+        lines.append("You work with the Guild Master and raise %s from %d%% to %d%% (%d steps), spending %d experience and %s." % (
+            ability, start, end, steps, total_xp, coins_text(total_coins)))
+    if end >= cap:
+        lines.append("Your %s has reached your racial maximum of %d%%." % (ability, cap))
+    elif stop:
+        lines.append(stop)
+    lines.append("Experience left: %d. Coins left: %s." % (int(char.db.xp or 0), coins_text(purse_bronze(char))))
+    return "\n".join(lines)
+
+
+def estimate(char, guild, ability, kind):
+    cur = raw_mastery(char, ability)
+    cap = racial_cap(char, ability)
+    lvl = unlock_level(guild, ability)
+    if cur >= cap:
+        return "%s is already at your racial maximum of %d%%." % (ability, cap)
+    xp = sum(step_xp(p) for p in range(cur, cap))
+    coins = sum(step_coins(p) for p in range(cur, cap))
+    nxt_xp = step_xp(cur)
+    nxt_coins = step_coins(cur)
+    lines = [
+        "%s (%s, Guild Level %s)" % (ability, kind, lvl),
+        "  Current mastery : %d%%" % cur,
+        "  Racial maximum  : %d%%" % cap,
+        "  Next step       : %d experience and %s" % (nxt_xp, coins_text(nxt_coins)),
+        "  To reach %d%%    : %d experience and %s" % (cap, xp, coins_text(coins)),
+        "  You hold        : %d experience and %s" % (int(char.db.xp or 0), coins_text(purse_bronze(char))),
+    ]
+    if not is_trainable(char, guild, ability):
+        lines.append("  Not available yet at your guild level.")
+    lines.append("")
+    lines.append("[Hit enter to return to menu]")
+    return "\n".join(lines)
+
+
+def get_new(char, guild, kind, master=None):
+    word = "skill" if kind == "skill" else "spell"
+    name = _master_name(master, guild)
+    if not member_of(char, guild):
+        return "You are not a member of %s.\n%s shakes their head at you." % (guild, name)
+    fresh = unclaimed(char, guild, kind)
+    if not fresh:
+        avail = available_now(char, guild, kind)
+        later = [(ab, lvl) for ab, lvl in guild_abilities(guild, kind) if lvl > guild_level_of(char, guild)]
+        msg = "%s says: 'You already know every %s open to you at Guild Level %d.'" % (
+            name, word, guild_level_of(char, guild))
+        if later:
+            msg += "\nNext %s: %s at Guild Level %d." % (word, later[0][0], later[0][1])
+        elif not avail:
+            msg += ""
+        return msg
+    mark_learned(char, guild, [ab for ab, lvl in fresh])
+    for ab, lvl in fresh:
+        if raw_mastery(char, ab) <= 0:
+            set_mastery(char, ab, 1)
+    return "|g%s teaches you %s: %s.|n" % (
+        name, "a new skill" if kind == "skill" and len(fresh) == 1 else
+        ("new skills" if kind == "skill" else ("a new spell" if len(fresh) == 1 else "new spells")),
+        ", ".join(ab for ab, lvl in fresh))
+
+
+def identify_guild_item(char, guild, master=None):
+    name = _master_name(master, guild)
+    try:
+        from world import guild_mastery as GM
+        spec = GM.BOUND_GUILD_ITEMS.get(guild)
+    except Exception:
+        spec = None
+    if not member_of(char, guild):
+        return "You carry no guild item of %s.\n%s shakes their head at you." % (guild, name)
+    if purse_bronze(char) < ID_FEE_BRONZE:
+        return ("%s asks %s to identify your guild item, and you carry %s." % (
+            name, coins_text(ID_FEE_BRONZE), coins_text(purse_bronze(char))))
+    spend_bronze(char, ID_FEE_BRONZE)
+    if not spec:
+        return "%s studies your guild item and finds it genuine. (%s paid.)" % (name, coins_text(ID_FEE_BRONZE))
+    lines = [
+        "%s turns your guild item over in the light. (%s paid.)" % (name, coins_text(ID_FEE_BRONZE)),
+        "  Item       : %s" % spec.get("name"),
+        "  Guild      : %s" % guild,
+        "  Slot       : %s" % str(spec.get("slot", "guild emblem")).replace("_", " "),
+        "  Bound      : yes, it cannot be dropped, sold or unequipped",
+    ]
+    if spec.get("desc"):
+        lines.extend(textwrap.wrap("  Lore       : " + spec["desc"], 74))
+    if spec.get("perk"):
+        lines.extend(textwrap.wrap("  Perk       : " + spec["perk"], 74))
+    lines.append("  Guild Level: %d" % guild_level_of(char, guild))
+    return "\n".join(lines)
+
+
+# ------------------------------------------------------------------ EvMenu
+PROMPTS = {
+    "g": ("skill", "train"),
+    "h": ("spell", "study"),
+    "i": ("skill", "trainfar"),
+    "j": ("spell", "studyfar"),
+    "k": ("skill", "estimate"),
+    "l": ("spell", "estimate"),
+    "m": ("skill", "help"),
+    "n": ("spell", "help"),
+}
+
+
+def _state(caller):
+    st = caller.ndb.guild_menu
+    if not isinstance(st, dict):
+        st = {"mode": "menu", "guild": None, "master": None, "page": ""}
+        caller.ndb.guild_menu = st
+    return st
+
+
+def _node(caller, raw_string, **kwargs):
+    st = _state(caller)
+    if st.get("mode") == "page":
+        text = st.get("page", "") + "\n\n" + menu_text(st["guild"])
+    elif st.get("mode") == "prompt":
+        kind, action = st["prompt"]
+        text = menu_text(st["guild"]) + "\nWhich %s? (press enter to go back)" % kind
+    else:
+        text = menu_text(st["guild"])
+        if st.get("notice"):
+            text = st["notice"] + "\n" + text
+    st["notice"] = ""
+    options = ({"key": "_default", "goto": _handle},)
+    return text, options
+
+
+def _handle(caller, raw_string, **kwargs):
+    st = _state(caller)
+    guild = st["guild"]
+    master = st.get("master")
+    cmd = (raw_string or "").strip()
+    low = cmd.lower()
+
+    if st.get("mode") == "page":
+        st["mode"] = "menu"
+        if low in ("q", "quit"):
+            return _quit(caller)
+        return "main"
+
+    if st.get("mode") == "prompt":
+        kind, action = st["prompt"]
+        st["mode"] = "menu"
+        if not cmd:
+            return "main"
+        ability = resolve_ability(guild, cmd, kind)
+        if ability is None:
+            st["notice"] = "The %s guild teaches no %s called '%s'." % (guild, kind, cmd)
+            return "main"
+        if action in ("train", "study"):
+            ok, msg, xp, coins, gained = train_once(caller, guild, ability, kind)
+            st["notice"] = msg
+            return "main"
+        if action in ("trainfar", "studyfar"):
+            st["notice"] = train_far(caller, guild, ability, kind)
+            return "main"
+        if action == "estimate":
+            st["mode"] = "page"
+            st["page"] = estimate(caller, guild, ability, kind)
+            return "main"
+        if action == "help":
+            st["mode"] = "page"
+            st["page"] = help_card(caller, guild, ability)
+            return "main"
+        return "main"
+
+    if low in ("q", "quit", "exit") and st.get("mode") != "prompt":
+        return _quit(caller)
+    if low == "a":
+        st["mode"] = "page"
+        st["page"] = description_text(guild)
+    elif low == "b":
+        st["mode"] = "page"
+        st["page"] = information_text(caller, guild)
+    elif low == "c":
+        st["mode"] = "page"
+        st["page"] = list_text(caller, guild, "skill")
+    elif low == "d":
+        st["mode"] = "page"
+        st["page"] = list_text(caller, guild, "spell")
+    elif low == "e":
+        st["notice"] = join_guild(caller, guild, master)
+    elif low == "f":
+        st["notice"] = advance_guild(caller, guild, master)
+    elif low in PROMPTS:
+        st["mode"] = "prompt"
+        st["prompt"] = PROMPTS[low]
+    elif low == "o":
+        st["notice"] = get_new(caller, guild, "skill", master)
+    elif low == "p":
+        st["notice"] = get_new(caller, guild, "spell", master)
+    elif low == "id":
+        st["notice"] = identify_guild_item(caller, guild, master)
+    elif low == "":
+        pass
+    else:
+        st["notice"] = "'%s' is not a menu choice. Pick a letter from the list, or q to quit." % cmd
+    return "main"
+
+
+def _quit(caller):
+    from evennia.utils.evmenu import EvMenuGotoAbortMessage
+    menu = caller.ndb._evmenu
+    master = (caller.ndb.guild_menu or {}).get("master")
+    caller.ndb.guild_menu = None
+    if menu:
+        menu.close_menu()
+    name = master.key if master is not None else "The Guild Master"
+    raise EvMenuGotoAbortMessage("You thank %s and step away from the guild menu." % name)
+
+
+def _plain_menu_class():
+    from evennia.utils.evmenu import EvMenu
+
+    class PlainGuildMenu(EvMenu):
+        """EvMenu without the underscore border lines around each node."""
+
+        def nodetext_formatter(self, nodetext):
+            return nodetext.strip(chr(10))
+
+        def node_formatter(self, nodetext, optionstext):
+            return nodetext + ((chr(10) + optionstext) if optionstext else "")
+
+    return PlainGuildMenu
+
+
+def open_guild_menu(caller, master):
+    """Open the classic guild menu for the guild this master teaches."""
+    EvMenu = _plain_menu_class()
+
+    guild = guild_master_guild(master)
+    if not guild:
+        return False
+    caller.ndb.guild_menu = {"mode": "menu", "guild": guild, "master": master, "page": "", "notice": ""}
+    EvMenu(
+        caller,
+        {"main": _node},
+        startnode="main",
+        auto_quit=False,
+        auto_look=False,
+        auto_help=False,
+        cmd_on_exit=None,
+        persistent=False,
+    )
+    return True
+
+
+def try_guild_master_talk(caller, target, topic=""):
+    """Hook for the talk command. Returns True when the guild menu was opened."""
+    if target is not None:
+        try:
+            from world import subguilds
+            reply = subguilds.talk_sub_master(caller, target, topic)
+            if reply is not None:
+                caller.msg(reply)
+                return True
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
+    if target is None or guild_master_guild(target) is None:
+        return False
+    try:
+        return open_guild_menu(caller, target)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+        return False
+
+
+# ------------------------------------------------------------------ Portal Room and guild halls
+def _portal_room():
+    from world import playground as PG
+    return PG.guild_masters_room()
+
+
+def _hall_key(guild):
+    return guild if guild.endswith("Guild") else "%s Guild Hall" % guild
+
+
+def _find_hall(guild):
+    from evennia.objects.models import ObjectDB
+    for obj in ObjectDB.objects.filter(db_tags__db_category=HALL_TAG_CATEGORY).order_by("id"):
+        if obj.db.guild_hall_for == guild:
+            return obj
+    return ObjectDB.objects.filter(db_key__iexact=_hall_key(guild), db_location__isnull=True).first()
+
+
+def _ensure_exit(location, key, destination, aliases=()):
+    from evennia.utils.create import create_object
+    for ex in location.exits:
+        if ex.key.lower() == key.lower():
+            if ex.destination != destination:
+                ex.destination = destination
+            for al in aliases:
+                ex.aliases.add(al)
+            if ex.is_typeclass("typeclasses.exits.BoundaryExit", exact=True):
+                # Old placeholder exits in the Portal Room refused to move players.
+                ex.swap_typeclass("typeclasses.exits.Exit", clean_attributes=False)
+                ex.attributes.remove("boundary_dest")
+            return ex
+    ex = create_object("typeclasses.exits.Exit", key=key, location=location, destination=destination)
+    for al in aliases:
+        ex.aliases.add(al)
+    return ex
+
+
+def ensure_portal_room():
+    """Turn the room southwest of the Adventurer Guild Entrance into the Portal Room
+    and give every guild its own Guild Hall with its Guild Master."""
+    from evennia.utils.create import create_object
+    from world import playground as PG
+
+    portal = _portal_room()
+    if not portal:
+        return {"portal": None, "halls": 0}
+    portal.key = "Portal Room"
+    portal.aliases.add("Hall of Guild Masters")
+    portal.aliases.add("guild masters")
+    portal.aliases.add("portal room")
+    portal.tags.add(PORTAL_TAG, category=HALL_TAG_CATEGORY)
+    names = ", ".join(k for k, g in PORTAL_EXITS)
+    portal.db.desc = (
+        "A round chamber of pale stone lies beneath a domed ceiling painted with the six "
+        "Alpha Orders. Arched doorways ring the walls, each carved with the name of a guild "
+        "and shimmering faintly with the colour of its banner: " + names + ". Step through "
+        "any doorway to enter that guild's hall and speak with its Guild Master "
+        "(|wtalk <guildmaster>|n). Northeast returns to the Adventurer Guild Entrance."
+    )
+    ge = PG.guild_entrance()
+    if ge:
+        _ensure_exit(portal, "northeast", ge, aliases=("ne",))
+
+    catalog = PG._guild_catalog()
+    halls = 0
+    moved = 0
+    for exit_key, guild in PORTAL_EXITS:
+        hall = _find_hall(guild)
+        if hall is None:
+            hall = create_object("typeclasses.rooms.Room", key=_hall_key(guild))
+        hall.key = _hall_key(guild)
+        hall.tags.add(guild, category=HALL_TAG_CATEGORY)
+        hall.db.guild_hall_for = guild
+        hall.aliases.add(guild.lower() + " guild hall")
+        gdata = catalog.get(guild) or _G().GUILDS.get(guild) or {}
+        hall.db.desc = (
+            "The hall of %s (%s). %s Tall banners hang between carved pillars, and a "
+            "stone plaque by the door lists the guild's lessons. The Guild Master waits "
+            "here to teach. Speak with them (|wtalk <guildmaster>|n) to open the guild "
+            "menu. The doorway marked portal leads back to the Portal Room."
+            % (guild, gdata.get("order", "HOLM"), gdata.get("desc", ""))
+        )
+        aliases = [guild.lower(), guild.lower().replace(" ", "_")]
+        for al in gdata.get("aliases") or []:
+            if al.lower() not in aliases:
+                aliases.append(al.lower())
+        _ensure_exit(portal, exit_key, hall, aliases=[a for a in aliases if a != exit_key])
+        _ensure_exit(hall, "portal", portal, aliases=("out", "leave"))
+        halls += 1
+
+        # Move this guild's master from the Portal Room into its hall.
+        master = None
+        for obj in list(hall.contents):
+            if obj.db.guild_master_for == guild:
+                master = obj
+                break
+        if master is None:
+            for obj in list(portal.contents):
+                if obj.destination is None and obj.db.guild_master_for == guild:
+                    obj.location = hall
+                    master = obj
+                    moved += 1
+                    break
+        if master is None:
+            personal = PG.GUILD_MASTER_NAMES.get(guild, "Master of %s" % guild)
+            master = create_object("typeclasses.cityfolk.CityNPC",
+                                   key="%s, Guild Master of %s" % (personal, guild), location=hall)
+        master.tags.add(PG.GUILD_MASTER_TAG, category="playground_npc")
+        master.db.guild_master_for = guild
+        # Any duplicate masters of this guild left in the portal are removed from sight.
+        for obj in list(portal.contents):
+            if obj is not master and obj.destination is None and obj.db.guild_master_for == guild:
+                obj.location = hall
+    try:
+        from world import subguilds
+        subguilds.ensure_ether()
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    try:
+        from world import plaques
+        plaques.ensure_plaques()
+        plaques.check_rank_changes(announce=False)
+        plaques.ensure_plaque_script()
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    return {"portal": portal.key, "halls": halls, "masters_moved": moved}

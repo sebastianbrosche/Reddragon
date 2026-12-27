@@ -1,0 +1,46 @@
+IoM reference notes, 27 Dec 2026: Elemental Hall and Plaque screen dump
+Source: Sebastian's screen dump [t909u], [t910u], [t911u], relayed by the parent
+agent as a requirements list. The verbatim dump text was not included in the
+relay, so this file records the requested behaviour faithfully rather than a
+verbatim transcript.
+
+======================================================================
+1. WHITE MARBLE GUILD PLAQUES AND PLAQUE ROOMS
+======================================================================
+- Every Guild Hall holds a readable "huge white marble plaque"
+  (as seen in the Abjurer Guild Hall: "A huge white marble plaque.").
+- look plaque / read plaque in a Guild Hall shows the top players ranked in
+  that guild by guild level and experience.
+- west of Adventurer Guild Entrance is the Plaque Rooms (exits: east),
+  showing the global top-ranked players. read plaque / plaques shows them.
+
+======================================================================
+2. LIVE [plaque]: BROADCAST UPDATES
+======================================================================
+When a player's rank overtakes another player on level-up or guild advance,
+the realm hears lines such as:
+  [plaque]: Beginning plaque update.
+  [plaque]: <Name> has moved from position #X to position #Y.
+  [plaque]: Updating guild plaques.
+
+======================================================================
+3. NESTED SUB-GUILD PORTALS AND PREREQUISITE CHECKS
+======================================================================
+- Under the Elemental Guild Hall, "down" leads to Ether.
+- Ether holds portals: enter fire portal / enter air portal /
+  enter water portal, or enter 1st / 2nd / 3rd portal.
+- Portals lead to the sub-guild masters:
+    Firemage   : Esssthr'sss, a flame serpent
+    Air Mage   : Yyvonne, a golden dragon in human form
+    Water Mage : a water mage guildmaster
+- Prerequisite check when a non-elemental tries to join:
+    You need to be elemental to even consider joining. <Master> shakes their head at you.
+
+Reference prerequisites (reference/_deep/text/guild_elemental__prereqs.html.txt):
+  Elemental: None
+  Air Mage, Earth Mage, Fire Mage, Water Mage: 20 levels in Elemental
+  Lava Mage: 10 Earth Mage and 10 Fire Mage
+  Mist Mage: 10 Air Mage and 10 Water Mage
+  Nether Mage: 10 Lava Mage and 10 Mist Mage
+
+HOLM mapping: IoM Elemental is the HOLM guild Stormbinder.

@@ -1,8 +1,8 @@
 """
-Guild roster, multi-tier branch trees, and ability catalogue for Reddragon.
+Guild roster, multi-tier branch trees, and ability catalogue for HOLM.
 
 Adapted from the classic guild-tree MUD progression and renamed into original
-Reddragon fantasy orders, now arranged under Sebastian's six Alpha Orders:
+HOLM fantasy orders, now arranged under Sebastian's six Alpha Orders:
 Steel, Matter, Void (and Chaos), Protectors, Blood, and Shadows.
 
 Every skill and spell carries an explicit origin tag:
@@ -34,7 +34,7 @@ ORDER_NOTES = {
     "Cosmologist": "Bridges Order of Matter and Order of the Void: it reads the real sky of this world, yet draws on unseen tides.",
 }
 
-# Backward-compatible starter names mapped to canonical Reddragon guilds.
+# Backward-compatible starter names mapped to canonical HOLM guilds.
 LEGACY_CLASS_MAP = {
     "warrior": "Ironbound",
     "mage": "Arcane Evoker",
@@ -160,9 +160,26 @@ GUILDS = {
         ],
     },
     # ------------------------------------------------- Protectors and Blood
+    "Paladin": {
+        "order": "Order of the Protectors",
+        "aliases": ["paladin", "crusader", "holy warrior", "templar"],
+        "role": "Holy warriors and Crusaders who channel Pantheon devotion into steel, shields, and secret multi-god oaths.",
+        "desc": (
+            "Oath-bound champions of the Order of the Protectors who pair heavy arms with "
+            "direct Pantheon synergy (+25% devotion and miracle grace). Veteran Paladins "
+            "branch into Crusader and unlock secret multi-god worship at Level 20+."
+        ),
+        "skills": ["attack", "mace mastery", "sanctify", "radiant ward", "dawn judgment", "parry"],
+        "tree": [
+            {"tier": 1, "name": "Paladin", "prereq": "None", "grants": ["attack", "mace mastery", "sanctify"]},
+            {"tier": 2, "name": "Crusader", "prereq": "20 levels in Paladin", "grants": ["radiant ward", "dawn judgment"]},
+            {"tier": 2, "name": "Oathkeeper", "prereq": "20 levels in Paladin", "grants": ["parry", "sanctify"]},
+            {"tier": 3, "name": "Secret Polytheist / High Crusader", "prereq": "Level 20+ Paladin devotion", "grants": ["dawn judgment"]},
+        ],
+    },
     "Dawnweaver": {
         "order": "Order of the Protectors",
-        "aliases": ["dawnweaver", "cleric", "weaver", "priest", "healer", "paladin", "crusader"],
+        "aliases": ["dawnweaver", "cleric", "weaver", "priest", "healer"],
         "role": "Radiance-sworn healers, confessors, and templars who mend and ward.",
         "desc": "Servants of the dawn who knit torn flesh, raise sunlit shields, and call down radiant judgment.",
         "skills": ["mace mastery", "minor heal", "sanctify", "arcane light", "sunlit mend", "radiant ward", "cleanse spirit", "dawn judgment"],
@@ -292,7 +309,7 @@ GUILD_ORDER = [
     "Ironbound", "Ashen Fist", "Sylvan Warden",
     "Stormbinder", "Grovekeeper", "Skinchanger",
     "Arcane Evoker", "Cosmologist",
-    "Aegisweaver", "Dawnweaver",
+    "Aegisweaver", "Paladin", "Dawnweaver",
     "Ossuary", "Inquisitor of Dusk", "Coven of Mind",
     "Gilded Troupe", "Nightblade",
 ]
@@ -588,7 +605,46 @@ ABILITIES = {
                                 "desc": "Unleashes an eclipsed solar beam known to only one soul across the realm."},
 }
 
+FREESTANDING_GUILD_ORDER = []
+
+
+def _register_freestanding():
+    try:
+        from world import freestanding_guilds as FG
+    except Exception:
+        return
+    for gname in FG.FREESTANDING_GUILD_ORDER:
+        spec = FG.FREESTANDING_GUILDS[gname]
+        if gname not in GUILDS:
+            GUILDS[gname] = {
+                "order": FG.FREESTANDING_ORDER,
+                "aliases": list(spec.get("aliases", [])),
+                "role": spec.get("role", ""),
+                "desc": spec.get("desc", ""),
+                "skills": list(spec.get("skills", [])),
+                "tree": list(spec.get("tree", [])),
+                "freestanding": True,
+                "max_level": int(spec.get("max_level", 20)),
+                "join_note": spec.get("join_note", ""),
+            }
+        if gname not in GUILD_ORDER:
+            GUILD_ORDER.append(gname)
+        if gname not in FREESTANDING_GUILD_ORDER:
+            FREESTANDING_GUILD_ORDER.append(gname)
+    for key, ab in FG.FREESTANDING_ABILITIES.items():
+        if key not in ALL_ABILITIES:
+            entry = dict(ab)
+            entry.setdefault("origin", "freestanding")
+            entry.setdefault("cost", 0)
+            entry.setdefault("power", 1.0)
+            ALL_ABILITIES[key] = entry
+
+
+ALL_ABILITIES = dict(ABILITIES)
+_register_freestanding()
+
 ABILITY_ORDER = list(ABILITIES.keys())
+ALL_ABILITY_ORDER = list(ALL_ABILITIES.keys())
 
 ABILITY_ALIASES = {
     "mace": "mace mastery", "maces": "mace mastery", "macemastery": "mace mastery",
@@ -611,6 +667,18 @@ ABILITY_ALIASES = {
 }
 
 # In-memory registry of single-holder unique realm abilities (persisted via Evennia ServerConfig when available).
+try:
+    from world import freestanding_guilds as _FG_ALIAS
+    for _al, _canon in _FG_ALIAS.FREESTANDING_ABILITY_ALIASES.items():
+        ABILITY_ALIASES.setdefault(_al, _canon)
+except Exception:
+    pass
+
+
+def is_freestanding(guild_name):
+    return guild_name in FREESTANDING_GUILD_ORDER
+
+
 _UNIQUE_HOLDERS = {}
 
 
@@ -674,7 +742,7 @@ def unique_abilities(char):
 
 def guilds_roster_text():
     lines = [
-        "The Six Alpha Orders and Fifteen Guilds of Reddragon",
+        "The Six Alpha Orders and Fifteen Guilds of HOLM",
         "=" * 72,
     ]
     for order_name, order_desc in ALPHA_ORDERS:
@@ -692,10 +760,16 @@ def guilds_roster_text():
             lines.append("  %-19s %s%s" % (gname, spec["role"], starter))
             if gname in ORDER_NOTES:
                 lines.append("  %-19s Note: %s" % ("", ORDER_NOTES[gname]))
+    if FREESTANDING_GUILD_ORDER:
+        lines.append("")
+        lines.append("Freestanding Guilds (Cross-Order secondary guilds; hold one alongside your Alpha guild)")
+        for gname in FREESTANDING_GUILD_ORDER:
+            spec = GUILDS[gname]
+            lines.append("  %-26s %s" % (gname, spec["role"]))
     lines.append("")
     lines.append("Inspect any guild's full tree with: guild <name>")
-    lines.append("Join a guild at the Adventurers' Guild Entrance with: join <name> (or class <name>)")
-    lines.append("Respec into another guild anytime with: reincarnate <name>")
+    lines.append("Join an Alpha or Freestanding guild with: guild join <name> (or join <name>)")
+    lines.append("Respec into another Alpha guild anytime with: reincarnate <name>")
     return "\n".join(lines)
 
 
@@ -722,12 +796,17 @@ def guild_detail_text(guild_name):
     lines.append("")
     lines.append("Main Guild Skills and Spells (%d):" % len(spec["skills"]))
     for key in spec["skills"]:
-        ab = ABILITIES[key]
+        ab = ALL_ABILITIES[key]
         tag = "spell, %d SP" % ab["cost"] if ab["kind"] == "spell" else "skill"
         lines.append("  %-16s (%-12s) %s" % (key, tag, ab["desc"]))
     aliases = [a for a in spec.get("aliases", []) if a != gname.lower()]
     if aliases:
         lines.append("")
         lines.append("Accepted aliases: %s" % ", ".join(aliases))
-    lines.append("Join at the Adventurers' Guild Entrance with: join %s" % gname.lower())
+    if is_freestanding(gname):
+        if spec.get("join_note"):
+            lines.append("Eligibility: %s" % spec["join_note"])
+        lines.append("Join alongside your Alpha guild with: guild join %s" % gname.lower())
+    else:
+        lines.append("Join at the Adventurers' Guild Entrance with: guild join %s (or join %s)" % (gname.lower(), gname.lower()))
     return "\n".join(lines)

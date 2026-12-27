@@ -1,5 +1,5 @@
 """
-Guild, class, mastery, Reincarnation, and True Prestige commands for Reddragon.
+Guild, class, mastery, Reincarnation, and True Prestige commands for HOLM.
 
   guilds                               list all 5 Alpha Orders and 14 playable guilds
   guild <name>                         inspect a guild's full skill/spell tree and prerequisites
@@ -22,7 +22,7 @@ from world import prestige as P
 
 class CmdGuilds(Command):
     """
-    List all six Alpha Orders and fifteen playable guilds of Reddragon.
+    List all six Alpha Orders and fifteen playable guilds of HOLM.
 
     Usage:
       guilds
@@ -37,12 +37,59 @@ class CmdGuilds(Command):
         self.caller.msg(G.guilds_roster_text())
 
 
+def _join_guild_action(caller, name):
+    P.ensure(caller)
+    current = P.char_class(caller)
+    target = P.find_class(name)
+    if target is None or target == "Adventurer":
+        caller.msg("There is no playable guild called '%s'. Type guilds to see all Alpha and Freestanding guilds." % name)
+        return
+    if G.is_freestanding(target):
+        from world import freestanding_guilds as FG
+        cur_fg = P.freestanding_guild(caller)
+        alpha_lvl = int(caller.db.level or 1)
+        ok, reason = FG.can_join(
+            target,
+            None if current == "Adventurer" else current,
+            alpha_level=alpha_lvl,
+            current_freestanding=cur_fg,
+        )
+        if not ok:
+            caller.msg(reason)
+            return
+        caller.db.freestanding_guild = target
+        caller.msg(
+            "|gYou are inscribed on the rolls of the %s (Freestanding Guild).|n\n"
+            "Type |wskills|n to see your new abilities and |wtrain <ability>|n to practise them."
+            % target
+        )
+        return
+    if current == target:
+        caller.msg("You are already a member of %s." % target)
+        return
+    if current != "Adventurer":
+        caller.msg("You are already in %s. To change guilds, respec with: reincarnate %s" % (current, target.lower()))
+        return
+    if P.guild_required(caller, "guild enrollment"):
+        return
+    caller.db.char_class = target
+    caller.msg("The guild masters inscribe your name upon the rolls of %s (%s)." % (target, P.CLASSES[target]["order"]))
+    try:
+        from world import achievements
+
+        achievements.on_join_guild(caller, target)
+    except Exception:
+        pass
+
+
 class CmdGuild(Command):
     """
-    Inspect a guild's full multi-tier progression tree, prerequisites, and abilities.
+    Inspect a guild's full multi-tier progression tree, or join a guild.
 
     Usage:
       guild <name>
+      guild join <name>
+      guild leave
       guild
     """
 
@@ -55,6 +102,18 @@ class CmdGuild(Command):
         caller = self.caller
         P.ensure(caller)
         name = self.args.strip()
+        low = name.lower()
+        if low == "leave":
+            fg = P.freestanding_guild(caller)
+            if not fg:
+                caller.msg("You do not currently belong to a Freestanding guild. To change your Alpha guild, use: reincarnate <guild>")
+                return
+            caller.db.freestanding_guild = None
+            caller.msg("You turn in your charter and leave the %s." % fg)
+            return
+        if low.startswith("join "):
+            _join_guild_action(caller, name[5:].strip())
+            return
         if not name:
             current = P.char_class(caller)
             if current == "Adventurer":
@@ -63,14 +122,14 @@ class CmdGuild(Command):
             name = current
         text = G.guild_detail_text(name)
         if not text:
-            caller.msg("There is no guild called '%s'. Type guilds to see all fifteen orders." % name)
+            caller.msg("There is no guild called '%s'. Type guilds to see all Alpha and Freestanding guilds." % name)
             return
         caller.msg(text)
 
 
 class CmdClass(Command):
     """
-    Show or join a Reddragon guild (starter aliases warrior, mage, rogue, cleric also work).
+    Show or join a HOLM guild (starter aliases warrior, mage, rogue, cleric also work).
 
     Usage:
       class
@@ -104,20 +163,7 @@ class CmdClass(Command):
                 lines.append("To change your guild later, use reincarnate <guild> (a respec with a 10% tax).")
             caller.msg("\n".join(lines))
             return
-        target = P.find_class(name)
-        if target is None or target == "Adventurer":
-            caller.msg("There is no playable guild called '%s'. Type guilds to see all fifteen orders." % name)
-            return
-        if current == target:
-            caller.msg("You are already a member of %s." % target)
-            return
-        if current != "Adventurer":
-            caller.msg("You are already in %s. To change guilds, respec with: reincarnate %s" % (current, target.lower()))
-            return
-        if P.guild_required(caller, "guild enrollment"):
-            return
-        caller.db.char_class = target
-        caller.msg("The guild masters inscribe your name upon the rolls of %s (%s)." % (target, P.CLASSES[target]["order"]))
+        _join_guild_action(caller, name)
         caller.msg("You are now %s %s. %s" % ("an" if target[0] in "AEIOU" else "a", target, P.CLASSES[target]["desc"]))
         if P.legacies(caller):
             caller.msg("Your Prestige Legacies remain with you: %s." % P.legacy_summary(caller))
@@ -302,6 +348,16 @@ class CmdReincarnate(Command):
             from evennia.utils import logger
 
             logger.log_trace()
+        try:
+            from world import achievements
+
+            had = bool(caller.db.ach_incarnation)
+            achievements.clear_incarnation(caller)
+            caller.msg("Your Incarnation achievements fade with your old life. Reboot and Legendary achievements remain.")
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
 
 
 def _eligible(char):
@@ -414,6 +470,15 @@ class CmdPrestige(Command):
             caller.location.msg_contents("A column of golden flame rises around %s, who emerges reborn as %s." % (
                 caller.key, rank), exclude=[caller])
         caller.msg("Browse all 14 guilds with: guilds. Join one with: join <guild>.")
+        try:
+            from world import achievements
+
+            achievements.clear_incarnation(caller)
+            achievements.on_true_prestige(caller)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
 
 
 def _room_monsters(caller):
@@ -450,6 +515,20 @@ def _special_strike(caller, target, skill, mult, crit_chance, opening):
     from world import combat
 
     combat.ensure_player_stats(caller)
+    try:
+        from world import sensory_geometry
+        geom = sensory_geometry.geometry_from_room(caller.location)
+        if geom is not None:
+            geo = sensory_geometry.resolve_geometry(geom, skill=skill)
+            if geo.blocked:
+                caller.msg("|y%s|n" % geo.message)
+                return
+            if geo.penalized and geo.message:
+                caller.msg("|y%s|n" % geo.message)
+            mult *= geo.damage_multiplier
+            crit_chance += geo.crit_bonus
+    except Exception:
+        pass
     s = combat.settings(caller)
     low, high = combat.player_damage_range(caller)
     dmg = int(round(random.randint(low, high) * mult * P.melee_damage_mult(caller)))

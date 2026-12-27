@@ -1,0 +1,454 @@
+"""
+Races, the Ghost start, and D&D style stat rolling for HOLM.
+
+Every brand-new character starts as a Ghost: neutral baseline 10 in every
+stat (STR, DEX, CON, INT, WIS, CHA). A Ghost can explore, kill monsters and
+earn experience right away, without picking a name or a race first.
+
+The playable races are adapted from the public offline archives of
+Wildchild's Islands of Myth race table and race poster (see
+reference/wildchild_races_mapping.md). Each Islands of Myth stat modifier
+(-4 to +4) becomes one point on the baseline of 10, so a Troll (STR +4)
+has a STR baseline of 14, exactly as Sebastian described.
+
+Picking a race rolls every stat independently from -45% to +45% around that
+race's baseline. The player may roll again as often as they like, then
+accept the roll they want.
+"""
+
+import random
+
+STATS = ["STR", "DEX", "CON", "INT", "WIS", "CHA"]
+STAT_NAMES = {
+    "STR": "Strength",
+    "DEX": "Dexterity",
+    "CON": "Constitution",
+    "INT": "Intelligence",
+    "WIS": "Wisdom",
+    "CHA": "Charisma",
+}
+NORMAL = 10          # baseline of a Ghost, and "normal" for the +/- % readout
+ROLL_SPREAD = 45     # each stat rolls between -45% and +45% of the race baseline
+GHOST = "Ghost"
+
+HP_PER_CON = 3       # max HP change per point of CON away from 10
+SP_PER_MIND = 2      # max SP change per point of average INT/WIS away from 10
+
+# Guild columns of the Islands of Myth race poster, mapped to HOLM guilds.
+POSTER_GUILDS = [
+    "Ironbound", "Ashen Fist", "Grovekeeper", "Sylvan Warden", "Skinchanger",
+    "Dawnweaver", "Inquisitor of Dusk", "Gilded Troupe", "Stormbinder",
+    "Arcane Evoker", "Aegisweaver", "Coven of Mind", "Ossuary", "Nightblade",
+]
+
+
+def _race(name, iom, mods, poster, traits, special, quest_only=False, unlock_hint="", estimated=False):
+    base = {s: NORMAL + int(mods.get(s, 0)) for s in STATS}
+    fits = [g for g, score in zip(POSTER_GUILDS, poster) if score >= 4]
+    good = [g for g, score in zip(POSTER_GUILDS, poster) if score == 3]
+    return {
+        "name": name,
+        "iom": iom,
+        "stats": base,
+        "poster": dict(zip(POSTER_GUILDS, poster)),
+        "best_guilds": fits,
+        "good_guilds": good,
+        "traits": traits,
+        "special": special,
+        "quest_only": quest_only,
+        "unlock_hint": unlock_hint,
+        "estimated": estimated,
+    }
+
+
+# mods are Islands of Myth modifiers relative to Human (0). Baseline = 10 + mod.
+RACES = {}
+for _r in [
+    _race("Cromagnon", {"exp": 106, "dark": False, "corpses": False},
+          {"STR": 1, "WIS": -3, "INT": -3, "CON": 1, "CHA": -1},
+          [4, 3, 1, 2, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2],
+          "Living relics from the dawn of humanity. Strong and tough, with almost no gift for magic, and extremely resistant to physical harm.",
+          "Beats a foe senseless, stunning it and dealing physical damage."),
+    _race("Drow", {"exp": 82, "dark": True, "corpses": False},
+          {"STR": 1, "WIS": 2, "INT": 1, "DEX": 2, "STA": 0, "CHA": 3},
+          [2, 2, 4, 3, 3, 4, 4, 4, 3, 3, 4, 3, 3, 4],
+          "Dark elves of the Underworld, feared for spellcraft and ruthless precision. Graceful, wise and fascinating, but they only heal in dark places.",
+          "Sometimes casts a spell instantly."),
+    _race("Dwarf", {"exp": 86, "dark": True, "corpses": False},
+          {"STR": 2, "WIS": 1, "INT": -2, "DEX": 1, "CON": 2, "CHA": 0},
+          [3, 3, 2, 4, 4, 2, 2, 3, 1, 1, 2, 1, 1, 3],
+          "Small, heavy-set and bearded. Strong in battle and the finest weaponsmiths, hardy and very resistant to poison, but poor at magic.",
+          "Sometimes finds gold or gems lying in a room."),
+    _race("Elf", {"exp": 93, "dark": True, "corpses": False},
+          {"STR": 0, "WIS": 3, "INT": 0, "DEX": 1, "CON": 0, "CHA": 3},
+          [2, 2, 4, 2, 4, 4, 4, 4, 2, 2, 4, 2, 2, 4],
+          "Slender, graceful and nearly ageless. Wise and fascinating, at home with nature and holy magic.",
+          "Sometimes casts a spell instantly."),
+    _race("Ent", {"exp": 88, "dark": True, "corpses": False},
+          {"STR": 1, "WIS": 4, "INT": 0, "DEX": -4, "CON": 2, "CHA": 2},
+          [2, 1, 4, 1, 3, 4, 4, 1, 3, 3, 4, 3, 3, 1],
+          "Ancient tree shepherds of the forests. Deeply wise and sturdy, but very slow, and extremely vulnerable to fire.",
+          "Draws nourishment from sunlight, like eating food."),
+    _race("Faerie", {"exp": 95, "dark": True, "corpses": False},
+          {"STR": -3, "WIS": 3, "INT": 1, "DEX": 3, "CON": -2, "CHA": 2},
+          [1, 1, 4, 1, 2, 4, 4, 3, 3, 3, 4, 3, 3, 3],
+          "Tiny mystical winged folk. Frail and weak, but nimble, wise and quick to learn spells. Can fly.",
+          "Sometimes gives a small heal to party companions in the room."),
+    _race("Gargoyle", {"exp": 88, "dark": True, "corpses": False},
+          {"STR": 0, "WIS": 0, "INT": 3, "DEX": -2, "CON": 1, "CHA": -1},
+          [1, 1, 2, 1, 2, 2, 2, 1, 4, 4, 2, 4, 4, 1],
+          "Living stone statues made to guard holy places. Clever and stony, resistant to physical harm, but clumsy.",
+          "Makes a hideous face at an evil foe and stuns it."),
+    _race("Giant", {"exp": 85, "dark": False, "corpses": False},
+          {"STR": 4, "WIS": -4, "INT": -3, "DEX": 0, "CON": 4, "CHA": -1},
+          [4, 3, 1, 2, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2],
+          "Huge humanoids of tremendous strength who soak up damage. Natural tanks, but not very bright and almost unable to use magic.",
+          "A shouted war cry breaks a stun."),
+    _race("Gnome", {"exp": 104, "dark": True, "corpses": False},
+          {"STR": -2, "WIS": 4, "INT": 0, "DEX": 0, "CON": -1, "CHA": 0},
+          [1, 1, 4, 1, 2, 4, 4, 1, 2, 2, 4, 2, 2, 1],
+          "Small cousins of the dwarves, helpful tinkerers. Very wise and magically gifted, but weak of arm.",
+          "Sometimes casts a minor protection spell on itself."),
+    _race("Goblin", {"exp": 102, "dark": True, "corpses": True},
+          {"STR": 0, "WIS": -1, "INT": -1, "DEX": 2, "CON": 0, "CHA": -1},
+          [2, 4, 1, 2, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2],
+          "Mischievous little clan folk. Clever and quick, good at unarmed fighting, weak with magic.",
+          "Sometimes deals extra physical damage."),
+    _race("Grorrark", {"exp": 86, "dark": True, "corpses": True},
+          {"STR": 2, "WIS": -2, "INT": -2, "DEX": 3, "CON": 2, "CHA": 0},
+          [3, 4, 1, 2, 3, 1, 1, 3, 1, 1, 1, 1, 1, 3],
+          "Lion-blooded beast folk with human reason. Fierce, strong and agile, resistant to cold but extremely vulnerable to fire.",
+          "A roar stuns a foe or sends it fleeing."),
+    _race("Halfelf", {"exp": 88, "dark": True, "corpses": False},
+          {"STR": 2, "WIS": 1, "INT": 0, "DEX": 2, "CON": 1, "CHA": 2},
+          [3, 3, 2, 4, 4, 2, 2, 3, 2, 2, 3, 2, 2, 3],
+          "Children of humans and elves. Keep the human all-round ability with some elven wisdom and grace.",
+          "Sometimes casts a spell instantly or earns double experience."),
+    _race("Hobbit", {"exp": 99, "dark": False, "corpses": False},
+          {"STR": -1, "WIS": -1, "INT": 0, "DEX": 4, "CON": 1, "CHA": 0},
+          [2, 4, 1, 2, 3, 1, 1, 3, 1, 1, 1, 1, 1, 3],
+          "Small, cheerful and polite folk whose courage is fierce. Extremely nimble, resistant to poison.",
+          "Gains dexterity while well fed."),
+    _race("Human", {"exp": 100, "dark": False, "corpses": False},
+          {},
+          [3, 3, 3, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+          "The most common and most adaptable race. Balanced in every stat, able to master skills and spells equally.",
+          "Sometimes earns double experience for a kill."),
+    _race("Kobold", {"exp": 117, "dark": True, "corpses": True},
+          {"STR": -1, "WIS": -2, "INT": -2, "DEX": 1, "CON": -1, "CHA": -2},
+          [2, 2, 1, 2, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2],
+          "Small dog-like tribal humanoids. Weak alone, strong in numbers, and vulnerable to many kinds of harm.",
+          "Can flee a room with no penalty."),
+    _race("Leprechaun", {"exp": 118, "dark": False, "corpses": False},
+          {"STR": -3, "WIS": 1, "INT": 1, "DEX": 1, "CON": -1, "CHA": 2},
+          [1, 1, 2, 1, 2, 2, 2, 1, 2, 2, 2, 2, 2, 1],
+          "Tiny, playful and mischievous. Nimble with a quick mind for magic, but very weak.",
+          "Sometimes teleports away from a blow."),
+    _race("Lizardman", {"exp": 87, "dark": False, "corpses": True},
+          {"STR": 1, "WIS": 1, "INT": -1, "DEX": 2, "CON": 1, "CHA": 2},
+          [3, 3, 2, 4, 4, 2, 2, 4, 1, 1, 2, 1, 1, 4],
+          "Savage, semi-aquatic reptilian humanoids. Strong, agile and sturdy, suited to the wild and to stealth.",
+          "Regenerates faster after going near water."),
+    _race("Mindflayer", {"exp": 87, "dark": True, "corpses": True},
+          {"STR": -2, "WIS": 4, "INT": 4, "DEX": -1, "CON": -2, "CHA": -3},
+          [1, 1, 4, 1, 2, 4, 4, 1, 4, 4, 4, 4, 4, 1],
+          "Tentacled horrors of the Underworld with evil genius unmatched. Brilliant and wise, frail and repulsive.",
+          "Sometimes tortures a foe's mind for psionic damage."),
+    _race("Minotaur", {"exp": 92, "dark": False, "corpses": False},
+          {"STR": 3, "WIS": -3, "INT": -3, "DEX": 2, "CON": 3, "CHA": -1},
+          [4, 3, 1, 2, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2],
+          "Huge bull-headed humanoids with horns, hooves and thick skin. Strong and tough, but simple-minded.",
+          "Sometimes charges and gores a foe."),
+    _race("Ogier", {"exp": 85, "dark": True, "corpses": False},
+          {"STR": 2, "WIS": -2, "INT": -3, "DEX": 4, "CON": 3, "CHA": 0},
+          [3, 4, 1, 2, 3, 1, 1, 3, 1, 1, 1, 1, 1, 3],
+          "Giant expert stonemasons. Strong, tough and surprisingly quick for their size, weak at magic.",
+          "Repairs its own stone and metal equipment."),
+    _race("Phoenix", {"exp": 100, "dark": True, "corpses": False},
+          {"STR": -1, "WIS": 0, "INT": 2, "DEX": 0, "CON": -1, "CHA": 2},
+          [2, 2, 3, 2, 3, 3, 3, 2, 4, 4, 2, 4, 4, 2],
+          "Legendary birds of fire that return from beyond the grave. Clever casters, extremely resistant to fire and vulnerable to cold. Can fly.",
+          "Sometimes bursts into flame and burns a foe."),
+    _race("Snakeman", {"exp": 96, "dark": True, "corpses": False},
+          {"STR": -2, "WIS": 0, "INT": 4, "DEX": 0, "CON": -2, "CHA": -2},
+          [1, 1, 2, 1, 3, 2, 2, 1, 4, 4, 2, 4, 4, 1],
+          "Cold-blooded reptilian humanoids created by magic. Brilliant spellcasters, resistant to poison, frail in body.",
+          "Fully regenerates at sunrise in sunlight."),
+    _race("Thrikhren", {"exp": 85, "dark": True, "corpses": True},
+          {"STR": -1, "WIS": 1, "INT": 4, "DEX": 1, "CON": 0, "CHA": 0},
+          [2, 2, 3, 2, 3, 3, 3, 2, 4, 4, 3, 4, 4, 2],
+          "Ancient mantis warriors, highly intelligent insectoids and some of the finest mages, with strong shells and sharp claws.",
+          "Gains constitution for a while after eating a corpse."),
+    _race("Troll", {"exp": 87, "dark": True, "corpses": True},
+          {"STR": 4, "WIS": -4, "INT": -4, "DEX": 0, "CON": 4, "CHA": -2},
+          [4, 3, 1, 2, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2],
+          "Tall, huge humanoids with rubbery green skin. Tremendous strength and constitution, and the best regeneration of any race, but very stupid with almost no gift for magic.",
+          "Sometimes regenerates madly."),
+    _race("Vampire", {"exp": 80, "dark": True, "corpses": False},
+          {"STR": 0, "WIS": 2, "INT": 4, "DEX": 0, "CON": 2, "CHA": -1},
+          [2, 2, 3, 3, 4, 3, 3, 2, 4, 4, 3, 4, 4, 2],
+          "Pale, mysterious night folk with pointed ears. Clever, wise and tough, but they only heal in dark places and are very vulnerable to holy power.",
+          "Sometimes bites a foe and leaves a bleeding wound."),
+    _race("Vinnipier", {"exp": 94, "dark": False, "corpses": False},
+          {"STR": 2, "WIS": -1, "INT": -1, "DEX": 3, "CON": 0, "CHA": 3},
+          [3, 4, 1, 3, 3, 1, 1, 4, 1, 1, 1, 1, 1, 4],
+          "A warlike offshoot of the elves. Strong, agile and fascinating, and very resistant to magic.",
+          "Sometimes charms coins out of players in the room."),
+    _race("Xorn", {"exp": 92, "dark": True, "corpses": False},
+          {"STR": 4, "WIS": -3, "INT": -3, "DEX": 1, "CON": 2, "CHA": -2},
+          [4, 3, 1, 2, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2],
+          "Wide, hulking beasts with thick green scales. Incredibly strong and resistant to fire, cold and physical harm, but hardly thinking.",
+          "Can dig through stone back to the Adventurers' Guild."),
+    # The three quest-unlocked super races. The archives list them and their
+    # specials, but publish no stat row, so these baselines are HOLM estimates.
+    _race("Celestial Mage", {"exp": 100, "dark": False, "corpses": False},
+          {"STR": -1, "WIS": 3, "INT": 4, "DEX": 1, "CON": -1, "CHA": 3},
+          [1, 1, 3, 2, 3, 4, 3, 2, 4, 4, 4, 4, 3, 2],
+          "A rare ascended being of starlight, walking the line between Archangel and Archdemon. Brilliant at every kind of magic.",
+          "Stuns foes or drains their spell points.",
+          quest_only=True, estimated=True,
+          unlock_hint="Earned by a rare quest that grants a vial of celestial essence."),
+    _race("Ghyrdon", {"exp": 88, "dark": True, "corpses": False},
+          {"STR": 2, "WIS": 3, "INT": 0, "DEX": -1, "CON": 3, "CHA": 1},
+          [3, 2, 4, 3, 4, 3, 2, 2, 2, 2, 3, 2, 2, 2],
+          "A rare living tree-kin of the deep groves. Hardy and wise, at peace with animals.",
+          "Calms animal foes so that combat with them stops.",
+          quest_only=True, estimated=True,
+          unlock_hint="Earned by a rare quest that grants a piece of living bark."),
+    _race("Gnoll", {"exp": 92, "dark": True, "corpses": True},
+          {"STR": 2, "WIS": 0, "INT": -1, "DEX": 2, "CON": 2, "CHA": -2},
+          [3, 4, 2, 3, 3, 2, 2, 3, 1, 1, 1, 1, 1, 3],
+          "A rare hyena-like pack hunter of the Dark Caverns. Strong, quick and tough, with a scavenger's instincts.",
+          "Sometimes casts a minor protection spell or regenerates faster.",
+          quest_only=True, estimated=True,
+          unlock_hint="Earned by the quest 'Unlock the Secrets of the Gnolls' (level 70 and above in the old tales)."),
+]:
+    RACES[_r["name"].lower()] = _r
+
+STARTER_RACES = [r for r in RACES.values() if not r["quest_only"]]
+QUEST_RACES = [r for r in RACES.values() if r["quest_only"]]
+
+ALIASES = {
+    "leprecaun": "leprechaun",
+    "half-elf": "halfelf",
+    "half elf": "halfelf",
+    "lizard man": "lizardman",
+    "mind flayer": "mindflayer",
+    "snake man": "snakeman",
+    "cro-magnon": "cromagnon",
+    "cromagnon": "cromagnon",
+    "celestial": "celestial mage",
+    "celestialmage": "celestial mage",
+    "archangel": "celestial mage",
+    "archdemon": "celestial mage",
+}
+
+
+def find_race(text):
+    t = " ".join((text or "").strip().lower().split())
+    if not t:
+        return None
+    t = ALIASES.get(t, t)
+    if t in RACES:
+        return RACES[t]
+    hits = [r for k, r in RACES.items() if k.startswith(t)]
+    if len(hits) == 1:
+        return hits[0]
+    return None
+
+
+def ghost_stats():
+    return {s: NORMAL for s in STATS}
+
+
+# ---------------------------------------------------------------- character state
+def ensure_race(char):
+    """Make sure the character has a race. New characters are Ghosts."""
+    if not char.db.race:
+        char.db.race = GHOST
+    if not hasattr(char.db.stats, "keys") or not char.db.stats:
+        char.db.stats = ghost_stats() if char.db.race == GHOST else dict(RACES.get(str(char.db.race).lower(), {"stats": ghost_stats()})["stats"])
+    if char.db.unlocked_races is None:
+        char.db.unlocked_races = []
+
+
+def current_race(char):
+    ensure_race(char)
+    return str(char.db.race)
+
+
+def current_stats(char):
+    ensure_race(char)
+    stats = dict(char.db.stats or {})
+    return {s: int(stats.get(s, NORMAL)) for s in STATS}
+
+
+def unlocked_races(char):
+    ensure_race(char)
+    return [str(x).lower() for x in (char.db.unlocked_races or [])]
+
+
+def unlock_race(char, name):
+    """Quest hook: call this when a player completes a race-unlock quest."""
+    race = find_race(name)
+    if not race:
+        return False
+    have = unlocked_races(char)
+    if race["name"].lower() not in have:
+        have.append(race["name"].lower())
+        char.db.unlocked_races = have
+    return True
+
+
+def can_pick(char, race):
+    if not race["quest_only"]:
+        return True
+    return race["name"].lower() in unlocked_races(char)
+
+
+# ---------------------------------------------------------------- rolling
+def roll_stats(race, rng=None):
+    """Roll every stat independently from -45% to +45% of the race baseline."""
+    rng = rng or random
+    rolled, pcts = {}, {}
+    for s in STATS:
+        base = int(race["stats"][s])
+        pct = rng.randint(-ROLL_SPREAD, ROLL_SPREAD)
+        value = int(base * (100 + pct) / 100.0 + 0.5)
+        rolled[s] = max(1, value)
+        pcts[s] = pct
+    return rolled, pcts
+
+
+def pct_vs(value, base):
+    return int(round((value - base) * 100.0 / float(base)))
+
+
+def fmt_pct(p):
+    if p > 0:
+        return "|g+%d%%|n" % p
+    if p < 0:
+        return "|r%d%%|n" % p
+    return " 0%"
+
+
+def _plain_pct(p):
+    return ("+%d%%" % p) if p > 0 else ("%d%%" % p)
+
+
+def roll_quality(rolled):
+    vals = [pct_vs(rolled[s], NORMAL) for s in STATS]
+    return sum(vals) / float(len(vals))
+
+
+def format_roll(race, rolled, pcts=None, title=None):
+    lines = [title or ("Stat roll for %s %s" % ("an" if race["name"][0] in "AEIOU" else "a", race["name"]))]
+    lines.append("  Stat          Roll   Race base   Roll vs race   vs normal (10)")
+    lines.append("  " + "-" * 62)
+    for s in STATS:
+        base = int(race["stats"][s])
+        val = int(rolled[s])
+        vr = pcts[s] if pcts and s in pcts else pct_vs(val, base)
+        vn = pct_vs(val, NORMAL)
+        lines.append("  %-4s %-13s %3d      %3d        %8s       %8s" % (
+            s, STAT_NAMES[s], val, base, _plain_pct(vr), _plain_pct(vn)))
+    avg = roll_quality(rolled)
+    lines.append("  " + "-" * 62)
+    if avg > 0:
+        summary = "%s above normal on average" % _plain_pct(int(round(avg)))
+    elif avg < 0:
+        summary = "%s below normal on average" % _plain_pct(int(round(avg)))
+    else:
+        summary = "exactly normal on average"
+    lines.append("  Overall: %s (total %d across 6 stats)." % (summary, sum(int(rolled[s]) for s in STATS)))
+    return "\n".join(lines)
+
+
+def enriched(race_name):
+    """Return enriched lore/metrics/perk dict from races_enriched, or {}."""
+    if not race_name or str(race_name).lower() == GHOST.lower():
+        return {}
+    try:
+        from world.content_packs.races_enriched import get_enriched
+        return get_enriched(str(race_name).lower()) or {}
+    except Exception:
+        return {}
+
+
+def format_stats(char):
+    ensure_race(char)
+    race_name = current_race(char)
+    stats = current_stats(char)
+    race = RACES.get(race_name.lower())
+    enr = enriched(race_name)
+    if enr and enr.get("height_cm") and enr.get("weight_kg"):
+        lines = ["Race: %s (%d cm, %d kg)" % (race_name, int(enr["height_cm"]), int(enr["weight_kg"]))]
+    else:
+        lines = ["Race: %s" % race_name]
+    if enr and isinstance(enr.get("perk"), dict) and enr["perk"].get("name"):
+        lines.append("  Perk: %s (%s)" % (enr["perk"]["name"], enr["perk"].get("summary", "")))
+    if race_name == GHOST:
+        lines.append("You are a Ghost, a formless soul with the neutral baseline of 10 in every stat.")
+        lines.append("Pick a race and roll your stats with: race pick <race>   (type races to see them)")
+    for s in STATS:
+        base = int(race["stats"][s]) if race else NORMAL
+        vn = pct_vs(stats[s], NORMAL)
+        lines.append("  %-4s %-13s %3d   (race base %2d)   %6s vs normal" % (
+            s, STAT_NAMES[s], stats[s], base, _plain_pct(vn)))
+    avg = roll_quality(stats)
+    lines.append("  Overall: %s vs normal on average." % _plain_pct(int(round(avg))))
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- derived pools
+def hp_bonus(stats):
+    return int(round((int(stats.get("CON", NORMAL)) - NORMAL) * HP_PER_CON))
+
+
+def sp_bonus(stats):
+    mind = (int(stats.get("INT", NORMAL)) + int(stats.get("WIS", NORMAL))) / 2.0
+    return int(round((mind - NORMAL) * SP_PER_MIND))
+
+
+def apply_pools(char):
+    """Re-apply the race bonus on top of the current level-based max HP and max SP."""
+    from world import combat, spells
+
+    combat.ensure_player_stats(char)
+    spells.ensure_sp(char)
+    stats = current_stats(char)
+    ghost = current_race(char) == GHOST
+    new_hp_bonus = 0 if ghost else hp_bonus(stats)
+    new_sp_bonus = 0 if ghost else sp_bonus(stats)
+    old_hp_bonus = int(char.db.race_hp_bonus or 0)
+    old_sp_bonus = int(char.db.race_sp_bonus or 0)
+    level = int(char.db.level or 1)
+    base_hp = combat.BASE_MAX_HP + combat.HP_PER_LEVEL * (level - 1)
+    base_sp = spells.max_sp_for_level(level)
+    # Reincarnation recomputes max HP/SP from level, which already drops the old
+    # race bonus. Do not subtract it a second time in that case.
+    if old_hp_bonus and int(char.db.max_hp) == base_hp:
+        old_hp_bonus = 0
+    if old_sp_bonus and int(char.db.max_sp) == base_sp:
+        old_sp_bonus = 0
+    char.db.max_hp = max(10, int(char.db.max_hp) - old_hp_bonus + new_hp_bonus)
+    char.db.max_sp = max(5, int(char.db.max_sp) - old_sp_bonus + new_sp_bonus)
+    char.db.race_hp_bonus = new_hp_bonus
+    char.db.race_sp_bonus = new_sp_bonus
+    if char.db.hp is not None:
+        char.db.hp = min(int(char.db.hp), int(char.db.max_hp))
+    if char.db.sp is not None:
+        char.db.sp = min(int(char.db.sp), int(char.db.max_sp))
+
+
+def reset_to_ghost(char, reason="reincarnation"):
+    """Return the character to Ghost form so it can pick a new race and roll again."""
+    ensure_race(char)
+    char.db.race = GHOST
+    char.db.stats = ghost_stats()
+    char.db.pending_race = None
+    char.db.pending_stats = None
+    char.db.pending_pcts = None
+    apply_pools(char)
+    char.db.hp = int(char.db.max_hp)
+    char.db.sp = int(char.db.max_sp)

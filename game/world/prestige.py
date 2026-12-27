@@ -1,8 +1,8 @@
 """
-Guild classes, skill and spell mastery, Reincarnation, and True Prestige for Reddragon.
+Guild classes, skill and spell mastery, Reincarnation, and True Prestige for HOLM.
 
 Every adventurer begins as an Adventurer and may join any of the fifteen
-Reddragon guilds (organized under six Alpha Orders) at the Adventurers' Guild
+HOLM guilds (organized under six Alpha Orders) at the Adventurers' Guild
 Entrance. Legacy starter names (warrior, mage, rogue, cleric) remain supported
 as aliases for Ironbound, Arcane Evoker, Nightblade, and Dawnweaver.
 
@@ -27,8 +27,8 @@ ROMAN = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC
          (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
 
 # ------------------------------------------------------------ catalogue (backed by world.guilds)
-SKILLS = G.ABILITIES
-SKILL_ORDER = G.ABILITY_ORDER
+SKILLS = G.ALL_ABILITIES
+SKILL_ORDER = G.ALL_ABILITY_ORDER
 ALIASES = G.ABILITY_ALIASES
 
 CLASSES = G.GUILDS
@@ -117,14 +117,28 @@ def mastery(char, key):
         return 0
 
 
+def freestanding_guild(char):
+    fg = getattr(char.db, "freestanding_guild", None)
+    if fg and fg in G.FREESTANDING_GUILD_ORDER:
+        return fg
+    return None
+
+
 def class_skills(char):
     return list(CLASSES[char_class(char)]["skills"])
 
 
+def freestanding_skills(char):
+    fg = freestanding_guild(char)
+    if not fg:
+        return []
+    return list(CLASSES[fg]["skills"])
+
+
 def available(char):
-    """Skills and spells the character may use: guild skills, Prestige Legacies, quest, item, and unique relics."""
+    """Skills and spells the character may use: guild skills, freestanding skills, Prestige Legacies, quest, item, and unique relics."""
     out = class_skills(char)
-    for extra in (legacies(char), G.quest_abilities(char), G.item_abilities(char), G.unique_abilities(char)):
+    for extra in (freestanding_skills(char), legacies(char), G.quest_abilities(char), G.item_abilities(char), G.unique_abilities(char)):
         for k in extra:
             if k not in out:
                 out.append(k)
@@ -305,7 +319,14 @@ def spell_power_mult(char, key):
 def spell_cost(char, key, base):
     """Spell point cost after spellcraft efficiency (up to 30% cheaper), minimum 1."""
     discount = 0.30 * _m(char, "spellcraft") / 100.0
-    return max(1, int(round(int(base) * (1.0 - discount))))
+    cost = max(1, int(round(int(base) * (1.0 - discount))))
+    try:
+        from world import reboot_meta
+
+        cost = max(1, int(round(cost * reboot_meta.spell_cost_mult())))
+    except Exception:
+        pass
+    return cost
 
 
 def light_seconds(char, base):

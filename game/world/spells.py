@@ -1,5 +1,5 @@
 """
-Spellcasting for Reddragon across all fifteen guilds and special spell origins.
+Spellcasting for HOLM across all fifteen guilds and special spell origins.
 
 Every spell is registered from world.guilds.ABILITIES (kind == "spell"),
 supporting single-target attacks, room-wide AoE blasts, life-draining spells,
@@ -247,6 +247,12 @@ def _scaled(char, amount, key):
 
     amount = amount * prestige.spell_power_mult(char, key)
     amount = amount * _celestial_mult(char, key)
+    try:
+        from world import achievements
+
+        amount = amount * achievements.spell_mult(char)
+    except Exception:
+        pass
     return max(1, int(round(amount)))
 
 
@@ -258,6 +264,10 @@ def _celestial_mult(char, key):
 
         state = celestial.sky_state()
         bonus, _ = celestial.spell_bonus_for(char, state)
+        from world import reboot_meta
+
+        if bonus > 0:
+            bonus += reboot_meta.celestial_extra()
         mult = 1.0 + bonus
         if key in celestial.PHASE_GATES:
             extra, _ = celestial.sky_empowers(key, state)
@@ -289,6 +299,9 @@ def _celestial_note(char, key):
             extra, text = celestial.sky_empowers(key, state)
             if extra > 1.0:
                 char.msg("|Y%s|n" % text)
+        from world import achievements
+
+        achievements.on_cast(char, key, bonus if celestial.char_guild(char) in celestial.SKY_ATTUNED else 0)
     except Exception:
         from evennia.utils import logger
 
@@ -313,12 +326,36 @@ def _celestial_gate(char, key):
         return True
 
 
+def spell_damage_type(spell):
+    name = (spell or "").lower()
+    if any(w in name for w in ("fire", "flame", "ember", "scorch", "burn", "inferno")):
+        return "fire"
+    if any(w in name for w in ("ice", "frost", "cold", "chill", "blizzard")):
+        return "cold"
+    if any(w in name for w in ("lightning", "spark", "thunder", "storm", "shock")):
+        return "lightning"
+    if any(w in name for w in ("star", "moon", "lunar", "eclipse", "crimson", "silver")):
+        return "lunar"
+    if any(w in name for w in ("holy", "smite", "radiant", "dawn", "light", "sanct")):
+        return "holy"
+    if any(w in name for w in ("blood", "drain", "siphon", "ossuary", "bone", "dusk")):
+        return "blood"
+    if any(w in name for w in ("poison", "venom", "rot", "plague", "thorn")):
+        return "poison"
+    return "arcane"
+
+
 def _hit(char, target, amount, spell):
     """Apply spell damage. Returns True if the monster died."""
     from world import combat
 
+    dmg_type = spell_damage_type(spell)
+    amount, res_pct = combat.apply_darwin_resistance(target, amount, dmg_type)
     target.db.hp = int(target.db.hp or 0) - amount
-    char.msg(_damage_line(char, target, amount, spell))
+    msg = _damage_line(char, target, amount, spell)
+    if res_pct > 0:
+        msg += " |yIts scarred hide has adapted against %s magic! (%d%% resisted)|n" % (dmg_type, res_pct)
+    char.msg(msg)
     if int(target.db.hp) <= 0:
         combat.monster_died(char, target)
         return True
@@ -424,10 +461,34 @@ def _cast_single_target(char, key, spec, target_text, drain=False):
         else:
             char.msg("There is no monster here to cast %s at. Usage: cast %s <monster>" % (spec["name"], spec["name"]))
             return
+    geo = None
+    try:
+        from world import sensory_geometry
+        geom = sensory_geometry.geometry_from_room(char.location)
+        if geom is not None:
+            warded = float(char.attributes.get("sanctify_until") or 0) > time.time()
+            geo = sensory_geometry.resolve_geometry(
+                geom, skill=key, caster_name=char.key, caster_warded=warded
+            )
+            if geo.blocked:
+                char.msg("|y%s|n" % geo.message)
+                return
+    except Exception:
+        geo = None
     _spend(char, spec)
     _chant(char, spec["chant"], spec["flourish"])
     _room_tell(char, "%s casts %s at %s." % (char.key, spec["name"], target.tier_name()))
     dmg = _scaled(char, _spell_damage(char, spec["low"], spec["high"]), key)
+    if geo is not None:
+        if geo.damage_multiplier != 1.0:
+            dmg = max(1, int(round(dmg * geo.damage_multiplier)))
+            if geo.message:
+                char.msg("|y%s|n" % geo.message)
+        if geo.backblast:
+            from world import sensory_geometry
+            bb = max(1, int(round(sensory_geometry.backblast_damage(dmg, geo))))
+            char.db.hp = max(1, int(char.db.hp or 1) - bb)
+            char.msg("|r%s (-%d HP)|n" % (geo.message, bb))
     _practise(char, key)
     _celestial_note(char, key)
     died = _hit(char, target, dmg, spec["name"])
@@ -463,9 +524,31 @@ def _cast_aoe(char, key, spec, target_text):
     else:
         char.msg("There is no monster here for your %s to strike. Usage: cast %s [monster]" % (spec["name"], spec["name"]))
         return
+    geo = None
+    try:
+        from world import sensory_geometry
+        geom = sensory_geometry.geometry_from_room(char.location)
+        if geom is not None:
+            warded = float(char.attributes.get("sanctify_until") or 0) > time.time()
+            geo = sensory_geometry.resolve_geometry(
+                geom, skill=key, caster_name=char.key, caster_warded=warded
+            )
+            if geo.blocked:
+                char.msg("|y%s|n" % geo.message)
+                return
+    except Exception:
+        geo = None
     _spend(char, spec)
     _chant(char, spec["chant"], spec["flourish"])
     _room_tell(char, "%s unleashes %s across the chamber!" % (char.key, spec["name"]))
+    if geo is not None and geo.backblast:
+        from world import sensory_geometry
+        base_aoe = _scaled(char, _spell_damage(char, spec["low"], spec["high"]), key)
+        bb = max(1, int(round(sensory_geometry.backblast_damage(base_aoe, geo))))
+        char.db.hp = max(1, int(char.db.hp or 1) - bb)
+        char.msg("|r%s (-%d HP)|n" % (geo.message, bb))
+    elif geo is not None and geo.penalized and geo.message:
+        char.msg("|y%s|n" % geo.message)
     survivors = []
     _practise(char, key)
     _celestial_note(char, key)
@@ -492,6 +575,11 @@ def _cast_heal(char, key, spec):
     _chant(char, spec["chant"], spec["flourish"])
     _room_tell(char, "%s casts %s and looks steadier." % (char.key, spec["name"]))
     amount = _scaled(char, _spell_damage(char, spec["low"], spec["high"]), key)
+    try:
+        from world import dm_persona
+        amount = max(1, int(round(amount * dm_persona.heal_mult())))
+    except Exception:
+        pass
     char.db.hp = min(mx, hp + amount)
     _practise(char, key)
     _celestial_note(char, key)

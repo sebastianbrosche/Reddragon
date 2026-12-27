@@ -1,0 +1,790 @@
+"""
+Playable combat and experience for HOLM.
+
+Combat runs in 3 second rounds driven by a Twisted LoopingCall. Each round
+both sides trade one to three blows, with hits, misses, dodges, body
+locations and occasional critical hits, in the style of Sebastian's classic
+MUD combat log. Walking out of the room (or fleeing) ends the fight.
+
+Players heal slowly while out of combat. A player who falls to 0 HP wakes
+safely in the Adventurer Guild Entrance with full HP.
+"""
+
+import random
+import time
+
+ROUND_SECONDS = 3.0
+BASE_MAX_HP = 60
+HP_PER_LEVEL = 10
+REGEN_FRACTION = 0.08      # of max HP every maintenance tick (5 s) out of combat
+REGEN_MIN = 3
+
+BODY_PARTS = ["ribcage", "shoulder", "leg", "head", "forearm", "torso", "chest",
+              "thigh", "knee", "neck", "hand", "side", "hip", "jaw"]
+
+PLAYER_HIT_VERBS = ["lightly hits", "hits", "smacks", "strikes", "slashes", "bashes", "slams"]
+MONSTER_HIT_VERBS = ["lightly hits", "hits", "scratches", "claws", "mauls", "slams"]
+MISS_LINES = [
+    ("{A} mismanages the attack on {D}.", "{A} mismanage the attack on {D}."),
+    ("{A} swings wildly at {D} and hits nothing but air.", "{A} swing wildly at {D} and hit nothing but air."),
+    ("{A} slips and misses {D}.", "{A} slip and miss {D}."),
+    ("{A} trips and misses {D}.", "{A} trip and miss {D}."),
+    ("{A} fumbles the attack on {D}.", "{A} fumble the attack on {D}."),
+]
+
+SECOND_PERSON_VERBS = {
+    "lightly hits": "lightly hit", "hits": "hit", "smacks": "smack", "strikes": "strike",
+    "slashes": "slash", "bashes": "bash", "slams": "slam", "scores": "score",
+}
+DODGE_LINES = [
+    ("{D} spins quickly and dodges {A}.", "{D} spin quickly and dodge {A}."),
+    ("{D} splits legs, falls to the ground, and dodges {A}.", "{D} split your legs, fall to the ground, and dodge {A}."),
+    ("{D} ducks low and dodges {A}.", "{D} duck low and dodge {A}."),
+    ("{D} leaps aside and dodges {A}.", "{D} leap aside and dodge {A}."),
+]
+
+_loops = {}   # player id -> LoopingCall
+
+
+# ------------------------------------------------------------ player stats
+def xp_to_next(level):
+    return 100 * int(level) * int(level)
+
+
+def ensure_player_stats(char):
+    if char.db.level is None:
+        char.db.level = 1
+    if char.db.xp is None:
+        char.db.xp = 0
+    if char.db.kills is None:
+        char.db.kills = 0
+    if char.db.max_hp is None:
+        char.db.max_hp = BASE_MAX_HP + HP_PER_LEVEL * (int(char.db.level) - 1)
+    if char.db.hp is None:
+        char.db.hp = int(char.db.max_hp)
+    if char.db.bronze is None:
+        char.db.bronze = 0
+    if char.db.combat_settings is None:
+        char.db.combat_settings = {"silent": False, "number": True, "percent": True}
+
+
+def settings(char):
+    ensure_player_stats(char)
+    s = dict(char.db.combat_settings or {})
+    s.setdefault("silent", False)
+    s.setdefault("number", True)
+    s.setdefault("percent", True)
+    return s
+
+
+def is_monster(obj):
+    return bool(obj) and bool(getattr(obj.db, "is_monster", False)) and obj.location is not None
+
+
+def weapon_bonus(char):
+    """Damage bonus from the wielded weapon."""
+    bonus = 0
+    for obj in char.contents:
+        if not getattr(obj.db, "wielded", False):
+            continue
+        stats = obj.db.stats if isinstance(obj.db.stats, dict) else {}
+        extra = 3
+        try:
+            extra += int(float(stats.get("tp", 0))) // 3
+        except Exception:
+            pass
+        bonus += extra
+        try:
+            bonus += int(obj.db.damage_bonus or 0)
+        except Exception:
+            pass
+    return bonus
+
+
+def armor_reduction(char):
+    """Mitigation from worn armor: 1 per piece, plus 1 for physical resistance."""
+    reduction = 0
+    for obj in char.contents:
+        if not getattr(obj.db, "worn_slot", None):
+            continue
+        reduction += 1
+        stats = obj.db.stats if isinstance(obj.db.stats, dict) else {}
+        if "phys" in str(stats.get("resists", "")):
+            reduction += 1
+        try:
+            reduction += int(obj.db.armor_bonus or 0)
+        except Exception:
+            pass
+    return min(reduction, 10)
+
+
+def player_damage_range(char):
+    ensure_player_stats(char)
+    level = int(char.db.level)
+    bonus = weapon_bonus(char)
+    return 3 + level + bonus, 6 + 2 * level + bonus
+
+
+# ------------------------------------------------------------ formatting
+def _prefix(amount, target_max, s):
+    parts = []
+    if s.get("number", True):
+        parts.append("[%2d]" % amount)
+    if s.get("percent", True):
+        pct = int(round(100.0 * amount / max(1, target_max)))
+        parts.append("(%3d%%)" % pct)
+    return (" ".join(parts) + " ") if parts else ""
+
+
+def _hit_line(attacker_name, defender_name, verb, part, amount, target_max, s, crit):
+    if attacker_name == "You":
+        verb = SECOND_PERSON_VERBS.get(verb, verb)
+    line = "%s%s %s %s in the %s." % (_prefix(amount, target_max, s), attacker_name, verb, defender_name, part)
+    if crit:
+        line += " %s %s a CRITICAL hit!" % (attacker_name, "score" if attacker_name == "You" else "scores")
+    return line
+
+
+def _verb_for(verbs, amount, low, high):
+    if high <= low:
+        idx = len(verbs) // 2
+    else:
+        idx = int((amount - low) / float(high - low) * (len(verbs) - 1) + 0.5)
+    return verbs[max(0, min(len(verbs) - 1, idx))]
+
+
+# ------------------------------------------------------------ combat state
+def in_combat(char):
+    target = char.ndb.combat_target
+    return target is not None and is_monster(target) and target.location == char.location
+
+
+def stop_combat(char, message=None):
+    loop = _loops.pop(char.id, None)
+    if loop is not None and loop.running:
+        loop.stop()
+    char.ndb.combat_target = None
+    char.ndb.combat_round = 0
+    if message:
+        char.msg(message)
+
+
+def disengage_if_left(char, source_location):
+    if char.ndb.combat_target is not None and char.location != source_location:
+        stop_combat(char, "You leave the fight behind.")
+
+
+def start_combat(char, target, announce=True):
+    from twisted.internet.task import LoopingCall
+
+    ensure_player_stats(char)
+    if char.ndb.combat_target == target and char.id in _loops:
+        char.msg("You are already fighting %s." % target.tier_name())
+        return
+    stop_combat(char)
+    char.ndb.combat_target = target
+    char.ndb.combat_round = 0
+    if announce:
+        char.msg("You attack %s!" % target.tier_name())
+        if char.location:
+            char.location.msg_contents("%s attacks %s!" % (char.key, target.tier_name()), exclude=[char])
+    loop = LoopingCall(combat_round, char)
+    _loops[char.id] = loop
+    loop.start(ROUND_SECONDS, now=False)
+
+
+def weapon_damage_type(char):
+    """Determine the active melee damage type from the character's wielded weapon."""
+    for obj in char.contents:
+        if getattr(obj.db, "wielded", False):
+            explicit = getattr(obj.db, "damage_type", None)
+            if explicit:
+                return str(explicit).lower()
+            wtype = str(getattr(obj.db, "weapon_type", "") or "").lower()
+            name = (obj.key or "").lower()
+            combined = wtype + " " + name
+            if any(w in combined for w in ("dagger", "knife", "spear", "rapier", "pierce", "stiletto", "lance", "arrow")):
+                return "pierce"
+            if any(w in combined for w in ("blunt", "cudgel", "club", "mace", "staff", "hammer", "flail", "maul")):
+                return "blunt"
+            return "slash"
+    return "unarmed"
+
+
+def apply_darwin_resistance(target, dmg, dmg_type):
+    """Apply Darwinistic resistance if the monster adapted to dmg_type. Returns (dmg, pct)."""
+    if not dmg_type or target is None:
+        return dmg, 0
+    target.db.last_damage_type = dmg_type
+    res_map = getattr(target.db, "darwin_resist", None)
+    if not hasattr(res_map, "get"):
+        return dmg, 0
+    res = float(res_map.get(dmg_type, 0.0) or 0.0)
+    if res <= 0.0:
+        return dmg, 0
+    reduced = max(1, int(round(dmg * (1.0 - res))))
+    return reduced, int(round(res * 100))
+
+
+def _ach_damage(char, target):
+    try:
+        from world import achievements, reboot_meta
+        return achievements.damage_mult(char, target) * reboot_meta.beast_taken_mult(target)
+    except Exception:
+        return 1.0
+
+
+def _ach_crit(char):
+    try:
+        from world import achievements
+        return achievements.crit_bonus(char)
+    except Exception:
+        return 0.0
+
+
+def _ach_dodge(char):
+    try:
+        from world import achievements
+        return achievements.dodge_bonus(char)
+    except Exception:
+        return 0.0
+
+
+def _player_attacks(char, target, s):
+    lines = []
+    hits = 0
+    try:
+        from world import pantheon
+        if pantheon.is_invulnerable_avatar(target):
+            lines.append(
+                "|YYour blows pass harmlessly through %s's immortal radiance! "
+                "Use a God-Bane Relic (|wgodbane|Y) to strip its immortality first!|n"
+                % target.tier_name()
+            )
+            return lines, 0
+    except Exception:
+        pass
+    from world import prestige
+
+    low, high = player_damage_range(char)
+    dmg_type = weapon_damage_type(char)
+    swings = random.choice([1, 2, 2, 3])
+    hit_bonus = prestige.attack_hit_bonus(char)
+    dmg_mult = prestige.melee_damage_mult(char)
+    cleave = prestige.cleave_chance(char)
+    geo_crit_bonus = 0.0
+    try:
+        from world import sensory_geometry
+        geom = sensory_geometry.geometry_from_room(char.location)
+        if geom is not None:
+            wielded_name = None
+            for _obj in char.contents:
+                if getattr(_obj.db, "wielded", False):
+                    wielded_name = str(getattr(_obj.db, "weapon_type", None) or _obj.key or "")
+                    break
+            geo = sensory_geometry.resolve_geometry(geom, weapon=wielded_name)
+            if geo.blocked:
+                if geo.message:
+                    lines.append("|y%s|n" % geo.message)
+                return lines, 0
+            if geo.penalized and geo.message:
+                lines.append("|y%s|n" % geo.message)
+            dmg_mult *= geo.damage_multiplier
+            hit_bonus += geo.accuracy_bonus
+            geo_crit_bonus = geo.crit_bonus
+    except Exception:
+        pass
+    for _ in range(swings):
+        if not is_monster(target) or int(target.db.hp or 0) <= 0:
+            break
+        roll = random.random()
+        if roll < max(0.03, 0.12 - hit_bonus * 0.7):
+            lines.append(random.choice(MISS_LINES)[1].format(A="You", D=target.tier_name()))
+            continue
+        if roll < max(0.06, 0.22 - hit_bonus):
+            lines.append(random.choice(DODGE_LINES)[0].format(A="you", D=target.tier_name().capitalize()))
+            continue
+        apostasy_mult = 1.0
+        extra_crit_chance = 0.0
+        try:
+            from world import pantheon, dm_persona
+            apostasy_mult = pantheon.apostasy_damage_dealt_mult(char)
+            extra_crit_chance = dm_persona.crit_chance_bonus()
+        except Exception:
+            pass
+        dmg = max(1, int(round(random.randint(low, high) * dmg_mult * _ach_damage(char, target) * apostasy_mult)))
+        crit = random.random() < 0.08 + _ach_crit(char) + extra_crit_chance + geo_crit_bonus
+        cleaved = cleave > 0 and random.random() < cleave
+        if cleaved:
+            dmg = int(round(dmg * 1.5))
+        if crit:
+            crit_m = 2.0
+            try:
+                from world import dm_persona
+                crit_m *= dm_persona.crit_damage_mult()
+            except Exception:
+                pass
+            dmg = max(1, int(round(dmg * crit_m)))
+        dmg, res_pct = apply_darwin_resistance(target, dmg, dmg_type)
+        verb = _verb_for(PLAYER_HIT_VERBS, dmg, low, high * 2)
+        part = random.choice(BODY_PARTS)
+        target.db.hp = int(target.db.hp) - dmg
+        hits += 1
+        line = _hit_line("You", target.tier_name(), verb, part, dmg, int(target.db.max_hp), s, crit)
+        if res_pct > 0:
+            line += " |yIts scarred hide has adapted against %s blows! (%d%% resisted)|n" % (dmg_type, res_pct)
+        best = int(char.db.best_hit or 0)
+        if dmg > best and best > 0:
+            line += " You feel like you have scored a new best hit!"
+        if dmg > best:
+            char.db.best_hit = dmg
+        if cleaved:
+            line += " You cleave deep!"
+            prestige.practice(char, "cleave")
+        lines.append(line)
+    if hits and int(target.db.hp) > 0:
+        try:
+            from world import pantheon
+            smite_dmg, smite_lines = pantheon.try_divine_smite(char, target)
+            if smite_dmg > 0:
+                target.db.hp = int(target.db.hp) - smite_dmg
+                lines.extend(smite_lines)
+        except Exception:
+            pass
+    if hits:
+        prestige.practice(char, "attack")
+        if prestige.knows(char, "mace mastery"):
+            prestige.practice(char, "mace mastery")
+    return lines, hits
+
+
+def _monster_attacks(char, target, s):
+    lines = []
+    hits = 0
+    low, high = int(target.db.dmg_min or 1), int(target.db.dmg_max or 2)
+    from world import prestige
+
+    reduction = armor_reduction(char)
+    extra_dodge = prestige.dodge_bonus(char)
+    parry = prestige.parry_chance(char)
+    ward = prestige.sanctify_reduction(char)
+    swings = random.choice([1, 1, 2])
+    name = target.tier_name().capitalize()
+    verb_pref = target.db.attack_verb
+    for _ in range(swings):
+        if int(char.db.hp) <= 0:
+            break
+        roll = random.random()
+        if roll < 0.15:
+            lines.append(random.choice(MISS_LINES)[0].format(A=name, D="you"))
+            continue
+        if roll < 0.28 + extra_dodge + _ach_dodge(char):
+            lines.append(random.choice(DODGE_LINES)[1].format(A=target.tier_name(), D="You"))
+            if extra_dodge and roll >= 0.28:
+                prestige.practice(char, "dodge")
+            continue
+        if parry and random.random() < parry:
+            lines.append("You parry %s's attack and turn the blow aside." % target.tier_name())
+            prestige.practice(char, "parry")
+            continue
+        dmg = max(1, random.randint(low, high) - reduction)
+        if ward:
+            dmg = max(1, int(round(dmg * (1.0 - ward))))
+        try:
+            from world import pantheon
+            dmg = max(1, int(round(dmg * pantheon.apostasy_damage_taken_mult(char))))
+        except Exception:
+            pass
+        crit = random.random() < 0.06
+        if crit:
+            dmg *= 2
+        verbs = list(MONSTER_HIT_VERBS)
+        if verb_pref:
+            verbs[1] = verb_pref
+        verb = _verb_for(verbs, dmg, low, high * 2)
+        part = random.choice(BODY_PARTS)
+        char.db.hp = int(char.db.hp) - dmg
+        hits += 1
+        lines.append(_hit_line(name, "you", verb, part, dmg, int(char.db.max_hp), s, crit))
+    try:
+        from world import throne
+        if throne.is_sovereign_boss(target) and int(char.db.hp) > 0:
+            lines.extend(throne.on_sovereign_round(char, target))
+    except Exception:
+        pass
+    return lines, hits
+
+
+def combat_round(char):
+    try:
+        _combat_round(char)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+        stop_combat(char)
+
+
+def _combat_round(char):
+    target = char.ndb.combat_target
+    if target is None:
+        stop_combat(char)
+        return
+    if not is_monster(target) or target.location != char.location:
+        stop_combat(char, "Your opponent is gone.")
+        return
+    ensure_player_stats(char)
+    s = settings(char)
+    char.ndb.combat_round = int(char.ndb.combat_round or 0) + 1
+    char.ndb.last_combat_time = time.time()
+
+    p_lines, p_hits = _player_attacks(char, target, s)
+    dead = int(target.db.hp) <= 0
+    m_lines, m_hits = ([], 0) if dead else _monster_attacks(char, target, s)
+
+    out = ["--------|| New Round ||--------"]
+    if s.get("silent"):
+        if p_hits:
+            out.append("You hit %s %d time%s." % (target.tier_name(), p_hits, "" if p_hits == 1 else "s"))
+        else:
+            out.append("You miss %s." % target.tier_name())
+        if not dead:
+            if m_hits:
+                out.append("%s hits You %d time%s." % (target.tier_name().capitalize(), m_hits, "" if m_hits == 1 else "s"))
+            else:
+                out.append("%s misses You." % target.tier_name().capitalize())
+    else:
+        out.extend(p_lines)
+        out.extend(m_lines)
+    char.msg("\n".join(out))
+
+    if dead:
+        monster_died(char, target)
+        return
+    if int(char.db.hp) <= 0:
+        try:
+            from world import pantheon
+            saved, save_msg = pantheon.try_miracle_save(char)
+            if saved:
+                char.msg(save_msg)
+                return
+        except Exception:
+            pass
+        player_died(char, target)
+
+
+def monster_died(char, target):
+    from world import monsters
+
+    stop_combat(char)
+    room = target.location
+    name = target.tier_name()
+    char.msg("%s falls to the ground DEAD!" % name.capitalize())
+    if room:
+        room.msg_contents("%s falls to the ground DEAD!" % name.capitalize(), exclude=[char])
+    from world.undercroft import is_dungeon_monster
+
+    from world import throne, pantheon
+
+    is_sov = throne.is_sovereign_boss(target)
+    is_god = pantheon.is_divine_avatar(target)
+    dungeon = is_dungeon_monster(target)
+    xp = int(target.db.xp_reward or 0)
+    level = int(target.db.level or 1)
+    if target.attributes.get("undercroft_boss") and char.attributes.get("quest_cisterns_status") == "active":
+        char.db.quest_cisterns_boss = True
+    corpse = None if (dungeon or is_sov or is_god) else monsters.drop_corpse(target)
+    if is_sov:
+        throne.on_sovereign_slain(char, target)
+        delay = 0
+    elif is_god:
+        pantheon.on_divine_avatar_slain(char, target)
+        delay = 0
+    elif dungeon:
+        from world import undercroft
+
+        drops = undercroft.on_dungeon_death(target, killer=char)
+        delay = undercroft.RESPAWN_DELAY
+        for drop in drops:
+            char.msg("%s%s clatters onto the floor." % (drop.key[0].upper(), drop.key[1:]))
+    else:
+        killing_dmg_type = getattr(target.db, "last_damage_type", None) or weapon_damage_type(char)
+        delay = monsters.on_monster_death(target, killing_damage_type=killing_dmg_type)
+    ensure_player_stats(char)
+    char.db.kills = int(char.db.kills) + 1
+    unarmed = not any(getattr(o.db, "wielded", False) for o in char.contents)
+    try:
+        from world import achievements, reboot_meta
+
+        bonus = reboot_meta.trailblazer_bonus(char, target)
+        if bonus:
+            extra = int(round(xp * bonus))
+            xp += extra
+            char.msg("|gTrailblazer's Grace: +%d exp for your first kill of this species this reboot.|n" % extra)
+        xm = achievements.xp_mult(char)
+        try:
+            from world import dm_persona
+            xm *= dm_persona.higher_level_xp_mult(char, target)
+            xm *= dm_persona.new_species_xp_mult(char, target)
+        except Exception:
+            pass
+        if xm > 1.0:
+            xp = int(round(xp * xm))
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    try:
+        from world import world_events
+        if world_events.blood_moon_active():
+            xp = int(round(xp * world_events.xp_mult()))
+            char.msg("|r[BLOOD MOON FRENZY]|n Double experience under the Crimson Moon!")
+    except Exception:
+        pass
+    char.db.xp = int(char.db.xp) + xp
+    char.msg("You receive %d exp." % xp)
+    try:
+        from world import blood_bar
+        blood_bar.add_blood_on_kill(char, target)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    try:
+        from world import achievements
+
+        achievements.on_kill(char, target, unarmed=unarmed)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    try:
+        from world import ecosystem
+
+        ecosystem.on_kill(char, target)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    if corpse is not None:
+        char.msg("The lifeless body of %s lies on the ground." % (corpse.db.short_name or name))
+    try:
+        from world.city_quests import on_monster_kill
+
+        on_monster_kill(char, target)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    # Notify when ready to advance with Achman (east of the Adventurers' Guild Entrance).
+    cur_level = int(char.db.level)
+    need = xp_to_next(cur_level)
+    if int(char.db.xp) >= need:
+        char.msg(
+            "|gYou have enough experience (%d / %d) to reach Level %d! "
+            "Visit Achman east of the Adventurers' Guild Entrance and type: |wadvance|n"
+            % (int(char.db.xp), need, cur_level + 1)
+        )
+    return delay, level
+
+
+def player_died(char, target):
+    from world.monsters import guild_entrance
+
+    stop_combat(char)
+    if is_monster(target):
+        char.msg("%s strikes you down and the world goes dark." % target.tier_name().capitalize())
+    else:
+        char.msg("You collapse and the world goes dark.")
+    if char.location:
+        char.location.msg_contents("%s collapses to the ground." % char.key, exclude=[char])
+    ensure_player_stats(char)
+    char.db.hp = int(char.db.max_hp)
+    try:
+        from world import spells
+
+        spells.restore_sp(char)
+    except Exception:
+        pass
+    try:
+        from world import achievements
+
+        achievements.on_player_death(char, target)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    guild = guild_entrance()
+    if guild is not None:
+        char.move_to(guild, quiet=True)
+    char.msg("You wake up safely in the Adventurer Guild Entrance, your wounds healed and your spell points restored.")
+    if guild is not None:
+        guild.msg_contents("%s wakes up on the guild floor, looking shaken." % char.key, exclude=[char])
+
+
+def regen_tick():
+    """Passive HP regeneration for players out of combat."""
+    now = time.time()
+    for obj in ObjectDB_players():
+        if obj.db.max_hp is None:
+            continue
+        _regen_one(obj, now)
+    try:
+        from world import spells
+
+        spells.regen_sp_tick()
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+
+
+def _regen_one(obj, now):
+    if in_combat(obj):
+        return
+    last = obj.ndb.last_combat_time
+    if last and now - last < ROUND_SECONDS:
+        return
+    hp, mx = int(obj.db.hp or 0), int(obj.db.max_hp)
+    if hp < mx:
+        obj.db.hp = min(mx, hp + max(REGEN_MIN, int(round(mx * REGEN_FRACTION))))
+
+
+def ObjectDB_players():
+    from evennia.objects.models import ObjectDB
+    return list(ObjectDB.objects.filter(db_account__isnull=False))
+
+
+# ------------------------------------------------------------ info views
+def consider_text(char, target):
+    ensure_player_stats(char)
+    mlvl = int(target.db.level or 1)
+    plvl = int(char.db.level)
+    diff = mlvl - plvl
+    if diff <= -3:
+        verdict = "You could kill it with one hand tied behind your back."
+    elif diff < 0:
+        verdict = "It looks a little weaker than you."
+    elif diff == 0:
+        verdict = "It looks like an even fight."
+    elif diff <= 2:
+        verdict = "It looks a little stronger than you. Be careful."
+    elif diff <= 5:
+        verdict = "It looks much stronger than you. Bring a friend."
+    else:
+        verdict = "It would kill you without a second thought."
+    lines = ["You consider %s." % target.tier_name(),
+             "It is level %d. You are level %d." % (mlvl, plvl),
+             verdict]
+    res = getattr(target.db, "darwin_resist", None)
+    if hasattr(res, "items") and res:
+        parts = ["%s (%d%%)" % (k, int(round(float(v) * 100))) for k, v in sorted(res.items()) if float(v) > 0]
+        if parts:
+            lines.append("|yDarwinistic adaptation: resistant to %s. Switch weapons or spells.|n" % ", ".join(parts))
+    return "\n".join(lines)
+
+
+def fullness_text(char):
+    for attr in ("fullness", "full_until_reboot", "full"):
+        val = char.attributes.get(attr)
+        if val is None:
+            continue
+        if isinstance(val, bool):
+            return "Full (until the daily reboot)" if val else "Hungry"
+        return str(val)
+    return None
+
+
+def short_status(char):
+    ensure_player_stats(char)
+    from world import spells
+
+    spells.ensure_sp(char)
+    parts = ["HP:%d (%d)" % (int(char.db.hp), int(char.db.max_hp)),
+             "SP:%d (%d)" % (int(char.db.sp), int(char.db.max_sp)),
+             "Level:%d" % int(char.db.level),
+             "XP:%d" % int(char.db.xp),
+             "Kills:%d" % int(char.db.kills),
+             "Coins:%s" % coins_short(char)]
+    try:
+        from world import blood_bar
+        parts.append("Blood:%s" % blood_bar.blood_label(char))
+    except Exception:
+        pass
+    full = fullness_text(char)
+    parts.append("Fullness:%s" % ("Full" if full and full.startswith("Full") else (full or "Hungry")))
+    try:
+        from world import prestige
+
+        if prestige.prestige_rank(char):
+            parts.append(prestige.prestige_label(char))
+    except Exception:
+        pass
+    return "  ".join(parts)
+
+
+def coins_short(char):
+    try:
+        from world.evennia_systems import silver
+
+        s = silver(char)
+    except Exception:
+        s = int(char.db.silver or 0)
+    return "%ds %db" % (s, int(char.db.bronze or 0))
+
+
+def score_text(char):
+    ensure_player_stats(char)
+    from world import spells
+
+    spells.ensure_sp(char)
+    level = int(char.db.level)
+    need = xp_to_next(level)
+    width = 76
+    bar = "," + "-" * width + "."
+    mid = "||" + "-" * width + "||"
+
+    def row(left, right=""):
+        text = " " + left
+        if right:
+            gap = width - len(text) - len(right) - 1
+            text = text + " " * max(1, gap) + right + " "
+        else:
+            text = text + " " * max(0, width - len(text))
+        return "||" + text[:width] + "||"
+
+    low, high = player_damage_range(char)
+    from world import prestige
+
+    prestige.ensure(char)
+    lines = [bar,
+             row("%s the Adventurer" % char.key),
+             row("Class          :  %s" % prestige.char_class(char),
+                 ("Prestige       :  %s" % prestige.prestige_label(char)) if prestige.prestige_rank(char) else ""),
+             row("Level          :  %d" % level, "Kills          :  %d" % int(char.db.kills)),
+             row("Experience     :  %d" % int(char.db.xp), "Next level     :  %d" % need),
+             row("To Next Level  :  %d" % max(0, need - int(char.db.xp)),
+                 "Coins          :  %s" % coins_short(char).replace("s ", " silver, ").replace("b", " bronze")),
+             mid,
+             row("Hit Points     :  %d (%d)" % (int(char.db.hp), int(char.db.max_hp)),
+                 "Damage         :  %d to %d" % (low, high)),
+             row("Spell Points   :  %d (%d)" % (int(char.db.sp), int(char.db.max_sp)),
+                 "Arcane light   :  %s" % ("glowing" if spells.light_active(char) else "none")),
+             row("Weapon bonus   :  %d" % weapon_bonus(char), "Armor absorb   :  %d" % armor_reduction(char))]
+    full = fullness_text(char) or "Hungry"
+    soul_str = "Balanced (0)"
+    try:
+        from world import ecosystem
+        soul_str = ecosystem.soul_text(char)
+    except Exception:
+        pass
+    lines.append(row("Fullness       :  %s" % full, "Soul           :  %s" % soul_str))
+    blood_str = "0%"
+    patron_str = "None"
+    try:
+        from world import blood_bar, pantheon
+        blood_str = blood_bar.blood_label(char)
+        pg = pantheon.primary_god(char)
+        if pg:
+            patron_str = "%s (%d)" % (pantheon.DEITIES[pg]["short"], pantheon.devotion(char, pg))
+            if pantheon.secret_gods(char):
+                patron_str += " +%d secret" % len(pantheon.secret_gods(char))
+    except Exception:
+        pass
+    lines.append(row("Blood Bar      :  %s" % blood_str, "Patron Deity   :  %s" % patron_str))
+    if prestige.legacies(char):
+        lines.append(row("Legacies       :  %s" % prestige.legacy_summary(char)))
+    lines.append("'" + "-" * width + "'")
+    return "\n".join(lines)

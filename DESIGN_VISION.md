@@ -48,7 +48,7 @@ Keep these few standing craft rules in mind:
 - **Creative freedom:** Invent weapon histories, inscriptions earned from famous kills, quirky flaws, blacksmith mastery rituals, or legendary antique salvage mechanics.
 
 ## 7. Path of Exile Inspired Skill and Passive Tree
-- Beyond the fourteen adapted guild trees (organized under the five Alpha Orders), Reddragon's progression should grow toward a **sprawling, interconnected passive and skill web** inspired by Path of Exile.
+- Beyond the fifteen guild trees (organized under the six Alpha Orders), Reddragon's progression should grow toward a **sprawling, interconnected passive and skill web** inspired by Path of Exile.
 - Guild trees provide the backbone and class fantasy, while a shared constellation of passive nodes, travel links, notable clusters, and game-altering keystones lets builds cross-pollinate in unexpected ways.
 - Imagine a Nightblade threading into Stormbinder elemental penetration nodes, or a Dawnweaver sacrificing raw healing to turn wards into radiant retaliation.
 - **Creative freedom:** Design ASCII or web-viewable constellation maps, cluster sockets, jewel slots, keystone trade-offs, or Prestige-unlocked bridges between distant guild trees.
@@ -91,3 +91,37 @@ Keep these few standing craft rules in mind:
 - **D&D style stat rolling:** Picking a race (`race pick <race>`) rolls every stat independently from **-45% to +45%** around that race's baseline (a Troll with STR baseline 14 can roll from about 8 to about 20). Each stat shows its rolled value, the race baseline, the roll versus the race, and the exact **+X% / -X% versus normal (10)**, plus an overall average. The player types `roll` as often as they like until happy, then `accept`.
 - **Reincarnation re-rolls:** Reincarnating returns the character to Ghost form, so every reincarnation gives a fresh race pick and a fresh stat roll.
 - **Creative freedom:** Later, race stats can feed combat, carrying capacity, spell power, Diablo 2 style item requirements and breakpoints, and quest or item paths that unlock the rare races.
+
+
+## 14. The Six Alpha Orders (Sebastian's Guild Cosmology)
+Sebastian regrouped the guilds by where their power comes from. These six Alpha Orders are the backbone of guild identity, and future agents may add guilds, branches and hybrids inside them freely.
+
+- **Order of Steel** (blades, blunt weapons, shields, archery, projectiles): Ironbound (Fighter and Warrior), Sylvan Warden (Archer and Ranger), and Ashen Fist (Martial Artist). Martial Artist placement: Steel, since the trained body strikes like a blunt weapon. Sebastian may move it to Shadows later.
+- **Order of Matter** (magic rooted in this world, its environment and matter: fire, electricity, physical elements, nature): Stormbinder (Elemental Mage), Grovekeeper (Druid), Skinchanger (Shapeshifter).
+- **Order of the Void** (unseen dimensions, planar and chaos magic): Arcane Evoker (Void and unseen magic, with the Chaos path). Order of the Void and Chaos is one of the core paths. Cosmologist bridges Matter and Void.
+- **Order of the Protectors** (wards, healing, auras, and offensive holy protection): Aegisweaver (Abjurer), Dawnweaver (Healer), and the Paladin or Crusader, the offensive protector (for now an alias of Dawnweaver, a future guild of its own).
+- **Order of Blood** (dark magic, death, blood, anti-healing, dread, insanity, mental attacks): Ossuary (Necromancer), Inquisitor of Dusk (Dark Cleric and Unraveller, the anti-healer whose dread turns monsters on each other or drives them insane), Coven of Mind (Psychic and Witch, mental attacks and curses), and a planned Dark Paladin.
+- **Order of Shadows** (stealth, rogues, assassins, acrobats, shadow mystics): Nightblade (Rogue and Assassin), Gilded Troupe (Acrobat and Bard).
+
+All older guild slugs and aliases keep working for existing characters, `join`, `guilds` and `reincarnate`. Every Guild Master, including the Cosmologist, stands in the Hall of Guild Masters southwest of the Adventurers' Guild Entrance.
+
+## 15. The Cosmologist Guild and the Multi-Moon Celestial Clock
+A **Cosmologist** is a guild built around the living sky, a calling rarely seen in games. Cosmologists and Druids grow stronger when the stars are out and when the moons stand in favourable phases or alignments, and some spells only answer under the right sky.
+
+- **Live celestial clock** (`game/world/celestial.py`): deterministic and computed from the server clock whenever needed, with no polling script and no background cost. A full day cycle (dawn, day, dusk, starlit night) lasts two real hours, and stars shine clearly at night.
+- **Three moons on separate orbits:** the fast **Silver Moon** (time, mana, wards, scrying), the middle **Crimson Moon** (offense, blood-tide, gravity), and the slow **Umbral Moon** (eclipses, void, silence). Each passes through eight phases, from New through Full and back, so conjunctions of two moons, the rare Triple Conjunction, and solar or lunar eclipses arise naturally.
+- **Sky reading:** `sky` (aliases `moons`, `stars`, `cosmos`) describes the sky, each moon's phase, active alignments and eclipses, and the current celestial bonus for Cosmologists and Druids.
+- **Celestial buffs:** starlight, bright and full moons, conjunctions and eclipses add spell power for Cosmologists, and for Druids at a gentler measure. The bonus is noted in casting output.
+- **Three 10-level moon paths (30 levels to master all three):** Path of the Crimson Moon (offense, blood-tide, gravity), Path of the Silver Moon (time, mana, wards, scrying), and Path of the Dark Umbral Moon (eclipses, void, silence). Most guilds cap at 10 levels, some at 20, so the Cosmologist is deliberately the long road.
+- **Phase-gated spells:** `starfall` can be cast only while the stars are out (dusk, starlit night, dawn) and strikes harder under full or aligned moons. `umbral eclipse` can be cast only under a New Umbral Moon or during any eclipse, and becomes far stronger during an eclipse. When the sky is wrong, the spell explains which sky it needs.
+- **Creative freedom:** future agents may add moon-path ranks, lunar equipment, celestial quests, moon-driven monster behaviour, or tides and weather tied to the same clock.
+
+## 16. Dungeon Crawler Carl Inspired Blood Bar (Order of Blood)
+- Killing monsters fills a **Blood Bar** from 0% to 100%. Once full, triggering a skill empties it for a massive critical attack.
+- **Risk and reward:** holding the bar full for too long carries a twist (for example the blood turns on its bearer, attracts predators, or decays), so the player must choose the moment to unleash it.
+- Belongs to **Order of Blood**, and may later colour other Orders' finishers. Tune the fill rate, the critical multiplier and the risk freely.
+
+## 17. Cheap 10 to 100 Bot Playtester Swarm and Systems Telemetry
+- A zero-token or ultra-cheap heuristic bot swarm (later `tools/bot_swarm.py`) drops 10 to 100 naive bots into the world for an hour.
+- It logs dead ends, confusing prompts, and spots where bots get stuck, so the game stays easy to start and deep at high levels.
+- Use the telemetry to smooth the first hour for newcomers without flattening the depth that veterans enjoy.

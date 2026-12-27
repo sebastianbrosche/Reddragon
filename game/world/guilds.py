@@ -1,8 +1,9 @@
 """
 Guild roster, multi-tier branch trees, and ability catalogue for Reddragon.
 
-Adapted from the five Alpha Orders and fourteen guild trees of classic
-guild-tree MUD progression, renamed into original Reddragon fantasy orders.
+Adapted from the classic guild-tree MUD progression and renamed into original
+Reddragon fantasy orders, now arranged under Sebastian's six Alpha Orders:
+Steel, Matter, Void (and Chaos), Protectors, Blood, and Shadows.
 
 Every skill and spell carries an explicit origin tag:
   main    guild tree ability trained in your guild (or carried via True Prestige)
@@ -12,12 +13,26 @@ Every skill and spell carries an explicit origin tag:
 """
 
 ALPHA_ORDERS = [
-    ("Order of Steel", "Martial masters of steel, shield, and unarmed discipline."),
-    ("Order of the Veil", "Arcane scholars of wards, storms, evocation, bone, and mind."),
-    ("Order of Dawn and Dusk", "Devoted servants of sunlit mending and stern dusk penance."),
-    ("Order of Shadows", "Acrobats, balladeers, venom brewers, and quiet assassins."),
-    ("Order of the Wild", "Custodians of earth, shifting pelts, and woodland craft."),
+    ("Order of Steel", "Blades, blunt weapons, shields, archery, and projectiles."),
+    ("Order of Matter", "Magic rooted in this world, its elements, and living nature."),
+    ("Order of the Void", "Unseen dimensions, planar magic, chaos, and the turning heavens."),
+    ("Order of the Protectors", "Wards, healing, auras, and offensive holy protection."),
+    ("Order of Blood", "Dark magic, death, blood, dread, curses, and mental attacks."),
+    ("Order of Shadows", "Stealth, rogues, assassins, acrobats, and shadow mystics."),
 ]
+
+# Older Alpha Order names, kept so notes and references still make sense.
+LEGACY_ORDER_MAP = {
+    "Order of the Veil": "Order of the Void",
+    "Order of Dawn and Dusk": "Order of the Protectors",
+    "Order of the Wild": "Order of Matter",
+}
+
+# Placement notes shown under a guild in the roster.
+ORDER_NOTES = {
+    "Ashen Fist": "Martial Artist placement: Order of Steel, since the trained body strikes like a blunt weapon. Sebastian may move it to Order of Shadows later.",
+    "Cosmologist": "Bridges Order of Matter and Order of the Void: it reads the real sky of this world, yet draws on unseen tides.",
+}
 
 # Backward-compatible starter names mapped to canonical Reddragon guilds.
 LEGACY_CLASS_MAP = {
@@ -32,7 +47,7 @@ GUILDS = {
         "order": "Unaligned",
         "aliases": ["adventurer", "adv", "none"],
         "role": "Unaligned newcomer of the Adventurers' Guild.",
-        "desc": "A newcomer of the guild who has not yet sworn to one of the fourteen orders. Knows the basic attack and four starter spells.",
+        "desc": "A newcomer of the guild who has not yet sworn to one of the fifteen guilds. Knows the basic attack and four starter spells.",
         "skills": ["attack", "spark", "fire wave", "minor heal", "arcane light"],
         "tree": [
             {"tier": 1, "name": "Adventurer", "prereq": "None", "grants": ["attack", "spark", "fire wave", "minor heal", "arcane light"]},
@@ -71,9 +86,9 @@ GUILDS = {
             {"tier": 4, "name": "Wyrm Sovereign", "prereq": "Mastery across the four animal forms", "grants": ["wyrm palm"]},
         ],
     },
-    # ------------------------------------------------- Order of the Veil
+    # ------------------------------------------------- Orders of the Protectors, Matter, Void, and Blood
     "Aegisweaver": {
-        "order": "Order of the Veil",
+        "order": "Order of the Protectors",
         "aliases": ["aegisweaver", "abjurer", "abj"],
         "role": "Arcane wardens of reflective barriers, runic shields, and spell disruption.",
         "desc": "Scholars of protective geometry who turn hostile sorcery aside and seal foes beneath earthen wards.",
@@ -88,8 +103,8 @@ GUILDS = {
         ],
     },
     "Stormbinder": {
-        "order": "Order of the Veil",
-        "aliases": ["stormbinder", "elemental", "elementalist", "elem"],
+        "order": "Order of Matter",
+        "aliases": ["stormbinder", "elemental", "elementalist", "elem", "elemental mage"],
         "role": "Elementalists who fuse air, earth, fire, and water into magma, mist, and void.",
         "desc": "Commanders of primal elements who hurl frost lances, volcanic stone, and chaining tempests.",
         "skills": ["spellcraft", "fire wave", "arcane light", "cinder armor", "frost lance", "magma boulder", "mist shroud", "chain tempest"],
@@ -102,8 +117,8 @@ GUILDS = {
         ],
     },
     "Arcane Evoker": {
-        "order": "Order of the Veil",
-        "aliases": ["arcane evoker", "evoker", "mage", "sorcerer", "evo"],
+        "order": "Order of the Void",
+        "aliases": ["arcane evoker", "evoker", "mage", "sorcerer", "evo", "chaos", "void mage"],
         "role": "High-output arcane artillery weaving elemental and aetheric blasts.",
         "desc": "Scholars of pure arcane force who channel sparks, rolling fire waves, prismatic bolts, and aether surges.",
         "skills": ["spellcraft", "spark", "fire wave", "arcane light", "prismatic bolt", "force lance", "aether surge"],
@@ -116,7 +131,7 @@ GUILDS = {
         ],
     },
     "Ossuary": {
-        "order": "Order of the Veil",
+        "order": "Order of Blood",
         "aliases": ["ossuary", "necromancer", "necro"],
         "role": "Scholars of bone, grave rites, life-siphoning, and grim soul craft.",
         "desc": "Quiet keepers of the bone halls who drain vitality from foes, shatter remains, and cloak themselves in marrow wards.",
@@ -131,7 +146,7 @@ GUILDS = {
         ],
     },
     "Coven of Mind": {
-        "order": "Order of the Veil",
+        "order": "Order of Blood",
         "aliases": ["coven of mind", "coven", "psychic", "psychics", "witch", "warlock"],
         "role": "Dreamweavers, telekinetics, and coven warlocks bending thought and talismans.",
         "desc": "Seers of nocturnal visions and psychic force who pierce minds, weave aetheric shields, and unspool enemy charms.",
@@ -144,10 +159,10 @@ GUILDS = {
             {"tier": 3, "name": "Cauldron Sage, Dreamweaver, Mind Sovereign, Night Watcher", "prereq": "10 levels in two Tier 2 branches", "grants": ["dream of titans", "diffuse magic"]},
         ],
     },
-    # ------------------------------------------------- Order of Dawn and Dusk
+    # ------------------------------------------------- Protectors and Blood
     "Dawnweaver": {
-        "order": "Order of Dawn and Dusk",
-        "aliases": ["dawnweaver", "cleric", "weaver", "priest", "healer"],
+        "order": "Order of the Protectors",
+        "aliases": ["dawnweaver", "cleric", "weaver", "priest", "healer", "paladin", "crusader"],
         "role": "Radiance-sworn healers, confessors, and templars who mend and ward.",
         "desc": "Servants of the dawn who knit torn flesh, raise sunlit shields, and call down radiant judgment.",
         "skills": ["mace mastery", "minor heal", "sanctify", "arcane light", "sunlit mend", "radiant ward", "cleanse spirit", "dawn judgment"],
@@ -161,8 +176,8 @@ GUILDS = {
         ],
     },
     "Inquisitor of Dusk": {
-        "order": "Order of Dawn and Dusk",
-        "aliases": ["inquisitor of dusk", "inquisitor", "unraveller", "unraveler", "dusk"],
+        "order": "Order of Blood",
+        "aliases": ["inquisitor of dusk", "inquisitor", "unraveller", "unraveler", "dusk", "dark cleric"],
         "role": "Stern zealots who brand foes with penance, flay spirits, and trade blood for ruin.",
         "desc": "Judges of the twilight cloister who scour enemies with dusk brands, blood tithes, and unyielding iron penance.",
         "skills": ["mace mastery", "sanctify", "dusk brand", "soul flay", "blood tithe", "anathema", "iron penance"],
@@ -205,9 +220,9 @@ GUILDS = {
             {"tier": 3, "name": "Shadow Disciple, Silent Hand, Tavern Keeper, Master Assassin", "prereq": "10 levels in two Tier 2 branches", "grants": ["throat strike", "shadowstep"]},
         ],
     },
-    # ------------------------------------------------- Order of the Wild
+    # ------------------------------------------------- Order of Matter (and the Sylvan Warden of Steel)
     "Grovekeeper": {
-        "order": "Order of the Wild",
+        "order": "Order of Matter",
         "aliases": ["grovekeeper", "druid", "grove"],
         "role": "Custodians of stone, soil, herbs, and storm channeling the living earth.",
         "desc": "Wardens of ancient roots who hurl stone, summon tempests, harden flesh like granite, and mend with earthen warmth.",
@@ -223,7 +238,7 @@ GUILDS = {
         ],
     },
     "Skinchanger": {
-        "order": "Order of the Wild",
+        "order": "Order of Matter",
         "aliases": ["skinchanger", "shapeshifter", "shifter"],
         "role": "Primal shapeshifters calling upon lupine, ursine, feline, avian, and wyrm forms.",
         "desc": "Fierce changelings who rend prey with feral claws, savage bites, and caustic wyrm breath.",
@@ -238,8 +253,8 @@ GUILDS = {
         ],
     },
     "Sylvan Warden": {
-        "order": "Order of the Wild",
-        "aliases": ["sylvan warden", "woodsman", "ranger", "sylvan", "warden"],
+        "order": "Order of Steel",
+        "aliases": ["sylvan warden", "woodsman", "ranger", "sylvan", "warden", "archer"],
         "role": "Woodland rangers who infuse steel with ember and storm and bind foes in roots.",
         "desc": "Tireless scouts of the deep boughs who lash out with whirling branches, snare foes in willow roots, and channel storm infusions.",
         "skills": ["attack", "dodge", "willow roots", "whirling boughs", "ember infusion", "storm infusion", "pathfinder"],
@@ -253,15 +268,33 @@ GUILDS = {
             {"tier": 4, "name": "Timber Sovereign", "prereq": "10 Grove Protector + 10 Canopy Scout", "grants": ["whirling boughs"]},
         ],
     },
+    "Cosmologist": {
+        "order": "Order of the Void",
+        "aliases": ["cosmologist", "cosmo", "cosmology", "stargazer", "astrologer", "moon mage"],
+        "role": "Readers of the three moons and the stars, whose spells rise and fall with the living sky.",
+        "desc": "Cosmologists chart the Silver, Crimson and Umbral Moons and the stars between them. Their art grows stronger under starlight, bright moons, conjunctions and eclipses, and some of their spells can be woven only when the heavens are right. Mastery runs along three moon paths of 10 levels each, 30 levels in all: the Crimson Moon (offense, blood-tide and gravity), the Silver Moon (time, mana, wards and scrying), and the Dark Umbral Moon (eclipses, void and silence).",
+        "skills": ["spellcraft", "arcane light", "starlight bolt", "crimson tide", "silver ward", "moon scrying", "starfall", "umbral eclipse"],
+        "tree": [
+            {"tier": 1, "name": "Cosmologist", "prereq": "None", "grants": ["spellcraft", "arcane light", "starlight bolt", "moon scrying"]},
+            {"tier": 2, "name": "Path of the Crimson Moon (10 levels)", "prereq": "10 levels in Cosmologist", "grants": ["crimson tide"]},
+            {"tier": 2, "name": "Path of the Silver Moon (10 levels)", "prereq": "10 levels in Cosmologist", "grants": ["silver ward"]},
+            {"tier": 2, "name": "Path of the Dark Umbral Moon (10 levels)", "prereq": "10 levels in Cosmologist", "grants": ["umbral eclipse"]},
+            {"tier": 3, "name": "Crimson and Silver Conjunction", "prereq": "10 Crimson Moon + 10 Silver Moon", "grants": ["starfall"]},
+            {"tier": 3, "name": "Silver and Umbral Conjunction", "prereq": "10 Silver Moon + 10 Umbral Moon", "grants": ["silver ward", "moon scrying"]},
+            {"tier": 3, "name": "Crimson and Umbral Conjunction", "prereq": "10 Crimson Moon + 10 Umbral Moon", "grants": ["crimson tide", "umbral eclipse"]},
+            {"tier": 4, "name": "Triple Conjunction Master (all three moons, 30 levels)", "prereq": "10 levels in each of the three moon paths", "grants": ["starfall", "umbral eclipse"]},
+        ],
+    },
 }
 
 GUILD_ORDER = [
     "Adventurer",
-    "Ironbound", "Ashen Fist",
-    "Aegisweaver", "Stormbinder", "Arcane Evoker", "Ossuary", "Coven of Mind",
-    "Dawnweaver", "Inquisitor of Dusk",
+    "Ironbound", "Ashen Fist", "Sylvan Warden",
+    "Stormbinder", "Grovekeeper", "Skinchanger",
+    "Arcane Evoker", "Cosmologist",
+    "Aegisweaver", "Dawnweaver",
+    "Ossuary", "Inquisitor of Dusk", "Coven of Mind",
     "Gilded Troupe", "Nightblade",
-    "Grovekeeper", "Skinchanger", "Sylvan Warden",
 ]
 PLAYABLE_GUILDS = [g for g in GUILD_ORDER if g != "Adventurer"]
 
@@ -453,6 +486,31 @@ ABILITIES = {
     "throat strike": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.85,
                       "desc": "A lethal, surgical lunge aimed at a foe's weakest point. Use: use throat strike <monster>."},
 
+    # --- Cosmologist abilities (attuned to the live sky, see world.celestial)
+    "starlight bolt": {"kind": "spell", "origin": "main", "style": "attack", "cost": 6, "low": 8, "high": 13,
+                       "chant": "astra lucis", "flourish": "A slender lance of gathered starlight leaps from your open palm!",
+                       "aliases": ["starlight", "starbolt"],
+                       "desc": "Hurls a lance of starlight. Grows stronger under stars, bright moons, and alignments."},
+    "crimson tide": {"kind": "spell", "origin": "main", "style": "attack", "cost": 10, "low": 12, "high": 18,
+                     "chant": "cruor lunae trahit", "flourish": "The pull of the Crimson Moon drags a red tide of force down upon your foe!",
+                     "aliases": ["crimson", "blood tide", "bloodtide"],
+                     "desc": "Crimson Moon path: offense, blood-tide and crushing lunar gravity."},
+    "silver ward": {"kind": "spell", "origin": "main", "style": "ward", "cost": 9,
+                    "chant": "argentum tuetur", "flourish": "A cool silver halo, thin as moonlight on water, settles around you.",
+                    "aliases": ["silverward"],
+                    "desc": "Silver Moon path: a lunar ward of time and stillness that softens incoming blows."},
+    "moon scrying": {"kind": "spell", "origin": "main", "style": "buff", "cost": 5,
+                     "chant": "speculum lunae", "flourish": "You gaze into an imagined mirror of moonlit water and feel the sky answer.",
+                     "aliases": ["scry", "scrying"],
+                     "desc": "Silver Moon path: scrying that steadies your vigor and reads the heavens."},
+    "starfall": {"kind": "spell", "origin": "main", "style": "aoe", "cost": 14, "low": 12, "high": 19,
+                 "chant": "cadunt stellae", "flourish": "Burning shards of starlight rain down across the chamber!",
+                 "aliases": ["star fall", "falling stars"],
+                 "desc": "Phase-gated: calls down falling stars, only while stars are out (dusk, night, dawn). Stronger under full or aligned moons."},
+    "umbral eclipse": {"kind": "spell", "origin": "main", "style": "attack", "cost": 13, "low": 14, "high": 21,
+                       "chant": "umbra obscurat", "flourish": "A disc of perfect darkness swallows the light around your foe!",
+                       "aliases": ["eclipse", "umbral"],
+                       "desc": "Dark Umbral Moon path, phase-gated: void and silence, only under a New Umbral Moon or any eclipse. Far stronger during an eclipse."},
     # --- Grovekeeper, Skinchanger, Sylvan Warden abilities
     "earthen touch": {"kind": "spell", "origin": "main", "style": "heal", "cost": 8, "low": 14, "high": 22,
                       "chant": "terra tactus", "flourish": "Deep moss-cool vitality rises from the ground into your limbs.",
@@ -548,6 +606,8 @@ ABILITY_ALIASES = {
     "soulflay": "soul flay", "bloodtithe": "blood tithe", "throat": "throat strike",
     "boulder": "hurl boulder", "stoneskin": "stone skin", "claw": "feral claw",
     "bite": "rending bite", "roots": "willow roots", "boughs": "whirling boughs",
+    "starlight": "starlight bolt", "crimson": "crimson tide", "blood tide": "crimson tide",
+    "scry": "moon scrying", "scrying": "moon scrying", "eclipse": "umbral eclipse", "umbral": "umbral eclipse",
 }
 
 # In-memory registry of single-holder unique realm abilities (persisted via Evennia ServerConfig when available).
@@ -614,7 +674,7 @@ def unique_abilities(char):
 
 def guilds_roster_text():
     lines = [
-        "The Five Alpha Orders and Fourteen Guilds of Reddragon",
+        "The Six Alpha Orders and Fifteen Guilds of Reddragon",
         "=" * 72,
     ]
     for order_name, order_desc in ALPHA_ORDERS:
@@ -630,6 +690,8 @@ def guilds_roster_text():
                     starter = " [alias: %s]" % leg
                     break
             lines.append("  %-19s %s%s" % (gname, spec["role"], starter))
+            if gname in ORDER_NOTES:
+                lines.append("  %-19s Note: %s" % ("", ORDER_NOTES[gname]))
     lines.append("")
     lines.append("Inspect any guild's full tree with: guild <name>")
     lines.append("Join a guild at the Adventurers' Guild Entrance with: join <name> (or class <name>)")
@@ -646,6 +708,10 @@ def guild_detail_text(guild_name):
         "%s (%s)" % (gname, spec["order"]),
         "=" * 72,
         spec["desc"],
+    ]
+    if gname in ORDER_NOTES:
+        lines.append("Note: %s" % ORDER_NOTES[gname])
+    lines += [
         "",
         "Guild Progression Tree:",
     ]

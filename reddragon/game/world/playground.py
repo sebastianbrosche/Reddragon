@@ -142,7 +142,7 @@ PLAYGROUND_WEAPONS = [
     },
 ]
 
-# Evocative personal names for the Guild Masters of the fourteen orders.
+# Evocative personal names for the Guild Masters of the fifteen guilds.
 GUILD_MASTER_NAMES = {
     "Ironbound": "Master Aldric",
     "Sunblade": "Master Seraphina",
@@ -158,6 +158,17 @@ GUILD_MASTER_NAMES = {
     "Silvertongue": "Master Julian",
     "Earthshaper": "Master Rowan",
     "Wildshifter": "Master Fenris",
+    "Cosmologist": "Master Asterion",
+    "Ashen Fist": "Master Kaelen",
+    "Sylvan Warden": "Master Rowan",
+    "Stormbinder": "Master Lyra",
+    "Aegisweaver": "Master Orin",
+    "Ossuary": "Master Morvane",
+    "Coven of Mind": "Master Sylas",
+    "Inquisitor of Dusk": "Master Corvus",
+    "Gilded Troupe": "Master Julian",
+    "Grovekeeper": "Master Elowen",
+    "Skinchanger": "Master Fenris",
 }
 
 FALLBACK_GUILDS = {
@@ -356,7 +367,7 @@ def ensure_guild_masters_hall():
     room.aliases.add("guild masters")
     room.db.desc = (
         "This wide circular chamber hums with quiet arcane power beneath a ring of "
-        "fourteen carved stone banners. Until their permanent guildhalls are raised "
+        "stone banners, one for each of the six Alpha Orders. Until their permanent guildhalls are raised "
         "across Illium and the wider realm, the Guild Masters of every Reddragon "
         "order gather here together to greet promising recruits. Newcomers must "
         "first reach Level 3 with Achman (east of the Adventurers\' Guild Entrance) "
@@ -475,7 +486,7 @@ def handle_playground_talk(caller, target, topic=""):
         if cur_guild == "Adventurer":
             if level < GUILD_LEVEL_GATE:
                 lines.append(
-                    '"Once you reach Level %d, walk southwest from the Adventurers\' Guild Entrance to the Hall of Guild Masters to swear your oath to one of the fourteen guilds."'
+                    '"Once you reach Level %d, walk southwest from the Adventurers\' Guild Entrance to the Hall of Guild Masters to swear your oath to one of the fifteen guilds."'
                     % GUILD_LEVEL_GATE
                 )
             else:

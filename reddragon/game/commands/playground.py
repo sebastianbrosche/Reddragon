@@ -3,7 +3,7 @@ Combat playground commands for Reddragon:
   save [name]       Save a temporary N-login character under a permanent name.
   advance [guild]   Spend experience with Achman (east) to level up, or at the
                     Hall of Guild Masters (southwest) to advance guild levels.
-  join <guild>      Join one of the fourteen guilds once you reach Level 3.
+  join <guild>      Join one of the fifteen guilds once you reach Level 3.
 """
 
 import re
@@ -178,7 +178,7 @@ class CmdAdvance(Command):
             caller.msg(
                 "|yYou have reached Level %d!|n You may now walk |wsouthwest|n from the "
                 "Adventurers' Guild Entrance into the Hall of Guild Masters, inspect all "
-                "fourteen orders with |wguilds|n, and swear your oath with |wjoin <guild>|n."
+                "fifteen orders with |wguilds|n, and swear your oath with |wjoin <guild>|n."
                 % PG.GUILD_LEVEL_GATE
             )
         elif int(caller.db.xp) >= combat.xp_to_next(new_level):
@@ -206,7 +206,7 @@ class CmdAdvance(Command):
                 )
             else:
                 caller.msg(
-                    "You have not sworn to a guild yet. Type |wguilds|n to view the fourteen orders, "
+                    "You have not sworn to a guild yet. Type |wguilds|n to view the fifteen orders, "
                     "then |wjoin <guild>|n."
                 )
             return
@@ -241,7 +241,7 @@ class CmdAdvance(Command):
 
 class CmdJoinGuild(Command):
     """
-    Show your current guild or swear an oath to one of the fourteen Reddragon guilds.
+    Show your current guild or swear an oath to one of the fifteen Reddragon guilds.
     Requires Level 3 (advance with Achman east of the Adventurers' Guild Entrance)
     and must be spoken in the Hall of Guild Masters (southwest).
 
@@ -275,7 +275,7 @@ class CmdJoinGuild(Command):
                     (", " + P.prestige_label(caller)) if P.prestige_rank(caller) else "",
                 ),
                 "Quick starter aliases: warrior (Ironbound), mage (Arcane Evoker), rogue (Nightblade), cleric (Dawnweaver).",
-                "Type |wguilds|n to view all fourteen guilds across the five Alpha Orders, or |wguild <name>|n to inspect a tree.",
+                "Type |wguilds|n to view all fifteen guilds across the six Alpha Orders, or |wguild <name>|n to inspect a tree.",
             ]
             if current == "Adventurer":
                 if level < PG.GUILD_LEVEL_GATE:
@@ -297,7 +297,7 @@ class CmdJoinGuild(Command):
 
         target = P.find_class(name)
         if target is None or target == "Adventurer":
-            caller.msg("There is no playable guild called '%s'. Type |wguilds|n to see all fourteen orders." % name)
+            caller.msg("There is no playable guild called '%s'. Type |wguilds|n to see all fifteen orders." % name)
             return
         if current == target:
             caller.msg(

@@ -1,26 +1,22 @@
 """
-Starter classes, skill and spell mastery, Reincarnation and True Prestige for Reddragon.
+Guild classes, skill and spell mastery, Reincarnation, and True Prestige for Reddragon.
 
-Every adventurer begins as an Adventurer and may choose one of four starter
-classes at the Adventurers' Guild Entrance: Warrior, Mage, Rogue or Cleric.
+Every adventurer begins as an Adventurer and may join any of the fifteen
+Reddragon guilds (organized under six Alpha Orders) at the Adventurers' Guild
+Entrance. Legacy starter names (warrior, mage, rogue, cleric) remain supported
+as aliases for Ironbound, Arcane Evoker, Nightblade, and Dawnweaver.
 
-Every skill and spell carries a mastery from 0% to 100%. Mastery is raised by
-spending experience with the train command, and practice in battle or casting
-has a small chance to raise it by 1% for free.
-
-Reincarnation is the classic respec: it refunds the experience spent on
-training (minus a modest 10% reincarnation tax), resets non legacy mastery,
-and lets the adventurer choose a new class.
-
-True Prestige is the costly, permanent path: an adventurer who has mastered a
-skill or spell to 100% may start over at level 1 with 0 experience and keep
-that one skill or spell at 100% forever, as a Prestige Legacy that works in
-any future class. Repeating this lets one adventurer gather skills and spells
-from many classes.
+Every skill and spell carries a mastery from 0% to 100% and an origin tag:
+  main    guild tree ability (trainable and eligible for True Prestige)
+  quest   special ability unlocked by completing a quest
+  item    special ability granted only while wearing or wielding a bound item
+  unique  one-of-a-kind realm relic usable by only one adventurer at a time
 """
 
 import random
 from collections.abc import MutableMapping, MutableSequence
+
+from world import guilds as G
 
 REINCARNATION_TAX = 0.10
 PRACTICE_CHANCE = 0.08
@@ -30,56 +26,14 @@ GUILD_NAMES = ("adventurer guild entrance", "adventurers' guild entrance")
 ROMAN = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"),
          (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
 
-# ------------------------------------------------------------ catalogue
-SKILLS = {
-    "attack": {"kind": "skill", "desc": "Melee weapon mastery. Raises your chance to hit and the damage of every blow."},
-    "parry": {"kind": "skill", "desc": "Defensive deflection. Sometimes turns an incoming blow aside with your weapon."},
-    "cleave": {"kind": "skill", "desc": "A heavy two handed style strike that bites deep. Use: cleave <monster>."},
-    "dodge": {"kind": "skill", "desc": "Footwork and instinct. Gives you extra evasion against monster attacks."},
-    "backstab": {"kind": "skill", "desc": "A vicious opening strike from surprise, often a critical hit. Use: backstab <monster>."},
-    "mace mastery": {"kind": "skill", "desc": "Blunt weapon mastery. Adds damage to every melee blow, more with a mace, hammer or staff."},
-    "spellcraft": {"kind": "skill", "desc": "Arcane discipline. Boosts spell damage and lowers the spell point cost of your spells."},
-    "spark": {"kind": "spell", "desc": "A bright bead of arcane force that bursts against one foe. Mastery raises its damage."},
-    "fire wave": {"kind": "spell", "desc": "A rolling sheet of flame. Mastery raises the damage it deals."},
-    "minor heal": {"kind": "spell", "desc": "A gentle warmth that knits wounds. Mastery restores more hit points."},
-    "arcane light": {"kind": "spell", "desc": "A floating mote of pale lantern light. Mastery makes it last longer and glow brighter."},
-    "sanctify": {"kind": "spell", "desc": "A holy ward that shields you from harm for a time. Use: cast sanctify."},
-}
-SKILL_ORDER = ["attack", "parry", "cleave", "dodge", "backstab", "mace mastery", "spellcraft",
-               "spark", "fire wave", "minor heal", "arcane light", "sanctify"]
+# ------------------------------------------------------------ catalogue (backed by world.guilds)
+SKILLS = G.ABILITIES
+SKILL_ORDER = G.ABILITY_ORDER
+ALIASES = G.ABILITY_ALIASES
 
-ALIASES = {
-    "mace": "mace mastery", "maces": "mace mastery", "mace mastery": "mace mastery", "macemastery": "mace mastery",
-    "firewave": "fire wave", "fire": "fire wave", "fw": "fire wave",
-    "heal": "minor heal", "minorheal": "minor heal",
-    "light": "arcane light", "arcanelight": "arcane light",
-    "spell craft": "spellcraft", "back stab": "backstab",
-}
-
-CLASSES = {
-    "Adventurer": {
-        "skills": ["attack", "spark", "fire wave", "minor heal", "arcane light"],
-        "desc": "A newcomer of the guild who has not yet chosen a calling. Knows the basic attack and the four starter spells.",
-    },
-    "Warrior": {
-        "skills": ["attack", "parry", "cleave"],
-        "desc": "Masters of steel and shield. Skills: attack, parry, cleave.",
-    },
-    "Mage": {
-        "skills": ["spark", "fire wave", "arcane light", "spellcraft"],
-        "desc": "Scholars of the arcane flame. Spells and skills: spark, fire wave, arcane light, spellcraft.",
-    },
-    "Rogue": {
-        "skills": ["attack", "dodge", "backstab"],
-        "desc": "Swift shadows who strike from surprise. Skills: attack, dodge, backstab.",
-    },
-    "Cleric": {
-        "skills": ["minor heal", "sanctify", "mace mastery", "arcane light"],
-        "desc": "Servants of the dawn who heal and ward. Spells and skills: minor heal, sanctify, mace mastery, arcane light.",
-    },
-}
-CLASS_ORDER = ["Adventurer", "Warrior", "Mage", "Rogue", "Cleric"]
-STARTER_CLASSES = ["Warrior", "Mage", "Rogue", "Cleric"]
+CLASSES = G.GUILDS
+CLASS_ORDER = G.GUILD_ORDER
+STARTER_CLASSES = G.PLAYABLE_GUILDS
 
 
 def roman(n):
@@ -110,19 +64,16 @@ def normalize(name):
 
 
 def find_class(name):
-    text = (name or "").strip().lower()
-    if not text:
-        return None
-    for c in CLASS_ORDER:
-        if c.lower() == text:
-            return c
-    hits = [c for c in CLASS_ORDER if c.lower().startswith(text)]
-    return hits[0] if len(hits) == 1 else None
+    return G.resolve_guild(name)
 
 
 # ------------------------------------------------------------ state
 def ensure(char):
-    if not char.db.char_class or char.db.char_class not in CLASSES:
+    cur = char.db.char_class
+    if cur and cur not in CLASSES:
+        mapped = G.resolve_guild(cur)
+        char.db.char_class = mapped if mapped else "Adventurer"
+    elif not cur:
         char.db.char_class = "Adventurer"
     # Evennia wraps stored dicts and lists in SaverDict and SaverList, which are
     # MutableMapping and MutableSequence, not dict and list subclasses.
@@ -171,11 +122,12 @@ def class_skills(char):
 
 
 def available(char):
-    """Skills and spells the character may use and train: class skills plus legacies."""
+    """Skills and spells the character may use: guild skills, Prestige Legacies, quest, item, and unique relics."""
     out = class_skills(char)
-    for k in legacies(char):
-        if k not in out:
-            out.append(k)
+    for extra in (legacies(char), G.quest_abilities(char), G.item_abilities(char), G.unique_abilities(char)):
+        for k in extra:
+            if k not in out:
+                out.append(k)
     return out
 
 
@@ -273,8 +225,12 @@ def _m(char, key):
 
 
 def attack_hit_bonus(char):
-    """Added hit chance from attack mastery, up to 10% at 100%."""
-    return 0.10 * _m(char, "attack") / 100.0
+    """Added hit chance from attack, honed eye, and pathfinder."""
+    return (
+        0.10 * _m(char, "attack") / 100.0
+        + 0.06 * _m(char, "honed eye") / 100.0
+        + 0.05 * _m(char, "pathfinder") / 100.0
+    )
 
 
 def wields_blunt(char):
@@ -287,11 +243,13 @@ def wields_blunt(char):
 
 
 def melee_damage_mult(char):
-    """Damage multiplier from attack mastery (up to +40%) and mace mastery (up to +20%, +30% with a blunt weapon)."""
+    """Damage multiplier from attack, mace mastery, unarmed strike, and predator instinct."""
     mult = 1.0 + 0.40 * _m(char, "attack") / 100.0
     mm = _m(char, "mace mastery")
     if mm:
         mult += (0.30 if wields_blunt(char) else 0.20) * mm / 100.0
+    mult += 0.28 * _m(char, "unarmed strike") / 100.0
+    mult += 0.18 * _m(char, "predator instinct") / 100.0
     return mult
 
 
@@ -300,12 +258,19 @@ def cleave_chance(char):
 
 
 def dodge_bonus(char):
-    """Extra evasion from dodge mastery, up to 20% at 100%."""
-    return 0.20 * _m(char, "dodge") / 100.0
+    """Extra evasion from dodge, limber grace, troupe stance, inner calm, and pathfinder."""
+    return min(
+        0.40,
+        0.20 * _m(char, "dodge") / 100.0
+        + 0.10 * _m(char, "limber grace") / 100.0
+        + 0.08 * _m(char, "troupe stance") / 100.0
+        + 0.08 * _m(char, "inner calm") / 100.0
+        + 0.06 * _m(char, "pathfinder") / 100.0,
+    )
 
 
 def parry_chance(char):
-    return 0.25 * _m(char, "parry") / 100.0
+    return min(0.38, 0.25 * _m(char, "parry") / 100.0 + 0.12 * _m(char, "iron stance") / 100.0)
 
 
 def sanctify_active(char):
@@ -321,14 +286,15 @@ def sanctify_active(char):
 
 
 def sanctify_reduction(char):
-    """Fraction of incoming damage absorbed by an active sanctify ward, 15% to 40%."""
+    """Fraction of incoming damage absorbed by an active ward, 15% to 40%."""
     if not sanctify_active(char):
         return 0.0
-    return 0.15 + 0.25 * mastery(char, "sanctify") / 100.0
+    ward_key = char.attributes.get("ward_skill") or "sanctify"
+    return 0.15 + 0.25 * mastery(char, ward_key) / 100.0
 
 
 def spellcraft_damage_mult(char):
-    return 1.0 + 0.30 * _m(char, "spellcraft") / 100.0
+    return 1.0 + 0.30 * _m(char, "spellcraft") / 100.0 + 0.18 * _m(char, "wild harmony") / 100.0
 
 
 def spell_power_mult(char, key):
@@ -347,7 +313,7 @@ def light_seconds(char, base):
 
 
 def backstab_crit_chance(char):
-    return 0.35 + 0.45 * _m(char, "backstab") / 100.0
+    return 0.35 + 0.45 * _m(char, "backstab") / 100.0 + 0.10 * _m(char, "honed eye") / 100.0
 
 
 # ------------------------------------------------------------ views
@@ -357,31 +323,45 @@ def mastery_tag(char, key):
     return "%d%%" % mastery(char, key)
 
 
+def _source_label(char, key, legs, q_ab, i_ab, u_ab):
+    in_guild = key in class_skills(char)
+    if key in legs and in_guild:
+        return "guild, Legacy"
+    if key in legs:
+        return "Prestige Legacy"
+    if key in u_ab:
+        return "unique relic"
+    if key in i_ab:
+        return "item-bound"
+    if key in q_ab:
+        return "quest"
+    return "guild"
+
+
 def skills_text(char):
     ensure(char)
     cls = char_class(char)
+    spec = CLASSES[cls]
     legs = legacies(char)
-    lines = ["Class: %s. %s" % (cls, CLASSES[cls]["desc"])]
+    q_ab = set(G.quest_abilities(char))
+    i_ab = set(G.item_abilities(char))
+    u_ab = set(G.unique_abilities(char))
+    lines = ["Guild: %s (%s). %s" % (cls, spec["order"], spec["desc"])]
     rank = prestige_rank(char)
     if rank:
         lines.append("Prestige rank: %s (%d)." % (prestige_label(char), rank))
     lines.append("")
-    lines.append("%-14s %-7s %-12s %s" % ("Skill or spell", "Type", "Mastery", "Source"))
-    lines.append("-" * 70)
+    lines.append("%-20s %-7s %-12s %s" % ("Skill or spell", "Type", "Mastery", "Source"))
+    lines.append("-" * 72)
     shown = available(char)
     for key in SKILL_ORDER:
         if key not in shown:
             continue
-        if key in legs and key in class_skills(char):
-            source = "class, Legacy"
-        elif key in legs:
-            source = "Prestige Legacy"
-        else:
-            source = "class"
-        lines.append("%-14s %-7s %-12s %s" % (key, SKILLS[key]["kind"], mastery_tag(char, key), source))
-    lines.append("-" * 70)
+        source = _source_label(char, key, legs, q_ab, i_ab, u_ab)
+        lines.append("%-20s %-7s %-12s %s" % (key, SKILLS[key]["kind"], mastery_tag(char, key), source))
+    lines.append("-" * 72)
     if legs:
-        lines.append("Prestige Legacies (kept forever, usable in any class): %s" % ", ".join("%s (100%% Legacy)" % k for k in legs))
+        lines.append("Prestige Legacies: %s" % legacy_summary(char))
     else:
         lines.append("Prestige Legacies: none yet.")
     pool = total_xp(char)
@@ -390,12 +370,14 @@ def skills_text(char):
     if trainable:
         k = trainable[0]
         cur = mastery(char, k)
-        lines.append("Train with: train <%s> [amount]. Next 10%% of %s costs %d experience." % (
-            "skill or spell", k, cost_between(cur, min(100, cur + TRAIN_STEP))))
+        lines.append("Train with: train <skill or spell> [amount]. Next 10%% of %s costs %d experience." % (
+            k, cost_between(cur, min(100, cur + TRAIN_STEP))))
     else:
         lines.append("Every skill and spell you know is mastered to 100%.")
     if cls == "Adventurer":
-        lines.append("Choose a calling at the Adventurers' Guild Entrance: class warrior, class mage, class rogue or class cleric.")
+        lines.append("Browse all 14 guilds with: guilds. Inspect a tree with: guild <name>. Join at the Guild Entrance with: join <name>.")
+    else:
+        lines.append("Inspect your guild tree with: guild %s. Browse all guilds with: guilds." % cls.lower())
     lines.append("Respec with reincarnate. Keep one 100% skill or spell forever with prestige.")
     return "\n".join(lines)
 

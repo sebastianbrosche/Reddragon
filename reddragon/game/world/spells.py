@@ -1,12 +1,9 @@
 """
-Starter spellcasting for Reddragon.
+Spellcasting for Reddragon across all fifteen guilds and special spell origins.
 
-Every adventurer knows four small spells from level 1:
-
-  spark          a low cost arcane bolt at one monster
-  fire wave      a searing wave that burns one monster, or every hostile monster in the room
-  minor heal     turns spell points into hit points, in or out of combat
-  arcane light   a floating mote of pale lantern-light for several minutes
+Every spell is registered from world.guilds.ABILITIES (kind == "spell"),
+supporting single-target attacks, room-wide AoE blasts, life-draining spells,
+healing, protective wards, light, and restorative buffs.
 
 Spell points (SP) scale gently with level, return slowly while out of combat,
 and are fully restored when a fallen adventurer wakes in the guild.
@@ -15,52 +12,41 @@ and are fully restored when a fallen adventurer wakes in the guild.
 import random
 import time
 
+from world import guilds as G
+
 BASE_MAX_SP = 40
 SP_PER_LEVEL = 6
 SP_REGEN_FRACTION = 0.10
 SP_REGEN_MIN = 2
 ARCANE_LIGHT_SECONDS = 10 * 60
 ARCANE_LIGHT_BONUS = 1
-
-SPELLS = {
-    "spark": {
-        "name": "spark",
-        "aliases": ["sparks"],
-        "cost": 4,
-        "kind": "attack",
-        "desc": "A bright bead of arcane force leaps from your fingertips and bursts against one foe.",
-    },
-    "fire wave": {
-        "name": "fire wave",
-        "aliases": ["firewave", "fire", "wave", "fw"],
-        "cost": 10,
-        "kind": "attack",
-        "desc": "A rolling sheet of flame sweeps the room, searing your chosen foe or every hostile monster near you.",
-    },
-    "minor heal": {
-        "name": "minor heal",
-        "aliases": ["heal", "minorheal"],
-        "cost": 6,
-        "kind": "heal",
-        "desc": "A gentle warmth knits torn flesh and steadies the breath, restoring a portion of your hit points.",
-    },
-    "arcane light": {
-        "name": "arcane light",
-        "aliases": ["light", "arcanelight"],
-        "cost": 3,
-        "kind": "light",
-        "desc": "A floating mote of pale lantern-light gathers about you, brightening the dark and sharpening your spells.",
-    },
-    "sanctify": {
-        "name": "sanctify",
-        "aliases": ["sanct", "ward"],
-        "cost": 8,
-        "kind": "ward",
-        "desc": "A holy ward settles over you like warm dawn light, softening the blows of your enemies for a time.",
-    },
-}
-SPELL_ORDER = ["spark", "fire wave", "minor heal", "arcane light", "sanctify"]
 SANCTIFY_SECONDS = 5 * 60
+
+
+def _build_spells():
+    out = {}
+    order = []
+    for key in G.ABILITY_ORDER:
+        ab = G.ABILITIES[key]
+        if ab["kind"] != "spell":
+            continue
+        out[key] = {
+            "name": key,
+            "aliases": list(ab.get("aliases", [])),
+            "cost": int(ab.get("cost", 6)),
+            "kind": ab.get("style", "attack"),
+            "low": int(ab.get("low", 8)),
+            "high": int(ab.get("high", 14)),
+            "chant": ab.get("chant", "arcanum veritas"),
+            "flourish": ab.get("flourish", "Arcane power gathers around your hands!"),
+            "origin": ab.get("origin", "main"),
+            "desc": ab["desc"],
+        }
+        order.append(key)
+    return out, order
+
+
+SPELLS, SPELL_ORDER = _build_spells()
 
 
 # ------------------------------------------------------------ spell points
@@ -130,20 +116,14 @@ def light_active(char):
 def light_minutes_left(char):
     if not light_active(char):
         return 0
-    return max(1, int((float(char.db.arcane_light_until) - time.time() + 59) // 60))
+    return max(1, int(round((float(char.attributes.get("arcane_light_until")) - time.time()) / 60.0)))
 
 
 def light_bonus(char):
     return ARCANE_LIGHT_BONUS if light_active(char) else 0
 
 
-def light_line(looker):
-    if looker is not None and getattr(looker, "has_account", False) and light_active(looker):
-        return "A floating mote of pale lantern-light drifts beside you, casting a soft glow."
-    return ""
-
-
-# ------------------------------------------------------------ listing
+# ------------------------------------------------------------ listing & lookup
 def known_spells(char):
     from world import prestige
 
@@ -151,59 +131,68 @@ def known_spells(char):
     return [k for k in SPELL_ORDER if k in avail]
 
 
-def spells_text(char):
+def spell_list_text(char):
     from world import prestige
 
     ensure_sp(char)
     prestige.ensure(char)
     cls = prestige.char_class(char)
-    head = "Spells known by %s (level %d, %s" % (char.key, int(char.db.level), cls)
+    head = "Spells known (%s" % cls
     if prestige.prestige_rank(char):
         head += ", " + prestige.prestige_label(char)
-    lines = [head + "):",
-             "Spell Points: %d (%d)" % (int(char.db.sp), int(char.db.max_sp)),
-             ""]
+    head += ") | Spell Points: %d (%d)" % (int(char.db.sp), int(char.db.max_sp))
+    lines = [head, "-" * 72]
     known = known_spells(char)
-    for key in known:
-        spec = SPELLS[key]
-        lines.append("  %-13s %2d SP   %-12s cast %s%s" % (
-            spec["name"], prestige.spell_cost(char, key, spec["cost"]), prestige.mastery_tag(char, key), spec["name"],
-            " <monster>" if key == "spark" else (" [monster]" if key == "fire wave" else "")))
-        lines.append("      %s" % spec["desc"])
-    if not known:
-        lines.append("  You know no spells in your current calling.")
-    lines.append("")
+    if known:
+        for key in known:
+            spec = SPELLS[key]
+            tag = "" if spec["origin"] == "main" else " [%s]" % spec["origin"]
+            lines.append("  %-18s %2d SP  %-11s  %s%s" % (
+                spec["name"], prestige.spell_cost(char, key, spec["cost"]),
+                prestige.mastery_tag(char, key), spec["desc"], tag))
+    else:
+        lines.append("  Your guild relies on martial skills rather than spells.")
+    lines.append("-" * 72)
     skills = [k for k in prestige.SKILL_ORDER if prestige.SKILLS[k]["kind"] == "skill" and prestige.knows(char, k)]
     if skills:
         lines.append("Skills: %s" % ", ".join("%s %s" % (k, prestige.mastery_tag(char, k)) for k in skills))
     if prestige.legacies(char):
         lines.append("Prestige Legacies: %s" % prestige.legacy_summary(char))
-    lines.append("Spell points return slowly while you rest out of combat. Raise mastery with train <spell>, see all with skills.")
     if light_active(char):
-        lines.append("Arcane light: a pale mote still floats beside you (%d minute%s left)." % (
-            light_minutes_left(char), "" if light_minutes_left(char) == 1 else "s"))
+        lines.append("Active: arcane light (%d min remaining)" % light_minutes_left(char))
+    if prestige.sanctify_active(char):
+        lines.append("Active: protective ward (%d%% damage reduction)" % int(round(prestige.sanctify_reduction(char) * 100)))
+    lines.append("Cast with: cast <spell> [target]. Type skills to view mastery and training.")
     return "\n".join(lines)
 
 
-def find_spell(words):
-    """Match the longest spell name or alias at the start of words.
+spells_text = spell_list_text
 
-    Returns (spell key, remaining words) or (None, words).
-    """
-    low = [w.lower() for w in words]
+
+def find_spell(words):
+    """Match the longest spell name or alias at the front of words."""
+    if not words:
+        return None, words
     best = None
-    for key, spec in SPELLS.items():
-        for name in [spec["name"]] + spec["aliases"]:
-            parts = name.split()
-            if low[:len(parts)] == parts and (best is None or len(parts) > best[2]):
-                best = (key, len(parts), len(parts))
+    for n in range(min(4, len(words)), 0, -1):
+        cand = " ".join(words[:n]).lower()
+        if cand in SPELLS:
+            best = (cand, n)
+            break
+        if cand in G.ABILITY_ALIASES and G.ABILITY_ALIASES[cand] in SPELLS:
+            best = (G.ABILITY_ALIASES[cand], n)
+            break
+        for key, spec in SPELLS.items():
+            if cand in spec["aliases"]:
+                best = (key, n)
+                break
+        if best:
+            break
     if best is None:
-        # prefix match on a single word, e.g. "spa" for spark
-        if low:
-            hits = [k for k, spec in SPELLS.items()
-                    if any(n.startswith(low[0]) for n in [spec["name"]] + spec["aliases"])]
-            if len(set(hits)) == 1:
-                return hits[0], words[1:]
+        first = words[0].lower()
+        hits = [k for k in SPELL_ORDER if k.startswith(first)]
+        if len(hits) == 1:
+            return hits[0], words[1:]
         return None, words
     return best[0], words[best[1]:]
 
@@ -249,8 +238,6 @@ def _damage_line(char, target, amount, spell):
 
 
 def _spell_damage(char, low, high):
-    from world.combat import weapon_bonus
-
     level = int(char.db.level or 1)
     return random.randint(low + level, high + 2 * level) + light_bonus(char)
 
@@ -258,7 +245,72 @@ def _spell_damage(char, low, high):
 def _scaled(char, amount, key):
     from world import prestige
 
-    return max(1, int(round(amount * prestige.spell_power_mult(char, key))))
+    amount = amount * prestige.spell_power_mult(char, key)
+    amount = amount * _celestial_mult(char, key)
+    return max(1, int(round(amount)))
+
+
+# ------------------------------------------------------------ celestial sky (Cosmologist and Druid)
+def _celestial_mult(char, key):
+    """Sky multiplier for sky-attuned guilds, plus empowerment of phase-gated spells."""
+    try:
+        from world import celestial
+
+        state = celestial.sky_state()
+        bonus, _ = celestial.spell_bonus_for(char, state)
+        mult = 1.0 + bonus
+        if key in celestial.PHASE_GATES:
+            extra, _ = celestial.sky_empowers(key, state)
+            mult *= extra
+        return mult
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+        return 1.0
+
+
+def _celestial_note(char, key):
+    """Tell a sky-attuned caster how the heavens shaped this spell."""
+    try:
+        from world import celestial
+
+        state = celestial.sky_state()
+        bonus, reasons = celestial.spell_bonus_for(char, state)
+        if celestial.char_guild(char) not in celestial.SKY_ATTUNED:
+            return
+        if bonus > 0:
+            who = "Druid" if celestial.char_guild(char) == "Grovekeeper" else "Cosmologist"
+            char.msg("|cThe heavens favour you as a %s: +%d%% spell power (%s).|n" % (
+                who, int(round(bonus * 100)), ", ".join(r for r in reasons if not r.startswith("Druid attunement"))))
+        else:
+            char.msg("The sky is quiet, and lends your spell no extra power.")
+        if key in celestial.PHASE_GATES:
+            extra, text = celestial.sky_empowers(key, state)
+            if extra > 1.0:
+                char.msg("|Y%s|n" % text)
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+
+
+def _celestial_gate(char, key):
+    """Return True if a phase-gated spell may be cast under the current sky."""
+    try:
+        from world import celestial
+
+        if key not in celestial.PHASE_GATES:
+            return True
+        ok, message = celestial.gate_check(key)
+        if not ok:
+            char.msg(message)
+        return ok
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+        return True
 
 
 def _hit(char, target, amount, spell):
@@ -284,7 +336,7 @@ def _resolve_monster(char, text):
 
 
 def cast(char, args):
-    from world import combat
+    from world import prestige
 
     ensure_sp(char)
     args = (args or "").strip()
@@ -299,12 +351,14 @@ def cast(char, args):
         char.msg("You do not know a spell called '%s'. Type spells to see the spells you know." % " ".join(words))
         return
     spec = SPELLS[key]
-    from world import prestige
-
     if not prestige.knows(char, key):
+        cls = prestige.char_class(char)
         char.msg("As %s %s you do not know %s. Type spells to see the spells you know." % (
-            "an" if prestige.char_class(char)[0] in "AEIOU" else "a", prestige.char_class(char), spec["name"]))
+            "an" if cls[0] in "AEIOU" else "a", cls, spec["name"]))
         return
+    if not _celestial_gate(char, key):
+        return
+
     target_text = " ".join(rest).strip()
     if target_text.lower().startswith(("at ", "on ")):
         target_text = target_text.split(None, 1)[1] if len(target_text.split(None, 1)) > 1 else ""
@@ -315,12 +369,17 @@ def cast(char, args):
             spec["name"], cost, int(char.db.sp)))
         return
 
-    if spec["kind"] == "attack":
-        _cast_attack(char, key, spec, target_text)
-    elif spec["kind"] == "heal":
-        _cast_heal(char, spec)
-    elif spec["kind"] == "ward":
-        _cast_sanctify(char, spec)
+    kind = spec["kind"]
+    if kind in ("attack", "drain"):
+        _cast_single_target(char, key, spec, target_text, drain=(kind == "drain"))
+    elif kind == "aoe":
+        _cast_aoe(char, key, spec, target_text)
+    elif kind == "heal":
+        _cast_heal(char, key, spec)
+    elif kind == "ward":
+        _cast_ward(char, key, spec)
+    elif kind == "buff":
+        _cast_buff(char, key, spec)
     else:
         _cast_light(char, spec)
 
@@ -343,7 +402,7 @@ def _sp_note(char):
     return "Spell Points: %d (%d)" % (int(char.db.sp), int(char.db.max_sp))
 
 
-def _cast_attack(char, key, spec, target_text):
+def _cast_single_target(char, key, spec, target_text, drain=False):
     from world import combat
 
     target, err, pool = _resolve_monster(char, target_text)
@@ -353,32 +412,46 @@ def _cast_attack(char, key, spec, target_text):
     if target_text and target is None:
         char.msg("You see no %s here to cast %s at." % (target_text, spec["name"]))
         return
+    if target is None:
+        current = char.ndb.combat_target
+        if current is not None and combat.is_monster(current) and current.location == char.location:
+            target = current
+        elif len(pool) == 1:
+            target = pool[0]
+        elif len(pool) > 1:
+            char.msg("Cast %s at which monster? Try: cast %s %s" % (spec["name"], spec["name"], pool[0].db.short_name or pool[0].key))
+            return
+        else:
+            char.msg("There is no monster here to cast %s at. Usage: cast %s <monster>" % (spec["name"], spec["name"]))
+            return
+    _spend(char, spec)
+    _chant(char, spec["chant"], spec["flourish"])
+    _room_tell(char, "%s casts %s at %s." % (char.key, spec["name"], target.tier_name()))
+    dmg = _scaled(char, _spell_damage(char, spec["low"], spec["high"]), key)
+    _practise(char, key)
+    _celestial_note(char, key)
+    died = _hit(char, target, dmg, spec["name"])
+    if drain:
+        healed = max(2, int(round(dmg * 0.40)))
+        before = int(char.db.hp or 0)
+        mx = int(char.db.max_hp or 1)
+        char.db.hp = min(mx, before + healed)
+        char.msg("Siphoned vitality restores %d HP (%d/%d)." % (int(char.db.hp) - before, int(char.db.hp), mx))
+    char.msg(_sp_note(char))
+    if not died:
+        _engage(char, target)
 
-    if key == "spark":
-        if target is None:
-            current = char.ndb.combat_target
-            if current is not None and combat.is_monster(current) and current.location == char.location:
-                target = current
-            elif len(pool) == 1:
-                target = pool[0]
-            elif len(pool) > 1:
-                char.msg("Cast spark at which monster? Try: cast spark %s" % (pool[0].db.short_name or pool[0].key))
-                return
-            else:
-                char.msg("There is no monster here to cast spark at. Usage: cast spark <monster>")
-                return
-        _spend(char, spec)
-        _chant(char, "sil ven ori", "A bright spark of arcane force leaps from your fingertips!")
-        _room_tell(char, "%s casts spark at %s." % (char.key, target.tier_name()))
-        dmg = _scaled(char, _spell_damage(char, 6, 10), "spark")
-        _practise(char, "spark")
-        died = _hit(char, target, dmg, "spark")
-        char.msg(_sp_note(char))
-        if not died:
-            _engage(char, target)
+
+def _cast_aoe(char, key, spec, target_text):
+    from world import combat
+
+    target, err, pool = _resolve_monster(char, target_text)
+    if err:
+        char.msg(err)
         return
-
-    # fire wave
+    if target_text and target is None:
+        char.msg("You see no %s here to cast %s at." % (target_text, spec["name"]))
+        return
     if target_text:
         targets = [target]
     elif pool:
@@ -388,69 +461,89 @@ def _cast_attack(char, key, spec, target_text):
             targets.remove(current)
             targets.insert(0, current)
     else:
-        char.msg("There is no monster here for your fire wave to burn. Usage: cast fire wave [monster]")
+        char.msg("There is no monster here for your %s to strike. Usage: cast %s [monster]" % (spec["name"], spec["name"]))
         return
     _spend(char, spec)
-    _chant(char, "fieir pahr too", "You make the air CLAP with arcane magic!")
-    char.msg("You unleash a terrible wave of fire energy!")
-    _room_tell(char, "%s unleashes a terrible wave of fire energy!" % char.key)
+    _chant(char, spec["chant"], spec["flourish"])
+    _room_tell(char, "%s unleashes %s across the chamber!" % (char.key, spec["name"]))
     survivors = []
-    _practise(char, "fire wave")
+    _practise(char, key)
+    _celestial_note(char, key)
     for mon in targets:
         if not combat.is_monster(mon) or mon.location != char.location:
             continue
-        dmg = _scaled(char, _spell_damage(char, 9, 14), "fire wave")
-        if not _hit(char, mon, dmg, "fire wave"):
+        dmg = _scaled(char, _spell_damage(char, spec["low"], spec["high"]), key)
+        if not _hit(char, mon, dmg, spec["name"]):
             survivors.append(mon)
     char.msg(_sp_note(char))
     if survivors:
         _engage(char, survivors[0])
 
 
-def _cast_heal(char, spec):
-    ensure_sp(char)
+def _cast_heal(char, key, spec):
+    from world import combat
+
+    combat.ensure_player_stats(char)
     hp, mx = int(char.db.hp), int(char.db.max_hp)
     if hp >= mx:
-        char.msg("You are already at full health, so you save your spell points.")
+        char.msg("You are already at full health (%d/%d HP)." % (hp, mx))
         return
     _spend(char, spec)
-    _chant(char, "men sae lor", "A gentle golden warmth gathers in your hands.")
-    level = int(char.db.level or 1)
-    amount = _scaled(char, random.randint(14, 20) + 2 * level, "minor heal")
-    _practise(char, "minor heal")
-    healed = min(amount, mx - hp)
-    char.db.hp = hp + healed
-    char.msg("You feel your wounds close as the warmth spreads through you. You recover %d hit points." % healed)
-    char.msg("HP: %d (%d)  %s" % (int(char.db.hp), mx, _sp_note(char)))
-    _room_tell(char, "A gentle golden warmth surrounds %s." % char.key)
+    _chant(char, spec["chant"], spec["flourish"])
+    _room_tell(char, "%s casts %s and looks steadier." % (char.key, spec["name"]))
+    amount = _scaled(char, _spell_damage(char, spec["low"], spec["high"]), key)
+    char.db.hp = min(mx, hp + amount)
+    _practise(char, key)
+    _celestial_note(char, key)
+    char.msg("You restore %d hit points. Hit Points: %d (%d). %s" % (
+        int(char.db.hp) - hp, int(char.db.hp), mx, _sp_note(char)))
+
+
+def _cast_ward(char, key, spec):
+    from world import prestige
+
+    _spend(char, spec)
+    _chant(char, spec["chant"], spec["flourish"])
+    _room_tell(char, "A shimmering %s settles around %s." % (spec["name"], char.key))
+    secs = int(SANCTIFY_SECONDS * (1.0 + 0.5 * prestige.mastery(char, key) / 100.0))
+    char.attributes.add("sanctify_until", time.time() + secs)
+    char.attributes.add("ward_skill", key)
+    _practise(char, key)
+    _celestial_note(char, key)
+    pct = int(round(prestige.sanctify_reduction(char) * 100))
+    char.msg("Your %s softens incoming blows by %d%% for about %d minutes. %s" % (
+        spec["name"], pct, max(1, int(round(secs / 60.0))), _sp_note(char)))
+
+
+def _cast_buff(char, key, spec):
+    from world import combat
+
+    combat.ensure_player_stats(char)
+    _spend(char, spec)
+    _chant(char, spec["chant"], spec["flourish"])
+    _room_tell(char, "%s weaves %s." % (char.key, spec["name"]))
+    hp, mx = int(char.db.hp), int(char.db.max_hp)
+    heal = min(mx - hp, _scaled(char, 6 + int(char.db.level or 1), key))
+    if heal > 0:
+        char.db.hp = hp + heal
+    _practise(char, key)
+    _celestial_note(char, key)
+    if key == "moon scrying":
+        from world import celestial
+
+        char.msg(celestial.sky_text(char))
+    char.msg("Your %s steadies your breath and vigor (%d/%d HP). %s" % (
+        spec["name"], int(char.db.hp), mx, _sp_note(char)))
 
 
 def _cast_light(char, spec):
-    again = light_active(char)
-    _spend(char, spec)
-    _chant(char, "lue min ael", "A mote of pale lantern-light kindles in the air before you.")
     from world import prestige
 
-    duration = prestige.light_seconds(char, ARCANE_LIGHT_SECONDS)
-    char.db.arcane_light_until = time.time() + duration
+    _spend(char, spec)
+    _chant(char, spec["chant"], spec["flourish"])
+    _room_tell(char, "A pale mote of lantern-light gathers above %s." % char.key)
+    secs = prestige.light_seconds(char, ARCANE_LIGHT_SECONDS)
+    char.attributes.add("arcane_light_until", time.time() + secs)
     _practise(char, "arcane light")
-    char.msg("The mote drifts close and circles you slowly, shedding a soft glow that follows wherever you go. "
-             "It will stay with you for %d minutes%s." % (max(1, duration // 60), ", renewed" if again else ""))
-    char.msg(_sp_note(char))
-    _room_tell(char, "A mote of pale lantern-light kindles beside %s." % char.key)
-
-
-def _cast_sanctify(char, spec):
-    from world import prestige
-
-    again = prestige.sanctify_active(char)
-    _spend(char, spec)
-    _chant(char, "sahnc tee fah", "A warm dawn light gathers above your head.")
-    m = prestige.mastery(char, "sanctify")
-    duration = int(SANCTIFY_SECONDS * (1.0 + 0.5 * m / 100.0))
-    char.db.sanctify_until = time.time() + duration
-    _practise(char, "sanctify")
-    char.msg("A holy ward settles over you like warm dawn light. It softens the blows of your enemies by %d%% for %d minutes%s." % (
-        int(round(prestige.sanctify_reduction(char) * 100)), max(1, duration // 60), ", renewed" if again else ""))
-    char.msg(_sp_note(char))
-    _room_tell(char, "A warm dawn light settles over %s." % char.key)
+    char.msg("Your arcane light will burn for about %d minutes. %s" % (
+        max(1, int(round(secs / 60.0))), _sp_note(char)))

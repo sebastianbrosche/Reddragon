@@ -22,7 +22,7 @@ from world import prestige as P
 
 class CmdGuilds(Command):
     """
-    List all five Alpha Orders and fourteen playable guilds of Reddragon.
+    List all six Alpha Orders and fifteen playable guilds of Reddragon.
 
     Usage:
       guilds
@@ -63,7 +63,7 @@ class CmdGuild(Command):
             name = current
         text = G.guild_detail_text(name)
         if not text:
-            caller.msg("There is no guild called '%s'. Type guilds to see all fourteen orders." % name)
+            caller.msg("There is no guild called '%s'. Type guilds to see all fifteen orders." % name)
             return
         caller.msg(text)
 
@@ -96,7 +96,7 @@ class CmdClass(Command):
                     (", " + P.prestige_label(caller)) if P.prestige_rank(caller) else "",
                 ),
                 "Quick starter aliases: warrior (Ironbound), mage (Arcane Evoker), rogue (Nightblade), cleric (Dawnweaver).",
-                "Type guilds to view all fourteen guilds across the five Alpha Orders, or guild <name> to inspect a tree.",
+                "Type guilds to view all fifteen guilds across the six Alpha Orders, or guild <name> to inspect a tree.",
             ]
             if current == "Adventurer":
                 lines.append("Join any guild at the Adventurers' Guild Entrance with: join <guild> (or class <guild>).")
@@ -106,7 +106,7 @@ class CmdClass(Command):
             return
         target = P.find_class(name)
         if target is None or target == "Adventurer":
-            caller.msg("There is no playable guild called '%s'. Type guilds to see all fourteen orders." % name)
+            caller.msg("There is no playable guild called '%s'. Type guilds to see all fifteen orders." % name)
             return
         if current == target:
             caller.msg("You are already a member of %s." % target)
@@ -248,7 +248,7 @@ class CmdReincarnate(Command):
         if words:
             target = P.find_class(" ".join(words))
             if target is None:
-                caller.msg("There is no guild called '%s'. Type guilds to see all fourteen orders (or adventurer)." % " ".join(words))
+                caller.msg("There is no guild called '%s'. Type guilds to see all fifteen orders (or adventurer)." % " ".join(words))
                 return
         spent, total, tax, refund = _refund_info(caller)
         legs = P.legacies(caller)
@@ -272,7 +272,7 @@ class CmdReincarnate(Command):
                 lines.append("To reincarnate as %s %s, type: reincarnate %s confirm" % (
                     "an" if target[0] in "AEIOU" else "a", target, target.lower()))
             else:
-                lines.append("Choose your new guild with: reincarnate <guild> confirm (type guilds to see all fourteen).")
+                lines.append("Choose your new guild with: reincarnate <guild> confirm (type guilds to see all fifteen).")
             caller.msg("\n".join(lines))
             return
         if target is None:
@@ -292,6 +292,16 @@ class CmdReincarnate(Command):
         if legs:
             caller.msg("Your Prestige Legacies remain at 100%%: %s." % P.legacy_summary(caller))
         caller.msg("Type skills to see your skills, spells and mastery.")
+        try:
+            from world import races
+
+            races.reset_to_ghost(caller)
+            caller.msg("Your old race fades away and you are a Ghost once more, with the neutral baseline of 10 in every stat.")
+            caller.msg("Pick a new race and roll fresh stats with: race pick <race> (type races to see them).")
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
 
 
 def _eligible(char):

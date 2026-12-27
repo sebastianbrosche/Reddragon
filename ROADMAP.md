@@ -130,3 +130,8 @@ Steps 4 to 6 are handled in `game/` by a separate worker. This roadmap only inde
 - Adapted all 5 Alpha Orders and 14 playable guilds from Wildchild's offline guild hierarchy (`reference/wildchild_guilds_mapping.md`) into `game/world/guilds.py`, wired into `game/world/prestige.py`, `game/world/spells.py`, and `game/commands/prestige.py`.
 - Preserved backward compatibility for starter aliases (`warrior`, `mage`, `rogue`, `cleric`) while adding `guilds`, `guild <name>`, `join <guild>`, `use <skill> [target]`, and 4 ability origin categories (`main`, `quest`, `item`, `unique`).
 - Expanded `DESIGN_VISION.md` with Maximum Game Per Token, Path of Exile skill web, Quest/Item/One-of-a-Kind stealable spells, Diablo 2 itemization and breakpoints, Voice/AI-agent play with in-world risk, Blood C-ABI plugin strategy with pure Python fallback, and upstream Evennia contributions.
+
+### 27 Dec 2026: Six Alpha Orders, Cosmologist Guild, and Multi-Moon Celestial Clock
+- Regrouped the guilds under Sebastian's six Alpha Orders (Steel, Matter, Void and Chaos, Protectors, Blood, Shadows) in `game/world/guilds.py`, `reference/wildchild_guilds_mapping.md`, and the Hall of Guild Masters. All old slugs and aliases still resolve.
+- Added the Cosmologist guild (Order of the Void, bridging Matter) with three 10-level moon paths (Crimson, Silver, Dark Umbral) and Guild Master Asterion.
+- Added the live multi-moon celestial clock `game/world/celestial.py` and the `sky` command (`moons`, `stars`, `cosmos`), with celestial spell bonuses for Cosmologists and Druids and the phase-gated spells `starfall` and `umbral eclipse`.

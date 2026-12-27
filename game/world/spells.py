@@ -1,5 +1,5 @@
 """
-Spellcasting for Reddragon across all fourteen guilds and special spell origins.
+Spellcasting for Reddragon across all fifteen guilds and special spell origins.
 
 Every spell is registered from world.guilds.ABILITIES (kind == "spell"),
 supporting single-target attacks, room-wide AoE blasts, life-draining spells,
@@ -60,6 +60,11 @@ def ensure_sp(char):
     ensure_player_stats(char)
     level = int(char.db.level or 1)
     expected = max_sp_for_level(level)
+    try:
+        # Race stat bonus (negative for low INT/WIS races) shifts the floor.
+        expected = max(5, expected + int(char.attributes.get("race_sp_bonus") or 0))
+    except Exception:
+        pass
     if char.db.max_sp is None or int(char.db.max_sp) < expected:
         char.db.max_sp = expected
     if char.db.sp is None:
@@ -240,7 +245,72 @@ def _spell_damage(char, low, high):
 def _scaled(char, amount, key):
     from world import prestige
 
-    return max(1, int(round(amount * prestige.spell_power_mult(char, key))))
+    amount = amount * prestige.spell_power_mult(char, key)
+    amount = amount * _celestial_mult(char, key)
+    return max(1, int(round(amount)))
+
+
+# ------------------------------------------------------------ celestial sky (Cosmologist and Druid)
+def _celestial_mult(char, key):
+    """Sky multiplier for sky-attuned guilds, plus empowerment of phase-gated spells."""
+    try:
+        from world import celestial
+
+        state = celestial.sky_state()
+        bonus, _ = celestial.spell_bonus_for(char, state)
+        mult = 1.0 + bonus
+        if key in celestial.PHASE_GATES:
+            extra, _ = celestial.sky_empowers(key, state)
+            mult *= extra
+        return mult
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+        return 1.0
+
+
+def _celestial_note(char, key):
+    """Tell a sky-attuned caster how the heavens shaped this spell."""
+    try:
+        from world import celestial
+
+        state = celestial.sky_state()
+        bonus, reasons = celestial.spell_bonus_for(char, state)
+        if celestial.char_guild(char) not in celestial.SKY_ATTUNED:
+            return
+        if bonus > 0:
+            who = "Druid" if celestial.char_guild(char) == "Grovekeeper" else "Cosmologist"
+            char.msg("|cThe heavens favour you as a %s: +%d%% spell power (%s).|n" % (
+                who, int(round(bonus * 100)), ", ".join(r for r in reasons if not r.startswith("Druid attunement"))))
+        else:
+            char.msg("The sky is quiet, and lends your spell no extra power.")
+        if key in celestial.PHASE_GATES:
+            extra, text = celestial.sky_empowers(key, state)
+            if extra > 1.0:
+                char.msg("|Y%s|n" % text)
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+
+
+def _celestial_gate(char, key):
+    """Return True if a phase-gated spell may be cast under the current sky."""
+    try:
+        from world import celestial
+
+        if key not in celestial.PHASE_GATES:
+            return True
+        ok, message = celestial.gate_check(key)
+        if not ok:
+            char.msg(message)
+        return ok
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+        return True
 
 
 def _hit(char, target, amount, spell):
@@ -286,6 +356,9 @@ def cast(char, args):
         char.msg("As %s %s you do not know %s. Type spells to see the spells you know." % (
             "an" if cls[0] in "AEIOU" else "a", cls, spec["name"]))
         return
+    if not _celestial_gate(char, key):
+        return
+
     target_text = " ".join(rest).strip()
     if target_text.lower().startswith(("at ", "on ")):
         target_text = target_text.split(None, 1)[1] if len(target_text.split(None, 1)) > 1 else ""
@@ -356,6 +429,7 @@ def _cast_single_target(char, key, spec, target_text, drain=False):
     _room_tell(char, "%s casts %s at %s." % (char.key, spec["name"], target.tier_name()))
     dmg = _scaled(char, _spell_damage(char, spec["low"], spec["high"]), key)
     _practise(char, key)
+    _celestial_note(char, key)
     died = _hit(char, target, dmg, spec["name"])
     if drain:
         healed = max(2, int(round(dmg * 0.40)))
@@ -394,6 +468,7 @@ def _cast_aoe(char, key, spec, target_text):
     _room_tell(char, "%s unleashes %s across the chamber!" % (char.key, spec["name"]))
     survivors = []
     _practise(char, key)
+    _celestial_note(char, key)
     for mon in targets:
         if not combat.is_monster(mon) or mon.location != char.location:
             continue
@@ -419,6 +494,7 @@ def _cast_heal(char, key, spec):
     amount = _scaled(char, _spell_damage(char, spec["low"], spec["high"]), key)
     char.db.hp = min(mx, hp + amount)
     _practise(char, key)
+    _celestial_note(char, key)
     char.msg("You restore %d hit points. Hit Points: %d (%d). %s" % (
         int(char.db.hp) - hp, int(char.db.hp), mx, _sp_note(char)))
 
@@ -433,6 +509,7 @@ def _cast_ward(char, key, spec):
     char.attributes.add("sanctify_until", time.time() + secs)
     char.attributes.add("ward_skill", key)
     _practise(char, key)
+    _celestial_note(char, key)
     pct = int(round(prestige.sanctify_reduction(char) * 100))
     char.msg("Your %s softens incoming blows by %d%% for about %d minutes. %s" % (
         spec["name"], pct, max(1, int(round(secs / 60.0))), _sp_note(char)))
@@ -450,6 +527,11 @@ def _cast_buff(char, key, spec):
     if heal > 0:
         char.db.hp = hp + heal
     _practise(char, key)
+    _celestial_note(char, key)
+    if key == "moon scrying":
+        from world import celestial
+
+        char.msg(celestial.sky_text(char))
     char.msg("Your %s steadies your breath and vigor (%d/%d HP). %s" % (
         spec["name"], int(char.db.hp), mx, _sp_note(char)))
 

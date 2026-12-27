@@ -21,9 +21,10 @@ from commands.emotes import CmdEmoteApropos, CmdShowEmote
 from commands.look import CmdReddragonLook
 from commands.mapcmd import CmdMap
 from commands.syncillium import CmdSyncIllium
-from commands.movement import movement_commands
+from commands.movement import CmdWarp, movement_commands
 from commands.nomatch import CmdReddragonNoMatch
 from commands.syncworld import CmdSyncWorld
+from commands.quests import quest_commands
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -35,6 +36,7 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         self.add(CmdReddragonLook())
         for cmd in movement_commands():
             self.add(cmd)
+        self.add(CmdWarp())
         self.add(CmdEmoteApropos())
         self.add(CmdShowEmote())
         self.add(CmdCommandAlias())
@@ -48,6 +50,8 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
                     CmdWield(), CmdUnwield(), CmdEquipment(), CmdInventory(), CmdSyncEq()):
             self.add(cmd)
         for cmd in consumable_commands():
+            self.add(cmd)
+        for cmd in quest_commands():
             self.add(cmd)
 
 

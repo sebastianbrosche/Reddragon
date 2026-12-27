@@ -94,6 +94,8 @@ def _join_or(options):
 def proper_verbs(item):
     """Verbs that make sense for this item, preferred first."""
     ctype = item.db.consumable_type
+    if ctype == "food":
+        return ["eat"]
     if ctype == "balm":
         return ["apply", "use"]
     if ctype in CONSUMABLE_VERBS:
@@ -651,8 +653,13 @@ class CmdConsumeVerb(Command):
             return
         ctype = item.db.consumable_type
         allowed = CONSUMABLE_VERBS.get(ctype, [])
+        if ctype == "food":
+            allowed = ["eat", "consume", "devour", "bite"]
         if verb not in allowed:
             caller.msg(wrong_verb_message(verb, typed, item))
+            return
+        if ctype == "food":
+            eat_food(caller, item)
             return
         if ctype == "flask":
             if item.db.empty or not item.db.uses_left:
@@ -669,10 +676,38 @@ class CmdConsumeVerb(Command):
         item.delete()
 
 
+def eat_food(caller, item):
+    """Eat a food item. Quest food keeps the eater full until the next daily reboot."""
+    from world.reboot import next_reboot_text
+
+    if caller.attributes.get("full_until_reboot"):
+        caller.msg("You are already completely full until the next reboot (%s). You could not "
+                   "manage another bite of %s." % (next_reboot_text(), item.key))
+        return
+    if item.attributes.get("quest_food"):
+        from world.reboot import reboot_count
+
+        caller.db.full_until_reboot = True
+        caller.db.full_reboot_count = reboot_count()
+        caller.db.quest_illium_eaten = True
+        caller.msg(
+            "You tear off a piece of %s and bite into its crackling, honey glazed crust. Warm "
+            "spice and sweetness bloom across your tongue, and each mouthful seems more "
+            "satisfying than the last. By the time the final crumb is gone, a deep and "
+            "contented warmth has settled through you from head to toe.\nYou are completely "
+            "satiated and will stay full until the next daily reboot (%s)."
+            % (item.key, next_reboot_text()))
+    else:
+        caller.msg("You eat %s." % item.key)
+    if caller.location:
+        caller.location.msg_contents("%s eats %s." % (caller.key, item.key), exclude=[caller])
+    item.delete()
+
+
 def consumable_commands():
     commands = []
     for verb, aliases in (("drink", []), ("quaff", []), ("sip", []), ("use", []),
-                          ("apply", []), ("rub", []), ("eat", [])):
+                          ("apply", []), ("rub", []), ("eat", ["consume", "devour", "bite"])):
         cmd = CmdConsumeVerb(key=verb, aliases=aliases)
         commands.append(cmd)
     return commands

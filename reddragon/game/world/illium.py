@@ -152,12 +152,18 @@ def sync_illium():
 
     for spec in data["npcs"]:
         room = rooms.get(spec["room"])
+        if room is None and spec["room"] == "adv_guild_entrance":
+            # Quest givers and other folk who live inside the Adventurers' Guild.
+            room = guild
         if room is None:
             continue
         obj, created = _upsert_thing(
             spec["id"], spec["key"], room, spec["desc"], spec["aliases"],
             typeclass="typeclasses.cityfolk.CityNPC",
-            extra={"gear": list(spec["gear"]), "condition": "He is in excellent shape.", "illium_npc": True},
+            extra={"gear": list(spec["gear"]),
+                   "condition": spec.get("condition") or "He is in excellent shape.",
+                   "illium_npc": True,
+                   "illium_kind": spec.get("kind", "watchman")},
         )
         obj.locks.add("puppet:false()")
         stats["npcs_created" if created else "npcs_updated"] += 1

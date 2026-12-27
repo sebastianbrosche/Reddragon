@@ -30,7 +30,15 @@ def at_server_start():
     This is called every time the server starts up, regardless of
     how it was shut down.
     """
-    pass
+    # Keep the daily world reboot scheduler (04:00 Lisbon time) running.
+    try:
+        from world.reboot import ensure_reboot_script
+
+        ensure_reboot_script()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
 
 
 def at_server_stop():

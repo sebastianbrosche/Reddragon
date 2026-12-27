@@ -49,6 +49,14 @@ class Character(DefaultCharacter):
         from commands.autowalk import mark_visited
 
         mark_visited(self)
+        try:
+            from world.quests import check_stop
+
+            check_stop(self)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
 
     def at_post_unpuppet(self, account, session=None, **kwargs):
         from commands.autowalk import stop_autopilot

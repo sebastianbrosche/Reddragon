@@ -33,6 +33,17 @@ class Character(DefaultCharacter):
 
         mark_visited(self)
 
+    def move_to(self, destination, quiet=False, move_type="move", **kwargs):
+        # Walking through an exit shows the brief room view (name, exits, contents).
+        brief = move_type == "traverse"
+        if brief:
+            self.ndb.reddragon_brief = True
+        try:
+            return super().move_to(destination, quiet=quiet, move_type=move_type, **kwargs)
+        finally:
+            if brief:
+                self.ndb.reddragon_brief = False
+
     def at_post_move(self, source_location, move_type="move", **kwargs):
         super().at_post_move(source_location, move_type=move_type, **kwargs)
         from commands.autowalk import mark_visited

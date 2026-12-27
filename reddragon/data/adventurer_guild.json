@@ -27,38 +27,12 @@
           "note": "leaves Adventurer Guild, not entered further"
         }
       },
-      "contents": [
-        "Formula: Chest: Lesser Mana lies in the room.",
-        "Formula: Feet: Lesser Dexterity lies here."
-      ],
+      "contents": [],
       "looks": {
         "formula: chest: lesser mana": "This slender sheet of arcane parchment is an enchanting formula crafted for a master enchanter, its ink shimmering faintly with stored magic. Whoever studies it will learn the enchantment Chest: Lesser Mana.",
         "formula: feet: lesser dexterity": "This slender sheet of arcane parchment is an enchanting formula crafted for a master enchanter, its ink shimmering faintly with stored magic. Whoever studies it will learn the enchantment Feet: Lesser Dexterity."
       },
-      "objects": [
-        {
-          "id": "formula_chest_lesser_mana",
-          "key": "Formula: Chest: Lesser Mana",
-          "aliases": [
-            "formula",
-            "mana formula",
-            "chest formula"
-          ],
-          "kind": "item",
-          "desc": "This slender sheet of arcane parchment is an enchanting formula crafted for a master enchanter, its ink shimmering faintly with stored magic. Whoever studies it will learn the enchantment Chest: Lesser Mana."
-        },
-        {
-          "id": "formula_feet_lesser_dexterity",
-          "key": "Formula: Feet: Lesser Dexterity",
-          "aliases": [
-            "formula",
-            "dexterity formula",
-            "feet formula"
-          ],
-          "kind": "item",
-          "desc": "This slender sheet of arcane parchment is an enchanting formula crafted for a master enchanter, its ink shimmering faintly with stored magic. Whoever studies it will learn the enchantment Feet: Lesser Dexterity."
-        }
-      ]
+      "objects": []
     },
     "portal_room": {
       "id": "portal_room",

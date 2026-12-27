@@ -646,6 +646,42 @@
       },
       "daran_match": "POTIONS section: Wisdom potion and Cloudy light green potion of wis, boosts wis.",
       "weight_lb": 1
+    },
+    {
+      "id": "formula_chest_lesser_mana",
+      "key": "Formula: Chest: Lesser Mana",
+      "count": 1,
+      "category": "general",
+      "aliases": [
+        "formula",
+        "mana formula",
+        "chest formula",
+        "lesser mana",
+        "formula: chest: lesser mana"
+      ],
+      "desc": "This slender sheet of arcane parchment is an enchanting formula crafted for a master enchanter, its ink shimmering faintly with stored magic. Whoever studies it will learn the enchantment Chest: Lesser Mana.",
+      "material": "parchment",
+      "weight": 0.1,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "stats": null
+    },
+    {
+      "id": "formula_feet_lesser_dexterity",
+      "key": "Formula: Feet: Lesser Dexterity",
+      "count": 1,
+      "category": "general",
+      "aliases": [
+        "formula",
+        "dexterity formula",
+        "feet formula",
+        "lesser dexterity",
+        "formula: feet: lesser dexterity"
+      ],
+      "desc": "This slender sheet of arcane parchment is an enchanting formula crafted for a master enchanter, its ink shimmering faintly with stored magic. Whoever studies it will learn the enchantment Feet: Lesser Dexterity.",
+      "material": "parchment",
+      "weight": 0.1,
+      "condition": "It is in near-mint condition and is as good as new.",
+      "stats": null
     }
   ],
   "units": {

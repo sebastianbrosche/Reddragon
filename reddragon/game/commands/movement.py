@@ -78,7 +78,11 @@ class CmdMove(Command):
         if not exit_obj.access(caller, "traverse"):
             caller.msg(NO_EXIT_MSG)
             return
-        exit_obj.at_traverse(caller, exit_obj.destination)
+        caller.ndb.reddragon_brief = True
+        try:
+            exit_obj.at_traverse(caller, exit_obj.destination)
+        finally:
+            caller.ndb.reddragon_brief = False
 
 
 def movement_commands():

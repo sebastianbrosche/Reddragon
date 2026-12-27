@@ -1,0 +1,70 @@
+"""
+The Illium City map command.
+
+Draws Sebastian's ASCII Map of Illium City with the legend, and marks the
+player's current position with a bright yellow @.
+"""
+
+from evennia import Command
+
+from world.illium import load_data
+
+
+def _room_map_pos(room):
+    if not room:
+        return None, None
+    zone = room.attributes.get("map_zone")
+    pos = room.attributes.get("map_pos")
+    if zone == "illium" and pos:
+        return list(pos), room
+    return None, room
+
+
+class CmdMap(Command):
+    """
+    Show the map of Illium City.
+
+    Usage:
+      map
+
+    A bright @ marks where you are standing.
+    """
+
+    key = "map"
+    locks = "cmd:all()"
+    help_category = "General"
+
+    def func(self):
+        caller = self.caller
+        data = load_data()
+        lines = list(data["map"])
+        room = caller.location
+        pos, _ = _room_map_pos(room)
+        note = None
+        if pos is None:
+            caller.msg("You see no map of this area.")
+            return
+        row, col = int(pos[0]), int(pos[1])
+        out = []
+        for i, line in enumerate(lines):
+            # Evennia treats | as markup. Double every pipe in the ASCII art
+            # before inserting the coloured @ marker.
+            if i == row and 0 <= col < len(line):
+                left = line[:col].replace("|", "||")
+                right = line[col + 1:].replace("|", "||")
+                line = left + "|Y@|n" + right
+            else:
+                line = line.replace("|", "||")
+            out.append(line)
+        kind = room.attributes.get("illium_kind")
+        if room.tags.has("adv_guild_entrance", category="iom_id"):
+            note = "You are inside the Adventurers' Guild."
+        elif kind == "fountain":
+            note = "You are inside the Heart of Illium, the fountain of Central Square."
+        elif kind == "landmark":
+            note = "You are inside %s." % room.key
+        out.append("")
+        out.append("    |Y@|n = You are here")
+        if note:
+            out.append("    " + note)
+        caller.msg("\n".join(out))

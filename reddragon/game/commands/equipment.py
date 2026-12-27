@@ -153,13 +153,15 @@ class CmdGet(Command):
     """
 
     key = "get"
-    aliases = ["take", "grab"]
+    aliases = ["take", "grab", "ga"]
     locks = "cmd:all()"
     help_category = "Equipment"
 
     def func(self):
         caller = self.caller
         typed = self.args.strip()
+        if (self.cmdstring or "").lower() == "ga" and not typed:
+            typed = "all"
         if not typed:
             caller.msg("Get what?")
             return

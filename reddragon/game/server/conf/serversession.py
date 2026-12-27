@@ -23,7 +23,7 @@ settings file:
 
 from evennia.server.serversession import ServerSession as BaseServerSession
 
-from server.conf.autologin import schedule_autologin
+from server.conf.autologin import cancel_autologin, handle_prelogin_text, schedule_autologin
 
 
 class ServerSession(BaseServerSession):
@@ -41,3 +41,27 @@ class ServerSession(BaseServerSession):
         super().at_sync()
         if not self.logged_in:
             schedule_autologin(self)
+
+    def at_disconnect(self, reason=None):
+        """Cancel a pending auto login when the client leaves."""
+        cancel_autologin(self)
+        super().at_disconnect(reason=reason)
+
+    def data_in(self, **kwargs):
+        """Catch pre-login text so a tester can choose the builder account."""
+        if not self.logged_in and "text" in kwargs:
+            raw = kwargs.get("text")
+            line = ""
+            if isinstance(raw, (list, tuple)) and raw:
+                first = raw[0]
+                if isinstance(first, (list, tuple)) and first:
+                    line = first[0]
+                else:
+                    line = first
+            elif isinstance(raw, str):
+                line = raw
+            if isinstance(line, bytes):
+                line = line.decode("utf-8", "replace")
+            if handle_prelogin_text(self, line if isinstance(line, str) else ""):
+                return
+        super().data_in(**kwargs)

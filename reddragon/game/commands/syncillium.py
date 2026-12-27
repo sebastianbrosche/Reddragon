@@ -1,0 +1,38 @@
+"""
+Wizard command that builds or updates Illium City in place.
+"""
+
+from evennia import Command
+
+
+class CmdSyncIllium(Command):
+    """
+    Build or update Illium City without disconnecting players.
+
+    Usage:
+      @syncillium
+
+    Creates or updates the city streets, landmarks, link to the
+    Adventurers' Guild, decorations and guards. Safe to run repeatedly.
+    """
+
+    key = "@syncillium"
+    aliases = ["syncillium"]
+    locks = "cmd:perm(Builder)"
+    help_category = "Building"
+
+    def func(self):
+        from world.illium import sync_illium
+
+        stats = sync_illium()
+        self.caller.msg(
+            "Illium City synced. Rooms created %d, updated %d. Exits created %d, updated %d. "
+            "NPCs created %d, updated %d. Decor created %d, updated %d. Guild linked: %s."
+            % (
+                stats["rooms_created"], stats["rooms_updated"],
+                stats["exits_created"], stats["exits_updated"],
+                stats["npcs_created"], stats["npcs_updated"],
+                stats["decor_created"], stats["decor_updated"],
+                stats.get("guild_linked"),
+            )
+        )

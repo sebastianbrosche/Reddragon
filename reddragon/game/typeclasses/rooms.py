@@ -95,3 +95,56 @@ class Room(ObjectParent, DefaultRoom):
 
     def get_display_footer(self, looker, **kwargs):
         return "\n".join(ground_lines(self, looker))
+
+
+EXIT_DISPLAY_ORDER = [
+    "north", "east", "south", "west", "northeast", "southeast", "southwest", "northwest",
+    "up", "down", "in", "out", "fountain",
+]
+
+
+def _join_exits(names):
+    if not names:
+        return "none"
+    if len(names) == 1:
+        return names[0]
+    return ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def illium_exit_names(room):
+    names = [ex.key for ex in room.exits]
+
+    def order(n):
+        low = n.lower()
+        return EXIT_DISPLAY_ORDER.index(low) if low in EXIT_DISPLAY_ORDER else len(EXIT_DISPLAY_ORDER)
+
+    return sorted(names, key=order)
+
+
+def _illium_appearance(self, looker, **kwargs):
+    header = "%s [exits: %s]" % (self.key, _join_exits(illium_exit_names(self)))
+    parts = [header]
+    brief = bool(looker and getattr(looker.ndb, "reddragon_brief", False))
+    if not brief:
+        desc = self.db.desc
+        if desc:
+            parts.append(" " + desc if not desc.startswith(" ") else desc)
+    things = chr(10).join(ground_lines(self, looker))
+    chars = self.get_display_characters(looker, **kwargs)
+    if things:
+        parts.append(things)
+    if chars:
+        parts.append(chars)
+    return chr(10).join(parts)
+
+
+_default_room_appearance = Room.return_appearance
+
+
+def _return_appearance(self, looker, **kwargs):
+    if self.attributes.get("illium_room") or self.attributes.get("map_zone") == "illium":
+        return _illium_appearance(self, looker, **kwargs)
+    return _default_room_appearance(self, looker, **kwargs)
+
+
+Room.return_appearance = _return_appearance

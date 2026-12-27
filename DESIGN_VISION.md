@@ -83,3 +83,11 @@ Keep these few standing craft rules in mind:
 ## 12. Contributing Back to Evennia
 - Whenever development on Reddragon uncovers a genuine limitation, rough edge, or bug in Evennia itself, we want to contribute the fix or improvement upstream via pull requests to Evennia.
 - Be transparent and upfront in every upstream PR that Grok Bot (or the collaborating AI agent) helped develop the change, written cleanly, tested thoroughly, and submitted sincerely to help move Evennia forward.
+
+## 13. Ghost Start, Races (Including 3 Quest-Locked Races), and D&D Stat Rolling
+- **Ghost start:** Every brand-new character begins as a **Ghost**, a formless soul with the neutral baseline of **10** in every stat (STR, DEX, CON, INT, WIS, CHA). A Ghost can explore, kill monsters and earn experience right away, without picking a name or a race first.
+- **Many races with very different stats:** Adapted from Wildchild's Islands of Myth race roster: 27 starter races (Human, Elf, Dwarf, Troll, Giant, Hobbit, Mindflayer, Faerie and more), each with its own stat baselines, traits and guild affinities, so some races suit bruisers, some casters, some rogues. See `reference/wildchild_races_mapping.md`.
+- **3 quest-locked races:** Celestial Mage, Ghyrdon and Gnoll can only be taken after completing a quest (unlock hook: `char.db.unlocked_races`).
+- **D&D style stat rolling:** Picking a race (`race pick <race>`) rolls every stat independently from **-45% to +45%** around that race's baseline (a Troll with STR baseline 14 can roll from about 8 to about 20). Each stat shows its rolled value, the race baseline, the roll versus the race, and the exact **+X% / -X% versus normal (10)**, plus an overall average. The player types `roll` as often as they like until happy, then `accept`.
+- **Reincarnation re-rolls:** Reincarnating returns the character to Ghost form, so every reincarnation gives a fresh race pick and a fresh stat roll.
+- **Creative freedom:** Later, race stats can feed combat, carrying capacity, spell power, Diablo 2 style item requirements and breakpoints, and quest or item paths that unlock the rare races.

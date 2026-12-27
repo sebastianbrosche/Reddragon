@@ -235,6 +235,16 @@ class CmdReincarnate(Command):
         if legs:
             caller.msg("Your Prestige Legacies remain at 100%%: %s." % P.legacy_summary(caller))
         caller.msg("Type skills to see your skills, spells and mastery.")
+        try:
+            from world import races
+
+            races.reset_to_ghost(caller)
+            caller.msg("Your old race fades away and you are a Ghost once more, with the neutral baseline of 10 in every stat.")
+            caller.msg("Pick a new race and roll fresh stats with: race pick <race> (type races to see them).")
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
 
 
 def _eligible(char):

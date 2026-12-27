@@ -74,6 +74,11 @@ def ensure_sp(char):
     ensure_player_stats(char)
     level = int(char.db.level or 1)
     expected = max_sp_for_level(level)
+    try:
+        # Race stat bonus (negative for low INT/WIS races) shifts the floor.
+        expected = max(5, expected + int(char.attributes.get("race_sp_bonus") or 0))
+    except Exception:
+        pass
     if char.db.max_sp is None or int(char.db.max_sp) < expected:
         char.db.max_sp = expected
     if char.db.sp is None:

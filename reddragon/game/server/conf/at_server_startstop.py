@@ -39,6 +39,24 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Place the Illium shop and craft folk and give players the systems commands.
+    try:
+        from world.evennia_systems import setup_systems
+
+        setup_systems()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    # Make sure the Illium town monsters are spawned and their timers restored.
+    try:
+        from world.monsters import ensure_slots
+
+        ensure_slots()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
 
 
 def at_server_stop():

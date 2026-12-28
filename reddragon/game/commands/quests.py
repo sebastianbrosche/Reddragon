@@ -83,6 +83,16 @@ class CmdTalk(Command):
                 from evennia.utils import logger
 
                 logger.log_trace()
+        if target is not None:
+            try:
+                from world.gnosis import try_gnosis_talk
+
+                if try_gnosis_talk(caller, target, topic):
+                    return
+            except Exception:
+                from evennia.utils import logger
+
+                logger.log_trace()
         if target is not None and not is_quest_giver(target):
             try:
                 from world.guild_menu import try_guild_master_talk
@@ -188,9 +198,9 @@ class CmdReboot(Command):
     """
 
     key = "reboot"
-    aliases = ["uptime"]
-    locks = "cmd:all()"
-    help_category = "General"
+    aliases = []
+    locks = "cmd:perm(Builder)"
+    help_category = "Building"
 
     def func(self):
         from world.reboot import perform_reboot, reboot_status
@@ -252,5 +262,23 @@ def reboot_report(stats):
     )
 
 
+class CmdUptime(Command):
+    """
+    Inspect world uptime and the next scheduled Three-Moon reboot.
+
+    Usage:
+      uptime
+    """
+
+    key = "uptime"
+    locks = "cmd:all()"
+    help_category = "General"
+
+    def func(self):
+        from world.reboot import reboot_status
+
+        self.caller.msg(reboot_status(self.caller))
+
+
 def quest_commands():
-    return [CmdTalk(), CmdQuests(), CmdFullness(), CmdReboot(), CmdAdminReboot()]
+    return [CmdTalk(), CmdQuests(), CmdFullness(), CmdUptime(), CmdReboot(), CmdAdminReboot()]

@@ -721,6 +721,11 @@ def _schedule(slot_id, delay):
 
 def on_monster_death(monster, killing_damage_type=None):
     """Record the kill, retire the monster and schedule its neighborhood respawn."""
+    if getattr(monster.db, "newbie_area_id", None):
+        from world import gnosis
+        gnosis.schedule_newbie_respawn(monster)
+        monster.delete()
+        return gnosis.NEWBIE_RESPAWN_SECONDS
     if getattr(monster.db, "cloud_road_fresh", False):
         mid = monster.db.monster_id
         delay = respawn_delay()

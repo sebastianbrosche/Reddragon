@@ -81,6 +81,9 @@ class CmdEnterPortal(Command):
             arg = "portal"
         if subguilds.enter_portal(caller, arg):
             return
+        from world import gnosis
+        if gnosis.try_gnosis_enter(caller, arg):
+            return
         low = arg.lower()
         if "boat" in low or "longboat" in low:
             from commands.hell_commands import CmdBoardBoat

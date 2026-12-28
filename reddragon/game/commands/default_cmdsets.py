@@ -60,6 +60,7 @@ from commands.bloodmancer import bloodmancer_commands
 from commands.hexing import hexing_commands
 from commands.puzzles_kol import puzzle_commands
 from commands.campfire import campfire_commands
+from commands.gnosis import gnosis_commands
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -155,6 +156,8 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in puzzle_commands():
             self.add(cmd)
         for cmd in campfire_commands():
+            self.add(cmd)
+        for cmd in gnosis_commands():
             self.add(cmd)
 
 

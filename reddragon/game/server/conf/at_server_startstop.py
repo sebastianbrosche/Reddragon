@@ -114,6 +114,15 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Ensure Gnosis's Shrine (warp -> se -> e) and all 12 classic Wildchild newbie areas.
+    try:
+        from world.gnosis import ensure_gnosis_and_newbie_areas
+
+        ensure_gnosis_and_newbie_areas()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
 
 
 def at_server_stop():
@@ -143,6 +152,14 @@ def at_server_reload_start():
     """
     This is called only when server starts back up after a reload.
     """
+    try:
+        from world.gnosis import ensure_gnosis_and_newbie_areas
+
+        ensure_gnosis_and_newbie_areas()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     _broadcast_system("|G[System] The realm stirs back to life.|n")
 
 

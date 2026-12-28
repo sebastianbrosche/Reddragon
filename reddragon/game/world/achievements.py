@@ -16,6 +16,8 @@ race rolling, guild oaths, or prestige.
 """
 
 import json
+import re
+import textwrap
 import time
 
 LEGENDARY_SLOTS = 2
@@ -194,16 +196,228 @@ ACHIEVEMENTS = {
             "The Chancery records your attunement for the span of this incarnation.",
         ],
     },
+    # ---------------------------------------------------------- single-species tiered milestones (50 / 100 / 250)
+    "rat_catcher": {
+        "name": "Rat Catcher",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "The High Marshal of Valenholm",
+        "how": "Slay 50 rats (sewer rats, barn rats, or any rat species).",
+        "boon": "+3% damage against rats and vermin",
+        "lines": [
+            "Fifty rats sent to the great gutter in the sky.",
+            "The granary wardens of Valenholm admit you are at least as useful as an alley cat, {name}.",
+        ],
+    },
     "vermin_nemesis": {
         "name": "Vermin Nemesis",
         "lifespan": "incarnation",
         "tier": "Incarnation",
         "issuer": "The High Marshal of Valenholm",
-        "how": "Slay 10 or more monsters in one life without dying.",
-        "boon": "+5% damage against beasts and vermin",
+        "how": "Slay 100 rats (sewer rats, barn rats, or any rat species).",
+        "boon": "+5% damage against rats and vermin",
         "lines": [
-            "Ten foes laid low without a single fall. The watch captains of Valenholm",
-            "speak your name with quiet respect along the lantern posts.",
+            "One hundred rats laid flat across the flagstones.",
+            "The watch captains of Valenholm stopped joking about your career choices, {name}.",
+        ],
+    },
+    "plague_of_rats": {
+        "name": "Plague of Rats",
+        "lifespan": "legendary",
+        "tier": "Legendary",
+        "late_game": True,
+        "issuer": "High Sovereign Valen",
+        "how": "Slay 250 rats across your career.",
+        "boon": "+8% damage against rats and vermin (permanent)",
+        "lines": [
+            "Two hundred and fifty rats have learned your footsteps and failed to outrun them.",
+            "High Sovereign Valen grants {name} permanent authority over every rodent in the realm.",
+        ],
+    },
+    "slime_mop": {
+        "name": "Slime Mop",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "The High Marshal of Valenholm",
+        "how": "Slay 50 slimes or oozes.",
+        "boon": "+3% damage against slimes",
+        "lines": [
+            "Fifty slimes scraped off your boots and returned to puddle form.",
+            "Your laundry bill is heroic, {name}, even if your opponents had no bones.",
+        ],
+    },
+    "gelatin_bane": {
+        "name": "Gelatin Bane",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "The High Marshal of Valenholm",
+        "how": "Slay 100 slimes or oozes.",
+        "boon": "+5% damage against slimes",
+        "lines": [
+            "One hundred slimes reduced to lukewarm dampness.",
+            "Valenholm's alchemists politely ask you to stop ruining their sample jars, {name}.",
+        ],
+    },
+    "ooze_apocalypse": {
+        "name": "Ooze Apocalypse",
+        "lifespan": "legendary",
+        "tier": "Legendary",
+        "late_game": True,
+        "issuer": "High Sovereign Valen",
+        "how": "Slay 250 slimes or oozes across your career.",
+        "boon": "+8% damage against slimes (permanent)",
+        "lines": [
+            "Two hundred and fifty oozes mopped off the map.",
+            "Even the dampest cellar in Valenholm dries out when {name} walks past.",
+        ],
+    },
+    "goblin_nuisance": {
+        "name": "Goblin Nuisance",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "The High Marshal of Valenholm",
+        "how": "Slay 50 goblins.",
+        "boon": "+3% damage against goblins",
+        "lines": [
+            "Fifty goblins parted from their stolen tinware.",
+            "Local goblin mothers now use {name} to threaten misbehaving runts.",
+        ],
+    },
+    "goblin_bane": {
+        "name": "Goblin Bane",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "The High Marshal of Valenholm",
+        "how": "Slay 100 goblins.",
+        "boon": "+5% damage against goblins",
+        "lines": [
+            "One hundred goblins dropped where they stood.",
+            "The road wardens of Valenholm appreciate the sudden drop in saucepan thefts, {name}.",
+        ],
+    },
+    "goblin_extinction": {
+        "name": "Goblin Extinction",
+        "lifespan": "legendary",
+        "tier": "Legendary",
+        "late_game": True,
+        "issuer": "High Sovereign Valen",
+        "how": "Slay 250 goblins across your career.",
+        "boon": "+8% damage against goblins (permanent)",
+        "lines": [
+            "Two hundred and fifty goblins removed from the local census.",
+            "High Sovereign Valen seals your name as a permanent hazard to goblin kind, {name}.",
+        ],
+    },
+    "web_sweeper": {
+        "name": "Web Sweeper",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "The High Marshal of Valenholm",
+        "how": "Slay 50 spiders.",
+        "boon": "+3% damage against spiders",
+        "lines": [
+            "Fifty spiders flattened with grim efficiency.",
+            "Every cellar keeper in Valenholm owes {name} a drink and a fresh broom.",
+        ],
+    },
+    "arachnid_dread": {
+        "name": "Arachnid Dread",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "The High Marshal of Valenholm",
+        "how": "Slay 100 spiders.",
+        "boon": "+5% damage against spiders",
+        "lines": [
+            "One hundred spiders sent curling into the dust.",
+            "Nothing with eight legs sleeps soundly while {name} is still lacing boots.",
+        ],
+    },
+    "eight_legged_ruin": {
+        "name": "Eight-Legged Ruin",
+        "lifespan": "legendary",
+        "tier": "Legendary",
+        "late_game": True,
+        "issuer": "High Sovereign Valen",
+        "how": "Slay 250 spiders across your career.",
+        "boon": "+8% damage against spiders (permanent)",
+        "lines": [
+            "Two hundred and fifty spiders cleared from tunnel and grove alike.",
+            "The Crown grants {name} permanent mastery over every web-spinner in the realm.",
+        ],
+    },
+    "species_hunter_50": {
+        "name": "Species Specialist",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "The High Marshal of Valenholm",
+        "how": "Slay 50 monsters of any single species.",
+        "boon": "+3% damage against mastered species",
+        "lines": [
+            "Fifty kills of {foe} without losing focus.",
+            "That is no longer hunting, {name}. That is a personal grudge with paperwork.",
+        ],
+    },
+    "species_hunter_100": {
+        "name": "Species Nemesis",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "The High Marshal of Valenholm",
+        "how": "Slay 100 monsters of any single species.",
+        "boon": "+5% damage against mastered species",
+        "lines": [
+            "One hundred kills of {foe} recorded in the garrison ledger.",
+            "Valenholm's clerks are running out of tally ink on your behalf, {name}.",
+        ],
+    },
+    "species_hunter_250": {
+        "name": "Species Extinctionist",
+        "lifespan": "legendary",
+        "tier": "Legendary",
+        "late_game": True,
+        "issuer": "High Sovereign Valen",
+        "how": "Slay 250 monsters of any single species across your career.",
+        "boon": "+8% damage against mastered species (permanent)",
+        "lines": [
+            "Two hundred and fifty kills of {foe}.",
+            "High Sovereign Valen notes that {name} has turned one species into a cautionary tale.",
+        ],
+    },
+    # ---------------------------------------------------------- distinct-species explorer milestones (25 / 50 / 100)
+    "field_naturalist": {
+        "name": "Field Naturalist",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "The Crown of Valenholm",
+        "how": "Slay 25 different monster species across your career.",
+        "boon": "+2% experience from kills",
+        "lines": [
+            "Twenty-five distinct species logged the hard way.",
+            "Most scholars study wildlife with a sketchbook, {name}. You used steel.",
+        ],
+    },
+    "bestiary_hunter": {
+        "name": "Bestiary Hunter",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "The Crown of Valenholm",
+        "how": "Slay 50 different monster species across your career.",
+        "boon": "+4% experience from kills",
+        "lines": [
+            "Fifty different species crossed off the realm's bestiary.",
+            "At this point, {name}, wildlife is studying you right back.",
+        ],
+    },
+    "apex_cataloguer": {
+        "name": "Apex Cataloguer",
+        "lifespan": "legendary",
+        "tier": "Legendary",
+        "late_game": True,
+        "issuer": "High Sovereign Valen",
+        "how": "Slay 100 different monster species across your career.",
+        "boon": "+6% experience from kills (permanent)",
+        "lines": [
+            "One hundred distinct species faced and bested across Valenholm and beyond.",
+            "High Sovereign Valen seals your name atop the Royal Bestiary forever, {name}.",
         ],
     },
     # ---------------------------------------------------------- legendary: Server-First feats (permanent)
@@ -432,8 +646,105 @@ def is_beast(monster):
     return any(w in text.split() or w in text for w in BEAST_WORDS)
 
 
+_RANK_PREFIX_RE = re.compile(
+    r"^(?:seasoned|veteran|relentless|young|ancient|feral|elder|runt|giant)\s+",
+    re.IGNORECASE,
+)
+
+SPECIES_FAMILIES = {
+    "rat": {
+        "pattern": re.compile(r"\brat(?:s)?\b", re.IGNORECASE),
+        "tiers": ((50, "rat_catcher"), (100, "vermin_nemesis"), (250, "plague_of_rats")),
+    },
+    "slime": {
+        "pattern": re.compile(r"\b(?:slime|slimes|ooze|oozes|gelatin|jelly)\b", re.IGNORECASE),
+        "tiers": ((50, "slime_mop"), (100, "gelatin_bane"), (250, "ooze_apocalypse")),
+    },
+    "goblin": {
+        "pattern": re.compile(r"\bgoblin(?:s)?\b", re.IGNORECASE),
+        "tiers": ((50, "goblin_nuisance"), (100, "goblin_bane"), (250, "goblin_extinction")),
+    },
+    "spider": {
+        "pattern": re.compile(r"\b(?:spider|spiders|spinner|arachnid|tarantula)\b", re.IGNORECASE),
+        "tiers": ((50, "web_sweeper"), (100, "arachnid_dread"), (250, "eight_legged_ruin")),
+    },
+}
+
+GENERIC_SPECIES_TIERS = (
+    (50, "species_hunter_50"),
+    (100, "species_hunter_100"),
+    (250, "species_hunter_250"),
+)
+
+EXPLORER_SPECIES_TIERS = (
+    (25, "field_naturalist"),
+    (50, "bestiary_hunter"),
+    (100, "apex_cataloguer"),
+)
+
+
 def species_of(monster):
     return str(getattr(monster.db, "monster_id", None) or getattr(monster.db, "short_name", None) or monster.key)
+
+
+def normalized_species(monster):
+    """Return a stable lowercase species key stripped of rank prefixes."""
+    raw = species_of(monster).replace("_", " ").strip().lower()
+    while True:
+        cleaned = _RANK_PREFIX_RE.sub("", raw).strip()
+        if cleaned == raw:
+            break
+        raw = cleaned
+    return raw or "creature"
+
+
+def _monster_identity_text(monster):
+    parts = [
+        getattr(monster.db, "monster_id", "") if getattr(monster, "db", None) else "",
+        getattr(monster.db, "short_name", "") if getattr(monster, "db", None) else "",
+        getattr(monster, "key", ""),
+    ]
+    return " ".join(str(p or "").replace("_", " ") for p in parts).lower()
+
+
+def species_family(monster):
+    """Return canonical species family ('rat', 'slime', 'goblin', 'spider') or None."""
+    if monster is None:
+        return None
+    blob = _monster_identity_text(monster)
+    for fam, spec in SPECIES_FAMILIES.items():
+        if spec["pattern"].search(blob):
+            return fam
+    return None
+
+
+def is_rat_species(monster):
+    return species_family(monster) == "rat"
+
+
+def is_slime_species(monster):
+    return species_family(monster) == "slime"
+
+
+def is_goblin_species(monster):
+    return species_family(monster) == "goblin"
+
+
+def is_spider_species(monster):
+    return species_family(monster) == "spider"
+
+
+def species_kill_counts(char):
+    """Return career dict of {normalized_species: kill_count}."""
+    raw = getattr(char.db, "ach_species_kills", None)
+    if not hasattr(raw, "items"):
+        return {}
+    return {str(k): int(v or 0) for k, v in raw.items()}
+
+
+def distinct_species_count(char):
+    """Return total unique monster species slain across this character's career."""
+    return len(species_kill_counts(char))
 
 
 def wields_weapon(char):
@@ -650,9 +961,33 @@ def compact_notice(slug):
     return "|c[Achievement]|n %s. Type |wach|n to read." % spec["name"]
 
 
+def _wrap_balanced(text, width=36):
+    """Wrap text strictly within width and avoid stray single-word orphan last lines."""
+    clean = " ".join(str(text or "").split())
+    if not clean:
+        return []
+    w = max(24, min(36, int(width or 36)))
+    wrapped = textwrap.wrap(
+        clean,
+        width=w,
+        break_long_words=False,
+        break_on_hyphens=False,
+    )
+    if len(wrapped) >= 2:
+        last_words = wrapped[-1].split()
+        prev_words = wrapped[-2].split()
+        if len(last_words) == 1 and len(prev_words) >= 3:
+            cand_last = prev_words[-1] + " " + wrapped[-1]
+            cand_prev = " ".join(prev_words[:-1])
+            if len(cand_last) <= w and len(cand_prev) >= 8:
+                wrapped[-2] = cand_prev
+                wrapped[-1] = cand_last
+    return wrapped
+
+
 def format_decree(char, slug, ctx=None):
-    """Render the full bespoke Sovereign decree for an achievement (38-column mobile friendly)."""
-    from world.formatting import divider, screen_width, wrap_plain
+    """Render the full bespoke Sovereign decree cleanly within 36 columns."""
+    from world.formatting import divider, screen_width
 
     spec = ACHIEVEMENTS[slug]
     tier = _tier_label(spec)
@@ -661,29 +996,46 @@ def format_decree(char, slug, ctx=None):
     if isinstance(ctx, dict):
         full.update({k: v for k, v in ctx.items() if v is not None})
 
-    w = screen_width(char)
+    w = min(screen_width(char), 36)
     bar = "|c" + divider(char, ch="=", width=w) + "|n"
     lines = [
         bar,
         "|cROYAL DECREE OF VALENHOLM|n",
-        "|W%s|n |w(%s)|n" % (spec["name"], tier),
-        "|cBy: %s|n" % issuer,
-        "",
     ]
+    title_plain = "%s (%s)" % (spec["name"], tier)
+    if len(title_plain) <= w:
+        lines.append("|W%s|n |w(%s)|n" % (spec["name"], tier))
+    else:
+        for wl in _wrap_balanced(spec["name"], width=w):
+            lines.append("|W%s|n" % wl)
+        lines.append("|w(%s)|n" % tier)
+    for wl in _wrap_balanced("By: %s" % issuer, width=w):
+        lines.append("|c%s|n" % wl)
+    lines.append("")
+
+    # Join spec lines into a single flowing paragraph before wrapping so pre-split
+    # source lines never produce stray single-word wrapped lines.
+    parts = []
     for line in spec["lines"]:
         try:
-            rendered = line.format(**full)
+            parts.append(line.format(**full).strip())
         except Exception:
-            rendered = line
-        lines.extend(" " + wl for wl in wrap_plain(rendered, width=max(30, w - 1)))
+            parts.append(str(line).strip())
+    paragraph = " ".join(p for p in parts if p)
+    for wl in _wrap_balanced(paragraph, width=w - 1):
+        lines.append(" " + wl)
+
     lines.append("")
-    lines.extend(wrap_plain("Boon: %s" % spec["boon"], width=w))
+    for wl in _wrap_balanced("Boon: %s" % spec["boon"], width=w):
+        lines.append(wl)
     if spec["lifespan"] == "reboot":
-        lines.append("|xLasts until next reboot.|n")
+        footer = "Lasts until next reboot."
     elif spec["lifespan"] == "incarnation":
-        lines.append("|xLasts while %s / %s.|n" % (_race(char), _guild(char)))
+        footer = "Lasts while %s / %s." % (_race(char), _guild(char))
     else:
-        lines.append("|xPermanent. Equip: ach equip %s|n" % spec["name"].lower())
+        footer = "Permanent. ach equip %s" % spec["name"].lower()
+    for wl in _wrap_balanced(footer, width=w):
+        lines.append("|x%s|n" % wl)
     lines.append(bar)
     return "\n".join(lines)
 
@@ -774,7 +1126,8 @@ def clear_incarnation(char):
 
 def clear_all(char):
     for attr in ("ach_reboot", "ach_incarnation", "ach_legendary", "ach_legendary_equipped",
-                 "ach_death_streak", "ach_life_kills", "ach_trail_species", "snark_quiet"):
+                 "ach_death_streak", "ach_life_kills", "ach_trail_species",
+                 "ach_species_kills", "ach_species_milestones", "snark_quiet"):
         if char.attributes.has(attr):
             char.attributes.remove(attr)
 
@@ -796,8 +1149,44 @@ def damage_mult(char, target=None, unarmed=None):
         is_boss = target is not None and bool(getattr(target.db, "is_world_boss", False) or getattr(target.db, "is_boss", False))
         if beast and "certified_rat_chow" in boons:
             mult *= 1.15
-        if beast and "vermin_nemesis" in boons:
-            mult *= 1.05
+        fam = species_family(target) if target is not None else None
+        if (beast or fam == "rat"):
+            if "rat_catcher" in boons:
+                mult *= 1.03
+            if "vermin_nemesis" in boons:
+                mult *= 1.05
+            if "plague_of_rats" in boons:
+                mult *= 1.08
+        if fam == "slime":
+            if "slime_mop" in boons:
+                mult *= 1.03
+            if "gelatin_bane" in boons:
+                mult *= 1.05
+            if "ooze_apocalypse" in boons:
+                mult *= 1.08
+        if fam == "goblin":
+            if "goblin_nuisance" in boons:
+                mult *= 1.03
+            if "goblin_bane" in boons:
+                mult *= 1.05
+            if "goblin_extinction" in boons:
+                mult *= 1.08
+        if fam == "spider":
+            if "web_sweeper" in boons:
+                mult *= 1.03
+            if "arachnid_dread" in boons:
+                mult *= 1.05
+            if "eight_legged_ruin" in boons:
+                mult *= 1.08
+        if target is not None:
+            ms = getattr(char.db, "ach_species_milestones", None) or {}
+            tiers = ms.get(normalized_species(target), []) if hasattr(ms, "get") else []
+            if 250 in tiers and "species_hunter_250" in boons:
+                mult *= 1.08
+            elif 100 in tiers and "species_hunter_100" in boons:
+                mult *= 1.05
+            elif 50 in tiers and "species_hunter_50" in boons:
+                mult *= 1.03
         if beast and "pied_piper" in boons:
             mult *= 1.10
         if beast and "master_pied_piper" in boons:
@@ -867,12 +1256,18 @@ def spell_mult(char):
 
 def xp_mult(char):
     try:
-        eq = equipped_legendaries(char)
+        boons = _active_boons(char)
         mult = 1.0
-        if "true_ascendant" in eq:
+        if "true_ascendant" in boons:
             mult *= 1.03
-        if "first_level_50" in eq:
+        if "first_level_50" in boons:
             mult *= 1.05
+        if "apex_cataloguer" in boons:
+            mult *= 1.06
+        elif "bestiary_hunter" in boons:
+            mult *= 1.04
+        elif "field_naturalist" in boons:
+            mult *= 1.02
         return mult
     except Exception:
         return 1.0
@@ -939,8 +1334,43 @@ def on_kill(char, monster, unarmed=None):
             award(char, "fistfight_with_destiny", foe=_monster_label(monster))
         life = int(char.db.ach_life_kills or 0) + 1
         char.db.ach_life_kills = life
-        if life >= 10:
-            award(char, "vermin_nemesis")
+
+        # Career per-species kill tracking (accurate species triggers + 50/100/250 tiers)
+        sp_key = normalized_species(monster)
+        sp_counts = species_kill_counts(char)
+        sp_counts[sp_key] = int(sp_counts.get(sp_key, 0)) + 1
+        char.db.ach_species_kills = sp_counts
+
+        # Named species family milestones (e.g. rats-only Vermin Nemesis at 100 rats)
+        fam = species_family(monster)
+        if fam and fam in SPECIES_FAMILIES:
+            pat = SPECIES_FAMILIES[fam]["pattern"]
+            fam_total = sum(cnt for k, cnt in sp_counts.items() if pat.search(k))
+            for threshold, slug in SPECIES_FAMILIES[fam]["tiers"]:
+                if fam_total >= threshold:
+                    award(char, slug, foe=sp_key)
+
+        # Generic per-species 50 / 100 / 250 milestones for ANY monster species
+        sp_total = sp_counts[sp_key]
+        raw_ms = getattr(char.db, "ach_species_milestones", None)
+        sp_ms = dict(raw_ms) if hasattr(raw_ms, "items") else {}
+        unlocked_for_sp = list(sp_ms.get(sp_key, []))
+        ms_changed = False
+        for threshold, slug in GENERIC_SPECIES_TIERS:
+            if sp_total >= threshold:
+                if threshold not in unlocked_for_sp:
+                    unlocked_for_sp.append(threshold)
+                    ms_changed = True
+                award(char, slug, foe=sp_key)
+        if ms_changed:
+            sp_ms[sp_key] = unlocked_for_sp
+            char.db.ach_species_milestones = sp_ms
+
+        # Distinct-species explorer milestones (25 / 50 / 100 unique species)
+        distinct_total = len(sp_counts)
+        for threshold, slug in EXPLORER_SPECIES_TIERS:
+            if distinct_total >= threshold:
+                award(char, slug)
         if _eclipse_now():
             award(char, "eclipse_walker")
         if getattr(monster.db, "is_world_boss", False):

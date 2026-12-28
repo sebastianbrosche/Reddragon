@@ -311,13 +311,17 @@ def eat_corpse(char, corpse, rng=None):
     char.db.ep = new_ep
     char.db.sp = new_sp
 
-    organ = rng.choice(ORGANS)
-    comment = rng.choice(ORGAN_COMMENTS).format(o=organ, c=corpse_name)
+    from world import anatomy
+
+    organ, comment = anatomy.eat_organ_and_comment(
+        corpse, corpse_name, ORGANS, ORGAN_COMMENTS, rng=rng
+    )
     last = getattr(char.ndb, "last_organ_comment", None)
     tries = 0
     while comment == last and tries < 5:
-        organ = rng.choice(ORGANS)
-        comment = rng.choice(ORGAN_COMMENTS).format(o=organ, c=corpse_name)
+        organ, comment = anatomy.eat_organ_and_comment(
+            corpse, corpse_name, ORGANS, ORGAN_COMMENTS, rng=rng
+        )
         tries += 1
     char.ndb.last_organ_comment = comment
 

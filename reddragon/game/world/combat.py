@@ -93,6 +93,69 @@ def is_monster(obj):
     return bool(obj) and bool(getattr(obj.db, "is_monster", False)) and obj.location is not None
 
 
+_RANK_PREFIX_TIERS = (
+    ("boss", 6),
+    ("sovereign", 6),
+    ("champion", 6),
+    ("elite", 5),
+    ("relentless", 4),
+    ("dreaded", 4),
+    ("veteran", 3),
+    ("battle-scarred", 3),
+    ("grizzled", 3),
+    ("hardened", 2),
+    ("experienced", 2),
+    ("seasoned", 1),
+)
+
+
+def monster_rank_order(mob):
+    """Sort key (rank_tier, level, hp) so weakest/normal mobs always come first."""
+    if mob is None:
+        return (99, 999, 999999)
+    db = getattr(mob, "db", None)
+    lvl = int(getattr(db, "level", 1) or 1) if db is not None else 1
+    hp = int(getattr(db, "hp", 0) or 0) if db is not None else 0
+    if db is not None and (getattr(db, "is_boss", False) or getattr(db, "sovereign_boss", False)):
+        return (6, lvl, hp)
+    parts = [str(getattr(mob, "key", "") or "")]
+    if db is not None:
+        parts.append(str(getattr(db, "short_name", "") or ""))
+    try:
+        if hasattr(mob, "tier_name"):
+            parts.append(str(mob.tier_name() or ""))
+    except Exception:
+        pass
+    blob = " ".join(parts).lower()
+    rank_tier = 0
+    for word, tier_val in _RANK_PREFIX_TIERS:
+        if word in blob:
+            rank_tier = max(rank_tier, tier_val)
+    return (rank_tier, lvl, hp)
+
+
+def is_attackable_mob(obj):
+    """True for room monsters safe for 'kill all' (skips peaceful town NPCs, guards, players)."""
+    if not is_monster(obj):
+        return False
+    db = getattr(obj, "db", None)
+    if db is None:
+        return False
+    for flag in ("is_shopkeeper", "is_guildmaster", "is_peaceful", "no_attack", "peaceful", "city_guard", "is_guard"):
+        if getattr(db, flag, False):
+            return False
+    try:
+        from world import hell_overhaul
+        if hell_overhaul.is_city_guard(obj):
+            return False
+    except Exception:
+        pass
+    key_low = str(getattr(obj, "key", "") or "").strip().lower()
+    if any(n in key_low for n in ("gnosis", "achman", "guildmaster", "shopkeeper", "keeper")):
+        return False
+    return True
+
+
 def weapon_bonus(char):
     """Damage bonus from the wielded weapon(s), scaled gently for Level 1 starters."""
     bonus = 0
@@ -237,7 +300,15 @@ def _prefix(amount, target_max, s, crit=False, base_color=""):
     return (" ".join(parts) + " ") if parts else ""
 
 
-def _hit_line(attacker_name, defender_name, verb, part, amount, target_max, s, crit):
+import re as _re
+_ANSI_TAG_RE = _re.compile(r"\|[a-zA-Z0-9!\*\-\_=\[\]]")
+
+
+def _visible_len(text):
+    return len(_ANSI_TAG_RE.sub("", str(text or "")))
+
+
+def _hit_line(attacker_name, defender_name, verb, part, amount, target_max, s, crit, target=None, called_shot=False):
     if attacker_name == "You":
         verb = SECOND_PERSON_VERBS.get(verb, verb)
     if attacker_name == "You":
@@ -248,13 +319,36 @@ def _hit_line(attacker_name, defender_name, verb, part, amount, target_max, s, c
         base = ""
     from world import combat_prose
 
-    line = _prefix(amount, target_max, s, crit=crit, base_color=base) + combat_prose.format_hit_phrase(
-        attacker_name, verb, defender_name, part)
+    pref = _prefix(amount, target_max, s, crit=crit, base_color=base)
+    dmg = int(amount or 0)
+    max_cols = 72 if (dmg >= 7 or crit or called_shot) else 36
+    short_amorph = dmg < 7 and not crit and not called_shot
+    phrase = combat_prose.format_hit_phrase(
+        attacker_name, verb, defender_name, part, target=target, short=short_amorph
+    )
+    line = pref + phrase
+    # Enforce mobile portrait column budgets: 1-6 dmg <= 36 cols, 7+ dmg <= 72 cols (max 2 rows).
+    if _visible_len(line) > max_cols and part:
+        plain_phrase = combat_prose.format_hit_phrase(
+            attacker_name, verb, defender_name, "", target=target
+        )
+        if _visible_len(pref + plain_phrase) <= max_cols:
+            line = pref + plain_phrase
+    if _visible_len(line) > 72:
+        plain_phrase = combat_prose.format_hit_phrase(
+            attacker_name, verb, defender_name, "", target=target
+        )
+        line = pref + plain_phrase
+
+    hit_out = ("%s%s|n" % (base, line)) if base else line
     if crit and crit_report_enabled(s):
-        line += " %s %s a CRITICAL hit!" % (attacker_name, "score" if attacker_name == "You" else "scores")
-    if base:
-        return "%s%s|n" % (base, line)
-    return line
+        crit_banner = "%s %s a CRITICAL hit!" % (
+            attacker_name, "score" if attacker_name == "You" else "scores"
+        )
+        if base:
+            crit_banner = "%s%s|n" % (base, crit_banner)
+        return "%s\n%s" % (crit_banner, hit_out)
+    return hit_out
 
 
 def _verb_for(verbs, amount, low, high):
@@ -289,7 +383,7 @@ def disengage_if_left(char, source_location):
         stop_combat(char, "You leave the fight behind.")
 
 
-def start_multi_combat(char, targets, announce=True):
+def start_multi_combat(char, targets, announce=True, engage_all=False):
     """Engage multiple targets in sequence; killing one immediately engages the next."""
     valid = []
     seen = set()
@@ -300,10 +394,12 @@ def start_multi_combat(char, targets, announce=True):
         valid.append(t)
     if not valid:
         return
+    if engage_all and len(valid) > 1 and announce:
+        char.msg("|cYou charge into the fray against %d foes!|n" % len(valid))
     start_combat(char, valid[0], announce=announce)
     if len(valid) > 1:
         char.ndb.combat_queue = list(valid[1:])
-        char.msg("Queued next: %s." % ", ".join(t.tier_name() for t in valid[1:]))
+        char.msg("Engaged next: %s." % ", ".join(t.tier_name() for t in valid[1:]))
 
 
 def start_combat(char, target, announce=True):
@@ -517,16 +613,17 @@ def _player_attacks(char, target, s, room_out=None):
         except Exception:
             stat_acc = 0.0
         if roll < max(0.03, 0.08 - hit_bonus * 0.5 - stat_acc):
-            p_miss, r_miss = combat_prose.format_player_miss(target, attacker_name=char.key)
+            p_miss, r_miss = combat_prose.format_player_miss(target, attacker_name=char.key, char=char)
             lines.append(p_miss)
             if room_out is not None:
                 room_out.append(r_miss)
             continue
         if roll < max(0.06, 0.18 - hit_bonus - stat_acc):
-            dodge_pair = random.choice(DODGE_LINES)
-            lines.append(dodge_pair[0].format(A="you", D=short_name.capitalize()))
+            from world import anatomy
+            p_dodge, r_dodge = anatomy.format_monster_dodge(target, attacker_name=char.key)
+            lines.append(p_dodge)
             if room_out is not None:
-                room_out.append(dodge_pair[0].format(A=char.key, D=short_name.capitalize()))
+                room_out.append(r_dodge)
             continue
         apostasy_mult = 1.0
         extra_crit_chance = 0.0
@@ -567,38 +664,59 @@ def _player_attacks(char, target, s, room_out=None):
                 crit_m *= dm_persona.crit_damage_mult()
             except Exception:
                 pass
+            char_lvl = max(1, int(getattr(char.db, "level", 1) or 1))
+            if char_lvl <= 2:
+                crit_m = min(crit_m, 1.85)
             dmg = max(1, int(round(dmg * crit_m)))
+            # Keep Level 1-2 crits punchy (~10-16 with starter gear), never 40+.
+            if char_lvl <= 2:
+                wb = weapon_bonus(char)
+                crit_cap = 10 + char_lvl * 2 + min(wb, 6) + max(0, (high - low) // 2)
+                dmg = min(dmg, max(12, crit_cap))
         dmg, res_pct = apply_darwin_resistance(target, dmg, dmg_type)
         verb = combat_prose.pick_player_verb(char, dmg, category=w_cat)
-        part = random.choice(BODY_PARTS)
+        from world import anatomy
+        called_shot = bool(ws_notice)
+        if combat_prose.should_include_part(dmg, crit=crit, called_shot=called_shot):
+            if anatomy.is_amorphous(target):
+                part = "__amorphous__"
+            else:
+                part = anatomy.pick_body_part(target)
+        else:
+            part = ""
         target.db.hp = int(target.db.hp) - dmg
         hits += 1
-        line = _hit_line("You", short_name, verb, part, dmg, int(target.db.max_hp), s, crit)
-        hint = combat_prose.vulnerability_hint(target, dmg, category=w_cat, part=part)
+        line = _hit_line(
+            "You", short_name, verb, part, dmg, int(target.db.max_hp), s, crit,
+            target=target, called_shot=called_shot,
+        )
+        hint = combat_prose.vulnerability_hint(
+            target, dmg, category=w_cat, part=(part if part and part != "__amorphous__" else "ribs"), char=char
+        )
         if hint:
-            line += " " + hint
+            line += "\n" + hint
         if res_pct > 0:
             note = adaptation_notice(
                 char, target, dmg_type,
-                " |cIts scarred hide resists %s (%d%%).|n" % (dmg_type, res_pct))
+                "\n|cIts scarred hide resists %s (%d%%).|n" % (dmg_type, res_pct))
             if note:
                 line += note
         best = int(char.db.best_hit or 0)
         if dmg > best and best > 0:
-            line += " New best hit!"
+            line += "\n|YNew best hit!|n"
         if dmg > best:
             char.db.best_hit = dmg
         if cleaved:
-            line += " You cleave deep!"
+            line += "\nYou cleave deep!"
             prestige.practice(char, "cleave")
         if ws_notice:
             lines.append(ws_notice)
         lines.append(line)
         if room_out is not None:
             rverb = combat_prose.third_person_verb(verb)
-            rline = combat_prose.format_hit_phrase(char.key, rverb, short_name, part)
+            rline = combat_prose.format_hit_phrase(char.key, rverb, short_name, part, target=target)
             if crit:
-                rline += " %s scores a CRITICAL hit!" % char.key
+                rline = "%s scores a CRITICAL hit!\n%s" % (char.key, rline)
             if cleaved:
                 rline += " %s cleaves deep!" % char.key
             room_out.append(rline)
@@ -712,7 +830,7 @@ def _monster_attacks(char, target, s, room_out=None):
         if verb_pref:
             verbs[1] = verb_pref
         verb = _verb_for(verbs, dmg, low, high * 2)
-        part = random.choice(BODY_PARTS)
+        part = random.choice(BODY_PARTS) if combat_prose.should_include_part(dmg, crit=crit) else ""
         char.db.hp = int(char.db.hp) - dmg
         hits += 1
         lines.append(_hit_line(name, "you", verb, part, dmg, int(char.db.max_hp), s, crit))
@@ -1226,7 +1344,7 @@ def score_text(char):
     low, high = player_damage_range(char)
     _race_label = _races.current_race(char)
     full = fullness_text(char) or "Hungry"
-    soul_str = "Balanced (0)"
+    soul_str = "Balanced"
     try:
         from world import ecosystem
         soul_str = ecosystem.soul_text(char)

@@ -1,11 +1,13 @@
 """
-Short combat names and weapon-aware tiered combat prose for HOLM (Wave G).
+Short combat names and weapon-aware tiered combat prose for HOLM (Wave G+).
 
-Keeps combat rounds ultra-short and scannable on a 38-column phone screen:
+Keeps combat rounds ultra-short and scannable on a 36-column phone screen:
 - Short combat nouns ('rat', 'goblin', 'spider', 'mage') instead of full reborn titles.
 - Distinct 8 to 10 verb tables per damage tier for Unarmed, Bladed, Blunt, and Piercing.
-- Quirky, snarky misses (damage 0) so every round is fun to read.
-- Subtle diegetic vulnerability hints on strong hits (damage >= 10 or weakness match).
+- Deadpan, snarky misses (damage 0) with context-aware jabs for untrained / guildless players.
+- Possessive vs 'in the' verb grammar ('You dissect rat\'s shoulder.' vs 'You stab rat in the flank.').
+- Damage-scaled hit length (1-3 dmg <= 36 cols plain, 4-6 dmg <= 36 cols mix, 7+ dmg <= 72 cols max 2 rows).
+- Weak-spot hints gated behind trained 'find weakness' (or 'weakspot_sense').
 """
 
 import random
@@ -42,7 +44,7 @@ PLAYER_VERBS = {
         7: ["annihilate", "atomize", "vaporize", "unmake", "flatten", "launch skyward", "erase", "splatter"],
     },
     "bladed": {
-        1: ["nick", "graze", "scratch", "prick", "score", "clip", "tickle with steel", "feather-cut", "skim"],
+        1: ["nick", "graze", "scratch", "prick", "score", "clip", "feather-cut", "skim", "tag"],
         2: ["slice", "cut", "slash", "jab", "carve", "rake", "gash", "open", "pare"],
         3: ["hack", "hew", "cleave", "lacerate", "rend", "whittle", "shear", "fillet", "rip"],
         4: ["carve a deep cut into", "maim", "hack apart", "deep-slice", "sunder", "butcher", "slash open", "split"],
@@ -63,28 +65,64 @@ PLAYER_VERBS = {
         1: ["poke", "prick", "graze", "prod", "nick", "jab", "sting", "scratch", "needle"],
         2: ["skewer", "thrust into", "lunge at", "pierce", "impale", "stab", "drive into", "lance", "spike"],
         3: ["perforate", "bore into", "run through", "harpoon", "goad", "puncture", "drill", "pin"],
-        4: ["transfix", "gore", "spit", "ram through", "deep-stab", "pierce deep into", "lance deep into", "rive"],
-        5: ["impale deeply", "shish-kebab", "skewer clean", "impale cleanly", "punch clean through", "ruin", "devastate", "core"],
-        6: ["obliterate", "shred through", "annihilate", "lance apart", "catapult on steel", "unseam", "mangle", "slaughter"],
-        7: ["unmake", "atomize", "vaporize", "erase", "turn to swiss cheese", "obliterate clean", "decimate", "end"],
+        4: ["deep-stab", "skewering-thrust", "rivet", "impale clean", "lance through", "spike deep", "bore through", "punch through"],
+        5: ["transfix", "shish-kebab", "core through", "deep-impale", "vital-pierce", "ruinously impale", "puncture deep", "skewer clean"],
+        6: ["annihilate", "dissect", "unmake", "obliterate", "shred through", "pin to the earth", "savage", "rupture clean"],
+        7: ["atomize", "vaporize", "erase from the map", "unmake completely", "turn to Swiss cheese", "obliterate clean", "unmake utterly", "skewer to dust"],
     },
 }
 
-# Quirky, snarky misses: (second_person_template, third_person_template)
-# Templates use {A} for attacker and {D} for short defender name.
+# Deadpan snarky player misses (28+ lines). Every single tuple fits <= 36 columns
+# when formatted with 'You'/'Kaelen' and 'goblin'. Zero em/en dashes.
 QUIRKY_MISSES = [
-    ("You stumble past {D}.", "{A} stumbles past {D}."),
-    ("You fumble your swing at {D}.", "{A} fumbles a swing at {D}."),
-    ("You caress {D} by mistake.", "{A} caresses {D} by mistake."),
-    ("You stroke {D}, confusing it.", "{A} strokes {D}, confusing it."),
-    ("You swing and hit empty air.", "{A} swings and hits empty air."),
-    ("You whiff. {D} looks unimpressed.", "{A} whiffs at {D}."),
+    ("You caress {D}. ...Why?", "{A} caresses {D}. Awkward."),
+    ("You pat {D}. Explain yourself.", "{A} gently pats {D}."),
+    ("You fumble your attack. Pathetic.", "{A} fumbles at {D}. Pathetic."),
+    ("You stumble past {D}. Go train.", "{A} stumbles past {D}."),
+    ("Empty air. Join a guild, FFS.", "{A} swings at empty air."),
+    ("Your blade hits air. Air wins.", "{A} hits air. Air wins."),
+    ("Even {D} looks disappointed.", "Even {D} pities {A}."),
+    ("You miss {D} by a wide margin.", "{A} misses {D} by a mile."),
+    ("Not an attack. Just a greeting.", "{A} greets {D} instead."),
+    ("You swing and hit empty air.", "{A} swings at empty air."),
+    ("You whiff. {D} looks bored.", "{A} whiffs at {D}."),
     ("You trip and miss {D}.", "{A} trips and misses {D}."),
-    ("You poke the air beside {D}.", "{A} pokes the air beside {D}."),
+    ("You poke the air beside {D}.", "{A} pokes air beside {D}."),
     ("You pat {D} by mistake.", "{A} pats {D} by mistake."),
     ("You lunge at {D}'s shadow.", "{A} lunges at {D}'s shadow."),
     ("You blink and lose track of {D}.", "{A} blinks and misses {D}."),
-    ("You high-five {D} by mistake.", "{A} high-fives {D} by mistake."),
+    ("You high-five {D} by mistake.", "{A} high-fives {D}."),
+    ("Bold strategy. Zero damage.", "{A} tries zero damage."),
+    ("You threaten {D}'s general area.", "{A} threatens the air."),
+    ("You miss {D}. Gravity sighs.", "{A} misses {D}. Sad."),
+    ("That swing owed {D} an apology.", "{A}'s swing misses badly."),
+    ("You strike where {D} was.", "{A} strikes where {D} was."),
+    ("You wave at {D}. Menacingly.", "{A} waves at {D}."),
+    ("A brave attempt at nothing.", "{A} attempts nothing."),
+    ("You miss {D}. Do not tell mom.", "{A} misses {D} completely."),
+    ("Your aim took the day off.", "{A}'s aim took the day off."),
+    ("You swipe at {D} and fail.", "{A} swipes at {D} and fails."),
+    ("You bruise the air near {D}.", "{A} bruises empty air."),
+    ("Close, if close meant wrong.", "{A} misses {D} cleanly."),
+]
+
+# Crisp 2-line deadpan misses (every individual line <= 36 cols) rotated in by
+# format_player_miss() alongside QUIRKY_MISSES.
+EXTENDED_MISSES = [
+    ("You gently pat {D}.\nPlease explain yourself.", "{A} gently pats {D}."),
+    ("You miss {D}\nby a generous margin.", "{A} misses {D} by a mile."),
+    ("That was not an attack.\nThat was a greeting.", "{A} greets {D} instead."),
+]
+
+LOW_ATTACK_MISSES = [
+    ("You stumble past {D}.\nPlease go train.", "{A} stumbles past {D}."),
+    ("You whiff at {D}.\nPlease go train.", "{A} whiffs at {D}."),
+    ("You fumble your attack. Pathetic.", "{A} fumbles at {D}. Pathetic."),
+]
+
+NO_GUILD_MISSES = [
+    ("You swing at empty air.\nJoin a guild, FFS.", "{A} swings at empty air."),
+    ("Empty air. Join a guild, FFS.", "{A} swings at empty air."),
 ]
 
 MONSTER_MISSES = [
@@ -92,11 +130,62 @@ MONSTER_MISSES = [
     ("{A} lunges past you.", "{A} lunges past {D}."),
     ("{A} slips and whiffs.", "{A} slips and whiffs at {D}."),
     ("{A} snaps at empty air.", "{A} snaps at empty air."),
+    ("{A} swings wide and misses.", "{A} swings wide at {D}."),
 ]
 
 _BLUNT_WORDS = ("club", "mace", "hammer", "cudgel", "flail", "maul", "morningstar", "baton", "blackjack", "bat", "fist")
 _PIERCING_WORDS = ("spear", "staff", "lance", "pike", "halberd", "rapier", "estoc", "trident", "javelin", "needle", "stiletto", "bow", "crossbow", "wand")
 _BLADED_WORDS = ("sword", "dagger", "axe", "blade", "knife", "scimitar", "katana", "cleaver", "cutlass", "sabre", "saber", "dirk", "falchion", "claymore", "longsword", "shortsword")
+
+# Verbs where natural English requires '<verb> <target> in the <part>'.
+# All other verbs (dissect, cleave, shred, mangle, maul, crush, rend, sunder,
+# flay, slice, fillet, hew, shear, hack, carve, nick, gash, rake, rip, split,
+# bruise, batter, etc.) MUST use possessive form: '<verb> <target>'s <part>'.
+IN_THE_VERBS = frozenset({
+    "stab", "stabs", "strike", "strikes", "jab", "jabs",
+    "punch", "punches", "kick", "kicks", "hit", "hits",
+    "lightly hit", "lightly hits", "poke", "pokes",
+    "whack", "whacks", "smack", "smacks", "wallop", "wallops",
+    "sock", "socks", "thump", "thumps", "slap", "slaps",
+    "bonk", "bonks", "bop", "bops", "boop", "boops",
+    "club", "clubs", "bash", "bashes", "clout", "clouts",
+    "thwack", "thwacks", "tap", "taps", "rap", "raps",
+    "knock", "knocks", "nudge", "nudges", "prod", "prods",
+    "flick", "flicks", "elbow", "elbows", "headbutt", "headbutts",
+    "sucker punch", "sucker punches", "low-kick", "low-kicks",
+    "uppercut", "uppercuts", "roundhouse", "roundhouses",
+    "karate-punch", "karate-punches", "crushing-kick", "crushing-kicks",
+    "backhand", "backhands", "chop", "chops", "hammer", "hammers",
+    "pummel", "pummels", "pound", "pounds", "clobber", "clobbers",
+    "bludgeon", "bludgeons", "cudgel", "cudgels", "spike", "spikes",
+    "lance", "lances", "goad", "goads", "needle", "needles",
+    "sting", "stings", "pin", "pins", "bite", "bites",
+    "slam", "slams", "jar", "jars", "bump", "bumps",
+    "pat", "pats", "pinch", "pinches", "prick", "pricks",
+    "tag", "tags", "deep-stab", "deep-stabs",
+})
+
+# Explicit reference set of possessive-form verbs for tests and audits.
+POSSESSIVE_VERBS = frozenset({
+    "dissect", "cleave", "shred", "mangle", "maul", "crush", "rend",
+    "sunder", "flay", "slice", "fillet", "hew", "shear", "hack",
+    "carve", "nick", "gash", "rake", "rip", "split", "bruise", "batter",
+    "graze", "cut", "slash", "score", "clip", "skim", "lacerate",
+    "whittle", "maim", "butcher", "savage", "bisect", "reap", "slaughter",
+    "decimate", "sever", "dismember", "unseam", "mince", "crunch",
+    "pulverize", "flatten", "splinter", "wreck", "shatter", "demolish",
+    "pancake", "bone-crush", "ruin", "squash", "break", "dent",
+    "skewer", "pierce", "impale", "perforate", "harpoon", "puncture",
+    "drill", "claw", "scratch", "ravage",
+})
+
+
+def use_in_the_grammar(verb):
+    """Return True only for verbs that take '<verb> <target> in the <part>'."""
+    v = str(verb or "").strip().lower()
+    if verb_has_preposition(v):
+        return False
+    return v in IN_THE_VERBS
 
 
 def short_combat_name(target):
@@ -133,13 +222,10 @@ def short_combat_name(target):
     tokens = [t for t in re.split(r"\s+", raw) if t]
     if not tokens:
         return "foe"
-    # Keep the last non-adjective core noun; fallback to final word.
     core = [t for t in tokens if t.lower().strip(",.") not in _STRIP_ADJECTIVES]
     if core:
         return core[-1].lower()
     return tokens[-1].lower()
-
-
 
 
 def short_attack_name(target):
@@ -226,7 +312,6 @@ def pick_player_verb(char, amount, rng=None, category=None):
     return rng.choice(pool)
 
 
-
 # Verbs that name one specific body part. They must never be paired with a
 # random body part ("You hamstring rat in the neck.").
 BODY_PART_LOCKED_VERBS = (
@@ -245,21 +330,65 @@ def verb_has_preposition(verb):
 
 def possessive(name):
     name = str(name or "foe")
+    if name.lower() == "you":
+        return "your"
     return name + ("'" if name.endswith("s") else "'s")
 
 
-def format_hit_phrase(attacker_name, verb, defender_name, part):
+def format_hit_phrase(attacker_name, verb, defender_name, part=None, target=None, rng=None, short=False):
     """
-    Build '<attacker> <verb> <defender> in the <part>.' without double prepositions.
+    Build a grammatically sound combat hit phrase.
 
-    Verbs that already carry a preposition ('carve a deep cut into', 'thrust into',
-    'lunge at') use the possessive form instead: 'You carve a deep cut into goblin's head.'
+    - If part is empty/None: plain '<attacker> <verb> <defender>.'
+    - If target is amorphous (slime/ooze) and part is requested (or part == '__amorphous__'):
+      use dedicated deadpan confused hit phrasing from world.anatomy.
+    - Verbs in IN_THE_VERBS ('stab', 'strike', 'jab', 'punch', 'kick', 'hit',
+      'poke', 'whack', 'smack', 'wallop', ...) use '<attacker> <verb> <defender> in the <part>.'
+    - All other verbs ('dissect', 'cleave', 'shred', 'mangle', 'maul', 'crush',
+      'rend', 'sunder', 'flay', 'slice', 'fillet', 'hew', 'shear', 'hack',
+      'carve', 'nick', 'gash', 'rake', 'rip', 'split', 'bruise', 'batter', ...)
+      and prepositional verbs use possessive form: '<attacker> <verb> <defender>'s <part>.'
     """
     verb = str(verb or "hit").strip()
-    part = str(part or "body").strip()
-    if verb_has_preposition(verb):
-        return "%s %s %s %s." % (attacker_name, verb, possessive(defender_name), part)
-    return "%s %s %s in the %s." % (attacker_name, verb, defender_name, part)
+    part_str = str(part or "").strip()
+
+    if target is not None:
+        try:
+            from world import anatomy
+            if anatomy.is_amorphous(target):
+                if part_str:
+                    return anatomy.format_amorphous_hit(
+                        attacker_name, verb, defender_name, rng=rng, short=short
+                    )
+                return "%s %s %s." % (attacker_name, verb, defender_name)
+        except Exception:
+            pass
+
+    if not part_str or verb.lower() in BODY_PART_LOCKED_VERBS:
+        return "%s %s %s." % (attacker_name, verb, defender_name)
+
+    if use_in_the_grammar(verb):
+        return "%s %s %s in the %s." % (attacker_name, verb, defender_name, part_str)
+    return "%s %s %s %s." % (attacker_name, verb, possessive(defender_name), part_str)
+
+
+def should_include_part(amount, crit=False, called_shot=False, rng=None):
+    """Decide whether to mention a body part based on damage tier.
+
+    - 1 to 3 damage: ~20% include part (~80% plain ultra-short single row).
+    - 4 to 6 damage: ~50% mix of plain and anatomy hits.
+    - 7+ damage, crits, or called shots: ~85% (100% on crits / called shots).
+    """
+    if crit or called_shot:
+        return True
+    rng = rng or random
+    dmg = int(amount or 0)
+    if dmg <= 3:
+        return rng.random() < 0.20
+    if dmg <= 6:
+        return rng.random() < 0.50
+    return rng.random() < 0.85
+
 
 def third_person_verb(verb):
     """Convert a 2nd-person verb phrase into 3rd-person singular for room observers."""
@@ -278,11 +407,42 @@ def third_person_verb(verb):
     return head3 + tail
 
 
-def vulnerability_hint(target, amount, category="unarmed", part="ribs", rng=None, force=False):
+def has_find_weakness(char):
+    """Return True if char has trained 'find weakness' (or 'weakspot_sense')."""
+    if char is None:
+        return False
+    try:
+        from world import prestige
+        for key in ("find weakness", "find_weakness", "weakspot_sense", "weakspot sense"):
+            if prestige.mastery(char, key) > 0:
+                return True
+    except Exception:
+        pass
+    skills = getattr(getattr(char, "db", None), "skills", None)
+    if hasattr(skills, "items"):
+        for k, v in skills.items():
+            kl = str(k).strip().lower().replace("_", " ")
+            if kl in ("find weakness", "weakspot sense"):
+                try:
+                    if int(v or 0) > 0:
+                        return True
+                except (TypeError, ValueError):
+                    pass
+    if bool(getattr(getattr(char, "db", None), "weakspot_sense", False)):
+        return True
+    return False
+
+
+def vulnerability_hint(target, amount, category="unarmed", part="ribs", rng=None, force=False, char=None):
     """
-    Return a subtle diegetic vulnerability hint on strong hits (dmg >= 10 or weakness match).
+    Return a subtle diegetic vulnerability hint on strong hits (dmg >= 10).
+
+    Suppressed when char is provided and has not trained 'find weakness'
+    (or 'weakspot_sense'), unless force=True.
     """
     rng = rng or random
+    if char is not None and not force and not has_find_weakness(char):
+        return ""
     dmg = int(amount or 0)
     if not force and dmg < 10:
         return ""
@@ -312,11 +472,37 @@ def vulnerability_hint(target, amount, category="unarmed", part="ribs", rng=None
     return "You hear a deep crack in its %s, hinting at a weak spot." % (part or "ribs")
 
 
-def format_player_miss(target, attacker_name="You", rng=None):
-    """Return (player_line, room_line) for a quirky player miss."""
+def format_player_miss(target, attacker_name="You", rng=None, char=None):
+    """Return (player_line, room_line) for a deadpan snarky player miss.
+
+    Adds context-aware jabs when char has low 'attack' mastery (< 25) or no
+    guild yet ('Adventurer'), and avoids those jabs for trained guild veterans.
+    """
     rng = rng or random
     short = short_combat_name(target)
-    p_tmpl, r_tmpl = rng.choice(QUIRKY_MISSES)
+    pool = list(QUIRKY_MISSES) + list(EXTENDED_MISSES)
+
+    if char is not None:
+        no_guild = False
+        low_attack = False
+        try:
+            from world import prestige
+            cls = (prestige.char_class(char) or "Adventurer").strip().lower()
+            no_guild = cls in ("", "adventurer", "none")
+            atk = int(prestige.mastery(char, "attack") or 0)
+            low_attack = atk < 25
+        except Exception:
+            pass
+        if not no_guild:
+            pool = [pair for pair in pool if "guild" not in pair[0].lower()]
+        else:
+            pool.extend(NO_GUILD_MISSES * 3)
+        if not low_attack:
+            pool = [pair for pair in pool if "train" not in pair[0].lower()]
+        else:
+            pool.extend(LOW_ATTACK_MISSES * 2)
+
+    p_tmpl, r_tmpl = rng.choice(pool)
     return p_tmpl.format(A="You", D=short), r_tmpl.format(A=attacker_name, D=short)
 
 

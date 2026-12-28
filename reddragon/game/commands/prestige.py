@@ -184,7 +184,7 @@ def _parse_train(args):
 
 class CmdTrain(Command):
     """
-    Spend experience to raise the mastery of a skill or spell.
+    Spend unspent experience to raise the mastery of a skill or spell in 5% steps.
 
     Usage:
       train <skill or spell>
@@ -198,73 +198,85 @@ class CmdTrain(Command):
     help_category = "Character"
 
     def func(self):
+        from world import combat
+
         caller = self.caller
+        combat.ensure_player_stats(caller)
         P.ensure(caller)
         name, amount = _parse_train(self.args)
         if not name:
-            caller.msg("Train which skill or spell? Usage: train <skill or spell> [amount]. Type skills to see yours.")
+            caller.msg("Usage: train <skill> [amount|max]")
             return
         key = P.normalize(name)
         if key is None:
-            caller.msg("There is no skill or spell called '%s'. Type skills to see the ones you know." % name)
+            caller.msg("No skill or spell called '%s'." % name[:24])
             return
         if not P.knows(caller, key):
             cls = P.char_class(caller)
-            caller.msg("As %s %s you cannot train %s. It belongs to another guild, unless you keep it as a Prestige Legacy." % (
-                "an" if cls[0] in "AEIOU" else "a", cls, key))
+            try:
+                from world import guild_menu as GM
+
+                ul = GM.unlock_level(cls, key)
+            except Exception:
+                ul = None
+            if ul is not None:
+                caller.msg("%s unlocks at Guild Level %d." % (key, ul))
+            else:
+                caller.msg("You cannot train %s." % key)
             return
         cur = P.mastery(caller, key)
-        if cur >= 100:
-            caller.msg("Your %s is already mastered to 100%%%s." % (key, " as a Prestige Legacy" if key in P.legacies(caller) else ""))
+        cap = int(P.racial_mastery_cap(caller, key))
+        if cur >= cap:
+            caller.msg("%s is already at cap (%d%%)." % (key, cap))
             return
         if amount is None:
-            goal = min(100, cur + P.TRAIN_STEP)
+            goal = min(cap, cur + P.TRAIN_STEP)
         elif amount == "max":
-            goal = 100
+            goal = cap
         elif amount <= 0:
-            caller.msg("Train by how much? Give a number of percent, for example: train %s 10" % key)
+            caller.msg("Give a positive percent, e.g. 5.")
             return
         else:
-            goal = min(100, cur + amount)
-        pool = P.total_xp(caller)
+            goal = min(cap, cur + amount)
+
+        xp_avail = int(caller.db.xp or 0)
         target = cur
         spent = 0
         while target < goal:
-            c = P.step_cost(target)
-            if spent + c > pool:
+            nxt = min(goal, target + P.TRAIN_STEP)
+            c = P.cost_between(target, nxt, ability=key, char=caller)
+            if spent + c > xp_avail:
                 break
             spent += c
-            target += 1
+            target = nxt
+
         if target == cur:
-            caller.msg("Raising your %s from %d%% to %d%% costs %d experience, and you have only %d available." % (
-                key, cur, goal, P.cost_between(cur, goal), pool))
+            nxt = min(goal, cur + P.TRAIN_STEP)
+            need = P.cost_between(cur, nxt, ability=key, char=caller)
+            caller.msg(
+                "%s %d%%->%d%% costs %d XP.\nYou have %d unspent XP."
+                % (key, cur, nxt, need, xp_avail)
+            )
             return
-        before_level = int(caller.db.level)
-        P.set_total_xp(caller, pool - spent)
-        m = dict(caller.db.mastery)
+
+        caller.db.xp = xp_avail - spent
+        m = dict(caller.db.mastery or {})
         m[key] = target
         caller.db.mastery = m
-        s = dict(caller.db.mastery_spent)
-        s[key] = int(s.get(key, 0)) + spent
+        s = dict(caller.db.mastery_spent or {})
+        s[key] = int(s.get(key, 0) or 0) + spent
         caller.db.mastery_spent = s
-        caller.msg("You train %s diligently and spend %d experience. Your %s mastery rises from %d%% to %d%%." % (
-            key, spent, key, cur, target))
+
+        lines = [
+            "|wTrained %s:|n %d%% -> %d%%" % (key, cur, target),
+            "Spent: %d XP (Left: %d XP)" % (spent, int(caller.db.xp)),
+            "Level %d" % int(caller.db.level or 1),
+        ]
         if target < goal:
-            caller.msg("You ran short of experience before reaching %d%%." % goal)
-        if int(caller.db.level) < before_level:
-            caller.msg("The effort draws deeply on your experience. You are now level %d." % int(caller.db.level))
+            lines.append("Short of XP before %d%%." % goal)
         if target >= 100:
-            caller.msg("|YYour %s is now mastered to 100%%! You may keep it forever through Prestige (type prestige).|n" % key)
-        caller.msg("Experience left for training: %d. Level %d, experience %d." % (
-            P.total_xp(caller), int(caller.db.level), int(caller.db.xp)))
-
-
-def _refund_info(char):
-    legs = P.legacies(char)
-    spent = {k: int(v) for k, v in dict(char.db.mastery_spent or {}).items() if k not in legs and int(v) > 0}
-    total = sum(spent.values())
-    tax = int(round(total * P.REINCARNATION_TAX))
-    return spent, total, tax, total - tax
+            lines.append("|YMastered 100%%! Prestige eligible.|n")
+        caller.msg("\n".join(lines))
 
 
 class CmdReincarnate(Command):
@@ -279,7 +291,7 @@ class CmdReincarnate(Command):
     """
 
     key = "respec"
-    aliases = ["reinc"]
+    aliases = []
     locks = "cmd:all()"
     help_category = "Character"
 
@@ -368,7 +380,10 @@ class CmdReincarnate(Command):
 
 def _eligible(char):
     legs = P.legacies(char)
-    return [k for k in P.SKILL_ORDER if k not in legs and P.mastery(char, k) >= 100 and P.legacy_allowed(k)]
+    return [
+        k for k in P.SKILL_ORDER
+        if k not in legs and P.mastery(char, k) >= P.racial_mastery_cap(char, k) and P.legacy_allowed(k)
+    ]
 
 
 class CmdPrestige(Command):
@@ -428,8 +443,9 @@ class CmdPrestige(Command):
             caller.msg(blocked)
             return
         if key not in eligible:
-            caller.msg("Your %s is at %d%% mastery. Only a skill or spell mastered to 100%% can become a Prestige Legacy." % (
-                key, P.mastery(caller, key)))
+            req_cap = P.racial_mastery_cap(caller, key)
+            caller.msg("Your %s is at %d%% mastery. Reach your racial mastery cap (%d%%) to make it a Prestige Legacy." % (
+                key, P.mastery(caller, key), req_cap))
             return
         if not confirm:
             lost = [k for k in P.SKILL_ORDER if k != key and k not in legs and P.mastery(caller, k) > 0]

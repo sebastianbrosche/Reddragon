@@ -180,11 +180,13 @@ class CmdAdvance(Command):
         except Exception:
             pass
 
+        from world import guild_menu as GM
+
+        max_sp_val = int(caller.db.max_sp) if caller.db.max_sp is not None else None
         caller.msg(
-            "|gAchman raises his gavel and proclaims you Level %d!|n\n"
-            "  Spent: %d XP (Remaining: %d XP)\n"
-            "  Vitals: %d max HP (+%d)%s, fully restored."
-            % (new_level, need, int(caller.db.xp), int(caller.db.max_hp), combat.HP_PER_LEVEL, sp_line)
+            GM.format_advance_level(
+                new_level, need, int(caller.db.xp), int(caller.db.max_hp), combat.HP_PER_LEVEL, max_sp=max_sp_val
+            )
         )
         if new_level == PG.GUILD_LEVEL_GATE and P.char_class(caller) == "Adventurer":
             caller.msg(
@@ -200,43 +202,40 @@ class CmdAdvance(Command):
             )
 
     def _advance_guild(self, caller):
-        if not PG.is_in_guild_masters_hall(caller):
-            caller.msg(
-                "Visit the Hall of Guild Masters, southwest of the Adventurers' Guild Entrance, "
-                "to advance your guild level."
-            )
+        from world import guild_menu as GM
+
+        if not PG.is_in_guild_masters_hall(caller) and not GM.in_guild_halls(caller):
+            caller.msg("Visit your Guild Hall to advance\nyour guild level.")
             return
 
         cur_guild = P.char_class(caller)
         level = int(caller.db.level or 1)
         if cur_guild == "Adventurer":
-            if level < PG.GUILD_LEVEL_GATE:
-                caller.msg(
-                    "You must reach Level %d with Achman (east of the Adventurers' Guild Entrance) "
-                    "before you can join a guild. You are currently Level %d."
-                    % (PG.GUILD_LEVEL_GATE, level)
-                )
-            else:
-                caller.msg(
-                    "You have not sworn to a guild yet. Type |wguilds|n to view the fifteen orders, "
-                    "then |wjoin <guild>|n."
-                )
+            caller.msg("Join a guild first with: join guild")
             return
 
         gl = int(caller.db.guild_level or 1)
+        if gl >= GM.MAX_GUILD_LEVEL:
+            caller.msg("Already at max Guild Level (%d)." % gl)
+            return
+        next_gl = gl + 1
+        if level < next_gl:
+            caller.msg(
+                "Reach Character Level %d before\nadvancing to Guild Level %d."
+                % (next_gl, next_gl)
+            )
+            return
         need = PG.guild_xp_to_next(gl)
         xp = int(caller.db.xp or 0)
         if xp < need:
             caller.msg(
-                "You are Guild Level %d in %s. Advancing to Guild Level %d requires %d experience "
-                "(you hold %d, need %d more)."
-                % (gl, cur_guild, gl + 1, need, xp, need - xp)
+                "Guild Level %d costs %d XP.\nYou have %d XP (need %d more)."
+                % (next_gl, need, xp, need - xp)
             )
             return
 
         caller.db.xp = xp - need
-        new_gl = gl + 1
-        caller.db.guild_level = new_gl
+        caller.db.guild_level = next_gl
         try:
             from world import plaques
 
@@ -249,12 +248,11 @@ class CmdAdvance(Command):
             caller.db.max_sp = int(caller.db.max_sp) + 8
             caller.db.sp = int(caller.db.max_sp)
 
-        caller.msg(
-            "|gThe Guild Master of %s raises you to Guild Level %d!|n\n"
-            "  Spent: %d XP (Remaining: %d XP)\n"
-            "  Guild bonus: +5 max HP, +8 max SP. Type |wguild %s|n to inspect your tree."
-            % (cur_guild, new_gl, need, int(caller.db.xp), cur_guild.lower())
-        )
+        fresh = [ab for ab, lvl in GM.guild_abilities(cur_guild) if lvl == next_gl]
+        if fresh:
+            GM.mark_learned(caller, cur_guild, fresh)
+
+        caller.msg(GM.format_advance_guild(cur_guild, next_gl, need, int(caller.db.xp), unlocked=fresh))
 
 
 class CmdJoinGuild(Command):
@@ -380,6 +378,8 @@ class CmdJoinGuild(Command):
             )
             return
 
+        from world import guild_menu as GM
+
         caller.db.char_class = target
         caller.db.guild_level = 1
         try:
@@ -388,20 +388,17 @@ class CmdJoinGuild(Command):
             achievements.on_join_guild(caller, target)
         except Exception:
             pass
+        starters = [ab for ab, lvl in GM.guild_abilities(target) if lvl <= 1]
+        GM.mark_learned(caller, target, starters)
+        leg = P.legacy_summary(caller) if P.legacies(caller) else None
         caller.msg(
-            "|gThe Guild Master inscribes your name upon the rolls of %s (%s)!|n"
-            % (target, P.CLASSES[target]["order"])
-        )
-        caller.msg(
-            "You are now %s %s (Guild Level 1). %s"
-            % ("an" if target[0] in "AEIOU" else "a", target, P.CLASSES[target]["desc"])
-        )
-        if P.legacies(caller):
-            caller.msg("Your Prestige Legacies remain with you: %s." % P.legacy_summary(caller))
-        caller.msg(
-            "Type |wskills|n to see your skills and spells, |wguild %s|n to inspect your tree, "
-            "or |wadvance guild|n when you have experience to rise in rank."
-            % target.lower()
+            GM.format_join_guild(
+                target,
+                P.CLASSES[target]["order"],
+                P.CLASSES[target]["desc"],
+                unlocked=starters,
+                legacies_txt=leg,
+            )
         )
 
 

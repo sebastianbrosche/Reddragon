@@ -29,7 +29,7 @@ import textwrap
 
 RULE = "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
 MAX_GUILD_LEVEL = 20
-GUILD_LEVEL_GATE = 3
+GUILD_LEVEL_GATE = 1
 ID_FEE_BRONZE = 5000  # 50 silver, the classic "costs 50k" guild item identification
 HALL_TAG_CATEGORY = "guild_hall"
 PORTAL_TAG = "portal_room"
@@ -126,30 +126,50 @@ def ability_kind(key):
 
 
 def guild_abilities(guild, kind=None):
-    """[(ability, guild_level_required)] for a guild, optionally filtered by kind."""
+    """[(ability, guild_level_required)] spread progressively across Guild Levels 1 to 10.
+
+    Joining a guild at Guild Level 1 grants only 1 to 2 basic starter abilities.
+    Remaining abilities unlock progressively across Guild Levels 2 through 10.
+    """
     G = _G()
     data = G.GUILDS.get(guild) or {}
-    skills = list(data.get("skills") or [])
-    first_tier = {}
-    for node in data.get("tree") or []:
-        tier = int(node.get("tier", 1) or 1)
-        for ab in node.get("grants") or []:
-            if ab not in first_tier or tier < first_tier[ab]:
-                first_tier[ab] = tier
-    out = []
-    seen = set()
-    counters = {}
-    for ab in skills:
-        if ab in seen:
-            continue
-        seen.add(ab)
-        tier = first_tier.get(ab, 1)
-        base = TIER_LEVELS.get(tier, 1 + 4 * (tier - 1))
-        idx = counters.get(tier, 0)
-        counters[tier] = idx + 1
-        lvl = min(MAX_GUILD_LEVEL, base + idx)
-        if kind is None or ability_kind(ab) == kind:
-            out.append((ab, lvl))
+    raw_skills = list(data.get("skills") or [])
+    skills = []
+    for ab in raw_skills:
+        if ab not in skills:
+            skills.append(ab)
+    if not skills:
+        return []
+    if guild == "Adventurer":
+        out = [(ab, 1) for ab in skills]
+        if kind is not None:
+            out = [(ab, lvl) for ab, lvl in out if ability_kind(ab) == kind]
+        return out
+
+    # Pick 1 to 2 starter basics at Guild Level 1.
+    n = len(skills)
+    starters = [skills[0]]
+    if n >= 7:
+        first_kind = ability_kind(skills[0])
+        other = next((ab for ab in skills[1:3] if ability_kind(ab) != first_kind), None)
+        if other:
+            starters.append(other)
+        elif n >= 10:
+            starters.append(skills[1])
+
+    rest = [ab for ab in skills if ab not in starters]
+    r = len(rest)
+    out = [(ab, 1) for ab in starters]
+    for idx, ab in enumerate(rest):
+        if r == 1:
+            lvl = 2
+        else:
+            lvl = int(round(2 + idx * 8.0 / float(r - 1)))
+        lvl = max(2, min(10, lvl))
+        out.append((ab, lvl))
+
+    if kind is not None:
+        out = [(ab, lvl) for ab, lvl in out if ability_kind(ab) == kind]
     out.sort(key=lambda x: (x[1], skills.index(x[0])))
     return out
 
@@ -217,17 +237,9 @@ def racial_cap(char, ability):
         return 95
 
 
-def step_xp(pct, char=None):
-    """XP for one mastery step. With char, INT learning efficiency adjusts it."""
-    base = int(_P().step_cost(int(pct)))
-    if char is None:
-        return base
-    try:
-        from world import stat_engine
-
-        return stat_engine.training_cost(char, base)
-    except Exception:
-        return base
+def step_xp(pct, char=None, ability=None):
+    """XP for one 5% mastery step. With char, INT learning efficiency adjusts it."""
+    return int(_P().step_cost_5pct(int(pct), ability=ability, char=char))
 
 
 def step_coins(pct):
@@ -443,7 +455,7 @@ def list_text(char, guild, kind):
             if cur >= cap:
                 pct, xp, coins = str(cur), "max", "max"
             else:
-                pct, xp, coins = str(cur), _short(step_xp(cur, char)), _short(step_coins(cur))
+                pct, xp, coins = str(cur), _short(step_xp(cur, char, ability=ab)), _short(step_coins(cur))
         else:
             pct, xp, coins = "-", "unaval", "unaval"
         lines.append("| %-32s | %-3d | %3s | %-3d | %-6s | %-6s |" % (
@@ -498,12 +510,148 @@ def _master_name(master, guild):
     return "The Guild Master"
 
 
+MOBILE_RULE = "-" * 36
+
+
+def format_join_guild(guild, order="", desc="", unlocked=None, legacies_txt=None):
+    """Mobile-first <= 36-col announcement for joining a guild."""
+    article = "an" if guild and guild[0].upper() in "AEIOU" else "a"
+    lines = [
+        MOBILE_RULE,
+        "|wYou are now %s %s.|n" % (article, guild),
+    ]
+    if order:
+        lines.append("|c%s|n" % str(order)[:36])
+    if desc:
+        lines.append("")
+        first_sent = str(desc).strip().split(".")[0].strip() + "."
+        wrapped = textwrap.wrap(first_sent, 36)
+        lines.extend(wrapped[:2])
+    if unlocked:
+        lines.append("")
+        u_lines = textwrap.wrap("Unlocked: " + ", ".join(unlocked), 36)
+        for i, ul in enumerate(u_lines):
+            if i == 0 and ul.startswith("Unlocked: "):
+                lines.append("|gUnlocked:|n " + ul[len("Unlocked: "):])
+            else:
+                lines.append(ul)
+    if legacies_txt:
+        lines.append("")
+        lines.extend(textwrap.wrap("Legacies: " + str(legacies_txt), 36))
+    cand = "guild " + guild.lower().split()[0]
+    g_cmd = cand if len(cand) <= 13 else "guild <name>"
+    lines.extend([
+        "",
+        "|yCommands:|n",
+        "  |w%-13s|n %s" % ("skills", "View your skills"),
+        "  |w%-13s|n %s" % ("spells", "View your spells"),
+        "  |w%-13s|n %s" % ("list skills", "Trainable skills"),
+        "  |w%-13s|n %s" % (g_cmd, "Inspect guild"),
+        "  |w%-13s|n %s" % ("advance guild", "Next guild rank"),
+        MOBILE_RULE,
+    ])
+    return "\n".join(lines)
+
+
+def format_advance_level(new_level, spent, remaining, max_hp, hp_gain, max_sp=None):
+    """Mobile-first <= 36-col announcement for Character Level advancement."""
+    lines = [
+        MOBILE_RULE,
+        "|wYou are now Level %d!|n" % int(new_level),
+        "",
+        "Spent: %d XP (Left: %d)" % (int(spent), int(remaining)),
+    ]
+    if max_sp is not None:
+        lines.append("HP: %d (+%d)  SP: %d" % (int(max_hp), int(hp_gain), int(max_sp)))
+    else:
+        lines.append("HP: %d (+%d)" % (int(max_hp), int(hp_gain)))
+    lines.append("Vitals fully restored.")
+    lines.append(MOBILE_RULE)
+    return "\n".join(lines)
+
+
+def format_advance_guild(guild, new_gl, spent, remaining, unlocked=None):
+    """Mobile-first <= 36-col announcement for Guild Level advancement."""
+    title = "%s Guild Level %d!" % (guild, int(new_gl))
+    lines = [
+        MOBILE_RULE,
+        "|w%s|n" % title[:36],
+        "",
+        "Spent: %d XP (Left: %d)" % (int(spent), int(remaining)),
+        "Bonus: +5 max HP, +8 max SP",
+    ]
+    if unlocked:
+        lines.append("")
+        u_lines = textwrap.wrap("Unlocked: " + ", ".join(unlocked), 36)
+        for i, ul in enumerate(u_lines):
+            if i == 0 and ul.startswith("Unlocked: "):
+                lines.append("|gUnlocked:|n " + ul[len("Unlocked: "):])
+            else:
+                lines.append(ul)
+    lines.append(MOBILE_RULE)
+    return "\n".join(lines)
+
+
+def list_mobile_text(char, guild, kind):
+    """Mobile-first <= 36-col list skills / list spells at a Guild Master."""
+    P = _P()
+    P.ensure(char)
+    label = "Skills" if kind == "skill" else "Spells"
+    rows = guild_abilities(guild, kind)
+    is_mem = member_of(char, guild)
+    gl = guild_level_of(char, guild) if is_mem else 0
+    hdr = "|w%s %s|n" % (guild[:24], label)
+    if is_mem:
+        hdr = "|w%s %s|n (GL %d)" % (guild[:18], label, gl)
+    lines = [
+        hdr,
+        MOBILE_RULE,
+        "%-17s %4s %6s %6s" % (label[:-1], "Now", "Next5%", "XP"),
+        MOBILE_RULE,
+    ]
+    unlocked_rows = []
+    locked_rows = []
+    for ab, lvl in rows:
+        if is_mem and lvl <= gl:
+            unlocked_rows.append((ab, lvl))
+        else:
+            locked_rows.append((ab, lvl))
+
+    if unlocked_rows:
+        for ab, lvl in unlocked_rows:
+            cur = raw_mastery(char, ab)
+            cap = racial_cap(char, ab)
+            if cur >= cap:
+                nxt_s, xp_s = "MAX", "-"
+            else:
+                nxt = min(cap, cur + P.TRAIN_STEP)
+                nxt_s = "%d%%" % nxt
+                xp_s = _short(P.cost_between(cur, nxt, ability=ab, char=char))
+            lines.append("%-17s %3d%% %6s %6s" % (ab[:17], cur, nxt_s, xp_s))
+    else:
+        if is_mem:
+            lines.append("None unlocked at GL %d." % gl)
+        else:
+            lines.append("Join %s to train." % guild[:20])
+
+    if locked_rows:
+        lines.append(MOBILE_RULE)
+        lines.append("|yLocked (by Guild Level):|n")
+        for ab, lvl in locked_rows:
+            lines.append("GL%-2d %s" % (lvl, ab[:31]))
+
+    lines.append(MOBILE_RULE)
+    xp = int(getattr(char.db, "xp", 0) or 0)
+    lines.append("XP: %d  Use: train <%s>" % (xp, label[:-1].lower()))
+    return "\n".join(lines)
+
+
 def join_guild(char, guild, master=None):
     P = _P()
     P.ensure(char)
     name = _master_name(master, guild)
     if member_of(char, guild):
-        return "You are already a member of %s (Guild Level %d)." % (guild, guild_level_of(char, guild))
+        return "You are already in %s (GL %d)." % (guild, guild_level_of(char, guild))
     if is_freestanding(guild):
         from world import freestanding_guilds as FG
         current = P.char_class(char)
@@ -519,15 +667,16 @@ def join_guild(char, guild, master=None):
         levels = dict(char.db.freestanding_levels or {})
         levels.setdefault(guild, 1)
         char.db.freestanding_levels = levels
-        return "You are inscribed on the rolls of the %s (Freestanding Guild)." % guild
+        starters = [ab for ab, lvl in guild_abilities(guild) if lvl <= 1]
+        mark_learned(char, guild, starters)
+        spec = _G().GUILDS.get(guild) or {}
+        return format_join_guild(guild, spec.get("order", "Freestanding"), spec.get("desc", ""), unlocked=starters)
     current = P.char_class(char)
     if current != "Adventurer":
-        return ("You are already sworn to %s. To change guilds, respec with: reincarnate %s\n"
-                "%s shakes their head at you." % (current, guild.lower(), name))
+        return ("Already sworn to %s.\nUse: reincarnate %s" % (current, guild.lower()))
     level = int(char.db.level or 1)
     if level < GUILD_LEVEL_GATE:
-        return ("You must reach Level %d before joining %s (you are currently Level %d).\n"
-                "%s shakes their head at you." % (GUILD_LEVEL_GATE, guild, level, name))
+        return ("Reach Level %d before joining %s." % (GUILD_LEVEL_GATE, guild))
     char.db.char_class = guild
     char.db.guild_level = 1
     try:
@@ -535,28 +684,30 @@ def join_guild(char, guild, master=None):
         achievements.on_join_guild(char, guild)
     except Exception:
         pass
-    mark_learned(char, guild, [ab for ab, lvl in available_now(char, guild, "skill") + available_now(char, guild, "spell")])
-    return ("|g%s inscribes your name upon the rolls of %s (%s)!|n\n"
-            "You are now %s %s (Guild Level 1)." % (
-                name, guild, (_G().GUILDS.get(guild) or {}).get("order", ""),
-                "an" if guild[0] in "AEIOU" else "a", guild))
+    starters = [ab for ab, lvl in guild_abilities(guild) if lvl <= 1]
+    mark_learned(char, guild, starters)
+    spec = _G().GUILDS.get(guild) or {}
+    leg = P.legacy_summary(char) if P.legacies(char) else None
+    return format_join_guild(guild, spec.get("order", ""), spec.get("desc", ""), unlocked=starters, legacies_txt=leg)
 
 
 def advance_guild(char, guild, master=None):
     name = _master_name(master, guild)
     if not member_of(char, guild):
-        return ("You are not a member of %s. Choose e) Join the guild first.\n"
-                "%s shakes their head at you." % (guild, name))
+        return ("You are not a member of %s.\nJoin the guild first." % guild)
     gl = guild_level_of(char, guild)
     if gl >= MAX_GUILD_LEVEL:
-        return "You are already Guild Level %d in %s, the highest rank taught here." % (gl, guild)
+        return "You are already Guild Level %d in %s." % (gl, guild)
+    next_gl = gl + 1
+    char_level = int(char.db.level or 1)
+    if char_level < next_gl:
+        return ("Reach Character Level %d before\nadvancing to Guild Level %d." % (next_gl, next_gl))
     need = guild_xp_to_next(gl)
     xp = int(char.db.xp or 0)
     if xp < need:
-        return ("You still need %d more experience to advance.\n%s shakes their head at you."
-                % (need - xp, name))
+        return ("You still need %d more experience\nto advance to Guild Level %d." % (need - xp, next_gl))
     char.db.xp = xp - need
-    set_guild_level(char, guild, gl + 1)
+    set_guild_level(char, guild, next_gl)
     try:
         from world import plaques
         plaques.on_advance(char)
@@ -567,14 +718,10 @@ def advance_guild(char, guild, master=None):
     if char.db.max_sp is not None:
         char.db.max_sp = int(char.db.max_sp) + 8
         char.db.sp = int(char.db.max_sp)
-    new = available_now(char, guild, "skill") + available_now(char, guild, "spell")
-    fresh = [ab for ab, lvl in new if lvl == gl + 1]
-    msg = ("|g%s raises you to Guild Level %d in %s!|n\n"
-           "  Spent: %d XP (Remaining: %d XP). Guild bonus: +5 max HP, +8 max SP."
-           % (name, gl + 1, guild, need, int(char.db.xp)))
+    fresh = [ab for ab, lvl in guild_abilities(guild) if lvl == next_gl]
     if fresh:
-        msg += "\n  Newly available: %s. Choose o) or p) to learn them." % ", ".join(fresh)
-    return msg
+        mark_learned(char, guild, fresh)
+    return format_advance_guild(guild, next_gl, need, int(char.db.xp), unlocked=fresh)
 
 
 def resolve_ability(guild, text, kind):
@@ -607,33 +754,36 @@ def _train_guard(char, guild, ability, kind):
 
 
 def train_once(char, guild, ability, kind):
-    """Train one percent. Returns (ok, message, xp_spent, coins_spent, gained)."""
+    """Train one 5% step (clamped to racial cap). Returns (ok, message, xp_spent, coins_spent, gained)."""
+    P = _P()
     guard = _train_guard(char, guild, ability, kind)
     if guard:
         return False, guard, 0, 0, 0
     cur = raw_mastery(char, ability)
     cap = racial_cap(char, ability)
     if cur >= cap:
-        return False, "Your %s is already at your racial maximum of %d%%." % (ability, cap), 0, 0, 0
-    xp_cost = step_xp(cur, char)
-    coin_cost = step_coins(cur)
+        return False, "Your %s is at your racial cap (%d%%)." % (ability, cap), 0, 0, 0
+    nxt = min(cap, cur + P.TRAIN_STEP)
+    gained = nxt - cur
+    xp_cost = P.cost_between(cur, nxt, ability=ability, char=char)
+    coin_cost = step_coins(cur) * gained
     xp = int(char.db.xp or 0)
     if xp < xp_cost:
-        return False, ("Raising %s from %d%% to %d%% costs %d experience, and you have %d."
-                       % (ability, cur, cur + 1, xp_cost, xp)), 0, 0, 0
+        return False, ("%s %d%%->%d%% costs %d XP\n(you have %d XP)."
+                       % (ability, cur, nxt, xp_cost, xp)), 0, 0, 0
     if purse_bronze(char) < coin_cost:
-        return False, ("Raising %s from %d%% to %d%% costs %s, and you carry %s."
-                       % (ability, cur, cur + 1, coins_text(coin_cost), coins_text(purse_bronze(char)))), 0, 0, 0
+        return False, ("%s %d%%->%d%% costs %s\n(you carry %s)."
+                       % (ability, cur, nxt, coins_text(coin_cost), coins_text(purse_bronze(char)))), 0, 0, 0
     char.db.xp = xp - xp_cost
     spend_bronze(char, coin_cost)
-    set_mastery(char, ability, cur + 1)
+    set_mastery(char, ability, nxt)
     s = dict(char.db.mastery_spent or {})
     s[ability] = int(s.get(ability, 0) or 0) + xp_cost
     char.db.mastery_spent = s
     mark_learned(char, guild, [ability])
     verb = "train" if kind == "skill" else "study"
-    return True, ("You %s %s and spend %d experience and %s. Your %s rises from %d%% to %d%%."
-                  % (verb, ability, xp_cost, coins_text(coin_cost), ability, cur, cur + 1)), xp_cost, coin_cost, 1
+    return True, ("You %s %s: %d%% -> %d%%\nSpent %d XP and %s."
+                  % (verb, ability, cur, nxt, xp_cost, coins_text(coin_cost))), xp_cost, coin_cost, gained
 
 
 def train_far(char, guild, ability, kind):
@@ -655,37 +805,39 @@ def train_far(char, guild, ability, kind):
             break
         total_xp += xp
         total_coins += coins
-        steps += gained
+        steps += 1
     end = raw_mastery(char, ability)
     lines = []
     if steps:
-        lines.append("You work with the Guild Master and raise %s from %d%% to %d%% (%d steps), spending %d experience and %s." % (
-            ability, start, end, steps, total_xp, coins_text(total_coins)))
+        lines.append("Trained %s: %d%% -> %d%% (%d steps)" % (ability, start, end, steps))
+        lines.append("Spent: %d XP, %s" % (total_xp, coins_text(total_coins)))
     if end >= cap:
-        lines.append("Your %s has reached your racial maximum of %d%%." % (ability, cap))
+        lines.append("Reached your racial maximum (%d%%)." % cap)
     elif stop:
         lines.append(stop)
-    lines.append("Experience left: %d. Coins left: %s." % (int(char.db.xp or 0), coins_text(purse_bronze(char))))
+    lines.append("Left: %d XP, %s." % (int(char.db.xp or 0), coins_text(purse_bronze(char))))
     return "\n".join(lines)
 
 
 def estimate(char, guild, ability, kind):
+    P = _P()
     cur = raw_mastery(char, ability)
     cap = racial_cap(char, ability)
     lvl = unlock_level(guild, ability)
     if cur >= cap:
         return "%s is already at your racial maximum of %d%%." % (ability, cap)
-    xp = sum(step_xp(p, char) for p in range(cur, cap))
+    nxt = min(cap, cur + P.TRAIN_STEP)
+    xp = P.cost_between(cur, cap, ability=ability, char=char)
     coins = sum(step_coins(p) for p in range(cur, cap))
-    nxt_xp = step_xp(cur, char)
-    nxt_coins = step_coins(cur)
+    nxt_xp = P.cost_between(cur, nxt, ability=ability, char=char)
+    nxt_coins = step_coins(cur) * (nxt - cur)
     lines = [
         "%s (%s, Guild Level %s)" % (ability, kind, lvl),
         "  Current mastery : %d%%" % cur,
         "  Racial maximum  : %d%%" % cap,
-        "  Next step       : %d experience and %s" % (nxt_xp, coins_text(nxt_coins)),
-        "  To reach %d%%    : %d experience and %s" % (cap, xp, coins_text(coins)),
-        "  You hold        : %d experience and %s" % (int(char.db.xp or 0), coins_text(purse_bronze(char))),
+        "  Next %d%% step   : %d XP, %s" % (nxt - cur, nxt_xp, coins_text(nxt_coins)),
+        "  To reach %d%%    : %d XP, %s" % (cap, xp, coins_text(coins)),
+        "  You hold        : %d XP, %s" % (int(char.db.xp or 0), coins_text(purse_bronze(char))),
     ]
     if not is_trainable(char, guild, ability):
         lines.append("  Not available yet at your guild level.")

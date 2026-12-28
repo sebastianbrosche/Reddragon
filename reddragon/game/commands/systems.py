@@ -254,6 +254,24 @@ class CmdList(Command):
     def func(self):
         _ready()
         caller = self.caller
+        raw_arg = (self.args or "").strip().lower()
+        if raw_arg in ("skills", "skill", "spells", "spell"):
+            from world import guild_menu as GM
+
+            loc = caller.location
+            guild = getattr(loc.db, "guild_hall_for", None) if loc else None
+            if not guild and loc:
+                for obj in loc.contents:
+                    g = GM.guild_master_guild(obj)
+                    if g:
+                        guild = g
+                        break
+            if not guild:
+                caller.msg("Visit a Guild Master to use\n'list %s'." % raw_arg)
+                return
+            kind = "skill" if raw_arg.startswith("skill") else "spell"
+            caller.msg(GM.list_mobile_text(caller, guild, kind))
+            return
         if caller.location and getattr(caller.location.db, "is_contraption_workshop", False):
             from world import hexing
             text = self.args.strip()

@@ -1,0 +1,168 @@
+"""
+Native Evennia DefaultChannel commands for HOLM.
+
+Channels:
+  public <message> | public off | public on     (alias: pub)
+  newbie <message> | newbie off | newbie on     (alias: newb)
+  trade <message>  | trade off  | trade on      (alias: tr)
+  ooc <message>    | ooc off    | ooc on        (aliases: chat, gchat)
+  plq <message>    | plq off    | plq on        (Plaque channel)
+  channels                                      (list channels & status)
+  channel ...                                   (Evennia native channel management)
+"""
+
+from evennia.commands.command import Command
+from evennia.commands.default.comms import CmdChannel as EvenniaCmdChannel
+from evennia.comms.models import ChannelDB
+
+from commands.preferences import chat_enabled
+from world import channels as ch_mod
+
+
+class _BaseChannelSpeak(Command):
+    channel_key = "Public"
+    locks = "cmd:all()"
+    help_category = "Communication"
+
+    def func(self):
+        caller = self.caller
+        ch_mod.ensure_default_channels()
+        chan = ch_mod.get_channel(self.channel_key)
+        if chan is None:
+            caller.msg("Channel %s is not available right now." % self.channel_key)
+            return
+        if not chan.has_connection(caller):
+            chan.connect(caller)
+        msg = (self.args or "").strip()
+        if self.channel_key == "Trade" and msg.lower() not in ("off", "mute", "on", "unmute"):
+            try:
+                from world import newbie_quests
+                if newbie_quests.try_newbie_quest_action(caller, "trade", msg):
+                    return
+            except Exception:
+                pass
+        if not msg:
+            muted = ch_mod.is_muted(chan, caller)
+            if self.channel_key == "OOC" and not chat_enabled(caller):
+                muted = True
+            state = "OFF (muted)" if muted else "ON"
+            caller.msg(
+                "[%s] channel is currently %s. Usage: |w%s <message>|n, |w%s off|n, or |w%s on|n."
+                % (chan.key, state, self.key, self.key, self.key)
+            )
+            return
+        low = msg.lower()
+        if low in ("off", "mute"):
+            chan.mute(caller)
+            if self.channel_key == "OOC":
+                caller.db.chat_enabled = False
+            caller.msg("[%s] channel muted. Type |w%s on|n to rejoin." % (chan.key, self.key))
+            return
+        if low in ("on", "unmute"):
+            chan.unmute(caller)
+            if self.channel_key == "OOC":
+                caller.db.chat_enabled = True
+            caller.msg("|c[%s] channel enabled.|n" % chan.key)
+            return
+        if self.channel_key == "Trade":
+            try:
+                from world import newbie_quests
+                if newbie_quests.try_newbie_quest_action(caller, "trade", msg):
+                    return
+            except Exception:
+                pass
+        if self.channel_key == "OOC" and not chat_enabled(caller):
+            caller.db.chat_enabled = True
+        ch_mod.send_to_channel(chan, caller, msg)
+
+
+class CmdPublic(_BaseChannelSpeak):
+    """Send a message to the native Public channel."""
+
+    key = "public"
+    aliases = ["pub"]
+    channel_key = "Public"
+
+
+class CmdNewbie(_BaseChannelSpeak):
+    """Send a message to the native Newbie channel or mute/unmute Gnosis tips."""
+
+    key = "newbie"
+    aliases = ["newb"]
+    channel_key = "Newbie"
+
+
+class CmdTrade(_BaseChannelSpeak):
+    """Send a message to the native Trade channel."""
+
+    key = "trade"
+    aliases = ["tr"]
+    channel_key = "Trade"
+    priority = 20
+
+
+class CmdChat(_BaseChannelSpeak):
+    """Send a message to the native OOC / global chat channel."""
+
+    key = "ooc"
+    aliases = ["chat", "gchat"]
+    channel_key = "OOC"
+
+
+class CmdPlaqueChannel(_BaseChannelSpeak):
+    """Send a message to the native Plaque channel."""
+
+    key = "plaquechan"
+    aliases = ["plq"]
+    channel_key = "Plaque"
+
+
+class CmdChannels(Command):
+    """
+    List all native Evennia channels and your listening status.
+
+    Usage:
+      channels
+    """
+
+    key = "channels"
+    aliases = ["chanlist"]
+    locks = "cmd:all()"
+    help_category = "Communication"
+
+    def func(self):
+        caller = self.caller
+        ch_mod.ensure_default_channels()
+        chans = list(ChannelDB.objects.all().order_by("db_key"))
+        lines = ["|w=== Realm Channels ===|n"]
+        for chan in chans:
+            connected = chan.has_connection(caller)
+            muted = ch_mod.is_muted(chan, caller)
+            status = "|gON|n" if (connected and not muted) else ("|yMUTED|n" if muted else "|xOFF|n")
+            aliases = ", ".join(chan.aliases.all())
+            alias_str = " (%s)" % aliases if aliases else ""
+            desc = chan.db.desc or ""
+            lines.append("  %-10s%-14s [%s]  %s" % (chan.key, alias_str, status, desc))
+        lines.append("Use |w<channel> <msg>|n, |w<channel> off|n, |w<channel> on|n, or |wchannel/mute <name>|n.")
+        caller.msg("\n".join(lines))
+
+
+class CmdHolmChannel(EvenniaCmdChannel):
+    """Evennia native channel management command (channel/mute, channel/unmute, channel/list, etc.)."""
+
+    key = "channel"
+    aliases = ["chan"]
+    locks = "cmd:all()"
+    help_category = "Communication"
+
+
+def chat_commands():
+    return [
+        CmdPublic(),
+        CmdNewbie(),
+        CmdTrade(),
+        CmdChat(),
+        CmdPlaqueChannel(),
+        CmdChannels(),
+        CmdHolmChannel(),
+    ]

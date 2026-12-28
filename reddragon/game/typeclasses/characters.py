@@ -2,6 +2,7 @@
 Characters for HOLM.
 """
 
+from evennia.contrib.game_systems.cooldowns import CooldownHandler
 from evennia.contrib.rpg.buffs import BuffHandler
 from evennia.objects.objects import DefaultCharacter
 from evennia.utils import lazy_property
@@ -39,6 +40,12 @@ class Character(DefaultCharacter):
             self.home = room
         self.aliases.add("me")
         self.aliases.add("self")
+        try:
+            from world.channels import subscribe_to_default_channels
+
+            subscribe_to_default_channels(self)
+        except Exception:
+            pass
 
     def msg(self, text=None, from_obj=None, session=None, options=None, **kwargs):
         try:
@@ -68,9 +75,27 @@ class Character(DefaultCharacter):
             pass
         return super().msg(text=text, from_obj=from_obj, session=session, options=options, **kwargs)
 
+    def at_pre_channel_msg(self, message, channel, senders=None, **kwargs):
+        prefix = channel.channel_prefix() if hasattr(channel, "channel_prefix") else ("[%s] " % channel.key)
+        sender_str = ""
+        if senders:
+            names = [getattr(s, "key", str(s)) for s in senders]
+            sender_str = "%s: " % ", ".join(names)
+        return "%s%s%s" % (prefix, sender_str, message)
+
+    def channel_msg(self, message, channel, senders=None, **kwargs):
+        self.msg(text=(message, {"type": "channel", "channel": channel.key}))
+
+    def at_post_channel_msg(self, message, channel, senders=None, **kwargs):
+        pass
+
     @lazy_property
     def buffs(self) -> BuffHandler:
         return BuffHandler(self)
+
+    @lazy_property
+    def cooldowns(self) -> CooldownHandler:
+        return CooldownHandler(self)
 
     def execute_cmd(self, raw_string="", session=None, **kwargs):
         try:
@@ -181,6 +206,12 @@ class Character(DefaultCharacter):
         except Exception:
             pass
         try:
+            from world.channels import subscribe_to_default_channels
+
+            subscribe_to_default_channels(self)
+        except Exception:
+            pass
+        try:
             from world import races as R
 
             R.ensure_race(self)
@@ -191,6 +222,16 @@ class Character(DefaultCharacter):
             pass
 
     def move_to(self, destination, quiet=False, move_type="move", **kwargs):
+        if move_type == "traverse" and destination is not None:
+            try:
+                from world import consequences
+
+                banned, ban_msg = consequences.check_premises_ban(self, destination)
+                if banned:
+                    self.msg(ban_msg)
+                    return False
+            except Exception:
+                pass
         # Walking through an exit shows the brief room view (name, exits, contents).
         brief = move_type == "traverse"
         if brief:

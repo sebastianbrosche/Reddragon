@@ -48,6 +48,11 @@ class CmdReddragonNoMatch(default_cmds.MuxCommand):
         character = caller
         if not hasattr(caller, "contents_get"):
             character = getattr(self, "character", None) or caller
+        text = raw.strip()
+        if text.isdigit():
+            from commands.races import route_gnosis_pick
+            if route_gnosis_pick(character, text):
+                return
         if _try_bare_race_pick(character, raw):
             return
         try:

@@ -40,4 +40,23 @@ def cmdparser(raw_string, cmdset, caller, match_index=None, **kwargs):
         from evennia.utils import logger
 
         logger.log_trace()
-    return default_cmdparser(raw_string, cmdset, caller, match_index=match_index, **kwargs)
+    matches = default_cmdparser(raw_string, cmdset, caller, match_index=match_index, **kwargs)
+    # Newbie area gates have both a return exit and a return command.
+    # Both lead back to Gnosis's Shrine, so prefer the exit.
+    if len(matches) > 1 and match_index is None and character is not None:
+        loc = getattr(character, "location", None)
+        if (
+            loc is not None
+            and getattr(loc.db, "has_gnosis_return_portal", False)
+            and (raw_string or "").strip().lower() in ("portal", "return")
+        ):
+            from evennia.objects.objects import ExitCommand
+            exits = [
+                m for m in matches
+                if isinstance(m[2], ExitCommand)
+                and getattr(m[2].obj, "destination", None) is not None
+                and m[2].obj.destination.tags.has("gnosis_shrine", category="gnosis_newbie")
+            ]
+            if len(exits) == 1:
+                return exits
+    return matches

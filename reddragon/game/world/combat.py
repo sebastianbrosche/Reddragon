@@ -213,9 +213,12 @@ def player_damage_range(char):
     except Exception:
         stat_bonus = 0
 
+    # Calibrated so a 20-damage critical hit is a Level 40 to 50 milestone.
+    # Early-game Level 1-10 normal hits sit around 1 to 4 (1 to 3 for bare-handed Kobolds).
+    soft_stat = max(-1, min(3, stat_bonus // 2))
     if bonus == 0 and unarmed_skill <= 0:
-        low = 1 + (level - 1) // 4
-        high = 3 + (level - 1) // 3
+        low = 1 + (level - 1) // 14
+        high = 3 + (level - 1) // 8
         size_pen = 0
         try:
             from world import races as _races
@@ -224,14 +227,15 @@ def player_damage_range(char):
                 size_pen = -1
         except Exception:
             pass
-        low = max(1, low + stat_bonus + (size_pen if low > 1 else 0))
-        high = max(low + 1 if level >= 2 else low, high + stat_bonus + size_pen)
+        low = max(1, low + soft_stat + (size_pen if low > 1 else 0))
+        high = max(low + (1 if level >= 4 else 0), high + soft_stat + size_pen)
         return low, max(low, high)
 
-    low = level + (bonus // 2)
-    high = 2 + level + bonus
-    low = max(1, low + stat_bonus)
-    return low, max(low, high + stat_bonus)
+    low = 1 + (level - 1) // 7 + (bonus // 4)
+    high = 3 + (level - 1) // 5 + (bonus // 2)
+    low = max(1, low + soft_stat)
+    high = max(low, high + soft_stat)
+    return low, high
 
 
 def _trained_skill_pct(char, *names):
@@ -288,12 +292,14 @@ def player_swing_count(char, rng=None):
 
 
 def player_crit_mult(char):
-    """Critical strike multiplier, toned down at Level 1 so newbies do not burst mobs."""
+    """Critical strike multiplier, scaled so 20-damage crits are a Level 40-50 milestone."""
     level = max(1, int(getattr(char.db, "level", 1) or 1))
-    if level <= 2:
+    if level <= 10:
         return 1.5
-    if level <= 4:
-        return 1.75
+    if level <= 25:
+        return 1.65
+    if level <= 39:
+        return 1.8
     return 2.0
 
 
@@ -393,6 +399,7 @@ def stop_combat(char, message=None, keep_queue=False):
     char.ndb.darwin_notice_seen = set()
     if not keep_queue:
         char.ndb.combat_queue = []
+        char.ndb.engaged_mobs = []
     if message:
         char.msg(message)
 
@@ -416,9 +423,44 @@ def start_multi_combat(char, targets, announce=True, engage_all=False):
     if engage_all and len(valid) > 1 and announce:
         char.msg("|cYou charge into the fray against %d foes!|n" % len(valid))
     start_combat(char, valid[0], announce=announce)
-    if len(valid) > 1:
+    if engage_all:
+        char.ndb.engaged_mobs = list(valid)
+        if len(valid) > 1:
+            char.ndb.combat_queue = list(valid[1:])
+            char.msg("|YYou engage all %d foes at once: %s!|n" % (
+                len(valid), ", ".join(t.tier_name() for t in valid)
+            ))
+    elif len(valid) > 1:
+        char.ndb.engaged_mobs = [valid[0]]
         char.ndb.combat_queue = list(valid[1:])
         char.msg("Engaged next: %s." % ", ".join(t.tier_name() for t in valid[1:]))
+
+
+def engage_additional_mob(char, mob):
+    """Add an aggressive mob into a player's active multi-enemy fight."""
+    if char is None or mob is None:
+        return False
+    if getattr(char.ndb, "combat_target", None) is None:
+        start_combat(char, mob, announce=False)
+        return True
+    engaged = list(getattr(char.ndb, "engaged_mobs", None) or [char.ndb.combat_target])
+    if mob not in engaged:
+        engaged.append(mob)
+    char.ndb.engaged_mobs = engaged
+    return True
+
+
+def is_clumsy_swarm_mob(mob):
+    """Return True if mob is low-level (L1-5) or clumsy and can friendly-fire in a swarm."""
+    if mob is None:
+        return False
+    db = getattr(mob, "db", None)
+    if db is not None and bool(getattr(db, "disciplined", False)):
+        return False
+    if db is not None and bool(getattr(db, "clumsy", False)):
+        return True
+    lvl = int(getattr(db, "level", 1) or 1) if db is not None else 1
+    return lvl <= 5
 
 
 def start_combat(char, target, announce=True):
@@ -442,7 +484,7 @@ def start_combat(char, target, announce=True):
     char.ndb.combat_target = target
     char.ndb.combat_round = 0
     if announce:
-        opener_line = _cp.format_attack_opener(target)
+        opener_line = _cp.format_attack_opener(target, player=char)
         char.msg("|c%s|n" % opener_line)
         if char.location:
             char.location.msg_contents("%s attacks %s!" % (char.key, opener_name), exclude=[char])
@@ -759,7 +801,7 @@ def _player_attacks(char, target, s, room_out=None):
     return lines, hits
 
 
-def _monster_attacks(char, target, s, room_out=None):
+def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed=None):
     lines = []
     hits = 0
     low, high = int(target.db.dmg_min or 1), int(target.db.dmg_max or 2)
@@ -787,14 +829,31 @@ def _monster_attacks(char, target, s, room_out=None):
             dodge_top = stat_engine.dodge_chance(char)
         except Exception:
             dodge_top = 0.28
-        if roll < 0.15:
+        peers = [
+            m for m in (all_engaged or ())
+            if m is not target and is_monster(m) and m.location == char.location and int(m.db.hp or 0) > 0
+        ]
+        clumsy_swarm = bool(peers) and is_clumsy_swarm_mob(target)
+        crowding_pen = min(0.25, 0.10 + 0.05 * max(0, len(peers) - 1)) if clumsy_swarm else 0.0
+        if roll < 0.15 + crowding_pen:
+            if clumsy_swarm and random.random() < 0.22:
+                victim = random.choice(peers)
+                ff_dmg = max(1, random.randint(max(1, low), max(1, high)))
+                victim.db.hp = max(0, int(victim.db.hp or 0) - ff_dmg)
+                ff_line = combat_prose.format_swarm_friendly_fire(target, victim, dmg=ff_dmg)
+                lines.append("|y%s|n" % ff_line)
+                if room_out is not None:
+                    room_out.append(ff_line)
+                if int(victim.db.hp or 0) <= 0 and ff_killed is not None and victim not in ff_killed:
+                    ff_killed.append(victim)
+                continue
             p_miss, r_miss = combat_prose.format_monster_miss(target, defender_name=char.key)
             lines.append(p_miss)
             if room_out is not None:
                 room_out.append(r_miss)
             continue
-        if roll < dodge_top + extra_dodge + _ach_dodge(char):
-            p_dodge, r_dodge = combat_prose.format_player_dodge(target, defender_name=char.key)
+        if roll < dodge_top + extra_dodge + _ach_dodge(char) + crowding_pen:
+            p_dodge, r_dodge = combat_prose.format_player_dodge(target, defender_name=char.key, defender=char)
             lines.append(p_dodge)
             if room_out is not None:
                 room_out.append(r_dodge)
@@ -898,7 +957,29 @@ def _combat_round(char):
     room_lines = []
     p_lines, p_hits = _player_attacks(char, target, s, room_out=room_lines)
     dead = int(target.db.hp) <= 0
-    m_lines, m_hits = ([], 0) if dead else _monster_attacks(char, target, s, room_out=room_lines)
+
+    engaged_raw = list(getattr(char.ndb, "engaged_mobs", None) or [target])
+    if target not in engaged_raw:
+        engaged_raw.insert(0, target)
+    alive_engaged = [
+        m for m in engaged_raw
+        if is_monster(m) and m.location == char.location and int(m.db.hp or 0) > 0
+    ]
+    char.ndb.engaged_mobs = alive_engaged
+
+    m_lines = []
+    m_hits = 0
+    ff_killed = []
+    for mob in list(alive_engaged):
+        if int(char.db.hp) <= 0:
+            break
+        if int(mob.db.hp or 0) <= 0:
+            continue
+        ml, mh = _monster_attacks(
+            char, mob, s, room_out=room_lines, all_engaged=alive_engaged, ff_killed=ff_killed
+        )
+        m_lines.extend(ml)
+        m_hits += mh
 
     from world import combat_prose
     short_name = combat_prose.short_combat_name(target)
@@ -920,6 +1001,9 @@ def _combat_round(char):
     if room_lines and char.location:
         char.location.msg_contents("\n".join(room_lines), exclude=[char])
 
+    for victim in ff_killed:
+        if victim is not target:
+            monster_died(char, victim, keep_engaged=True)
     if dead:
         monster_died(char, target)
         return
@@ -943,7 +1027,7 @@ def _combat_round(char):
         player_died(char, target)
 
 
-def monster_died(char, target):
+def monster_died(char, target, keep_engaged=False):
     from world import monsters
 
     if getattr(target.db, "city_guard", False):
@@ -953,7 +1037,8 @@ def monster_died(char, target):
         char.msg("%s beats you back and returns to watch, shield raised." % target.key)
         return
 
-    stop_combat(char, keep_queue=True)
+    if not keep_engaged:
+        stop_combat(char, keep_queue=True)
     room = target.location
     name = target.tier_name()
     char.msg("|Y%s falls to the ground DEAD!|n" % name.capitalize())
@@ -1079,7 +1164,6 @@ def monster_died(char, target):
         from evennia.utils import logger
         logger.log_trace()
     if corpse is not None:
-        char.msg("The lifeless body of %s lies on the ground." % (corpse.db.short_name or name))
         try:
             from world import corpse_ecosystem
             corpse_ecosystem.after_kill(char, corpse)
@@ -1102,17 +1186,32 @@ def monster_died(char, target):
             "Visit Achman east of the Adventurers' Guild Entrance and type: |wadvance|n"
             % (int(char.db.xp), need, cur_level + 1)
         )
-    # Multi-target kill: automatically engage the next queued target in the room.
-    queue = list(getattr(char.ndb, "combat_queue", None) or [])
-    if queue and char.location:
-        alive_queue = [m for m in queue if is_monster(m) and m.location == char.location and int(m.db.hp or 0) > 0]
-        if alive_queue:
-            nxt = alive_queue[0]
-            rest = alive_queue[1:]
+    # Multi-target kill: keep remaining engaged mobs fighting and switch focus cleanly.
+    engaged = [
+        m for m in (getattr(char.ndb, "engaged_mobs", None) or [])
+        if m is not target and is_monster(m) and m.location == char.location and int(m.db.hp or 0) > 0
+    ]
+    char.ndb.engaged_mobs = engaged
+    if not keep_engaged:
+        if engaged:
+            nxt = engaged[0]
             start_combat(char, nxt, announce=True)
-            char.ndb.combat_queue = rest
+            char.ndb.engaged_mobs = engaged
+            char.ndb.combat_queue = list(engaged[1:])
         else:
-            char.ndb.combat_queue = []
+            queue = list(getattr(char.ndb, "combat_queue", None) or [])
+            if queue and char.location:
+                alive_queue = [
+                    m for m in queue
+                    if m is not target and is_monster(m) and m.location == char.location and int(m.db.hp or 0) > 0
+                ]
+                if alive_queue:
+                    nxt = alive_queue[0]
+                    rest = alive_queue[1:]
+                    start_combat(char, nxt, announce=True)
+                    char.ndb.combat_queue = rest
+                else:
+                    char.ndb.combat_queue = []
     return delay, level
 
 

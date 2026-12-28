@@ -701,14 +701,19 @@ def schedule_rise(corpse, rng=None):
     return corpse.db.rise_at
 
 
-def _risen_name(corpse):
+UNDEAD_REANIMATE_PREFIXES = ("zombie", "ghoul", "ghostly", "skeletal", "undead")
+
+
+def _risen_name(corpse, rng=None):
+    rng = rng or random
     short = str(getattr(corpse.db, "short_name", None) or corpse.key or "corpse")
     short = short.replace("corpse of ", "").strip()
     words = short.split()
     noun = words[-1].lower() if words else "corpse"
-    if noun in ("zombie", "skeleton", "undead"):
-        return "shambling zombie"
-    return "risen %s" % noun
+    if noun in ("zombie", "skeleton", "undead", "ghoul", "ghost"):
+        return rng.choice(("shambling zombie", "restless ghoul", "skeletal husk"))
+    prefix = rng.choice(UNDEAD_REANIMATE_PREFIXES)
+    return "%s %s" % (prefix, noun)
 
 
 def reanimate_corpse(corpse):
@@ -723,7 +728,9 @@ def reanimate_corpse(corpse):
     xp = max(25, min(RISEN_XP_CAP, base_xp))
     hp = max(8, min(60, 10 + 4 * level))
     mob = create_object("typeclasses.monsters.Monster", key=name, location=room)
-    mob.aliases.add("risen")
+    prefix_word = name.split()[0].lower()
+    mob.aliases.add(prefix_word)
+    mob.aliases.add("zombie")
     mob.aliases.add("undead")
     mob.aliases.add(name.split()[-1])
     mob.db.short_name = name
@@ -748,30 +755,42 @@ def reanimate_corpse(corpse):
     corpse.delete()
     room.msg_contents("The corpse twitches and rises as a %s!" % name)
     for obj in list(room.contents):
-        if getattr(obj, "has_account", False) and obj.location == room:
-            aggro_attack(mob, obj)
-            break
+        is_player = (not getattr(obj.db, "is_monster", False)) and (
+            bool(getattr(obj, "has_account", False))
+            or bool(getattr(obj, "account", None))
+            or (
+                hasattr(obj, "is_typeclass")
+                and obj.is_typeclass("typeclasses.characters.Character")
+            )
+        )
+        if is_player and obj.location == room:
+            if aggro_attack(mob, obj):
+                break
     return mob
 
 
 def aggro_attack(mob, char):
-    """A reanimated undead starts the fight with a player."""
+    """A reanimated undead immediately attacks a player (joining combat if they are already fighting)."""
     from world import combat
 
     if mob is None or char is None or mob.location != char.location:
         return False
     if int(getattr(mob.db, "hp", 0) or 0) <= 0:
         return False
-    if getattr(char.ndb, "combat_target", None) is not None:
-        return False
     char.msg("|rThe %s lurches at you!|n" % (mob.db.short_name or mob.key))
+    if getattr(char.ndb, "combat_target", None) is not None:
+        if hasattr(combat, "engage_additional_mob"):
+            combat.engage_additional_mob(char, mob)
+        return True
     combat.start_combat(char, mob, announce=False)
     return True
 
 
 def check_aggro_on_enter(char, room):
     """Called when a player enters a room: reanimated undead attack on sight."""
-    if room is None or char is None or not getattr(char, "has_account", False):
+    if room is None or char is None:
+        return False
+    if getattr(char.db, "is_monster", False):
         return False
     for obj in list(room.contents):
         if getattr(obj.db, "is_reanimated", False) and getattr(obj.db, "aggro", False):

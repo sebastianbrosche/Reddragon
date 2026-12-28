@@ -65,15 +65,15 @@ _UNARMED_DEVASTATE = [
     "demolish", "mangle", "ravage", "suplex", "body slam",
     "hip toss", "tornado kick", "flying knee", "spinning heel kick", "axe kick",
     "superman punch", "overhand right", "pile-drive", "dropkick", "haymaker",
-    "crushing roundhouse", "thunder-clap",
+    "meteor kick", "dragon uppercut",
 ]
 
 _UNARMED_ANNIHILATE = [
     "annihilate", "atomize", "vaporize", "unmake", "flatten",
     "launch skyward", "erase", "splatter", "suplex", "body slam",
     "tornado kick", "flying knee", "spinning heel kick", "axe kick", "superman punch",
-    "pile-drive", "dropkick", "crushing roundhouse", "devastate", "obliterate",
-    "demolish", "thunder-clap",
+    "pile-drive", "dropkick", "spinning axe kick", "devastate", "obliterate",
+    "demolish", "meteor kick",
 ]
 
 # Tier 1: dmg == 1
@@ -249,12 +249,14 @@ TINY_CRITTER_WORDS = (
 )
 
 TINY_CRITTER_OPENERS = (
-    "How brave of you.",
+    "Really?!",
+    "I wonder why you're the first.",
+    "How brave of you?!",
     "Truly, a hero of legend.",
     "The bards will omit this verse.",
     "Pick on someone your own gram weight.",
     "Valenholm sleeps safer tonight.",
-    "A titanic clash for the history books.",
+    "A titanic clash for the history books?!",
     "Truly fearless. It weighs almost nothing.",
     "Bold of you to challenge such a colossus.",
     "Surely songs will be sung of this.",
@@ -262,17 +264,183 @@ TINY_CRITTER_OPENERS = (
     "The tavern crowd will pretend not to know you.",
     "A daring strike against a pocket-sized foe.",
     "Careful, it might sneeze on your boot.",
-    "Peak heroism right here.",
-    "A fearless warrior meets a tiny menace.",
+    "Peak heroism right here?!",
     "You really woke up and chose bullying.",
     "High Sovereign Valen is slow-clapping.",
     "Somewhere, a real dragon yawns.",
     "An epic duel of questionable dignity.",
     "Truly, no critter is safe around you.",
-    "You step up to a foe shorter than your ankle.",
     "History will politely look the other way.",
     "A masterclass in punching down.",
     "Nothing says champion like picking on tiny wildlife.",
+    "Are you sure you can handle that?!",
+    "Bold move. Nobody else dared, obviously.",
+)
+
+# 24-line disappointed-monster miss/fumble pool (single-row, <= 36-friendly where possible).
+DISAPPOINTED_MISS_LINES = (
+    ("Even {D} looks disappointed as you wildly miss.", "Even {D} looks disappointed as {A} wildly misses."),
+    ("Even {D} is disappointed at your pathetic failure.", "Even {D} is disappointed at {A}'s pathetic failure."),
+    ("Even {D} sighs as you fumble your attack.", "Even {D} sighs as {A} fumbles the attack."),
+    ("Even {D} looks embarrassed for you as you miss.", "Even {D} looks embarrassed as {A} misses."),
+    ("{D} stares in disbelief as you whiff completely.", "{D} stares in disbelief as {A} whiffs completely."),
+    ("Even {D} shakes its head at that pathetic swing.", "Even {D} shakes its head at {A}'s swing."),
+    ("Even {D} expected better than that wild miss.", "Even {D} expected better than {A}'s miss."),
+    ("{D} blinks slowly as you hit nothing at all.", "{D} blinks slowly as {A} hits nothing."),
+    ("Even {D} looks bored by your clumsy fumble.", "Even {D} looks bored by {A}'s fumble."),
+    ("Even {D} feels sorry for you after that miss.", "Even {D} feels sorry for {A} after that miss."),
+    ("{D} yawns loudly as your attack sails wide.", "{D} yawns loudly as {A}'s attack sails wide."),
+    ("Even {D} is judging your footwork right now.", "Even {D} is judging {A}'s footwork."),
+    ("Even {D} looks let down by that sad swing.", "Even {D} looks let down by {A}'s swing."),
+    ("{D} tilts its head at your terrible aim.", "{D} tilts its head at {A}'s aim."),
+    ("Even {D} seems offended by how badly you missed.", "Even {D} seems offended by {A}'s miss."),
+    ("Even {D} winces out of secondhand shame.", "Even {D} winces out of secondhand shame."),
+    ("{D} does not even flinch as you whiff past it.", "{D} does not even flinch as {A} whiffs."),
+    ("Even {D} thought you would at least come close.", "Even {D} thought {A} would come close."),
+    ("Even {D} looks mildly depressed by your form.", "Even {D} looks depressed by {A}'s form."),
+    ("{D} watches your wild miss with quiet pity.", "{D} watches {A}'s miss with quiet pity."),
+    ("Even {D} is unimpressed by your flailing.", "Even {D} is unimpressed by {A}'s flailing."),
+    ("Even {D} stops bracing when it sees your swing.", "Even {D} stops bracing at {A}'s swing."),
+    ("{D} looks genuinely concerned for your training.", "{D} looks concerned for {A}'s training."),
+    ("Even {D} wonders how you missed from here.", "Even {D} wonders how {A} missed from here."),
+)
+
+# 24-line affectionate 1-2 damage graze pool (single-row).
+AFFECTIONATE_GRAZE_LINES = (
+    "You pet {D}. Be serious.",
+    "You stroke {D}. Be serious.",
+    "You gently pet {D}. Be serious.",
+    "You give {D} a polite pat. Be serious.",
+    "You stroke {D}. Are we fighting or dating?",
+    "You softly boop {D}. Be serious.",
+    "You give {D} a friendly tap. Be serious.",
+    "You lightly ruffle {D}. Be serious.",
+    "You affectionately nudge {D}. Be serious.",
+    "You pat {D} on the head. Be serious.",
+    "You brush past {D} tenderly. Be serious.",
+    "You offer {D} a gentle poke. Be serious.",
+    "You tickle {D} by mistake. Be serious.",
+    "You caress {D} with zero malice. Be serious.",
+    "You give {D} a timid high-five. Be serious.",
+    "You lightly dust off {D}. Be serious.",
+    "You tap {D} like checking ripe fruit. Be serious.",
+    "You give {D} a reassuring pat. Be serious.",
+    "You softly graze {D}. Be serious.",
+    "You give {D} a polite little shove. Be serious.",
+    "You gently prod {D}. Are you even mad?",
+    "You give {D} a tiny love tap. Be serious.",
+    "You barely tickle {D}. Be serious.",
+    "You pat {D} like a stray puppy. Be serious.",
+)
+
+# 24-line underwater player dodge pool (ZERO dry-land verbs, names {attack}).
+UNDERWATER_PLAYER_DODGE_LINES = (
+    ("You glide aside past {attack}.", "{D} glides aside past {attack}."),
+    ("You kick backward through the current past {attack}.", "{D} kicks backward through the current past {attack}."),
+    ("You twist aside in a swirl of bubbles from {attack}.", "{D} twists aside in a swirl of bubbles from {attack}."),
+    ("You drift clear of {attack}.", "{D} drifts clear of {attack}."),
+    ("You dive below {attack} cleanly.", "{D} dives below {attack} cleanly."),
+    ("You roll through the current past {attack}.", "{D} rolls through the current past {attack}."),
+    ("You bank sideways away from {attack}.", "{D} banks sideways away from {attack}."),
+    ("You tuck and slip under {attack}.", "{D} tucks and slips under {attack}."),
+    ("You fin backward out of {attack}'s reach.", "{D} fins backward out of {attack}'s reach."),
+    ("You dart sideways through the kelp past {attack}.", "{D} darts sideways past {attack}."),
+    ("You rise cleanly above {attack}.", "{D} rises cleanly above {attack}."),
+    ("You corkscrew away from {attack}.", "{D} corkscrews away from {attack}."),
+    ("You float calmly clear of {attack}.", "{D} floats calmly clear of {attack}."),
+    ("You swim wide around {attack}.", "{D} swims wide around {attack}."),
+    ("You sink beneath {attack} in a trail of bubbles.", "{D} sinks beneath {attack}."),
+    ("You veer smoothly past {attack}.", "{D} veers smoothly past {attack}."),
+    ("You ride the swell clear of {attack}.", "{D} rides the swell clear of {attack}."),
+    ("You sweep sideways out of {attack}'s path.", "{D} sweeps sideways out of {attack}'s path."),
+    ("You curl through the tide past {attack}.", "{D} curls through the tide past {attack}."),
+    ("You slip through the undertow away from {attack}.", "{D} slips through the undertow away from {attack}."),
+    ("You paddle clear of {attack} just in time.", "{D} paddles clear of {attack}."),
+    ("You angle downward beneath {attack}.", "{D} angles downward beneath {attack}."),
+    ("You sway with the current past {attack}.", "{D} sways with the current past {attack}."),
+    ("You kick upward cleanly over {attack}.", "{D} kicks upward cleanly over {attack}."),
+)
+
+# 24-line underwater mob dodge pool (ZERO dry-land verbs, names {attack}).
+UNDERWATER_MOB_DODGE_LINES = (
+    ("{D} glides aside past {attack}.", "{D} glides aside past {A}'s attack."),
+    ("{D} darts through the current past {attack}.", "{D} darts through the current past {A}'s attack."),
+    ("{D} twists away in a swirl of bubbles from {attack}.", "{D} twists away in bubbles from {A}'s attack."),
+    ("{D} drifts clear of {attack}.", "{D} drifts clear of {A}'s attack."),
+    ("{D} dives beneath {attack}.", "{D} dives beneath {A}'s attack."),
+    ("{D} banks sideways past {attack}.", "{D} banks sideways past {A}'s attack."),
+    ("{D} slips cleanly under {attack}.", "{D} slips cleanly under {A}'s attack."),
+    ("{D} rolls through the water past {attack}.", "{D} rolls through the water past {A}'s attack."),
+    ("{D} rises swiftly above {attack}.", "{D} rises swiftly above {A}'s attack."),
+    ("{D} corkscrews clear of {attack}.", "{D} corkscrews clear of {A}'s attack."),
+    ("{D} floats calmly out of {attack}'s path.", "{D} floats calmly out of {A}'s path."),
+    ("{D} swims wide around {attack}.", "{D} swims wide around {A}'s attack."),
+    ("{D} sinks beneath {attack} in a cloud of bubbles.", "{D} sinks beneath {A}'s attack."),
+    ("{D} veers smoothly past {attack}.", "{D} veers smoothly past {A}'s attack."),
+    ("{D} rides the current clear of {attack}.", "{D} rides the current clear of {A}'s attack."),
+    ("{D} sweeps sideways away from {attack}.", "{D} sweeps sideways away from {A}'s attack."),
+    ("{D} curls through the tide past {attack}.", "{D} curls through the tide past {A}'s attack."),
+    ("{D} slips through the undertow from {attack}.", "{D} slips through the undertow from {A}'s attack."),
+    ("{D} flicks its tail and clears {attack}.", "{D} flicks its tail and clears {A}'s attack."),
+    ("{D} angles downward beneath {attack}.", "{D} angles downward beneath {A}'s attack."),
+    ("{D} sways with the swell past {attack}.", "{D} sways with the swell past {A}'s attack."),
+    ("{D} shoots upward cleanly over {attack}.", "{D} shoots upward cleanly over {A}'s attack."),
+    ("{D} weaves through the current past {attack}.", "{D} weaves through the current past {A}'s attack."),
+    ("{D} ghosts sideways through the water past {attack}.", "{D} ghosts sideways past {A}'s attack."),
+)
+
+# Locomotion-specific mob dodge pools so winged/scuttle/ooze creatures never hop.
+WINGED_MOB_DODGE_LINES = (
+    ("{D} flutters aside past {attack}.", "{D} flutters aside past {A}'s attack."),
+    ("{D} swoops clear of {attack}.", "{D} swoops clear of {A}'s attack."),
+    ("{D} banks sharply away from {attack}.", "{D} banks sharply away from {A}'s attack."),
+    ("{D} veers aloft past {attack}.", "{D} veers aloft past {A}'s attack."),
+    ("{D} darts overhead, dodging {attack}.", "{D} darts overhead, dodging {A}'s attack."),
+    ("{D} dips cleanly under {attack}.", "{D} dips cleanly under {A}'s attack."),
+    ("{D} zigzags through the air past {attack}.", "{D} zigzags past {A}'s attack."),
+    ("{D} beats its wings and clears {attack}.", "{D} beats its wings and clears {A}'s attack."),
+)
+
+SCUTTLE_MOB_DODGE_LINES = (
+    ("{D} scuttles sideways past {attack}.", "{D} scuttles sideways past {A}'s attack."),
+    ("{D} skitters clear of {attack}.", "{D} skitters clear of {A}'s attack."),
+    ("{D} scrambles under {attack}.", "{D} scrambles under {A}'s attack."),
+    ("{D} sidles rapidly away from {attack}.", "{D} sidles rapidly away from {A}'s attack."),
+)
+
+OOZE_MOB_DODGE_LINES = (
+    ("{D} oozes flat beneath {attack}.", "{D} oozes flat beneath {A}'s attack."),
+    ("{D} squelches aside past {attack}.", "{D} squelches aside past {A}'s attack."),
+    ("{D} wobbles cleanly out of {attack}'s path.", "{D} wobbles out of {A}'s path."),
+    ("{D} quivers sideways past {attack}.", "{D} quivers sideways past {A}'s attack."),
+)
+
+# 24-line low-level mob swarm friendly-fire pool (single-row).
+SWARM_FRIENDLY_FIRE_LINES = (
+    "{A} lunges at you and accidentally clips {B} instead!",
+    "{A} swings wildly at you and smacks {B} right in the face!",
+    "{A} trips over {B} and nails {B} in the confusion!",
+    "{A} crowds in too close and whacks {B} instead of you!",
+    "{A} misses you completely and slams straight into {B}!",
+    "{A} tries to flank you and collides hard with {B}!",
+    "{A} overreaches at you and catches {B} across the flank!",
+    "{A} stumbles in the scrum and hits {B} by mistake!",
+    "{A} elbows {B} out of the way and wounds {B} in the process!",
+    "{A} swings blindly in the crowd and clobbers {B}!",
+    "{A} aims for your shins and tags {B} instead!",
+    "{A} rushes in clumsily and knocks into {B}!",
+    "{A} gets tangled with {B} and lands a blow on {B}!",
+    "{A} whiffs past your ribs and connects squarely with {B}!",
+    "{A} dives at you and accidentally mauls {B}!",
+    "{A} loses track of you in the pileup and strikes {B}!",
+    "{A} slips on its own feet and crashes into {B}!",
+    "{A} throws a desperate strike that lands right on {B}!",
+    "{A} tries to cut you off and clips {B} hard!",
+    "{A} gets in {B}'s way and ends up bruising {B}!",
+    "{A} flails wildly in the swarm and tags {B}!",
+    "{A} lunges past your shoulder and hits {B} instead!",
+    "{A} misjudges the spacing and wallops {B}!",
+    "{A} blunders through the pack and strikes {B} by accident!",
 )
 
 # 24-line attack-named dodge pool when the PLAYER dodges an enemy attack.
@@ -460,7 +628,13 @@ def short_combat_name(target):
     try:
         if target.attributes.get("proper_name"):
             raw = str(getattr(target.db, "short_name", None) or target.key or "foe").strip()
-            return raw.split()[0] if raw else "foe"
+            low = raw.lower()
+            for art in _ARTICLES:
+                if low.startswith(art):
+                    raw = raw[len(art):].strip()
+                    break
+            words = raw.split()
+            return words[0] if words else "foe"
     except Exception:
         pass
     raw = ""
@@ -522,11 +696,20 @@ def is_tiny_critter(target):
     return False
 
 
-def format_attack_opener(target, rng=None, force_quip=False):
-    """Return the player's attack-start line, with snarky quip for tiny critters."""
+def format_attack_opener(target, rng=None, force_quip=False, player=None):
+    """Return the player's attack-start line, with snarky quip for tiny or low-level critters."""
     rng = rng or random
     name = short_attack_name(target)
-    if is_tiny_critter(target) and (force_quip or rng.random() < 0.80):
+    overleveled = False
+    if player is not None and target is not None:
+        try:
+            plvl = int(getattr(player.db, "level", 1) or 1)
+            tlvl = int(getattr(target.db, "level", 1) or 1)
+            if plvl - tlvl >= 3:
+                overleveled = True
+        except Exception:
+            pass
+    if (is_tiny_critter(target) or overleveled) and (force_quip or rng.random() < 0.80):
         quip = rng.choice(TINY_CRITTER_OPENERS)
         return "You attack %s! %s" % (name, quip)
     return "You attack %s!" % name
@@ -656,6 +839,51 @@ def possessive(name):
     return name + ("'" if name.endswith("s") else "'s")
 
 
+
+NOUN_PHRASE_STRIKES = frozenset({
+    "roundhouse kick", "superman punch", "flying knee", "spinning backfist",
+    "spinning heel kick", "axe kick", "tornado kick", "overhand right",
+    "liver shot", "jumping front kick", "sucker punch", "shin-kick",
+    "haymaker", "spinning elbow", "crescent kick", "wheel kick",
+    "knee strike", "throat chop", "groin kick", "low kick", "calf kick",
+    "palm strike", "snap kick", "body jab", "inside leg kick", "knuckle tap",
+    "shin tap", "open-hand slap", "chin check", "wrist snap", "quick jab",
+    "toe poke", "heel tap", "rib jab", "shoulder tap", "nose flick",
+    "front kick", "side kick", "backfist", "body shot", "shoulder check",
+    "lead hook", "push kick", "lead elbow", "ridge hand", "hammerfist",
+    "thigh kick", "chest kick", "short uppercut", "forearm smash",
+    "hook punch", "palm heel", "bitch slap",
+    "meteor kick", "spinning axe kick", "dragon uppercut", "shattering palm",
+    "cross", "uppercut", "hook",
+})
+
+
+def _indefinite(noun):
+    n = str(noun or "").strip().lower()
+    return "an" if n and n[0] in "aeiou" else "a"
+
+
+def _format_noun_phrase_strike(attacker_name, noun, defender_name, part_str="", rng=None):
+    rng = rng or random
+    art = _indefinite(noun)
+    is_you = str(attacker_name).strip().lower() == "you"
+    templates = (
+        ("land", "lands", "on"),
+        ("drive", "drives", "into"),
+        ("deliver", "delivers", "to"),
+    )
+    choices = list(templates)
+    if str(noun).strip().lower().startswith("snap"):
+        choices = [t for t in choices if t[0] != "snap"]
+    v_you, v_3p, prep = rng.choice(choices)
+    lead = v_you if is_you else v_3p
+    if part_str:
+        return "%s %s %s %s %s %s %s." % (
+            attacker_name, lead, art, noun, prep, possessive(defender_name), part_str
+        )
+    return "%s %s %s %s %s %s." % (attacker_name, lead, art, noun, prep, defender_name)
+
+
 def format_hit_phrase(attacker_name, verb, defender_name, part=None, target=None, rng=None, short=False):
     """Build a grammatically sound, single-row combat hit phrase.
 
@@ -670,7 +898,14 @@ def format_hit_phrase(attacker_name, verb, defender_name, part=None, target=None
     vlow = verb.lower()
     part_str = str(part or "").strip()
 
+    if vlow == "groin kick":
+        reaction = rng.choice(GROIN_KICK_REACTIONS)
+        base = _format_noun_phrase_strike(attacker_name, verb, defender_name, "", rng=rng)
+        return "%s %s" % (base, reaction)
+
     if vlow in WHOLE_BODY_VERBS:
+        if vlow in NOUN_PHRASE_STRIKES:
+            return _format_noun_phrase_strike(attacker_name, verb, defender_name, "", rng=rng)
         return "%s %s %s." % (attacker_name, verb, defender_name)
 
     if target is not None:
@@ -681,13 +916,15 @@ def format_hit_phrase(attacker_name, verb, defender_name, part=None, target=None
                     return anatomy.format_amorphous_hit(
                         attacker_name, verb, defender_name, rng=rng, short=short
                     )
+                if vlow in NOUN_PHRASE_STRIKES:
+                    return _format_noun_phrase_strike(attacker_name, verb, defender_name, "", rng=rng)
                 return "%s %s %s." % (attacker_name, verb, defender_name)
         except Exception:
             pass
 
-    if vlow == "groin kick":
-        reaction = rng.choice(GROIN_KICK_REACTIONS)
-        return "%s %s %s. %s" % (attacker_name, verb, defender_name, reaction)
+    if vlow in NOUN_PHRASE_STRIKES:
+        use_part = "" if (not part_str or vlow in BODY_PART_LOCKED_VERBS or vlow in SELF_LOCATED_VERBS) else part_str
+        return _format_noun_phrase_strike(attacker_name, verb, defender_name, use_part, rng=rng)
 
     if not part_str or vlow in BODY_PART_LOCKED_VERBS or vlow in SELF_LOCATED_VERBS:
         return "%s %s %s." % (attacker_name, verb, defender_name)
@@ -836,20 +1073,75 @@ def format_monster_miss(target, defender_name="you", rng=None):
     return p_tmpl.format(A=short_cap, D="you"), r_tmpl.format(A=short_cap, D=defender_name)
 
 
-def format_player_dodge(attacker, defender_name="You", rng=None):
+def _is_underwater_context(*objs, underwater=False):
+    if underwater:
+        return True
+    for obj in objs:
+        if obj is None:
+            continue
+        loc = getattr(obj, "location", None)
+        db = getattr(loc, "db", None) if loc is not None else None
+        if db is not None and bool(getattr(db, "underwater", False)):
+            return True
+    return False
+
+
+def format_affectionate_graze(target, rng=None):
+    """Return a deadpan 1-2 damage affectionate graze line ('You pet octopus. Be serious.')."""
+    rng = rng or random
+    short = short_combat_name(target)
+    return rng.choice(AFFECTIONATE_GRAZE_LINES).format(D=short)
+
+
+def format_swarm_friendly_fire(attacker_mob, victim_mob, dmg=None, rng=None):
+    """Return a single-row deadpan friendly-fire line when a low-level mob hits another mob."""
+    rng = rng or random
+    a_name = short_combat_name(attacker_mob).capitalize()
+    b_name = short_combat_name(victim_mob)
+    line = rng.choice(SWARM_FRIENDLY_FIRE_LINES).format(A=a_name, B=b_name)
+    if dmg is not None:
+        return "%s (%d)" % (line, int(dmg))
+    return line
+
+
+def format_player_dodge(attacker, defender_name="You", rng=None, defender=None, underwater=False):
     """Return single-row (player_line, room_line) naming the incoming enemy attack."""
     rng = rng or random
     attack = incoming_attack_noun(attacker, rng=rng)
-    p_tmpl, r_tmpl = rng.choice(PLAYER_DODGE_LINES)
+    if _is_underwater_context(attacker, defender, underwater=underwater):
+        p_tmpl, r_tmpl = rng.choice(UNDERWATER_PLAYER_DODGE_LINES)
+    else:
+        p_tmpl, r_tmpl = rng.choice(PLAYER_DODGE_LINES)
     return p_tmpl.format(attack=attack, D="You"), r_tmpl.format(attack=attack, D=defender_name)
 
 
-def format_mob_dodge(target, attacker=None, attacker_name="you", rng=None):
+def format_mob_dodge(target, attacker=None, attacker_name="you", rng=None, underwater=False):
     """Return single-row (player_line, room_line) when a mob dodges the player's attack."""
     rng = rng or random
     short_cap = short_combat_name(target).capitalize()
     attack = incoming_attack_noun(attacker, rng=rng)
-    p_tmpl, r_tmpl = rng.choice(MOB_DODGE_LINES)
+    if _is_underwater_context(target, attacker, underwater=underwater):
+        pool = UNDERWATER_MOB_DODGE_LINES
+    else:
+        style = "walk"
+        try:
+            from world import anatomy
+            style = anatomy.locomotion_style(target)
+        except Exception:
+            pass
+        if style == "winged":
+            pool = WINGED_MOB_DODGE_LINES
+        elif style == "aquatic":
+            pool = UNDERWATER_MOB_DODGE_LINES
+        elif style == "scuttle":
+            pool = SCUTTLE_MOB_DODGE_LINES
+        elif style == "ooze":
+            pool = OOZE_MOB_DODGE_LINES
+        elif style == "hop":
+            pool = MOB_DODGE_LINES
+        else:
+            pool = tuple(pair for pair in MOB_DODGE_LINES if "hop" not in pair[0].lower())
+    p_tmpl, r_tmpl = rng.choice(pool)
     return p_tmpl.format(D=short_cap, attack=attack, A="you"), r_tmpl.format(D=short_cap, attack=attack, A=attacker_name)
 
 

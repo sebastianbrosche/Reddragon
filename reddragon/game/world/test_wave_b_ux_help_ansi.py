@@ -213,23 +213,37 @@ class TestWaveBUxHelpAnsi(EvenniaTest):
     # ------------------------------------------------------------------ 5. Global chat
     def test_global_chat_channel_and_mute(self):
         from commands.chat import CmdChat
+        from world import channels
 
+        channels.subscribe_to_default_channels(self.char1)
+        channels.subscribe_to_default_channels(self.char2)
         got1, got2 = [], []
-        with patch("commands.chat._online_characters", return_value=[self.char1, self.char2]):
-            with patch.object(self.char2, "msg", side_effect=lambda text=None, **kw: got2.append(str(text))):
-                out1 = self._run(CmdChat, "hello world", caller=self.char1)
-                got1.append(out1)
+        c1_id, c2_id = self.char1.id, self.char2.id
 
-        self.assertIn("[chat]", got1[0])
-        self.assertIn("hello world", got1[0])
-        self.assertTrue(any("hello world" in m and "[chat]" in m for m in got2))
+        def _cap(inst, message, channel, **kw):
+            s = str(message)
+            if inst.id == c1_id:
+                got1.append(s)
+            elif inst.id == c2_id:
+                got2.append(s)
 
-        # Mute char2
+        with patch.object(type(self.char1), "channel_msg", autospec=True, side_effect=_cap):
+            cmd = CmdChat()
+            cmd.caller = self.char1
+            cmd.args = "hello world"
+            cmd.func()
+
+        self.assertTrue(any("hello world" in m for m in got1))
+        self.assertTrue(any("hello world" in m for m in got2))
+
+        # Mute char2 on native OOC channel
         self._run(CmdChat, "off", caller=self.char2)
         got2.clear()
-        with patch("commands.chat._online_characters", return_value=[self.char1, self.char2]):
-            with patch.object(self.char2, "msg", side_effect=lambda text=None, **kw: got2.append(str(text))):
-                self._run(CmdChat, "secret ping", caller=self.char1)
+        with patch.object(type(self.char1), "channel_msg", autospec=True, side_effect=_cap):
+            cmd = CmdChat()
+            cmd.caller = self.char1
+            cmd.args = "secret ping"
+            cmd.func()
         self.assertEqual(got2, [])
 
         # Unmute char2

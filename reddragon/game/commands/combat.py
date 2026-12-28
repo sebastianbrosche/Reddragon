@@ -26,6 +26,56 @@ def _room_monsters(caller):
     return mobs
 
 
+GENERIC_KILL_WORDS = frozenset({
+    "monster", "mob", "enemy", "creature", "foe",
+    "someone", "something", "anyone", "anything",
+})
+
+ALL_KILL_WORDS = frozenset({"all", "mobs", "monsters", "enemies", "everything", "everyone"})
+
+EMPTY_LOOT_LINES = (
+    "There is nothing left here to loot.",
+    "Not a single unlooted corpse or stray coin in sight.",
+    "The floor is picked clean. Not even a bent bronze coin.",
+    "You pat the empty air. Zero loot found.",
+    "Nothing to loot here unless you count dust.",
+    "Every pocket in this room is already empty.",
+    "No corpses, no coins, no free lunch.",
+    "You scan the ground with greedy hope and find nothing.",
+    "The room offers zero treasure and mild disappointment.",
+    "Nothing here worth stuffing into your pack.",
+    "If there was loot here, someone beat you to it.",
+    "You check twice. Still nothing to loot.",
+    "Only bare ground and broken dreams here.",
+    "Not a coin, not a trinket, not a fresh corpse.",
+    "Your looting hands find only empty space.",
+    "Zero corpses waiting to be ransacked here.",
+    "You look for spoils and come up empty-handed.",
+    "Nothing left to pillage in this room.",
+    "Clean floor, empty pockets, no loot.",
+    "You rummage around dramatically and find nothing.",
+    "No fallen foes left to pick clean here.",
+    "Not a single copper hiding in the corners.",
+    "The loot fairy skipped this room.",
+    "Nothing to loot. Try winning a fight first.",
+)
+
+
+def _strip_article(text):
+    return re.sub(r"^(?:a|an|the)\s+", "", (text or "").strip(), flags=re.IGNORECASE).strip()
+
+
+def _weakest_attackable(caller):
+    mobs = [
+        m for m in _room_monsters(caller)
+        if combat.is_attackable_mob(m) and int(getattr(m.db, "hp", 1) or 0) > 0
+    ]
+    if not mobs:
+        return None
+    mobs.sort(key=lambda m: (int(getattr(m.db, "level", 1) or 1), int(getattr(m.db, "hp", 0) or 0)))
+    return mobs[0]
+
+
 def _find_monster(caller, text):
     pool = _room_monsters(caller)
     try:
@@ -37,9 +87,11 @@ def _find_monster(caller, text):
                     pool.append(hell_overhaul.make_guard_fightable(o))
     except Exception:
         pass
-    if not text:
-        return (pool[0] if pool else None), None
-    obj, err, q = resolve(caller, text, pool)
+    cleaned = _strip_article(text)
+    if not cleaned or cleaned.lower() in GENERIC_KILL_WORDS:
+        weakest = _weakest_attackable(caller)
+        return (weakest if weakest is not None else (pool[0] if pool else None)), None
+    obj, err, q = resolve(caller, cleaned, pool)
     return obj, err
 
 
@@ -76,7 +128,7 @@ class CmdKill(Command):
     def func(self):
         caller = self.caller
         text = self.args.strip()
-        if text.lower() == "all":
+        if _strip_article(text).lower() in ALL_KILL_WORDS:
             attackable = [m for m in _room_monsters(caller) if combat.is_attackable_mob(m)]
             if not attackable:
                 caller.msg("There is nothing here to fight.")
@@ -330,9 +382,11 @@ class CmdCombat(Command):
 
 class CmdLoot(Command):
     """
-    Take the coins from a corpse.
+    Take coins and loose loot from corpses in the room.
 
     Usage:
+      loot
+      loot all
       loot <corpse>
     """
 
@@ -341,19 +395,7 @@ class CmdLoot(Command):
     locks = "cmd:all()"
     help_category = "Combat"
 
-    def func(self):
-        caller = self.caller
-        text = self.args.strip() or "corpse"
-        pool = [o for o in (caller.location.contents if caller.location else []) if o.db.is_corpse]
-        obj, err, q = resolve(caller, text, pool)
-        if obj is None and pool and text in ("corpse", "body"):
-            obj = pool[0]
-        if obj is None:
-            caller.msg("You see no %s here." % text)
-            return
-        if obj.db.looted:
-            caller.msg("The %s has already been looted." % obj.key)
-            return
+    def _loot_one_corpse(self, caller, obj):
         bronze = int(obj.db.bronze or 0)
         silver = int(obj.db.silver or 0)
         gold = int(obj.db.gold or 0)
@@ -367,6 +409,91 @@ class CmdLoot(Command):
         if gold > 0:
             caller.db.gold = int(caller.db.gold or 0) + gold
         obj.db.looted = True
+        return gold, silver, bronze
+
+    def func(self):
+        caller = self.caller
+        room = caller.location
+        if not room:
+            caller.msg(random.choice(EMPTY_LOOT_LINES))
+            return
+        raw = self.args.strip()
+        low = _strip_article(raw).lower()
+        corpses = [o for o in room.contents if getattr(o.db, "is_corpse", False)]
+
+        if not low or low in ("all", "everything", "corpses", "bodies"):
+            unlooted = [c for c in corpses if not getattr(c.db, "looted", False)]
+            loose_items = [
+                o for o in list(room.contents)
+                if o is not caller
+                and not getattr(o.db, "is_corpse", False)
+                and not combat.is_monster(o)
+                and not getattr(o, "has_account", False)
+                and (
+                    getattr(o.db, "is_coin_pile", False)
+                    or getattr(o.db, "loose_loot", False)
+                    or getattr(o.db, "from_corpse", False)
+                )
+            ]
+            if not unlooted and not loose_items:
+                caller.msg(random.choice(EMPTY_LOOT_LINES))
+                return
+            tot_g = tot_s = tot_b = 0
+            for c in unlooted:
+                g, s, b = self._loot_one_corpse(caller, c)
+                tot_g += g
+                tot_s += s
+                tot_b += b
+            taken_names = []
+            for item in loose_items:
+                if getattr(item.db, "is_coin_pile", False):
+                    g = int(item.db.gold or 0)
+                    s = int(item.db.silver or 0)
+                    b = int(item.db.bronze or 0)
+                    combat.ensure_player_stats(caller)
+                    caller.db.gold = int(caller.db.gold or 0) + g
+                    caller.db.bronze = int(caller.db.bronze or 0) + b
+                    try:
+                        from world.evennia_systems import add_silver
+                        add_silver(caller, s)
+                    except Exception:
+                        caller.db.silver = int(caller.db.silver or 0) + s
+                    tot_g += g
+                    tot_s += s
+                    tot_b += b
+                    item.delete()
+                else:
+                    if item.move_to(caller, quiet=True):
+                        taken_names.append(item.key)
+            parts = []
+            if tot_g or tot_s or tot_b:
+                if tot_g > 0:
+                    parts.append("%d gold, %d silver and %d bronze coins" % (tot_g, tot_s, tot_b))
+                else:
+                    parts.append("%d silver and %d bronze coins" % (tot_s, tot_b))
+            if taken_names:
+                parts.append(", ".join(taken_names))
+            src = (
+                "the %s" % unlooted[0].key
+                if len(unlooted) == 1
+                else ("%d corpses" % len(unlooted) if unlooted else "the ground")
+            )
+            if parts:
+                caller.msg("You loot %s from %s." % (" and ".join(parts), src))
+            else:
+                caller.msg("You search %s and find nothing of value." % src)
+            return
+
+        obj, err, q = resolve(caller, low, corpses)
+        if obj is None and corpses and low in ("corpse", "body"):
+            obj = corpses[0]
+        if obj is None:
+            caller.msg("You see no %s here." % raw)
+            return
+        if obj.db.looted:
+            caller.msg("The %s has already been looted." % obj.key)
+            return
+        gold, silver, bronze = self._loot_one_corpse(caller, obj)
         if gold > 0:
             caller.msg("You loot %d gold, %d silver and %d bronze coins from the %s." % (gold, silver, bronze, obj.key))
         else:

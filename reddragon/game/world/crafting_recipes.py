@@ -236,3 +236,74 @@ RECIPE_INFO = [
         "makes": "Lesser Dexterity Anklet (wear it)",
     },
 ]
+
+# ---------------------------------------------------------------------------
+# Native Evennia CraftingRecipe port for world.alchemy_crafting.CRAFT_RECIPES
+# ---------------------------------------------------------------------------
+ALCHEMY_EVENNIA_RECIPES = {}
+
+
+def _build_alchemy_crafting_recipes():
+    """Register native evennia.contrib.game_systems.crafting.CraftingRecipe classes
+    for every recipe in world.alchemy_crafting.CRAFT_RECIPES so Evennia's native
+    crafting system and CmdCraft can discover and craft them directly.
+    """
+    try:
+        from world.alchemy_crafting import CRAFT_RECIPES
+    except Exception:
+        return {}
+
+    guild_tool = {
+        "alchemy": ("alembic", "an alchemical alembic"),
+        "poisoncraft": ("mortar", "a poisoner's mortar"),
+        "bartender": ("shaker", "a tavern mixing shaker"),
+    }
+    built = {}
+    for slug, spec in CRAFT_RECIPES.items():
+        rname = slug.replace("_", " ")
+        display = str(spec.get("name") or rname.title())
+        guild = str(spec.get("guild") or "alchemy")
+        tool_tag, tool_label = guild_tool.get(guild, ("mortar", "a mortar and pestle"))
+        reagents = spec.get("reagents") or {}
+        c_tags = []
+        c_names = []
+        for rkey, qty in reagents.items():
+            for _ in range(max(1, int(qty))):
+                c_tags.append(str(rkey))
+                c_names.append(str(rkey).replace("_", " "))
+        cls_name = "Recipe" + "".join(p.capitalize() for p in slug.split("_"))
+        proto = {
+            "key": display,
+            "aliases": [rname, slug, display.lower()],
+            "typeclass": ITEM,
+            "desc": "A freshly crafted %s (%s)." % (display, guild),
+            "attrs": [
+                ("category", "consumable"),
+                ("item_slug", slug),
+                ("crafting_guild", guild),
+                ("crafted", True),
+                ("uses_left", 1),
+            ],
+            "tags": [(slug, "crafting_material")],
+        }
+        recipe_cls = type(
+            cls_name,
+            (CraftingRecipe,),
+            {
+                "__doc__": "Evennia CraftingRecipe ported from alchemy_crafting: %s." % display,
+                "name": rname,
+                "aliases": [slug],
+                "tool_tags": [tool_tag],
+                "tool_names": [tool_label],
+                "consumable_tags": c_tags,
+                "consumable_names": c_names,
+                "output_prototypes": [proto],
+                "success_message": "You finish crafting {outputs}.",
+            },
+        )
+        globals()[cls_name] = recipe_cls
+        built[slug] = recipe_cls
+    return built
+
+
+ALCHEMY_EVENNIA_RECIPES = _build_alchemy_crafting_recipes()

@@ -240,21 +240,37 @@ class CmdTrain(Command):
             goal = min(cap, cur + amount)
 
         xp_avail = int(caller.db.xp or 0)
+        gold_avail = int(caller.db.gold or 0)
         target = cur
         spent = 0
+        gold_spent = 0
+        stopped_by_gold = False
         while target < goal:
             nxt = min(goal, target + P.TRAIN_STEP)
             c = P.cost_between(target, nxt, ability=key, char=caller)
+            g = P.training_gold_cost(target, nxt, ability=key, char=caller)
             if spent + c > xp_avail:
                 break
+            if gold_spent + g > gold_avail:
+                stopped_by_gold = True
+                break
             spent += c
+            gold_spent += g
             target = nxt
 
         if target == cur:
             nxt = min(goal, cur + P.TRAIN_STEP)
             need = P.cost_between(cur, nxt, ability=key, char=caller)
-            shortfall = max(1, need - xp_avail)
+            need_gold = P.training_gold_cost(cur, nxt, ability=key, char=caller)
             verb = "study" if (self.cmdstring or "").strip().lower() == "study" else "train"
+            if stopped_by_gold or (xp_avail >= need and gold_avail < need_gold):
+                g_short = max(1, need_gold - gold_avail)
+                caller.msg(
+                    "You need %d more gold to %s %s past %d%%. (Costs %d gold, you have %d gold.)"
+                    % (g_short, verb, key, P.GOLD_TRAINING_THRESHOLD, need_gold, gold_avail)
+                )
+                return
+            shortfall = max(1, need - xp_avail)
             caller.msg(
                 "You need %d more experience to %s %s. (Costs %d XP, you have %d XP.)"
                 % (shortfall, verb, key, need, xp_avail)
@@ -262,6 +278,8 @@ class CmdTrain(Command):
             return
 
         caller.db.xp = xp_avail - spent
+        if gold_spent > 0:
+            caller.db.gold = gold_avail - gold_spent
         m = dict(caller.db.mastery or {})
         m[key] = target
         caller.db.mastery = m
@@ -269,13 +287,21 @@ class CmdTrain(Command):
         s[key] = int(s.get(key, 0) or 0) + spent
         caller.db.mastery_spent = s
 
+        spent_line = "Spent: %d XP (Left: %d XP)" % (spent, int(caller.db.xp))
+        if gold_spent > 0:
+            spent_line = "Spent: %d XP and %d gold (Left: %d XP, %d gold)" % (
+                spent, gold_spent, int(caller.db.xp), int(caller.db.gold or 0)
+            )
         lines = [
             "|wTrained %s:|n %d%% -> %d%%" % (key, cur, target),
-            "Spent: %d XP (Left: %d XP)" % (spent, int(caller.db.xp)),
+            spent_line,
             "Level %d" % int(caller.db.level or 1),
         ]
         if target < goal:
-            lines.append("Short of XP before %d%%." % goal)
+            if stopped_by_gold:
+                lines.append("Short of gold before %d%%." % goal)
+            else:
+                lines.append("Short of XP before %d%%." % goal)
         if target >= 100:
             lines.append("|YMastered 100%%! Prestige eligible.|n")
         caller.msg("\n".join(lines))

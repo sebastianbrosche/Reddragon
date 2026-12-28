@@ -443,13 +443,50 @@ def full_cost(ability=None, char=None):
 
 
 # ------------------------------------------------------------ practice
+COMBAT_PASSIVE_CAP = 50
+GOLD_TRAINING_THRESHOLD = 75
+
+_COMBAT_SKILL_KEYWORDS = (
+    "attack", "dodge", "parry", "cleave", "riposte", "double hit", "multi hit",
+    "dual wield", "unarmed", "martial", "sword", "axe", "mace", "dagger",
+    "spear", "bow", "staff", "shield", "bash", "kick", "backstab", "brawl",
+    "melee", "stance", "weapon", "limber grace", "troupe stance", "inner calm",
+    "pathfinder", "strike", "blade", "bludgeon", "polearm",
+)
+
+
+def is_combat_skill(key):
+    """Return True if key is a fighting/combat skill capped at 50% passive gain."""
+    low = str(key or "").strip().lower().replace("_", " ")
+    if not low:
+        return False
+    return any(kw in low for kw in _COMBAT_SKILL_KEYWORDS)
+
+
+def training_gold_cost(a, b, ability=None, char=None):
+    """Gold required to train from a% to b%. Zero up to 75%; scales from 76% to 100%."""
+    a = max(0, min(100, int(a)))
+    b = max(a, min(100, int(b)))
+    if b <= GOLD_TRAINING_THRESHOLD:
+        return 0
+    start = max(a, GOLD_TRAINING_THRESHOLD)
+    total = 0
+    for pct in range(start + 1, b + 1):
+        # 76% -> 10 gold, 80% -> 26 gold, 90% -> 66 gold, 100% -> 106 gold per 1%
+        total += 10 + (pct - (GOLD_TRAINING_THRESHOLD + 1)) * 4
+    return total
+
+
 def practice(char, key, chance=PRACTICE_CHANCE):
-    """Small chance to raise a used skill or spell by 1% for free."""
+    """Small chance to raise a used skill by strictly +1% (combat skills cap at 50%)."""
     try:
         if key not in SKILLS or not knows(char, key):
             return False
         cur = mastery(char, key)
-        if cur >= 100 or key in legacies(char):
+        if key in legacies(char):
+            return False
+        cap = COMBAT_PASSIVE_CAP if is_combat_skill(key) else 100
+        if cur >= cap:
             return False
         if random.random() >= chance:
             return False

@@ -103,6 +103,21 @@ ANATOMY_PROFILES = {
             "venom sac", "heart", "liver", "coil meat", "tongue", "gall",
         ),
     },
+    "aquatic": {
+        "has_limbs": False,
+        "parts": (
+            "fin", "gill", "flank", "tail", "belly", "scale", "shell", "tentacle",
+        ),
+        "dodges": (
+            ("{D} glides past {A}.", "{D} glide past {A}."),
+            ("{D} darts clear of {A}.", "{D} dart clear of {A}."),
+            ("{D} twists aside in the current.", "{D} twist aside in the current."),
+            ("{D} drifts away from {A}.", "{D} drift away from {A}."),
+        ),
+        "organs": (
+            "liver", "roe", "gill", "heart", "air bladder", "fillet", "mantle",
+        ),
+    },
     "avian": {
         "has_limbs": True,
         "parts": ("wing", "talon", "beak", "crest", "breast"),
@@ -110,7 +125,7 @@ ANATOMY_PROFILES = {
             ("{D} banks away from {A}.", "{D} bank away from {A}."),
             ("{D} flutters out of reach.", "{D} flutter out of reach."),
             ("{D} swoops past your swing.", "{D} swoop past the swing."),
-            ("{D} hops airborne, dodging.", "{D} hop airborne, dodging."),
+            ("{D} flutters aloft, dodging {A}.", "{D} flutter aloft, dodging {A}."),
         ),
         "organs": (
             "gizzard", "heart", "liver", "breast", "crop", "tongue",
@@ -210,15 +225,27 @@ _ARCHETYPE_KEYWORDS = (
         "snake", "viper", "worm", "wyrm", "cobra", "python",
         "adder", "basilisk", "eel", "leech", "serpent", "asp",
     )),
+    ("aquatic", (
+        "fish", "guppy", "minnow", "perch", "trout", "salmon", "sardine",
+        "shark", "octopus", "squid", "jellyfish", "shrimp", "prawn",
+        "cucumber", "urchin", "seahorse", "stingray", "ray", "clam",
+        "cuttlefish", "pufferfish", "anglerfish", "lobster", "starfish",
+        "whale", "dolphin", "turtle", "newt", "tadpole", "carp", "cod",
+    )),
     ("avian", (
-        "crow", "bat", "hawk", "harpy", "drake", "eagle", "owl",
-        "raven", "falcon", "vulture", "roc", "wyvern", "dragon",
-        "bird", "gull", "pigeon", "phoenix", "griffin", "gryphon",
+        "moth", "butterfly", "firefly", "dragonfly", "mosquito", "gnat",
+        "wasp", "bee", "hornet", "crow", "bat", "hawk", "harpy", "drake",
+        "eagle", "owl", "raven", "falcon", "vulture", "roc", "wyvern",
+        "dragon", "bird", "gull", "seagull", "pigeon", "sparrow",
+        "swallow", "phoenix", "griffin", "gryphon",
     )),
     ("quadruped", (
-        "rat", "dog", "mongrel", "hound", "cat", "wolf", "boar",
-        "deer", "bear", "fox", "badger", "pig", "horse", "lion",
-        "tiger", "panther", "hyena", "goat", "sheep", "cow", "bull",
+        "mouse", "mice", "vole", "shrew", "squirrel", "rabbit", "hare",
+        "bunny", "frog", "toad", "hedgehog", "hamster", "gerbil", "otter",
+        "beaver", "raccoon", "skunk", "mole", "chipmunk", "piglet", "lamb",
+        "calf", "kitten", "puppy", "rat", "dog", "mongrel", "hound", "cat",
+        "wolf", "boar", "deer", "bear", "fox", "badger", "pig", "horse",
+        "lion", "tiger", "panther", "hyena", "goat", "sheep", "cow", "bull",
         "stag", "ferret", "weasel", "jackal", "coyote", "mule",
     )),
     ("humanoid", (
@@ -356,3 +383,31 @@ def eat_organ_and_comment(corpse, corpse_name, default_organs, default_comments,
     sub = rng.choice(substances)
     comment = rng.choice(comments).format(o=sub, c=corpse_name)
     return sub, comment
+
+
+_HOPPER_WORDS = (
+    "frog", "toad", "rabbit", "hare", "bunny", "sparrow",
+    "cricket", "grasshopper", "flea", "locust", "kangaroo",
+)
+
+
+def locomotion_style(target):
+    """Return accurate locomotion style: 'winged', 'aquatic', 'scuttle', 'ooze', 'hop', or 'walk'."""
+    blob = _target_blob(target)
+    tokens = set(blob.replace("-", " ").replace("_", " ").split())
+    arch = archetype_for(target)
+    if arch == "amorphous":
+        return "ooze"
+    if arch == "aquatic":
+        return "aquatic"
+    if arch == "avian":
+        if any(w in tokens or w in blob for w in ("sparrow",)):
+            return "hop"
+        return "winged"
+    if arch == "arachnid":
+        if any(w in tokens or w in blob for w in ("wasp", "hornet", "bee", "moth", "locust")):
+            return "winged"
+        return "scuttle"
+    if any(w in tokens or w in blob for w in _HOPPER_WORDS):
+        return "hop"
+    return "walk"

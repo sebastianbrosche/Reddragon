@@ -233,11 +233,12 @@ class TestWaveCCorpsesAndAchievements(EvenniaTest):
         self.assertTrue(any("nudge bram in the ribs" in m.lower() for m in self.msgs))
         self.assertTrue(any("kaelen nudges you in the ribs" in m.lower() for m in self.other_msgs))
 
-        # kick monster (social, does NOT start combat)
+        # kick monster now provokes instant monster aggro (tiered consequences)
         self.msgs.clear()
         self.assertTrue(try_emote(self.player, "kick sewer rat"))
         self.assertTrue(any("boot to the flank" in m.lower() for m in self.msgs))
-        self.assertFalse(combat.in_combat(self.player))
+        self.assertTrue(combat.in_combat(self.player))
+        combat.stop_combat(self.player)
 
         # kick player (playful)
         self.msgs.clear()

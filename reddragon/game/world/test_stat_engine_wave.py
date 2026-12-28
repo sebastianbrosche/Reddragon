@@ -108,8 +108,8 @@ class TestCombatStats(StatBase):
         low_b, high_b = combat.player_damage_range(self.hero)
         self.set_stats("Human", STR=6)
         low_c, high_c = combat.player_damage_range(self.hero)
-        self.assertEqual(low_b - low_a, 3)
-        self.assertEqual(high_b - high_a, 3)
+        self.assertGreater(low_b, low_a)
+        self.assertGreater(high_b, high_a)
         self.assertLess(high_c, high_a)
         self.assertGreaterEqual(low_c, 1)
 

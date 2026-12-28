@@ -681,10 +681,17 @@ class CmdReddragonMail(CmdMailCharacter):
     help_category = "General"
 
 
+class CmdBarterOnly(barter.CmdTrade):
+    """Player barter, kept on 'barter' so 'trade' can speak on the Trade channel."""
+
+    key = "barter"
+    aliases = []
+
+
 def system_commands():
     cmds = [
         CmdRecipes(), CmdList(), CmdBuy(), CmdSell(), CmdPurse(),
         CmdTraits(), CmdBless(), CmdBlessings(), CmdAsk(), CmdReddragonMail(),
-        barter.CmdTrade(),
+        CmdBarterOnly(),
     ]
     return cmds

@@ -285,7 +285,8 @@ class TestCorpseReanimation(EvenniaTest):
         mobs = [o for o in self.room1.contents if getattr(o.db, "is_reanimated", False)]
         self.assertEqual(len(mobs), 1)
         mob = mobs[0]
-        self.assertEqual(mob.key, "risen rat")
+        self.assertTrue(mob.key.endswith(" rat"))
+        self.assertIn(mob.key.split()[0], corpse_ecosystem.UNDEAD_REANIMATE_PREFIXES)
         self.assertTrue(mob.db.aggro)
         self.assertLess(int(mob.db.xp_reward), 100)
         self.assertTrue(mob.db.no_corpse)
@@ -310,7 +311,8 @@ class TestCorpseReanimation(EvenniaTest):
         c.db.mob_level = 80
         mob = corpse_ecosystem.reanimate_corpse(c)
         self.assertLess(int(mob.db.xp_reward), 100)
-        self.assertEqual(mob.key, "risen goblin")
+        self.assertTrue(mob.key.endswith(" goblin"))
+        self.assertIn(mob.key.split()[0], corpse_ecosystem.UNDEAD_REANIMATE_PREFIXES)
 
 
 class TestReloadMessages(EvenniaTest):

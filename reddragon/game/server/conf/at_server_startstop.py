@@ -114,6 +114,16 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Ensure native Evennia DefaultChannels and the 2-minute Gnosis Newbie tip broadcaster.
+    try:
+        from world.channels import ensure_default_channels, ensure_gnosis_tip_script
+
+        ensure_default_channels()
+        ensure_gnosis_tip_script()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Ensure Gnosis's Shrine (warp -> se -> e) and all 12 classic Wildchild newbie areas.
     try:
         from world.gnosis import ensure_gnosis_and_newbie_areas
@@ -156,6 +166,16 @@ def at_server_reload_start():
         from world.gnosis import ensure_gnosis_and_newbie_areas
 
         ensure_gnosis_and_newbie_areas()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    # Ensure native Evennia DefaultChannels and the 2-minute Gnosis Newbie tip broadcaster.
+    try:
+        from world.channels import ensure_default_channels, ensure_gnosis_tip_script
+
+        ensure_default_channels()
+        ensure_gnosis_tip_script()
     except Exception:
         from evennia.utils import logger
 

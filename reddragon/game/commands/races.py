@@ -67,6 +67,35 @@ class CmdRaces(Command):
         caller.msg("\n".join(lines))
 
 
+def is_gnosis_shrine(loc):
+    """Return True when loc is Gnosis's Shrine, where picking selects a portal."""
+    if loc is None:
+        return False
+    db = getattr(loc, "db", None)
+    if db is not None and getattr(db, "is_gnosis_shrine", False):
+        return True
+    try:
+        from world import gnosis
+        if loc.tags.has(gnosis.SHRINE_TAG, category=gnosis.GNOSIS_TAG_CAT):
+            return True
+    except Exception:
+        pass
+    return "gnosis" in (getattr(loc, "key", "") or "").lower()
+
+
+def route_gnosis_pick(caller, arg):
+    """Send pick/choose/select and bare numbers in Gnosis's Shrine to its portals."""
+    if not is_gnosis_shrine(getattr(caller, "location", None)):
+        return False
+    from world import gnosis
+    arg = (arg or "").strip()
+    if not arg or arg.lower() in ("list", "areas", "help"):
+        caller.msg(gnosis.gnosis_menu_text())
+        return True
+    gnosis.teleport_to_area(caller, arg)
+    return True
+
+
 class CmdRace(Command):
     """
     Show your race, inspect a race qualitatively, or pick a race and roll its stats.
@@ -87,9 +116,14 @@ class CmdRace(Command):
 
     def func(self):
         caller = self.caller
-        R.ensure_race(caller)
-        args = self.args.strip()
+        args = (self.args or "").strip()
         cmd = (self.cmdstring or "").lower()
+        shrine_pick = cmd in ("pick", "choose", "select") or (
+            isinstance(self, CmdPickRace) and not cmd
+        )
+        if shrine_pick and route_gnosis_pick(caller, args):
+            return
+        R.ensure_race(caller)
         pick_verbs = (
             "pick", "pickrace", "pick race", "choose", "choose race",
             "select", "be", "become", "go with", "play", "want", "touch",
@@ -327,6 +361,8 @@ class CmdRaceNumber(Command):
 
     def func(self):
         caller = self.caller
+        if route_gnosis_pick(caller, (self.cmdstring or "").strip()):
+            return
         R.ensure_race(caller)
         loc = caller.location
         in_hall = bool(loc and ("hall of races" in (loc.key or "").lower() or getattr(loc.db, "is_hall_of_races", False)))

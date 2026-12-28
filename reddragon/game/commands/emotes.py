@@ -38,6 +38,9 @@ PREPOSITIONS = {
     "poke": "",
     "nudge": "",
     "kick": "",
+    "slap": "",
+    "pet": "",
+    "spit": "at",
     "pat": "",
     "tickle": "",
     "tackle": "",
@@ -65,6 +68,9 @@ BUILTIN_SOCIALS = {
     "bow": ["", "LIV", "STR", "STR LIV"],
     "cheer": ["", "LIV", "LIV STR", "STR"],
     "laugh": ["", "LIV", "LIV STR", "OBJ", "STR"],
+    "slap": ["", "LIV", "LIV STR", "OBJ"],
+    "spit": ["", "LIV", "LIV STR", "OBJ"],
+    "pet": ["", "LIV", "LIV STR", "OBJ"],
 }
 
 
@@ -182,7 +188,59 @@ def try_emote(caller, raw_string):
                 if obj.has_account:
                     obj.msg(others_msg)
 
-    # Playful custom social flavor for kick, nudge, and poke (strictly non-combat).
+    # Universal 'all' / 'mobs' targeting across every emote (never "There is no all here.").
+    if rest:
+        _rwords = rest.split()
+        if len(_rwords) > 1 and _rwords[0].lower() in ("at", "to"):
+            _rwords = _rwords[1:]
+        _head = _rwords[0].lower() if _rwords else ""
+        _tail_adv = (" " + " ".join(_rwords[1:])) if len(_rwords) > 1 else ""
+        if _head in ("all", "everything", "everyone"):
+            prep = _prep_for(name, preps.get(("LIV",)) or preps.get(("LIV", "STR")))
+            phrase = _join_prep(prep, "everything and everyone in here")
+            emit(
+                "You %s %s%s." % (verb1, phrase, _tail_adv),
+                "%s %s %s%s." % (actor, verb3, phrase, _tail_adv),
+            )
+            try:
+                from world import consequences
+                if name in consequences.HOSTILE_EMOTES and caller.location:
+                    orig_room = caller.location
+                    for _obj in list(orig_room.contents):
+                        if _obj == caller or caller.location != orig_room:
+                            continue
+                        if getattr(_obj.db, "is_monster", False) or _is_living(_obj) or consequences.is_service_npc(_obj) or consequences.is_guard_or_big_npc(_obj):
+                            res = consequences.handle_hostile_emote(caller, name, _obj)
+                            if res == "banned":
+                                break
+            except Exception:
+                pass
+            return True
+        if _head in ("mobs", "monsters", "enemies"):
+            from world import combat as _cb
+            room_mobs = [
+                o for o in (caller.location.contents if caller.location else [])
+                if _cb.is_monster(o) and int(getattr(o.db, "hp", 1) or 0) > 0
+            ]
+            if not room_mobs:
+                caller.msg("There are no monsters here to %s." % verb1)
+                return True
+            prep = _prep_for(name, preps.get(("LIV",)) or preps.get(("LIV", "STR")))
+            phrase = _join_prep(prep, "every monster in the room")
+            emit(
+                "You %s %s%s." % (verb1, phrase, _tail_adv),
+                "%s %s %s%s." % (actor, verb3, phrase, _tail_adv),
+            )
+            try:
+                from world import consequences
+                if name in consequences.HOSTILE_EMOTES:
+                    for _mob in list(room_mobs):
+                        consequences.handle_hostile_emote(caller, name, _mob)
+            except Exception:
+                pass
+            return True
+
+    # Playful custom social flavor for kick, nudge, and poke.
     if name in ("nudge", "kick", "poke"):
         if not rest:
             if name == "nudge":
@@ -255,6 +313,11 @@ def try_emote(caller, raw_string):
                     "You kick %s with the toe of your boot%s." % (tname, tail),
                     "%s kicks %s with the toe of their boot%s." % (actor, tname, tail),
                 )
+            try:
+                from world import consequences
+                consequences.handle_hostile_emote(caller, "kick", target)
+            except Exception:
+                pass
             return True
 
         if name == "poke":
@@ -306,6 +369,11 @@ def try_emote(caller, raw_string):
                     target=target,
                     target_msg="%s %s %s%s." % (actor, verb3, _join_prep(prep, "you"), tail),
                 )
+                try:
+                    from world import consequences
+                    consequences.handle_hostile_emote(caller, name, target)
+                except Exception:
+                    pass
             return True
 
     # adverb first, optional target after: "smile happily" / "smile happily at achman"

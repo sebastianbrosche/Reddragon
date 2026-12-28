@@ -114,7 +114,7 @@ class TestLevel1CombatPacing(EvenniaTest):
         dagger.db.damage_bonus = 2
         dagger.db.stats = {"tp": 5}
         w_low, w_high = combat.player_damage_range(self.char1)
-        self.assertEqual((w_low, w_high), (2, 5))
+        self.assertEqual((w_low, w_high), (1, 4))
         self.assertLessEqual(int(round(w_high * combat.player_crit_mult(self.char1))), 9)
 
     def test_unarmed_untrained_level1_ttk_is_5_to_10_rounds(self):

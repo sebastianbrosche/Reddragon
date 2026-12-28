@@ -38,3 +38,37 @@ except ImportError:
 
 # HOLM crafting recipes (Evennia crafting contrib).
 CRAFT_RECIPE_MODULES = ["world.crafting_recipes"]
+
+# Native Evennia DefaultChannel configuration for HOLM.
+DEFAULT_CHANNELS = [
+    {
+        "key": "Public",
+        "aliases": ("pub",),
+        "desc": "Public realm discussion across Valenholm.",
+        "locks": "control:perm(Admin);listen:all();send:all()",
+    },
+    {
+        "key": "Newbie",
+        "aliases": ("new", "newb"),
+        "desc": "Newbie help, questions, and rotating tips from Gnosis.",
+        "locks": "control:perm(Admin);listen:all();send:all()",
+    },
+    {
+        "key": "Trade",
+        "aliases": ("tr",),
+        "desc": "Buying, selling, and bartering gear with other adventurers.",
+        "locks": "control:perm(Admin);listen:all();send:all()",
+    },
+    {
+        "key": "OOC",
+        "aliases": ("chat", "gchat"),
+        "desc": "Out-of-character global chat.",
+        "locks": "control:perm(Admin);listen:all();send:all()",
+    },
+    {
+        "key": "Plaque",
+        "aliases": ("plq",),
+        "desc": "Realm plaque milestones and top adventurer announcements.",
+        "locks": "control:perm(Admin);listen:all();send:all()",
+    },
+]

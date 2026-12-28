@@ -683,15 +683,32 @@ EXPLORER_SPECIES_TIERS = (
 )
 
 
+_SPECIES_PREFIX_RE = re.compile(
+    r"^(?:a|an|the|risen|zombie|ghoul|ghostly|skeletal|undead|shambling|restless)\s+",
+    re.IGNORECASE,
+)
+
+
 def species_of(monster):
-    return str(getattr(monster.db, "monster_id", None) or getattr(monster.db, "short_name", None) or monster.key)
+    db = getattr(monster, "db", None)
+    if db is not None:
+        val = (
+            getattr(db, "species", None)
+            or getattr(db, "monster_id", None)
+            or getattr(db, "short_name", None)
+        )
+        if val:
+            return str(val)
+    return str(getattr(monster, "key", "creature"))
 
 
 def normalized_species(monster):
-    """Return a stable lowercase species key stripped of rank prefixes."""
-    raw = species_of(monster).replace("_", " ").strip().lower()
+    """Return a canonical lowercase species key stripped of articles, ranks, and undead prefixes."""
+    raw = species_of(monster).replace("_", " ").replace("-", " ").strip().lower()
+    raw = re.sub(r"\s+", " ", raw)
     while True:
         cleaned = _RANK_PREFIX_RE.sub("", raw).strip()
+        cleaned = _SPECIES_PREFIX_RE.sub("", cleaned).strip()
         if cleaned == raw:
             break
         raw = cleaned

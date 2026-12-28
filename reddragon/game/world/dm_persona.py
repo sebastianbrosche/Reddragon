@@ -470,7 +470,7 @@ def new_species_xp_mult(char, target):
     try:
         from world import achievements
         rid = _reboot_id()
-        species = achievements.species_of(target)
+        species = achievements.normalized_species(target)
         data = char.db.dm_gossip_species
         if not hasattr(data, "get") or data.get("reboot_id") != rid:
             data = {"reboot_id": rid, "species": []}

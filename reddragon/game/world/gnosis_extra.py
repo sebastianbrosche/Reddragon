@@ -1417,7 +1417,7 @@ IDLE_EMOTES_BY_KEYWORD = {
     "gull": [
         "{name} eyes your pockets\nhungrily.",
         "{name} lets out a loud,\nunnecessary squawk.",
-        "{name} hops closer like\nyou owe it lunch.",
+        "{name} edges closer like\nyou owe it lunch.",
     ],
     "guppy": [
         "{name} darts in a tight\nsilver circle.",

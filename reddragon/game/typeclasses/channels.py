@@ -115,4 +115,19 @@ class Channel(DefaultChannel):
 
     """
 
-    pass
+    send_to_online_only = False
+
+    def add_user_channel_alias(self, user, alias, **kwargs):
+        """Keep lookup aliases, but do not install inputline nicks.
+
+        Evennia's default inputline nick rewrites 'public hello' to
+        '@channel public = hello'. That collides with the account
+        @channel command and steals bare 'plaque' from the plaques command.
+        HOLM channel speech is handled by the public/newbie/trade/ooc/plq
+        commands instead.
+        """
+        chan_key = self.key.lower()
+        alias = (alias or "").strip().lower()
+        if not alias or alias == chan_key:
+            return
+        user.nicks.add(alias, chan_key, category="channel", **kwargs)

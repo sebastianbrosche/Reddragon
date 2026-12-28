@@ -162,6 +162,9 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
             self.add(cmd)
         for cmd in newbie_quest_commands():
             self.add(cmd)
+        # Re-add the Trade channel after newbie quest aliases, which otherwise replace it.
+        from commands.chat import CmdTrade as ChannelCmdTrade
+        self.add(ChannelCmdTrade())
 
 
 class AccountCmdSet(default_cmds.AccountCmdSet):

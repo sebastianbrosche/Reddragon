@@ -1039,8 +1039,10 @@ def score_text(char):
     from world import prestige
 
     prestige.ensure(char)
+    from world import races as _races
+    _race_label = _races.current_race(char)
     lines = [bar,
-             row("%s the Adventurer" % char.key),
+             row("%s the Adventurer" % char.key, "Race           :  %s" % _race_label),
              row("Class          :  %s" % prestige.char_class(char),
                  ("Prestige       :  %s" % prestige.prestige_label(char)) if prestige.prestige_rank(char) else ""),
              row("Level          :  %d" % level, "Kills          :  %d" % int(char.db.kills)),

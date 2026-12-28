@@ -300,7 +300,7 @@ def spawn_fresh_cloud_road_starter(spec):
     mon.db.desc = spec["desc"]
     mon.db.short_name = spec.get("short") or spec["key"]
     mon.db.monster_id = spec["id"]
-    mon.db.spawn_slot_id = "slot_" + spec["id"]
+    mon.db.spawn_slot_id = "fresh_" + spec["id"]
     mon.db.home_room_key = CLOUD_ROAD_ID
     mon.db.kill_count = 0
     mon.db.level = 1
@@ -370,6 +370,21 @@ def seed_adjacent_evolved_mobs():
         mon.db.evolved_seed_key = tag_key
         mon.db.darwin_resist = {}
         mon.locks.add("puppet:false()")
+        scr, slots = get_slots()
+        slot_id = mon.db.spawn_slot_id
+        if slot_id not in slots:
+            slots[slot_id] = {
+                "slot_id": slot_id,
+                "monster_id": spec["id"],
+                "home_room_key": room_id,
+                "kill_count": kc,
+                "current_room_key": room_id,
+                "respawn_at": None,
+                "pending_delay": None,
+                "monster_id_dbref": mon.id,
+                "darwin_resist": {},
+            }
+            _save_slots(scr, slots)
         seeded += 1
     return seeded
 
@@ -513,6 +528,47 @@ def ensure_slots():
             "living": len(living_monsters())}
 
 
+_pending_fresh_calls = {}
+
+
+def _do_fresh_starter_respawn(monster_id):
+    _pending_fresh_calls.pop(monster_id, None)
+    roster = {s["id"]: s for s in load_roster()["monsters"]}
+    spec = roster.get(monster_id)
+    if spec and spec.get("home") == CLOUD_ROAD_ID:
+        return spawn_fresh_cloud_road_starter(spec)
+    return None
+
+
+def _schedule_fresh_starter(monster_id, delay):
+    from twisted.internet import reactor
+
+    old = _pending_fresh_calls.pop(monster_id, None)
+    if old is not None:
+        try:
+            if old.active():
+                old.cancel()
+        except Exception:
+            pass
+    _pending_fresh_calls[monster_id] = reactor.callLater(
+        max(0.0, delay), _do_fresh_starter_respawn, monster_id
+    )
+
+
+def ensure_cloud_road_starters():
+    """Ensure every Cloud Road starter species has a living Level 1 mob on Cloud Road."""
+    spawned = 0
+    for spec in load_roster()["monsters"]:
+        if spec.get("home") != CLOUD_ROAD_ID:
+            continue
+        mid = spec["id"]
+        if mid in _pending_fresh_calls:
+            continue
+        if spawn_fresh_cloud_road_starter(spec) is not None:
+            spawned += 1
+    return spawned
+
+
 def _schedule(slot_id, delay):
     from twisted.internet import reactor
 
@@ -528,6 +584,13 @@ def _schedule(slot_id, delay):
 
 def on_monster_death(monster, killing_damage_type=None):
     """Record the kill, retire the monster and schedule its neighborhood respawn."""
+    if getattr(monster.db, "cloud_road_fresh", False):
+        mid = monster.db.monster_id
+        delay = respawn_delay()
+        monster.delete()
+        if mid:
+            _schedule_fresh_starter(mid, delay)
+        return delay
     slot_id = monster.db.spawn_slot_id
     scr, slots = get_slots()
     slot = slots.get(slot_id)
@@ -785,9 +848,18 @@ def wander_monster(mon, now=None, force=False, rng=None):
     ex, dest = rng.choice(valid_exits)
     old_room = mon.location
     name = mon.tier_name() if hasattr(mon, "tier_name") else mon.key
-    old_room.msg_contents("%s wanders %s." % (name.capitalize(), ex.key), exclude=[mon])
+    opposite = {
+        "north": "south", "south": "north", "east": "west", "west": "east",
+        "northeast": "southwest", "southwest": "northeast",
+        "northwest": "southeast", "southeast": "northwest",
+        "up": "below", "down": "above",
+    }.get((ex.key or "").lower())
+    old_room.msg_contents("%s leaves %s." % (name.capitalize(), ex.key), exclude=[mon])
     mon.move_to(dest, quiet=True)
-    dest.msg_contents("%s wanders in." % name.capitalize(), exclude=[mon])
+    if opposite:
+        dest.msg_contents("%s arrives from the %s." % (name.capitalize(), opposite), exclude=[mon])
+    else:
+        dest.msg_contents("%s arrives." % name.capitalize(), exclude=[mon])
     return True
 
 
@@ -855,6 +927,11 @@ def maintenance_tick():
     try:
         from world.ecosystem import ensure_ecosystem
         ensure_ecosystem()
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    try:
+        ensure_cloud_road_starters()
     except Exception:
         from evennia.utils import logger
         logger.log_trace()

@@ -3,7 +3,7 @@ Login handler for HOLM.
 
   <name>          Log in directly to an existing account (no password needed).
   N               Create a fresh Level 1 ephemeral character with a temporary
-                  name (e.g. Wanderer-482) and enter the Adventurers' Guild
+                  name (e.g. Kaelen) and enter the Adventurers' Guild
                   Entrance immediately. Does NOT auto-save on disconnect; type
                   'save <name>' in-game to claim a permanent name and keep it.
   login builder   Log in as the builder test account.
@@ -61,18 +61,68 @@ def login_named(session, account_name):
     return True
 
 
-def _unique_temp_name():
+NAMED_ADVENTURERS = (
+    "Kaelen",
+    "Bram",
+    "Lyra",
+    "Torin",
+    "Vesper",
+    "Doran",
+    "Sera",
+    "Mirek",
+    "Orla",
+    "Fenris",
+)
+
+FALLBACK_ADVENTURERS = (
+    "Alden",
+    "Corin",
+    "Elowen",
+    "Garrick",
+    "Halvar",
+    "Isolde",
+    "Joren",
+    "Kestrel",
+    "Linden",
+    "Nolan",
+    "Oswin",
+    "Perrin",
+    "Rowan",
+    "Soren",
+    "Talia",
+    "Ulric",
+    "Varen",
+    "Wren",
+    "Yorick",
+    "Zara",
+)
+
+
+def _name_is_free(cand):
     from evennia.accounts.models import AccountDB
     from evennia.objects.models import ObjectDB
 
-    for _ in range(100):
-        cand = "Wanderer-%d" % random.randint(100, 9999)
-        if (
-            not AccountDB.objects.filter(username__iexact=cand).exists()
-            and not ObjectDB.objects.filter(db_key__iexact=cand).exists()
-        ):
+    return (
+        not AccountDB.objects.filter(username__iexact=cand).exists()
+        and not ObjectDB.objects.filter(db_key__iexact=cand).exists()
+    )
+
+
+def _unique_temp_name():
+    for cand in NAMED_ADVENTURERS:
+        if _name_is_free(cand):
             return cand
-    return "Wanderer-%s" % secrets.token_hex(3)
+    pool = list(FALLBACK_ADVENTURERS)
+    random.shuffle(pool)
+    for cand in pool:
+        if _name_is_free(cand):
+            return cand
+    for suffix in range(2, 100):
+        base = random.choice(NAMED_ADVENTURERS)
+        cand = "%s%d" % (base, suffix)
+        if _name_is_free(cand):
+            return cand
+    return "Adventurer%s" % secrets.token_hex(2)
 
 
 def login_new_ephemeral(session):

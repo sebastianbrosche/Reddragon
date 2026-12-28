@@ -125,7 +125,7 @@ class TestLevel1CombatPacing(EvenniaTest):
         for mid in ("sewer_rat", "guild_yard_slime", "stray_mongrel", "cobble_goblin"):
             spec = by_id[mid]
             totals = []
-            random.seed(1000 + hash(mid) % 997)
+            random.seed(1000 + sum(ord(ch) for ch in mid))
             for _ in range(80):
                 self.char1.db.hp = 60
                 self.char1.db.skills = {}

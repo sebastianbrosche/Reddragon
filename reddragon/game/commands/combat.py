@@ -397,6 +397,45 @@ class CmdMonsterDebug(Command):
         caller.msg("\n".join(lines))
 
 
+class CmdReportCrit(Command):
+    """
+    Show or hide the "You score a CRITICAL hit!" text.
+
+    Usage:
+      report crit on/off
+      report
+      critreport on/off
+
+    Crits always show their damage number in bold bright white.
+    Turning the text off only hides the extra sentence.
+    """
+
+    key = "report"
+    aliases = ["critreport", "report crit"]
+    locks = "cmd:all()"
+    help_category = "Combat"
+
+    def func(self):
+        caller = self.caller
+        combat.ensure_player_stats(caller)
+        words = [w for w in (self.args or "").strip().lower().split() if w != "crit"]
+        if self.cmdstring.lower() == "report" and (self.args or "").strip() and "crit" not in (self.args or "").lower():
+            caller.msg("Usage: report crit on/off")
+            return
+        current = caller.db.report_crit is not False
+        if words:
+            if words[0] in ("on", "yes", "1", "show"):
+                current = True
+            elif words[0] in ("off", "no", "0", "hide"):
+                current = False
+            else:
+                caller.msg("Usage: report crit on/off")
+                return
+            caller.db.report_crit = current
+        caller.msg("Critical hit text is %s. Crit damage numbers stay bold bright white." % ("on" if current else "off"))
+
+
 def combat_commands():
     return [CmdKill(), CmdConsider(), CmdScore(), CmdShortStatus(), CmdFlee(),
-            CmdCombat(), CmdLoot(), CmdMonsterDebug()]
+            CmdCombat(), CmdLoot(), CmdMonsterDebug(),
+            CmdReportCrit()]

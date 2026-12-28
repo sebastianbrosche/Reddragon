@@ -75,23 +75,23 @@ PLAYER_VERBS = {
 QUIRKY_MISSES = [
     ("You stumble past {D}.", "{A} stumbles past {D}."),
     ("You fumble your swing at {D}.", "{A} fumbles a swing at {D}."),
-    ("You accidentally caress {D}, leaving it deeply confused.", "{A} accidentally caresses {D}, leaving it confused."),
+    ("You caress {D} by mistake.", "{A} caresses {D} by mistake."),
     ("You stroke {D}, confusing it.", "{A} strokes {D}, confusing it."),
-    ("You swing wildly and punch empty air.", "{A} swings wildly and hits empty air."),
-    ("You whiff so hard {D} pauses to judge you.", "{A} whiffs so hard {D} pauses to judge."),
-    ("You trip over your own boot and miss {D}.", "{A} trips over a boot and misses {D}."),
-    ("You poke the air beside {D} with great confidence.", "{A} pokes the air beside {D}."),
-    ("You pat {D} gently instead of hurting it.", "{A} pats {D} gently instead of hurting it."),
-    ("You lunge at {D}'s shadow and miss the real thing.", "{A} lunges at {D}'s shadow and misses."),
-    ("You blink, swing, and lose track of {D}.", "{A} blinks, swings, and misses {D}."),
-    ("You give {D} an awkward high-five by mistake.", "{A} gives {D} an awkward high-five by mistake."),
+    ("You swing and hit empty air.", "{A} swings and hits empty air."),
+    ("You whiff. {D} looks unimpressed.", "{A} whiffs at {D}."),
+    ("You trip and miss {D}.", "{A} trips and misses {D}."),
+    ("You poke the air beside {D}.", "{A} pokes the air beside {D}."),
+    ("You pat {D} by mistake.", "{A} pats {D} by mistake."),
+    ("You lunge at {D}'s shadow.", "{A} lunges at {D}'s shadow."),
+    ("You blink and lose track of {D}.", "{A} blinks and misses {D}."),
+    ("You high-five {D} by mistake.", "{A} high-fives {D} by mistake."),
 ]
 
 MONSTER_MISSES = [
     ("{A} stumbles and misses you.", "{A} stumbles and misses {D}."),
-    ("{A} lunges wildly past you.", "{A} lunges wildly past {D}."),
-    ("{A} slips and whiffs cleanly.", "{A} slips and whiffs at {D}."),
-    ("{A} snaps at empty air.", "{A} snaps at empty air beside {D}."),
+    ("{A} lunges past you.", "{A} lunges past {D}."),
+    ("{A} slips and whiffs.", "{A} slips and whiffs at {D}."),
+    ("{A} snaps at empty air.", "{A} snaps at empty air."),
 ]
 
 _BLUNT_WORDS = ("club", "mace", "hammer", "cudgel", "flail", "maul", "morningstar", "baton", "blackjack", "bat", "fist")

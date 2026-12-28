@@ -36,9 +36,10 @@ SECOND_PERSON_VERBS = {
     "lightly hits": "lightly hit", "hits": "hit", "smacks": "smack", "strikes": "strike",
     "slashes": "slash", "bashes": "bash", "slams": "slam", "scores": "score",
 }
+# (mob dodges the player, player dodges the mob). Kept under 36 columns.
 DODGE_LINES = [
-    ("{D} spins quickly and dodges {A}.", "{D} spin quickly and dodge {A}."),
-    ("{D} splits legs, falls to the ground, and dodges {A}.", "{D} split your legs, fall to the ground, and dodge {A}."),
+    ("{D} spins and dodges {A}.", "{D} spin and dodge {A}."),
+    ("{D} does a split and dodges it.", "{D} do a split and dodge it."),
     ("{D} ducks low and dodges {A}.", "{D} duck low and dodge {A}."),
     ("{D} leaps aside and dodges {A}.", "{D} leap aside and dodge {A}."),
 ]
@@ -73,11 +74,15 @@ def ensure_player_stats(char):
         char.db.bronze = 0
     if char.db.combat_settings is None:
         char.db.combat_settings = {"silent": False, "number": True, "percent": True}
+    if char.db.report_crit is None:
+        char.db.report_crit = True
 
 
 def settings(char):
     ensure_player_stats(char)
     s = dict(char.db.combat_settings or {})
+    rc = getattr(char.db, "report_crit", None)
+    s["crit_report"] = True if rc is None else bool(rc)
     s.setdefault("silent", False)
     s.setdefault("number", True)
     s.setdefault("percent", True)
@@ -204,10 +209,21 @@ def player_crit_mult(char):
 
 
 # ------------------------------------------------------------ formatting
-def _prefix(amount, target_max, s):
+def crit_report_enabled(s):
+    """Player preference for the 'You score a CRITICAL hit!' suffix (default on)."""
+    if isinstance(s, dict) and "crit_report" in s:
+        return bool(s.get("crit_report"))
+    return True
+
+
+def _prefix(amount, target_max, s, crit=False, base_color=""):
     parts = []
     if s.get("number", True):
-        parts.append("[%2d]" % amount)
+        if crit:
+            # Bold bright white damage number so crits pop inside the bracket.
+            parts.append("[|w%2d|n%s]" % (amount, base_color))
+        else:
+            parts.append("[%2d]" % amount)
     if s.get("percent", True):
         pct = int(round(100.0 * amount / max(1, target_max)))
         parts.append("(%3d%%)" % pct)
@@ -217,13 +233,18 @@ def _prefix(amount, target_max, s):
 def _hit_line(attacker_name, defender_name, verb, part, amount, target_max, s, crit):
     if attacker_name == "You":
         verb = SECOND_PERSON_VERBS.get(verb, verb)
-    line = "%s%s %s %s in the %s." % (_prefix(amount, target_max, s), attacker_name, verb, defender_name, part)
-    if crit:
-        line += " %s %s a CRITICAL hit!" % (attacker_name, "score" if attacker_name == "You" else "scores")
     if attacker_name == "You":
-        return ("|Y%s|n" if crit else "|G%s|n") % line
-    if defender_name == "you":
-        return "|r%s|n" % line
+        base = "|Y" if crit else "|G"
+    elif defender_name == "you":
+        base = "|r"
+    else:
+        base = ""
+    line = "%s%s %s %s in the %s." % (
+        _prefix(amount, target_max, s, crit=crit, base_color=base), attacker_name, verb, defender_name, part)
+    if crit and crit_report_enabled(s):
+        line += " %s %s a CRITICAL hit!" % (attacker_name, "score" if attacker_name == "You" else "scores")
+    if base:
+        return "%s%s|n" % (base, line)
     return line
 
 

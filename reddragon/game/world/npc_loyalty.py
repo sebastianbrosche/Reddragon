@@ -8,7 +8,7 @@ exclusive secret menu items. When a rival sits on the throne, they are grumpy,
 complain about the Ascendancy Games, charge +15% markup, and keep their finest
 wares locked under the counter.
 
-If The Bureaucrat has been slain (Regicide Backlash: Absolute Chaos), shop
+If President Halden has been slain (Regicide Backlash: Absolute Chaos), shop
 prices swing wildly as civic order collapses.
 """
 
@@ -20,7 +20,7 @@ NPC_LOYALTIES = {
         "favors": "bureaucrat",
         "happy_greeting": (
             "Orla beams and polishes a stamped pewter tankard. 'Grand Vizier "
-            "Bureaucrat keeps the excise forms crisp and the tavern tabs honest! "
+            "President Halden keeps the excise forms crisp and the tavern tabs honest! "
             "Friends of order drink at 20% off, and I have unlocked the cellar reserve.'"
         ),
         "grumpy_greeting": (
@@ -29,7 +29,7 @@ NPC_LOYALTIES = {
             "prices plus a surcharge, and do not ask for the good brandy.'"
         ),
         "chaos_greeting": (
-            "Orla waves a torn license in panic. 'The Bureaucrat is dead! Nobody "
+            "Orla waves a torn license in panic. 'President Halden is dead! Nobody "
             "knows what a tankard costs anymore! Pay whatever the dice say!'"
         ),
         "secret_sells": [
@@ -40,13 +40,13 @@ NPC_LOYALTIES = {
     "sys_blacksmith": {
         "favors": "warlord",
         "happy_greeting": (
-            "The Blacksmith strikes the anvil with a proud grin. 'The Warlord rules "
+            "The Blacksmith strikes the anvil with a proud grin. 'Dictator Kael rules "
             "from the Citadel! Steel is respected again. Take 20% off my iron, and "
             "have a look at my Citadel-tempered stock.'"
         ),
         "grumpy_greeting": (
             "The Blacksmith spits into the quench trough. 'Soft hands sit upon the "
-            "throne this reboot. No discounts while the Warlord's banners gather dust.'"
+            "throne this reboot. No discounts while Dictator Kael's banners gather dust.'"
         ),
         "secret_sells": [
             ("citadel tempered blade", 28),
@@ -55,13 +55,13 @@ NPC_LOYALTIES = {
     "sys_weaponsmith": {
         "favors": "butcher",
         "happy_greeting": (
-            "The Weaponsmith tests a wicked edge with a chuckle. 'The Butcher holds "
+            "The Weaponsmith tests a wicked edge with a chuckle. 'King Aldric holds "
             "the throne! Best season for heavy blades in years. Twenty percent off "
             "today, plus a special cleaver from the back rack.'"
         ),
         "grumpy_greeting": (
             "The Weaponsmith sets down the honing stone with a grunt. 'Bah. The "
-            "Butcher should have won the Ascendancy. Prices are up until real steel "
+            "King Aldric should have won the Ascendancy. Prices are up until real steel "
             "rules Illium again.'"
         ),
         "secret_sells": [
@@ -72,12 +72,12 @@ NPC_LOYALTIES = {
         "favors": "starseed",
         "happy_greeting": (
             "The Apothecary smiles serenely through a drift of lavender smoke. 'Queen "
-            "Starseed's alignment blesses our herbs! Enjoy 20% off, and I have set "
+            "Queen Maren's alignment blesses our herbs! Enjoy 20% off, and I have set "
             "out my secret chamomile aura tonics.'"
         ),
         "grumpy_greeting": (
             "The Apothecary sighs and corks a vial sharply. 'The energy in this city "
-            "is dreadful since the Starseed fell in the Ascendancy. Standard markup "
+            "is dreadful since Queen Maren fell in the Ascendancy. Standard markup "
             "today, and the rare tonics stay locked away.'"
         ),
         "secret_sells": [
@@ -89,12 +89,12 @@ NPC_LOYALTIES = {
         "favors": "gossip",
         "happy_greeting": (
             "The General Store Shopkeeper leans over the counter, eyes twinkling. "
-            "'Queen Gossip is on the throne and business has never been juicier! "
+            "'Queen Countess Vespera is on the throne and business has never been juicier! "
             "Take 20% off, and peek under the ledger for my off-the-record wares.'"
         ),
         "grumpy_greeting": (
             "The Shopkeeper snaps the ledger shut with a frown. 'Dullest reign in "
-            "memory since The Gossip lost the Ascendancy. Prices are higher today, "
+            "memory since Countess Vespera lost the Ascendancy. Prices are higher today, "
             "and my lips are sealed.'"
         ),
         "secret_sells": [
@@ -104,7 +104,7 @@ NPC_LOYALTIES = {
     "sys_pawnbroker": {
         "favors": "jester",
         "happy_greeting": (
-            "The Pawnbroker grins crookedly behind the brass cage. 'The Jester sits "
+            "The Pawnbroker grins crookedly behind the brass cage. 'Lord Torin sits "
             "upon the throne! Fortune favours the nimble. Take 20% off, and I have "
             "pulled out my favourite palindromic trinkets.'"
         ),
@@ -120,13 +120,13 @@ NPC_LOYALTIES = {
     "sys_enchanter": {
         "favors": "astronomer",
         "happy_greeting": (
-            "The Enchanter inclines a silver-stitched hood. 'The Astronomer watches "
+            "The Enchanter inclines a silver-stitched hood. 'Emperor Vorik watches "
             "from the dome, and the moons align in our favour. Twenty percent off "
             "all foci, plus a star-blessed phial from the vault.'"
         ),
         "grumpy_greeting": (
             "The Enchanter sighs over a dimmed astrolabe. 'Earthbound fools sit upon "
-            "the throne while the Astronomer waits in exile. Higher prices today.'"
+            "the throne while Emperor Vorik waits in exile. Higher prices today.'"
         ),
         "secret_sells": [
             ("silver moon phial", 22),
@@ -135,7 +135,7 @@ NPC_LOYALTIES = {
     "sys_eqtrader": {
         "favors": "warlord",
         "happy_greeting": (
-            "The Equipment Trader salutes briskly. 'With the Warlord crowning the "
+            "The Equipment Trader salutes briskly. 'With Dictator Kael crowning the "
             "Citadel, proper kit moves fast! Take 20% off and inspect my garrison "
             "reserve cloak.'"
         ),
@@ -188,9 +188,9 @@ SECRET_GOODS = {
         "value": 28,
     },
     "butcher's heavy cleaver": {
-        "key": "a Butcher's Heavy Cleaver",
+        "key": "a King Aldric's Heavy Cleaver",
         "aliases": ["cleaver", "heavy cleaver", "butcher cleaver"],
-        "plural": "Butcher's Heavy Cleavers",
+        "plural": "King Aldric's Heavy Cleavers",
         "desc": (
             "A broad 45 cm iron cleaver weighing 1.8 kg, honed to a gleaming bevel "
             "and wrapped in ribbed ox-hide at the tang."
@@ -307,7 +307,7 @@ def mood_for(npc):
     if backlash == "absolute_chaos":
         mult = round(random.uniform(0.55, 1.75), 2)
         greet = spec.get("chaos_greeting") or (
-            "%s glances nervously at the street. 'With The Bureaucrat dead, nobody "
+            "%s glances nervously at the street. 'With President Halden dead, nobody "
             "keeps honest ledgers anymore! Prices are pure chaos today!'" % npc.key
         )
         return "chaos", mult, greet, False
@@ -319,7 +319,7 @@ def mood_for(npc):
 
 
 # ------------------------------------------------------------ Starter-Ward Sanctuary Rationing
-# During Regicide Backlash (The Bureaucrat's Absolute Chaos) prices swing wildly.
+# During Regicide Backlash (President Halden's Absolute Chaos) prices swing wildly.
 # Newbies must never be soft-locked out of food, so basic starter rations sold by
 # starter-ward vendors stay at fair base prices for Level 1 to 5 characters.
 # High-tier gear, secret menus and outer vendors still swing with the chaos.

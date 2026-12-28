@@ -1,7 +1,7 @@
 """
 Command for the Dungeon Crawler Carl inspired Blood Bar.
 
-  bloodburn   drain your charged Blood Bar (>= 50%) in combat for a massive crit
+  bloodburn   drain your charged Blood Bar (only when full, 100%) in combat for a massive crit
 """
 
 from evennia import Command

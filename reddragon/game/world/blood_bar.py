@@ -1,17 +1,16 @@
 """
 Dungeon Crawler Carl inspired Blood Bar for HOLM.
 
-Every kill charges a character's Blood Bar from 0% to 100%. Once charged to at
-least 50%, the player can type 'bloodburn' (or 'unleash') in combat to drain
-the Blood Bar into a devastating critical strike accompanied by snarky Dungeon
-Master commentary.
+Every kill charges a character's Blood Bar from 0% to 100%. Once charged to
+100%, the player can type 'bloodburn' (or 'unleash') in combat to drain
+the Blood Bar into a devastating critical strike.
 """
 
 import random
 
 BLOOD_PER_KILL = 20
 BLOOD_BOSS_KILL = 40
-MIN_BURN_PCT = 50
+MIN_BURN_PCT = 100
 
 
 def ensure_blood(char):
@@ -57,27 +56,7 @@ def add_blood_on_kill(char, target=None):
     char.db.blood_bar = new_val
     if new_val >= 100 and cur < 100:
         char.msg("|R[BLOOD BAR 100%]|n Your Blood Bar boils over! Type |wbloodburn|n in combat to unleash a massive critical strike!")
-    elif new_val >= MIN_BURN_PCT and cur < MIN_BURN_PCT:
-        char.msg("|r[BLOOD BAR %d%%]|n Enough crimson hums in your veins to trigger |wbloodburn|n." % new_val)
     return new_val
-
-
-def _dm_bloodburn_quip(char, target_name, dmg):
-    try:
-        from world import dm_persona
-        slug = dm_persona.active_slug()
-    except Exception:
-        slug = "butcher"
-    quips = {
-        "butcher": "The Butcher applauds with wet palms: 'Now THAT is how you spend %d points of crimson!'" % dmg,
-        "starseed": "The Starseed winces over her tea: 'Your Blood Bar just ruined the feng shui of the whole street.'",
-        "bureaucrat": "The Bureaucrat sighs and stamps a red slip: 'Excessive Force Voucher redeemed for %d damage.'" % dmg,
-        "jester": "The Jester hoots wildly: 'Kaboom! Look at %s fold like a cheap camp-stool!'" % target_name,
-        "astronomer": "The Astronomer notes calmly: 'A brief crimson flare beneath indifferent stars.'",
-        "warlord": "The Warlord nods once: 'Proper violence. Do it again.'",
-        "gossip": "The Gossip gasps with delight: 'Oh, wait until the Fiery Flagon hears what you just did to %s!'" % target_name,
-    }
-    return quips.get(slug, quips["butcher"])
 
 
 def execute_bloodburn(char):
@@ -86,8 +65,7 @@ def execute_bloodburn(char):
 
     pct = blood_pct(char)
     if pct < MIN_BURN_PCT:
-        return False, "Your Blood Bar is only at %d%%. Slay more foes to reach at least %d%% before unleashing bloodburn." % (
-            pct, MIN_BURN_PCT)
+        return False, "Your Blood Bar is only at %d%%. Bloodburn needs a full Blood Bar (100%%)." % pct
 
     target = char.ndb.combat_target
     if target is None or not combat.is_monster(target) or target.location != char.location:
@@ -130,11 +108,10 @@ def execute_bloodburn(char):
     if dmg > best:
         char.db.best_hit = dmg
 
-    quip = _dm_bloodburn_quip(char, target.tier_name(), dmg)
     msg = (
         "|R*** BLOOD BURN (%d%%) ***|n\n"
-        "You ignite your Blood Bar and tear into %s for |Y%d CRITICAL DAMAGE|n!\n"
-        "|y%s|n" % (pct, target.tier_name(), dmg, quip)
+        "You ignite your Blood Bar and tear into %s for |Y%d CRITICAL DAMAGE|n!"
+        % (pct, target.tier_name(), dmg)
     )
     char.msg(msg)
     if char.location:

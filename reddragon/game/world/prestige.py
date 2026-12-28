@@ -20,15 +20,62 @@ from world import guilds as G
 
 REINCARNATION_TAX = 0.10
 PRACTICE_CHANCE = 0.08
-TRAIN_STEP = 10
+TRAIN_STEP = 5
+TRAIN_GROWTH = 1.48
+
+# Wildchild-calibrated power-tier base XP costs for the first 5% training step (0% -> 5%).
+# Combined with TRAIN_GROWTH = 1.48 across 20 steps (0% -> 100%):
+#   Tier 1 (base 25):  ~133K total XP (Level 20-21)
+#   Tier 2 (base 45):  ~239K total XP (Level 22-23)
+#   Tier 3 (base 80):  ~425K total XP (Level 25)
+#   Tier 4 (base 130): ~690K total XP (Level 26-27)
+TIER1_ABILITIES = {
+    "attack", "dodge", "parry", "spark", "arcane light", "minor heal",
+    "campfire", "survey", "forage", "scavenge wood", "sketch map",
+    "trail rations", "cook", "call beacon",
+}
+TIER2_ABILITIES = {
+    "mace mastery", "spellcraft", "unarmed strike", "cleave", "backstab",
+    "sanctify", "warding veil", "siphon life", "earthen touch", "feral claw",
+    "focus breath", "troupe stance", "willow roots", "clairvoyance",
+    "dusk brand", "cinder armor", "caltrops", "tripwire",
+    "detect secret doors", "herb gathering", "navigation stone", "disarm trap",
+    "read terrain", "track", "copy map", "sell map",
+}
+TIER3_ABILITIES = {
+    "fire wave", "lightning bolt", "frost lance", "radiant ward", "iron stance",
+    "shadowstep", "mirror barrier", "stone skin", "starlight bolt",
+    "sunder blow", "war cry", "tiger claw", "iron palm", "disrupt arcana",
+    "earthbind", "magma boulder", "mist shroud", "prismatic bolt", "force lance",
+    "corpse burst", "mind rend", "bone ward", "aetheric shield", "mind lance",
+    "sunlit mend", "cleanse spirit", "soul flay", "blood tithe", "warsong",
+    "hymn of clarity", "venom coat", "honed eye", "hurl boulder",
+    "call lightning", "rending bite", "beast shift", "whirling boughs",
+    "ember infusion", "storm infusion", "crimson tide", "silver ward",
+    "moon scrying", "shocking grasp", "squall", "acid mist", "thunderhead",
+    "blade sentinel", "wake of fire", "cloak of shadows", "burst of speed",
+    "shimmering portal", "guild portal", "teleport", "word of recall",
+    "sense shift", "counter navigate", "send scout", "chart island",
+    "weather endurance",
+}
+TIER4_ABILITIES = {
+    "dawn judgment", "chain tempest", "chain lightning", "blade dance",
+    "shield wall", "wyrm palm", "inner calm", "runic shield", "aether surge",
+    "grave rites", "dream of titans", "diffuse magic", "anathema",
+    "iron penance", "glory ballad", "limber grace", "throat strike",
+    "call tempest", "wild harmony", "caustic gale", "predator instinct",
+    "pathfinder", "starfall", "umbral eclipse", "lightning sentry",
+    "death sentry", "remote trigger", "summon", "party summon",
+    "read tidal rift",
+}
 GUILD_NAMES = ("adventurer guild entrance", "adventurers' guild entrance")
 
 ROMAN = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"),
          (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
 
 # ------------------------------------------------------------ catalogue (backed by world.guilds)
-SKILLS = G.ABILITIES
-SKILL_ORDER = G.ABILITY_ORDER
+SKILLS = G.ALL_ABILITIES
+SKILL_ORDER = G.ALL_ABILITY_ORDER
 ALIASES = G.ABILITY_ALIASES
 
 CLASSES = G.GUILDS
@@ -97,6 +144,42 @@ def legacies(char):
     return [k for k in char.db.prestige_legacies if k in SKILLS]
 
 
+# Origins that may become a Prestige Legacy. Only guild tree abilities
+# (main) and freestanding guild tree abilities qualify. Quest rewards, bound
+# item powers and one-of-a-kind unique realm relics never carry over.
+LEGACY_ALLOWED_ORIGINS = ("main", "freestanding")
+
+
+def ability_origin(key):
+    """Origin tag of a skill or spell: main, quest, item, unique or freestanding."""
+    spec = SKILLS.get(key)
+    if not spec:
+        return None
+    return spec.get("origin", "main")
+
+
+def legacy_allowed(key):
+    """True when this ability may be carried over through True Prestige."""
+    return ability_origin(key) in LEGACY_ALLOWED_ORIGINS
+
+
+def legacy_block_reason(key):
+    """Plain reason why an ability cannot become a Prestige Legacy, or None."""
+    origin = ability_origin(key)
+    if origin in LEGACY_ALLOWED_ORIGINS:
+        return None
+    if origin == "unique":
+        return ("%s is a one-of-a-kind unique relic spell. Unique spells belong to the realm, "
+                "not to one soul, and can never be carried over through True Prestige." % key)
+    if origin == "quest":
+        return ("%s is a quest reward, not a guild tree ability. Only main guild abilities "
+                "mastered to 100%% can become a Prestige Legacy." % key)
+    if origin == "item":
+        return ("%s is granted by a bound item, not a guild tree ability. Only main guild abilities "
+                "mastered to 100%% can become a Prestige Legacy." % key)
+    return "%s cannot become a Prestige Legacy. Only main guild abilities qualify." % key
+
+
 def prestige_rank(char):
     ensure(char)
     return int(char.db.prestige_rank or 0)
@@ -117,14 +200,45 @@ def mastery(char, key):
         return 0
 
 
+def freestanding_guild(char):
+    fg = getattr(char.db, "freestanding_guild", None)
+    if fg and fg in G.FREESTANDING_GUILD_ORDER:
+        return fg
+    return None
+
+
 def class_skills(char):
-    return list(CLASSES[char_class(char)]["skills"])
+    cls = char_class(char)
+    if cls == "Adventurer":
+        return list(CLASSES["Adventurer"]["skills"])
+    try:
+        from world import guild_menu as GM
+
+        gl = max(1, int(getattr(char.db, "guild_level", 1) or 1))
+        return [ab for ab, lvl in GM.guild_abilities(cls) if lvl <= gl]
+    except Exception:
+        return list(CLASSES[cls]["skills"])
+
+
+def freestanding_skills(char):
+    fg = freestanding_guild(char)
+    if not fg:
+        return []
+    try:
+        from world import guild_menu as GM
+
+        gl = GM.guild_level_of(char, fg)
+        if gl <= 0:
+            return []
+        return [ab for ab, lvl in GM.guild_abilities(fg) if lvl <= gl]
+    except Exception:
+        return list(CLASSES[fg]["skills"])
 
 
 def available(char):
-    """Skills and spells the character may use: guild skills, Prestige Legacies, quest, item, and unique relics."""
+    """Skills and spells the character may use: guild skills, freestanding skills, Prestige Legacies, quest, item, and unique relics."""
     out = class_skills(char)
-    for extra in (legacies(char), G.quest_abilities(char), G.item_abilities(char), G.unique_abilities(char)):
+    for extra in (freestanding_skills(char), legacies(char), G.quest_abilities(char), G.item_abilities(char), G.unique_abilities(char)):
         for k in extra:
             if k not in out:
                 out.append(k)
@@ -178,17 +292,64 @@ def set_total_xp(char, total):
         char.db.sp = int(char.db.max_sp)
 
 
-def step_cost(pct):
-    """Experience cost to raise mastery from pct to pct + 1."""
-    return 1 + int(pct) // 10
+def ability_base_xp(ability=None):
+    """Return the base XP cost for the first 5% step (0% -> 5%) of an ability."""
+    k = str(ability or "").strip().lower()
+    if k in TIER1_ABILITIES:
+        return 25
+    if k in TIER2_ABILITIES:
+        return 45
+    if k in TIER3_ABILITIES:
+        return 80
+    if k in TIER4_ABILITIES:
+        return 130
+    spec = SKILLS.get(k) or {}
+    if spec.get("kind") == "spell":
+        return 60
+    return 40
 
 
-def cost_between(a, b):
-    return sum(step_cost(p) for p in range(int(a), int(b)))
+def step_cost_5pct(pct, ability=None, char=None):
+    """XP cost for one 5% mastery step starting at pct (0, 5, 10, ..., 95)."""
+    k = max(0, min(19, int(pct) // 5))
+    base = int(round(ability_base_xp(ability) * (TRAIN_GROWTH ** k)))
+    if char is not None:
+        try:
+            from world import stat_engine
+
+            return stat_engine.training_cost(char, base)
+        except Exception:
+            pass
+    return max(1, base)
 
 
-def full_cost():
-    return cost_between(0, 100)
+def step_cost(pct, ability=None, char=None):
+    """Approximate XP cost for 1% mastery inside the 5% bracket containing pct."""
+    return max(1, int(round(step_cost_5pct(pct, ability=ability, char=char) / 5.0)))
+
+
+def cost_between(a, b, ability=None, char=None):
+    """Total XP cost to train from mastery a% to b% on the 5% steep curve."""
+    a = max(0, min(100, int(a)))
+    b = max(a, min(100, int(b)))
+    if a >= b:
+        return 0
+    total = 0
+    cur = a
+    while cur < b:
+        bracket_end = min(b, ((cur // 5) + 1) * 5)
+        span = bracket_end - cur
+        block = step_cost_5pct(cur, ability=ability, char=char)
+        if span == 5:
+            total += block
+        else:
+            total += max(1, int(round(block * (span / 5.0))))
+        cur = bracket_end
+    return total
+
+
+def full_cost(ability=None, char=None):
+    return cost_between(0, 100, ability=ability, char=char)
 
 
 # ------------------------------------------------------------ practice
@@ -324,9 +485,31 @@ def backstab_crit_chance(char):
 
 
 # ------------------------------------------------------------ views
+def racial_mastery_cap(char, key):
+    """Return the character's racial mastery ceiling for a skill or spell (no elixir)."""
+    race = None
+    if isinstance(char, str):
+        race = char
+    else:
+        db = getattr(char, "db", None)
+        race = getattr(db, "race", None) if db is not None else None
+    race = (race or "human").strip().lower()
+    norm_key = normalize(key) if key else None
+    spec = SKILLS.get(norm_key or key) if key else None
+    kind = (spec.get("kind", "skill") if isinstance(spec, dict) else "skill").lower()
+    if kind not in ("skill", "spell"):
+        kind = "skill"
+    try:
+        from world import potions_and_scrolls as PS
+        caps = PS.get_racial_caps(race)
+        return int(caps.get(kind + "_max_pct", 95))
+    except Exception:
+        return 95
+
+
 def mastery_tag(char, key):
     if key in legacies(char):
-        return "100% Legacy"
+        return "Legacy"
     return "%d%%" % mastery(char, key)
 
 
@@ -346,46 +529,32 @@ def _source_label(char, key, legs, q_ab, i_ab, u_ab):
 
 
 def skills_text(char):
+    """Mobile-first <= 36-col list of SKILLS ONLY (no spells)."""
     ensure(char)
     cls = char_class(char)
-    spec = CLASSES[cls]
-    legs = legacies(char)
-    q_ab = set(G.quest_abilities(char))
-    i_ab = set(G.item_abilities(char))
-    u_ab = set(G.unique_abilities(char))
-    lines = ["Guild: %s (%s). %s" % (cls, spec["order"], spec["desc"])]
-    rank = prestige_rank(char)
-    if rank:
-        lines.append("Prestige rank: %s (%d)." % (prestige_label(char), rank))
-    lines.append("")
-    lines.append("%-20s %-7s %-12s %s" % ("Skill or spell", "Type", "Mastery", "Source"))
-    lines.append("-" * 72)
+    gl = max(1, int(getattr(char.db, "guild_level", 1) or 1)) if cls != "Adventurer" else 0
+    rule = "-" * 36
+    if gl:
+        hdr = "|wSkills|n (%s GL %d)" % (cls, gl)
+    else:
+        hdr = "|wSkills|n (%s)" % cls
+    lines = [hdr[:44], rule, "%-28s %7s" % ("Skill", "Mastery"), rule]
     shown = available(char)
-    for key in SKILL_ORDER:
-        if key not in shown:
-            continue
-        source = _source_label(char, key, legs, q_ab, i_ab, u_ab)
-        lines.append("%-20s %-7s %-12s %s" % (key, SKILLS[key]["kind"], mastery_tag(char, key), source))
-    lines.append("-" * 72)
+    legs = set(legacies(char))
+    skill_keys = [k for k in SKILL_ORDER if k in shown and SKILLS[k]["kind"] == "skill"]
+    if skill_keys:
+        for key in skill_keys:
+            pct = mastery(char, key)
+            tag = "%d%%*" % pct if key in legs else "%d%%" % pct
+            lines.append("%-28s %7s" % (key[:28], tag))
+    else:
+        lines.append("No skills unlocked yet.")
+    lines.append(rule)
+    xp = int(getattr(char.db, "xp", 0) or 0)
+    lines.append("Unspent XP: %d" % xp)
     if legs:
-        lines.append("Prestige Legacies: %s" % legacy_summary(char))
-    else:
-        lines.append("Prestige Legacies: none yet.")
-    pool = total_xp(char)
-    lines.append("Experience available for training: %d (lifetime total, levels included)." % pool)
-    trainable = [k for k in shown if mastery(char, k) < 100]
-    if trainable:
-        k = trainable[0]
-        cur = mastery(char, k)
-        lines.append("Train with: train <skill or spell> [amount]. Next 10%% of %s costs %d experience." % (
-            k, cost_between(cur, min(100, cur + TRAIN_STEP))))
-    else:
-        lines.append("Every skill and spell you know is mastered to 100%.")
-    if cls == "Adventurer":
-        lines.append("Browse all 14 guilds with: guilds. Inspect a tree with: guild <name>. Join at the Guild Entrance with: join <name>.")
-    else:
-        lines.append("Inspect your guild tree with: guild %s. Browse all guilds with: guilds." % cls.lower())
-    lines.append("Respec with reincarnate. Keep one 100% skill or spell forever with prestige.")
+        lines.append("(* = Prestige Legacy)")
+    lines.append("Use: spells | list skills")
     return "\n".join(lines)
 
 

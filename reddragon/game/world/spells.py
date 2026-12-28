@@ -168,37 +168,36 @@ def known_spells(char):
 
 
 def spell_list_text(char):
+    """Mobile-first <= 36-col list of SPELLS ONLY (no skills)."""
     from world import prestige
 
     ensure_sp(char)
     prestige.ensure(char)
     cls = prestige.char_class(char)
-    head = "Spells known (%s" % cls
-    if prestige.prestige_rank(char):
-        head += ", " + prestige.prestige_label(char)
-    head += ") | Spell Points: %d (%d)" % (int(char.db.sp), int(char.db.max_sp))
-    lines = [head, "-" * 72]
+    gl = max(1, int(getattr(char.db, "guild_level", 1) or 1)) if cls != "Adventurer" else 0
+    rule = "-" * 36
+    if gl:
+        hdr = "|wSpells|n (%s GL %d)" % (cls, gl)
+    else:
+        hdr = "|wSpells|n (%s)" % cls
+    lines = [hdr[:44], rule, "%-22s %4s %8s" % ("Spell", "SP", "Mastery"), rule]
     known = known_spells(char)
+    legs = set(prestige.legacies(char))
     if known:
         for key in known:
             spec = SPELLS[key]
-            tag = "" if spec["origin"] == "main" else " [%s]" % spec["origin"]
-            lines.append("  %-18s %2d SP  %-11s  %s%s" % (
-                spec["name"], prestige.spell_cost(char, key, spec["cost"]),
-                prestige.mastery_tag(char, key), spec["desc"], tag))
+            sp_cost = prestige.spell_cost(char, key, spec["cost"])
+            pct = prestige.mastery(char, key)
+            tag = "%d%%*" % pct if key in legs else "%d%%" % pct
+            lines.append("%-22s %4d %8s" % (spec["name"][:22], sp_cost, tag))
     else:
-        lines.append("  Your guild relies on martial skills rather than spells.")
-    lines.append("-" * 72)
-    skills = [k for k in prestige.SKILL_ORDER if prestige.SKILLS[k]["kind"] == "skill" and prestige.knows(char, k)]
-    if skills:
-        lines.append("Skills: %s" % ", ".join("%s %s" % (k, prestige.mastery_tag(char, k)) for k in skills))
-    if prestige.legacies(char):
-        lines.append("Prestige Legacies: %s" % prestige.legacy_summary(char))
+        lines.append("No spells unlocked yet.")
+    lines.append(rule)
+    lines.append("SP: %d/%d  Cast: cast <spell>" % (int(char.db.sp), int(char.db.max_sp)))
     if light_active(char):
-        lines.append("Active: arcane light (%d min remaining)" % light_minutes_left(char))
+        lines.append("Active: arcane light (%dm)" % light_minutes_left(char))
     if prestige.sanctify_active(char):
-        lines.append("Active: protective ward (%d%% damage reduction)" % int(round(prestige.sanctify_reduction(char) * 100)))
-    lines.append("Cast with: cast <spell> [target]. Type skills to view mastery and training.")
+        lines.append("Active: ward (-%d%% dmg)" % int(round(prestige.sanctify_reduction(char) * 100)))
     return "\n".join(lines)
 
 

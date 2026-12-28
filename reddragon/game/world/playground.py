@@ -16,7 +16,7 @@ WEAPON_TAG_CATEGORY = "playground_weapon"
 ACHMAN_TAG = "achman_judge"
 GUILD_MASTER_TAG = "guild_master"
 
-GUILD_LEVEL_GATE = 3
+GUILD_LEVEL_GATE = 1
 
 PLAYGROUND_WEAPONS = [
     {
@@ -169,6 +169,11 @@ GUILD_MASTER_NAMES = {
     "Gilded Troupe": "Master Julian",
     "Grovekeeper": "Master Elowen",
     "Skinchanger": "Master Fenris",
+    "Paladin": "Ser Aldric Vance",
+    "Cartographers' Guild": "Master Callen Mere",
+    "Travelers' Guild": "Master Mira Wayfarer",
+    "Navigators' Guild": "Captain Torin Sails",
+    "Order of the Trap Assassin": "Master Nyx Harrow",
 }
 
 FALLBACK_GUILDS = {

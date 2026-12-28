@@ -18,6 +18,7 @@ from evennia import Command
 
 from commands.targeting import parse_query, resolve, visible_candidates, match_candidates
 from typeclasses.items import SLOT_ORDER, is_game_item
+from commands.targeting import is_food
 
 BODY_WEIGHT_KG = 49
 MAX_TOTAL_KG = 178  # about 393 lbs, keeps the old 43% capacity feel
@@ -142,6 +143,42 @@ def announce(caller, me, others):
         caller.location.msg_contents(others, exclude=[caller])
 
 
+
+def coin_phrase(gold, silver, bronze):
+    parts = []
+    if gold:
+        parts.append("%d gold" % gold)
+    if silver:
+        parts.append("%d silver" % silver)
+    if bronze or not parts:
+        parts.append("%d bronze" % bronze)
+    if len(parts) == 1:
+        return parts[0]
+    return ", ".join(parts[:-1]) + " and " + parts[-1]
+
+
+def take_coin_piles(caller, piles):
+    """Pick up one or more coin piles and add them to the purse in one line."""
+    from world import combat
+
+    combat.ensure_player_stats(caller)
+    gold = silver = bronze = 0
+    for pile in piles:
+        gold += int(getattr(pile.db, "gold", 0) or 0)
+        silver += int(getattr(pile.db, "silver", 0) or 0)
+        bronze += int(getattr(pile.db, "bronze", 0) or 0)
+        pile.delete()
+    caller.db.gold = int(caller.db.gold or 0) + gold
+    caller.db.bronze = int(caller.db.bronze or 0) + bronze
+    if silver:
+        try:
+            from world.evennia_systems import add_silver
+            add_silver(caller, silver)
+        except Exception:
+            caller.db.silver = int(caller.db.silver or 0) + silver
+    announce(caller, "You pick up %s in coins." % coin_phrase(gold, silver, bronze),
+             "%s picks up some coins." % caller.key)
+
 # ---------------------------------------------------------------- get/drop
 class CmdGet(Command):
     """
@@ -179,13 +216,17 @@ class CmdGet(Command):
                 return
             caller.msg("You see no %s here." % (q.all_noun or typed))
             return
-        for obj in targets:
+        coins = [o for o in targets if getattr(o.db, "is_coin_pile", False)]
+        rest = [o for o in targets if not getattr(o.db, "is_coin_pile", False)]
+        for obj in rest:
             obj.location = caller
             if is_game_item(obj):
                 obj.db.worn_slot = None
                 obj.db.wielded = False
             announce(caller, "You pick up %s." % obj.key,
                      "%s picks up %s." % (caller.key, obj.key))
+        if coins:
+            take_coin_piles(caller, coins)
 
 
 class CmdDrop(Command):
@@ -756,6 +797,156 @@ def consumable_commands():
         commands.append(cmd)
     return commands
 
+
+
+# ---------------------------------------------------------------- give / feed
+def _split_to(text):
+    low = text.lower()
+    for sep in (" to ", " = "):
+        idx = low.find(sep)
+        if idx != -1:
+            return text[:idx].strip(), text[idx + len(sep):].strip()
+    if "=" in text:
+        lhs, rhs = text.split("=", 1)
+        return lhs.strip(), rhs.strip()
+    return text.strip(), ""
+
+
+def room_receivers(caller):
+    if not caller.location:
+        return []
+    out = []
+    for o in caller.location.contents:
+        if o == caller or o.destination is not None:
+            continue
+        if getattr(o.db, "is_corpse", False):
+            continue
+        out.append(o)
+    return out
+
+
+def is_dog(obj):
+    if getattr(obj.db, "eco_species", None) == "dog":
+        return True
+    blob = " ".join([obj.key or ""] + list(obj.aliases.all())).lower()
+    return any(w in blob.split() for w in ("dog", "mongrel", "hound"))
+
+
+def give_item(caller, item, target):
+    """Hand one carried item to a target. Dogs eat food and bond instead."""
+    if is_dog(target) and is_food(item) and int(getattr(target.db, "hp", 1) or 0) > 0:
+        from world import ecosystem
+        if not getattr(item.db, "is_food_scrap", False):
+            item.db.is_food_scrap = True
+        caller.msg(ecosystem.feed_dog(caller, target))
+        return
+    if not item.at_pre_give(caller, target):
+        return
+    if item.move_to(target, quiet=True, move_type="give"):
+        item.at_give(caller, target)
+        caller.msg("You give %s to %s." % (item.key, target.get_display_name(caller)))
+        if hasattr(target, "msg") and target.has_account:
+            target.msg("%s gives you %s." % (caller.get_display_name(target), item.key))
+        elif caller.location:
+            caller.location.msg_contents("%s gives %s to %s." % (caller.key, item.key, target.key),
+                                         exclude=[caller])
+    else:
+        caller.msg("You could not give that to %s." % target.get_display_name(caller))
+
+
+class CmdGive(Command):
+    """
+    Give something you carry to someone.
+
+    Usage:
+      give <item> to <target>
+      give <item> = <target>
+
+    Plain names pick the first match ('give scrap to dog'). Use 'dog 2',
+    '2.dog' or a fuller name ('stray mongrel') to pick a specific one.
+    """
+
+    key = "give"
+    locks = "cmd:all()"
+    help_category = "Equipment"
+
+    def func(self):
+        caller = self.caller
+        lhs, rhs = _split_to((self.args or "").strip())
+        if not lhs or not rhs:
+            caller.msg("Give what to whom? Try: give <item> to <target>")
+            return
+        pool = [o for o in caller.contents if o.destination is None]
+        items, q = resolve_targets(caller, lhs, pool)
+        if not items:
+            caller.msg("You aren't carrying %s." % (q.all_noun or lhs))
+            return
+        target, _, _ = resolve(caller, rhs, room_receivers(caller))
+        if target is None:
+            caller.msg("You see no %s here." % rhs)
+            return
+        if target == caller:
+            caller.msg("You keep %s to yourself." % items[0].key)
+            return
+        for item in list(items):
+            if item.location != caller:
+                continue
+            give_item(caller, item, target)
+
+
+class CmdFeed(Command):
+    """
+    Feed food to a creature. With no food named, the first food you carry is used.
+
+    Usage:
+      feed <target>
+      feed <food> to <target>
+    """
+
+    key = "feed"
+    locks = "cmd:all()"
+    help_category = "World"
+
+    def func(self):
+        caller = self.caller
+        raw = (self.args or "").strip()
+        if not raw:
+            caller.msg("Feed whom? Try: feed dog")
+            return
+        item_q, target_q = _split_to(raw)
+        if not target_q:
+            target_q, item_q = item_q, ""
+        carried_pool = [o for o in caller.contents if o.destination is None]
+        if item_q:
+            item, _, _ = resolve(caller, item_q, carried_pool)
+            if item is None:
+                caller.msg("You aren't carrying %s." % item_q)
+                return
+            # Hexing concoctions and duds keep their experimental feed behaviour.
+            if getattr(item.db, "alchemical_dud_id", None) or getattr(item.db, "hex_item", None):
+                from world import hexing
+                _, msg = hexing.apply_hex_interaction(caller, "feed", item_q, target_q)
+                caller.msg(msg)
+                return
+        else:
+            foods = [o for o in carried_pool if is_food(o)]
+            if not foods:
+                caller.msg("You have no food to feed %s." % target_q)
+                return
+            item = foods[0]
+        target, _, _ = resolve(caller, target_q, room_receivers(caller))
+        if target is None:
+            caller.msg("You see no %s here." % target_q)
+            return
+        if not is_food(item):
+            caller.msg("%s is not food." % item.key)
+            return
+        if is_dog(target):
+            give_item(caller, item, target)
+            return
+        item.delete()
+        announce(caller, "You feed %s to %s." % (item.key, target.get_display_name(caller)),
+                 "%s feeds %s to %s." % (caller.key, item.key, target.key))
 
 # ---------------------------------------------------------------- sync
 class CmdSyncEq(Command):

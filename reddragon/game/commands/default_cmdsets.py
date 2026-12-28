@@ -11,6 +11,8 @@ from commands.equipment import (
     CmdKeep,
     CmdRemove,
     CmdSyncEq,
+    CmdGive,
+    CmdFeed,
     CmdUnkeep,
     CmdUnwield,
     CmdWear,
@@ -79,7 +81,8 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         self.add(CmdSyncIllium())
         self.add(CmdReddragonNoMatch())
         for cmd in (CmdGet(), CmdDrop(), CmdKeep(), CmdUnkeep(), CmdWear(), CmdRemove(),
-                    CmdWield(), CmdUnwield(), CmdEquipment(), CmdInventory(), CmdSyncEq()):
+                    CmdWield(), CmdUnwield(), CmdEquipment(), CmdInventory(), CmdSyncEq(),
+                    CmdGive(), CmdFeed()):
             self.add(cmd)
         for cmd in consumable_commands():
             self.add(cmd)

@@ -6,6 +6,10 @@ Understands:
   ordinals        2nd staff, second staff, 2. staff, staff 2, staff-2
   all             all, all balm
   names/aliases   exact match first, then word prefix / substring match
+  categories      food, weapon, sword, axe, armor ... match any item of that kind
+
+Plain queries with several matches pick the FIRST match. Only an explicit
+selector (dog 2, 2.dog, dog-2, second dog, stray mongrel) picks another one.
 
 Search order: the caller's inventory first, then the room (so carried gear is
 preferred when the same name lies on the ground), then the caller.
@@ -22,6 +26,73 @@ ORDINALS = {
 
 _ORD_SUFFIX = re.compile(r"^(\d+)(st|nd|rd|th)$")
 _DOT_NUMBER = re.compile(r"^(\d+)\.$")
+_DOT_PREFIX = re.compile(r"^(\d+)\.(\S.*)$")
+
+
+def _db(obj, attr, default=None):
+    try:
+        value = getattr(obj.db, attr, default)
+    except Exception:
+        return default
+    return default if value is None else value
+
+
+def _blob(obj):
+    parts = _names(obj)
+    for attr in ("weapon_type", "category", "consumable_type", "slot"):
+        parts.append(str(_db(obj, attr, "") or "").lower())
+    return " ".join(parts)
+
+
+def _is_food(obj):
+    if _db(obj, "is_food_scrap", False) or _db(obj, "is_food", False):
+        return True
+    if str(_db(obj, "consumable_type", "") or "").lower() in ("food", "scrap", "meat", "bread"):
+        return True
+    blob = _blob(obj)
+    return any(w in blob for w in ("food", "scrap", "bread", "meat", "cheese", "apple", "ration",
+                                   "jerky", "fish", "sausage", "stew", "berry", "berries", "fruit"))
+
+
+def _is_weapon(obj):
+    return str(_db(obj, "category", "") or "").lower() == "weapon"
+
+
+def _name_has(obj, words):
+    blob = _blob(obj)
+    return any(w in blob for w in words)
+
+
+def _is_armor(obj):
+    return str(_db(obj, "category", "") or "").lower() == "armor"
+
+
+# Generic category words. Used only when no object name matches the query.
+CATEGORIES = {
+    "food": _is_food,
+    "foods": _is_food,
+    "scrap": lambda o: bool(_db(o, "is_food_scrap", False)) or "scrap" in _blob(o),
+    "scraps": lambda o: bool(_db(o, "is_food_scrap", False)) or "scrap" in _blob(o),
+    "weapon": _is_weapon,
+    "weapons": _is_weapon,
+    "sword": lambda o: _name_has(o, ("sword", "blade", "sabre", "saber", "scimitar", "cutlass", "falchion")),
+    "axe": lambda o: _name_has(o, ("axe", "hatchet")),
+    "dagger": lambda o: _name_has(o, ("dagger", "knife", "dirk", "stiletto")),
+    "mace": lambda o: _name_has(o, ("mace",)),
+    "club": lambda o: _name_has(o, ("club", "cudgel")),
+    "staff": lambda o: _name_has(o, ("staff",)),
+    "spear": lambda o: _name_has(o, ("spear", "lance", "pike")),
+    "armor": _is_armor,
+    "armour": _is_armor,
+    "potion": lambda o: _name_has(o, ("potion",)),
+    "coin": lambda o: bool(_db(o, "is_coin_pile", False)),
+    "coins": lambda o: bool(_db(o, "is_coin_pile", False)),
+    "corpse": lambda o: bool(_db(o, "is_corpse", False)),
+}
+
+
+def is_food(obj):
+    return _is_food(obj)
 
 
 class Query:
@@ -58,6 +129,11 @@ def parse_query(text):
         q.text = q.all_noun
         return q
     if words:
+        m = _DOT_PREFIX.match(words[0])
+        if m:
+            q.ordinal = int(m.group(1))
+            words[0] = m.group(2)
+    if words and q.ordinal is None:
         value = _ordinal_value(words[0])
         if value is not None and len(words) > 1:
             q.ordinal = value
@@ -66,6 +142,8 @@ def parse_query(text):
                 words.pop(0)
     if len(words) > 1:
         value = _ordinal_value(words[-1])
+        if value is None and words[-1].isdigit():
+            value = int(words[-1])
         if value is not None:
             q.ordinal = value
             words = words[:-1]
@@ -137,6 +215,17 @@ def match_candidates(candidates, text):
         names = _names(obj)
         if any(_word_prefix_match(qwords, n) or n.startswith(query) or query in n for n in names):
             matches.append(obj)
+    if matches:
+        return matches
+    # Nothing matched by name: try a generic category word (food, weapon, sword...).
+    pred = CATEGORIES.get(query)
+    if pred is not None:
+        for obj in candidates:
+            try:
+                if pred(obj):
+                    matches.append(obj)
+            except Exception:
+                pass
     return matches
 
 

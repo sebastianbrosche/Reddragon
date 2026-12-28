@@ -72,17 +72,8 @@ def find_target(caller, args):
         if 1 <= q.ordinal <= len(matches):
             return matches[q.ordinal - 1], None
         return None, None
-    if len(matches) == 1:
-        return matches[0], None
-    if all(is_game_item(o) for o in matches):
-        return matches[0], None
-    from typeclasses.cityfolk import CityNPC
-    if all(isinstance(o, CityNPC) for o in matches):
-        return matches[0], None
-    lines = ["More than one match for '%s' (please narrow target):" % args]
-    for i, obj in enumerate(matches, 1):
-        lines.append(" %s-%d" % (obj.key, i))
-    return None, "\n".join(lines)
+    # Several matches: look at the first one. Use 'dog 2' or '2.dog' for another.
+    return matches[0], None
 
 
 class CmdReddragonLook(CmdLook):

@@ -254,6 +254,15 @@ class CmdList(Command):
     def func(self):
         _ready()
         caller = self.caller
+        if caller.location and getattr(caller.location.db, "is_contraption_workshop", False):
+            from world import hexing
+            text = self.args.strip()
+            if not text:
+                caller.msg(hexing.render_workshop_catalog())
+                return
+            _, msg, _ = hexing.buy_workshop_item(caller, text)
+            caller.msg(msg)
+            return
         merchant = _merchant_or_hint(caller, "trade")
         if not merchant:
             return

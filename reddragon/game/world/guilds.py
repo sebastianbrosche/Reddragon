@@ -840,3 +840,37 @@ def guild_detail_text(guild_name):
     else:
         lines.append("Join at the Adventurers' Guild Entrance with: guild join %s (or join %s)" % (gname.lower(), gname.lower()))
     return "\n".join(lines)
+
+# Wave F: Bloodmancer sub-guild arts + Rogue/Assassin shadow_eye + weakspot_sense
+_WAVE_F_ABILITIES = {
+    "extract blood": {"kind": "skill", "origin": "subguild", "style": "ritual", "cost": 0, "power": 1.0,
+                      "desc": "Harvest a tiered blood vial from a fallen corpse."},
+    "inscribe lure": {"kind": "spell", "origin": "subguild", "style": "ritual", "cost": 6, "power": 1.0,
+                      "desc": "Paint blood-lure graffiti to draw extra monster packs over time (plant-and-return)."},
+    "blood curse": {"kind": "spell", "origin": "subguild", "style": "curse", "cost": 8, "power": 1.0,
+                    "desc": "Inscribe a blood-chalk curse inducing Holy Dread on the room."},
+    "corpse rite": {"kind": "spell", "origin": "subguild", "style": "ritual", "cost": 10, "power": 1.0,
+                    "desc": "Trace a blood circle over corpses to raise Blood Demons after incubation."},
+    "crimson tether": {"kind": "spell", "origin": "subguild", "style": "drain", "cost": 7, "power": 1.0,
+                       "desc": "Link yourself to a foe, redirecting 25% of incoming damage and leeching HP."},
+    "hemorrhage": {"kind": "spell", "origin": "subguild", "style": "attack", "cost": 6, "low": 7, "high": 15,
+                   "desc": "Inflict stacking bleed that tears open whenever the target attacks or moves."},
+    "blood boil": {"kind": "spell", "origin": "subguild", "style": "aoe", "cost": 12, "low": 10, "high": 22,
+                   "desc": "Detonate blood across every hostile in the room, crushing bleeding packs."},
+    "sanguine pact": {"kind": "spell", "origin": "subguild", "style": "buff", "cost": 0, "power": 1.3,
+                      "desc": "Sacrifice HP to surge SP and +30% spell power."},
+    "arterial lance": {"kind": "spell", "origin": "subguild", "style": "attack", "cost": 8, "low": 10, "high": 24,
+                       "desc": "Piercing blood spike scaling with missing HP on caster or target."},
+    "coagulate": {"kind": "spell", "origin": "subguild", "style": "buff", "cost": 7, "power": 1.0,
+                  "desc": "Harden spilled blood into a temporary Crimson Carapace (+armor)."},
+    "exsanguinate": {"kind": "spell", "origin": "subguild", "style": "attack", "cost": 10, "low": 18, "high": 34,
+                     "desc": "Execute a low-HP or bleeding target and auto-harvest a superior blood vial."},
+    "crimson distillation": {"kind": "skill", "origin": "subguild", "style": "craft", "cost": 0, "power": 1.4,
+                             "desc": "Distill extracted blood vials into potent Sanguine Elixirs."},
+    "shadow_eye": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+                   "desc": "Rogue/Assassin keen sight that detects shifting secret entrances."},
+    "weakspot_sense": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+                       "desc": "Witch/Psychic infrared attunement revealing overheated monster weak spots."},
+}
+for _wk, _wab in _WAVE_F_ABILITIES.items():
+    ALL_ABILITIES.setdefault(_wk, _wab)

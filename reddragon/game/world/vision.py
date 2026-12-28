@@ -24,14 +24,14 @@ UV_ARCANE_GUILDS = frozenset({
 })
 
 IR_RACES = frozenset({
-    "drow", "dark elf", "dwarf", "vampire", "lizardman", "gnoll",
+    "drow", "dark elf", "dwarf", "vampire", "lizardman", "snakeman", "snake man", "gnoll",
 })
 IR_GUILDS = frozenset({
     "sylvan warden", "nightblade", "ranger", "assassin", "lurker",
 })
 
 UNDEAD_KEYWORDS = (
-    "skeleton", "zombie", "wraith", "ghoul", "lich", "specter", "spectre",
+    "skeleton", "skeletal", "zombie", "wraith", "ghoul", "lich", "specter", "spectre",
     "ghost", "corpse", "barrow", "wailing", "undead", "vampire", "mummy",
     "revenant", "banshee", "shade",
 )

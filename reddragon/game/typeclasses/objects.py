@@ -214,4 +214,14 @@ class Object(ObjectParent, DefaultObject):
 
     """
 
-    pass
+
+    def return_appearance(self, looker, **kwargs):
+        try:
+            from world import hexing
+            tip = hexing.dud_tooltip_text(self, looker)
+            if tip:
+                return tip
+        except Exception:
+            pass
+        return super().return_appearance(looker, **kwargs)
+

@@ -299,6 +299,12 @@ def perform_reboot(reason="scheduled"):
 
     moment = now_lisbon()
     set_state("reboot_count", number)
+    try:
+        from world import secret_entrances, kings_grace
+        secret_entrances.shift_secret_entrances()
+        kings_grace.rotate_active_whim()
+    except Exception:
+        pass
     set_state("last_reboot_at", moment.isoformat())
     try:
         from world import reboot_meta

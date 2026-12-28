@@ -75,11 +75,41 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Ensure Wave 1 areas (Coastlines and Cockroach Lair) are spawned and linked.
+    try:
+        from world.areas.loader import spawn_wave1_areas
+
+        spawn_wave1_areas()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    # Ensure the Wave 2 island packs and Hell are spawned and linked.
+    try:
+        from world.areas.loader import spawn_wave3_areas
+
+        spawn_wave3_areas()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Ensure the Sovereign Antechamber, Throne Room, and sitting Monarch are ready.
     try:
         from world.throne import ensure_throne_room
 
         ensure_throne_room()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    # Ensure Wave F systems: Sovereign Whim, Contraption Workshop, Shifting Secret Entrances, KoL Puzzles.
+    try:
+        from world import kings_grace, hexing, secret_entrances, puzzles_kol
+
+        kings_grace.ensure_active_whim()
+        hexing.ensure_workshop_room()
+        secret_entrances.ensure_secret_entrances()
+        puzzles_kol.ensure_kol_puzzles()
     except Exception:
         from evennia.utils import logger
 

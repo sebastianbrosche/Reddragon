@@ -51,6 +51,12 @@ from commands.chat import chat_commands
 from commands.smart_help import smart_help_commands
 from commands.druid_clouds import druid_cloud_commands
 from commands.vision import vision_commands
+from commands.kings_grace import kings_grace_commands
+from commands.weakspots import weakspot_commands
+from commands.secret_entrances import secret_entrance_commands
+from commands.bloodmancer import bloodmancer_commands
+from commands.hexing import hexing_commands
+from commands.puzzles_kol import puzzle_commands
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -131,6 +137,18 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in druid_cloud_commands():
             self.add(cmd)
         for cmd in vision_commands():
+            self.add(cmd)
+        for cmd in kings_grace_commands():
+            self.add(cmd)
+        for cmd in weakspot_commands():
+            self.add(cmd)
+        for cmd in secret_entrance_commands():
+            self.add(cmd)
+        for cmd in bloodmancer_commands():
+            self.add(cmd)
+        for cmd in hexing_commands():
+            self.add(cmd)
+        for cmd in puzzle_commands():
             self.add(cmd)
 
 

@@ -90,6 +90,14 @@ def _wave_e_room_lines(room, looker, colored):
         out.extend(vision.ir_room_lines(room, looker, colored=colored))
     except Exception:
         pass
+    try:
+        from world import bloodmancer, secret_entrances
+        out.extend(bloodmancer.room_bloodmancer_lines(room, colored=colored))
+        se_line = secret_entrances.shadow_eye_room_line(room, looker, colored=colored)
+        if se_line:
+            out.append(se_line)
+    except Exception:
+        pass
     return out
 
 

@@ -1,0 +1,464 @@
+{
+  "version": 1,
+  "duds": {
+    "spider_sludge": {
+      "key": "spider sludge",
+      "aliases": [
+        "sludge",
+        "spider_sludge",
+        "grey-green sludge"
+      ],
+      "low_desc": "A cup of grey-green sludge. It smells of wet cellar and old silk.",
+      "mid_desc": "A cup of grey-green sludge. Something with too many legs went in here, and none of them came out happy. It is not a drink. Please do not make it a drink.",
+      "master_desc": "Spider sludge. Undrinkable, unsellable, and faintly judgmental. The dead, however, are less picky about texture. Try pouring it on a grave and see what happens. It will be fun. I promise.",
+      "hint_verb": "pour",
+      "hint_target": "grave",
+      "payoff_effect": "summon_grave_spider",
+      "payoff_msg": "The spider sludge hisses into the grave soil. Eight pale legs claw up through the mound as a bound grave-spider rises to guard your side!"
+    },
+    "smoking_tar": {
+      "key": "smoking tar",
+      "aliases": [
+        "tar",
+        "smoking_tar",
+        "black tar"
+      ],
+      "low_desc": "A lump of black tar, still smoking.",
+      "mid_desc": "A lump of black tar that refuses to stop smoking. It sticks to the jar, the lid, and your opinion of yourself.",
+      "master_desc": "Smoking tar. Useless in a bottle, excellent on an edge. Smear it on a blade before a fight and the smoke does the rest. Archers may find it interesting too.",
+      "hint_verb": "smear",
+      "hint_target": "weapon",
+      "payoff_effect": "coat_weapon_fire",
+      "payoff_msg": "You smear the smoking tar along the edge. Dark embers cling to the metal, wreathing your weapon in searing fire!"
+    },
+    "curdled_moon_milk": {
+      "key": "curdled moon-milk",
+      "aliases": [
+        "moon-milk",
+        "curdled milk",
+        "milk",
+        "curdled_moon_milk"
+      ],
+      "low_desc": "Milk that has gone lumpy and pale blue.",
+      "mid_desc": "Curdled moon-milk. It glows faintly and smells like a barn that lost an argument with the sky.",
+      "master_desc": "Curdled moon-milk. No sane person drinks it. Cats, however, are not sane, and alley cats in particular have opinions about the moon. Offer it to one and watch.",
+      "hint_verb": "feed",
+      "hint_target": "cat",
+      "payoff_effect": "cat_reveals_stash",
+      "payoff_msg": "The alley cat laps up the glowing curdled moon-milk, purrs like a broken bellows, and paws open a loose cobble hiding a smuggler's coin pouch!"
+    },
+    "crystallized_gutter_salt": {
+      "key": "crystallized gutter-salt",
+      "aliases": [
+        "gutter-salt",
+        "gutter salt",
+        "salt",
+        "crystallized_gutter_salt"
+      ],
+      "low_desc": "Grey crystals scraped from a pan.",
+      "mid_desc": "Crystallized gutter-salt. It crunches underfoot in a way that suggests it would crunch underfoot anywhere.",
+      "master_desc": "Gutter-salt. Awful on stew, priceless in a doorway. Sprinkle it across a threshold to keep slimy things out or hear footsteps in the dark.",
+      "hint_verb": "pour",
+      "hint_target": "floor",
+      "payoff_effect": "ward_threshold",
+      "payoff_msg": "You scatter crystallized gutter-salt across the stone. The gritty crystals form a crisp alarm line that will betray sneaking intruders."
+    },
+    "foaming_moss_curd": {
+      "key": "foaming moss-curd",
+      "aliases": [
+        "moss-curd",
+        "moss curd",
+        "foaming_moss_curd"
+      ],
+      "low_desc": "A jar of green foam that smells of swamp.",
+      "mid_desc": "Foaming moss-curd. It keeps expanding whenever you stop looking at it.",
+      "master_desc": "Foaming moss-curd. Too lively for a stomach, perfect for a jammed lock or a rusty hinge. Smear it on stubborn iron and wait a breath.",
+      "hint_verb": "smear",
+      "hint_target": "door",
+      "payoff_effect": "loosen_iron",
+      "payoff_msg": "The foaming moss-curd hisses into the rusted seams, eating through decades of grime until the iron gives way smoothly."
+    },
+    "weeping_fungus_paste": {
+      "key": "weeping fungus paste",
+      "aliases": [
+        "fungus paste",
+        "paste",
+        "weeping_fungus_paste"
+      ],
+      "low_desc": "A damp paste that beads with moisture.",
+      "mid_desc": "Weeping fungus paste. It keeps crying. You are not sure why, and it is not telling.",
+      "master_desc": "Weeping fungus paste. Rub it on a dark cave wall and the wall may weep back in a colour only some eyes can see.",
+      "hint_verb": "smear",
+      "hint_target": "wall",
+      "payoff_effect": "reveal_uv_markings",
+      "payoff_msg": "You smear the weeping fungus paste across the stone. Faint violet runes flare to life along the wall, readable even without innate sight!"
+    },
+    "ash_and_vinegar_pickle": {
+      "key": "ash-and-vinegar pickle",
+      "aliases": [
+        "pickle",
+        "vinegar pickle",
+        "ash_and_vinegar_pickle"
+      ],
+      "low_desc": "A jar of grey vinegar with grit at the bottom.",
+      "mid_desc": "Ash-and-vinegar pickle. Nothing was pickled. Everything was ruined.",
+      "master_desc": "Ash-and-vinegar pickle. Terrible food, wonderful cleaner. Pour it on old blood, old ink, or an old lie written on stone.",
+      "hint_verb": "pour",
+      "hint_target": "blood",
+      "payoff_effect": "cleanse_blood_mark",
+      "payoff_msg": "The sharp vinegar fizzles over the blood-chalk markings, scouring the dark sigils clean off the stone!"
+    },
+    "bottled_thunder_fizz": {
+      "key": "bottled thunder-fizz",
+      "aliases": [
+        "thunder-fizz",
+        "fizz",
+        "bottled_thunder_fizz"
+      ],
+      "low_desc": "A flask of cloudy water that ticks.",
+      "mid_desc": "Bottled thunder-fizz. It ticks. Flasks should not tick.",
+      "master_desc": "Thunder-fizz. Do not open it indoors, near water, or near anyone you like. Open it near someone you dislike, preferably standing in a puddle.",
+      "hint_verb": "pour",
+      "hint_target": "ground",
+      "payoff_effect": "charge_wet_ground",
+      "payoff_msg": "You uncork the thunder-fizz across the ground. Crackling static floods the damp stone, priming the room for a devastating lightning arc!"
+    },
+    "grave_wax_lump": {
+      "key": "grave-wax lump",
+      "aliases": [
+        "grave-wax",
+        "wax",
+        "wax lump",
+        "grave_wax_lump"
+      ],
+      "low_desc": "A lump of grey wax with a wick stub.",
+      "mid_desc": "Grave-wax lump. It smells of funerals and cheap candles, which is to say, funerals.",
+      "master_desc": "Grave-wax. Press a key, a seal, or a signet into it and you will own a copy. Locksmiths hate this. So do kings.",
+      "hint_verb": "smear",
+      "hint_target": "key",
+      "payoff_effect": "wax_key_impression",
+      "payoff_msg": "You press the metal cleanly into the soft grave-wax, capturing a razor-sharp wax impression."
+    },
+    "sour_troll_broth": {
+      "key": "sour troll broth",
+      "aliases": [
+        "troll broth",
+        "broth",
+        "sour_troll_broth"
+      ],
+      "low_desc": "A bowl of thick, sour broth.",
+      "mid_desc": "Sour troll broth. It is regenerating slightly. That is not a good sign in soup.",
+      "master_desc": "Sour troll broth. Hideous to taste, miraculous on a wound that will not close, and irresistible to anything that eats corpses.",
+      "hint_verb": "smear",
+      "hint_target": "wound",
+      "payoff_effect": "troll_regen_heal",
+      "payoff_msg": "You dab the sour troll broth onto your wounds. It stings like nettles, then knits torn skin back together in seconds!"
+    },
+    "oddworld_venom_curd": {
+      "key": "oddworld venom-curd",
+      "aliases": [
+        "venom-curd",
+        "venom curd",
+        "oddworld_venom_curd"
+      ],
+      "low_desc": "A neon-ochre lump that smells of eucalyptus and bad decisions.",
+      "mid_desc": "Oddworld venom-curd. Even the glass jar looks nervous holding it.",
+      "master_desc": "Oddworld venom-curd. Definitely do not taste it. Smearing a dab on a dagger, however, turns a scratch into an Oddworld souvenir.",
+      "hint_verb": "smear",
+      "hint_target": "weapon",
+      "payoff_effect": "coat_weapon_venom",
+      "payoff_msg": "You wipe the Oddworld venom-curd along your blade. A slick ochre sheen clings to the steel (+venom damage)."
+    },
+    "beaver_musk_ointment": {
+      "key": "beaver-musk ointment",
+      "aliases": [
+        "musk ointment",
+        "ointment",
+        "beaver_musk_ointment"
+      ],
+      "low_desc": "A greasy tin of pungent brown salve.",
+      "mid_desc": "Beaver-musk ointment. Dogs across three streets just woke up angry.",
+      "master_desc": "Beaver-musk ointment. Pour a smear on the ground in a hunting lane and every hungry beast nearby will come running to investigate.",
+      "hint_verb": "pour",
+      "hint_target": "ground",
+      "payoff_effect": "scent_bait_room",
+      "payoff_msg": "You smear beaver-musk ointment onto the stones. A sharp wild scent drifts down the alley, drawing curious beasts toward this spot."
+    },
+    "rust_spore_powder": {
+      "key": "rust-spore powder",
+      "aliases": [
+        "rust-spore",
+        "spore powder",
+        "rust_spore_powder"
+      ],
+      "low_desc": "A pinch of orange dust that tastes like pennies in the air.",
+      "mid_desc": "Rust-spore powder. Your belt buckle just aged five years.",
+      "master_desc": "Rust-spore powder. Blow or pour it over armored foes or iron locks to eat straight through their plating.",
+      "hint_verb": "pour",
+      "hint_target": "mob",
+      "payoff_effect": "corrode_armor",
+      "payoff_msg": "The rust-spore powder blooms in an orange cloud, pitting iron and softening tough scales!"
+    },
+    "pickled_goblin_brine": {
+      "key": "pickled goblin-ear brine",
+      "aliases": [
+        "goblin brine",
+        "brine",
+        "pickled_goblin_brine"
+      ],
+      "low_desc": "A cloudy jar of salty green brine.",
+      "mid_desc": "Pickled goblin-ear brine. Somehow louder than normal liquid.",
+      "master_desc": "Goblin-ear brine. Offer a sip to a street scavenger or pour it over a corpse to stop scavengers from touching your loot.",
+      "hint_verb": "pour",
+      "hint_target": "corpse",
+      "payoff_effect": "preserve_corpse",
+      "payoff_msg": "You splash the sharp goblin brine across the corpse. Scavengers recoil from the stench, preserving the body for ritual use."
+    },
+    "glowing_silt_putty": {
+      "key": "glowing silt putty",
+      "aliases": [
+        "silt putty",
+        "putty",
+        "glowing_silt_putty"
+      ],
+      "low_desc": "A cold handful of pale glowing clay.",
+      "mid_desc": "Glowing silt putty. It leaves bright fingerprints on everything you touch.",
+      "master_desc": "Glowing silt putty. Smear it on a dark threshold or cave floor to light up invisible footprints and secret seams.",
+      "hint_verb": "smear",
+      "hint_target": "floor",
+      "payoff_effect": "highlight_secret_seams",
+      "payoff_msg": "You press the glowing silt putty across the flagstones. Pale light settles into hairline cracks, outlining hidden drafts and seams."
+    }
+  },
+  "recipes": [
+    {
+      "ingredients": [
+        "oddworld spider"
+      ],
+      "result_type": "dud",
+      "result_key": "spider_sludge"
+    },
+    {
+      "ingredients": [
+        "pine resin",
+        "brimstone"
+      ],
+      "result_type": "dud",
+      "result_key": "smoking_tar"
+    },
+    {
+      "ingredients": [
+        "moon milk"
+      ],
+      "result_type": "dud",
+      "result_key": "curdled_moon_milk"
+    },
+    {
+      "ingredients": [
+        "gutter salt"
+      ],
+      "result_type": "dud",
+      "result_key": "crystallized_gutter_salt"
+    },
+    {
+      "ingredients": [
+        "phosphor moss"
+      ],
+      "result_type": "dud",
+      "result_key": "foaming_moss_curd"
+    },
+    {
+      "ingredients": [
+        "cave fungus"
+      ],
+      "result_type": "dud",
+      "result_key": "weeping_fungus_paste"
+    },
+    {
+      "ingredients": [
+        "campfire ash",
+        "vinegar"
+      ],
+      "result_type": "dud",
+      "result_key": "ash_and_vinegar_pickle"
+    },
+    {
+      "ingredients": [
+        "storm water"
+      ],
+      "result_type": "dud",
+      "result_key": "bottled_thunder_fizz"
+    },
+    {
+      "ingredients": [
+        "grave dust"
+      ],
+      "result_type": "dud",
+      "result_key": "grave_wax_lump"
+    },
+    {
+      "ingredients": [
+        "troll scrap"
+      ],
+      "result_type": "dud",
+      "result_key": "sour_troll_broth"
+    },
+    {
+      "ingredients": [
+        "oddworld spider",
+        "phosphor moss"
+      ],
+      "result_type": "dud",
+      "result_key": "oddworld_venom_curd"
+    },
+    {
+      "ingredients": [
+        "hydra catalyst",
+        "blood"
+      ],
+      "result_type": "item",
+      "result_key": "hydra_potion"
+    }
+  ],
+  "workshop_items": [
+    {
+      "key": "dwarven mechanical blender",
+      "aliases": [
+        "blender",
+        "mechanical blender",
+        "dwarven blender"
+      ],
+      "cost": 45,
+      "kind": "tool",
+      "tool_type": "blender",
+      "maker": "Dwarf",
+      "desc": "A brass-geared hand-cranked Dwarven mechanical blender. The side plate reads: 'Do not insert fingers, beard, or live Oddworld fauna.'"
+    },
+    {
+      "key": "insulated rubber boots",
+      "aliases": [
+        "insulated boots",
+        "rubber boots",
+        "boots"
+      ],
+      "cost": 60,
+      "kind": "armor",
+      "slot": "feet",
+      "insulated": true,
+      "armor": 2,
+      "maker": "Dwarf",
+      "desc": "Thick vulcanized Dwarven work boots lined with dry resin. Built to ground stray lightning on wet swamp stone."
+    },
+    {
+      "key": "troll bone grinder",
+      "aliases": [
+        "bone grinder",
+        "grinder",
+        "troll grinder"
+      ],
+      "cost": 35,
+      "kind": "tool",
+      "tool_type": "blender",
+      "maker": "Troll",
+      "desc": "A heavy stone-and-iron Troll bone grinder. Crude, loud, and capable of turning almost anything into questionable sludge."
+    },
+    {
+      "key": "thick wading boots",
+      "aliases": [
+        "wading boots",
+        "troll boots"
+      ],
+      "cost": 30,
+      "kind": "armor",
+      "slot": "feet",
+      "insulated": true,
+      "armor": 1,
+      "maker": "Troll",
+      "desc": "Clumsy tar-sealed Troll wading boots. Ugly enough to make a cobbler weep, yet they still keep stray lightning off your soles."
+    },
+    {
+      "key": "oddworld spider",
+      "aliases": [
+        "spider",
+        "oddworld_spider"
+      ],
+      "cost": 12,
+      "kind": "reagent",
+      "reagent_key": "oddworld spider",
+      "maker": "Oddworld",
+      "desc": "A preserved eight-eyed spider imported from Oddworld. Even dead, it looks ready to pick a fight with your boot."
+    },
+    {
+      "key": "phosphor moss",
+      "aliases": [
+        "moss",
+        "phosphor_moss"
+      ],
+      "cost": 8,
+      "kind": "reagent",
+      "reagent_key": "phosphor moss",
+      "maker": "Oddworld",
+      "desc": "Damp green Oddworld moss that glows faintly when shaken."
+    },
+    {
+      "key": "moon milk",
+      "aliases": [
+        "milk",
+        "moon_milk"
+      ],
+      "cost": 10,
+      "kind": "reagent",
+      "reagent_key": "moon milk",
+      "maker": "Valenholm",
+      "desc": "A small stoppered bottle of milk left out beneath the three moons."
+    },
+    {
+      "key": "gutter salt",
+      "aliases": [
+        "salt",
+        "gutter_salt"
+      ],
+      "cost": 5,
+      "kind": "reagent",
+      "reagent_key": "gutter salt",
+      "maker": "Valenholm",
+      "desc": "Coarse grey salt scraped from Valenholm's storm grates."
+    },
+    {
+      "key": "grave dust",
+      "aliases": [
+        "dust",
+        "grave_dust"
+      ],
+      "cost": 9,
+      "kind": "reagent",
+      "reagent_key": "grave dust",
+      "maker": "Valenholm",
+      "desc": "Fine grey dust brushed from old graveyard candle stubs."
+    },
+    {
+      "key": "hydra catalyst",
+      "aliases": [
+        "catalyst",
+        "hydra_catalyst"
+      ],
+      "cost": 50,
+      "kind": "reagent",
+      "reagent_key": "hydra catalyst",
+      "maker": "Troll",
+      "desc": "A volatile regenerative Troll-brewed catalyst. Blend it with extracted monster blood to create a Hydra Potion."
+    },
+    {
+      "key": "hydra potion",
+      "aliases": [
+        "hydra",
+        "hydra_potion"
+      ],
+      "cost": 90,
+      "kind": "consumable",
+      "hex_item": "hydra_potion",
+      "maker": "Alchemist",
+      "desc": "A swirling three-hued vial of Hydra Potion. Pour it on a fallen corpse in a hunting room and return later to find three mutated copies waiting."
+    }
+  ]
+}

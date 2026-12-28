@@ -1,0 +1,233 @@
+"""
+Commands for the Bloodmancer Playable Sub-Guild (12 skills/spells) (Wave F).
+"""
+
+from evennia.commands.command import Command
+from world import bloodmancer
+
+
+def _find_target_mob(caller, arg):
+    if arg:
+        return caller.search(arg, location=caller.location)
+    # Default to current combat target or first hostile in room
+    tid = getattr(caller.db, "combat_target_id", None)
+    if tid and caller.location:
+        for o in caller.location.contents:
+            if o.id == tid:
+                return o
+    hostiles = bloodmancer._room_hostiles(caller.location)
+    return hostiles[0] if hostiles else None
+
+
+class CmdBloodmancer(Command):
+    """
+    Inspect or join the Bloodmancer prestige sub-guild (Necromancer + Witch).
+
+    Usage:
+      bloodmancer
+      bloodmancer join
+    """
+
+    key = "bloodmancer"
+    locks = "cmd:all()"
+    help_category = "Guilds"
+
+    def func(self):
+        arg = (self.args or "").strip().lower()
+        if arg == "join":
+            ok, msg = bloodmancer.join_bloodmancer(self.caller)
+            self.caller.msg(msg)
+            return
+        if bloodmancer.is_bloodmancer(self.caller):
+            self.caller.msg(
+                "|r=== Bloodmancer Sub-Guild ===|n\n"
+                "Your 12 Bloodmancer arts:\n"
+                "  extract blood, inscribe lure, blood curse, corpse rite, crimson tether,\n"
+                "  hemorrhage, blood boil, sanguine pact, arterial lance, coagulate,\n"
+                "  exsanguinate, crimson distillation."
+            )
+            return
+        ok, reason = bloodmancer.can_join_bloodmancer(self.caller)
+        self.caller.msg(
+            "|r=== Bloodmancer Sub-Guild ===|n\n"
+            "Status: %s\n"
+            "Type 'bloodmancer join' (Necromancers/Ossuary and Witches/Coven of Mind) to swear the oath."
+            % reason
+        )
+
+
+class CmdExtractBlood(Command):
+    """Extract a tiered blood vial from a fallen corpse."""
+    key = "extract blood"
+    aliases = ["bleed corpse", "extract"]
+    locks = "cmd:all()"
+    help_category = "Bloodmancer"
+
+    def func(self):
+        _, msg, _ = bloodmancer.extract_blood(self.caller, self.args.strip())
+        self.caller.msg(msg)
+
+
+class CmdInscribeLure(Command):
+    """Paint Bloodmancer lure graffiti on a room to draw packs of monsters over time."""
+    key = "inscribe lure"
+    aliases = ["blood graffiti", "draw lure", "lure graffiti"]
+    locks = "cmd:all()"
+    help_category = "Bloodmancer"
+
+    def func(self):
+        _, msg = bloodmancer.inscribe_lure(self.caller)
+        self.caller.msg(msg)
+
+
+class CmdBloodCurse(Command):
+    """Draw a blood-chalk curse on the room, inflicting Holy Dread."""
+    key = "blood curse"
+    aliases = ["inscribe curse", "draw curse"]
+    locks = "cmd:all()"
+    help_category = "Bloodmancer"
+
+    def func(self):
+        _, msg = bloodmancer.blood_curse(self.caller)
+        self.caller.msg(msg)
+
+
+class CmdPurifyCurse(Command):
+    """Purify a blood-chalk curse on the room (Paladin/Dawnweaver counter)."""
+    key = "purify curse"
+    aliases = ["consecrate", "cleanse curse"]
+    locks = "cmd:all()"
+    help_category = "Skills"
+
+    def func(self):
+        _, msg = bloodmancer.purify_blood_curse(self.caller)
+        self.caller.msg(msg)
+
+
+class CmdCorpseRite(Command):
+    """Begin a Bloodmancer Corpse Rite to raise Blood Demons from corpses."""
+    key = "corpse rite"
+    aliases = ["demon ritual", "blood ritual"]
+    locks = "cmd:all()"
+    help_category = "Bloodmancer"
+
+    def func(self):
+        _, msg = bloodmancer.corpse_rite(self.caller)
+        self.caller.msg(msg)
+
+
+class CmdCrimsonTether(Command):
+    """Link yourself to a hostile target with Crimson Tether."""
+    key = "crimson tether"
+    aliases = ["tether"]
+    locks = "cmd:all()"
+    help_category = "Bloodmancer"
+
+    def func(self):
+        target = _find_target_mob(self.caller, self.args.strip())
+        _, msg = bloodmancer.crimson_tether(self.caller, target)
+        self.caller.msg(msg)
+
+
+class CmdHemorrhage(Command):
+    """Inflict stacking Hemorrhage bleed on a hostile monster."""
+    key = "hemorrhage"
+    aliases = ["bleed"]
+    locks = "cmd:all()"
+    help_category = "Bloodmancer"
+
+    def func(self):
+        target = _find_target_mob(self.caller, self.args.strip())
+        _, msg = bloodmancer.hemorrhage(self.caller, target)
+        self.caller.msg(msg)
+
+
+class CmdBloodBoil(Command):
+    """AoE spell detonating blood across every hostile monster in the room."""
+    key = "blood boil"
+    aliases = ["boil"]
+    locks = "cmd:all()"
+    help_category = "Bloodmancer"
+
+    def func(self):
+        _, msg, _ = bloodmancer.blood_boil(self.caller)
+        self.caller.msg(msg)
+
+
+class CmdSanguinePact(Command):
+    """Sacrifice HP to surge SP and spell power."""
+    key = "sanguine pact"
+    aliases = ["pact"]
+    locks = "cmd:all()"
+    help_category = "Bloodmancer"
+
+    def func(self):
+        _, msg = bloodmancer.sanguine_pact(self.caller)
+        self.caller.msg(msg)
+
+
+class CmdArterialLance(Command):
+    """Fire a piercing Arterial Lance scaling with missing HP."""
+    key = "arterial lance"
+    aliases = ["lance"]
+    locks = "cmd:all()"
+    help_category = "Bloodmancer"
+
+    def func(self):
+        target = _find_target_mob(self.caller, self.args.strip())
+        _, msg, _ = bloodmancer.arterial_lance(self.caller, target)
+        self.caller.msg(msg)
+
+
+class CmdCoagulate(Command):
+    """Harden spilled blood into a temporary Crimson Carapace."""
+    key = "coagulate"
+    locks = "cmd:all()"
+    help_category = "Bloodmancer"
+
+    def func(self):
+        _, msg = bloodmancer.coagulate(self.caller)
+        self.caller.msg(msg)
+
+
+class CmdExsanguinate(Command):
+    """Execute a low-HP or bleeding foe and harvest a superior blood vial."""
+    key = "exsanguinate"
+    locks = "cmd:all()"
+    help_category = "Bloodmancer"
+
+    def func(self):
+        target = _find_target_mob(self.caller, self.args.strip())
+        _, msg, _ = bloodmancer.exsanguinate(self.caller, target)
+        self.caller.msg(msg)
+
+
+class CmdCrimsonDistillation(Command):
+    """Distill a Bloodmancer blood vial into a potent Sanguine Elixir."""
+    key = "crimson distillation"
+    aliases = ["distill blood", "distill"]
+    locks = "cmd:all()"
+    help_category = "Bloodmancer"
+
+    def func(self):
+        _, msg, _ = bloodmancer.crimson_distillation(self.caller)
+        self.caller.msg(msg)
+
+
+def bloodmancer_commands():
+    return [
+        CmdBloodmancer(),
+        CmdExtractBlood(),
+        CmdInscribeLure(),
+        CmdBloodCurse(),
+        CmdPurifyCurse(),
+        CmdCorpseRite(),
+        CmdCrimsonTether(),
+        CmdHemorrhage(),
+        CmdBloodBoil(),
+        CmdSanguinePact(),
+        CmdArterialLance(),
+        CmdCoagulate(),
+        CmdExsanguinate(),
+        CmdCrimsonDistillation(),
+    ]

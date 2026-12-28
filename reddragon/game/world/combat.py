@@ -494,7 +494,21 @@ def _player_attacks(char, target, s, room_out=None):
         except Exception:
             pass
         dmg = max(1, int(round(random.randint(low, high) * dmg_mult * _ach_damage(char, target) * apostasy_mult)))
-        crit = random.random() < 0.08 + _ach_crit(char) + extra_crit_chance + geo_crit_bonus
+        ws_crit_bonus = 0.0
+        ws_notice = ""
+        try:
+            from world import weakspots, bloodmancer
+            if bloodmancer.holy_dread_penalty(char):
+                dmg = max(1, int(round(dmg * 0.85)))
+            ws = weakspots.resolve_aimed_attack(char, target, dmg)
+            dmg = ws["dmg"]
+            ws_crit_bonus = ws["crit_bonus"]
+            ws_notice = ws["notice"]
+            if float(getattr(char.db, "weapon_hex_until", 0) or 0) > time.time():
+                dmg += 3
+        except Exception:
+            pass
+        crit = random.random() < 0.08 + _ach_crit(char) + extra_crit_chance + geo_crit_bonus + ws_crit_bonus
         cleaved = cleave > 0 and random.random() < cleave
         if cleaved:
             dmg = int(round(dmg * 1.5))
@@ -531,6 +545,8 @@ def _player_attacks(char, target, s, room_out=None):
         if cleaved:
             line += " You cleave deep!"
             prestige.practice(char, "cleave")
+        if ws_notice:
+            lines.append(ws_notice)
         lines.append(line)
         if room_out is not None:
             rline = "%s %s %s in the %s." % (char.key, verb, target.tier_name(), part)
@@ -600,9 +616,25 @@ def _monster_attacks(char, target, s, room_out=None):
                 room_out.append("%s parries %s's attack and turns the blow aside." % (char.key, target.tier_name()))
             prestige.practice(char, "parry")
             continue
-        dmg = max(1, random.randint(low, high) - reduction)
+        coag_bonus = 0
+        try:
+            from world import bloodmancer
+            coag_bonus = bloodmancer.coagulate_armor_bonus(char)
+            bleed_dmg, bleed_msg = bloodmancer.tick_hemorrhage(target)
+            if bleed_dmg > 0 and bleed_msg:
+                lines.append(bleed_msg)
+        except Exception:
+            pass
+        dmg = max(1, random.randint(low, high) - (reduction + coag_bonus))
         if ward:
             dmg = max(1, int(round(dmg * (1.0 - ward))))
+        try:
+            from world import bloodmancer
+            dmg, tether_msg = bloodmancer.apply_tether_redirect(char, dmg)
+            if tether_msg:
+                lines.append(tether_msg)
+        except Exception:
+            pass
         try:
             from world import pantheon
             dmg = max(1, int(round(dmg * pantheon.apostasy_damage_taken_mult(char))))
@@ -791,6 +823,16 @@ def monster_died(char, target):
         if world_events.blood_moon_active():
             xp = int(round(xp * world_events.xp_mult()))
             char.msg("|r[BLOOD MOON FRENZY]|n Double experience under the Crimson Moon!")
+    except Exception:
+        pass
+    try:
+        from world import weakspots, kings_grace, bloodmancer
+        ws_xp_mult, _, _ = weakspots.record_weakspot_kill(char, target)
+        if ws_xp_mult > 1.0:
+            xp = int(round(xp * ws_xp_mult))
+        kings_grace.check_combat_kill_whims(char, target, unarmed=unarmed)
+        if room:
+            bloodmancer.accelerate_corpse_rite(room, seconds=60.0)
     except Exception:
         pass
     char.db.xp = int(char.db.xp) + xp

@@ -380,8 +380,20 @@ def _footer_line(pct):
     return "|Y[Mastery: MAXED]|n"
 
 
-def _render_tiers(title, kind, usage, pct, t1, t2, t3, t4):
-    tier = mastery_tier(pct)
+def _render_tiers(title, kind, usage, pct, t1, t2, t3, t4, char=None):
+    grace_bonus = 0
+    whisper = ""
+    if char is not None:
+        try:
+            from world import kings_grace
+            grace_bonus = kings_grace.effective_mastery_bonus(char)
+            if grace_bonus > 0:
+                whisper = kings_grace.sovereign_whisper(char, context_kind="help")
+        except Exception:
+            pass
+    eff_pct = min(100, int(pct) + grace_bonus)
+    raw_tier = mastery_tier(pct)
+    tier = mastery_tier(eff_pct)
     lines = [
         "|C=== %s (%s) ===|n" % (title, kind),
         "Usage: |w%s|n" % usage,
@@ -397,8 +409,14 @@ def _render_tiers(title, kind, usage, pct, t1, t2, t3, t4):
     if tier >= 4 and t4:
         lines.append("")
         lines.append("|Y[Master Secrets]|n " + t4)
+    if tier > raw_tier and whisper:
+        lines.append("")
+        lines.append(whisper)
     lines.append("")
-    lines.append(_footer_line(pct))
+    if grace_bonus > 0:
+        lines.append("%s  |Y(King's Grace +%d%% -> effective %d%%)|n" % (_footer_line(pct), grace_bonus, eff_pct))
+    else:
+        lines.append(_footer_line(pct))
     return "\n".join(lines)
 
 
@@ -424,6 +442,7 @@ def render_mastery_help(char, topic):
             entry["tier2"],
             entry["tier3"],
             entry["tier4"],
+            char=char,
         )
 
     canon = G.ABILITY_ALIASES.get(q, q)

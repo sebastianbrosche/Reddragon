@@ -179,6 +179,41 @@ def take_coin_piles(caller, piles):
     announce(caller, "You pick up %s in coins." % coin_phrase(gold, silver, bronze),
              "%s picks up some coins." % caller.key)
 
+EMPTY_GET_ALL_LINES = (
+    "There is nothing here to pick up.",
+    "Nothing here worth grabbing.",
+    "The floor is disappointingly empty.",
+    "You reach for everything. There is nothing here.",
+    "Nothing to take. Just dust and your ambitions.",
+    "You sweep the ground and come up with air.",
+    "Not a single loose copper or scrap in sight.",
+    "Someone beat you to the loot. The floor is bare.",
+    "You grab at nothing with impressive enthusiasm.",
+    "Empty floor. Not even a respectable pebble.",
+    "There is nothing lying around to pocket.",
+    "Your pockets remain tragically unweighted.",
+    "Nothing here is loose enough to steal.",
+    "The room offers zero freebies today.",
+    "You pat the ground hopefully. Still nothing.",
+    "No loot here. Just cold stone and silence.",
+    "You scoop up a generous handful of empty air.",
+    "Nothing pickable here. Try slaying something first.",
+    "The local floor is aggressively tidy.",
+    "Not a crumb, coin, or trinket to be found.",
+    "You search for anything portable. No luck.",
+    "Everything here is either bolted down or absent.",
+    "Nothing left to grab. Move along, scavenger.",
+    "You bend down for loot and find only floor.",
+)
+
+
+def _next_empty_get_line(caller):
+    prev = getattr(caller.ndb, "_empty_get_idx", None)
+    idx = 0 if prev is None else (int(prev) + 1) % len(EMPTY_GET_ALL_LINES)
+    caller.ndb._empty_get_idx = idx
+    return EMPTY_GET_ALL_LINES[idx]
+
+
 # ---------------------------------------------------------------- get/drop
 class CmdGet(Command):
     """
@@ -204,9 +239,37 @@ class CmdGet(Command):
         if not typed:
             caller.msg("Get what?")
             return
-        pool = takeable_in_room(caller)
+        # Support 'get all from <container>' / 'get <item> from <container>'
+        container = None
+        low_typed = typed.lower()
+        if " from " in low_typed:
+            cut = low_typed.index(" from ")
+            item_part = typed[:cut].strip()
+            cont_part = typed[cut + 6:].strip()
+            if item_part and cont_part:
+                search_pool = list(caller.contents) + [
+                    o for o in (caller.location.contents if caller.location else [])
+                    if o.destination is None and o != caller
+                ]
+                container, _, _ = resolve(caller, cont_part, search_pool)
+                if container is None:
+                    caller.msg("You see no %s here." % cont_part)
+                    return
+                pool = [o for o in container.contents if o != caller and not getattr(o.db, "is_monster", False)]
+                typed = item_part
+            else:
+                pool = takeable_in_room(caller)
+        else:
+            pool = takeable_in_room(caller)
+
         targets, q = resolve_targets(caller, typed, pool)
         if not targets:
+            if q.all or typed.strip().lower() == "all":
+                caller.msg(_next_empty_get_line(caller))
+                return
+            if container is not None:
+                caller.msg("You see no %s in %s." % (q.all_noun or typed, container.key))
+                return
             # maybe it is fixed scenery
             everything = [o for o in (caller.location.contents if caller.location else [])
                           if o.destination is None and o != caller]

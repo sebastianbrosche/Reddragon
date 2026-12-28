@@ -335,7 +335,7 @@ class Room(ObjectParent, DefaultRoom):
         if not exits:
             return ""
         text = "Exits: %s" % _join_exits(illium_exit_names(self))
-        return _c("|g", text, _use_color(looker))
+        return _c("|M", text, _use_color(looker))
 
     def get_display_things(self, looker, **kwargs):
         # Things on the ground are listed by get_display_footer instead.
@@ -357,11 +357,6 @@ class Room(ObjectParent, DefaultRoom):
 
     def at_object_receive(self, moved_obj, source_location, move_type="move", **kwargs):
         super().at_object_receive(moved_obj, source_location, move_type=move_type, **kwargs)
-        try:
-            from world import gnosis
-            gnosis.greet_on_shrine_arrival(moved_obj, self)
-        except Exception:
-            pass
 
 
 EXIT_DISPLAY_ORDER = [
@@ -391,9 +386,8 @@ def illium_exit_names(room):
 def _illium_appearance(self, looker, **kwargs):
     colored = _use_color(looker)
     title = _c("|C", self.key, colored)
-    exits = _c("|g", "[exits: %s]" % _join_exits(illium_exit_names(self)), colored)
-    header = "%s %s" % (title, exits)
-    parts = [header]
+    exits = _c("|M", "Exits: %s" % _join_exits(illium_exit_names(self)), colored)
+    parts = [title, exits]
     brief = _is_brief(looker)
     has_desc = False
     if not brief:
@@ -421,9 +415,8 @@ def _hell_appearance(self, looker, **kwargs):
     """Islands of Myth style room view for Hell: 'HELL [exits: east, west and south]'."""
     colored = _use_color(looker)
     title = _c("|C", self.key, colored)
-    exits = _c("|g", "[exits: %s]" % _join_exits(illium_exit_names(self)), colored)
-    header = "%s %s" % (title, exits)
-    parts = [header]
+    exits = _c("|M", "Exits: %s" % _join_exits(illium_exit_names(self)), colored)
+    parts = [title, exits]
     brief = _is_brief(looker)
     desc = short_room_desc(self)
     has_desc = False
@@ -462,6 +455,9 @@ def _standard_appearance(self, looker, **kwargs):
     colored = _use_color(looker)
     title = _c("|C", self.key, colored)
     parts = [title]
+    exits = self.get_display_exits(looker, **kwargs)
+    if exits:
+        parts.append(exits)
     brief = _is_brief(looker)
     has_desc = False
     if not brief:
@@ -469,9 +465,6 @@ def _standard_appearance(self, looker, **kwargs):
         if desc:
             parts.append(_c("|g", desc, colored))
             has_desc = True
-    exits = self.get_display_exits(looker, **kwargs)
-    if exits:
-        parts.append(exits)
     things = "\n".join(ground_lines(self, looker))
     chars = self.get_display_characters(looker, **kwargs)
     if has_desc and (things or chars):

@@ -311,19 +311,24 @@ def eat_corpse(char, corpse, rng=None):
     char.db.ep = new_ep
     char.db.sp = new_sp
 
-    from world import anatomy
+    from world import anatomy, corpse_buffs
 
-    organ, comment = anatomy.eat_organ_and_comment(
-        corpse, corpse_name, ORGANS, ORGAN_COMMENTS, rng=rng
-    )
-    last = getattr(char.ndb, "last_organ_comment", None)
-    tries = 0
-    while comment == last and tries < 5:
+    weird = corpse_buffs.is_weird_corpse(corpse)
+    if weird and not anatomy.is_amorphous(corpse):
+        organ = "remains"
+        comment = corpse_buffs.pick_weird_dining_line(rng=rng)
+    else:
         organ, comment = anatomy.eat_organ_and_comment(
             corpse, corpse_name, ORGANS, ORGAN_COMMENTS, rng=rng
         )
-        tries += 1
-    char.ndb.last_organ_comment = comment
+        last = getattr(char.ndb, "last_organ_comment", None)
+        tries = 0
+        while comment == last and tries < 5:
+            organ, comment = anatomy.eat_organ_and_comment(
+                corpse, corpse_name, ORGANS, ORGAN_COMMENTS, rng=rng
+            )
+            tries += 1
+        char.ndb.last_organ_comment = comment
 
     corpse.delete()
 
@@ -343,6 +348,10 @@ def eat_corpse(char, corpse, rng=None):
         gains.append("+%d SP" % sp_gain)
     gain_text = ", ".join(gains) if gains else "nothing, you are already hale"
     msg = "|g%s|n\nYou devour the %s: %s.%s" % (comment, organ, gain_text, note)
+    if weird:
+        buff_label, _ = corpse_buffs.apply_weird_corpse_buff(char, rng=rng)
+        if buff_label:
+            msg += "\n|mStatus: %s (2 min)|n" % buff_label
     return True, msg
 
 

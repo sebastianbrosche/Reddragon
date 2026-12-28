@@ -31,13 +31,57 @@ def _find_corpse(caller, text):
     return None
 
 
+EMPTY_EAT_ALL_LINES = (
+    "There are no corpses here to feast on.",
+    "Nothing dead and edible lies on the ground.",
+    "The floor is sadly free of fresh carcasses.",
+    "You lick your lips at an empty room.",
+    "No corpses here. You will have to make some first.",
+    "Not a single scrap of carrion in sight.",
+    "Your stomach growls at the spotless floor.",
+    "Nothing here to devour. Try killing something first.",
+    "No bodies on the ground. Dining is postponed.",
+    "You scan the room for snacks. Zero corpses.",
+    "The buffet is empty. Not even a stray rat.",
+    "There is nothing left here to chew on.",
+    "Empty floor. No questionable organs available.",
+    "Nothing edible lies here. Just dust and stone.",
+    "You crouch to feast, then realize nothing is dead here.",
+    "No fresh remains here. Your appetite waits.",
+    "The ground is disappointingly corpse-free.",
+    "Nothing to eat. Everything nearby is either alive or gone.",
+    "Zero carcasses detected. Hunt first, dine second.",
+    "No corpses around. Even a goblin would go hungry here.",
+    "You find nothing worth biting on this floor.",
+    "The pantry is bare. Slay a monster to restock.",
+    "Not a bone, slime puddle, or morsel in sight.",
+    "Nothing here to gobble down.",
+)
+
+
+def _next_empty_eat_line(caller):
+    prev = getattr(caller.ndb, "_empty_eat_idx", None)
+    idx = 0 if prev is None else (int(prev) + 1) % len(EMPTY_EAT_ALL_LINES)
+    caller.ndb._empty_eat_idx = idx
+    return EMPTY_EAT_ALL_LINES[idx]
+
+
+def _all_corpses(caller):
+    room = getattr(caller, "location", None)
+    if room is None:
+        return []
+    return [o for o in room.contents if getattr(o.db, "is_corpse", False)]
+
+
 class CmdEatCorpse(Command):
     """
     Feast on a raw corpse (feral and monstrous races only).
 
     Usage:
+      eat
       eat corpse
       eat <corpse>
+      eat all
     """
 
     key = "eat"
@@ -47,8 +91,34 @@ class CmdEatCorpse(Command):
 
     def func(self):
         caller = self.caller
-        raw = self.args.strip()
-        if raw.lower().startswith("corpse "):
+        raw = (self.args or "").strip()
+        low = raw.lower()
+        cmd = (getattr(self, "cmdstring", None) or "eat").strip().lower()
+
+        if low == "all" or low == "all corpses" or low == "all corpse":
+            corpses = _all_corpses(caller)
+            if not corpses:
+                caller.msg(_next_empty_eat_line(caller))
+                return
+            msgs = []
+            for corpse in corpses:
+                ok, msg = eco.eat_corpse(caller, corpse)
+                msgs.append(msg)
+                if not ok:
+                    break
+            caller.msg("\n".join(msgs))
+            return
+
+        if not raw and cmd != "eat corpse":
+            corpses = _all_corpses(caller)
+            if not corpses:
+                caller.msg("Eat what?")
+                return
+            _, msg = eco.eat_corpse(caller, corpses[0])
+            caller.msg(msg)
+            return
+
+        if low.startswith("corpse "):
             target_text = raw
         else:
             target_text = raw or "corpse"
@@ -56,11 +126,13 @@ class CmdEatCorpse(Command):
         corpse = _find_corpse(caller, target_text)
         if corpse is None:
             # Check if player tried to eat a carried consumable item.
-            if raw and raw.lower() not in ("corpse", "body"):
+            if raw and low not in ("corpse", "body"):
                 for item in caller.contents:
-                    if raw.lower() in (item.key or "").lower():
+                    if low in (item.key or "").lower():
                         caller.msg("You cannot eat %s right now." % item.key)
                         return
+                caller.msg("There is no '%s' here to eat." % raw)
+                return
             caller.msg("There is no corpse here to eat.")
             return
 

@@ -2,7 +2,9 @@
 Characters for HOLM.
 """
 
+from evennia.contrib.rpg.buffs import BuffHandler
 from evennia.objects.objects import DefaultCharacter
+from evennia.utils import lazy_property
 from evennia.utils.search import search_object_by_tag
 
 
@@ -66,6 +68,10 @@ class Character(DefaultCharacter):
             pass
         return super().msg(text=text, from_obj=from_obj, session=session, options=options, **kwargs)
 
+    @lazy_property
+    def buffs(self) -> BuffHandler:
+        return BuffHandler(self)
+
     def execute_cmd(self, raw_string="", session=None, **kwargs):
         try:
             if raw_string and isinstance(raw_string, str):
@@ -74,6 +80,22 @@ class Character(DefaultCharacter):
                 live_log.log_command(self, raw_string)
         except Exception:
             pass
+        if raw_string and isinstance(raw_string, str) and not getattr(self.ndb, "_alias_depth", 0):
+            try:
+                from commands.aliases import expand_alias_chain
+
+                chain = expand_alias_chain(self, raw_string)
+            except Exception:
+                chain = None
+            if chain:
+                self.ndb._alias_depth = 1
+                try:
+                    last_res = None
+                    for expanded in chain:
+                        last_res = super().execute_cmd(raw_string=expanded, session=session, **kwargs)
+                    return last_res
+                finally:
+                    self.ndb._alias_depth = 0
         return super().execute_cmd(raw_string=raw_string, session=session, **kwargs)
 
     def announce_move_from(self, destination, msg=None, mapping=None, move_type="move", **kwargs):
@@ -236,6 +258,12 @@ class Character(DefaultCharacter):
             from evennia.utils import logger
 
             logger.log_trace()
+        try:
+            from world import gnosis
+
+            gnosis.greet_on_shrine_arrival(self, self.location)
+        except Exception:
+            pass
 
     def at_post_unpuppet(self, account, session=None, **kwargs):
         from commands.autowalk import stop_autopilot

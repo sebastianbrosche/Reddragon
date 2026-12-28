@@ -172,3 +172,50 @@ def stoke_campfire(char, item, now=None):
             exclude=[char],
         )
     return True, "\n".join(lines)
+
+import random
+
+CAMPFIRE_TICK_LINES = (
+    "The fire flickers merrily.",
+    "The embers glow warmly.",
+    "The flames crackle cozily.",
+    "Sparks drift up from the coals.",
+    "Warmth settles into your bones.",
+    "A log pops softly in the hearth.",
+    "Golden light dances over the stone.",
+    "The campfire hums with gentle heat.",
+    "A cozy wave of warmth washes over.",
+    "Glowing coals hiss in the cool air.",
+    "The fire snaps and brightens.",
+    "Woodsmoke curls toward the sky.",
+    "Amber embers pulse with quiet heat.",
+    "The hearthfire eases your aches.",
+    "Bright sparks swirl up and fade.",
+    "The steady blaze warms your hands.",
+    "A knot of pine crackles happily.",
+    "Firelight chases the chill away.",
+    "Warm ash shifts beneath the logs.",
+    "Cozy heat radiates from the ring.",
+    "The flames sway in a gentle draft.",
+    "Dry kindling snaps with a warm glow.",
+    "The embers sigh and glow brighter.",
+    "Peaceful warmth lingers by the fire.",
+)
+
+
+def pick_campfire_tick_line(char=None, rng=None):
+    """Pick a rotating warm campfire atmospheric line (<= 36 cols)."""
+    rng = rng or random
+    if char is not None:
+        last = getattr(char.ndb, "_last_campfire_line", None)
+        choices = [ln for ln in CAMPFIRE_TICK_LINES if ln != last] or list(CAMPFIRE_TICK_LINES)
+        line = rng.choice(choices)
+        char.ndb._last_campfire_line = line
+        return line
+    return rng.choice(CAMPFIRE_TICK_LINES)
+
+
+def campfire_heal_amount(rng=None):
+    """Random varied 5 to 15 HP healed per campfire regen tick."""
+    rng = rng or random
+    return rng.randint(5, 15)

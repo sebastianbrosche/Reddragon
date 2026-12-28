@@ -183,6 +183,12 @@ class Character(DefaultCharacter):
 
             logger.log_trace()
         try:
+            from world import corpse_ecosystem
+
+            corpse_ecosystem.check_aggro_on_enter(self, self.location)
+        except Exception:
+            pass
+        try:
             from world.quests import check_stop
 
             check_stop(self)

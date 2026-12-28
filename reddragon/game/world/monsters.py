@@ -760,6 +760,11 @@ def drop_corpse(monster):
         corpse_ecosystem.stamp_corpse_metadata(corpse, monster)
     except Exception:
         pass
+    try:
+        from world import corpse_ecosystem
+        corpse_ecosystem.schedule_rise(corpse)
+    except Exception:
+        pass
     return corpse
 
 
@@ -931,6 +936,12 @@ def wander_tick(now=None):
 
 def maintenance_tick():
     now = time.time()
+    try:
+        from world import corpse_ecosystem
+        corpse_ecosystem.reanimation_tick(now)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     for c in corpses():
         decay_at = c.db.decay_at
         if decay_at and now >= decay_at:

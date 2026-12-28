@@ -124,18 +124,33 @@ def at_server_stop():
     pass
 
 
+def _broadcast_system(text):
+    try:
+        from evennia.server.sessionhandler import SESSION_HANDLER
+
+        for session in SESSION_HANDLER.get_sessions():
+            try:
+                session.msg(text=text)
+            except Exception:
+                pass
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+
+
 def at_server_reload_start():
     """
     This is called only when server starts back up after a reload.
     """
-    pass
+    _broadcast_system("|G[System] The realm stirs back to life.|n")
 
 
 def at_server_reload_stop():
     """
     This is called only time the server stops before a reload.
     """
-    pass
+    _broadcast_system("|Y[System] The world freezes for a moment. Hold on...|n")
 
 
 def at_server_cold_start():

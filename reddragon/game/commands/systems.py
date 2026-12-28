@@ -403,6 +403,12 @@ class CmdSell(Command):
             caller.msg("You cannot sell that.")
             return
         price = sysmod.sell_value(item)
+        try:
+            from world import stat_engine
+
+            price = stat_engine.sell_price(caller, price)
+        except Exception:
+            pass
         name = item.key
         item.delete()
         sysmod.add_silver(caller, price)

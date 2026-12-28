@@ -239,8 +239,10 @@ def _hit_line(attacker_name, defender_name, verb, part, amount, target_max, s, c
         base = "|r"
     else:
         base = ""
-    line = "%s%s %s %s in the %s." % (
-        _prefix(amount, target_max, s, crit=crit, base_color=base), attacker_name, verb, defender_name, part)
+    from world import combat_prose
+
+    line = _prefix(amount, target_max, s, crit=crit, base_color=base) + combat_prose.format_hit_phrase(
+        attacker_name, verb, defender_name, part)
     if crit and crit_report_enabled(s):
         line += " %s %s a CRITICAL hit!" % (attacker_name, "score" if attacker_name == "You" else "scores")
     if base:
@@ -577,7 +579,7 @@ def _player_attacks(char, target, s, room_out=None):
         lines.append(line)
         if room_out is not None:
             rverb = combat_prose.third_person_verb(verb)
-            rline = "%s %s %s in the %s." % (char.key, rverb, short_name, part)
+            rline = combat_prose.format_hit_phrase(char.key, rverb, short_name, part)
             if crit:
                 rline += " %s scores a CRITICAL hit!" % char.key
             if cleaved:
@@ -692,7 +694,7 @@ def _monster_attacks(char, target, s, room_out=None):
         hits += 1
         lines.append(_hit_line(name, "you", verb, part, dmg, int(char.db.max_hp), s, crit))
         if room_out is not None:
-            rline = "%s %s %s in the %s." % (name, verb, char.key, part)
+            rline = combat_prose.format_hit_phrase(name, verb, char.key, part)
             if crit:
                 rline += " %s scores a CRITICAL hit!" % name
             room_out.append(rline)
@@ -802,7 +804,10 @@ def monster_died(char, target):
     level = int(target.db.level or 1)
     if target.attributes.get("undercroft_boss") and char.attributes.get("quest_cisterns_status") == "active":
         char.db.quest_cisterns_boss = True
-    corpse = None if (dungeon or is_sov or is_god) else monsters.drop_corpse(target)
+    no_corpse = bool(getattr(target.db, "no_corpse", False) or getattr(target.db, "is_reanimated", False))
+    corpse = None if (dungeon or is_sov or is_god or no_corpse) else monsters.drop_corpse(target)
+    if no_corpse and room is not None:
+        room.msg_contents("The %s crumbles to dust." % (target.db.short_name or target.key))
     if is_sov:
         throne.on_sovereign_slain(char, target)
         delay = 0
@@ -896,6 +901,12 @@ def monster_died(char, target):
         logger.log_trace()
     if corpse is not None:
         char.msg("The lifeless body of %s lies on the ground." % (corpse.db.short_name or name))
+        try:
+            from world import corpse_ecosystem
+            corpse_ecosystem.after_kill(char, corpse)
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
     try:
         from world.city_quests import on_monster_kill
 

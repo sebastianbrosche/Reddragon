@@ -34,27 +34,27 @@ _STRIP_ADJECTIVES = {
 PLAYER_VERBS = {
     "unarmed": {
         1: ["poke", "slap", "pinch", "nudge", "tap", "flick", "prod", "smack", "pat"],
-        2: ["elbow", "tackle", "grab", "squeeze", "sucker punch", "headbutt", "shin-kick", "knee", "clip"],
+        2: ["elbow", "tackle", "grab", "squeeze", "sucker punch", "headbutt", "low-kick", "trip", "clip"],
         3: ["punch", "kick", "jab", "sock", "thump", "claw", "stomp", "backhand", "chop"],
         4: ["wallop", "pummel", "uppercut", "roundhouse", "slam", "crunch", "batter", "maul", "hammer"],
         5: ["karate-punch", "shatter", "crushing-kick", "suplex", "pulverize", "wreck", "pile-drive", "thunder-clap"],
         6: ["obliterate", "devastate", "bone-break", "catapult", "ruin", "demolish", "mangle", "ravage"],
-        7: ["annihilate", "atomize", "vaporize", "unmake", "fold in half", "launch into orbit", "erase", "splatter"],
+        7: ["annihilate", "atomize", "vaporize", "unmake", "flatten", "launch skyward", "erase", "splatter"],
     },
     "bladed": {
         1: ["nick", "graze", "scratch", "prick", "score", "clip", "tickle with steel", "feather-cut", "skim"],
         2: ["slice", "cut", "slash", "jab", "carve", "rake", "gash", "open", "pare"],
         3: ["hack", "hew", "cleave", "lacerate", "rend", "whittle", "shear", "fillet", "rip"],
-        4: ["carve deep into", "maim", "hamstring", "viscera-slice", "sunder", "butcher", "gut-slash", "split"],
-        5: ["eviscerate", "bisect", "dissect", "flay", "crimson-cleave", "savagely rend", "reap", "slaughter"],
-        6: ["decimate", "sever into", "dismember", "ruinously cleave", "unseam", "shred", "butcher through", "ravage"],
+        4: ["carve a deep cut into", "maim", "hack apart", "deep-slice", "sunder", "butcher", "slash open", "split"],
+        5: ["savage", "bisect", "dissect", "flay", "crimson-cleave", "savagely rend", "reap", "slaughter"],
+        6: ["decimate", "sever", "dismember", "ruinously cleave", "unseam", "shred", "hew through", "ravage"],
         7: ["annihilate", "mince", "turn to ribbons", "unmake with steel", "obliterate", "erase", "sunder apart", "reap clean"],
     },
     "blunt": {
         1: ["bump", "tap", "bonk", "bruise", "thump", "rap", "knock", "jar", "boop"],
         2: ["whack", "clout", "thwack", "club", "bash", "wallop", "crack", "smack", "cudgel"],
         3: ["bludgeon", "hammer", "pummel", "pound", "batter", "clobber", "slam", "dent", "bop"],
-        4: ["crush", "crunch", "pulverize", "flatten", "cave in", "mangle", "splinter", "wreck"],
+        4: ["crush", "crunch", "pulverize", "flatten", "batter down", "mangle", "splinter", "wreck"],
         5: ["shatter", "demolish", "pancake", "bone-crush", "ruin", "thunder-slam", "squash", "break"],
         6: ["obliterate", "devastate", "cataclysmically bash", "powderize", "annihilate", "maul flat", "splatter", "crater"],
         7: ["vaporize", "unmake", "reduce to dust", "flatten into paste", "erase", "atomize", "turn to pulp", "smash to atoms"],
@@ -63,8 +63,8 @@ PLAYER_VERBS = {
         1: ["poke", "prick", "graze", "prod", "nick", "jab", "sting", "scratch", "needle"],
         2: ["skewer", "thrust into", "lunge at", "pierce", "impale", "stab", "drive into", "lance", "spike"],
         3: ["perforate", "bore into", "run through", "harpoon", "goad", "puncture", "drill", "pin"],
-        4: ["transfix", "gore", "spit", "ram through", "deep-stab", "gut-pierce", "lance deep into", "rive"],
-        5: ["eviscerate", "shish-kebab", "heart-pierce", "impale cleanly", "punch clean through", "ruin", "devastate", "core"],
+        4: ["transfix", "gore", "spit", "ram through", "deep-stab", "pierce deep into", "lance deep into", "rive"],
+        5: ["impale deeply", "shish-kebab", "skewer clean", "impale cleanly", "punch clean through", "ruin", "devastate", "core"],
         6: ["obliterate", "shred through", "annihilate", "lance apart", "catapult on steel", "unseam", "mangle", "slaughter"],
         7: ["unmake", "atomize", "vaporize", "erase", "turn to swiss cheese", "obliterate clean", "decimate", "end"],
     },
@@ -199,6 +199,41 @@ def pick_player_verb(char, amount, rng=None, category=None):
     pool = PLAYER_VERBS.get(cat, PLAYER_VERBS["unarmed"]).get(tier, PLAYER_VERBS["unarmed"][1])
     return rng.choice(pool)
 
+
+
+# Verbs that name one specific body part. They must never be paired with a
+# random body part ("You hamstring rat in the neck.").
+BODY_PART_LOCKED_VERBS = (
+    "hamstring", "gut", "decapitate", "behead", "kneecap", "eviscerate",
+    "throat-slit", "slit throat", "disembowel", "scalp", "brain", "gut-slash",
+    "gut-pierce", "heart-pierce", "viscera-slice", "shin-kick", "knee",
+)
+
+_PREPOSITIONS = ("into", "through", "at", "onto", "in", "to", "on")
+
+
+def verb_has_preposition(verb):
+    words = str(verb or "").lower().split()
+    return any(w in _PREPOSITIONS for w in words)
+
+
+def possessive(name):
+    name = str(name or "foe")
+    return name + ("'" if name.endswith("s") else "'s")
+
+
+def format_hit_phrase(attacker_name, verb, defender_name, part):
+    """
+    Build '<attacker> <verb> <defender> in the <part>.' without double prepositions.
+
+    Verbs that already carry a preposition ('carve a deep cut into', 'thrust into',
+    'lunge at') use the possessive form instead: 'You carve a deep cut into goblin's head.'
+    """
+    verb = str(verb or "hit").strip()
+    part = str(part or "body").strip()
+    if verb_has_preposition(verb):
+        return "%s %s %s %s." % (attacker_name, verb, possessive(defender_name), part)
+    return "%s %s %s in the %s." % (attacker_name, verb, defender_name, part)
 
 def third_person_verb(verb):
     """Convert a 2nd-person verb phrase into 3rd-person singular for room observers."""

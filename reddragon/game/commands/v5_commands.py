@@ -1308,7 +1308,14 @@ class CmdThrow(Command):
     help_category = "Combat"
 
     def func(self):
-        parts = self.args.strip().split()
+        raw = self.args.strip()
+        if "fire" in raw.lower():
+            from world import campfire as CF
+            from commands.campfire import try_stoke_from_args
+            if CF.has_campfire(self.caller.location):
+                try_stoke_from_args(self.caller, raw)
+                return
+        parts = raw.split()
         if not parts:
             self.caller.msg("Throw what? Usage: throw <carried item> [target] [undead|living]")
             return

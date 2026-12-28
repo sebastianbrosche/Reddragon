@@ -120,6 +120,13 @@ class CmdPurifyCorpse(Command):
 
     def func(self):
         caller = self.caller
+        raw = self.args.strip()
+        if (getattr(self, "cmdstring", "") or "").lower() == "burn" and raw and "corpse" not in raw.lower() and "body" not in raw.lower():
+            from world import campfire as CF
+            from commands.campfire import try_stoke_from_args
+            if CF.has_campfire(caller.location):
+                try_stoke_from_args(caller, raw)
+                return
         if not eco.is_paladin(caller):
             caller.msg("Only sworn Paladins know the rite of the cleansing pyre.")
             return

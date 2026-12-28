@@ -60,6 +60,9 @@ class CmdSearchSecret(Command):
         if not room:
             caller.msg("You are nowhere.")
             return
+        from world import newbie_quests
+        if newbie_quests.try_newbie_quest_search(caller):
+            return
         from typeclasses.rooms import full_room_desc
         lines = [full_room_desc(room, caller)]
         if secret_entrances.has_shadow_eye(caller):

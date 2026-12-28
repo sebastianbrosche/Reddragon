@@ -5,8 +5,54 @@ Exits for HOLM.
 from evennia.objects.objects import DefaultExit
 
 
+def has_underwater_breathing(obj):
+    """Return True if obj is wearing an underwater-breathing item (e.g. Ahab's ring)."""
+    if obj is None:
+        return False
+    for item in getattr(obj, "contents", []) or []:
+        if getattr(item.db, "underwater_breathing", False) and (
+            getattr(item, "is_worn", False) or bool(getattr(item.db, "worn_slot", None))
+        ):
+            return True
+    return False
+
+
 class Exit(DefaultExit):
-    pass
+    def at_traverse(self, traversing_object, target_location, **kwargs):
+        if target_location is not None and getattr(target_location.db, "is_underwater", False):
+            # Only check players / characters (not monsters or NPCs)
+            if not getattr(traversing_object.db, "is_monster", False):
+                if not has_underwater_breathing(traversing_object):
+                    traversing_object.msg(
+                        "|rYour lungs burn! You cannot breathe\n"
+                        "underwater without Ahab's ring!|n"
+                    )
+                    # Light non-lethal choking damage (never kills)
+                    hp = getattr(traversing_object.db, "hp", None)
+                    if hp is not None and int(hp) > 1:
+                        dmg = min(3, int(hp) - 1)
+                        traversing_object.db.hp = int(hp) - dmg
+                        traversing_object.msg(
+                            "You swallow saltwater (-%d HP) and\n"
+                            "gasp back toward the beach." % dmg
+                        )
+                    # If somehow already underwater without the ring, bounce back to surface
+                    cur = getattr(traversing_object, "location", None)
+                    if cur is not None and getattr(cur.db, "is_underwater", False):
+                        surf_id = getattr(cur.db, "surface_room_id", None)
+                        if surf_id:
+                            from world.gnosis import _find_by_tag
+                            surf = _find_by_tag("room_" + surf_id)
+                            if surf is not None:
+                                traversing_object.move_to(surf, quiet=False)
+                    return
+                cur = getattr(traversing_object, "location", None)
+                if cur is None or not getattr(cur.db, "is_underwater", False):
+                    traversing_object.msg(
+                        "|cAhab's ring hums as you dive\n"
+                        "beneath the waves.|n"
+                    )
+        super().at_traverse(traversing_object, target_location, **kwargs)
 
 
 class BoundaryExit(DefaultExit):

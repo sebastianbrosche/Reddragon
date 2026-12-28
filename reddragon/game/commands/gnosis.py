@@ -153,6 +153,9 @@ class CmdGnosisSay(Command):
             return
         if gnosis.try_gnosis_say(caller, speech):
             return
+        from world import newbie_quests
+        if newbie_quests.try_newbie_quest_say(caller, speech):
+            return
         caller.at_say(speech, msg_self=True)
 
 

@@ -89,6 +89,9 @@ class CmdTalk(Command):
 
                 if try_gnosis_talk(caller, target, topic):
                     return
+                from world.newbie_quests import try_newbie_quest_talk
+                if try_newbie_quest_talk(caller, target, topic):
+                    return
             except Exception:
                 from evennia.utils import logger
 

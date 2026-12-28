@@ -949,8 +949,11 @@ class CmdGive(Command):
         if target == caller:
             caller.msg("You keep %s to yourself." % items[0].key)
             return
+        from world import newbie_quests
         for item in list(items):
             if item.location != caller:
+                continue
+            if newbie_quests.try_newbie_quest_give(caller, item, target):
                 continue
             give_item(caller, item, target)
 
@@ -983,6 +986,9 @@ class CmdFeed(Command):
         item_q, target_q = _split_to(raw)
         if not target_q:
             target_q, item_q = item_q, ""
+        from world import newbie_quests
+        if newbie_quests.try_newbie_quest_feed(caller, target_q, item_q):
+            return
         carried_pool = [o for o in caller.contents if o.destination is None]
         if item_q:
             item, _, _ = resolve(caller, item_q, carried_pool)

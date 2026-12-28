@@ -694,6 +694,10 @@ class CmdUse(Command):
             )
             return
 
+        from world import newbie_quests
+        if newbie_quests.try_newbie_quest_action(self.caller, "use", raw):
+            return
+
         # 1. Check real carried inventory items first
         carried = _find_carried_item(self.caller, raw)
         if carried is not None:

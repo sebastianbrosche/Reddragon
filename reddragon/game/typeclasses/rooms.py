@@ -355,6 +355,14 @@ class Room(ObjectParent, DefaultRoom):
     def get_display_footer(self, looker, **kwargs):
         return "\n".join(ground_lines(self, looker))
 
+    def at_object_receive(self, moved_obj, source_location, move_type="move", **kwargs):
+        super().at_object_receive(moved_obj, source_location, move_type=move_type, **kwargs)
+        try:
+            from world import gnosis
+            gnosis.greet_on_shrine_arrival(moved_obj, self)
+        except Exception:
+            pass
+
 
 EXIT_DISPLAY_ORDER = [
     "north", "east", "south", "west", "northeast", "southeast", "southwest", "northwest",

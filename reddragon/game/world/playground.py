@@ -176,6 +176,16 @@ GUILD_MASTER_NAMES = {
     "Order of the Trap Assassin": "Master Nyx Harrow",
 }
 
+
+def guild_master_title(guild):
+    """Return a clean, non-duplicated Guild Master display name and short title."""
+    personal = GUILD_MASTER_NAMES.get(guild)
+    if not personal or personal.startswith("Master of "):
+        personal = "Elder %s" % guild
+    if str(guild).endswith("Guild"):
+        return "%s, %s Master" % (personal, guild)
+    return "%s, %s Master" % (personal, guild)
+
 FALLBACK_GUILDS = {
     "Ironbound": {
         "order": "Order of Steel",
@@ -307,29 +317,54 @@ def _floor_has_weapon(room, weapon_id):
     return False
 
 
-def ensure_playground_weapons():
-    """Place starter newbie weapons on the ground at Adventurers\' Guild Entrance and Cloud Road."""
+def remove_loose_floor_weapons():
+    """Remove loose starter/forged weapons scattered on starter and city floors."""
+    removed = 0
+    rooms = []
     ge = guild_entrance()
-    north_road = cloud_road_north()
-    created = 0
-    for spec in PLAYGROUND_WEAPONS:
-        targets = []
-        if spec["room"] in ("guild", "both") and ge:
-            targets.append(ge)
-        if spec["room"] in ("north", "both") and north_road:
-            targets.append(north_road)
-        for room in targets:
-            if not _floor_has_weapon(room, spec["id"]):
-                obj = create_object("typeclasses.items.GameItem", key=spec["key"], location=room)
-                obj.tags.add(spec["id"], category=WEAPON_TAG_CATEGORY)
-                _apply_weapon_spec(obj, spec)
-                created += 1
-    return created
+    if ge:
+        rooms.append(ge)
+    for r in ObjectDB.objects.filter(db_key__icontains="Cloud Road"):
+        if r not in rooms:
+            rooms.append(r)
+    for room in rooms:
+        for obj in list(room.contents):
+            if getattr(obj.db, "playground_weapon_id", None) or obj.tags.get(category=WEAPON_TAG_CATEGORY):
+                obj.delete()
+                removed += 1
+    return removed
+
+
+def cleanup_central_square():
+    """Remove Birthday Machine and all Guild Masters from Central Square, and ensure the campfire."""
+    cs = ObjectDB.objects.filter(db_key__iexact="Central Square").first()
+    removed = 0
+    if cs is not None:
+        for obj in list(cs.contents):
+            key_l = (obj.key or "").lower()
+            if "birthday" in key_l:
+                obj.delete()
+                removed += 1
+            elif getattr(obj.db, "guild_master_for", None) or "guild master of" in key_l:
+                obj.delete()
+                removed += 1
+        try:
+            from world import campfire
+            campfire.ensure_central_square_campfire(room=cs)
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
+    return removed
+
+
+def ensure_playground_weapons():
+    """No longer scatters loose forged weapons on floors; gear comes from sentient mobs and shops."""
+    return 0
 
 
 def replenish_floor_weapons():
-    """Lightweight maintenance hook to keep newbie weapons available on the ground."""
-    return ensure_playground_weapons()
+    """No-op: gear comes from sentient monsters and shops, not room floors."""
+    return 0
 
 
 def ensure_achman_room():
@@ -407,8 +442,8 @@ def ensure_guild_masters_hall():
 
     created = 0
     for gname, gdata in catalog.items():
-        personal = GUILD_MASTER_NAMES.get(gname, "Master of %s" % gname)
-        npc_key = "%s, Guild Master of %s" % (personal, gname)
+        personal = GUILD_MASTER_NAMES.get(gname, "Elder %s" % gname)
+        npc_key = guild_master_title(gname)
         npc = existing.get(gname)
         if npc is None:
             npc = create_object("typeclasses.cityfolk.CityNPC", key=npc_key, location=room)
@@ -467,8 +502,20 @@ def ensure_playground():
     ensure_guild_entrance_signpost()
     ensure_achman_room()
     masters = ensure_guild_masters_hall()
-    weapons = ensure_playground_weapons()
-    return {"masters_created": masters, "weapons_created": weapons}
+    cleaned_cs = cleanup_central_square()
+    removed_floor = remove_loose_floor_weapons()
+    try:
+        from world import monsters as _mon
+        _mon.dedupe_cloud_road_starters()
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    return {
+        "masters_created": masters,
+        "weapons_created": 0,
+        "central_square_cleaned": cleaned_cs,
+        "floor_weapons_removed": removed_floor,
+    }
 
 
 # ------------------------------------------------------------ NPC dialogue

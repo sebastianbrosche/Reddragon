@@ -1184,10 +1184,12 @@ def ensure_portal_room():
                     master = obj
                     moved += 1
                     break
+        clean_key = PG.guild_master_title(guild)
         if master is None:
-            personal = PG.GUILD_MASTER_NAMES.get(guild, "Master of %s" % guild)
             master = create_object("typeclasses.cityfolk.CityNPC",
-                                   key="%s, Guild Master of %s" % (personal, guild), location=hall)
+                                   key=clean_key, location=hall)
+        elif "Guild Master of " in (master.key or "") or (master.key or "").startswith("Master of "):
+            master.key = clean_key
         master.tags.add(PG.GUILD_MASTER_TAG, category="playground_npc")
         master.db.guild_master_for = guild
         # Any duplicate masters of this guild left in the portal are removed from sight.

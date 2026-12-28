@@ -74,8 +74,8 @@ CLOUD_ROAD_ID = "S_12_31"
 ADJACENT_EVOLVED_ROOMS = ("I_12_30", "I_12_36", "S_11_30", "I_13_30", "S_12_27", "S_11_36", "S_13_36")
 STARTER_MAX_RESIST = 0.15
 STARTER_HOME_PREFIXES = ("S_12_",)  # Cloud Road rooms
-WANDER_MIN_SECONDS = 45.0
-WANDER_MAX_SECONDS = 90.0
+WANDER_MIN_SECONDS = 120.0
+WANDER_MAX_SECONDS = 240.0
 
 
 def is_starter_spec(spec):
@@ -92,6 +92,58 @@ def is_starter_spec(spec):
         return base is not None and int(base) <= 3
     except (TypeError, ValueError):
         return False
+
+
+VERMIN_BEAST_KEYWORDS = (
+    "rat", "dog", "mongrel", "hound", "cat", "tom", "wolf", "slime", "ooze",
+    "jelly", "beetle", "insect", "spider", "boar", "piglet", "snake", "bird",
+    "magpie", "pigeon", "ferret", "weasel", "crab", "jackal", "bat", "bear",
+    "deer", "fox", "frog", "toad", "worm", "leech", "maggot", "ant", "wasp",
+    "bee", "scorpion", "hyena", "cockroach", "roach", "mold", "fungus",
+    "risen", "skeleton", "ghoul", "zombie",
+)
+
+SENTIENT_KEYWORDS = (
+    "goblin", "bandit", "brigand", "cutpurse", "urchin", "brawler", "rag_picker",
+    "rag picker", "rascal", "guard", "watchman", "cultist", "raider", "orc",
+    "troll", "ogre", "giant", "drow", "elf", "dwarf", "human", "mage", "knight",
+    "soldier", "pirate", "thief", "assassin", "imp", "kobold", "gnoll",
+    "mercenary", "priest", "monk", "shaman", "warlock", "necromancer", "witch",
+    "reaver", "sellsword", "pickpocket", "mugger", "thug", "ruffian",
+)
+
+
+def is_sentient_monster(monster_or_spec):
+    """True if this monster is sentient and carries coins/forged gear.
+
+    Vermin and beasts (rats, dogs, mongrels, cats, wolves, slimes, insects,
+    spiders, boars, snakes, birds, etc.) never drop coins or forged weapons.
+    """
+    if monster_or_spec is None:
+        return False
+    if isinstance(monster_or_spec, dict):
+        if monster_or_spec.get("sentient") is not None:
+            return bool(monster_or_spec.get("sentient"))
+        ident = " ".join(str(monster_or_spec.get(k) or "").lower() for k in ("id", "key", "short"))
+    else:
+        db = getattr(monster_or_spec, "db", None)
+        if db is not None and getattr(db, "sentient", None) is not None:
+            return bool(db.sentient)
+        if db is not None and getattr(db, "risen_undead", False):
+            return False
+        ident = " ".join(
+            str(x or "").lower()
+            for x in (
+                getattr(db, "monster_id", "") if db else "",
+                getattr(db, "short_name", "") if db else "",
+                getattr(monster_or_spec, "key", ""),
+            )
+        )
+    if any(k in ident for k in SENTIENT_KEYWORDS):
+        return True
+    if any(k in ident for k in VERMIN_BEAST_KEYWORDS):
+        return False
+    return False
 
 
 def coin_drops_for_level(level, coin_mult=1.0, rng=None):
@@ -337,15 +389,22 @@ def spawn_fresh_cloud_road_starter(spec):
     if cloud is None:
         return None
     gen = cloud_road_generation(spec["id"])
-    # Check if a Cloud Road starter of this species is already here.
+    # Check worldwide if a fresh Cloud Road starter of this species is already alive.
+    fresh_slot_id = "fresh_" + spec["id"]
+    for obj in living_monsters():
+        if obj.db.monster_id == spec["id"] and (
+            getattr(obj.db, "cloud_road_fresh", False)
+            or obj.db.spawn_slot_id == fresh_slot_id
+        ):
+            _apply_cloud_road_generation(obj, spec, gen)
+            return obj
+    # Also check if any Level 1 starter of this species is already on Cloud Road.
     for obj in cloud.contents:
         if (
             getattr(obj.db, "is_monster", False)
             and obj.db.monster_id == spec["id"]
-            and (getattr(obj.db, "cloud_road_fresh", False) or int(obj.db.level or 1) == 1)
+            and int(obj.db.level or 1) == 1
         ):
-            if getattr(obj.db, "cloud_road_fresh", False):
-                _apply_cloud_road_generation(obj, spec, gen)
             return obj
     stats = scaled_stats(spec, gen)
     mon = create_object("typeclasses.monsters.Monster", key=spec["key"], location=cloud)
@@ -371,9 +430,32 @@ def spawn_fresh_cloud_road_starter(spec):
     mon.db.base_level = 1
     mon.db.cloud_road_fresh = True
     mon.db.darwin_resist = {}
+    mon.ndb.entered_room_at = time.time()
+    mon.ndb.next_wander_at = time.time() + random.uniform(WANDER_MIN_SECONDS, WANDER_MAX_SECONDS)
     mon.locks.add("puppet:false()")
     cloud.msg_contents(respawn_arrival_line(mon))
     return mon
+
+
+def dedupe_cloud_road_starters():
+    """Remove duplicate fresh_* and unslotted orphan Cloud Road starter monsters, keeping at most 1 per species."""
+    seen = set()
+    removed = 0
+    for mon in list(ObjectDB.objects.filter(db_typeclass_path="typeclasses.monsters.Monster")):
+        slot_id = str(getattr(mon.db, "spawn_slot_id", "") or "")
+        # Keep legitimate roster/evolved slot monsters.
+        if slot_id.startswith("slot_"):
+            continue
+        is_fresh = bool(getattr(mon.db, "cloud_road_fresh", False)) or slot_id.startswith("fresh_") or not slot_id
+        if not is_fresh:
+            continue
+        mid = str(getattr(mon.db, "monster_id", "") or mon.key)
+        if mon.location is None or mid in seen:
+            mon.delete()
+            removed += 1
+        else:
+            seen.add(mid)
+    return removed
 
 
 def seed_adjacent_evolved_mobs():
@@ -742,17 +824,23 @@ def drop_corpse(monster):
     corpse.db.source_desc = monster.db.desc
     corpse.db.is_corpse = True
     level = int(monster.db.level or 1)
-    coin_m = 1.0
-    try:
-        from world import dm_persona
-        coin_m = dm_persona.coin_mult()
-    except Exception:
-        pass
-    bronze, silver, gold = coin_drops_for_level(level, coin_mult=coin_m)
-    corpse.db.bronze = bronze
-    corpse.db.silver = silver
-    corpse.db.gold = gold
-    corpse.db.looted = False
+    if is_sentient_monster(monster):
+        coin_m = 1.0
+        try:
+            from world import dm_persona
+            coin_m = dm_persona.coin_mult()
+        except Exception:
+            pass
+        bronze, silver, gold = coin_drops_for_level(level, coin_mult=coin_m)
+        corpse.db.bronze = bronze
+        corpse.db.silver = silver
+        corpse.db.gold = gold
+        corpse.db.looted = False
+    else:
+        corpse.db.bronze = 0
+        corpse.db.silver = 0
+        corpse.db.gold = 0
+        corpse.db.looted = False
     corpse.db.decay_at = time.time() + CORPSE_DECAY_SECONDS
     corpse.locks.add("get:false()")
     try:
@@ -878,6 +966,14 @@ def wander_monster(mon, now=None, force=False, rng=None):
         return False
     if not mon.location or is_in_combat_with_anyone(mon):
         return False
+    entered = getattr(mon.ndb, "entered_room_at", None)
+    if entered is None:
+        mon.ndb.entered_room_at = now
+        if not force:
+            mon.ndb.next_wander_at = now + rng.uniform(WANDER_MIN_SECONDS, WANDER_MAX_SECONDS)
+            return False
+    elif not force and (now - float(entered)) < WANDER_MIN_SECONDS:
+        return False
     due = getattr(mon.ndb, "next_wander_at", None)
     if due is None:
         mon.ndb.next_wander_at = now + rng.uniform(WANDER_MIN_SECONDS, WANDER_MAX_SECONDS)
@@ -885,27 +981,34 @@ def wander_monster(mon, now=None, force=False, rng=None):
             return False
     elif not force and now < float(due):
         return False
+    is_fresh = bool(getattr(mon.db, "cloud_road_fresh", False))
+    mon_mid = getattr(mon.db, "monster_id", None)
     valid_exits = []
     for ex in getattr(mon.location, "exits", []) or []:
         dest = ex.destination
-        if dest is not None and dest.location is None and is_street_room(dest):
-            valid_exits.append((ex, dest))
+        if dest is None or dest.location is not None or not is_street_room(dest):
+            continue
+        if is_fresh and "cloud road" not in (dest.key or "").lower():
+            continue
+        if mon_mid:
+            same_count = sum(
+                1 for o in dest.contents
+                if getattr(o.db, "is_monster", False) and getattr(o.db, "monster_id", None) == mon_mid
+            )
+            if same_count >= 2:
+                continue
+        valid_exits.append((ex, dest))
     mon.ndb.next_wander_at = now + rng.uniform(WANDER_MIN_SECONDS, WANDER_MAX_SECONDS)
     if not valid_exits:
         return False
     ex, dest = rng.choice(valid_exits)
     old_room = mon.location
-    name = mon.tier_name() if hasattr(mon, "tier_name") else mon.key
-    opposite = {
-        "north": "south", "south": "north", "east": "west", "west": "east",
-        "northeast": "southwest", "southwest": "northeast",
-        "northwest": "southeast", "southeast": "northwest",
-        "up": "below", "down": "above",
-    }.get((ex.key or "").lower())
     from world import combat_prose
     short = combat_prose.short_combat_name(mon).capitalize()
     old_room.msg_contents("%s leaves." % short, exclude=[mon])
     mon.move_to(dest, quiet=True)
+    mon.ndb.entered_room_at = now
+    mon.ndb.next_wander_at = now + rng.uniform(WANDER_MIN_SECONDS, WANDER_MAX_SECONDS)
     dest.msg_contents("%s enters." % short, exclude=[mon])
     return True
 

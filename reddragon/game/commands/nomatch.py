@@ -1,15 +1,41 @@
 """
 Handler for commands Evennia does not recognise.
 
-First tries the text as a soul emote. Otherwise prints the classic
-Islands of Myth style message instead of Evennia's
-"Command 'x' is not available. Maybe you meant ...".
+In the Hall of Races, bare race names (like 'giant' or 'human') pick that race.
+Otherwise tries the text as a soul emote, or prints a clear unknown-command line
+without echoing 'You <input>.'.
 """
 
 from evennia import default_cmds
 from evennia.commands.cmdhandler import CMD_NOMATCH
 
 UNKNOWN_MSG = "You just entered something the MUD doesn't understand."
+
+
+def _try_bare_race_pick(character, raw):
+    text = (raw or "").strip()
+    if not text or text.isdigit():
+        return False
+    loc = getattr(character, "location", None)
+    in_hall = bool(
+        loc and (
+            "hall of races" in (loc.key or "").lower()
+            or getattr(loc.db, "is_hall_of_races", False)
+            or loc.tags.has("hall_of_races", category="holm_id")
+        )
+    )
+    try:
+        from world import races as R
+        if not in_hall and not R.is_unchosen(character):
+            return False
+        race = R.find_race(text)
+        if not race:
+            return False
+        from commands.races import CmdRace
+        CmdRace()._pick(character, race)
+        return True
+    except Exception:
+        return False
 
 
 class CmdReddragonNoMatch(default_cmds.MuxCommand):
@@ -22,6 +48,8 @@ class CmdReddragonNoMatch(default_cmds.MuxCommand):
         character = caller
         if not hasattr(caller, "contents_get"):
             character = getattr(self, "character", None) or caller
+        if _try_bare_race_pick(character, raw):
+            return
         try:
             from commands.emotes import try_emote
 

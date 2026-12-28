@@ -653,8 +653,9 @@ def format_race_creation_prompt(char=None):
         "Choose a form:  |wpick <race>|n",
         bar,
     ]
-    for idx, r in enumerate(starters, 1):
-        lines.append(" %2d. %s" % (idx, r["name"]))
+    for r in starters:
+        lines.append("  %s" % r["name"])
     lines.append(bar)
-    lines.append("Or |wrace <name>|n, then |waccept|n.")
+    lines.append("Type a name or |wpick <race>|n,")
+    lines.append("then |waccept|n to enter Valenholm.")
     return "\n".join(lines)

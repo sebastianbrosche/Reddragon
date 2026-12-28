@@ -155,6 +155,8 @@ def try_emote(caller, raw_string):
     parts = raw.split(None, 1)
     name = parts[0].lower()
     rest = parts[1].strip() if len(parts) > 1 else ""
+    if not name or not name[0].isalpha():
+        return False
     emotes = load_emotes()
     if name not in emotes:
         return False
@@ -272,6 +274,9 @@ def try_emote(caller, raw_string):
         emit("You %s." % verb1, "%s %s." % (actor, verb3))
         return True
 
+    if available and available == {()}:
+        return False
+
     words = rest.split()
     # "grin at achman": drop a leading preposition before the target
     if len(words) > 1 and words[0].lower() in ("at", "to"):
@@ -309,6 +314,8 @@ def try_emote(caller, raw_string):
     if remainder.lower().startswith(("at ", "to ")):
         remainder = remainder.split(None, 1)[1]
     if not remainder:
+        if ("STR",) not in available:
+            return False
         emit("You %s %s." % (verb1, adverb), "%s %s %s." % (actor, verb3, adverb))
         return True
     target = _match_target(caller, remainder)
@@ -329,6 +336,8 @@ def try_emote(caller, raw_string):
             )
         return True
 
+    if not (available & {("LIV",), ("OBJ",), ("LIV", "STR"), ("STR", "LIV")}):
+        return False
     caller.msg("There is no %s here." % rest)
     return True
 

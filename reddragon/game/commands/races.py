@@ -54,8 +54,8 @@ class CmdRaces(Command):
             bar,
             "Starter statues:",
         ]
-        for idx, race in enumerate(R.ordered_starter_races(), 1):
-            lines.append(" %2d. %-11s (%s)" % (idx, race["name"], _fits(race)[:18]))
+        for race in R.ordered_starter_races():
+            lines.append("  %-12s (%s)" % (race["name"], _fits(race)[:18]))
         lines.append(bar)
         lines.append("Quest-locked races:")
         for race in R.QUEST_RACES:
@@ -90,16 +90,53 @@ class CmdRace(Command):
         R.ensure_race(caller)
         args = self.args.strip()
         cmd = (self.cmdstring or "").lower()
-        pick = cmd in ("pick", "pickrace", "pick race", "choose", "choose race", "touch")
+        pick_verbs = (
+            "pick", "pickrace", "pick race", "choose", "choose race",
+            "select", "be", "become", "go with", "play", "want", "touch",
+        )
+        pick = cmd in pick_verbs
         words = args.split()
         inspect_only = False
         if words and words[0].lower() in ("info", "inspect", "view", "show"):
             inspect_only = True
             words = words[1:]
-        elif words and words[0].lower() in ("pick", "choose", "become", "touch"):
+        elif words and words[0].lower() in ("pick", "choose", "select", "be", "become", "play", "want", "touch"):
             pick = True
             words = words[1:]
+        elif len(words) >= 2 and words[0].lower() == "go" and words[1].lower() == "with":
+            pick = True
+            words = words[2:]
+        if words and words[0].lower() in ("a", "an", "the"):
+            words = words[1:]
         name = " ".join(words)
+
+        # In a Guild Hall (outside Hall of Races), natural verbs join that guild.
+        if pick and not inspect_only:
+            loc = getattr(caller, "location", None)
+            in_hall = bool(
+                loc and (
+                    "hall of races" in (loc.key or "").lower()
+                    or getattr(loc.db, "is_hall_of_races", False)
+                    or loc.tags.has("hall_of_races", category="holm_id")
+                )
+            )
+            if loc and not in_hall:
+                master = None
+                for obj in loc.contents:
+                    if getattr(obj.db, "guild_master_for", None):
+                        master = obj
+                        break
+                if master is not None:
+                    from world import guild_menu as GM
+                    target_guild = master.db.guild_master_for
+                    if name:
+                        resolved = GM.find_guild(name) if hasattr(GM, "find_guild") else None
+                        if resolved:
+                            target_guild = resolved
+                    if target_guild:
+                        _, msg = GM.join_guild(caller, target_guild, master=master)
+                        caller.msg(msg)
+                        return
         if not name:
             if pick:
                 caller.msg("Pick which race? Usage: pick <name>. Type races to see them.")
@@ -159,7 +196,7 @@ class CmdPickRace(CmdRace):
     """
 
     key = "pick"
-    aliases = ["pick race", "choose", "touch"]
+    aliases = ["pick race", "choose", "select", "be", "become", "go with", "play", "want", "touch"]
 
 
 class CmdRoll(Command):
@@ -276,3 +313,30 @@ class CmdStats(Command):
 
 def race_commands():
     return [CmdRaces(), CmdRace(), CmdPickRace(), CmdRoll(), CmdAcceptRace(), CmdStats()]
+
+
+class CmdRaceNumber(Command):
+    """
+    Pick a starter race by typing its number (1 to 27) in the Hall of Races.
+    """
+
+    key = "1"
+    aliases = [str(i) for i in range(2, 28)]
+    locks = "cmd:all()"
+    help_category = "Character"
+
+    def func(self):
+        caller = self.caller
+        R.ensure_race(caller)
+        loc = caller.location
+        in_hall = bool(loc and ("hall of races" in (loc.key or "").lower() or getattr(loc.db, "is_hall_of_races", False)))
+        if not in_hall and not R.is_unchosen(caller):
+            caller.msg("You are not choosing a race right now. Type |whelp|n for commands.")
+            return
+        num = (self.cmdstring or "").strip()
+        race = R.find_race(num)
+        if not race:
+            caller.msg("No starter race has number %s. Type |wraces|n to see the list." % num)
+            return
+        caller.msg(_race_sheet(caller, race))
+        CmdRace()._pick(caller, race)

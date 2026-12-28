@@ -382,6 +382,9 @@ def do_wear(caller, item, quiet_if_worn=False):
         caller.msg("You are already wearing %s on your %s. Use 'remove %s' first."
                    % (occupant.key, occupant.db.worn_slot, occupant.key))
         return False
+    if slot == "shield" and hands_used(caller) >= 2:
+        caller.msg("Your hands are full for a shield.")
+        return False
     item.db.worn_slot = slot
     try:
         from world import kings_grace
@@ -392,23 +395,48 @@ def do_wear(caller, item, quiet_if_worn=False):
     return True
 
 
+def hands_used(caller):
+    total = 0
+    for w in wielded_items(caller):
+        wh = getattr(w.db, "wield_hands", None)
+        if wh is None:
+            wh = 2 if getattr(w.db, "two_handed", False) else 1
+        total += int(wh)
+    worn = worn_map(caller)
+    if "shield" in worn:
+        total += 1
+    return total
+
+
 def do_wield(caller, item, quiet_if_wielded=False):
     if item.is_wielded:
         if not quiet_if_wielded:
             caller.msg("You are already wielding %s." % item.key)
         return False
-    current = wielded_items(caller)
-    if current:
-        caller.msg("You are already wielding %s. Use 'unwield %s' first." % (current[0].key, current[0].key))
+    from world import stat_engine
+    grip = stat_engine.weapon_handedness(caller, item)
+    if not grip["can_wield"]:
+        caller.msg(grip["reason"] or "You cannot wield that weapon.")
+        return False
+    needed = int(grip["hands"])
+    used = hands_used(caller)
+    if used + needed > 2:
+        current = wielded_items(caller)
+        if current:
+            caller.msg("Hands full. Unwield %s first." % current[0].key[:16])
+        else:
+            caller.msg("Hands full. Remove shield first.")
         return False
     item.db.wielded = True
+    item.db.wield_hands = needed
     try:
         from world import kings_grace
         kings_grace.note_equipment_change(caller, item, "equipped")
     except Exception:
         pass
-    hands = "both hands" if item.db.two_handed else "your hand"
-    announce(caller, "You wield %s in %s." % (item.key, hands),
+    label = grip["label"] or ("2H" if needed == 2 else "1H")
+    hands = "both hands" if needed == 2 else "one hand"
+    announce(caller, "You wield %s (%s, %s)." % (item.key, label, hands),
              "%s wields %s." % (caller.key, item.key))
     return True
 
@@ -590,6 +618,7 @@ class CmdUnwield(Command):
             return
         for item in targets:
             item.db.wielded = False
+            item.db.wield_hands = None
             try:
                 from world import kings_grace
                 kings_grace.note_equipment_change(caller, item, "unequipped")
@@ -600,25 +629,38 @@ class CmdUnwield(Command):
 
 # ---------------------------------------------------------------- eq box
 def equipment_box(character):
+    from world.formatting import screen_width
     worn = worn_map(character)
     rows = []
     for slot in SLOT_ORDER:
         if slot == "weapon":
             for w in wielded_items(character):
-                rows.append("%s [%s]" % (w.key, "both hands" if w.db.two_handed else "weapon"))
+                wh = getattr(w.db, "wield_hands", None)
+                if wh is None:
+                    wh = 2 if getattr(w.db, "two_handed", False) else 1
+                tag = "2H" if int(wh) == 2 else "1H"
+                rows.append("%s [%s]" % (w.key, tag))
             continue
         item = worn.get(slot)
         if item:
             rows.append("%s [%s]" % (item.key, slot))
-    # any worn slot not in the order
     for slot, item in worn.items():
         if slot not in SLOT_ORDER:
             rows.append("%s [%s]" % (item.key, slot))
+    if not rows:
+        rows = ["(nothing equipped)"]
+    sw = screen_width(character)
+    if sw < 64:
+        w = max(30, min(36, sw))
+        border = "-" * w
+        lines = ["|cEquipment|n", border]
+        for row in rows:
+            lines.append(("  " + row)[:w])
+        lines.append(border)
+        return "\n".join(lines)
     inner = 70
     border = "   " + "o" * inner
     lines = [border]
-    if not rows:
-        rows = ["(nothing equipped)"]
     for row in rows:
         lines.append("   o" + row.center(inner - 2) + "o")
     lines.append(border)
@@ -653,7 +695,7 @@ def inventory_text(caller):
         cap = stat_engine.carry_capacity_kg(caller)
         pct = int(round(eq_weight * 100.0 / cap)) if cap else 0
         lines = ["Gear: %s/%s kg (%d%%)" % (fmt_kg(eq_weight), fmt_kg(cap), pct),
-                 "Size: %s, body %s kg" % (stat_engine.body_size(caller), fmt_kg(BODY_WEIGHT_KG))]
+                 "Size: %s, body %s kg" % (stat_engine.body_size(caller), fmt_kg(stat_engine.body_weight_kg(caller)))]
         if eq_weight > cap:
             lines.append("|rYou are overloaded and clumsy.|n")
     except Exception:
@@ -929,6 +971,12 @@ class CmdFeed(Command):
     def func(self):
         caller = self.caller
         raw = (self.args or "").strip()
+        if "fire" in raw.lower():
+            from world import campfire as CF
+            from commands.campfire import try_stoke_from_args
+            if CF.has_campfire(caller.location):
+                try_stoke_from_args(caller, raw)
+                return
         if not raw:
             caller.msg("Feed whom? Try: feed dog")
             return
@@ -998,5 +1046,6 @@ class CmdSyncEq(Command):
             "Starter equipment synced. Created %d, updated %d, moved %d, removed extra %d. "
             "%d starter items lie in %s." % (
                 stats["created"], stats["updated"], stats["moved"], stats["removed_extra"],
-                stats["on_floor"], stats["room"])
+                stats["total"], stats["room"],
+            )
         )

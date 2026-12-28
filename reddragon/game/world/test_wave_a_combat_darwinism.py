@@ -45,9 +45,9 @@ class TestRaceCreationAndDefault(EvenniaTest):
     def test_race_creation_prompt_lists_numbered_starters(self):
         prompt = races.format_race_creation_prompt()
         self.assertIn("Hall of Races", prompt)
-        self.assertIn("1.", prompt)
+        self.assertNotIn("1.", prompt)
         self.assertIn("Human", prompt)
-        self.assertIn("race <name>", prompt)
+        self.assertIn("pick <race>", prompt)
         first = races.find_race("1")
         self.assertIsNotNone(first)
         self.assertEqual(first["name"], races.ordered_starter_races()[0]["name"])

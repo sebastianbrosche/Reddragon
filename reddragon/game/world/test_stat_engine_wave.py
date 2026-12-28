@@ -64,6 +64,8 @@ class TestCarryCapacity(StatBase):
 
     def test_inventory_and_score_show_kg_within_36_columns(self):
         self.set_stats("Giant", STR=14)
+        self.hero.db.age_days = 30.0
+        self.hero.db.level = 30
         item = create_object("typeclasses.items.GameItem", key="iron ingot", location=self.hero)
         item.db.weight = 3.5
         from commands.equipment import inventory_text

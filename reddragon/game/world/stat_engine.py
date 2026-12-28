@@ -26,6 +26,7 @@ All weights are in kg.
 """
 
 import random
+import time
 
 # kg a Medium creature can carry per point of STR (D&D: 15 lb per STR, about 6.8 kg).
 KG_PER_STR = 6.8
@@ -71,6 +72,46 @@ RACE_SIZE = {
     "xorn": "Large",
     "giant": "Huge",
 }
+
+SIZE_ORDER = ("Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan")
+
+# Adult baseline (height_cm, weight_kg) per race. All metric.
+RACE_BODY = {
+    "faerie": (45, 4.0),
+    "leprechaun": (75, 18.0),
+    "dwarf": (135, 72.0),
+    "gnome": (105, 28.0),
+    "goblin": (115, 32.0),
+    "hobbit": (105, 30.0),
+    "kobold": (100, 24.0),
+    "cromagnon": (182, 92.0),
+    "drow": (172, 60.0),
+    "elf": (180, 64.0),
+    "gargoyle": (190, 130.0),
+    "grorrark": (188, 110.0),
+    "halfelf": (178, 70.0),
+    "human": (176, 78.0),
+    "mindflayer": (180, 65.0),
+    "phoenix": (178, 66.0),
+    "snakeman": (185, 76.0),
+    "thrikhren": (186, 82.0),
+    "vampire": (178, 72.0),
+    "vinnipier": (176, 68.0),
+    "celestial mage": (180, 68.0),
+    "ghyrdon": (184, 86.0),
+    "gnoll": (192, 96.0),
+    "lizardman": (186, 88.0),
+    "ent": (290, 320.0),
+    "minotaur": (235, 220.0),
+    "ogier": (260, 250.0),
+    "troll": (255, 240.0),
+    "xorn": (220, 260.0),
+    "giant": (360, 650.0),
+}
+
+FULL_GROWTH_DAYS = 30.0
+MIN_MATURITY = 0.55
+
 
 # Spell schools. Anything not listed falls back by spell style.
 WIS_SPELLS = {
@@ -138,7 +179,10 @@ def stats_of(char):
 
 
 def stat(char, key):
-    return int(stats_of(char).get(key, 10))
+    val = int(stats_of(char).get(key, 10))
+    if key == "CON" and not isinstance(char, str) and char is not None:
+        val += con_growth_bonus(char)
+    return val
 
 
 def mod(char, key):
@@ -164,19 +208,197 @@ def size_multiplier(size):
     return float(SIZE_MULTIPLIER.get(str(size).title(), 1.0))
 
 
-def carry_capacity_kg(char_or_race, str_value=None):
-    """Max gear weight in kg: STR x 6.8 kg x size multiplier."""
-    size = body_size(char_or_race)
-    if str_value is None:
-        if isinstance(char_or_race, str):
-            from world import races
+def _race_key(char_or_race):
+    if isinstance(char_or_race, str):
+        return char_or_race.strip().lower()
+    try:
+        from world import races
+        return str(races.current_race(char_or_race) or "").strip().lower()
+    except Exception:
+        return str(getattr(getattr(char_or_race, "db", None), "race", "") or "").strip().lower()
 
+
+def character_age_days(char, now=None):
+    """Character age in days (driven by created_at or explicit db.age_days)."""
+    if isinstance(char, str) or char is None:
+        return FULL_GROWTH_DAYS
+    db = getattr(char, "db", None)
+    if db is None:
+        return FULL_GROWTH_DAYS
+    explicit = getattr(db, "age_days", None)
+    if explicit is not None:
+        try:
+            return max(0.0, float(explicit))
+        except (TypeError, ValueError):
+            pass
+    now = time.time() if now is None else float(now)
+    created = getattr(db, "created_at", None)
+    if created is None:
+        try:
+            db.created_at = now
+        except Exception:
+            pass
+        return 0.0
+    try:
+        return max(0.0, (now - float(created)) / 86400.0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def maturity_factor(char_or_race, now=None):
+    """Growth maturity in [0.55, 1.0]. New chars start young (~55%) and mature over ~30 days."""
+    if isinstance(char_or_race, str) or char_or_race is None:
+        return 1.0
+    db = getattr(char_or_race, "db", None)
+    if db is None:
+        return 1.0
+    age_days = character_age_days(char_or_race, now=now)
+    age_frac = min(1.0, age_days / FULL_GROWTH_DAYS)
+    try:
+        lvl = max(1, int(getattr(db, "level", 1) or 1))
+    except (TypeError, ValueError):
+        lvl = 1
+    lvl_frac = min(1.0, (lvl - 1) / 29.0)
+    progress = min(1.0, 0.80 * age_frac + 0.20 * lvl_frac)
+    return round(MIN_MATURITY + (1.0 - MIN_MATURITY) * progress, 4)
+
+
+def maturity_label(char_or_race, now=None):
+    m = maturity_factor(char_or_race, now=now)
+    if m < 0.72:
+        return "Young"
+    if m < 0.90:
+        return "Growing"
+    return "Adult"
+
+
+def con_growth_bonus(char, now=None):
+    """Constitution growth bonus: 0 on Day 1, scaling up to +3 at full 30-day maturity."""
+    m = maturity_factor(char, now=now)
+    frac = max(0.0, min(1.0, (m - MIN_MATURITY) / (1.0 - MIN_MATURITY)))
+    return int(round(3.0 * frac))
+
+
+def body_weight_kg(char_or_race, now=None):
+    """Current character body weight in kg, scaled by age and maturity."""
+    rk = _race_key(char_or_race)
+    _, adult_kg = RACE_BODY.get(rk, (176, 78.0))
+    return round(adult_kg * maturity_factor(char_or_race, now=now), 1)
+
+
+def body_height_cm(char_or_race, now=None):
+    """Current character height in cm, scaled by age and maturity."""
+    rk = _race_key(char_or_race)
+    adult_cm, _ = RACE_BODY.get(rk, (176, 78.0))
+    m = maturity_factor(char_or_race, now=now)
+    return int(round(adult_cm * (0.72 + 0.28 * m)))
+
+
+def effective_size(char_or_race, now=None):
+    """Effective grip/body size tier; juveniles under 80% maturity step down 1 tier."""
+    adult = body_size(char_or_race)
+    if isinstance(char_or_race, str) or char_or_race is None:
+        return adult
+    m = maturity_factor(char_or_race, now=now)
+    if m >= 0.80:
+        return adult
+    idx = SIZE_ORDER.index(adult) if adult in SIZE_ORDER else 2
+    if idx <= 1:
+        return adult
+    return SIZE_ORDER[idx - 1]
+
+
+def growth_line(char, now=None):
+    """Compact age, maturity, height (cm), and body weight (kg) line <= 36 cols."""
+    days = int(character_age_days(char, now=now))
+    lbl = maturity_label(char, now=now)
+    h = body_height_cm(char, now=now)
+    w = _fmt_kg(body_weight_kg(char, now=now))
+    return "Age:%dd (%s) %dcm %skg" % (days, lbl, h, w)
+
+
+def carry_capacity_kg(char_or_race, str_value=None):
+    """Max gear weight in kg: STR x 6.8 kg x effective size multiplier x maturity."""
+    if isinstance(char_or_race, str):
+        size = body_size(char_or_race)
+        mat = 1.0
+        if str_value is None:
+            from world import races
             spec = races.RACES.get(char_or_race.strip().lower())
             str_value = int(spec["stats"]["STR"]) if spec else 10
-        else:
+    else:
+        size = effective_size(char_or_race)
+        mat = maturity_factor(char_or_race)
+        if str_value is None:
             str_value = stat(char_or_race, "STR")
     str_value = max(1, int(str_value))
-    return round(str_value * KG_PER_STR * size_multiplier(size), 1)
+    return round(str_value * KG_PER_STR * size_multiplier(size) * mat, 1)
+
+
+_COLOSSAL_WORDS = ("colossal", "titan", "giant's", "massive")
+_TWO_HANDED_WORDS = (
+    "greatsword", "claymore", "halberd", "pike", "maul", "greataxe",
+    "two-handed", "two handed", "zweihander", "warhammer", "greatclub",
+)
+_LIGHT_WEAPON_WORDS = ("dagger", "knife", "dirk", "stiletto", "wand", "dart", "shiv")
+
+
+def weapon_handedness(char, item, now=None):
+    """Determine dynamic 1H/2H weapon grip from effective body size, maturity, and STR.
+
+    Returns dict: {"can_wield": bool, "hands": 0|1|2, "label": "1H"|"2H"|"", "reason": str}.
+    """
+    if item is None:
+        return {"can_wield": False, "hands": 0, "label": "", "reason": "No weapon."}
+    key_l = str(getattr(item, "key", "") or "").lower()
+    wtype_l = str(getattr(item.db, "weapon_type", "") or "").lower()
+    blob = key_l + " " + wtype_l
+    try:
+        weight = float(getattr(item.db, "weight", 0) or 0)
+    except (TypeError, ValueError):
+        weight = 0.0
+    is_two_handed = bool(getattr(item.db, "two_handed", False))
+    size_cls = str(getattr(item.db, "size_class", "") or "").lower()
+
+    if size_cls == "colossal" or weight >= 6.0 or any(w in blob for w in _COLOSSAL_WORDS):
+        tier = "colossal"
+    elif is_two_handed or weight >= 2.8 or any(w in blob for w in _TWO_HANDED_WORDS):
+        tier = "two_handed"
+    elif (weight > 0 and weight < 1.2) or any(w in blob for w in _LIGHT_WEAPON_WORDS):
+        tier = "light"
+    else:
+        tier = "one_handed"
+
+    eff = effective_size(char, now=now)
+    mat = maturity_factor(char, now=now)
+    s = stat(char, "STR")
+
+    if tier == "colossal":
+        if eff in ("Huge", "Gargantuan") and mat >= 0.85 and s >= 16:
+            return {"can_wield": True, "hands": 2, "label": "2H", "reason": ""}
+        if eff == "Large" and mat >= 0.90 and s >= 20:
+            return {"can_wield": True, "hands": 2, "label": "2H", "reason": ""}
+        return {"can_wield": False, "hands": 0, "label": "", "reason": "Too colossal for your grip."}
+
+    if tier == "two_handed":
+        if (eff in ("Huge", "Gargantuan") and mat >= 0.85 and s >= 16) or (
+            eff == "Large" and mat >= 0.85 and s >= 18
+        ):
+            return {"can_wield": True, "hands": 1, "label": "1H", "reason": ""}
+        if eff == "Tiny" or (eff == "Small" and s < 10):
+            return {"can_wield": False, "hands": 0, "label": "", "reason": "Too big for your hands."}
+        return {"can_wield": True, "hands": 2, "label": "2H", "reason": ""}
+
+    if tier == "one_handed":
+        if eff == "Tiny":
+            if weight >= 2.5:
+                return {"can_wield": False, "hands": 0, "label": "", "reason": "Too heavy for tiny hands."}
+            return {"can_wield": True, "hands": 2, "label": "2H", "reason": ""}
+        if eff == "Small" and s < 10:
+            return {"can_wield": True, "hands": 2, "label": "2H", "reason": ""}
+        return {"can_wield": True, "hands": 1, "label": "1H", "reason": ""}
+
+    return {"can_wield": True, "hands": 1, "label": "1H", "reason": ""}
 
 
 def carried_kg(char):
@@ -320,7 +542,7 @@ def sp_regen_amount(char):
     return max(1, base + mod(char, "WIS"))
 
 
-def regen_line(hp_gain, sp_gain, hp, max_hp, sp, max_sp):
+def regen_line(hp_gain, sp_gain, hp, max_hp, sp, max_sp, campfire_warmth=False):
     """Short tick-up status line, 36 columns or less where numbers allow."""
     parts = []
     if hp_gain > 0:
@@ -334,10 +556,18 @@ def regen_line(hp_gain, sp_gain, hp, max_hp, sp, max_sp):
         pools.append("%d/%d HP" % (hp, max_hp))
     if sp_gain > 0:
         pools.append("%d/%d SP" % (sp, max_sp))
-    line = "%s (%s)" % (", ".join(parts), ", ".join(pools))
+    tag = " [fire]" if campfire_warmth else ""
+    line = "%s (%s)%s" % (", ".join(parts), ", ".join(pools), tag)
     if len(line) > 36:
-        line = "%s (%s)" % (" ".join(parts), " ".join(pools))
-    return "|g%s|n" % line
+        line = "%s (%s)%s" % (" ".join(parts), " ".join(pools), tag)
+    if len(line) > 36 and campfire_warmth:
+        short_pools = []
+        if hp_gain > 0:
+            short_pools.append("%d/%d" % (hp, max_hp))
+        if sp_gain > 0:
+            short_pools.append("%d/%d" % (sp, max_sp))
+        line = "%s (%s) [fire]" % (" ".join(parts), " ".join(short_pools))
+    return "|y%s|n" % line if campfire_warmth else "|g%s|n" % line
 
 
 # ------------------------------------------------------------ spells
@@ -410,6 +640,7 @@ def derived_lines(char):
         "Mods STR %s DEX %s CON %s" % (f(m["STR"]), f(m["DEX"]), f(m["CON"])),
         "     INT %s WIS %s CHA %s" % (f(m["INT"]), f(m["WIS"]), f(m["CHA"])),
         "Size: %s (x%g carry)" % (body_size(char), size_multiplier(body_size(char))),
+        growth_line(char),
         load_line(char),
         "Melee dmg %s  Dodge %d%%" % (f(melee_damage_bonus(char)), int(round(dodge_chance(char) * 100))),
         "Regen/25s: +%d HP, +%d SP" % (hp_regen_amount(char), sp_regen_amount(char)),

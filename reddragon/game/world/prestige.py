@@ -501,7 +501,7 @@ def melee_damage_mult(char):
     """
     level = max(1, int(getattr(getattr(char, "db", None), "level", 1) or 1))
     lvl_scale = min(1.0, 0.35 + 0.13 * (level - 1))
-    mult = 1.0 + (0.40 * lvl_scale) * _m(char, "attack") / 100.0
+    mult = 1.0 + (0.18 * lvl_scale) * _m(char, "attack") / 100.0
     mm = _m(char, "mace mastery")
     if mm:
         mult += ((0.30 if wields_blunt(char) else 0.20) * lvl_scale) * mm / 100.0

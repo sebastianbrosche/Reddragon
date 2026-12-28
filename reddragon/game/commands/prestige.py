@@ -253,9 +253,11 @@ class CmdTrain(Command):
         if target == cur:
             nxt = min(goal, cur + P.TRAIN_STEP)
             need = P.cost_between(cur, nxt, ability=key, char=caller)
+            shortfall = max(1, need - xp_avail)
+            verb = "study" if (self.cmdstring or "").strip().lower() == "study" else "train"
             caller.msg(
-                "%s %d%%->%d%% costs %d XP.\nYou have %d unspent XP."
-                % (key, cur, nxt, need, xp_avail)
+                "You need %d more experience to %s %s. (Costs %d XP, you have %d XP.)"
+                % (shortfall, verb, key, need, xp_avail)
             )
             return
 

@@ -197,20 +197,39 @@ def armor_reduction(char):
 def player_damage_range(char):
     """Return (low, high) melee damage per swing.
 
-    An unarmed Level 1 adventurer hits for 1 to 3 damage. A starter weapon
-    steps this up cleanly to roughly 2 to 5 (or 2 to 6) without one-shotting.
+    Bare-handed untrained fighters scale modestly by level, racial STR, and
+    racial size so a Level 6 bare-handed Kobold hits for roughly 2 to 5 rather
+    than 10s. Wielding a weapon or training Martial Artist unarmed strike
+    unlocks full scaling.
     """
     ensure_player_stats(char)
     level = max(1, int(char.db.level or 1))
     bonus = weapon_bonus(char)
-    low = level + (bonus // 2)
-    high = 2 + level + bonus
+    unarmed_skill = _trained_skill_pct(char, "unarmed strike", "unarmed_strike", "martial arts")
     try:
         from world import stat_engine
 
         stat_bonus = stat_engine.melee_damage_bonus(char)
     except Exception:
         stat_bonus = 0
+
+    if bonus == 0 and unarmed_skill <= 0:
+        low = 1 + (level - 1) // 4
+        high = 3 + (level - 1) // 3
+        size_pen = 0
+        try:
+            from world import races as _races
+
+            if _races.is_small_race(char):
+                size_pen = -1
+        except Exception:
+            pass
+        low = max(1, low + stat_bonus + (size_pen if low > 1 else 0))
+        high = max(low + 1 if level >= 2 else low, high + stat_bonus + size_pen)
+        return low, max(low, high)
+
+    low = level + (bonus // 2)
+    high = 2 + level + bonus
     low = max(1, low + stat_bonus)
     return low, max(low, high + stat_bonus)
 
@@ -423,7 +442,8 @@ def start_combat(char, target, announce=True):
     char.ndb.combat_target = target
     char.ndb.combat_round = 0
     if announce:
-        char.msg("|cYou attack %s!|n" % opener_name)
+        opener_line = _cp.format_attack_opener(target)
+        char.msg("|c%s|n" % opener_line)
         if char.location:
             char.location.msg_contents("%s attacks %s!" % (char.key, opener_name), exclude=[char])
     loop = LoopingCall(combat_round, char)
@@ -619,8 +639,7 @@ def _player_attacks(char, target, s, room_out=None):
                 room_out.append(r_miss)
             continue
         if roll < max(0.06, 0.18 - hit_bonus - stat_acc):
-            from world import anatomy
-            p_dodge, r_dodge = anatomy.format_monster_dodge(target, attacker_name=char.key)
+            p_dodge, r_dodge = combat_prose.format_mob_dodge(target, attacker=char, attacker_name=char.key)
             lines.append(p_dodge)
             if room_out is not None:
                 room_out.append(r_dodge)
@@ -674,7 +693,7 @@ def _player_attacks(char, target, s, room_out=None):
                 crit_cap = 10 + char_lvl * 2 + min(wb, 6) + max(0, (high - low) // 2)
                 dmg = min(dmg, max(12, crit_cap))
         dmg, res_pct = apply_darwin_resistance(target, dmg, dmg_type)
-        verb = combat_prose.pick_player_verb(char, dmg, category=w_cat)
+        verb = combat_prose.pick_player_verb(char, dmg, category=w_cat, target=target)
         from world import anatomy
         called_shot = bool(ws_notice)
         if combat_prose.should_include_part(dmg, crit=crit, called_shot=called_shot):
@@ -690,6 +709,10 @@ def _player_attacks(char, target, s, room_out=None):
             "You", short_name, verb, part, dmg, int(target.db.max_hp), s, crit,
             target=target, called_shot=called_shot,
         )
+        if not crit and dmg in (1, 2):
+            taunt = combat_prose.maybe_low_damage_taunt(dmg)
+            if taunt:
+                line = "%s |y%s|n" % (line, taunt)
         hint = combat_prose.vulnerability_hint(
             target, dmg, category=w_cat, part=(part if part and part != "__amorphous__" else "ribs"), char=char
         )
@@ -771,10 +794,10 @@ def _monster_attacks(char, target, s, room_out=None):
                 room_out.append(r_miss)
             continue
         if roll < dodge_top + extra_dodge + _ach_dodge(char):
-            dodge_pair = random.choice(DODGE_LINES)
-            lines.append(dodge_pair[1].format(A=short_name, D="You"))
+            p_dodge, r_dodge = combat_prose.format_player_dodge(target, defender_name=char.key)
+            lines.append(p_dodge)
             if room_out is not None:
-                room_out.append(dodge_pair[0].format(A=short_name, D=char.key))
+                room_out.append(r_dodge)
             try:
                 from world import player_stats
                 player_stats.record_dodge(char)
@@ -783,10 +806,12 @@ def _monster_attacks(char, target, s, room_out=None):
             if extra_dodge and roll >= 0.28:
                 prestige.practice(char, "dodge")
             continue
-        if parry and random.random() < parry:
-            lines.append("You parry %s's attack and turn it aside." % short_name)
+        has_trained_parry = _trained_skill_pct(char, "parry") > 0
+        if has_trained_parry and parry and random.random() < parry:
+            p_parry, r_parry = combat_prose.format_player_parry(target, defender_name=char.key)
+            lines.append(p_parry)
             if room_out is not None:
-                room_out.append("%s parries %s's attack." % (char.key, short_name))
+                room_out.append(r_parry)
             prestige.practice(char, "parry")
             continue
         coag_bonus = 0
@@ -877,7 +902,7 @@ def _combat_round(char):
 
     from world import combat_prose
     short_name = combat_prose.short_combat_name(target)
-    out = ["\n|c---|| New Round ||---|n"]
+    out = ["\n|x---|| |yNew Round|x ||---|n"]
     if s.get("silent"):
         if p_hits:
             out.append("You hit %s %d time%s." % (short_name, p_hits, "" if p_hits == 1 else "s"))
@@ -1016,6 +1041,14 @@ def monster_died(char, target):
         kings_grace.check_combat_kill_whims(char, target, unarmed=unarmed)
         if room:
             bloodmancer.accelerate_corpse_rite(room, seconds=60.0)
+    except Exception:
+        pass
+    try:
+        from world import races as _races
+
+        r_mult = _races.exp_multiplier(char)
+        if r_mult != 1.0:
+            xp = max(1, int(round(xp * r_mult)))
     except Exception:
         pass
     char.db.xp = int(char.db.xp) + xp
@@ -1174,30 +1207,57 @@ def regen_tick(now=None, force=False):
         if obj.db.max_hp is None:
             continue
         try:
+            prev_hp = int(obj.db.hp or 0)
+            max_hp = int(obj.db.max_hp or 0)
+            prev_sp = int(obj.db.sp or 0)
+            max_sp = int(obj.db.max_sp or 0)
+            prev_ep = obj.db.ep
+            max_ep = obj.db.max_ep
             hp_gain = _regen_one(obj, now)
             sp_gain = spells.regen_sp_one(obj, now)
+            ep_gain = _regen_ep_one(obj, now)
         except Exception:
             from evennia.utils import logger
             logger.log_trace()
             continue
-        if hp_gain or sp_gain:
+        if hp_gain or sp_gain or ep_gain:
             ticked += 1
-            _report_regen(obj, hp_gain, sp_gain)
+            hp_full = hp_gain > 0 and prev_hp < max_hp and int(obj.db.hp or 0) >= max_hp
+            ep_full = (
+                ep_gain > 0
+                and prev_ep is not None
+                and max_ep is not None
+                and int(prev_ep) < int(max_ep)
+                and int(obj.db.ep or 0) >= int(max_ep)
+            )
+            sp_full = sp_gain > 0 and max_sp > 0 and prev_sp < max_sp and int(obj.db.sp or 0) >= max_sp
+            _report_regen(obj, hp_gain, sp_gain, ep_gain=ep_gain, hp_full=hp_full, ep_full=ep_full, sp_full=sp_full)
     return ticked
 
 
-def _report_regen(obj, hp_gain, sp_gain):
+def _report_regen(obj, hp_gain, sp_gain, ep_gain=0, hp_full=False, ep_full=False, sp_full=False):
     try:
         from world import stat_engine, campfire
 
-        warm = campfire.regen_multiplier(obj) > 1.0
+        warm = campfire.has_campfire(getattr(obj, "location", None))
+        msgs = []
+        if warm and (hp_gain or sp_gain or ep_gain):
+            msgs.append("|y%s|n" % campfire.pick_campfire_tick_line(obj))
         line = stat_engine.regen_line(
             hp_gain, sp_gain,
             int(obj.db.hp or 0), int(obj.db.max_hp or 0),
             int(obj.db.sp or 0), int(obj.db.max_sp or 0),
             campfire_warmth=warm)
         if line:
-            obj.msg(line)
+            msgs.append(line)
+        if hp_full:
+            msgs.append("|gYou feel fully healed.|n")
+        if ep_full:
+            msgs.append("|gYou feel fully refreshed.|n")
+        if sp_full:
+            msgs.append("|cYour body glows with energy.|n")
+        if msgs:
+            obj.msg("\n".join(msgs))
     except Exception:
         from evennia.utils import logger
         logger.log_trace()
@@ -1213,27 +1273,50 @@ def _regen_blocked(obj, now):
 
 
 def _regen_one(obj, now):
-    """Apply one HP regen tick. Returns the HP actually regained."""
+    """Apply one HP regen tick. Campfire ticks heal random varied 5 to 15 HP."""
     if _regen_blocked(obj, now):
         return 0
     hp, mx = int(obj.db.hp or 0), int(obj.db.max_hp)
     if hp <= 0 or hp >= mx:
         return 0
     try:
+        from world import campfire
+
+        if campfire.has_campfire(getattr(obj, "location", None)):
+            amount = campfire.campfire_heal_amount()
+            obj.db.hp = min(mx, hp + amount)
+            return int(obj.db.hp) - hp
+    except Exception:
+        pass
+    try:
         from world import stat_engine
 
         amount = stat_engine.hp_regen_amount(obj)
     except Exception:
         amount = max(REGEN_MIN, int(round(mx * REGEN_FRACTION)))
-    try:
-        from world import campfire
-        mult = campfire.regen_multiplier(obj)
-        if mult > 1.0:
-            amount = max(1, int(round(amount * mult)))
-    except Exception:
-        pass
     obj.db.hp = min(mx, hp + amount)
     return int(obj.db.hp) - hp
+
+
+def _regen_ep_one(obj, now):
+    """Apply one passive EP regen tick when EP is tracked and below max."""
+    if _regen_blocked(obj, now):
+        return 0
+    if obj.db.max_ep is None or obj.db.ep is None:
+        return 0
+    ep, mx = int(obj.db.ep or 0), int(obj.db.max_ep or 0)
+    if mx <= 0 or ep >= mx:
+        return 0
+    amount = max(3, int(round(mx * 0.08)))
+    try:
+        from world import campfire
+
+        if campfire.has_campfire(getattr(obj, "location", None)):
+            amount = max(amount, 8)
+    except Exception:
+        pass
+    obj.db.ep = min(mx, ep + amount)
+    return int(obj.db.ep) - ep
 
 
 def ObjectDB_players():
@@ -1380,7 +1463,7 @@ def score_text(char):
         lines = [
             bar,
             mrow("%s" % char.key),
-            mrow("Race: %s" % _race_label),
+            mrow("Race: %s (XP %d%%)" % (_race_label, _races.exp_rate(char))),
             mrow("Class: %s  Lvl %d" % (prestige.char_class(char), level)),
         ]
         if prestige.prestige_rank(char):
@@ -1398,6 +1481,14 @@ def score_text(char):
             mrow("Soul: %s" % soul_str),
             mrow("Blood: %s  God: %s" % (blood_str, patron_str)),
         ])
+        try:
+            from world import corpse_buffs
+
+            cbuffs = corpse_buffs.active_corpse_buff_labels(char)
+            if cbuffs:
+                lines.append(mrow("Status: %s" % ", ".join(cbuffs)))
+        except Exception:
+            pass
         if prestige.legacies(char):
             lines.append(mrow("Legacy: %s" % prestige.legacy_summary(char)))
         lines.append(bar)
@@ -1433,6 +1524,15 @@ def score_text(char):
              row("Fullness       :  %s" % full, "Soul           :  %s" % soul_str),
              row("Blood Bar      :  %s" % blood_str, "Patron Deity   :  %s" % patron_str),
              row("Carried        :  %s" % _load_row(char).replace("Load: ", ""))]
+    lines.append(row("Racial XP Rate :  %d%%" % _races.exp_rate(char)))
+    try:
+        from world import corpse_buffs
+
+        cbuffs = corpse_buffs.active_corpse_buff_labels(char)
+        if cbuffs:
+            lines.append(row("Status         :  %s" % ", ".join(cbuffs)))
+    except Exception:
+        pass
     if prestige.legacies(char):
         lines.append(row("Legacies       :  %s" % prestige.legacy_summary(char)))
     lines.append("'" + "-" * width + "'")

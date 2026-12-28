@@ -341,6 +341,35 @@ def current_race(char):
     return str(char.db.race)
 
 
+
+SMALL_RACES = frozenset({
+    "kobold", "leprechaun", "hobbit", "gnome", "brownie", "pixie",
+    "sprite", "imp", "goblin", "halfling", "duck",
+})
+
+
+def exp_rate(char):
+    """Return canonical Islands of Myth racial experience rate percentage (default 100)."""
+    rname = current_race(char)
+    race = find_race(rname)
+    if not race:
+        return 100
+    try:
+        return int((race.get("iom") or {}).get("exp", 100) or 100)
+    except (TypeError, ValueError):
+        return 100
+
+
+def exp_multiplier(char):
+    """Return racial kill XP multiplier (e.g. Kobold 1.17, Human 1.00, Giant 0.75)."""
+    return max(0.50, exp_rate(char) / 100.0)
+
+
+def is_small_race(char):
+    """Return True if char belongs to a small/fragile race (affects bare-handed damage)."""
+    return current_race(char).strip().lower() in SMALL_RACES
+
+
 def current_stats(char):
     ensure_race(char)
     stats = dict(char.db.stats or {})
@@ -562,7 +591,7 @@ def format_stats(char):
     enr = enriched(race_name)
     w = screen_width(char)
     bar = divider(char, width=w)
-    lines = ["|cRace: %s|n" % race_name]
+    lines = ["|cRace: %s|n (XP Rate: %d%%)" % (race_name, exp_rate(char))]
     if enr and isinstance(enr.get("perk"), dict) and enr["perk"].get("name"):
         lines.append("Perk: %s" % enr["perk"]["name"])
     if is_unchosen_race(race_name):

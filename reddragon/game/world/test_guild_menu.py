@@ -68,20 +68,24 @@ class GuildMenuTest(EvenniaTest):
         self.assertIn("arcane light", spells)
 
     # ---------------------------------------------------------- join / advance
-    def test_join_requires_level_3(self):
-        self.char1.db.level = 2
+    def test_join_allowed_at_level_1_and_advance_gated_by_char_level(self):
+        self.char1.db.level = 1
         msg = GM.join_guild(self.char1, "Aegisweaver", self.master)
-        self.assertIn("Level 3", msg)
-        self.assertEqual(self.char1.db.char_class, "Adventurer")
+        self.assertIn("You are now an Aegisweaver.", msg)
+        self.assertEqual(self.char1.db.char_class, "Aegisweaver")
+        self.assertEqual(self.char1.db.guild_level, 1)
+        adv = GM.advance_guild(self.char1, "Aegisweaver", self.master)
+        self.assertIn("Character Level 2", adv)
+        self.assertEqual(self.char1.db.guild_level, 1)
 
     def test_join_and_advance(self):
         msg = GM.join_guild(self.char1, "Aegisweaver", self.master)
-        self.assertIn("rolls of Aegisweaver", msg)
+        self.assertIn("You are now an Aegisweaver.", msg)
         self.assertEqual(self.char1.db.char_class, "Aegisweaver")
         self.assertEqual(self.char1.db.guild_level, 1)
         self.char1.db.xp = 10
         msg = GM.advance_guild(self.char1, "Aegisweaver", self.master)
-        self.assertIn("You still need 140 more experience to advance.", msg)
+        self.assertIn("140 more experience", msg)
         self.assertEqual(self.char1.db.guild_level, 1)
         self.char1.db.xp = 1000
         msg = GM.advance_guild(self.char1, "Aegisweaver", self.master)
@@ -104,7 +108,7 @@ class GuildMenuTest(EvenniaTest):
         coins0 = GM.purse_bronze(self.char1)
         ok, msg, xp, coins, gained = GM.train_once(self.char1, "Aegisweaver", "spellcraft", "skill")
         self.assertTrue(ok, msg)
-        self.assertEqual(GM.raw_mastery(self.char1, "spellcraft"), 1)
+        self.assertEqual(GM.raw_mastery(self.char1, "spellcraft"), 5)
         self.assertEqual(int(self.char1.db.xp), xp0 - xp)
         self.assertEqual(GM.purse_bronze(self.char1), coins0 - coins)
         self.assertGreater(xp, 0)
@@ -141,7 +145,7 @@ class GuildMenuTest(EvenniaTest):
         self.char1.db.xp = 3
         msg = GM.train_far(self.char1, "Aegisweaver", "spellcraft", "skill")
         self.assertLess(GM.raw_mastery(self.char1, "spellcraft"), GM.racial_cap(self.char1, "spellcraft"))
-        self.assertIn("experience", msg)
+        self.assertIn("XP", msg)
 
     def test_estimate_and_help(self):
         self._join_and_raise()

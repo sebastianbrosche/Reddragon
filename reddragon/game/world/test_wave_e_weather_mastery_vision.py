@@ -66,6 +66,7 @@ class TestWaveEWeatherMasteryVision(BaseEvenniaTest):
 
         self.mage = create_object(Character, key="TestMage", location=self.wet_room)
         self.mage.db.char_class = "Stormbinder"
+        self.mage.db.guild_level = 10
         self.mage.db.level = 5
         self.mage.db.hp = 100
         self.mage.db.max_hp = 100
@@ -75,6 +76,7 @@ class TestWaveEWeatherMasteryVision(BaseEvenniaTest):
 
         self.druid = create_object(Character, key="TestDruid", location=self.dry_room)
         self.druid.db.char_class = "Grovekeeper"
+        self.druid.db.guild_level = 10
         self.druid.db.level = 5
         self.druid.db.hp = 100
         self.druid.db.max_hp = 100

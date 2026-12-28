@@ -23,51 +23,144 @@ PRACTICE_CHANCE = 0.08
 TRAIN_STEP = 5
 TRAIN_GROWTH = 1.48
 
-# Wildchild-calibrated power-tier base XP costs for the first 5% training step (0% -> 5%).
-# Combined with TRAIN_GROWTH = 1.48 across 20 steps (0% -> 100%):
-#   Tier 1 (base 25):  ~133K total XP (Level 20-21)
-#   Tier 2 (base 45):  ~239K total XP (Level 22-23)
-#   Tier 3 (base 80):  ~425K total XP (Level 25)
-#   Tier 4 (base 130): ~690K total XP (Level 26-27)
-TIER1_ABILITIES = {
-    "attack", "dodge", "parry", "spark", "arcane light", "minor heal",
-    "campfire", "survey", "forage", "scavenge wood", "sketch map",
-    "trail rations", "cook", "call beacon",
+# Canonical Wildchild guild base XP costs derived from the offline archives in
+# /workspace/reddragon/reference/_deep/text/gen_actions.html.txt (Training Cost
+# Multiplier chart) and /workspace/reddragon/reference/iom_log_20261227_guild_menu.txt
+# (Abjurer Hall live step costs: light=199, darkness=187, magic dart=221,
+# ceremony=314, magic blast=332, mind sponge=442, essence eye/magical economy/
+# honor of the gods=534 at the 10%->15% step).
+#
+# Each entry below is the exact step-0 base XP cost (0% -> 5%) on HOLM's 5%
+# steep curve (TRAIN_GROWTH = 1.48 across 20 steps to 100%).
+WILDCHILD_TRAINING_MULTIPLIERS = (
+    0, 1, 2, 4, 7, 13, 24, 42, 70, 114, 180,
+    277, 416, 610, 877, 1237, 1716, 2344, 3157, 4198,
+)
+
+# Direct Wildchild canonical ability base XP costs (mapped from IoM equivalents).
+WILDCHILD_BASE_XP = {
+    # Core combat & survival fundamentals (IoM Warrior / Alpha fundamentals)
+    "attack": 28,
+    "dodge": 30,
+    "parry": 32,
+    "unarmed strike": 46,
+    "mace mastery": 48,
+    "cleave": 52,
+    "backstab": 54,
+    "focus breath": 44,
+    "troupe stance": 44,
+    "feral claw": 46,
+    "willow roots": 44,
+    # Core Abjurer / Evoker / Cleric spells (anchored to iom_log_20261227_guild_menu.txt)
+    "arcane light": 24,      # IoM 'light' (199 at 10->15%)
+    "spark": 27,             # IoM 'magic dart' (221 at 10->15%)
+    "minor heal": 28,        # IoM 'cure light wounds'
+    "sanctify": 38,          # IoM 'ceremony' (314 at 10->15%)
+    "warding veil": 42,      # IoM 'lesser magical shield'
+    "siphon life": 46,       # IoM 'drain life'
+    "earthen touch": 42,     # IoM 'earth touch'
+    "clairvoyance": 48,      # IoM 'essence eye' minor
+    "dusk brand": 48,        # IoM 'darkness' / inquisitor brand
+    "cinder armor": 46,      # IoM 'lesser fire shield'
+    "mind rend": 54,         # IoM 'mind sponge' (442 at 10->15%)
+    "spellcraft": 65,        # IoM 'casting' / 'magical economy' (534 at 10->15%)
+    # Mid-tier guild arts (IoM Alpha mid-high unlocks, guild lvl 10-19)
+    "fire wave": 72,         # IoM 'magic blast' / 'fireball'
+    "lightning bolt": 76,
+    "frost lance": 74,
+    "radiant ward": 78,
+    "iron stance": 76,
+    "shadowstep": 78,
+    "mirror barrier": 82,
+    "stone skin": 76,
+    "starlight bolt": 74,
+    "sunder blow": 80,
+    "war cry": 74,
+    "tiger claw": 78,
+    "iron palm": 80,
+    "disrupt arcana": 84,
+    "earthbind": 74,
+    "magma boulder": 84,
+    "mist shroud": 72,
+    "prismatic bolt": 86,
+    "force lance": 78,
+    "corpse burst": 82,
+    "bone ward": 76,
+    "aetheric shield": 84,
+    "mind lance": 82,
+    "sunlit mend": 76,
+    "cleanse spirit": 74,
+    "soul flay": 84,
+    "blood tithe": 80,
+    "warsong": 74,
+    "hymn of clarity": 76,
+    "venom coat": 78,
+    "honed eye": 82,
+    "hurl boulder": 82,
+    "call lightning": 86,
+    "rending bite": 78,
+    "beast shift": 86,
+    "whirling boughs": 78,
+    "ember infusion": 80,
+    "storm infusion": 82,
+    "crimson tide": 84,
+    "silver ward": 80,
+    "moon scrying": 76,
+    "shocking grasp": 74,
+    "squall": 76,
+    "acid mist": 84,
+    "thunderhead": 88,
+    "find weakness": 95,     # High-level precision skill (unlocked above Level 1)
+    "weakspot_sense": 95,
+    # Capstone / Bravo guild arts (IoM Tier 2-3 capstones)
+    "dawn judgment": 135,
+    "chain tempest": 138,
+    "chain lightning": 134,
+    "blade dance": 132,
+    "shield wall": 128,
+    "wyrm palm": 136,
+    "inner calm": 126,
+    "runic shield": 130,
+    "aether surge": 134,
+    "grave rites": 132,
+    "dream of titans": 140,
+    "diffuse magic": 130,
+    "anathema": 138,
+    "iron penance": 132,
+    "glory ballad": 128,
+    "limber grace": 126,
+    "throat strike": 134,
+    "call tempest": 138,
+    "wild harmony": 130,
+    "caustic gale": 134,
+    "predator instinct": 132,
+    "pathfinder": 126,
+    "starfall": 142,
+    "umbral eclipse": 140,
+    # HOLM-original freestanding guild skills (mapped to closest Wildchild tier):
+    #   Traveler / Cartographer / Explorer basic utility -> Wildchild basic tier (24-30)
+    "campfire": 24, "survey": 24, "forage": 24, "scavenge wood": 24,
+    "sketch map": 26, "trail rations": 26, "cook": 26, "call beacon": 28,
+    #   Trapper / Navigator mid utility -> Wildchild utility tier (42-50)
+    "caltrops": 44, "tripwire": 44, "detect secret doors": 48,
+    "herb gathering": 42, "navigation stone": 46, "disarm trap": 48,
+    "read terrain": 44, "track": 46, "copy map": 42, "sell map": 42,
+    #   Portal / Sentry / Advanced freestanding -> Wildchild mid-high tier (76-88)
+    "blade sentinel": 82, "wake of fire": 84, "cloak of shadows": 82,
+    "burst of speed": 80, "shimmering portal": 86, "guild portal": 86,
+    "teleport": 88, "word of recall": 78, "sense shift": 76,
+    "counter navigate": 80, "send scout": 76, "chart island": 78,
+    "weather endurance": 76,
+    #   Capstone freestanding -> Wildchild capstone tier (128-136)
+    "lightning sentry": 130, "death sentry": 134, "remote trigger": 128,
+    "summon": 136, "party summon": 138, "read tidal rift": 132,
 }
-TIER2_ABILITIES = {
-    "mace mastery", "spellcraft", "unarmed strike", "cleave", "backstab",
-    "sanctify", "warding veil", "siphon life", "earthen touch", "feral claw",
-    "focus breath", "troupe stance", "willow roots", "clairvoyance",
-    "dusk brand", "cinder armor", "caltrops", "tripwire",
-    "detect secret doors", "herb gathering", "navigation stone", "disarm trap",
-    "read terrain", "track", "copy map", "sell map",
-}
-TIER3_ABILITIES = {
-    "fire wave", "lightning bolt", "frost lance", "radiant ward", "iron stance",
-    "shadowstep", "mirror barrier", "stone skin", "starlight bolt",
-    "sunder blow", "war cry", "tiger claw", "iron palm", "disrupt arcana",
-    "earthbind", "magma boulder", "mist shroud", "prismatic bolt", "force lance",
-    "corpse burst", "mind rend", "bone ward", "aetheric shield", "mind lance",
-    "sunlit mend", "cleanse spirit", "soul flay", "blood tithe", "warsong",
-    "hymn of clarity", "venom coat", "honed eye", "hurl boulder",
-    "call lightning", "rending bite", "beast shift", "whirling boughs",
-    "ember infusion", "storm infusion", "crimson tide", "silver ward",
-    "moon scrying", "shocking grasp", "squall", "acid mist", "thunderhead",
-    "blade sentinel", "wake of fire", "cloak of shadows", "burst of speed",
-    "shimmering portal", "guild portal", "teleport", "word of recall",
-    "sense shift", "counter navigate", "send scout", "chart island",
-    "weather endurance",
-}
-TIER4_ABILITIES = {
-    "dawn judgment", "chain tempest", "chain lightning", "blade dance",
-    "shield wall", "wyrm palm", "inner calm", "runic shield", "aether surge",
-    "grave rites", "dream of titans", "diffuse magic", "anathema",
-    "iron penance", "glory ballad", "limber grace", "throat strike",
-    "call tempest", "wild harmony", "caustic gale", "predator instinct",
-    "pathfinder", "starfall", "umbral eclipse", "lightning sentry",
-    "death sentry", "remote trigger", "summon", "party summon",
-    "read tidal rift",
-}
+
+# Kept as compatibility sets for any callers inspecting tier buckets.
+TIER1_ABILITIES = {k for k, v in WILDCHILD_BASE_XP.items() if v <= 34}
+TIER2_ABILITIES = {k for k, v in WILDCHILD_BASE_XP.items() if 35 <= v <= 68}
+TIER3_ABILITIES = {k for k, v in WILDCHILD_BASE_XP.items() if 69 <= v <= 105}
+TIER4_ABILITIES = {k for k, v in WILDCHILD_BASE_XP.items() if v > 105}
 GUILD_NAMES = ("adventurer guild entrance", "adventurers' guild entrance")
 
 ROMAN = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"),
@@ -293,20 +386,17 @@ def set_total_xp(char, total):
 
 
 def ability_base_xp(ability=None):
-    """Return the base XP cost for the first 5% step (0% -> 5%) of an ability."""
+    """Return the canonical Wildchild base XP cost for the first 5% step (0% -> 5%)."""
     k = str(ability or "").strip().lower()
-    if k in TIER1_ABILITIES:
-        return 25
-    if k in TIER2_ABILITIES:
-        return 45
-    if k in TIER3_ABILITIES:
-        return 80
-    if k in TIER4_ABILITIES:
-        return 130
-    spec = SKILLS.get(k) or {}
+    if k in WILDCHILD_BASE_XP:
+        return WILDCHILD_BASE_XP[k]
+    k_sp = k.replace("_", " ")
+    if k_sp in WILDCHILD_BASE_XP:
+        return WILDCHILD_BASE_XP[k_sp]
+    spec = SKILLS.get(k) or SKILLS.get(k_sp) or {}
     if spec.get("kind") == "spell":
-        return 60
-    return 40
+        return 65
+    return 44
 
 
 def step_cost_5pct(pct, ability=None, char=None):
@@ -404,13 +494,19 @@ def wields_blunt(char):
 
 
 def melee_damage_mult(char):
-    """Damage multiplier from attack, mace mastery, unarmed strike, and predator instinct."""
-    mult = 1.0 + 0.40 * _m(char, "attack") / 100.0
+    """Damage multiplier from attack, mace mastery, unarmed strike, and predator instinct.
+
+    Scales gently at low character levels so a Level 1 adventurer with maxed
+    'attack' does not burst absurd crits; reaches full strength by Level 6.
+    """
+    level = max(1, int(getattr(getattr(char, "db", None), "level", 1) or 1))
+    lvl_scale = min(1.0, 0.35 + 0.13 * (level - 1))
+    mult = 1.0 + (0.40 * lvl_scale) * _m(char, "attack") / 100.0
     mm = _m(char, "mace mastery")
     if mm:
-        mult += (0.30 if wields_blunt(char) else 0.20) * mm / 100.0
-    mult += 0.28 * _m(char, "unarmed strike") / 100.0
-    mult += 0.18 * _m(char, "predator instinct") / 100.0
+        mult += ((0.30 if wields_blunt(char) else 0.20) * lvl_scale) * mm / 100.0
+    mult += (0.28 * lvl_scale) * _m(char, "unarmed strike") / 100.0
+    mult += (0.18 * lvl_scale) * _m(char, "predator instinct") / 100.0
     return mult
 
 

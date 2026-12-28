@@ -871,6 +871,8 @@ _WAVE_F_ABILITIES = {
                    "desc": "Rogue/Assassin keen sight that detects shifting secret entrances."},
     "weakspot_sense": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
                        "desc": "Witch/Psychic infrared attunement revealing overheated monster weak spots."},
+    "find weakness": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+                      "desc": "High-level precision training revealing anatomical weak spots and unlocking called shots."},
 }
 for _wk, _wab in _WAVE_F_ABILITIES.items():
     ALL_ABILITIES.setdefault(_wk, _wab)

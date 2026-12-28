@@ -156,9 +156,26 @@ def soul_label(score):
     return "Abyssal"
 
 
+SOUL_PROSE_ADJ = {
+    "Abyssal": "abyssal",
+    "Tainted": "tainted",
+    "Balanced": "balanced",
+    "Devout": "devout",
+    "Radiant": "spotless",
+}
+
+
+def reputation_prose(char):
+    """Return clean literary reputation prose without raw numbers."""
+    label = soul_label(soul_score(char))
+    adj = SOUL_PROSE_ADJ.get(label, label.lower())
+    return "Your reputation is %s." % adj
+
+
 def soul_text(char):
-    sc = soul_score(char)
-    return "%s (%+d)" % (soul_label(sc), sc) if sc != 0 else "Balanced (0)"
+    """Clean soul label for score/status displays (no raw minus numbers)."""
+    label = soul_label(soul_score(char))
+    return "Spotless" if label == "Radiant" else label
 
 
 # ------------------------------------------------------------ Soul Ping-Pong lock
@@ -219,13 +236,13 @@ def shift_soul(char, delta, reason=""):
     char.db.soul = new
     new_label = soul_label(new)
     if new_label != old_label:
-        note = " (%s)" % reason if reason else ""
         colour = "|g" if delta > 0 else "|r"
-        char.msg("%sYour Soul shifts from %s to %s%s.|n" % (colour, old_label, new_label, note))
+        feel = "Your soul feels lighter." if delta > 0 else "Your soul feels heavy."
+        char.msg("%s%s %s|n" % (colour, feel, reputation_prose(char)))
     elif abs(delta) >= 10:
-        note = " (%s)" % reason if reason else ""
         colour = "|g" if delta > 0 else "|r"
-        char.msg("%sYour Soul feels heavier (%s%s).|n" % (colour, soul_text(char), note))
+        feel = "Your soul feels lighter." if delta > 0 else "Your soul feels heavy."
+        char.msg("%s%s %s|n" % (colour, feel, reputation_prose(char)))
     return new
 
 

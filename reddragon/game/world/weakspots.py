@@ -186,6 +186,54 @@ def inspect_weakspot_line(mob, looker):
     )
 
 
+CALLED_SHOT_MIN_DEX = 14
+
+
+def _char_dex(char):
+    """Return effective DEX for char."""
+    stats = getattr(getattr(char, "db", None), "stats", None)
+    if hasattr(stats, "get"):
+        for k in ("DEX", "dex"):
+            val = stats.get(k)
+            if val is not None:
+                try:
+                    return int(val)
+                except (TypeError, ValueError):
+                    pass
+    try:
+        from world import stat_engine
+        if hasattr(stat_engine, "stat"):
+            return int(stat_engine.stat(char, "DEX"))
+        if hasattr(stat_engine, "get_stat"):
+            return int(stat_engine.get_stat(char, "DEX"))
+    except Exception:
+        pass
+    return 10
+
+
+def can_call_shot(char):
+    """Return (allowed: bool, refusal_reason: str) for target/aim <bodypart>."""
+    if char is None:
+        return False, "No character."
+    from world import combat_prose
+    trained = combat_prose.has_find_weakness(char) or can_sense_weakspot(char)
+    if not trained:
+        return (
+            False,
+            "You miss broadsides already. Train 'find weakness' before calling shots.",
+        )
+    dex = _char_dex(char)
+    # IR-attuned Coven/Bloodmancer specialists using active IR can aim via thermal lock;
+    # standard called shots require DEX >= 14.
+    if dex < CALLED_SHOT_MIN_DEX and not can_sense_weakspot(char):
+        return (
+            False,
+            "Your hands are not steady enough for called shots (need DEX %d, you have %d)."
+            % (CALLED_SHOT_MIN_DEX, dex),
+        )
+    return True, ""
+
+
 def set_aim(char, part):
     if char is None:
         return False, "No character."
@@ -193,6 +241,9 @@ def set_aim(char, part):
     if not cleaned or cleaned in ("clear", "none", "off", "reset"):
         char.db.aimed_weakspot = None
         return True, "You stop aiming at a specific body part and return to general strikes."
+    ok, reason = can_call_shot(char)
+    if not ok:
+        return False, reason
     char.db.aimed_weakspot = cleaned
     return True, "You focus your strikes on the target's |w%s|n." % cleaned
 
@@ -220,7 +271,8 @@ def resolve_aimed_attack(char, target, dmg):
     }
     if not aimed or target is None:
         return result
-    if not can_sense_weakspot(char):
+    from world import combat_prose
+    if not can_sense_weakspot(char) and not combat_prose.has_find_weakness(char):
         return result
     info = get_weakspot_info(target)
     if info is None:

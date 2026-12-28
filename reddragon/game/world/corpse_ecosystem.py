@@ -537,3 +537,188 @@ def cleanup_grave_mounds(now=None):
             obj.delete()
             removed += 1
     return removed
+
+
+# ------------------------------------------------------------ autoloot / autodig
+RISE_MIN_SECONDS = 90.0
+RISE_MAX_SECONDS = 150.0
+RISEN_XP_CAP = 99
+
+
+def loot_corpse_quietly(char, corpse):
+    """Loot coins and carried items from a corpse. Returns (gold, silver, bronze, items)."""
+    from world import combat
+
+    if corpse is None or getattr(corpse.db, "looted", False):
+        return 0, 0, 0, []
+    gold = int(getattr(corpse.db, "gold", 0) or 0)
+    silver = int(getattr(corpse.db, "silver", 0) or 0)
+    bronze = int(getattr(corpse.db, "bronze", 0) or 0)
+    combat.ensure_player_stats(char)
+    char.db.bronze = int(char.db.bronze or 0) + bronze
+    char.db.gold = int(char.db.gold or 0) + gold
+    if silver:
+        try:
+            from world.evennia_systems import add_silver
+            add_silver(char, silver)
+        except Exception:
+            char.db.silver = int(char.db.silver or 0) + silver
+    items = []
+    for item in list(getattr(corpse, "contents", []) or []):
+        if item.move_to(char, quiet=True):
+            items.append(item)
+    corpse.db.looted = True
+    corpse.db.gold = 0
+    corpse.db.silver = 0
+    corpse.db.bronze = 0
+    return gold, silver, bronze, items
+
+
+def _coin_words(gold, silver, bronze):
+    parts = []
+    if gold:
+        parts.append("%d gold" % gold)
+    if silver:
+        parts.append("%d silver" % silver)
+    if bronze:
+        parts.append("%d bronze" % bronze)
+    if not parts:
+        return ""
+    if len(parts) == 1:
+        return parts[0]
+    return ", ".join(parts[:-1]) + " and " + parts[-1]
+
+
+def after_kill(char, corpse):
+    """Run autoloot and autodig for a freshly slain corpse."""
+    if char is None or corpse is None or corpse.location is None:
+        return
+    if getattr(char.db, "autoloot", False):
+        gold, silver, bronze, items = loot_corpse_quietly(char, corpse)
+        coins = _coin_words(gold, silver, bronze)
+        if coins:
+            char.msg("You loot %s." % coins)
+        for item in items:
+            char.msg("You take %s." % item.key)
+        if not coins and not items:
+            char.msg("The corpse holds nothing to loot.")
+    if getattr(char.db, "autodig", False) and corpse.pk is not None and corpse.location is not None:
+        ok, msg = bury_corpse(char, corpse)
+        char.msg(msg)
+
+
+# ------------------------------------------------------------ reanimation
+def schedule_rise(corpse, rng=None):
+    """Mark when an unattended corpse may rise again."""
+    import random
+    rng = rng or random
+    corpse.db.rise_at = time.time() + rng.uniform(RISE_MIN_SECONDS, RISE_MAX_SECONDS)
+    corpse.db.risen_checked = False
+    return corpse.db.rise_at
+
+
+def _risen_name(corpse):
+    short = str(getattr(corpse.db, "short_name", None) or corpse.key or "corpse")
+    short = short.replace("corpse of ", "").strip()
+    words = short.split()
+    noun = words[-1].lower() if words else "corpse"
+    if noun in ("zombie", "skeleton", "undead"):
+        return "shambling zombie"
+    return "risen %s" % noun
+
+
+def reanimate_corpse(corpse):
+    """Turn an unattended corpse into a small aggro undead. Returns the undead or None."""
+    room = getattr(corpse, "location", None)
+    if room is None or not getattr(corpse.db, "is_corpse", False):
+        return None
+    spill_corpse_loot(corpse, room)
+    name = _risen_name(corpse)
+    level = max(1, int(getattr(corpse.db, "mob_level", 1) or 1))
+    base_xp = 25 + 5 * level
+    xp = max(25, min(RISEN_XP_CAP, base_xp))
+    hp = max(8, min(60, 10 + 4 * level))
+    mob = create_object("typeclasses.monsters.Monster", key=name, location=room)
+    mob.aliases.add("risen")
+    mob.aliases.add("undead")
+    mob.aliases.add(name.split()[-1])
+    mob.db.short_name = name
+    mob.db.desc = "A %s, dragged back to its feet by dark hunger. Its eyes are dull and cold." % name
+    mob.db.is_monster = True
+    mob.db.is_undead = True
+    mob.db.is_reanimated = True
+    mob.db.no_corpse = True
+    mob.db.aggro = True
+    mob.db.aggressive = True
+    mob.db.level = 1
+    mob.db.max_hp = hp
+    mob.db.hp = hp
+    mob.db.dmg_min = 1
+    mob.db.dmg_max = max(2, min(6, 1 + level))
+    mob.db.xp_reward = xp
+    mob.db.attack_verb = "claws"
+    mob.db.bronze = 0
+    mob.db.silver = 0
+    mob.db.gold = 0
+    mob.locks.add("puppet:false()")
+    corpse.delete()
+    room.msg_contents("The corpse twitches and rises as a %s!" % name)
+    for obj in list(room.contents):
+        if getattr(obj, "has_account", False) and obj.location == room:
+            aggro_attack(mob, obj)
+            break
+    return mob
+
+
+def aggro_attack(mob, char):
+    """A reanimated undead starts the fight with a player."""
+    from world import combat
+
+    if mob is None or char is None or mob.location != char.location:
+        return False
+    if int(getattr(mob.db, "hp", 0) or 0) <= 0:
+        return False
+    if getattr(char.ndb, "combat_target", None) is not None:
+        return False
+    char.msg("|rThe %s lurches at you!|n" % (mob.db.short_name or mob.key))
+    combat.start_combat(char, mob, announce=False)
+    return True
+
+
+def check_aggro_on_enter(char, room):
+    """Called when a player enters a room: reanimated undead attack on sight."""
+    if room is None or char is None or not getattr(char, "has_account", False):
+        return False
+    for obj in list(room.contents):
+        if getattr(obj.db, "is_reanimated", False) and getattr(obj.db, "aggro", False):
+            if aggro_attack(obj, char):
+                return True
+    return False
+
+
+def reanimation_tick(now=None):
+    """Rise corpses whose timer passed and that still lie unattended in a room."""
+    from evennia.objects.models import ObjectDB
+
+    now = now or time.time()
+    risen = 0
+    for corpse in ObjectDB.objects.filter(db_typeclass_path="typeclasses.monsters.Corpse"):
+        try:
+            if corpse.location is None or not getattr(corpse.db, "is_corpse", False):
+                continue
+            rise_at = getattr(corpse.db, "rise_at", None)
+            if not rise_at:
+                # Corpses from before this feature, or lost timers: give them a timer now.
+                schedule_rise(corpse)
+                continue
+            if now < float(rise_at):
+                continue
+            decay_at = getattr(corpse.db, "decay_at", None)
+            if decay_at and now >= float(decay_at):
+                continue
+            if reanimate_corpse(corpse) is not None:
+                risen += 1
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
+    return risen

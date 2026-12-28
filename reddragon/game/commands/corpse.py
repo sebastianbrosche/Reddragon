@@ -135,4 +135,47 @@ class CmdPurifyCorpse(Command):
 
 
 def corpse_commands():
-    return [CmdEatCorpse(), CmdBuryCorpse(), CmdPurifyCorpse()]
+    return [CmdEatCorpse(), CmdBuryCorpse(), CmdPurifyCorpse(), CmdAutoToggle()]
+
+
+class CmdAutoToggle(Command):
+    """
+    Toggle automatic looting or grave digging after a kill.
+
+    Usage:
+      autoloot
+      autoloot on/off
+      autodig
+      autodig on/off
+    """
+
+    key = "autoloot"
+    aliases = ["autodig", "autobury"]
+    locks = "cmd:all()"
+    help_category = "Combat"
+    attr = "autoloot"
+    label = "Autoloot"
+
+    def func(self):
+        caller = self.caller
+        cmd = (self.cmdstring or "autoloot").lower()
+        if cmd in ("autodig", "autobury"):
+            attr, label = "autodig", "Autodig"
+        else:
+            attr, label = "autoloot", "Autoloot"
+        arg = (self.args or "").strip().lower()
+        current = bool(getattr(caller.db, attr, False))
+        if arg:
+            if arg in ("on", "yes", "1"):
+                current = True
+            elif arg in ("off", "no", "0"):
+                current = False
+            else:
+                caller.msg("Usage: %s on/off" % attr)
+                return
+            setattr(caller.db, attr, current)
+        caller.msg("%s is %s." % (label, "on" if current else "off"))
+
+
+def corpse_commands_extra():
+    return [CmdAutoToggle()]

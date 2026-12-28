@@ -215,7 +215,6 @@ def hexing_commands():
         CmdBlend(),
         CmdPour(),
         CmdSmear(),
-        CmdFeed(),
         CmdHex(),
         CmdAlchemyJournal(),
         CmdWorkshopBrowse(),

@@ -126,4 +126,4 @@ class CmdChronicle(Command):
 
 
 def ecosystem_commands():
-    return [CmdFeed(), CmdBait(), CmdEcosystem(), CmdChronicle()]
+    return [CmdBait(), CmdEcosystem(), CmdChronicle()]

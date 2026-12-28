@@ -1,0 +1,85 @@
+"""
+Mobile-first 38-column portrait layout helpers and MUD green default prose for HOLM.
+
+Portrait mode on a Samsung Galaxy in Fado fits 36 to 38 characters per line.
+Default screen_width is 38, configurable per character via 'width <N>' (32 to 120).
+"""
+
+import re
+import textwrap
+
+from evennia.utils import ansi
+
+DEFAULT_WIDTH = 38
+MIN_WIDTH = 32
+MAX_WIDTH = 120
+
+_ANSI_CODE_RE = re.compile(r"\|[A-Za-z0-9\[]")
+
+
+def screen_width(char=None):
+    """Return the character's configured screen width (default 38, clamped 32..120)."""
+    if char is None:
+        return DEFAULT_WIDTH
+    try:
+        raw = getattr(char.db, "screen_width", None)
+        if raw is None:
+            return DEFAULT_WIDTH
+        val = int(raw)
+        return max(MIN_WIDTH, min(MAX_WIDTH, val))
+    except Exception:
+        return DEFAULT_WIDTH
+
+
+def divider(char=None, ch="-", width=None):
+    """Return a clean divider line fitting the character's screen width (max 38 when compact)."""
+    w = screen_width(char) if width is None else max(MIN_WIDTH, min(MAX_WIDTH, int(width)))
+    return ch * min(w, 36)
+
+
+def full_divider(char=None, ch="-", width=None):
+    """Return a divider spanning the full configured screen width."""
+    w = screen_width(char) if width is None else max(MIN_WIDTH, min(MAX_WIDTH, int(width)))
+    return ch * w
+
+
+def visible_len(text):
+    """Return printable length of text after stripping Evennia |x and ANSI escape codes."""
+    if not text:
+        return 0
+    cleaned = ansi.parse_ansi(str(text), strip_ansi=True)
+    return len(ansi.strip_ansi(cleaned))
+
+
+def wrap_plain(text, width=DEFAULT_WIDTH):
+    """Wrap plain text into lines of at most width characters."""
+    if not text:
+        return []
+    w = max(MIN_WIDTH, int(width or DEFAULT_WIDTH))
+    out = []
+    for para in str(text).splitlines():
+        if not para.strip():
+            out.append("")
+            continue
+        out.extend(textwrap.wrap(para, width=w, break_long_words=True, break_on_hyphens=True))
+    return out
+
+
+def apply_mud_green(text):
+    """
+    Wrap default body prose in classic MUD green (|g) without overriding explicit color codes.
+
+    Every |n reset inside the text resumes |g for subsequent default prose, and the
+    message closes cleanly with |n.
+    """
+    if not text or not isinstance(text, str):
+        return text
+    # Avoid double-wrapping if already wrapped cleanly at the exact outer boundary.
+    inner = text.replace("|n", "|n|g")
+    if inner.endswith("|n|g"):
+        inner = inner[:-2]
+    if not inner.startswith("|g"):
+        inner = "|g" + inner
+    if not inner.endswith("|n"):
+        inner = inner + "|n"
+    return inner

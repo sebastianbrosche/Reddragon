@@ -2,7 +2,6 @@
 Room
 
 Rooms are simple containers that has no location of their own.
-
 """
 
 from evennia.objects.objects import DefaultRoom
@@ -15,12 +14,46 @@ NUMBER_WORDS = {
 }
 
 
+def _use_color(looker):
+    try:
+        from commands.preferences import color_enabled
+
+        return color_enabled(looker)
+    except Exception:
+        return True
+
+
+def _c(code, text, colored):
+    if not text:
+        return ""
+    return "%s%s|n" % (code, text) if colored else text
+
+
+def _strip_leading_article(text):
+    text = str(text or "").strip()
+    low = text.lower()
+    if low.startswith("an "):
+        return text[3:].strip()
+    if low.startswith("a "):
+        return text[2:].strip()
+    return text
+
+
 def _is_exit(obj):
     return obj.destination is not None
 
 
 def _is_character(obj):
     return obj.has_account or obj.is_typeclass("typeclasses.characters.Character", exact=False)
+
+
+def _is_monster(obj):
+    try:
+        if getattr(obj.db, "is_monster", False):
+            return True
+        return obj.is_typeclass("typeclasses.monsters.Monster", exact=False)
+    except Exception:
+        return False
 
 
 def _is_game_item(obj):
@@ -43,8 +76,35 @@ def _light_line(looker):
         return ""
 
 
+def _wave_e_room_lines(room, looker, colored):
+    """Collect Wave E terrain, active Druid cloud, UV clue, and IR heat lines."""
+    out = []
+    try:
+        from world import environment, druid_clouds, vision
+
+        out.extend(environment.environment_look_lines(room, looker, colored=colored))
+        cloud_line = druid_clouds.cloud_look_line(room, colored=colored)
+        if cloud_line:
+            out.append(cloud_line)
+        out.extend(vision.uv_room_lines(room, looker, colored=colored))
+        out.extend(vision.ir_room_lines(room, looker, colored=colored))
+    except Exception:
+        pass
+    return out
+
+
+def _color_character_line(obj, looker, colored):
+    name = obj.get_display_name(looker)
+    if not colored:
+        return name
+    if _is_monster(obj):
+        return _c("|r", name, True)
+    return _c("|m", name, True)
+
+
 def ground_lines(room, looker):
     """Islands of Myth style lines for things lying in the room."""
+    colored = _use_color(looker)
     lines = []
     stacks = []
     index = {}
@@ -68,12 +128,18 @@ def ground_lines(room, looker):
         if _is_game_item(obj):
             if count > 1:
                 word = NUMBER_WORDS.get(count, str(count))
-                plural = obj.plural_name() if hasattr(obj, "plural_name") else obj.key + "s"
-                lines.append("%s %s lie here." % (word, plural))
+                if hasattr(obj, "plural_name"):
+                    plural = _strip_leading_article(obj.plural_name())
+                else:
+                    base = _strip_leading_article(obj.key)
+                    plural = base + ("es" if base.endswith(("s", "x", "ch", "sh")) else "s")
+                raw = "%s %s lie here." % (word, plural)
             else:
-                lines.append("%s%s lies here." % (obj.key, _glow(obj)))
+                raw = "%s%s lies here." % (obj.key, _glow(obj))
+            lines.append(_c("|y", raw, colored))
         else:
-            lines.append(obj.get_display_name(looker))
+            raw = obj.get_display_name(looker)
+            lines.append(_c("|y", raw, colored))
     return lines
 
 
@@ -82,24 +148,32 @@ class Room(ObjectParent, DefaultRoom):
     Rooms are like any Object, except their location is None
     (which is default). They also use basetype_setup() to
     add locks so they cannot be puppeted or picked up.
-    (to change that, use at_object_creation instead)
-
-    See mygame/typeclasses/objects.py for a list of
-    properties and methods available on all Objects.
     """
+
+    def get_display_name(self, looker=None, **kwargs):
+        name = super().get_display_name(looker, **kwargs)
+        return _c("|C", name, _use_color(looker))
+
+    def get_display_exits(self, looker, **kwargs):
+        exits = [ex.key for ex in self.exits if not looker or ex.access(looker, "view")]
+        if not exits:
+            return ""
+        text = "Exits: %s" % _join_exits(illium_exit_names(self))
+        return _c("|g", text, _use_color(looker))
 
     def get_display_things(self, looker, **kwargs):
         # Things on the ground are listed by get_display_footer instead.
         return ""
 
     def get_display_characters(self, looker, **kwargs):
+        colored = _use_color(looker)
         chars = []
         for obj in self.contents:
             if _is_exit(obj) or not _is_character(obj) or obj == looker:
                 continue
             if looker and not obj.access(looker, "view"):
                 continue
-            chars.append(obj.get_display_name(looker))
+            chars.append(_color_character_line(obj, looker, colored))
         return "\n".join(chars)
 
     def get_display_footer(self, looker, **kwargs):
@@ -131,55 +205,103 @@ def illium_exit_names(room):
 
 
 def _illium_appearance(self, looker, **kwargs):
-    header = "%s [exits: %s]" % (self.key, _join_exits(illium_exit_names(self)))
+    colored = _use_color(looker)
+    title = _c("|C", self.key, colored)
+    exits = _c("|g", "[exits: %s]" % _join_exits(illium_exit_names(self)), colored)
+    header = "%s %s" % (title, exits)
     parts = [header]
     brief = bool(looker and getattr(looker.ndb, "reddragon_brief", False))
+    has_desc = False
     if not brief:
         desc = self.db.desc
         if desc:
             parts.append(" " + desc if not desc.startswith(" ") else desc)
-    things = chr(10).join(ground_lines(self, looker))
+            has_desc = True
+    things = "\n".join(ground_lines(self, looker))
     chars = self.get_display_characters(looker, **kwargs)
+    if has_desc and (things or chars):
+        parts.append("")
     if things:
         parts.append(things)
     if chars:
         parts.append(chars)
+    for extra in _wave_e_room_lines(self, looker, colored):
+        parts.append(extra)
     glow = _light_line(looker)
     if glow:
-        parts.append(glow)
-    return chr(10).join(parts)
+        parts.append(_c("|c", glow, colored))
+    return "\n".join(parts)
 
 
 def _hell_appearance(self, looker, **kwargs):
     """Islands of Myth style room view for Hell: 'HELL [exits: east, west and south]'."""
-    header = "%s [exits: %s]" % (self.key, _join_exits(illium_exit_names(self)))
+    colored = _use_color(looker)
+    title = _c("|C", self.key, colored)
+    exits = _c("|g", "[exits: %s]" % _join_exits(illium_exit_names(self)), colored)
+    header = "%s %s" % (title, exits)
     parts = [header]
     brief = bool(looker and getattr(looker.ndb, "reddragon_brief", False))
     desc = self.db.desc
+    has_desc = False
     if desc and not brief:
         parts.append(desc)
+        has_desc = True
     contents = [o for o in self.contents if not _is_exit(o) and o != looker]
     boat = next((o for o in contents if o.tags.has("hell_longboat", category="hell_prop")), None)
+    item_lines = []
     chars = []
     for o in contents:
         if looker and not o.access(looker, "view"):
             continue
         if o is boat:
-            parts.append("A longboat floating at the end of the dock.")
+            item_lines.append(_c("|y", "A longboat floating at the end of the dock.", colored))
         elif _is_character(o) or o.attributes.get("hell_npc"):
             chars.append(o)
         else:
-            parts.append(o.get_display_name(looker))
+            item_lines.append(_c("|y", o.get_display_name(looker), colored))
     on_boat = [c for c in chars if boat is not None and c.attributes.get("stands_on_longboat")]
     others = [c for c in chars if c not in on_boat]
-    parts.extend(c.get_display_name(looker) for c in others)
+    if has_desc and (item_lines or others or on_boat):
+        parts.append("")
+    parts.extend(item_lines)
+    parts.extend(_color_character_line(c, looker, colored) for c in others)
     if on_boat:
-        parts.append("Standing on the longboat:")
-        parts.extend("  " + c.get_display_name(looker) for c in on_boat)
-    return chr(10).join(parts)
+        parts.append(_c("|c", "Standing on the longboat:", colored))
+        parts.extend("  " + _color_character_line(c, looker, colored) for c in on_boat)
+    for extra in _wave_e_room_lines(self, looker, colored):
+        parts.append(extra)
+    return "\n".join(parts)
 
 
-_default_room_appearance = Room.return_appearance
+def _standard_appearance(self, looker, **kwargs):
+    """Clean, phone-friendly ANSI room view for standard rooms (halls, portals, interiors)."""
+    colored = _use_color(looker)
+    title = _c("|C", self.key, colored)
+    parts = [title]
+    brief = bool(looker and getattr(looker.ndb, "reddragon_brief", False))
+    has_desc = False
+    if not brief:
+        desc = self.db.desc
+        if desc:
+            parts.append(desc)
+            has_desc = True
+    exits = self.get_display_exits(looker, **kwargs)
+    if exits:
+        parts.append(exits)
+    things = "\n".join(ground_lines(self, looker))
+    chars = self.get_display_characters(looker, **kwargs)
+    if has_desc and (things or chars):
+        parts.append("")
+    if things:
+        parts.append(things)
+    if chars:
+        parts.append(chars)
+    for extra in _wave_e_room_lines(self, looker, colored):
+        parts.append(extra)
+    glow = _light_line(looker)
+    if glow:
+        parts.append(_c("|c", glow, colored))
+    return "\n".join(parts)
 
 
 def _return_appearance(self, looker, **kwargs):
@@ -188,11 +310,7 @@ def _return_appearance(self, looker, **kwargs):
         return _illium_appearance(self, looker, **kwargs)
     if self.tags.has(category="hell_id"):
         return _hell_appearance(self, looker, **kwargs)
-    text = _default_room_appearance(self, looker, **kwargs)
-    glow = _light_line(looker)
-    if glow:
-        text = text.rstrip("\n") + "\n" + glow
-    return text
+    return _standard_appearance(self, looker, **kwargs)
 
 
 Room.return_appearance = _return_appearance

@@ -439,6 +439,13 @@ def _player_attacks(char, target, s, room_out=None):
             hit_bonus += fervor["hit_bonus"]
     except Exception:
         pass
+    try:
+        from world import druid_clouds
+        acid_mult = druid_clouds.acid_mist_physical_mult(char.location)
+        if acid_mult > 1.0:
+            dmg_mult *= acid_mult
+    except Exception:
+        pass
     cleave = prestige.cleave_chance(char)
     geo_crit_bonus = 0.0
     try:

@@ -493,6 +493,17 @@ class CmdCast(Command):
             cmd.func()
             return
 
+        # Druid 3-Cloud Toolkit (Wave E)
+        try:
+            from world import druid_clouds
+            cloud_key = druid_clouds.normalize_cloud_type(raw) or druid_clouds.normalize_cloud_type(name)
+            if cloud_key is not None:
+                _, cloud_msg = druid_clouds.summon_cloud(self.caller, cloud_key)
+                self.caller.msg(cloud_msg)
+                return
+        except Exception:
+            pass
+
         # Delegate live combat/utility spells in world.spells first
         try:
             from world import spells as live_spells

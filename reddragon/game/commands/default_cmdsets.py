@@ -49,6 +49,8 @@ from commands.plaque_commands import plaque_commands
 from commands.preferences import preference_commands
 from commands.chat import chat_commands
 from commands.smart_help import smart_help_commands
+from commands.druid_clouds import druid_cloud_commands
+from commands.vision import vision_commands
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -125,6 +127,10 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in chat_commands():
             self.add(cmd)
         for cmd in smart_help_commands():
+            self.add(cmd)
+        for cmd in druid_cloud_commands():
+            self.add(cmd)
+        for cmd in vision_commands():
             self.add(cmd)
 
 

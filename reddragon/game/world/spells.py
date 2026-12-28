@@ -40,6 +40,7 @@ def _build_spells():
             "chant": ab.get("chant", "arcanum veritas"),
             "flourish": ab.get("flourish", "Arcane power gathers around your hands!"),
             "origin": ab.get("origin", "main"),
+            "element": ab.get("element", ""),
             "desc": ab["desc"],
         }
         order.append(key)
@@ -384,6 +385,15 @@ def cast(char, args):
     if not args:
         char.msg("Cast which spell? Usage: cast <spell> [target]. Type spells to see the spells you know.")
         return
+    try:
+        from world import druid_clouds
+        cloud_key = druid_clouds.normalize_cloud_type(args)
+        if cloud_key is not None:
+            _, cloud_msg = druid_clouds.summon_cloud(char, cloud_key)
+            char.msg(cloud_msg)
+            return
+    except Exception:
+        pass
     words = args.split()
     if words[0].lower() in ("spell",) and len(words) > 1:
         words = words[1:]
@@ -421,6 +431,10 @@ def cast(char, args):
         _cast_ward(char, key, spec)
     elif kind == "buff":
         _cast_buff(char, key, spec)
+    elif kind == "cloud":
+        from world import druid_clouds
+        _, cloud_msg = druid_clouds.summon_cloud(char, key)
+        char.msg(cloud_msg)
     else:
         _cast_light(char, spec)
 
@@ -493,9 +507,41 @@ def _cast_single_target(char, key, spec, target_text, drain=False):
             bb = max(1, int(round(sensory_geometry.backblast_damage(dmg, geo))))
             char.db.hp = max(1, int(char.db.hp or 1) - bb)
             char.msg("|r%s (-%d HP)|n" % (geo.message, bb))
+    extra_arc = False
+    fire_detonation = 0
+    try:
+        from world import environment, druid_clouds
+        if environment.is_lightning_spell(key, spec):
+            env_res = environment.resolve_lightning_environment(char, char.location, dmg, spell_key=key)
+            dmg = env_res["damage"]
+            extra_arc = env_res["extra_arc_target"]
+            for m in env_res["messages"]:
+                char.msg(m)
+            if env_res["backfired"]:
+                environment.apply_wet_backfire(char, char.location, env_res["backfire_damage"])
+        elif spell_damage_type(key) == "fire":
+            fres = druid_clouds.handle_fire_in_cloud(char, char.location, dmg)
+            if fres["mult"] != 1.0:
+                dmg = max(1, int(round(dmg * fres["mult"])))
+            if fres["message"]:
+                char.msg(fres["message"])
+            if fres["detonated"]:
+                fire_detonation = fres["bonus_aoe"]
+    except Exception:
+        pass
     _practise(char, key)
     _celestial_note(char, key)
     died = _hit(char, target, dmg, spec["name"])
+    if extra_arc:
+        other_targets = [m for m in _room_monsters(char) if m is not target and int(m.db.hp or 0) > 0]
+        if other_targets:
+            arc_dmg = max(2, int(round(dmg * 0.65)))
+            char.msg("|CAn extra thunderhead arc forks into %s!|n" % other_targets[0].tier_name())
+            _hit(char, other_targets[0], arc_dmg, spec["name"] + " (thunderhead arc)")
+    if fire_detonation > 0:
+        for mon in list(_room_monsters(char)):
+            if int(mon.db.hp or 0) > 0:
+                _hit(char, mon, fire_detonation, "acid mist detonation")
     if drain:
         healed = max(2, int(round(dmg * 0.40)))
         before = int(char.db.hp or 0)
@@ -556,12 +602,51 @@ def _cast_aoe(char, key, spec, target_text):
     survivors = []
     _practise(char, key)
     _celestial_note(char, key)
+    is_lit = False
+    is_fire = spell_damage_type(key) == "fire"
+    fire_mult = 1.0
+    fire_detonation = 0
+    lit_announced = False
+    lit_backfired = False
+    try:
+        from world import environment, druid_clouds
+        is_lit = environment.is_lightning_spell(key, spec)
+        if is_fire:
+            base_probe = _scaled(char, _spell_damage(char, spec["low"], spec["high"]), key)
+            fres = druid_clouds.handle_fire_in_cloud(char, char.location, base_probe)
+            fire_mult = fres["mult"]
+            if fres["message"]:
+                char.msg(fres["message"])
+            if fres["detonated"]:
+                fire_detonation = fres["bonus_aoe"]
+    except Exception:
+        pass
     for mon in targets:
         if not combat.is_monster(mon) or mon.location != char.location:
             continue
         dmg = _scaled(char, _spell_damage(char, spec["low"], spec["high"]), key)
+        if is_lit:
+            try:
+                from world import environment
+                env_res = environment.resolve_lightning_environment(char, char.location, dmg, spell_key=key)
+                dmg = env_res["damage"]
+                if not lit_announced:
+                    for m in env_res["messages"]:
+                        char.msg(m)
+                    lit_announced = True
+                if env_res["backfired"] and not lit_backfired:
+                    lit_backfired = True
+                    environment.apply_wet_backfire(char, char.location, env_res["backfire_damage"])
+            except Exception:
+                pass
+        elif is_fire and fire_mult != 1.0:
+            dmg = max(1, int(round(dmg * fire_mult)))
         if not _hit(char, mon, dmg, spec["name"]):
             survivors.append(mon)
+    if fire_detonation > 0:
+        for mon in list(_room_monsters(char)):
+            if int(mon.db.hp or 0) > 0:
+                _hit(char, mon, fire_detonation, "acid mist detonation")
     char.msg(_sp_note(char))
     if survivors:
         _engage(char, survivors[0])

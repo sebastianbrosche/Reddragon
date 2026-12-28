@@ -95,7 +95,7 @@ class GuildUITrainingWaveTest(EvenniaTest):
     def test_score_matches_level_after_advance_and_train(self):
         self.char1.location = self.achman_room
         self.char1.db.level = 1
-        self.char1.db.xp = 2000
+        self.char1.db.xp = 12000
 
         # Advance twice: Level 1 -> 2 -> 3
         for _ in range(2):

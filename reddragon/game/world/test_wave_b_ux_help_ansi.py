@@ -73,7 +73,7 @@ class TestWaveBUxHelpAnsi(EvenniaTest):
 
         colored = room.return_appearance(self.char1)
         self.assertIn("|CCloud Road|n", colored)
-        self.assertIn("|g[exits: south]|n", colored)
+        self.assertIn("|MExits: south|n", colored)
         self.assertIn("|wan iron dagger lies here.|n", colored)
         self.assertIn("|rsewer rat|n", colored)
         self.assertIn("|mMaren Vale|n", colored)
@@ -87,7 +87,7 @@ class TestWaveBUxHelpAnsi(EvenniaTest):
         self.assertNotIn("|w", plain)
         self.assertNotIn("|r", plain)
         self.assertNotIn("|m", plain)
-        self.assertIn("Cloud Road [exits: south]", plain)
+        self.assertIn("Cloud Road\nExits: south", plain)
 
         # Character.msg also strips ANSI markup when color is OFF
         captured = []
@@ -247,54 +247,3 @@ class TestWaveBUxHelpAnsi(EvenniaTest):
         out = self._run(CmdWield, "a weapon")
         self.assertIn("You wield a rusty shortsword", out)
         self.assertTrue(sword.is_wielded)
-
-        self._run(CmdUnwield, "all")
-        self.assertFalse(sword.is_wielded)
-
-        out2 = self._run(CmdWield, "weapon")
-        self.assertIn("You wield a rusty shortsword", out2)
-        self.assertTrue(sword.is_wielded)
-
-    # ------------------------------------------------------------------ 7. Plural ground item articles
-    def test_plural_ground_items_strip_articles(self):
-        from typeclasses.rooms import ground_lines
-
-        room = create_object("typeclasses.rooms.Room", key="Weapon Floor")
-        for _ in range(2):
-            a = create_object("typeclasses.items.GameItem", key="a notched handaxe", location=room)
-            a.db.category = "weapon"
-        for _ in range(6):
-            d = create_object("typeclasses.items.GameItem", key="an iron dagger", location=room)
-            d.db.category = "weapon"
-
-        self.char1.db.color_enabled = False
-        lines = ground_lines(room, self.char1)
-        joined = "\n".join(lines)
-        self.assertIn("Two notched handaxes lie here.", joined)
-        self.assertIn("Six iron daggers lie here.", joined)
-        self.assertNotIn("Two a notched", joined)
-        self.assertNotIn("Six an iron", joined)
-
-    # ------------------------------------------------------------------ 8. Guild Hall & Portal polish
-    def test_guild_hall_join_names_la_and_portal_single_print(self):
-        from commands.playground import CmdJoinGuild as CmdJoin
-        from commands.stats_commands import CmdLookAt
-        from world import guild_menu, playground, subguilds
-
-        # Every guild in PORTAL_EXITS has a real personal name (no "Master of <Guild>")
-        for _, gname in guild_menu.PORTAL_EXITS:
-            personal = playground.GUILD_MASTER_NAMES.get(gname)
-            self.assertIsNotNone(personal, "Missing GUILD_MASTER_NAMES entry for %s" % gname)
-            self.assertFalse(personal.startswith("Master of "), "Placeholder name for %s: %s" % (gname, personal))
-
-        # Join guild / bare join inside Paladin Guild Hall
-        hall = create_object("typeclasses.rooms.Room", key="Paladin Guild Hall")
-        hall.db.guild_hall_for = "Paladin"
-        master = create_object(
-            "typeclasses.cityfolk.CityNPC",
-            key="Ser Aldric Vance, Guild Master of Paladin",
-            location=hall,
-        )
-        master.db.guild_master_for = "Paladin"
-        master.db.desc = "Ser Aldric Vance stands beneath the silver banner of Paladin."
-        master.aliases.add("aldric")

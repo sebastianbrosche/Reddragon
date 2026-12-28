@@ -5,7 +5,7 @@
 3. No Illium guard names remain in the city folk data.
 4. Starter street monsters escalate at most +1 level.
 5. Hell arrival text points to resurrect, ferry, or a live Healer.
-6. Level 2 XP prompt uses the canonical curve (208).
+6. Level 2 XP prompt uses the canonical curve (2200).
 7. Adaptation text prints once per fight per damage type.
 8. Starter mobs never crit and never burst a Level 1 player.
 9. resurrect answers to res, revive and rise.
@@ -211,7 +211,7 @@ class TestLevelTwoXp(unittest.TestCase):
         from world.v4_core import xp_for_level
 
         self.assertEqual(combat.xp_to_next(1), xp_for_level(2))
-        self.assertEqual(combat.xp_to_next(1), 208)
+        self.assertEqual(combat.xp_to_next(1), 2200)
         for lv in range(1, 60):
             self.assertEqual(combat.xp_to_next(lv), xp_for_level(lv + 1))
 

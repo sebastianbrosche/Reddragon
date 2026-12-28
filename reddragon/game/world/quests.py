@@ -244,6 +244,11 @@ def quest_log(char):
         from evennia.utils import logger
 
         logger.log_trace()
+    try:
+        from world.newbie_quests import newbie_quest_log_lines
+        lines.extend(newbie_quest_log_lines(char))
+    except Exception:
+        pass
     lines.append(fullness_line(char))
     return "\n".join(lines)
 

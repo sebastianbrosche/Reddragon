@@ -25,6 +25,7 @@ for vermin and beasts), and respects the 120s+ room-dwell timer.
 """
 
 import random
+import textwrap
 import time
 
 from evennia.objects.models import ObjectDB
@@ -48,7 +49,10 @@ EXIT_ALIASES = {
     "southwest": ["sw"],
     "up": ["u"],
     "down": ["d"],
-    "portal": ["return", "out", "gnosis", "shrine"],
+    "portal": ["return", "gnosis", "shrine"],
+    "shack": ["enter shack", "in"],
+    "out": ["leave", "pier"],
+    "dive": ["down", "d", "ocean", "water", "swim"],
 }
 
 # 38 distinct Level 1 to 3 starter species (50 to 200 XP) across 12 areas.
@@ -1078,7 +1082,26 @@ NEWBIE_AREAS = [
     },
 ]
 
+from world.gnosis_extra import (
+    EXTRA_NEWBIE_AREAS,
+    EXTRA_NEWBIE_MOBS,
+    IDLE_EMOTES_BY_ARCHETYPE,
+    IDLE_EMOTES_BY_KEYWORD,
+    NEWBIE_OCEAN_AREA,
+    OCEAN_NEWBIE_MOBS,
+)
+
+NEWBIE_MOBS.update(OCEAN_NEWBIE_MOBS)
+NEWBIE_MOBS.update(EXTRA_NEWBIE_MOBS)
+NEWBIE_AREAS = [
+    (NEWBIE_OCEAN_AREA if a["id"] == "newbie_ocean" else a)
+    for a in NEWBIE_AREAS
+] + list(EXTRA_NEWBIE_AREAS)
+
 AREAS_BY_ID = {a["id"]: a for a in NEWBIE_AREAS}
+_NEWBIE_RESPAWN_DUE = {}
+_ROOM_LAST_IDLE_EMOTE = {}
+IDLE_EMOTE_INTERVAL = 60.0
 _NEWBIE_RESPAWN_CALLS = {}
 NEWBIE_RESPAWN_SECONDS = 60.0
 
@@ -1090,12 +1113,28 @@ def _find_by_tag(tag_key):
     ).first()
 
 
+def _is_boundary_exit(ex):
+    if ex is None:
+        return False
+    if ex.is_typeclass("typeclasses.exits.BoundaryExit", exact=False):
+        return True
+    return getattr(ex.db, "boundary_dest", None) is not None
+
+
 def _upsert_exit(tag_key, key, src, dest):
     ex = _find_by_tag(tag_key)
+    if _is_boundary_exit(ex):
+        ex.delete()
+        ex = None
+    # Remove any BoundaryExit in src with matching key/alias before reusing
+    for cand in list(src.exits):
+        names = [(cand.key or "").lower()] + [a.lower() for a in cand.aliases.all()]
+        if key.lower() in names and _is_boundary_exit(cand):
+            cand.delete()
     if ex is None:
-        # Reuse existing exit in src with same key if one exists
+        # Reuse existing normal exit in src with same key if one exists
         for cand in src.exits:
-            if (cand.key or "").lower() == key.lower():
+            if (cand.key or "").lower() == key.lower() and not _is_boundary_exit(cand):
                 ex = cand
                 ex.tags.add(tag_key, category=GNOSIS_TAG_CAT)
                 break
@@ -1119,12 +1158,18 @@ def _upsert_exit(tag_key, key, src, dest):
 def _spawn_newbie_mob(area_id, room_id, mob_id, room):
     spec = NEWBIE_MOBS[mob_id]
     slot_id = "newbie_%s_%s_%s" % (area_id, room_id, mob_id)
-    # Check if already alive anywhere
-    for obj in ObjectDB.objects.filter(db_typeclass_path="typeclasses.monsters.Monster"):
-        if getattr(obj.db, "spawn_slot_id", None) == slot_id and obj.location is not None:
-            if int(obj.db.hp or 0) > 0:
-                return obj
-            obj.delete()
+    # Check if already alive via indexed tag lookup (fast O(1))
+    existing = _find_by_tag(slot_id)
+    if existing is not None:
+        if existing.location is not None and int(existing.db.hp or 0) > 0:
+            existing.db.stationary = True
+            existing.db.can_wander = False
+            existing.db.wanders = False
+            existing.db.home_room = room
+            if existing.location != room:
+                existing.move_to(room, quiet=True)
+            return existing
+        existing.delete()
     mon = create_object("typeclasses.monsters.Monster", key=spec["key"], location=room)
     mon.tags.add(MONSTER_TAG, category=MONSTER_TAG)
     mon.tags.add(slot_id, category=GNOSIS_TAG_CAT)
@@ -1152,6 +1197,9 @@ def _spawn_newbie_mob(area_id, room_id, mob_id, room):
     mon.db.anatomy_profile = arch
     mon.db.is_monster = True
     mon.db.wanders = False
+    mon.db.stationary = True
+    mon.db.can_wander = False
+    mon.db.home_room = room
     mon.ndb.entered_room_at = time.time()
     mon.ndb.next_wander_at = time.time() + random.uniform(WANDER_MIN_SECONDS, WANDER_MAX_SECONDS)
     mon.locks.add("puppet:false()")
@@ -1159,30 +1207,104 @@ def _spawn_newbie_mob(area_id, room_id, mob_id, room):
 
 
 def schedule_newbie_respawn(monster, delay=NEWBIE_RESPAWN_SECONDS):
-    """Schedule a single clean respawn for a slain newbie area mob."""
+    """Schedule a single 60s same-room respawn for a slain newbie area mob."""
     if monster is None:
         return False
     area_id = getattr(monster.db, "newbie_area_id", None)
     room_id = getattr(monster.db, "newbie_room_id", None)
     mob_id = getattr(monster.db, "monster_id", None)
     slot_id = getattr(monster.db, "spawn_slot_id", None)
+    home_room = getattr(monster.db, "home_room", None)
     if not (area_id and room_id and mob_id and slot_id and mob_id in NEWBIE_MOBS):
         return False
     if slot_id in _NEWBIE_RESPAWN_CALLS:
         return True
+    wait = max(1.0, float(delay))
+    _NEWBIE_RESPAWN_DUE[slot_id] = time.time() + wait
     try:
         from twisted.internet import reactor
 
         def _do():
             _NEWBIE_RESPAWN_CALLS.pop(slot_id, None)
-            room = _find_by_tag("room_" + room_id)
+            _NEWBIE_RESPAWN_DUE.pop(slot_id, None)
+            room = home_room if (home_room is not None and home_room.pk) else _find_by_tag("room_" + room_id)
             if room is not None:
                 _spawn_newbie_mob(area_id, room_id, mob_id, room)
 
-        _NEWBIE_RESPAWN_CALLS[slot_id] = reactor.callLater(max(1.0, float(delay)), _do)
+        _NEWBIE_RESPAWN_CALLS[slot_id] = reactor.callLater(wait, _do)
         return True
     except Exception:
         return False
+
+
+def format_idle_emote(mon, rng=None):
+    """Return a <= 36-column deadpan idle emote for a newbie area mob."""
+    rng = rng or random
+    short = str(getattr(mon.db, "short_name", None) or getattr(mon, "key", "creature")).strip()
+    display_name = "The %s" % short
+    ident = " ".join(
+        str(x or "").lower()
+        for x in (getattr(mon.db, "monster_id", ""), short, getattr(mon, "key", ""))
+    )
+    pool = None
+    for kw, lines in IDLE_EMOTES_BY_KEYWORD.items():
+        if kw in ident:
+            pool = lines
+            break
+    if not pool:
+        arch = getattr(mon.db, "anatomy_profile", "quadruped")
+        pool = IDLE_EMOTES_BY_ARCHETYPE.get(arch) or IDLE_EMOTES_BY_ARCHETYPE["quadruped"]
+    raw = rng.choice(pool).format(name=display_name)
+    # Guarantee every line fits within 36 columns cleanly
+    out_lines = []
+    for part in raw.splitlines():
+        out_lines.append(textwrap.fill(part, width=36))
+    return "\n".join(out_lines)
+
+
+def _room_has_player(room):
+    for obj in getattr(room, "contents", []) or []:
+        if getattr(obj.db, "is_monster", False) or getattr(obj.db, "is_peaceful", False):
+            continue
+        if obj.is_typeclass("typeclasses.characters.Character", exact=False):
+            return True
+    return False
+
+
+def newbie_idle_emote_tick(now=None, force=False, rng=None):
+    """Roughly once every 60s, one non-combat mob in each occupied newbie room emotes."""
+    from world import monsters
+
+    rng = rng or random
+    now = time.time() if now is None else float(now)
+    emitted = 0
+    rooms = ObjectDB.objects.filter(
+        db_tags__db_category=GNOSIS_TAG_CAT,
+        db_typeclass_path="typeclasses.rooms.Room",
+    ).distinct()
+    for room in rooms:
+        if not getattr(room.db, "is_newbie_area", False):
+            continue
+        if not _room_has_player(room):
+            continue
+        last = _ROOM_LAST_IDLE_EMOTE.get(room.id, 0.0)
+        if not force and (now - last) < IDLE_EMOTE_INTERVAL:
+            continue
+        candidates = [
+            obj for obj in room.contents
+            if getattr(obj.db, "is_monster", False)
+            and getattr(obj.db, "newbie_area_id", None)
+            and int(getattr(obj.db, "hp", 0) or 0) > 0
+            and not monsters.is_in_combat_with_anyone(obj)
+        ]
+        if not candidates:
+            continue
+        mon = rng.choice(candidates)
+        line = format_idle_emote(mon, rng=rng)
+        room.msg_contents(line, exclude=[mon])
+        _ROOM_LAST_IDLE_EMOTE[room.id] = now
+        emitted += 1
+    return emitted
 
 
 def get_shrine():
@@ -1198,7 +1320,7 @@ def is_gnosis(obj):
         return False
     if getattr(obj.db, "is_gnosis", False):
         return True
-    return (getattr(obj, "key", "") or "").strip().lower() == "gnosis"
+    return (getattr(obj, "key", "") or "").strip().lower() in ("gnosis", "gnosis, the noob helper")
 
 
 def gnosis_in_room(room):
@@ -1208,6 +1330,42 @@ def gnosis_in_room(room):
         if is_gnosis(obj):
             return obj
     return None
+
+
+GNOSIS_GREETINGS = [
+    'Gnosis says: "Hello, traveler. I\nam here to help. Type |wtalk gnosis|n\nfor the list, or |wsay 1|n to go."',
+    'Gnosis says: "Welcome, stranger.\nNeed easy XP? Type |wlist areas|n,\nor |wsay 1|n to jump right in."',
+    'Gnosis nods: "Ah, an explorer.\nType |wtalk gnosis|n for 24 starter\nzones, or |wsay 1|n to dive in."',
+    'Gnosis says: "Fresh boots, traveler?\nType |wtalk gnosis|n to see all 24\nareas, or |wsay 1|n right now."',
+    'Gnosis sighs: "Hello, stranger.\nTry not to lose to a mouse. Type\n|wlist areas|n or |wsay 1|n to start."',
+    'Gnosis waves: "Step right up,\nexplorer. Type |wtalk gnosis|n for\nportals, or |wsay 1|n for Jensid."',
+    'Gnosis says: "Lost already,\ntraveler? Type |wlist areas|n to\npick a zone, or |wsay 1|n to go."',
+    'Gnosis says: "Good timing, stranger.\nThe rats are bored. Type |wlist areas|n\nor just |wsay 1|n to teleport."',
+    'Gnosis mutters: "Another bold\nexplorer. Type |wtalk gnosis|n for\nthe menu, or |wsay 1|n to jump in."',
+    'Gnosis says: "Hello, traveler. I\nrun 24 newbie portals. Type\n|wtalk gnosis|n or |wsay 1|n now."',
+    'Gnosis grins dryly: "Welcome,\nstranger. Type |wlist areas|n to\nbrowse, or |wsay 1|n to warp out."',
+    'Gnosis says: "Ready for bruises,\nexplorer? Type |wtalk gnosis|n for\nthe list, or |wsay 1|n to begin."',
+]
+_GREETING_INDEX = 0
+
+
+def greet_on_shrine_arrival(arriving_obj, room):
+    """Have Gnosis, the Noob Helper greet players arriving in Gnosis's Shrine."""
+    global _GREETING_INDEX
+    if arriving_obj is None or room is None:
+        return False
+    if getattr(room.db, "area_id", None) != "gnosis_shrine":
+        return False
+    if getattr(arriving_obj.db, "is_monster", False) or getattr(arriving_obj.db, "is_peaceful", False):
+        return False
+    if not arriving_obj.is_typeclass("typeclasses.characters.Character", exact=False):
+        return False
+    if gnosis_in_room(room) is None:
+        return False
+    line = GNOSIS_GREETINGS[_GREETING_INDEX % len(GNOSIS_GREETINGS)]
+    _GREETING_INDEX += 1
+    arriving_obj.msg(line)
+    return True
 
 
 NUMBER_WORDS = {
@@ -1223,6 +1381,22 @@ NUMBER_WORDS = {
     "ten": "10",
     "eleven": "11",
     "twelve": "12",
+    "thirteen": "13",
+    "fourteen": "14",
+    "fifteen": "15",
+    "sixteen": "16",
+    "seventeen": "17",
+    "eighteen": "18",
+    "nineteen": "19",
+    "twenty": "20",
+    "twenty-one": "21",
+    "twenty one": "21",
+    "twenty-two": "22",
+    "twenty two": "22",
+    "twenty-three": "23",
+    "twenty three": "23",
+    "twenty-four": "24",
+    "twenty four": "24",
 }
 
 
@@ -1320,7 +1494,9 @@ def teleport_to_area(caller, query):
     caller.msg(
         'Gnosis waves lazily: "Off to %s.\n'
         'Type |wportal|n at the gate to come\n'
-        'back, or |wwarp|n if you panic."' % area["name"]
+        'back, or |wwarp|n if you panic."\n'
+        '|CA flash of silver light yanks you into %s!|n\n'
+        % (area["name"], area["name"])
     )
     caller.move_to(dest, quiet=False)
     return True
@@ -1378,6 +1554,12 @@ def try_gnosis_enter(caller, arg=""):
     ):
         return_to_gnosis(caller)
         return True
+    if low in ("shack", "ahab's shack", "ahabs shack", "hut"):
+        for ex in loc.exits:
+            names = [(ex.key or "").lower()] + [a.lower() for a in ex.aliases.all()]
+            if "shack" in names or "enter shack" in names:
+                ex.at_traverse(caller, ex.destination)
+                return True
     if gnosis_in_room(loc) is not None:
         if not low or low in ("portal", "portals", "list"):
             caller.msg(gnosis_menu_text())
@@ -1430,26 +1612,31 @@ def ensure_gnosis_and_newbie_areas():
     else:
         shrine.key = "Gnosis's Shrine"
     shrine.db.desc = (
-        "A quiet 8 m octagonal stone chamber ringed with twelve pale blue "
+        "A quiet 8 m octagonal stone chamber ringed with twenty-four pale blue "
         "portal arches. Gnosis leans against the central plinth, ready to "
         "send newcomers out to earn their bruises. Type |wtalk gnosis|n or "
         "|wlist areas|n to pick a hunting ground, or go |wwest|n to leave."
     )
     shrine.db.safe = True
     shrine.db.area_id = "gnosis_shrine"
+    # Explicit live bug fix: replace any BoundaryExit on Newbie Guild Entrance -> east
+    for cand in list(nge.exits):
+        names = [(cand.key or "").lower()] + [a.lower() for a in cand.aliases.all()]
+        if ("east" in names or "e" in names) and _is_boundary_exit(cand):
+            cand.delete()
     _upsert_exit("ex_nge_e_shrine", "east", nge, shrine)
     _upsert_exit("ex_shrine_w_nge", "west", shrine, nge)
 
     # 4. Place Gnosis (peaceful, non-attackable newbie guide NPC)
     gnosis = get_gnosis()
     if gnosis is None:
-        gnosis = create_object("typeclasses.objects.Object", key="Gnosis", location=shrine)
+        gnosis = create_object("typeclasses.objects.Object", key="Gnosis, the Noob Helper", location=shrine)
         gnosis.tags.add(GNOSIS_NPC_TAG, category=GNOSIS_TAG_CAT)
     else:
-        gnosis.key = "Gnosis"
+        gnosis.key = "Gnosis, the Noob Helper"
         if gnosis.location != shrine:
             gnosis.location = shrine
-    for alias in ("gnosis", "guide", "newbie guide"):
+    for alias in ("gnosis", "guide", "newbie guide", "noob helper", "gnosis, the noob helper"):
         gnosis.aliases.add(alias)
     gnosis.db.desc = (
         "Gnosis is a lean, tired-eyed guide\n"
@@ -1482,6 +1669,9 @@ def ensure_gnosis_and_newbie_areas():
             room.db.room_id = rspec["id"]
             room.db.is_newbie_area = True
             room.db.has_gnosis_return_portal = (rspec["id"] == area["entry"])
+            room.db.is_underwater = bool(rspec.get("underwater", False))
+            room.db.surface_room_id = rspec.get("surface_room")
+            room.db.is_peaceful = bool(rspec.get("peaceful", False))
             room_map[rspec["id"]] = room
 
         for rspec in area["rooms"]:
@@ -1495,11 +1685,23 @@ def ensure_gnosis_and_newbie_areas():
         entry_room = room_map[area["entry"]]
         _upsert_exit("ex_%s_portal" % area["entry"], "portal", entry_room, shrine)
 
-        # Spawn distinct Level 1 to 3 starter mobs
+        # Remove stale newbie mobs that no longer belong to a room (e.g. old ocean layout)
         for rspec in area["rooms"]:
             room = room_map[rspec["id"]]
+            wanted = set(rspec.get("mobs", []))
+            for obj in list(room.contents):
+                if getattr(obj.db, "is_monster", False) and getattr(obj.db, "newbie_area_id", None) == area["id"]:
+                    if getattr(obj.db, "monster_id", None) not in wanted:
+                        obj.delete()
             for mob_id in rspec.get("mobs", []):
                 _spawn_newbie_mob(area["id"], rspec["id"], mob_id, room)
                 stats["mobs"] += 1
+
+    # Seed all 24 newbie-area quests (including Ahab in Newbie Ocean)
+    try:
+        from world import newbie_quests
+        stats["quests"] = newbie_quests.ensure_newbie_quests()
+    except Exception:
+        pass
 
     return stats

@@ -932,7 +932,12 @@ def is_wandering_monster(mon):
     """True for roaming city mobs (cats, dogs, mongrels, goblins); False for rats, slimes, and guards."""
     if mon is None or not getattr(mon.db, "is_monster", False):
         return False
-    if getattr(mon.db, "city_guard", False) or getattr(mon.db, "stationary", False):
+    if (
+        getattr(mon.db, "city_guard", False)
+        or getattr(mon.db, "stationary", False)
+        or getattr(mon.db, "can_wander", True) is False
+        or getattr(mon.db, "newbie_area_id", None)
+    ):
         return False
     if getattr(mon.db, "wanders", False):
         return True
@@ -1098,6 +1103,12 @@ def maintenance_tick():
         logger.log_trace()
     try:
         wander_tick(now)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    try:
+        from world import gnosis
+        gnosis.newbie_idle_emote_tick(now)
     except Exception:
         from evennia.utils import logger
         logger.log_trace()

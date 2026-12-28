@@ -96,7 +96,7 @@ class TestGnosisNewbieAreasAndAchievements(EvenniaTest):
             self.assertLessEqual(visible_len(line), 36, "Gnosis desc line > 36 cols: %r" % line)
 
         # Round-trip every single Wildchild newbie area (teleport + return portal)
-        self.assertEqual(len(gnosis.NEWBIE_AREAS), 12)
+        self.assertEqual(len(gnosis.NEWBIE_AREAS), 24)
         for idx, area in enumerate(gnosis.NEWBIE_AREAS):
             self.player.move_to(shrine, quiet=True)
             if idx % 3 == 0:

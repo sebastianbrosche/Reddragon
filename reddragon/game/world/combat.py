@@ -964,6 +964,11 @@ def monster_died(char, target):
             char.msg("%s%s clatters onto the floor." % (drop.key[0].upper(), drop.key[1:]))
     else:
         killing_dmg_type = getattr(target.db, "last_damage_type", None) or weapon_damage_type(char)
+        try:
+            from world import newbie_quests
+            newbie_quests.on_mob_killed(char, target)
+        except Exception:
+            pass
         delay = monsters.on_monster_death(target, killing_damage_type=killing_dmg_type)
     try:
         from commands.wave3_commands import maybe_moon_crystal_drop

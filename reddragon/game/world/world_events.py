@@ -148,7 +148,7 @@ EVENTS = {
             "blacksmith's shop, a pickpocketing monkey chatters in the cathedral, and greased pigs "
             "sprint squealing through the alleys."
         ),
-        "effects": "Calming animals alive pays huge XP and coin, especially while The Starseed sits on the Throne.",
+        "effects": "Calming animals alive pays huge XP and coin, especially while Queen Maren sits on the Throne.",
     },
     "midnight_alley_auction": {
         "name": "The Midnight Alley Auction",

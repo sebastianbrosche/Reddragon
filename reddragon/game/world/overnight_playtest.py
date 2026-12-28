@@ -466,7 +466,7 @@ def run_playtest():
     )
 
     join_out = strip_ansi(lyra.send("join guild", wait=0.8))
-    has_forbidden_ach = any(bad in join_out for bad in ("*****", "The Bureaucrat", "Form 44-B", "Illium"))
+    has_forbidden_ach = any(bad in join_out for bad in ("*****", "President Halden", "Form 44-B", "Illium"))
     record(
         "E",
         "join guild in Paladin Hall grants compact Sovereign notice (no *****, no Bureaucrat/Form 44-B/Illium)",

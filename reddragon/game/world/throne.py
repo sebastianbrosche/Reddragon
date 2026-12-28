@@ -251,14 +251,14 @@ def on_sovereign_round(char, boss):
             if actual > 0:
                 sysmod.add_silver(char, -actual)
                 lines.append(
-                    "|yThe Bureaucrat audits your combat stance and fines you %d silver on the spot!|n"
+                    "|yPresident Halden audits your combat stance and fines you %d silver on the spot!|n"
                     % actual
                 )
             else:
                 extra = random.randint(10, 22)
                 char.db.hp = max(1, int(char.db.hp) - extra)
                 lines.append(
-                    "|yFinding your purse empty, The Bureaucrat garnishes %d HP as statutory interest!|n"
+                    "|yFinding your purse empty, President Halden garnishes %d HP as statutory interest!|n"
                     % extra
                 )
         except Exception:
@@ -270,7 +270,7 @@ def on_sovereign_round(char, boss):
             reflect = random.randint(12, 28)
             char.db.hp = max(1, int(char.db.hp) - reflect)
             lines.append(
-                "|mThe Starseed aligns her quartz halo, reflecting %d karmic damage and "
+                "|mQueen Maren aligns her quartz halo, reflecting %d karmic damage and "
                 "calling a furious stray hound spirit to snap at your heels!|n" % reflect
             )
 
@@ -281,7 +281,7 @@ def on_sovereign_round(char, boss):
         bonus = min(60, stacks * 4)
         char.db.hp = max(1, int(char.db.hp) - bonus)
         lines.append(
-            "|rThe Butcher's Blood Ledger climbs to %d stacks, carving an extra %d gore damage!|n"
+            "|rKing Aldric's Blood Ledger climbs to %d stacks, carving an extra %d gore damage!|n"
             % (stacks, bonus)
         )
 
@@ -291,7 +291,7 @@ def on_sovereign_round(char, boss):
             volley = random.randint(18, 35)
             char.db.hp = max(1, int(char.db.hp) - volley)
             lines.append(
-                "|rThe Warlord barks a single syllable and phantom Citadel Guards loose an "
+                "|rDictator Kael barks a single syllable and phantom Citadel Guards loose an "
                 "iron volley for %d damage!|n" % volley
             )
 
@@ -301,7 +301,7 @@ def on_sovereign_round(char, boss):
             riddle_dmg = random.randint(8, 30)
             char.db.hp = max(1, int(char.db.hp) - riddle_dmg)
             lines.append(
-                "|cThe Jester spins a palindrome ('A man, a plan, a canal, Panama!') and "
+                "|cLord Torin spins a palindrome ('A man, a plan, a canal, Panama!') and "
                 "twists your own momentum back for %d damage!|n" % riddle_dmg
             )
 
@@ -321,7 +321,7 @@ def on_sovereign_round(char, boss):
             sting = random.randint(14, 30)
             char.db.hp = max(1, int(char.db.hp) - sting)
             lines.append(
-                "|mThe Gossip whispers a mortifying secret about your guard, exposing a flaw for %d damage!|n"
+                "|mCountess Vespera whispers a mortifying secret about your guard, exposing a flaw for %d damage!|n"
                 % sting
             )
 

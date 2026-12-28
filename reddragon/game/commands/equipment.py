@@ -219,6 +219,17 @@ class CmdGet(Command):
         coins = [o for o in targets if getattr(o.db, "is_coin_pile", False)]
         rest = [o for o in targets if not getattr(o.db, "is_coin_pile", False)]
         for obj in rest:
+            if is_game_item(obj):
+                try:
+                    from world import stat_engine
+
+                    w = item_weight(obj)
+                    if w > 0 and not stat_engine.can_carry(caller, w):
+                        caller.msg("%s is too heavy for you." % obj.key.capitalize())
+                        caller.msg(stat_engine.load_line(caller) + ", item %s kg" % fmt_kg(w))
+                        continue
+                except Exception:
+                    pass
             obj.location = caller
             if is_game_item(obj):
                 obj.db.worn_slot = None
@@ -636,10 +647,18 @@ class CmdEquipment(Command):
 def inventory_text(caller):
     items = carried(caller)
     eq_weight = sum(item_weight(o) for o in caller.contents)
-    total = BODY_WEIGHT_KG + eq_weight
-    pct = int(round(total * 100.0 / MAX_TOTAL_KG))
-    lines = ["Weight (in kg): You[%s] + EQ[%s] = Total[%s], Capacity[%d%%]"
-             % (fmt_kg(BODY_WEIGHT_KG), fmt_kg(eq_weight), fmt_kg(total), pct)]
+    try:
+        from world import stat_engine
+
+        cap = stat_engine.carry_capacity_kg(caller)
+        pct = int(round(eq_weight * 100.0 / cap)) if cap else 0
+        lines = ["Gear: %s/%s kg (%d%%)" % (fmt_kg(eq_weight), fmt_kg(cap), pct),
+                 "Size: %s, body %s kg" % (stat_engine.body_size(caller), fmt_kg(BODY_WEIGHT_KG))]
+        if eq_weight > cap:
+            lines.append("|rYou are overloaded and clumsy.|n")
+    except Exception:
+        total = BODY_WEIGHT_KG + eq_weight
+        lines = ["Gear: %s kg, total %s kg" % (fmt_kg(eq_weight), fmt_kg(total))]
     if not items:
         lines.append("You are not carrying anything.")
         return "\n".join(lines)

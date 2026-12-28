@@ -13,6 +13,7 @@ Handles:
 - Scavenger mob feeding during periodic ticks (rats, cats, stray dogs, goblins, ghouls).
 """
 
+import random
 import time
 
 from evennia.objects.models import ObjectDB
@@ -212,10 +213,65 @@ def ensure_ep(char):
     return int(char.db.ep), int(char.db.max_ep)
 
 
-def eat_corpse(char, corpse):
-    """Race-gated corpse eating. Returns (ok, message)."""
+ORGANS = (
+    "liver", "spleen", "kidney", "ear", "heart", "tongue", "eyeball",
+    "marrow", "gizzard", "sweetbread", "lung", "brain",
+)
+
+# Dry, snarky, literary remarks. {o} is the organ, {c} is the corpse name.
+ORGAN_COMMENTS = (
+    "You pluck the {o} from the {c} with the care of a surgeon and the manners of a gull.",
+    "You select the {o} of the {c}. The rest may keep its dignity.",
+    "One {o}, neatly removed. Somewhere a butcher nods in quiet approval.",
+    "You consider the {c} in its entirety, then settle for its {o}. Restraint is a virtue.",
+    "The {o} comes free with a small, wet sigh. You pretend not to hear it.",
+    "You eat the {o} of the {c}. It tastes of poor decisions and old copper.",
+    "A connoisseur would choose the {o}. You are not a connoisseur, but you choose it anyway.",
+    "You hold the {o} up to the light, judge it acceptable, and swallow.",
+    "The {c} will not be needing its {o}. You make sure of that.",
+    "You worry the {o} loose and eat it slowly, like a noble at a very bad banquet.",
+    "Nothing improves a dull afternoon like the {o} of a {c}. Almost nothing.",
+    "You take the {o} and leave the rest for the crows, who have standards too.",
+    "The {o} is chewy, faintly resentful, and oddly restorative.",
+    "You extract the {o} with two fingers and no apology.",
+    "Historians will not record this meal. The {o} of a {c} rarely makes the chronicles.",
+    "You chew the {o} thoughtfully, as if it might explain something.",
+    "A small bite of {o}. Your ancestors would be proud, or at least unsurprised.",
+    "You pry out the {o}. It is, against all reason, the best part.",
+    "The {o} goes down. Your stomach files a formal complaint, then reconsiders.",
+    "You dine on the {o} of the {c} with the solemnity of a minor funeral.",
+    "One {o}, no garnish. The kitchen regrets to inform you there is no kitchen.",
+    "You sample the {o}. It is an acquired taste, and you appear to have acquired it.",
+    "The {c} lies still. Its {o} does not, for long.",
+    "You remove the {o} as a scholar removes a footnote: precisely, and with some distaste.",
+)
+
+
+def corpse_eat_heal(char, corpse):
+    """Small HP restored by one plucked organ: 5 to 10 at Level 1, modest growth."""
+    lvl = max(1, int(getattr(corpse.db, "mob_level", 1) or 1))
+    clvl = max(1, int(getattr(char.db, "level", 1) or 1))
+    heal = 5 + min(3, (lvl - 1) // 3) + min(4, (clvl - 1) // 5)
+    weight = getattr(corpse.db, "weight_kg", None)
+    try:
+        if weight is not None and float(weight) >= 150:
+            heal += 1
+    except (TypeError, ValueError):
+        pass
+    # Never more than a typical fight costs: cap at 15 percent of max HP, at least 5.
+    try:
+        mx = int(char.db.max_hp or 60)
+    except Exception:
+        mx = 60
+    cap = max(5, int(round(mx * 0.15)))
+    return max(3, min(heal, cap, 14))
+
+
+def eat_corpse(char, corpse, rng=None):
+    """Race-gated corpse eating: pluck one organ for a small heal. Returns (ok, message)."""
     from world import combat, races, spells
 
+    rng = rng or random
     if corpse is None or not getattr(corpse.db, "is_corpse", False):
         return False, "There is no corpse here to eat."
 
@@ -239,9 +295,9 @@ def eat_corpse(char, corpse):
     sp = int(char.db.sp or 0)
     max_sp = int(char.db.max_sp or 1)
 
-    hp_raw = 8 + lvl * 5
-    ep_raw = 10 + lvl * 4
-    sp_raw = 6 + lvl * 3
+    hp_raw = corpse_eat_heal(char, corpse)
+    ep_raw = 3 + min(4, lvl // 3)
+    sp_raw = 2 + min(3, lvl // 4)
 
     new_hp = min(max_hp, hp + hp_raw)
     new_ep = min(max_ep, ep + ep_raw)
@@ -255,19 +311,34 @@ def eat_corpse(char, corpse):
     char.db.ep = new_ep
     char.db.sp = new_sp
 
+    organ = rng.choice(ORGANS)
+    comment = rng.choice(ORGAN_COMMENTS).format(o=organ, c=corpse_name)
+    last = getattr(char.ndb, "last_organ_comment", None)
+    tries = 0
+    while comment == last and tries < 5:
+        organ = rng.choice(ORGANS)
+        comment = rng.choice(ORGAN_COMMENTS).format(o=organ, c=corpse_name)
+        tries += 1
+    char.ndb.last_organ_comment = comment
+
     corpse.delete()
 
     if room is not None:
         room.msg_contents(
-            "%s tears into the %s, feasting hungrily." % (char.key, corpse_name),
+            "%s crouches over the %s and plucks out something unpleasant." % (char.key, corpse_name),
             exclude=[char],
         )
 
     note = _loot_spill_note(spill)
-    msg = (
-        "|gYou devour the %s, restoring %d HP, %d EP, and %d SP.|n%s"
-        % (corpse_name, hp_gain, ep_gain, sp_gain, note)
-    )
+    gains = []
+    if hp_gain:
+        gains.append("+%d HP" % hp_gain)
+    if ep_gain:
+        gains.append("+%d EP" % ep_gain)
+    if sp_gain:
+        gains.append("+%d SP" % sp_gain)
+    gain_text = ", ".join(gains) if gains else "nothing, you are already hale"
+    msg = "|g%s|n\nYou devour the %s: %s.%s" % (comment, organ, gain_text, note)
     return True, msg
 
 

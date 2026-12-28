@@ -367,4 +367,11 @@ def effective_stock(npc, buyer=None):
         for name, base_price in (spec.get("secret_sells") or []):
             adj = max(1, int(round(base_price * mult)))
             items.append((name, adj, True))
+    if buyer is not None:
+        try:
+            from world import stat_engine
+
+            items = [(n, stat_engine.buy_price(buyer, p), sec) for n, p, sec in items]
+        except Exception:
+            pass
     return mood, greeting, items

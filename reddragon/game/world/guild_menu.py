@@ -217,8 +217,17 @@ def racial_cap(char, ability):
         return 95
 
 
-def step_xp(pct):
-    return int(_P().step_cost(int(pct)))
+def step_xp(pct, char=None):
+    """XP for one mastery step. With char, INT learning efficiency adjusts it."""
+    base = int(_P().step_cost(int(pct)))
+    if char is None:
+        return base
+    try:
+        from world import stat_engine
+
+        return stat_engine.training_cost(char, base)
+    except Exception:
+        return base
 
 
 def step_coins(pct):
@@ -434,7 +443,7 @@ def list_text(char, guild, kind):
             if cur >= cap:
                 pct, xp, coins = str(cur), "max", "max"
             else:
-                pct, xp, coins = str(cur), _short(step_xp(cur)), _short(step_coins(cur))
+                pct, xp, coins = str(cur), _short(step_xp(cur, char)), _short(step_coins(cur))
         else:
             pct, xp, coins = "-", "unaval", "unaval"
         lines.append("| %-32s | %-3d | %3s | %-3d | %-6s | %-6s |" % (
@@ -468,7 +477,7 @@ def help_card(char, guild, ability):
     lines.append("Affecting skills : %s mastery, your level" % ability)
     cur = raw_mastery(char, ability)
     lines.append("Base XP cost     : %d experience and %s for the next step" % (
-        step_xp(cur), coins_text(step_coins(cur))))
+        step_xp(cur, char), coins_text(step_coins(cur))))
     lines.append("Racial maximum   : %d%%" % racial_cap(char, ability))
     lines.append(rule)
     lines.extend(textwrap.wrap(spec.get("desc") or "No description is recorded.", 70))
@@ -606,7 +615,7 @@ def train_once(char, guild, ability, kind):
     cap = racial_cap(char, ability)
     if cur >= cap:
         return False, "Your %s is already at your racial maximum of %d%%." % (ability, cap), 0, 0, 0
-    xp_cost = step_xp(cur)
+    xp_cost = step_xp(cur, char)
     coin_cost = step_coins(cur)
     xp = int(char.db.xp or 0)
     if xp < xp_cost:
@@ -666,9 +675,9 @@ def estimate(char, guild, ability, kind):
     lvl = unlock_level(guild, ability)
     if cur >= cap:
         return "%s is already at your racial maximum of %d%%." % (ability, cap)
-    xp = sum(step_xp(p) for p in range(cur, cap))
+    xp = sum(step_xp(p, char) for p in range(cur, cap))
     coins = sum(step_coins(p) for p in range(cur, cap))
-    nxt_xp = step_xp(cur)
+    nxt_xp = step_xp(cur, char)
     nxt_coins = step_coins(cur)
     lines = [
         "%s (%s, Guild Level %s)" % (ability, kind, lvl),

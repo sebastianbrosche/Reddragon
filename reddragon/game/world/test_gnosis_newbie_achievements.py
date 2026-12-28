@@ -267,3 +267,63 @@ class TestGnosisNewbieAreasAndAchievements(EvenniaTest):
                 src = fh.read()
             self.assertNotIn("\u2014", src, "Em dash in %s" % rel)
             self.assertNotIn("\u2013", src, "En dash in %s" % rel)
+
+    def test_say_number_or_name_teleports_only_at_gnosis(self):
+        from commands.gnosis import CmdGnosisSay
+        from commands.look import CmdReddragonLook
+
+        shrine = gnosis.get_shrine()
+        self.player.move_to(shrine, quiet=True)
+
+        menu = self._run_cmd(CmdTalk, "talk", "gnosis")
+        self.assertIn("say 1", menu)
+        self.assertIn(" 1. Jensid Land", menu)
+        self.assertIn("12. Termite Forest", menu)
+        for line in menu.splitlines():
+            self.assertLessEqual(visible_len(line), 36, "menu line > 36: %r" % line)
+
+        look_out = self._run_cmd(CmdReddragonLook, "look", "gnosis")
+        self.assertIn("say 1", look_out)
+        self.assertIn("12. Termite Forest", look_out)
+
+        cases = (
+            ("say", "1", "jensid_land"),
+            ("say", "one", "jensid_land"),
+            ("say", "jensid", "jensid_land"),
+            ("'", "2", "newbie_garden"),
+            ('"', "two", "newbie_garden"),
+            ("say", "twelve", "termite_forest"),
+            ("teleport", "1", "jensid_land"),
+            ("portal", "one", "jensid_land"),
+            ("go", "2", "newbie_garden"),
+        )
+        for verb, arg, area_id in cases:
+            self.player.move_to(shrine, quiet=True)
+            if verb in ("teleport", "portal", "go"):
+                self._run_cmd(CmdGnosisTeleport, verb, arg)
+            else:
+                self._run_cmd(CmdGnosisSay, verb, arg)
+            self.assertEqual(
+                getattr(self.player.location.db, "area_id", None),
+                area_id,
+                "%s %s did not reach %s (at %s)" % (verb, arg, area_id, self.player.location.key),
+            )
+
+        self.player.move_to(shrine, quiet=True)
+        self._run_cmd(CmdEnterPortal, "enter", "1")
+        self.assertEqual(getattr(self.player.location.db, "area_id", None), "jensid_land")
+
+        # Saying a number outside Gnosis's Shrine is ordinary speech.
+        self.player.move_to(self.ag, quiet=True)
+        out = self._run_cmd(CmdGnosisSay, "say", "1")
+        self.assertEqual(self.player.location, self.ag)
+        self.assertIn("1", out)
+        out_word = self._run_cmd(CmdGnosisSay, "say", "one")
+        self.assertEqual(self.player.location, self.ag)
+        self.assertIn("one", out_word.lower())
+
+        # Unrelated speech in the shrine stays speech.
+        self.player.move_to(shrine, quiet=True)
+        chat = self._run_cmd(CmdGnosisSay, "say", "hello there")
+        self.assertEqual(self.player.location, shrine)
+        self.assertIn("hello there", chat.lower())

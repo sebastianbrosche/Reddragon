@@ -1210,17 +1210,44 @@ def gnosis_in_room(room):
     return None
 
 
-def resolve_area(query):
-    """Match a newbie area by id, name, short alias, number, or prefix."""
+NUMBER_WORDS = {
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+    "ten": "10",
+    "eleven": "11",
+    "twelve": "12",
+}
+
+
+def _clean_area_query(query):
     raw = (query or "").strip().lower()
-    if not raw:
-        return None
-    for prefix in ("to ", "the ", "area "):
+    raw = raw.strip("\"'.!?,;:")
+    raw = " ".join(raw.split())
+    for prefix in ("to ", "the ", "area ", "number "):
         if raw.startswith(prefix):
             raw = raw[len(prefix):].strip()
+    if raw in NUMBER_WORDS:
+        raw = NUMBER_WORDS[raw]
+    return raw
+
+
+def resolve_area(query, exact=False):
+    """Match a newbie area by id, name, short alias, number, or English number word."""
+    raw = _clean_area_query(query)
+    if not raw:
+        return None
     for area in NEWBIE_AREAS:
         if raw == area["id"] or raw == area["name"].lower() or raw in area["aliases"]:
             return area
+    if exact:
+        return None
     for area in NEWBIE_AREAS:
         if area["name"].lower().startswith(raw) or any(a.startswith(raw) for a in area["aliases"]):
             return area
@@ -1243,7 +1270,8 @@ def gnosis_menu_text():
     for idx, area in enumerate(NEWBIE_AREAS, 1):
         lines.append(" %2d. %-17s (Lv %s)" % (idx, area["short"], area["level_band"]))
     lines.append(bar)
-    lines.append("Go: |wteleport <area>|n (or |wgo <#>|n)")
+    lines.append("Just type |wsay 1|n (or |wsay one|n).")
+    lines.append("Or: |wteleport 1|n / |wgo jensid|n")
     lines.append("Back: |wportal|n at entry or |wwarp|n")
     return "\n".join(lines)
 
@@ -1256,7 +1284,7 @@ def gnosis_talk_text(topic=""):
         if area:
             return (
                 'Gnosis sighs: "%s (Lv %s). %s\n'
-                'Type |wteleport %s|n when ready."'
+                'Type |wsay %s|n when ready."'
             ) % (area["name"], area["level_band"], area["blurb"], area["aliases"][0])
         if any(w in t for w in ("help", "how", "newbie", "xp", "tip", "bonus")):
             return (
@@ -1327,6 +1355,17 @@ def try_gnosis_talk(caller, target, topic=""):
     caller.msg(gnosis_talk_text(topic))
     return True
 
+
+
+def try_gnosis_say(caller, speech):
+    """If Gnosis is here and the player says a newbie area, teleport them."""
+    if caller is None or gnosis_in_room(getattr(caller, "location", None)) is None:
+        return False
+    area = resolve_area(speech, exact=True)
+    if area is None:
+        return False
+    teleport_to_area(caller, area["id"])
+    return True
 
 def try_gnosis_enter(caller, arg=""):
     """Hook for CmdEnter: enter <area> at Gnosis, or enter portal at a newbie gate."""

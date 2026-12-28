@@ -121,5 +121,40 @@ class CmdGnosisReturn(Command):
         gnosis.return_to_gnosis(self.caller)
 
 
+
+class CmdGnosisSay(Command):
+    """
+    Speak in the room. In Gnosis's Shrine, say a number or area name to travel.
+
+    Usage:
+      say <message>
+      say 1
+      say one
+      say jensid
+      '1
+      "1
+    """
+
+    key = "say"
+    aliases = ['"', "'"]
+    locks = "cmd:all()"
+    arg_regex = None
+    help_category = "Travel"
+
+    def func(self):
+        from world import gnosis
+
+        caller = self.caller
+        if not self.args:
+            caller.msg("Say what?")
+            return
+        speech = caller.at_pre_say(self.args)
+        if not speech:
+            return
+        if gnosis.try_gnosis_say(caller, speech):
+            return
+        caller.at_say(speech, msg_self=True)
+
+
 def gnosis_commands():
-    return [CmdGnosisList(), CmdGnosisTeleport(), CmdGnosisReturn()]
+    return [CmdGnosisList(), CmdGnosisTeleport(), CmdGnosisReturn(), CmdGnosisSay()]

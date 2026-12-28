@@ -123,6 +123,15 @@ class CmdReddragonLook(CmdLook):
             caller.msg(text=(desc, {"type": "look"}))
             return
 
+        if args:
+            try:
+                from world import gnosis
+                if args.strip().lower() in ("gnosis", "guide", "newbie guide") and gnosis.gnosis_in_room(caller.location) is not None:
+                    caller.msg(gnosis.gnosis_menu_text())
+                    return
+            except Exception:
+                pass
+
         if not args:
             target = caller.location
             if not target:

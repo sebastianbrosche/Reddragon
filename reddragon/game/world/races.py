@@ -577,6 +577,12 @@ def format_stats(char):
     avg = roll_quality(stats)
     lines.append(bar)
     lines.append("Overall: %s vs normal" % _plain_pct(int(round(avg))))
+    try:
+        from world import stat_engine
+
+        lines.extend(stat_engine.derived_lines(char))
+    except Exception:
+        pass
     return "\n".join(lines)
 
 
@@ -586,8 +592,8 @@ def hp_bonus(stats):
 
 
 def sp_bonus(stats):
-    mind = (int(stats.get("INT", NORMAL)) + int(stats.get("WIS", NORMAL))) / 2.0
-    return int(round((mind - NORMAL) * SP_PER_MIND))
+    """Max SP shift from WIS, the stat that drives spell points (2 SP per WIS point away from 10)."""
+    return int(round((int(stats.get("WIS", NORMAL)) - NORMAL) * SP_PER_MIND))
 
 
 def apply_pools(char):

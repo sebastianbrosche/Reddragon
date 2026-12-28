@@ -68,10 +68,29 @@ def ensure_sp(char):
         pass
     if char.db.max_sp is None or int(char.db.max_sp) < expected:
         char.db.max_sp = expected
+    _sync_wis_sp(char)
     if char.db.sp is None:
         char.db.sp = int(char.db.max_sp)
     if int(char.db.sp) > int(char.db.max_sp):
         char.db.sp = int(char.db.max_sp)
+
+
+def _sync_wis_sp(char):
+    """Move an existing race SP bonus onto the WIS based formula, once per change."""
+    try:
+        from world import races
+
+        stored = char.attributes.get("race_sp_bonus")
+        if stored is None or races.is_unchosen(char):
+            return
+        want = races.sp_bonus(races.current_stats(char))
+        stored = int(stored)
+        if want == stored:
+            return
+        char.db.max_sp = max(5, int(char.db.max_sp) - stored + want)
+        char.db.race_sp_bonus = want
+    except Exception:
+        pass
 
 
 def restore_sp(char):
@@ -80,27 +99,43 @@ def restore_sp(char):
 
 
 def regen_sp_tick():
-    """Passive SP regeneration for players out of combat, called with HP regen."""
+    """Passive SP regeneration for every player out of combat (one tick)."""
     from world import combat
 
     now = time.time()
     for obj in combat.ObjectDB_players():
         try:
-            if obj.db.max_hp is None:
-                continue
-            if combat.in_combat(obj):
-                continue
-            last = obj.ndb.last_combat_time
-            if last and now - last < combat.ROUND_SECONDS:
-                continue
-            ensure_sp(obj)
-            sp, mx = int(obj.db.sp), int(obj.db.max_sp)
-            if sp < mx:
-                obj.db.sp = min(mx, sp + max(SP_REGEN_MIN, int(round(mx * SP_REGEN_FRACTION))))
+            regen_sp_one(obj, now)
         except Exception:
             from evennia.utils import logger
 
             logger.log_trace()
+
+
+def regen_sp_one(obj, now=None):
+    """Apply one SP regen tick to one player. Returns the SP actually regained."""
+    from world import combat
+
+    now = time.time() if now is None else now
+    if obj.db.max_hp is None:
+        return 0
+    if combat.in_combat(obj):
+        return 0
+    last = obj.ndb.last_combat_time
+    if last and now - last < combat.ROUND_SECONDS:
+        return 0
+    ensure_sp(obj)
+    sp, mx = int(obj.db.sp), int(obj.db.max_sp)
+    if sp >= mx:
+        return 0
+    try:
+        from world import stat_engine
+
+        amount = stat_engine.sp_regen_amount(obj)
+    except Exception:
+        amount = max(SP_REGEN_MIN, int(round(mx * SP_REGEN_FRACTION)))
+    obj.db.sp = min(mx, sp + amount)
+    return int(obj.db.sp) - sp
 
 
 # ------------------------------------------------------------ arcane light
@@ -252,6 +287,13 @@ def _scaled(char, amount, key):
         from world import achievements
 
         amount = amount * achievements.spell_mult(char)
+    except Exception:
+        pass
+    try:
+        from world import stat_engine
+
+        spec = SPELLS.get(key) or {}
+        amount = amount * stat_engine.spell_multiplier(char, key, spec.get("kind"))
     except Exception:
         pass
     return max(1, int(round(amount)))

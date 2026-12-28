@@ -142,7 +142,14 @@ def player_damage_range(char):
     bonus = weapon_bonus(char)
     low = level + (bonus // 2)
     high = 2 + level + bonus
-    return max(1, low), max(low, high)
+    try:
+        from world import stat_engine
+
+        stat_bonus = stat_engine.melee_damage_bonus(char)
+    except Exception:
+        stat_bonus = 0
+    low = max(1, low + stat_bonus)
+    return low, max(low, high + stat_bonus)
 
 
 def _trained_skill_pct(char, *names):
@@ -499,13 +506,19 @@ def _player_attacks(char, target, s, room_out=None):
         if not is_monster(target) or int(target.db.hp or 0) <= 0:
             break
         roll = random.random()
-        if roll < max(0.03, 0.08 - hit_bonus * 0.5):
+        try:
+            from world import stat_engine
+
+            stat_acc = stat_engine.accuracy_bonus(char)
+        except Exception:
+            stat_acc = 0.0
+        if roll < max(0.03, 0.08 - hit_bonus * 0.5 - stat_acc):
             p_miss, r_miss = combat_prose.format_player_miss(target, attacker_name=char.key)
             lines.append(p_miss)
             if room_out is not None:
                 room_out.append(r_miss)
             continue
-        if roll < max(0.06, 0.18 - hit_bonus):
+        if roll < max(0.06, 0.18 - hit_bonus - stat_acc):
             dodge_pair = random.choice(DODGE_LINES)
             lines.append(dodge_pair[0].format(A="you", D=short_name.capitalize()))
             if room_out is not None:
@@ -623,13 +636,19 @@ def _monster_attacks(char, target, s, room_out=None):
         if int(char.db.hp) <= 0:
             break
         roll = random.random()
+        try:
+            from world import stat_engine
+
+            dodge_top = stat_engine.dodge_chance(char)
+        except Exception:
+            dodge_top = 0.28
         if roll < 0.15:
             p_miss, r_miss = combat_prose.format_monster_miss(target, defender_name=char.key)
             lines.append(p_miss)
             if room_out is not None:
                 room_out.append(r_miss)
             continue
-        if roll < 0.28 + extra_dodge + _ach_dodge(char):
+        if roll < dodge_top + extra_dodge + _ach_dodge(char):
             dodge_pair = random.choice(DODGE_LINES)
             lines.append(dodge_pair[1].format(A=short_name, D="You"))
             if room_out is not None:
@@ -997,31 +1016,88 @@ def player_died(char, target):
         guild.msg_contents("%s wakes up on the guild floor, looking shaken." % char.key, exclude=[char])
 
 
-def regen_tick():
-    """Passive HP regeneration for players out of combat."""
-    now = time.time()
+REGEN_TICK_SECONDS = 25   # passive HP/SP regen cadence, 20 to 30 seconds
+_LAST_REGEN = {"at": None}
+
+
+def regen_due(now=None, force=False):
+    """True when at least REGEN_TICK_SECONDS passed since the last passive regen tick."""
+    now = time.time() if now is None else now
+    last = _LAST_REGEN["at"]
+    if force or last is None or now - last >= REGEN_TICK_SECONDS or now < last:
+        _LAST_REGEN["at"] = now
+        return True
+    return False
+
+
+def regen_tick(now=None, force=False):
+    """Passive HP and SP regeneration, once every REGEN_TICK_SECONDS, out of combat.
+
+    The maintenance script calls this every 5 seconds. The cadence gate keeps
+    passive regen to one tick per 25 seconds. Players who regain HP or SP see
+    one short tick-up line. Players already full see nothing.
+    """
+    now = time.time() if now is None else now
+    if not regen_due(now, force=force):
+        return 0
+    from world import spells
+
+    ticked = 0
     for obj in ObjectDB_players():
         if obj.db.max_hp is None:
             continue
-        _regen_one(obj, now)
-    try:
-        from world import spells
+        try:
+            hp_gain = _regen_one(obj, now)
+            sp_gain = spells.regen_sp_one(obj, now)
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
+            continue
+        if hp_gain or sp_gain:
+            ticked += 1
+            _report_regen(obj, hp_gain, sp_gain)
+    return ticked
 
-        spells.regen_sp_tick()
+
+def _report_regen(obj, hp_gain, sp_gain):
+    try:
+        from world import stat_engine
+
+        line = stat_engine.regen_line(
+            hp_gain, sp_gain,
+            int(obj.db.hp or 0), int(obj.db.max_hp or 0),
+            int(obj.db.sp or 0), int(obj.db.max_sp or 0))
+        if line:
+            obj.msg(line)
     except Exception:
         from evennia.utils import logger
         logger.log_trace()
 
 
-def _regen_one(obj, now):
+def _regen_blocked(obj, now):
     if in_combat(obj):
-        return
+        return True
     last = obj.ndb.last_combat_time
     if last and now - last < ROUND_SECONDS:
-        return
+        return True
+    return False
+
+
+def _regen_one(obj, now):
+    """Apply one HP regen tick. Returns the HP actually regained."""
+    if _regen_blocked(obj, now):
+        return 0
     hp, mx = int(obj.db.hp or 0), int(obj.db.max_hp)
-    if hp < mx:
-        obj.db.hp = min(mx, hp + max(REGEN_MIN, int(round(mx * REGEN_FRACTION))))
+    if hp <= 0 or hp >= mx:
+        return 0
+    try:
+        from world import stat_engine
+
+        amount = stat_engine.hp_regen_amount(obj)
+    except Exception:
+        amount = max(REGEN_MIN, int(round(mx * REGEN_FRACTION)))
+    obj.db.hp = min(mx, hp + amount)
+    return int(obj.db.hp) - hp
 
 
 def ObjectDB_players():
@@ -1107,6 +1183,15 @@ def coins_short(char):
     return "%ds %db" % (s, int(char.db.bronze or 0))
 
 
+def _load_row(char):
+    try:
+        from world import stat_engine
+
+        return stat_engine.load_line(char)
+    except Exception:
+        return "Load: unknown"
+
+
 def score_text(char):
     ensure_player_stats(char)
     from world import spells, prestige, races as _races
@@ -1161,6 +1246,7 @@ def score_text(char):
             bar,
             mrow("HP: %d/%d  SP: %d/%d" % (int(char.db.hp), int(char.db.max_hp), int(char.db.sp), int(char.db.max_sp))),
             mrow("Dmg: %d-%d  Wpn:%d  Arm:%d" % (low, high, weapon_bonus(char), armor_reduction(char))),
+            mrow(_load_row(char)),
             mrow("Light: %s" % ("glowing" if spells.light_active(char) else "none")),
             mrow("Food: %s" % ("Full" if full.startswith("Full") else full)),
             mrow("Soul: %s" % soul_str),
@@ -1199,7 +1285,8 @@ def score_text(char):
                  "Arcane light   :  %s" % ("glowing" if spells.light_active(char) else "none")),
              row("Weapon bonus   :  %d" % weapon_bonus(char), "Armor absorb   :  %d" % armor_reduction(char)),
              row("Fullness       :  %s" % full, "Soul           :  %s" % soul_str),
-             row("Blood Bar      :  %s" % blood_str, "Patron Deity   :  %s" % patron_str)]
+             row("Blood Bar      :  %s" % blood_str, "Patron Deity   :  %s" % patron_str),
+             row("Carried        :  %s" % _load_row(char).replace("Load: ", ""))]
     if prestige.legacies(char):
         lines.append(row("Legacies       :  %s" % prestige.legacy_summary(char)))
     lines.append("'" + "-" * width + "'")

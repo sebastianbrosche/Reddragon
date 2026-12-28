@@ -7,7 +7,7 @@
       "id": "barefoot_rat_stomp",
       "title": "Barefoot Rat Stomping",
       "action": "barefoot_rat_kill",
-      "favor_gain": 18,
+      "favor_gain": 7,
       "hint": "The Sovereign has developed a bizarre fondness for adventurers who stomp rats barefoot.",
       "praise": "The Sovereign applauds from afar. 'Magnificent footwork! Bare soles on vermin, just as the crown intended.'"
     },
@@ -15,7 +15,7 @@
       "id": "unarmed_finisher",
       "title": "Fists Over Steel",
       "action": "unarmed_kill",
-      "favor_gain": 15,
+      "favor_gain": 6,
       "hint": "The Sovereign mutters that swords are for cowards and prefers a bare-knuckle finishing blow.",
       "praise": "A gilded chuckle echoes in your ear. 'Nothing says royal entertainment like a bare-handed finisher.'"
     },
@@ -23,7 +23,7 @@
       "id": "taste_the_dud",
       "title": "The Royal Taste-Tester",
       "action": "drink_dud",
-      "favor_gain": 20,
+      "favor_gain": 8,
       "hint": "The Sovereign finds it hilarious when alchemists actually try to swallow their own failed duds.",
       "praise": "The Sovereign wipes away a tear of joy. 'You actually drank it! Bold. Foolish. Entertaining.'"
     },
@@ -31,7 +31,7 @@
       "id": "wild_hexer",
       "title": "Patron of Reckless Hexing",
       "action": "hex_experiment",
-      "favor_gain": 10,
+      "favor_gain": 5,
       "hint": "The Sovereign loves watching witches and tinkerers mess around with strange items just to see what breaks.",
       "praise": "A warm whisper brushes your mind. 'Keep poking things with sticks, little hexer. The crown is watching.'"
     },
@@ -39,7 +39,7 @@
       "id": "no_shield_bravado",
       "title": "Shieldless Bravado",
       "action": "no_shield_kill",
-      "favor_gain": 12,
+      "favor_gain": 5,
       "hint": "The Sovereign sneers at shields and favors fighters who win with their off-hand bare.",
       "praise": "The Sovereign nods in approval. 'Shields are for statues. Well fought.'"
     },
@@ -47,7 +47,7 @@
       "id": "sacred_pyre_over_copper",
       "title": "Ashes Before Coin",
       "action": "purify_corpse",
-      "favor_gain": 16,
+      "favor_gain": 6,
       "hint": "The Sovereign is in a pious mood and rewards those who burn fallen foes in sacred flame.",
       "praise": "The Sovereign salutes the rising smoke. 'Clean work. The city smells better already.'"
     },
@@ -55,7 +55,7 @@
       "id": "grave_sludge_prank",
       "title": "Wake the Quiet Dead",
       "action": "pour_sludge_grave",
-      "favor_gain": 22,
+      "favor_gain": 8,
       "hint": "The Sovereign giggles at the thought of pouring vile alchemical sludge onto a solemn grave.",
       "praise": "The Sovereign cackles softly. 'I promised it would be fun, did I not?'"
     },
@@ -63,7 +63,7 @@
       "id": "moon_milk_cat_bribe",
       "title": "Feline Diplomacy",
       "action": "feed_cat_milk",
-      "favor_gain": 18,
+      "favor_gain": 7,
       "hint": "The Sovereign respects anyone eccentric enough to bribe Valenholm's alley cats with spoiled moon-milk.",
       "praise": "The Sovereign purrs with amusement. 'Never underestimate a well-fed alley cat.'"
     },
@@ -71,7 +71,7 @@
       "id": "wet_lightning_gamble",
       "title": "Storm in a Puddle",
       "action": "wet_lightning_cast",
-      "favor_gain": 16,
+      "favor_gain": 6,
       "hint": "The Sovereign adores casters who throw lightning across soaked ground despite the obvious danger.",
       "praise": "The Sovereign claps at the thunderclap. 'Hair-raising! Literally.'"
     },
@@ -79,7 +79,7 @@
       "id": "blood_artist",
       "title": "Crimson Vandalism",
       "action": "inscribe_lure",
-      "favor_gain": 18,
+      "favor_gain": 7,
       "hint": "The Sovereign is oddly impressed by Bloodmancers who paint monster-luring graffiti on city stones.",
       "praise": "The Sovereign admires the brushwork. 'Horrifying, messy, and bound to cause a scene. Splendid.'"
     },
@@ -87,7 +87,7 @@
       "id": "hydra_harvester",
       "title": "Triple the Trouble",
       "action": "pour_hydra_potion",
-      "favor_gain": 20,
+      "favor_gain": 8,
       "hint": "The Sovereign delights in alchemists who multiply corpses into three times the monsters.",
       "praise": "The Sovereign leans forward on the throne. 'Now THAT is how you fill an arena.'"
     },
@@ -95,7 +95,7 @@
       "id": "surgeon_of_heat",
       "title": "Precision Vivisection",
       "action": "weakspot_kill",
-      "favor_gain": 16,
+      "favor_gain": 6,
       "hint": "The Sovereign admires hunters who read body heat and strike the exact overheated seam.",
       "praise": "The Sovereign whistles softly. 'Surgical. Brutal. Do it again before the beasts learn.'"
     },
@@ -103,7 +103,7 @@
       "id": "shadow_scout",
       "title": "Peek Behind the Curtain",
       "action": "reveal_secret_entrance",
-      "favor_gain": 18,
+      "favor_gain": 7,
       "hint": "The Sovereign enjoys rogues who pry open the city's shifting secret doorways.",
       "praise": "The Sovereign taps a ring against the armrest. 'Sharp eyes. Most walk past that stone for years.'"
     },
@@ -111,7 +111,7 @@
       "id": "patient_statue",
       "title": "The Art of Doing Nothing",
       "action": "solve_still_room",
-      "favor_gain": 20,
+      "favor_gain": 8,
       "hint": "The Sovereign respects the rare adventurer with enough restraint to simply stand still and wait.",
       "praise": "The Sovereign smiles faintly. 'Patience is the rarest weapon in Valenholm.'"
     },
@@ -119,7 +119,7 @@
       "id": "mirror_breaker",
       "title": "Seven Moons of Spite",
       "action": "smash_mirror",
-      "favor_gain": 18,
+      "favor_gain": 7,
       "hint": "The Sovereign secretly loves when a hero ignores a clever riddle and just smashes the glass.",
       "praise": "The Sovereign laughs outright. 'Why think when you have a perfectly good fist?'"
     },
@@ -127,7 +127,7 @@
       "id": "blood_harvester",
       "title": "Bottled Vitalities",
       "action": "extract_blood",
-      "favor_gain": 14,
+      "favor_gain": 6,
       "hint": "The Sovereign takes a macabre interest in those who bottle the blood of fallen beasts.",
       "praise": "The Sovereign nods approvingly. 'Waste not, want not.'"
     }

@@ -331,6 +331,11 @@ def do_wear(caller, item, quiet_if_worn=False):
                    % (occupant.key, occupant.db.worn_slot, occupant.key))
         return False
     item.db.worn_slot = slot
+    try:
+        from world import kings_grace
+        kings_grace.note_equipment_change(caller, item, "equipped")
+    except Exception:
+        pass
     announce(caller, "You wear %s." % item.key, "%s wears %s." % (caller.key, item.key))
     return True
 
@@ -345,6 +350,11 @@ def do_wield(caller, item, quiet_if_wielded=False):
         caller.msg("You are already wielding %s. Use 'unwield %s' first." % (current[0].key, current[0].key))
         return False
     item.db.wielded = True
+    try:
+        from world import kings_grace
+        kings_grace.note_equipment_change(caller, item, "equipped")
+    except Exception:
+        pass
     hands = "both hands" if item.db.two_handed else "your hand"
     announce(caller, "You wield %s in %s." % (item.key, hands),
              "%s wields %s." % (caller.key, item.key))
@@ -429,6 +439,14 @@ class CmdWield(Command):
             caller.msg("Wield what?")
             return
         pool = carried(caller)
+        if typed.lower() in ("weapon", "a weapon", "any weapon", "my weapon"):
+            weapons = [o for o in pool if is_game_item(o) and o.db.category == "weapon"]
+            if not weapons:
+                caller.msg("You are not carrying a weapon.")
+                return
+            unwielded = [o for o in weapons if not o.is_wielded]
+            do_wield(caller, unwielded[0] if unwielded else weapons[0])
+            return
         targets, q = resolve_targets(caller, typed, pool)
         if not targets:
             caller.msg("You are not carrying %s." % (q.all_noun or typed))
@@ -479,9 +497,19 @@ class CmdRemove(Command):
         for item in targets:
             if item.is_wielded:
                 item.db.wielded = False
+                try:
+                    from world import kings_grace
+                    kings_grace.note_equipment_change(caller, item, "unequipped")
+                except Exception:
+                    pass
                 announce(caller, "You unwield %s." % item.key, "%s unwields %s." % (caller.key, item.key))
             elif item.is_worn:
                 item.db.worn_slot = None
+                try:
+                    from world import kings_grace
+                    kings_grace.note_equipment_change(caller, item, "unequipped")
+                except Exception:
+                    pass
                 announce(caller, "You remove %s." % item.key, "%s removes %s." % (caller.key, item.key))
 
 
@@ -510,6 +538,11 @@ class CmdUnwield(Command):
             return
         for item in targets:
             item.db.wielded = False
+            try:
+                from world import kings_grace
+                kings_grace.note_equipment_change(caller, item, "unequipped")
+            except Exception:
+                pass
             announce(caller, "You unwield %s." % item.key, "%s unwields %s." % (caller.key, item.key))
 
 

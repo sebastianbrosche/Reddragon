@@ -14,6 +14,7 @@ Catalog lives in data/sovereign_whims.json so it scales cleanly into the hundred
 import json
 import os
 import random
+import time
 
 DATA_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -155,35 +156,103 @@ def sovereign_whisper(char, context_kind="tooltip"):
     return "|Y[King's Grace]|n The Sovereign nudges your elbow toward the funny option."
 
 
-def record_whim_action(char, action_key, notify=True):
+GRACE_COOLDOWN_SECONDS = 12 * 60   # real time between any two King's Grace awards
+ACTIVE_GAIN_MIN = 5
+ACTIVE_GAIN_MAX = 8
+OFF_WHIM_GAIN = 2
+
+_FOOTWEAR_WORDS = ("boot", "shoe", "sandal", "slipper")
+
+
+def note_equipment_change(char, item, change):
+    """Remember deliberate unequips so whims can tell choice from an empty starter slot.
+
+    change is "unequipped" (remove / unwield) or "equipped" (wear / wield).
+    """
+    if char is None or item is None:
+        return
+    key = (getattr(item, "key", "") or "").lower()
+    slot = str(getattr(item.db, "slot", "") or "").lower()
+    category = str(getattr(item.db, "category", "") or "").lower()
+    flag = change == "unequipped"
+    if slot == "feet" or any(w in key for w in _FOOTWEAR_WORDS):
+        char.db.grace_barefoot_by_choice = flag
+    if "shield" in key or slot == "shield":
+        char.db.grace_shieldless_by_choice = flag
+    if category == "weapon" or slot == "weapon":
+        char.db.grace_unarmed_by_choice = flag
+
+
+def _is_footwear(o):
+    key = (getattr(o, "key", "") or "").lower()
+    slot = str(getattr(o.db, "slot", "") or "").lower()
+    return slot == "feet" or any(w in key for w in _FOOTWEAR_WORDS)
+
+
+def _is_shield(o):
+    key = (getattr(o, "key", "") or "").lower()
+    slot = str(getattr(o.db, "slot", "") or "").lower()
+    return "shield" in key or slot == "shield"
+
+
+def _is_weapon(o):
+    slot = str(getattr(o.db, "slot", "") or "").lower()
+    category = str(getattr(o.db, "category", "") or "").lower()
+    return category == "weapon" or slot == "weapon"
+
+
+def _cooldown_blocks(char, action_clean, now):
+    last_at = getattr(char.db, "kings_grace_last_award_at", None)
+    if last_at is not None:
+        try:
+            if float(now) - float(last_at) < GRACE_COOLDOWN_SECONDS:
+                return True
+        except (TypeError, ValueError):
+            pass
+    # The same whim never pays twice in a row, even after the cooldown.
+    if getattr(char.db, "kings_grace_last_whim", None) == action_clean:
+        return True
+    return False
+
+
+def record_whim_action(char, action_key, notify=True, now=None):
     """
     Record an eccentric action. If it matches the active Sovereign's Whim,
-    grant the full whim favor gain; if it matches any other known eccentricity,
-    grant a modest +3 favor. Returns (gained: int, new_favor: int, matched_active: bool).
+    grant a rare burst of 5 to 8 favor; if it matches any other known
+    eccentricity, grant a modest +2. Awards are rare: at least 12 minutes of
+    real time must pass between awards, and the same whim never pays twice in
+    a row. Returns (gained: int, new_favor: int, matched_active: bool).
     """
     if char is None or not action_key:
         return 0, 0, False
     action_clean = str(action_key).strip().lower()
     active = ensure_active_whim()
     cur = get_favor(char)
+    now = time.time() if now is None else float(now)
 
     matched_active = bool(active and str(active.get("action", "")).lower() == action_clean)
     gained = 0
     praise = ""
     if matched_active:
-        gained = int(active.get("favor_gain", 15))
+        raw = int(active.get("favor_gain", ACTIVE_GAIN_MAX))
+        gained = max(ACTIVE_GAIN_MIN, min(ACTIVE_GAIN_MAX, raw))
         praise = active.get("praise", "The Sovereign applauds your eccentric flair.")
     else:
         for w in all_whims():
             if str(w.get("action", "")).lower() == action_clean:
-                gained = 3
-                praise = "The Sovereign smirks mildly at your odd habit (+3 King's Grace)."
+                gained = OFF_WHIM_GAIN
+                praise = "The Sovereign smirks mildly at your odd habit (+%d King's Grace)." % OFF_WHIM_GAIN
                 break
 
     if gained <= 0:
         return 0, cur, False
 
+    if _cooldown_blocks(char, action_clean, now):
+        return 0, cur, matched_active
+
     new_favor = set_favor(char, cur + gained)
+    char.db.kings_grace_last_award_at = now
+    char.db.kings_grace_last_whim = action_clean
     log = list(getattr(char.db, "sovereign_whim_log", None) or [])
     if action_clean not in log:
         log.append(action_clean)
@@ -194,31 +263,55 @@ def record_whim_action(char, action_key, notify=True):
     return gained, new_favor, matched_active
 
 
+def _target_level(target):
+    try:
+        return int(getattr(target.db, "level", 1) or 1)
+    except (TypeError, ValueError):
+        return 1
+
+
 def check_combat_kill_whims(char, target, unarmed=False):
-    """Hook called on monster kill to award relevant Sovereign's Whim favor."""
+    """Hook called on monster kill to award relevant Sovereign's Whim favor.
+
+    Combat whims need a deliberate, unmistakable act:
+    - Barefoot Rat Stomping: the rat must die to bare hands or feet (no weapon
+      wielded), and the player must have taken off footwear they still carry.
+      A fresh character with empty boot slots swinging an axe never qualifies.
+    - Fists Over Steel: no weapon wielded, and either the player put away a
+      weapon they carry or the foe is no trivial Level 1 starter.
+    - Shieldless Bravado: the player took off a shield they still carry, and
+      the foe is above Level 1.
+    """
     if char is None or target is None:
         return
     mob_name = (getattr(target, "key", "") or "").lower()
-    wearing_boots = any(
-        getattr(o.db, "worn", False) and (
-            getattr(o.db, "slot", "") == "feet" or "boot" in (o.key or "").lower() or "shoe" in (o.key or "").lower()
-        )
-        for o in char.contents
+    contents = list(char.contents)
+    wielding = any(getattr(o.db, "wielded", False) for o in contents)
+    unarmed = bool(unarmed) and not wielding
+    level = _target_level(target)
+
+    wearing_boots = any(getattr(o.db, "worn_slot", None) and _is_footwear(o) for o in contents)
+    carrying_boots = any(not getattr(o.db, "worn_slot", None) and _is_footwear(o) for o in contents)
+    barefoot_by_choice = (
+        not wearing_boots
+        and carrying_boots
+        and bool(getattr(char.db, "grace_barefoot_by_choice", False))
     )
-    wearing_shield = any(
-        getattr(o.db, "worn", False) and (
-            getattr(o.db, "slot", "") == "shield" or "shield" in (o.key or "").lower()
-        )
-        for o in char.contents
-    )
-    if "rat" in mob_name and not wearing_boots:
+    if "rat" in mob_name and unarmed and barefoot_by_choice:
         record_whim_action(char, "barefoot_rat_kill")
+
     if unarmed:
-        record_whim_action(char, "unarmed_kill")
-    if not wearing_shield:
-        # Only trigger no_shield_kill when it is the active whim to avoid spam
-        active = ensure_active_whim()
-        if active and active.get("action") == "no_shield_kill":
+        carrying_weapon = any(not getattr(o.db, "wielded", False) and _is_weapon(o) for o in contents)
+        chose_unarmed = carrying_weapon and bool(getattr(char.db, "grace_unarmed_by_choice", False))
+        if chose_unarmed or level >= 2:
+            record_whim_action(char, "unarmed_kill")
+
+    active = ensure_active_whim()
+    if active and active.get("action") == "no_shield_kill" and level >= 2:
+        wearing_shield = any(getattr(o.db, "worn_slot", None) and _is_shield(o) for o in contents)
+        carrying_shield = any(not getattr(o.db, "worn_slot", None) and _is_shield(o) for o in contents)
+        if (not wearing_shield and carrying_shield
+                and bool(getattr(char.db, "grace_shieldless_by_choice", False))):
             record_whim_action(char, "no_shield_kill")
 
 
@@ -233,6 +326,12 @@ def render_grace_status(char):
     if active:
         lines.append("Current Sovereign's Whim: |c%s|n" % active.get("title", "Unknown"))
         lines.append("  %s" % active.get("hint", ""))
+    lines.append(
+        "|wRare favor:|n The Sovereign only applauds deliberate eccentric acts, "
+        "never an empty starter slot or an ordinary kill. Each whim pays 5 to 8 "
+        "(other odd habits +2), at most once every 12 minutes, and the same whim "
+        "never pays twice in a row."
+    )
     lines.append(
         "|wNote:|n Pure Mastery (80 to 90%+) always unlocks every secret on its own. "
         "King's Grace simply lets showmen unlock meta-hints up to 35% earlier."

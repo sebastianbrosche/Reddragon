@@ -140,6 +140,32 @@ def short_combat_name(target):
     return tokens[-1].lower()
 
 
+
+
+def short_attack_name(target):
+    """Return crisp attack-opener name: rank + base species (e.g. 'seasoned slime', 'rat').
+
+    Full descriptive names stay on 'look' and 'consider'.
+    """
+    if target is None:
+        return "foe"
+    try:
+        if target.attributes.get("proper_name"):
+            return str(getattr(target.db, "short_name", None) or target.key or "foe").strip()
+    except Exception:
+        pass
+    species = short_combat_name(target)
+    try:
+        from typeclasses.monsters import tier_word
+        lvl = int(getattr(getattr(target, "db", None), "level", 1) or 1)
+        rank = tier_word(lvl)
+        if rank:
+            return "%s %s" % (rank, species)
+    except Exception:
+        pass
+    return species
+
+
 def weapon_category(char):
     """Return 'unarmed', 'bladed', 'blunt', or 'piercing' based on wielded weapon."""
     if char is None:

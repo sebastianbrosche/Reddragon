@@ -316,16 +316,20 @@ def start_combat(char, target, announce=True):
     from twisted.internet.task import LoopingCall
 
     ensure_player_stats(char)
+    from world import combat_prose as _cp
+    opener_name = _cp.short_attack_name(target)
     if char.ndb.combat_target == target and char.id in _loops:
-        char.msg("You are already fighting %s." % target.tier_name())
+        char.msg("You are already fighting %s." % opener_name)
         return
     stop_combat(char)
+    if getattr(char.db, "posture", None) in ("sitting", "resting"):
+        char.db.posture = "standing"
     char.ndb.combat_target = target
     char.ndb.combat_round = 0
     if announce:
-        char.msg("|cYou attack %s!|n" % target.tier_name())
+        char.msg("|cYou attack %s!|n" % opener_name)
         if char.location:
-            char.location.msg_contents("%s attacks %s!" % (char.key, target.tier_name()), exclude=[char])
+            char.location.msg_contents("%s attacks %s!" % (char.key, opener_name), exclude=[char])
     loop = LoopingCall(combat_round, char)
     _loops[char.id] = loop
     loop.start(ROUND_SECONDS, now=False)
@@ -857,11 +861,11 @@ def monster_died(char, target):
     try:
         from world import achievements, reboot_meta
 
-        bonus = reboot_meta.trailblazer_bonus(char, target)
+        bonus = reboot_meta.species_first_kill_bonus(char, target)
         if bonus:
             extra = int(round(xp * bonus))
             xp += extra
-            char.msg("|gTrailblazer's Grace: +%d exp for your first kill of this species this reboot.|n" % extra)
+            char.msg("|gNew species this boot! (+100% XP)|n")
         xm = achievements.xp_mult(char)
         try:
             from world import dm_persona
@@ -1061,12 +1065,14 @@ def regen_tick(now=None, force=False):
 
 def _report_regen(obj, hp_gain, sp_gain):
     try:
-        from world import stat_engine
+        from world import stat_engine, campfire
 
+        warm = campfire.regen_multiplier(obj) > 1.0
         line = stat_engine.regen_line(
             hp_gain, sp_gain,
             int(obj.db.hp or 0), int(obj.db.max_hp or 0),
-            int(obj.db.sp or 0), int(obj.db.max_sp or 0))
+            int(obj.db.sp or 0), int(obj.db.max_sp or 0),
+            campfire_warmth=warm)
         if line:
             obj.msg(line)
     except Exception:
@@ -1096,6 +1102,13 @@ def _regen_one(obj, now):
         amount = stat_engine.hp_regen_amount(obj)
     except Exception:
         amount = max(REGEN_MIN, int(round(mx * REGEN_FRACTION)))
+    try:
+        from world import campfire
+        mult = campfire.regen_multiplier(obj)
+        if mult > 1.0:
+            amount = max(1, int(round(amount * mult)))
+    except Exception:
+        pass
     obj.db.hp = min(mx, hp + amount)
     return int(obj.db.hp) - hp
 
@@ -1192,6 +1205,15 @@ def _load_row(char):
         return "Load: unknown"
 
 
+def _growth_row(char):
+    try:
+        from world import stat_engine
+
+        return stat_engine.growth_line(char)
+    except Exception:
+        return "Age: 0d"
+
+
 def score_text(char):
     ensure_player_stats(char)
     from world import spells, prestige, races as _races
@@ -1247,6 +1269,7 @@ def score_text(char):
             mrow("HP: %d/%d  SP: %d/%d" % (int(char.db.hp), int(char.db.max_hp), int(char.db.sp), int(char.db.max_sp))),
             mrow("Dmg: %d-%d  Wpn:%d  Arm:%d" % (low, high, weapon_bonus(char), armor_reduction(char))),
             mrow(_load_row(char)),
+            mrow(_growth_row(char)),
             mrow("Light: %s" % ("glowing" if spells.light_active(char) else "none")),
             mrow("Food: %s" % ("Full" if full.startswith("Full") else full)),
             mrow("Soul: %s" % soul_str),

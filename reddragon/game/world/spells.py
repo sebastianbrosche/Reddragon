@@ -134,6 +134,13 @@ def regen_sp_one(obj, now=None):
         amount = stat_engine.sp_regen_amount(obj)
     except Exception:
         amount = max(SP_REGEN_MIN, int(round(mx * SP_REGEN_FRACTION)))
+    try:
+        from world import campfire
+        mult = campfire.regen_multiplier(obj)
+        if mult > 1.0:
+            amount = max(1, int(round(amount * mult)))
+    except Exception:
+        pass
     obj.db.sp = min(mx, sp + amount)
     return int(obj.db.sp) - sp
 

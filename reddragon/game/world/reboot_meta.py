@@ -226,6 +226,31 @@ def claim_first_blood(char):
     return True
 
 
+
+
+def species_first_kill_bonus(char, monster):
+    """Species diversity XP bonus: +100% XP on the FIRST kill ONLY of a species this reboot.
+
+    Returns 1.0 on the first kill of a species during the current reboot_id,
+    and 0.0 on the second kill onward. Resets cleanly on server reboot.
+    """
+    try:
+        from world import achievements
+        species = achievements.species_of(monster)
+        rid = reboot_id()
+        data = char.db.reboot_species_kills
+        if not hasattr(data, "get") or data.get("reboot_id") != rid:
+            data = {"reboot_id": rid, "species": []}
+        seen = list(data.get("species") or [])
+        if species in seen:
+            return 0.0
+        seen.append(species)
+        char.db.reboot_species_kills = {"reboot_id": rid, "species": seen}
+        return 1.0
+    except Exception:
+        return 0.0
+
+
 def trailblazer_bonus(char, monster):
     """Bonus XP fraction for the first kill of each species this reboot."""
     if not has_mutator("trailblazers_grace"):

@@ -273,17 +273,29 @@ def fmt_duration(seconds):
 
 def format_summary(char, now=None):
     data = get_summary_rows(char, now)
-    top = "_" * 64
-    bot = "'" + "-" * 62 + "'"
+    top = "_" * 38
+    bot = "'" + "-" * 36 + "'"
+    short_labels = {
+        "Experience per minute": "Exp/min",
+        "Criticals inflicted": "Crits dealt",
+        "Criticals taken": "Crits taken",
+        "Stuns inflicted": "Stuns dealt",
+        "Stuns taken": "Stuns taken",
+        "Dodges performed": "Dodges",
+        "# deaths": "Deaths",
+        "# reincs": "Reincs",
+    }
     lines = [
         "SUMMARY",
         "Login time: %s  Exp Earned: %s" % (fmt_duration(data["login_seconds"]), "{:,}".format(data["session_exp"])),
         top,
-        "|%s|%s|%s|" % ("Combat Category".center(25), "Today's session".center(19), "Total to date".center(16)),
+        "|Today's session   |   Total to date |",
+        "|%-16s|%9s|%9s|" % ("Category", "Session", "Total"),
         bot,
     ]
     for label, s_val, l_val in data["rows"]:
-        lines.append("|%s|%s|%s|" % (label.center(25), "{:,}".format(s_val).center(19), "{:,}".format(l_val).center(16)))
+        sl = short_labels.get(label, label)[:16]
+        lines.append("|%-16s|%9s|%9s|" % (sl, "{:,}".format(s_val), "{:,}".format(l_val)))
     lines.append(bot)
     return "\n".join(lines)
 
@@ -317,21 +329,19 @@ def get_xpwho_rows(online_chars, now=None):
 
 def format_xpwho(online_chars, now=None):
     now = time.time() if now is None else now
-    sep = "+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+="
+    sep = "+=" * 19
     lines = [
-        "         Exp earned over the last 2 hours",
-        "%-16s %11s %12s %12s %12s" % ("Name", "30 Minutes", "60 Minutes", "90 Minutes", "120 Minutes"),
+        "Exp earned over the last 2 hours",
+        "30 Minutes to 120 Minutes",
+        "%-9s %6s %6s %6s %7s" % ("Name", "30m", "60m", "90m", "120m"),
         sep,
     ]
     rows = get_xpwho_rows(online_chars, now)
     for name, b in rows:
-        lines.append("%-16s %11s %12s %12s %12s" % (
-            name[:16], "{:,}".format(b[0]), "{:,}".format(b[1]), "{:,}".format(b[2]), "{:,}".format(b[3])))
-    if not rows:
-        lines.append("No adventurers are online right now.")
+        lines.append("%-9s %6s %6s %6s %7s" % (
+            name[:9], "{:,}".format(b[0]), "{:,}".format(b[1]), "{:,}".format(b[2]), "{:,}".format(b[3])))
     lines.append(sep)
-    left = next_update_seconds(now)
-    lines.append("Next update in %dm%02ds." % (left // 60, left % 60))
+    lines.append("Next update in %s." % fmt_duration(next_update_seconds(now)))
     return "\n".join(lines)
 
 

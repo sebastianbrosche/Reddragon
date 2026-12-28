@@ -263,9 +263,9 @@ class TestWaveCCorpsesAndAchievements(EvenniaTest):
         # Compact 1-line notification, NO ***** banner box!
         self.assertEqual(len(self.msgs), 1)
         notice = self.msgs[0]
-        self.assertIn("[Achievement Unlocked]", notice)
+        self.assertIn("[Achievement]", notice)
         self.assertIn("First Oath of the Silver Dawn", notice)
-        self.assertIn("achievements read", notice)
+        self.assertIn("Type |wach|n to read.", notice)
         self.assertNotIn("*****", notice)
         self.assertNotIn("\n", notice)
 
@@ -298,7 +298,7 @@ class TestWaveCCorpsesAndAchievements(EvenniaTest):
         self.assertFalse(achievements.has(self.other, "first_paladin"))
         self.assertTrue(achievements.has(self.other, "oathbound"))
         self.assertEqual(achievements.ACHIEVEMENTS["oathbound"]["lifespan"], "incarnation")
-        self.assertIn("[Achievement Unlocked]", self.other_msgs[0])
+        self.assertIn("[Achievement]", self.other_msgs[0])
         self.assertIn("Oathbound", self.other_msgs[0])
 
     def test_zero_bureaucrat_form44b_or_illium_in_achievements(self):

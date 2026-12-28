@@ -41,6 +41,7 @@ class Character(DefaultCharacter):
     def msg(self, text=None, from_obj=None, session=None, options=None, **kwargs):
         try:
             from commands.preferences import color_enabled, strip_ansi_markup
+            from world.formatting import apply_mud_green
 
             if not color_enabled(self):
                 if isinstance(text, str):
@@ -50,6 +51,11 @@ class Character(DefaultCharacter):
                 opts = dict(options) if isinstance(options, dict) else {}
                 opts["nocolor"] = True
                 options = opts
+            else:
+                if isinstance(text, str):
+                    text = apply_mud_green(text)
+                elif isinstance(text, tuple) and len(text) >= 1 and isinstance(text[0], str):
+                    text = (apply_mud_green(text[0]),) + text[1:]
         except Exception:
             pass
         return super().msg(text=text, from_obj=from_obj, session=session, options=options, **kwargs)
@@ -111,9 +117,17 @@ class Character(DefaultCharacter):
         destination.msg_contents((text, {"type": move_type}), exclude=(self,), from_obj=self)
 
     def at_post_puppet(self, **kwargs):
-        # Character creation passes Limbo as the location, which overrides
-        # at_object_creation. Move anyone still standing in Limbo into the
-        # Adventurer Guild the first time they enter the game.
+        # Fresh Unchosen characters begin in the Hall of Races instead of Limbo.
+        try:
+            from world import races as R
+
+            R.ensure_race(self)
+            if R.is_unchosen(self):
+                hall = R.ensure_hall_of_races()
+                if hall and (not self.location or self.location.key == "Limbo" or self.location == adventurer_guild_start()):
+                    self.location = hall
+        except Exception:
+            pass
         room = adventurer_guild_start()
         if room and self.location and self.location.key == "Limbo":
             self.location = room
@@ -134,7 +148,7 @@ class Character(DefaultCharacter):
             R.ensure_race(self)
             if R.is_unchosen(self) and not getattr(self.ndb, "_race_prompt_shown", False):
                 self.ndb._race_prompt_shown = True
-                self.msg(R.format_race_creation_prompt())
+                self.msg(R.format_race_creation_prompt(self))
         except Exception:
             pass
 

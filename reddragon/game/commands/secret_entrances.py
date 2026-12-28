@@ -1,5 +1,5 @@
 """
-Commands for Rogue/Assassin Shadow Eye and Shifting Secret Entrances (Wave F).
+Commands for Rogue/Assassin Shadow Eye, Room Search, and Shifting Secret Entrances (Wave F + G).
 """
 
 from evennia.commands.command import Command
@@ -42,7 +42,7 @@ class CmdShadowEye(Command):
 
 class CmdSearchSecret(Command):
     """
-    Search the room for hidden seams, traps, or shifting secret entrances.
+    Search the room for full details, hidden seams, traps, or shifting secret entrances.
 
     Usage:
       search
@@ -60,14 +60,18 @@ class CmdSearchSecret(Command):
         if not room:
             caller.msg("You are nowhere.")
             return
+        from typeclasses.rooms import full_room_desc
+        lines = [full_room_desc(room, caller)]
         if secret_entrances.has_shadow_eye(caller):
-            line = secret_entrances.shadow_eye_room_line(room, caller)
-            if line:
-                caller.msg(line)
-                return
-            caller.msg("You search the stonework carefully, but find no secret doorway here.")
-            return
-        caller.msg("You check the walls and floor, finding nothing unusual.")
+            se_line = secret_entrances.shadow_eye_room_line(room, caller)
+            if se_line:
+                if se_line not in lines[0]:
+                    lines.append(se_line)
+            else:
+                lines.append("You search the stonework carefully, but find no secret doorway here.")
+        else:
+            lines.append("You check the walls and floor carefully for anything out of place.")
+        caller.msg("\n".join(lines))
 
 
 class CmdRevealEntrance(Command):

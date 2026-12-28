@@ -1,9 +1,8 @@
 """
 Look command for HOLM, with Islands of Myth style shortcuts.
 
-look, l, la, look at <target> and la <target> all work. A leading "at" is
-stripped. Targets match by exact name, alias, or word prefixes, so
-"exp plaque" finds "experience plaque" and "achman" finds "Achman the Judge".
+look, l, look at <target>, examine room, look closely, l detail, and look <race>
+all work cleanly on mobile portrait screens.
 """
 
 import re
@@ -58,12 +57,7 @@ def _word_prefix_match(query_words, name):
 
 
 def find_target(caller, args):
-    """Return (object, error_message). error_message is set when not found or ambiguous.
-
-    Uses the shared resolver (commands/targeting.py): articles, ordinals such as
-    '2nd staff', inventory plus room. Several matching game items resolve to the
-    first one, like Islands of Myth; other ambiguous targets still list matches.
-    """
+    """Return (object, error_message). error_message is set when not found or ambiguous."""
     from commands.targeting import match_candidates, parse_query, visible_candidates
     from typeclasses.items import is_game_item
 
@@ -98,32 +92,79 @@ class CmdReddragonLook(CmdLook):
     Usage:
       look
       look <target>
-      look at <target>
-      la <target>
-      l
+      look <race>        (in Hall of Races, or inspect any race statue)
+      examine room       (full room lore and skill reveals)
+      look closely       (same as examine room)
+      l detail           (same as examine room)
     """
 
     key = "look"
-    aliases = ["l", "ls", "examine", "ex"]  # la belongs to the character sheet command (commands/stats_commands.py)
+    aliases = ["l", "ls", "examine", "ex"]
     locks = "cmd:all()"
 
     def func(self):
         caller = self.caller
+        cmd_low = (self.cmdstring or "look").lower()
         args, used_at = _strip_at(self.args)
-        if self.cmdstring.lower() == "la" and not self.args.strip():
+        if cmd_low == "la" and not self.args.strip():
             used_at = False
+        arg_low = args.lower()
+
+        # Full room inspection: examine room, ex room, look closely, l detail, examine (with no args)
+        wants_detail = (
+            (cmd_low in ("examine", "ex") and arg_low in ("", "room", "here", "around", "closely", "detail", "details"))
+            or arg_low in ("room", "closely", "detail", "details")
+        )
+        if wants_detail:
+            room = caller.location
+            if not room:
+                caller.msg("You have no location to examine!")
+                return
+            from typeclasses.rooms import full_room_desc
+            desc = full_room_desc(room, caller)
+            try:
+                from world import sensory_geometry
+                hints = sensory_geometry.room_geometry_hint(room)
+                if hints:
+                    desc = "%s\n%s" % (desc, "\n".join(hints))
+            except Exception:
+                pass
+            caller.msg(text=(desc, {"type": "look"}))
+            return
+
         if not args:
             target = caller.location
             if not target:
                 caller.msg("You have no location to look at!")
                 return
         else:
+            # In Hall of Races, 'look <race>' inspects the race statue qualitatively.
+            in_hall = bool(caller.location and caller.location.tags.has("hall_of_races", category="holm_id"))
+            if in_hall:
+                try:
+                    from world import races as R
+                    race = R.find_race(args)
+                    if race:
+                        caller.msg(R.format_qualitative_race_sheet(caller, race))
+                        return
+                except Exception:
+                    pass
+
             target, error = find_target(caller, args)
             if error:
                 caller.msg(error)
                 return
             if not target:
-                if used_at or self.cmdstring.lower() == "la":
+                # Fallback: allow 'look <race>' anywhere if no object in room matches.
+                try:
+                    from world import races as R
+                    race = R.find_race(args)
+                    if race:
+                        caller.msg(R.format_qualitative_race_sheet(caller, race))
+                        return
+                except Exception:
+                    pass
+                if used_at or cmd_low == "la":
                     caller.msg("There is no at %s here." % args)
                 else:
                     caller.msg("There is no %s here." % args)
@@ -132,4 +173,12 @@ class CmdReddragonLook(CmdLook):
             desc = caller.at_look(target)
         except Exception:
             desc = target.return_appearance(caller)
-        self.msg(text=(desc, {"type": "look"}))
+        if target == caller.location:
+            try:
+                from world import sensory_geometry
+                hints = sensory_geometry.room_geometry_hint(target)
+                if hints:
+                    desc = "%s\n%s" % (desc, "\n".join(hints))
+            except Exception:
+                pass
+        caller.msg(text=(desc, {"type": "look"}))

@@ -469,21 +469,24 @@ def _player_attacks(char, target, s, room_out=None):
             geo_crit_bonus = geo.crit_bonus
     except Exception:
         pass
+    from world import combat_prose
+    short_name = combat_prose.short_combat_name(target)
+    w_cat = combat_prose.weapon_category(char)
     for _ in range(swings):
         if not is_monster(target) or int(target.db.hp or 0) <= 0:
             break
         roll = random.random()
         if roll < max(0.03, 0.08 - hit_bonus * 0.5):
-            miss_pair = random.choice(MISS_LINES)
-            lines.append(miss_pair[1].format(A="You", D=target.tier_name()))
+            p_miss, r_miss = combat_prose.format_player_miss(target, attacker_name=char.key)
+            lines.append(p_miss)
             if room_out is not None:
-                room_out.append(miss_pair[0].format(A=char.key, D=target.tier_name()))
+                room_out.append(r_miss)
             continue
         if roll < max(0.06, 0.18 - hit_bonus):
             dodge_pair = random.choice(DODGE_LINES)
-            lines.append(dodge_pair[0].format(A="you", D=target.tier_name().capitalize()))
+            lines.append(dodge_pair[0].format(A="you", D=short_name.capitalize()))
             if room_out is not None:
-                room_out.append(dodge_pair[0].format(A=char.key, D=target.tier_name().capitalize()))
+                room_out.append(dodge_pair[0].format(A=char.key, D=short_name.capitalize()))
             continue
         apostasy_mult = 1.0
         extra_crit_chance = 0.0
@@ -526,20 +529,23 @@ def _player_attacks(char, target, s, room_out=None):
                 pass
             dmg = max(1, int(round(dmg * crit_m)))
         dmg, res_pct = apply_darwin_resistance(target, dmg, dmg_type)
-        verb = _verb_for(PLAYER_HIT_VERBS, dmg, low, high * 2)
+        verb = combat_prose.pick_player_verb(char, dmg, category=w_cat)
         part = random.choice(BODY_PARTS)
         target.db.hp = int(target.db.hp) - dmg
         hits += 1
-        line = _hit_line("You", target.tier_name(), verb, part, dmg, int(target.db.max_hp), s, crit)
+        line = _hit_line("You", short_name, verb, part, dmg, int(target.db.max_hp), s, crit)
+        hint = combat_prose.vulnerability_hint(target, dmg, category=w_cat, part=part)
+        if hint:
+            line += " " + hint
         if res_pct > 0:
             note = adaptation_notice(
                 char, target, dmg_type,
-                " |yIts scarred hide has adapted against %s blows! (%d%% resisted)|n" % (dmg_type, res_pct))
+                " |cIts scarred hide resists %s (%d%%).|n" % (dmg_type, res_pct))
             if note:
                 line += note
         best = int(char.db.best_hit or 0)
         if dmg > best and best > 0:
-            line += " You feel like you have scored a new best hit!"
+            line += " New best hit!"
         if dmg > best:
             char.db.best_hit = dmg
         if cleaved:
@@ -549,7 +555,8 @@ def _player_attacks(char, target, s, room_out=None):
             lines.append(ws_notice)
         lines.append(line)
         if room_out is not None:
-            rline = "%s %s %s in the %s." % (char.key, verb, target.tier_name(), part)
+            rverb = combat_prose.third_person_verb(verb)
+            rline = "%s %s %s in the %s." % (char.key, rverb, short_name, part)
             if crit:
                 rline += " %s scores a CRITICAL hit!" % char.key
             if cleaved:
@@ -585,23 +592,25 @@ def _monster_attacks(char, target, s, room_out=None):
         swings = 1
     else:
         swings = random.choice([1, 1, 2])
-    name = target.tier_name().capitalize()
+    from world import combat_prose
+    short_name = combat_prose.short_combat_name(target)
+    name = short_name.capitalize()
     verb_pref = target.db.attack_verb
     for _ in range(swings):
         if int(char.db.hp) <= 0:
             break
         roll = random.random()
         if roll < 0.15:
-            miss_pair = random.choice(MISS_LINES)
-            lines.append(miss_pair[0].format(A=name, D="you"))
+            p_miss, r_miss = combat_prose.format_monster_miss(target, defender_name=char.key)
+            lines.append(p_miss)
             if room_out is not None:
-                room_out.append(miss_pair[0].format(A=name, D=char.key))
+                room_out.append(r_miss)
             continue
         if roll < 0.28 + extra_dodge + _ach_dodge(char):
             dodge_pair = random.choice(DODGE_LINES)
-            lines.append(dodge_pair[1].format(A=target.tier_name(), D="You"))
+            lines.append(dodge_pair[1].format(A=short_name, D="You"))
             if room_out is not None:
-                room_out.append(dodge_pair[0].format(A=target.tier_name(), D=char.key))
+                room_out.append(dodge_pair[0].format(A=short_name, D=char.key))
             try:
                 from world import player_stats
                 player_stats.record_dodge(char)
@@ -611,9 +620,9 @@ def _monster_attacks(char, target, s, room_out=None):
                 prestige.practice(char, "dodge")
             continue
         if parry and random.random() < parry:
-            lines.append("You parry %s's attack and turn the blow aside." % target.tier_name())
+            lines.append("You parry %s's attack and turn it aside." % short_name)
             if room_out is not None:
-                room_out.append("%s parries %s's attack and turns the blow aside." % (char.key, target.tier_name()))
+                room_out.append("%s parries %s's attack." % (char.key, short_name))
             prestige.practice(char, "parry")
             continue
         coag_bonus = 0
@@ -702,17 +711,19 @@ def _combat_round(char):
     dead = int(target.db.hp) <= 0
     m_lines, m_hits = ([], 0) if dead else _monster_attacks(char, target, s, room_out=room_lines)
 
-    out = ["\n|c--------|| New Round ||--------|n"]
+    from world import combat_prose
+    short_name = combat_prose.short_combat_name(target)
+    out = ["\n|c---|| New Round ||---|n"]
     if s.get("silent"):
         if p_hits:
-            out.append("You hit %s %d time%s." % (target.tier_name(), p_hits, "" if p_hits == 1 else "s"))
+            out.append("You hit %s %d time%s." % (short_name, p_hits, "" if p_hits == 1 else "s"))
         else:
-            out.append("You miss %s." % target.tier_name())
+            out.append("You miss %s." % short_name)
         if not dead:
             if m_hits:
-                out.append("%s hits You %d time%s." % (target.tier_name().capitalize(), m_hits, "" if m_hits == 1 else "s"))
+                out.append("%s hits you %d time%s." % (short_name.capitalize(), m_hits, "" if m_hits == 1 else "s"))
             else:
-                out.append("%s misses You." % target.tier_name().capitalize())
+                out.append("%s misses you." % short_name.capitalize())
     else:
         out.extend(p_lines)
         out.extend(m_lines)
@@ -1066,12 +1077,69 @@ def coins_short(char):
 
 def score_text(char):
     ensure_player_stats(char)
-    from world import spells
+    from world import spells, prestige, races as _races
+    from world.formatting import screen_width
 
     spells.ensure_sp(char)
+    prestige.ensure(char)
     level = int(char.db.level)
     need = xp_to_next(level)
-    width = 76
+    low, high = player_damage_range(char)
+    _race_label = _races.current_race(char)
+    full = fullness_text(char) or "Hungry"
+    soul_str = "Balanced (0)"
+    try:
+        from world import ecosystem
+        soul_str = ecosystem.soul_text(char)
+    except Exception:
+        pass
+    blood_str = "0%"
+    patron_str = "None"
+    try:
+        from world import blood_bar, pantheon
+        blood_str = blood_bar.blood_label(char)
+        pg = pantheon.primary_god(char)
+        if pg:
+            patron_str = "%s (%d)" % (pantheon.DEITIES[pg]["short"], pantheon.devotion(char, pg))
+            if pantheon.secret_gods(char):
+                patron_str += " +%d" % len(pantheon.secret_gods(char))
+    except Exception:
+        pass
+
+    sw = screen_width(char)
+    if sw < 64:
+        inner = max(30, sw - 2)
+        bar = "+" + "-" * inner + "+"
+
+        def mrow(text):
+            t = (" " + str(text))[:inner]
+            return "|" + t + " " * max(0, inner - len(t)) + "|"
+
+        lines = [
+            bar,
+            mrow("%s" % char.key),
+            mrow("Race: %s" % _race_label),
+            mrow("Class: %s  Lvl %d" % (prestige.char_class(char), level)),
+        ]
+        if prestige.prestige_rank(char):
+            lines.append(mrow("Prestige: %s" % prestige.prestige_label(char)))
+        lines.extend([
+            mrow("XP: %d / %d (need %d)" % (int(char.db.xp), need, max(0, need - int(char.db.xp)))),
+            mrow("Kills: %d  Coins: %s" % (int(char.db.kills), coins_short(char))),
+            bar,
+            mrow("HP: %d/%d  SP: %d/%d" % (int(char.db.hp), int(char.db.max_hp), int(char.db.sp), int(char.db.max_sp))),
+            mrow("Dmg: %d-%d  Wpn:%d  Arm:%d" % (low, high, weapon_bonus(char), armor_reduction(char))),
+            mrow("Light: %s" % ("glowing" if spells.light_active(char) else "none")),
+            mrow("Food: %s" % ("Full" if full.startswith("Full") else full)),
+            mrow("Soul: %s" % soul_str),
+            mrow("Blood: %s  God: %s" % (blood_str, patron_str)),
+        ])
+        if prestige.legacies(char):
+            lines.append(mrow("Legacy: %s" % prestige.legacy_summary(char)))
+        lines.append(bar)
+        return "\n".join(lines)
+
+    width = min(76, sw - 4)
     bar = "," + "-" * width + "."
     mid = "||" + "-" * width + "||"
 
@@ -1084,12 +1152,6 @@ def score_text(char):
             text = text + " " * max(0, width - len(text))
         return "||" + text[:width] + "||"
 
-    low, high = player_damage_range(char)
-    from world import prestige
-
-    prestige.ensure(char)
-    from world import races as _races
-    _race_label = _races.current_race(char)
     lines = [bar,
              row("%s the Adventurer" % char.key, "Race           :  %s" % _race_label),
              row("Class          :  %s" % prestige.char_class(char),
@@ -1103,28 +1165,9 @@ def score_text(char):
                  "Damage         :  %d to %d" % (low, high)),
              row("Spell Points   :  %d (%d)" % (int(char.db.sp), int(char.db.max_sp)),
                  "Arcane light   :  %s" % ("glowing" if spells.light_active(char) else "none")),
-             row("Weapon bonus   :  %d" % weapon_bonus(char), "Armor absorb   :  %d" % armor_reduction(char))]
-    full = fullness_text(char) or "Hungry"
-    soul_str = "Balanced (0)"
-    try:
-        from world import ecosystem
-        soul_str = ecosystem.soul_text(char)
-    except Exception:
-        pass
-    lines.append(row("Fullness       :  %s" % full, "Soul           :  %s" % soul_str))
-    blood_str = "0%"
-    patron_str = "None"
-    try:
-        from world import blood_bar, pantheon
-        blood_str = blood_bar.blood_label(char)
-        pg = pantheon.primary_god(char)
-        if pg:
-            patron_str = "%s (%d)" % (pantheon.DEITIES[pg]["short"], pantheon.devotion(char, pg))
-            if pantheon.secret_gods(char):
-                patron_str += " +%d secret" % len(pantheon.secret_gods(char))
-    except Exception:
-        pass
-    lines.append(row("Blood Bar      :  %s" % blood_str, "Patron Deity   :  %s" % patron_str))
+             row("Weapon bonus   :  %d" % weapon_bonus(char), "Armor absorb   :  %d" % armor_reduction(char)),
+             row("Fullness       :  %s" % full, "Soul           :  %s" % soul_str),
+             row("Blood Bar      :  %s" % blood_str, "Patron Deity   :  %s" % patron_str)]
     if prestige.legacies(char):
         lines.append(row("Legacies       :  %s" % prestige.legacy_summary(char)))
     lines.append("'" + "-" * width + "'")

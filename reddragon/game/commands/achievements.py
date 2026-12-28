@@ -1,13 +1,15 @@
 """
 Achievement and Reboot Meta commands for HOLM (Valenholm).
 
-  achievements                      list Reboot, Incarnation and Legendary achievements
-  achievements read <name or #>     read the full Sovereign decree for an unlocked feat
-  achievements equip <name>         equip a permanent Legendary Boon (at most 2)
-  achievements unequip <name>       unequip a Legendary Boon
+  ach / ar                          read newest unread decree, or list unlocked decrees
+  ach list                          compact 38-column numbered list of unlocked decrees
+  ach <number>                      read unlocked decree #<number>
+  ach read <name or #>              read decree by title or number
+  ach equip <name>                  equip a permanent Legendary Boon (at most 2)
+  ach unequip <name>                unequip a Legendary Boon
+  ach full                          full checklist of Reboot, Incarnation and Legendary feats
   snark quiet / snark on            toggle compact herald mode
   meta                              show the Reboot Meta: phase, age, mutator rumours
-  meta rotate                       builders: start a fresh reboot meta
 """
 
 from evennia.commands.command import Command
@@ -26,17 +28,20 @@ def _is_builder(caller):
 
 class CmdAchievements(Command):
     """
-    Show your achievements, read Sovereign decrees, and manage Legendary Boons.
+    Read Sovereign decrees quickly with 'ach', or browse and equip Legendary Boons.
 
     Usage:
-      achievements
-      achievements read <name or number>
-      achievements equip <legendary achievement>
-      achievements unequip <legendary achievement>
+      ach
+      ach list
+      ach <number>
+      ach read <name or number>
+      ach full
+      ach equip <legendary achievement>
+      ach unequip <legendary achievement>
     """
 
-    key = "achievements"
-    aliases = ["ach", "boons", "titles", "achievement"]
+    key = "ach"
+    aliases = ["ar", "achievements", "achievement", "boons", "titles"]
     locks = "cmd:all()"
     help_category = "Character"
 
@@ -44,34 +49,52 @@ class CmdAchievements(Command):
         caller = self.caller
         args = self.args.strip()
         if not args:
-            caller.msg(A.achievements_text(caller))
+            decree = A.pop_unread_decree(caller)
+            if decree:
+                caller.msg(decree)
+                return
+            caller.msg(A.compact_achievements_list(caller))
             return
+
+        if args.isdigit():
+            caller.msg(A.read_decree_text(caller, args))
+            return
+
         parts = args.split(None, 1)
         verb = parts[0].lower()
         rest = parts[1].strip() if len(parts) > 1 else ""
 
+        if verb in ("list", "ls"):
+            caller.msg(A.compact_achievements_list(caller))
+            return
+        if verb in ("full", "all"):
+            caller.msg(A.achievements_text(caller))
+            return
         if verb in ("read", "decree", "show", "view"):
             caller.msg(A.read_decree_text(caller, rest))
             return
 
         if verb not in ("equip", "unequip"):
+            # Allow 'ach <title>' directly as shorthand for reading by title.
+            if A.find_achievement(args):
+                caller.msg(A.read_decree_text(caller, args))
+                return
             caller.msg(
-                "Usage: achievements, achievements read <name or number>, "
-                "achievements equip <name>, achievements unequip <name>."
+                "Usage: ach, ach list, ach <#>, ach read <name>, ach equip <name>."
             )
             return
 
         slug = A.find_achievement(rest)
         if not slug:
-            caller.msg("Which Legendary achievement? Try: achievements equip first oath of the silver dawn")
+            caller.msg("Which Legendary achievement? Try: ach equip first oath of the silver dawn")
             return
         spec = A.ACHIEVEMENTS[slug]
         if spec["lifespan"] != "legendary":
-            caller.msg("%s is a temporary %s achievement. Only permanent Legendary Boons use the equip slots." % (
+            caller.msg("%s is a temporary %s achievement. Only permanent Legendary Boons use equip slots." % (
                 spec["name"], A.LIFESPAN_LABEL[spec["lifespan"]].lower()))
             return
         if slug not in A.legendary_earned(caller):
-            caller.msg("You have not earned %s yet. How to earn it: %s" % (spec["name"], spec["how"]))
+            caller.msg("You have not earned %s yet. How: %s" % (spec["name"], spec["how"]))
             return
         allowed, why = A.boon_swap_check(caller)
         if not allowed:
@@ -83,7 +106,7 @@ class CmdAchievements(Command):
                 caller.msg("%s is already equipped." % spec["name"])
                 return
             if len(eq) >= A.LEGENDARY_SLOTS:
-                caller.msg("Both Legendary Boon slots are full (%s). Unequip one first: achievements unequip <name>" % (
+                caller.msg("Both Legendary Boon slots are full (%s). Unequip one first: ach unequip <name>" % (
                     ", ".join(A.ACHIEVEMENTS[s]["name"] for s in eq)))
                 return
             eq.append(slug)
@@ -119,19 +142,19 @@ class CmdSnark(Command):
         arg = self.args.strip().lower()
         if arg in ("quiet", "off", "short"):
             caller.db.snark_quiet = True
-            caller.msg("Achievement alerts set to compact mode. Use 'achievements read <name>' anytime for full decrees.")
-        elif arg in ("on", "full", "loud"):
+            caller.msg("Achievement herald set to quiet mode.")
+            return
+        if arg in ("on", "loud", "full"):
             caller.db.snark_quiet = False
-            caller.msg("Achievement alerts stay compact by default. Use 'achievements read <name>' anytime for full decrees.")
-        else:
-            mode = "quiet" if A.quiet(caller) else "standard"
-            caller.msg("Achievement alert mode is %s. Use 'achievements read <name>' to read any Sovereign decree." % mode)
+            caller.msg("Achievement herald set to full mode.")
+            return
+        mode = "quiet" if getattr(caller.db, "snark_quiet", False) else "full"
+        caller.msg("Achievement herald is currently %s. Use: snark on | snark quiet." % mode)
 
 
 class CmdMeta(Command):
     """
-    Show the current Reboot Meta: how long this reboot has run, its phase,
-    and rumours of this reboot's world mutators.
+    View the current Reboot Meta: phase, age, and mutator rumours.
 
     Usage:
       meta

@@ -1,5 +1,5 @@
 """
-Commands for Infrared Weak-Spot Scanning and Aimed Strikes (Wave F).
+Commands for Room Scan, Infrared Weak-Spot Scanning, and Aimed Strikes (Wave F + G).
 """
 
 from evennia.commands.command import Command
@@ -36,9 +36,11 @@ class CmdAimWeakspot(Command):
 
 class CmdScanWeakspot(Command):
     """
-    Scan a monster with Infrared + Witch/Psychic sight to reveal overheated weak spots.
+    Scan the room for full details and clues, or scan a monster for overheated weak spots.
 
     Usage:
+      scan
+      scan room
       scan <monster>
       weakspot <monster>
     """
@@ -50,8 +52,17 @@ class CmdScanWeakspot(Command):
 
     def func(self):
         arg = (self.args or "").strip()
-        if not arg:
-            self.caller.msg("Scan whom? Usage: scan <monster>")
+        if not arg or arg.lower() in ("room", "here", "around"):
+            room = self.caller.location
+            if not room:
+                self.caller.msg("You have no location to scan.")
+                return
+            from typeclasses.rooms import full_room_desc
+            lines = [full_room_desc(room, self.caller)]
+            chars = room.get_display_characters(self.caller)
+            if chars:
+                lines.append(chars)
+            self.caller.msg("\n".join(lines))
             return
         target = self.caller.search(arg, location=self.caller.location)
         if not target:

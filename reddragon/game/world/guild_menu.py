@@ -27,7 +27,7 @@ No em dashes or en dashes.
 
 import textwrap
 
-RULE = "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-="
+RULE = "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
 MAX_GUILD_LEVEL = 20
 GUILD_LEVEL_GATE = 3
 ID_FEE_BRONZE = 5000  # 50 silver, the classic "costs 50k" guild item identification

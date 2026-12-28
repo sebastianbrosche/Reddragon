@@ -405,26 +405,138 @@ def roll_quality(rolled):
     return sum(vals) / float(len(vals))
 
 
-def format_roll(race, rolled, pcts=None, title=None):
-    lines = [title or ("Stat roll for %s %s" % ("an" if race["name"][0] in "AEIOU" else "a", race["name"]))]
-    lines.append("  Stat          Roll   Race base   Roll vs race   vs normal (10)")
-    lines.append("  " + "-" * 62)
+def qualitative_stat_phrase(stat_key, value):
+    """Describe a race baseline stat qualitatively with zero raw numbers."""
+    name = STAT_NAMES.get(stat_key, stat_key).lower()
+    v = int(value)
+    if v >= 15:
+        return "extraordinarily high %s" % name
+    if v >= 13:
+        return "formidable %s" % name
+    if v >= 11:
+        return "naturally high %s" % name
+    if v == 10:
+        return "balanced %s" % name
+    if v >= 8:
+        return "modest %s" % name
+    if v >= 6:
+        return "low %s" % name
+    return "very low %s" % name
+
+
+def _join_phrases(items):
+    if not items:
+        return ""
+    if len(items) == 1:
+        return items[0]
+    if len(items) == 2:
+        return "%s and %s" % (items[0], items[1])
+    return ", ".join(items[:-1]) + ", and " + items[-1]
+
+
+def qualitative_race_description(race):
+    """
+    Islands of Myth style qualitative trait sentence with ZERO raw stat numbers.
+    """
+    stats = race["stats"]
+    highs = [(s, int(stats[s])) for s in STATS if int(stats[s]) > NORMAL]
+    lows = [(s, int(stats[s])) for s in STATS if int(stats[s]) < NORMAL]
+    highs.sort(key=lambda x: -x[1])
+    lows.sort(key=lambda x: x[1])
+    if not highs and not lows:
+        return "Balanced across every attribute, with no sharp extremes."
+    parts = []
+    if highs:
+        top_txt = _join_phrases([qualitative_stat_phrase(s, v) for s, v in highs[:3]])
+        parts.append("Known for %s" % top_txt)
+    if lows:
+        low_txt = _join_phrases([qualitative_stat_phrase(s, v) for s, v in lows[:2]])
+        if parts:
+            parts.append("offset by %s" % low_txt)
+        else:
+            parts.append("Marked by %s" % low_txt)
+    return ", ".join(parts) + "."
+
+
+def format_qualitative_race_sheet(char, race):
+    """
+    Clean 38-column qualitative race inspection sheet for 'look <race>' and 'race <race>'.
+    Contains ZERO raw stat numbers (+4, -3, 10, etc.).
+    """
+    from world.formatting import divider, screen_width, wrap_plain
+
+    w = screen_width(char)
+    enr = enriched(race["name"])
+    title = race["name"] + (" (quest)" if race["quest_only"] else "")
+    lines = ["|c%s|n" % title, divider(char)]
+    lines.extend(wrap_plain(qualitative_race_description(race), width=w))
+    lore = (enr.get("description") if enr else None) or race.get("traits") or ""
+    if lore:
+        lines.append("")
+        lines.extend(wrap_plain(lore, width=w))
+    lines.append("")
+    lines.extend(wrap_plain("Special: %s" % race["special"], width=w))
+    if enr and isinstance(enr.get("perk"), dict) and enr["perk"].get("name"):
+        perk = enr["perk"]
+        lines.extend(wrap_plain("Perk: %s (%s)" % (perk.get("name", ""), perk.get("summary", "")), width=w))
+    if race["best_guilds"]:
+        fits = ", ".join(race["best_guilds"])
+    elif race["good_guilds"]:
+        fits = ", ".join(race["good_guilds"])
+    else:
+        fits = "any path"
+    lines.extend(wrap_plain("Guild fits: %s" % fits, width=w))
+    if race["quest_only"]:
+        unlocked = can_pick(char, race)
+        status = "Unlocked." if unlocked else "Locked."
+        lines.extend(wrap_plain("Unlock: %s %s" % (race["unlock_hint"], status), width=w))
+    lines.append(divider(char))
+    lines.append("Choose: |wpick %s|n" % race["name"].lower())
+    return "\n".join(lines)
+
+
+def ensure_hall_of_races():
+    """Find or create the Hall of Races room for fresh Unchosen characters."""
+    from evennia.utils.create import create_object
+    from evennia.utils.search import search_object_by_tag
+
+    found = search_object_by_tag(key="hall_of_races", category="holm_id")
+    if found:
+        return found[0]
+    room = create_object("typeclasses.rooms.Room", key="Hall of Races")
+    room.tags.add("hall_of_races", category="holm_id")
+    room.db.short_desc = (
+        "Tall marble pedestals ring this quiet hall, each holding a carved statue of a mortal race."
+    )
+    starters = ", ".join(r["name"] for r in ordered_starter_races())
+    room.db.desc = (
+        "Tall marble pedestals ring this quiet hall, each holding a carved statue of a mortal race. "
+        "Soft lantern light gleams across the plinths: %s. "
+        "Type 'look <race>' to study a statue's nature, or 'pick <race>' to take its form."
+        % starters
+    )
+    return room
+
+
+def format_roll(race, rolled, pcts=None, title=None, char=None):
+    """Render a compact 38-column stat roll table that never wraps on a phone."""
+    from world.formatting import divider, screen_width
+
+    w = screen_width(char)
+    art = "an" if race["name"][0] in "AEIOU" else "a"
+    hdr = title or ("Roll: %s %s" % (art, race["name"]))
+    bar = divider(char, width=w)
+    lines = ["|c%s|n" % hdr[:w], "Stat  Val Base  Roll  vs10", bar]
     for s in STATS:
         base = int(race["stats"][s])
         val = int(rolled[s])
         vr = pcts[s] if pcts and s in pcts else pct_vs(val, base)
         vn = pct_vs(val, NORMAL)
-        lines.append("  %-4s %-13s %3d      %3d        %8s       %8s" % (
-            s, STAT_NAMES[s], val, base, _plain_pct(vr), _plain_pct(vn)))
+        lines.append("%-4s %4d %4d %5s %5s" % (s, val, base, _plain_pct(vr), _plain_pct(vn)))
     avg = roll_quality(rolled)
-    lines.append("  " + "-" * 62)
-    if avg > 0:
-        summary = "%s above normal on average" % _plain_pct(int(round(avg)))
-    elif avg < 0:
-        summary = "%s below normal on average" % _plain_pct(int(round(avg)))
-    else:
-        summary = "exactly normal on average"
-    lines.append("  Overall: %s (total %d across 6 stats)." % (summary, sum(int(rolled[s]) for s in STATS)))
+    total = sum(int(rolled[s]) for s in STATS)
+    lines.append(bar)
+    lines.append("Avg: %s vs 10 (total %d)" % (_plain_pct(int(round(avg))), total))
     return "\n".join(lines)
 
 
@@ -440,27 +552,31 @@ def enriched(race_name):
 
 
 def format_stats(char):
+    """Render a compact 38-column character race and stat sheet."""
+    from world.formatting import divider, screen_width
+
     ensure_race(char)
     race_name = current_race(char)
     stats = current_stats(char)
     race = RACES.get(race_name.lower())
     enr = enriched(race_name)
-    if enr and enr.get("height_cm") and enr.get("weight_kg"):
-        lines = ["Race: %s (%d cm, %d kg)" % (race_name, int(enr["height_cm"]), int(enr["weight_kg"]))]
-    else:
-        lines = ["Race: %s" % race_name]
+    w = screen_width(char)
+    bar = divider(char, width=w)
+    lines = ["|cRace: %s|n" % race_name]
     if enr and isinstance(enr.get("perk"), dict) and enr["perk"].get("name"):
-        lines.append("  Perk: %s (%s)" % (enr["perk"]["name"], enr["perk"].get("summary", "")))
+        lines.append("Perk: %s" % enr["perk"]["name"])
     if is_unchosen_race(race_name):
-        lines.append("You have not chosen a race yet (neutral baseline of 10 in every stat).")
-        lines.append("Pick a race and roll your stats with: race <name> or race <number>   (type races to see them)")
+        lines.append("No race chosen yet.")
+        lines.append("Use |wlook <race>|n or |wpick <race>|n.")
+    lines.append("Stat  Val Base  vs10")
+    lines.append(bar)
     for s in STATS:
         base = int(race["stats"][s]) if race else NORMAL
         vn = pct_vs(stats[s], NORMAL)
-        lines.append("  %-4s %-13s %3d   (race base %2d)   %6s vs normal" % (
-            s, STAT_NAMES[s], stats[s], base, _plain_pct(vn)))
+        lines.append("%-4s %4d %4d %5s" % (s, stats[s], base, _plain_pct(vn)))
     avg = roll_quality(stats)
-    lines.append("  Overall: %s vs normal on average." % _plain_pct(int(round(avg))))
+    lines.append(bar)
+    lines.append("Overall: %s vs normal" % _plain_pct(int(round(avg))))
     return "\n".join(lines)
 
 
@@ -489,8 +605,6 @@ def apply_pools(char):
     level = int(char.db.level or 1)
     base_hp = combat.BASE_MAX_HP + combat.HP_PER_LEVEL * (level - 1)
     base_sp = spells.max_sp_for_level(level)
-    # Reincarnation recomputes max HP/SP from level, which already drops the old
-    # race bonus. Do not subtract it a second time in that case.
     if old_hp_bonus and int(char.db.max_hp) == base_hp:
         old_hp_bonus = 0
     if old_sp_bonus and int(char.db.max_sp) == base_sp:
@@ -518,34 +632,23 @@ def reset_to_ghost(char, reason="reincarnation"):
     char.db.sp = int(char.db.max_sp)
 
 
-def _short_stat_summary(race):
-    diffs = [(s, int(race["stats"][s]) - NORMAL) for s in STATS if int(race["stats"][s]) != NORMAL]
-    if not diffs:
-        return "balanced (10 all)"
-    diffs.sort(key=lambda x: -abs(x[1]))
-    parts = ["%s %+d" % (k, v) for k, v in diffs[:3]]
-    return ", ".join(parts)
+def format_race_creation_prompt(char=None):
+    """
+    Return a clean 38-column Hall of Races guide with ZERO raw stat numbers.
+    """
+    from world.formatting import divider
 
-
-def format_race_creation_prompt():
-    """Return a concise numbered race selection guide shown on new character creation."""
     starters = ordered_starter_races()
+    bar = divider(char)
     lines = [
-        "|c=== Choose Your Race ===|n",
-        "Pick one of HOLM's %d starter races to roll your starting stats:" % len(starters),
+        "|cHall of Races|n",
+        bar,
+        "Study a statue: |wlook <race>|n",
+        "Choose a form:  |wpick <race>|n",
+        bar,
     ]
-    # Render two columns so it stays compact on phone screens.
-    half = (len(starters) + 1) // 2
-    for i in range(half):
-        left_r = starters[i]
-        left = "%2d. %-11s (%s)" % (i + 1, left_r["name"], _short_stat_summary(left_r))
-        if i + half < len(starters):
-            right_r = starters[i + half]
-            right = "%2d. %-11s (%s)" % (i + half + 1, right_r["name"], _short_stat_summary(right_r))
-            lines.append("  %-44s  %s" % (left, right))
-        else:
-            lines.append("  %s" % left)
-    lines.append("")
-    lines.append("Type |wrace <name>|n or |wrace <number>|n (for example: |wrace human|n or |wrace 1|n) to roll stats, then |waccept|n.")
-    lines.append("Type |wraces|n anytime for full traits and guild fits.")
+    for idx, r in enumerate(starters, 1):
+        lines.append(" %2d. %s" % (idx, r["name"]))
+    lines.append(bar)
+    lines.append("Or |wrace <name>|n, then |waccept|n.")
     return "\n".join(lines)

@@ -1,80 +1,40 @@
 """
-Race and stat-rolling commands for HOLM.
+Race and stat-rolling commands for HOLM (Wave G mobile-first & Hall of Races).
 
-  races                     list starter races and the 3 quest-locked races
-  race                      show your current race and stats
-  race <name>               inspect a race
-  race pick <name>          pick a race and roll its stats (also: pickrace, choose race)
+  races                     list starter and quest-locked races (no raw numbers)
+  race                      show your current race and stats (38-col)
+  race <name>               inspect a race qualitatively (no raw numbers)
+  pick <name>               pick a race and roll its stats (also: choose, touch, race pick)
   roll                      roll the pending race again, as often as you like
-  accept                    lock in the pending race and rolled stats (also: yes, confirmrace)
+  accept                    lock in the pending race and enter Valenholm
   stats                     show your race and stats
 """
 
 from evennia.commands.command import Command
 
 from world import races as R
-
-
-def _highlights(race):
-    stats = race["stats"]
-    highs = sorted(R.STATS, key=lambda s: -stats[s])
-    top = ["%s %d" % (s, stats[s]) for s in highs if stats[s] > R.NORMAL][:2]
-    low = ["%s %d" % (s, stats[s]) for s in reversed(highs) if stats[s] < R.NORMAL][:2]
-    parts = []
-    if top:
-        parts.append("high " + ", ".join(top))
-    if low:
-        parts.append("low " + ", ".join(low))
-    return "; ".join(parts) or "balanced 10s"
+from world.formatting import divider
 
 
 def _fits(race):
     if race["best_guilds"]:
-        return ", ".join(race["best_guilds"])
+        return ", ".join(race["best_guilds"][:2])
     if race["good_guilds"]:
-        return ", ".join(race["good_guilds"]) + " (decent)"
-    return "no strong guild fit"
+        return ", ".join(race["good_guilds"][:2])
+    return "flexible"
 
 
 def _race_sheet(char, race):
-    enr = R.enriched(race["name"])
-    lines = ["%s%s" % (race["name"], " (quest-locked race)" if race["quest_only"] else "")]
-    if enr and enr.get("height_cm") and enr.get("weight_kg"):
-        lines.append("  Build: ~%d cm, ~%d kg" % (int(enr["height_cm"]), int(enr["weight_kg"])))
-    if enr and enr.get("description"):
-        lines.append(enr["description"])
-    else:
-        lines.append(race["traits"])
-    lines.append("")
-    lines.append("  Stat baselines (normal is 10):")
-    for s in R.STATS:
-        base = race["stats"][s]
-        lines.append("    %-4s %-13s %3d   %6s vs normal" % (s, R.STAT_NAMES[s], base, R._plain_pct(R.pct_vs(base, R.NORMAL))))
-    lines.append("")
-    lines.append("  Racial special: %s" % race["special"])
-    if enr and isinstance(enr.get("perk"), dict):
-        perk = enr["perk"]
-        lines.append("  Passive perk: %s: %s" % (perk.get("name", ""), perk.get("summary", "")))
-    if enr and enr.get("homeland"):
-        lines.append("  Homeland: %s" % enr["homeland"])
-    lines.append("  Best guild fits: %s" % _fits(race))
-    if race["quest_only"]:
-        unlocked = R.can_pick(char, race)
-        lines.append("  Unlock: %s %s" % (race["unlock_hint"], "You have unlocked it." if unlocked else "You have not unlocked it yet."))
-        if race["estimated"]:
-            lines.append("  Note: the old race tables list this race but give no stat row, so these baselines are HOLM estimates.")
-    lines.append("")
-    lines.append("  Pick it and roll your stats with: race pick %s" % race["name"].lower())
-    return "\n".join(lines)
+    return R.format_qualitative_race_sheet(char, race)
 
 
 def _prompt():
-    return "Type |wroll|n to roll again, or |waccept|n (or |wyes|n) to lock in these stats."
+    return "Type |wroll|n to reroll, or |waccept|n."
 
 
 class CmdRaces(Command):
     """
-    List the races of HOLM.
+    List the races of HOLM in a clean 38-column view.
 
     Usage:
       races
@@ -88,30 +48,36 @@ class CmdRaces(Command):
     def func(self):
         caller = self.caller
         R.ensure_race(caller)
-        lines = ["Your race: %s" % R.current_race(caller), ""]
-        lines.append("Starter races (baseline stats, normal is 10):")
+        bar = divider(caller)
+        lines = [
+            "|cRaces of Valenholm|n (%s)" % R.current_race(caller),
+            bar,
+            "Starter statues:",
+        ]
         for idx, race in enumerate(R.ordered_starter_races(), 1):
-            lines.append("  %2d. %-11s %-32s best: %s" % (idx, race["name"], _highlights(race), _fits(race)))
-        lines.append("")
-        lines.append("Rare quest-locked races (earned by completing a quest):")
+            lines.append(" %2d. %-11s (%s)" % (idx, race["name"], _fits(race)[:18]))
+        lines.append(bar)
+        lines.append("Quest-locked races:")
         for race in R.QUEST_RACES:
-            mark = "unlocked" if R.can_pick(caller, race) else "locked"
-            lines.append("  %-15s %-30s best: %s [%s]" % (race["name"], _highlights(race), _fits(race), mark))
-        lines.append("")
-        lines.append("Inspect a race with: race <name>. Pick one and roll stats with: race pick <name>.")
+            mark = "open" if R.can_pick(caller, race) else "locked"
+            lines.append("  %-14s [%s]" % (race["name"], mark))
+        lines.append(bar)
+        lines.append("Inspect: |wlook <race>|n")
+        lines.append("Choose:  |wpick <race>|n")
         caller.msg("\n".join(lines))
 
 
 class CmdRace(Command):
     """
-    Show your race, inspect a race, or pick a race and roll its stats.
+    Show your race, inspect a race qualitatively, or pick a race and roll its stats.
 
     Usage:
       race
       race <name>
       race pick <name>
-      pickrace <name>
-      choose race <name>
+      pick <name>
+      choose <name>
+      touch <name>
     """
 
     key = "race"
@@ -124,24 +90,24 @@ class CmdRace(Command):
         R.ensure_race(caller)
         args = self.args.strip()
         cmd = (self.cmdstring or "").lower()
-        pick = cmd in ("pickrace", "choose race")
+        pick = cmd in ("pick", "pickrace", "pick race", "choose", "choose race", "touch")
         words = args.split()
         inspect_only = False
         if words and words[0].lower() in ("info", "inspect", "view", "show"):
             inspect_only = True
             words = words[1:]
-        elif words and words[0].lower() in ("pick", "choose", "become"):
+        elif words and words[0].lower() in ("pick", "choose", "become", "touch"):
             pick = True
             words = words[1:]
         name = " ".join(words)
         if not name:
             if pick:
-                caller.msg("Pick which race? Usage: race pick <name>. Type races to see them.")
+                caller.msg("Pick which race? Usage: pick <name>. Type races to see them.")
                 return
             caller.msg(R.format_stats(caller))
             pending = caller.db.pending_race
             if pending:
-                caller.msg("You have a pending roll for %s. %s" % (pending, _prompt()))
+                caller.msg("Pending roll for %s. %s" % (pending, _prompt()))
             return
         race = R.find_race(name)
         if not race:
@@ -160,19 +126,19 @@ class CmdRace(Command):
             return
         current = R.current_race(caller)
         if not R.is_unchosen_race(current) and current.lower() != race["name"].lower():
-            caller.msg("You are already %s %s. To change race you must reincarnate first (type reincarnate), which resets your race for a fresh pick and stat roll." % (
+            caller.msg("You are already %s %s. Reincarnate first to pick a new race." % (
                 "an" if current[0] in "AEIOU" else "a", current))
             return
         if current.lower() == race["name"].lower():
-            caller.msg("You are already %s %s. Reincarnate to pick a race and roll again." % (
+            caller.msg("You are already %s %s. Reincarnate to roll again." % (
                 "an" if current[0] in "AEIOU" else "a", current))
             return
         rolled, pcts = R.roll_stats(race)
         caller.db.pending_race = race["name"]
         caller.db.pending_stats = rolled
         caller.db.pending_pcts = pcts
-        caller.msg("You stand before the statue of the %s and feel its nature settle over you." % race["name"])
-        caller.msg(R.format_roll(race, rolled, pcts))
+        caller.msg("You touch the statue of the %s." % race["name"])
+        caller.msg(R.format_roll(race, rolled, pcts, char=caller))
         caller.msg(_prompt())
         try:
             from world import achievements
@@ -183,8 +149,17 @@ class CmdRace(Command):
 
 
 class CmdPickRace(CmdRace):
-    key = "pick race"
-    aliases = []
+    """
+    Pick a race in the Hall of Races and roll its starting stats.
+
+    Usage:
+      pick <race>
+      choose <race>
+      touch <race>
+    """
+
+    key = "pick"
+    aliases = ["pick race", "choose", "touch"]
 
 
 class CmdRoll(Command):
@@ -205,13 +180,12 @@ class CmdRoll(Command):
         pending = caller.db.pending_race
         race = R.find_race(pending) if pending else None
         if not race:
-            caller.msg("You are not picking a race right now. Start with: race pick <name> (type races to see them).")
+            caller.msg("You are not picking a race right now. Use: pick <name>.")
             return
         rolled, pcts = R.roll_stats(race)
         caller.db.pending_stats = rolled
         caller.db.pending_pcts = pcts
-        caller.msg(R.format_roll(race, rolled, pcts, title="New stat roll for %s %s" % (
-            "an" if race["name"][0] in "AEIOU" else "a", race["name"])))
+        caller.msg(R.format_roll(race, rolled, pcts, title="New roll: %s" % race["name"], char=caller))
         caller.msg(_prompt())
         try:
             from world import achievements
@@ -242,7 +216,7 @@ class CmdAcceptRace(Command):
         race = R.find_race(pending) if pending else None
         rolled = caller.db.pending_stats
         if not race or not hasattr(rolled, "keys"):
-            caller.msg("You have no race roll waiting to be accepted. Start with: race pick <name>.")
+            caller.msg("No race roll waiting. Start with: pick <name>.")
             return
         if not R.can_pick(caller, race):
             caller.msg("%s is a rare quest-locked race. %s" % (race["name"], race["unlock_hint"]))
@@ -259,11 +233,10 @@ class CmdAcceptRace(Command):
         enr = R.enriched(race["name"])
         if enr and enr.get("reincarnation"):
             caller.msg(enr["reincarnation"])
-        caller.msg("The statue's essence flows into you. You are now %s %s." % (
-            "an" if race["name"][0] in "AEIOU" else "a", race["name"]))
-        caller.msg(R.format_roll(race, caller.db.stats, pcts, title="Your final stats as %s %s" % (
-            "an" if race["name"][0] in "AEIOU" else "a", race["name"])))
-        caller.msg("Hit Points: %d (%d). Spell Points: %d (%d)." % (
+        art = "an" if race["name"][0] in "AEIOU" else "a"
+        caller.msg("You are now %s %s." % (art, race["name"]))
+        caller.msg(R.format_roll(race, caller.db.stats, pcts, title="Final: %s" % race["name"], char=caller))
+        caller.msg("HP: %d/%d  SP: %d/%d" % (
             int(caller.db.hp), int(caller.db.max_hp), int(caller.db.sp), int(caller.db.max_sp)))
         try:
             from world import achievements
@@ -273,7 +246,15 @@ class CmdAcceptRace(Command):
             pass
         if caller.location:
             caller.location.msg_contents("%s takes on the form of %s %s." % (
-                caller.key, "an" if race["name"][0] in "AEIOU" else "a", race["name"]), exclude=[caller])
+                caller.key, art, race["name"]), exclude=[caller])
+        # Send fresh characters from the Hall of Races straight to Adventurer Guild Entrance.
+        if caller.location and caller.location.tags.has("hall_of_races", category="holm_id"):
+            from typeclasses.characters import adventurer_guild_start
+            dest = adventurer_guild_start()
+            if dest:
+                caller.home = dest
+                caller.msg("A silver portal carries you into Valenholm.")
+                caller.move_to(dest, quiet=False)
 
 
 class CmdStats(Command):

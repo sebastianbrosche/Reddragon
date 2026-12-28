@@ -44,7 +44,7 @@ class TestRaceCreationAndDefault(EvenniaTest):
 
     def test_race_creation_prompt_lists_numbered_starters(self):
         prompt = races.format_race_creation_prompt()
-        self.assertIn("Choose Your Race", prompt)
+        self.assertIn("Hall of Races", prompt)
         self.assertIn("1.", prompt)
         self.assertIn("Human", prompt)
         self.assertIn("race <name>", prompt)
@@ -185,7 +185,7 @@ class TestSpectatorCombatBroadcast(EvenniaTest):
         self.assertIn("New Round", p1_joined)
         self.assertNotIn("New Round", p2_joined)
         self.assertIn(self.char1.key, p2_joined)
-        self.assertIn("sewer rat", p2_joined.lower())
+        self.assertIn("rat", p2_joined.lower())
         self.assertNotIn("You ", p2_joined)
         combat.stop_combat(self.char1)
         rat.delete()

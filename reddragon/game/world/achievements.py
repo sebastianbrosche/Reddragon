@@ -609,19 +609,51 @@ def _tier_label(spec):
     return spec.get("tier") or LIFESPAN_LABEL.get(spec["lifespan"], "Reboot")
 
 
+def unread_slugs(char):
+    """Return list of unread achievement slugs (oldest to newest)."""
+    if char is None:
+        return []
+    raw = getattr(char.db, "ach_unread", None)
+    if not raw:
+        return []
+    return [s for s in list(raw) if s in ACHIEVEMENTS and has(char, s)]
+
+
+def mark_read(char, slug):
+    """Mark an achievement decree as read."""
+    if char is None or not slug:
+        return
+    cur = unread_slugs(char)
+    if slug in cur:
+        cur = [s for s in cur if s != slug]
+        char.db.ach_unread = cur
+
+
+def pop_unread_decree(char):
+    """Pop the newest unread achievement, mark it read, and return its formatted decree (or None)."""
+    cur = unread_slugs(char)
+    if not cur:
+        return None
+    slug = cur[-1]
+    mark_read(char, slug)
+    rec = {}
+    for _, s, r in all_earned_ordered(char):
+        if s == slug:
+            rec = r
+            break
+    return format_decree(char, slug, ctx=rec.get("ctx"))
+
+
 def compact_notice(slug):
-    """Single-line default notification shown on achievement unlock."""
+    """Single-line default notification shown on achievement unlock (no |Y so yellow stays aggro-only)."""
     spec = ACHIEVEMENTS[slug]
-    tier = _tier_label(spec)
-    return (
-        "|Y[Achievement Unlocked]|n %s (%s). "
-        "Type |wachievements read %s|n to read the Sovereign's decree."
-        % (spec["name"], tier, spec["name"].lower())
-    )
+    return "|c[Achievement]|n %s. Type |wach|n to read." % spec["name"]
 
 
 def format_decree(char, slug, ctx=None):
-    """Render the full bespoke Sovereign decree for an achievement on demand."""
+    """Render the full bespoke Sovereign decree for an achievement (38-column mobile friendly)."""
+    from world.formatting import divider, screen_width, wrap_plain
+
     spec = ACHIEVEMENTS[slug]
     tier = _tier_label(spec)
     issuer = spec.get("issuer") or "High Sovereign Valen"
@@ -629,52 +661,59 @@ def format_decree(char, slug, ctx=None):
     if isinstance(ctx, dict):
         full.update({k: v for k, v in ctx.items() if v is not None})
 
-    bar = "|y" + "=" * 62 + "|n"
+    w = screen_width(char)
+    bar = "|c" + divider(char, ch="=", width=w) + "|n"
     lines = [
         bar,
-        "|YROYAL DECREE OF VALENHOLM|n",
-        "|W%s|n  |w(%s)|n" % (spec["name"], tier),
-        "|cIssued by: %s|n" % issuer,
+        "|cROYAL DECREE OF VALENHOLM|n",
+        "|W%s|n |w(%s)|n" % (spec["name"], tier),
+        "|cBy: %s|n" % issuer,
         "",
     ]
     for line in spec["lines"]:
         try:
-            lines.append("  " + line.format(**full))
+            rendered = line.format(**full)
         except Exception:
-            lines.append("  " + line)
+            rendered = line
+        lines.extend(" " + wl for wl in wrap_plain(rendered, width=max(30, w - 1)))
     lines.append("")
-    lines.append("|gBoon:|n %s" % spec["boon"])
+    lines.extend(wrap_plain("Boon: %s" % spec["boon"], width=w))
     if spec["lifespan"] == "reboot":
-        lines.append("|xDuration: Temporary, lasts until the next reboot.|n")
+        lines.append("|xLasts until next reboot.|n")
     elif spec["lifespan"] == "incarnation":
-        lines.append("|xDuration: Temporary, lasts while you remain %s and %s.|n" % (_race(char), _guild(char)))
+        lines.append("|xLasts while %s / %s.|n" % (_race(char), _guild(char)))
     else:
-        lines.append("|xDuration: Permanent Legendary Boon. Equip with: achievements equip %s|n" % spec["name"].lower())
+        lines.append("|xPermanent. Equip: ach equip %s|n" % spec["name"].lower())
     lines.append(bar)
     return "\n".join(lines)
 
 
 def read_decree_text(char, query):
-    """Resolve an achievement by number or title and return its Sovereign decree."""
+    """Resolve an achievement by number or title, mark it read, and return its Sovereign decree."""
     raw = (query or "").strip()
     if not raw:
-        return "Read which decree? Type |wachievements|n to see your unlocked decrees, then |wachievements read <title or number>|n."
+        unread = pop_unread_decree(char)
+        if unread:
+            return unread
+        return "Read which decree? Type |wach list|n, then |wach <#>|n."
 
     earned = all_earned_ordered(char)
     if raw.isdigit():
         idx = int(raw)
         for num, slug, rec in earned:
             if num == idx:
+                mark_read(char, slug)
                 return format_decree(char, slug, ctx=rec.get("ctx"))
-        return "You have no unlocked achievement numbered %d. Type |wachievements|n to list yours." % idx
+        return "No unlocked achievement #%d. Type |wach list|n." % idx
 
     slug = find_achievement(raw)
     if not slug:
-        return "No achievement matches '%s'. Type |wachievements|n to see your list." % raw
+        return "No achievement matches '%s'. Type |wach list|n." % raw
     if not has(char, slug):
         spec = ACHIEVEMENTS[slug]
-        return "You have not unlocked %s yet. How to earn it: %s" % (spec["name"], spec["how"])
+        return "You have not unlocked %s yet. How: %s" % (spec["name"], spec["how"])
 
+    mark_read(char, slug)
     rec = {}
     for _, s, r in earned:
         if s == slug:
@@ -712,7 +751,11 @@ def award(char, slug, **ctx):
                 eq.append(slug)
                 char.db.ach_legendary_equipped = eq
 
-        # Compact 1-line notification only (no multi-line ***** popup box).
+        unread = unread_slugs(char)
+        if slug not in unread:
+            unread.append(slug)
+            char.db.ach_unread = unread
+
         char.msg(compact_notice(slug))
         return True
     except Exception:
@@ -1025,68 +1068,77 @@ def on_true_prestige(char):
 
 
 # ------------------------------------------------------------ display
-def achievements_text(char):
-    lines = []
-    bar = "=" * 64
-    lines.append(bar)
-    lines.append(" Sovereign Registry of %s   (Valenholm)" % char.key)
-    lines.append(bar)
+def compact_achievements_list(char):
+    """Crisp 38-column numbered list of unlocked decrees for 'ach' and 'ach list'."""
+    from world.formatting import divider
 
+    bar = divider(char, ch="-")
     earned = all_earned_ordered(char)
-    index_by_slug = {slug: num for num, slug, _ in earned}
-
-    if earned:
-        lines.append("|YUnlocked Decrees|n  (type |wachievements read <number or title>|n)")
+    unread = set(unread_slugs(char))
+    lines = ["|cAchievements|n", bar]
+    if not earned:
+        lines.append("No decrees unlocked yet.")
+        lines.append("Explore, fight, or roll stats.")
+    else:
         for num, slug, _ in earned:
             spec = ACHIEVEMENTS[slug]
-            tag = " |c(equipped)|n" if slug in equipped_legendaries(char) else ""
-            lines.append("  %2d. |g[x]|n %-30s (%s)%s" % (num, spec["name"], _tier_label(spec), tag))
+            tag = " |w[new]|n" if slug in unread else ""
+            lines.append("%2d. %s%s" % (num, spec["name"], tag))
+    lines.append(bar)
+    lines.append("Read: |wach <#>|n  All: |wach full|n")
+    return "\n".join(lines)
+
+
+def achievements_text(char):
+    """Full 38-column achievements overview (never uses |Y so yellow stays aggro-only)."""
+    from world.formatting import divider
+
+    bar = divider(char, ch="=")
+    lines = [bar, "|cACHIEVEMENTS|n (%s)" % char.key, bar]
+
+    earned = all_earned_ordered(char)
+    unread = set(unread_slugs(char))
+    if earned:
+        lines.append("|cUnlocked Decrees|n (|wach <#>|n)")
+        for num, slug, _ in earned:
+            spec = ACHIEVEMENTS[slug]
+            tag = " [new]" if slug in unread else ""
+            lines.append(" %2d. %s%s" % (num, spec["name"], tag))
         lines.append("")
 
     rid = current_reboot_id()
-    reb = reboot_earned(char)
-    lines.append("|YReboot Achievements|n  (temporary, cycle %s)" % rid)
+    rb = reboot_earned(char)
+    lines.append("|cReboot|n (%s)" % rid)
     for slug, spec in ACHIEVEMENTS.items():
         if spec["lifespan"] != "reboot":
             continue
-        mark = "|g[x]|n" if slug in reb else "[ ]"
-        lines.append("  %s %-28s %s" % (mark, spec["name"], spec["boon"] if slug in reb else spec["how"]))
+        mark = "|g[x]|n" if slug in rb else "[ ]"
+        lines.append(" %s %s" % (mark, spec["name"]))
 
     inc = incarnation_earned(char)
     lines.append("")
-    lines.append("|YIncarnation Achievements|n  (temporary, %s / %s)" % (_race(char), _guild(char)))
+    lines.append("|cIncarnation|n (%s/%s)" % (_race(char), _guild(char)))
     for slug, spec in ACHIEVEMENTS.items():
         if spec["lifespan"] != "incarnation":
             continue
         mark = "|g[x]|n" if slug in inc else "[ ]"
-        lines.append("  %s %-28s %s" % (mark, spec["name"], spec["boon"] if slug in inc else spec["how"]))
+        lines.append(" %s %s" % (mark, spec["name"]))
 
     leg = legendary_earned(char)
     eq = equipped_legendaries(char)
-    firsts = all_server_firsts()
     lines.append("")
-    lines.append("|YLegendary Achievements|n  (permanent: Server-First and Late-Game only)")
+    lines.append("|cLegendary|n (%d/%d eq)" % (len(eq), LEGENDARY_SLOTS))
     for slug, spec in ACHIEVEMENTS.items():
         if spec["lifespan"] != "legendary":
             continue
-        mark = "|g[x]|n" if slug in leg else "[ ]"
-        tag = " |c(equipped)|n" if slug in eq else ""
-        if spec.get("server_first") and slug in firsts and slug not in leg:
-            holder = firsts[slug].get("char_key", "another hero")
-            detail = "Claimed by %s" % holder
+        if slug in eq:
+            mark = "|c[*]|n"
+        elif slug in leg:
+            mark = "|g[x]|n"
         else:
-            detail = spec["boon"] if slug in leg else spec["how"]
-        lines.append("  %s %-28s %s%s" % (mark, spec["name"], detail, tag))
+            mark = "[ ]"
+        lines.append(" %s %s" % (mark, spec["name"]))
 
-    lines.append("")
-    slots = [ACHIEVEMENTS[s]["name"] for s in eq]
-    while len(slots) < LEGENDARY_SLOTS:
-        slots.append("(empty)")
-    lines.append("Legendary Boon slots: " + " | ".join("[%s]" % s for s in slots))
-    boons = []
-    for slug in sorted(_active_boons(char)):
-        boons.append("%s: %s" % (ACHIEVEMENTS[slug]["name"], ACHIEVEMENTS[slug]["boon"]))
-    lines.append("Active boons: " + ("; ".join(boons) if boons else "none"))
-    lines.append("Read decree: |wachievements read <name or #>|n   Equip: |wachievements equip <name>|n")
     lines.append(bar)
+    lines.append("Read: |wach <#>|n | Equip: |wach equip <name>|n")
     return "\n".join(lines)

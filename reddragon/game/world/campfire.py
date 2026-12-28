@@ -32,12 +32,12 @@ BURNABLE_WOOD_KEYWORDS = (
 
 RULER_WHIM_LINES = {
     "butcher": "Good kindling. Better than bones.",
-    "starseed": "Warm embers. The cosmos approves.",
-    "bureaucrat": "Civic duty logged. Rep up.",
-    "jester": "A fine blaze. Rep improved.",
+    "starseed": "Warm embers. Your aura still reeks.",
+    "bureaucrat": "Civic duty logged. Form 9B filed.",
+    "jester": "Fire works. Unlike you. Rep up.",
     "astronomer": "Steady flame. City standing up.",
-    "warlord": "Keep the watchfire lit. Rep up.",
-    "gossip": "Everyone saw that. Rep improved.",
+    "warlord": "Keep the watchfire lit. Well done.",
+    "gossip": "Everyone saw. Still judging you.",
 }
 DEFAULT_WHIM_LINE = "Communal work. Reputation improved."
 

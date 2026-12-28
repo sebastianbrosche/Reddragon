@@ -166,12 +166,14 @@ class TestCombatVerbAudit(EvenniaTest):
                 self.assertNotIn(" in goblin in ", line)
         line = combat_prose.format_hit_phrase("You", "carve a deep cut into", "goblin", "head")
         self.assertEqual(line, "You carve a deep cut into goblin's head.")
+        self.assertEqual(combat_prose.format_hit_phrase("You", "stab", "goblin", "head"),
+                         "You stab goblin in the head.")
         self.assertEqual(combat_prose.format_hit_phrase("You", "slash", "goblin", "head"),
-                         "You slash goblin in the head.")
+                         "You slash goblin's head.")
 
     def test_hit_line_uses_formatter(self):
         s = {"points": True, "percent": True}
-        line = combat._hit_line("You", "goblin", "thrust into", "head", 3, 20, s, False)
+        line = combat._hit_line("You", "goblin", "thrust into", "head", 8, 20, s, False)
         self.assertIn("thrust into goblin's head.", line)
         self.assertNotIn("goblin in the", line)
 

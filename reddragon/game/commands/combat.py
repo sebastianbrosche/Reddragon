@@ -21,7 +21,9 @@ from world import combat
 def _room_monsters(caller):
     if not caller.location:
         return []
-    return [o for o in caller.location.contents if combat.is_monster(o)]
+    mobs = [o for o in caller.location.contents if combat.is_monster(o)]
+    mobs.sort(key=combat.monster_rank_order)
+    return mobs
 
 
 def _find_monster(caller, text):
@@ -74,6 +76,16 @@ class CmdKill(Command):
     def func(self):
         caller = self.caller
         text = self.args.strip()
+        if text.lower() == "all":
+            attackable = [m for m in _room_monsters(caller) if combat.is_attackable_mob(m)]
+            if not attackable:
+                caller.msg("There is nothing here to fight.")
+                return
+            if len(attackable) == 1:
+                combat.start_combat(caller, attackable[0])
+                return
+            combat.start_multi_combat(caller, attackable, engage_all=True)
+            return
         phrases = _split_kill_targets(text)
         if len(phrases) <= 1:
             target, err = _find_monster(caller, phrases[0] if phrases else "")
@@ -143,31 +155,74 @@ class CmdConsider(Command):
         caller.msg(combat.consider_text(caller, target))
 
 
+class CmdExp(Command):
+    """
+    Show your character level, experience, and guild progress (<= 36 cols).
+
+    Usage:
+      exp
+      xp
+    """
+
+    key = "exp"
+    aliases = ["xp"]
+    locks = "cmd:all()"
+    help_category = "Combat"
+
+    def func(self):
+        caller = self.caller
+        combat.ensure_player_stats(caller)
+        level = int(caller.db.level or 1)
+        cur_xp = int(caller.db.xp or 0)
+        need = combat.xp_to_next(level)
+        shortfall = max(0, need - cur_xp)
+        lines = [
+            "Level: %d" % level,
+            "XP: %d" % cur_xp,
+        ]
+        if shortfall == 0:
+            lines.append("Next level: Ready to advance!")
+        else:
+            lines.append("Next level: %d (need %d)" % (need, shortfall))
+        try:
+            from world import prestige, guild_menu
+            cls = prestige.char_class(caller) or "Adventurer"
+            if cls.lower() != "adventurer":
+                g_lvl = int(guild_menu.guild_level(caller) or 1)
+                g_max = int(getattr(guild_menu, "MAX_GUILD_LEVEL", 20) or 20)
+                if g_lvl >= g_max:
+                    lines.append("Guild: %s %d/%d (max)" % (cls[:16], g_lvl, g_max))
+                else:
+                    g_need = int(guild_menu.guild_advance_cost(g_lvl + 1) or 0)
+                    g_left = max(0, g_need - cur_xp)
+                    lines.append("Guild: %s Lvl %d" % (cls[:18], g_lvl))
+                    if g_left == 0:
+                        lines.append("Next guild: Ready to advance!")
+                    else:
+                        lines.append("Next guild: need %d XP" % g_left)
+            else:
+                lines.append("Guild: None (Adventurer)")
+        except Exception:
+            pass
+        caller.msg("\n".join(lines))
+
+
 class CmdScore(Command):
     """
     Show your level, hit points, experience and kills.
 
     Usage:
       score
-      xp
-      ss
+      sc
     """
 
     key = "score"
-    aliases = ["xp", "sc"]
+    aliases = ["sc"]
     locks = "cmd:all()"
     help_category = "Combat"
 
     def func(self):
-        caller = self.caller
-        if (self.cmdstring or "").lower() == "xp":
-            combat.ensure_player_stats(caller)
-            level = int(caller.db.level)
-            need = combat.xp_to_next(level)
-            caller.msg("Level %d. Experience: %d. Next level: %d. To next level: %d. Kills: %d." % (
-                level, int(caller.db.xp), need, max(0, need - int(caller.db.xp)), int(caller.db.kills)))
-            return
-        caller.msg(combat.score_text(caller))
+        self.caller.msg(combat.score_text(self.caller))
 
 
 class CmdShortStatus(Command):
@@ -436,6 +491,6 @@ class CmdReportCrit(Command):
 
 
 def combat_commands():
-    return [CmdKill(), CmdConsider(), CmdScore(), CmdShortStatus(), CmdFlee(),
+    return [CmdKill(), CmdConsider(), CmdExp(), CmdScore(), CmdShortStatus(), CmdFlee(),
             CmdCombat(), CmdLoot(), CmdMonsterDebug(),
             CmdReportCrit()]

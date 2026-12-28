@@ -78,7 +78,7 @@ NEWBIE_MOBS = {
         "desc": "A twitchy 45 cm hare splashed with red hedge paint and zero patience for visitors.",
     },
     "broom_construct": {
-        "key": "animated broom",
+        "key": "broomstick imp",
         "short": "animated broom",
         "aliases": ["broom", "broomstick"],
         "level": 2, "hp": 34, "dmg_min": 2, "dmg_max": 4, "xp": 120,
@@ -1362,9 +1362,8 @@ def greet_on_shrine_arrival(arriving_obj, room):
         return False
     if gnosis_in_room(room) is None:
         return False
-    line = GNOSIS_GREETINGS[_GREETING_INDEX % len(GNOSIS_GREETINGS)]
+    arriving_obj.msg('Gnosis says: "Hey, where do you want to go?"\n' + gnosis_menu_text())
     _GREETING_INDEX += 1
-    arriving_obj.msg(line)
     return True
 
 

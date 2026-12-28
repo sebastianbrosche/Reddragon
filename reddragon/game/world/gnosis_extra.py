@@ -485,7 +485,7 @@ EXTRA_NEWBIE_MOBS = {
 
     # 21. Abandoned Bakery (Lv 2-3)
     "dough_lump": {
-        "key": "risen dough lump",
+        "key": "risen dough golem",
         "short": "risen dough lump",
         "aliases": ["dough", "lump", "slime"],
         "level": 2, "hp": 38, "dmg_min": 2, "dmg_max": 4, "xp": 125,
@@ -588,7 +588,7 @@ EXTRA_NEWBIE_MOBS = {
         "desc": "A grinning 90 cm chimney imp waving a hot iron poker.",
     },
     "kiln_elemental": {
-        "key": "kiln spark",
+        "key": "kiln ember sprite",
         "short": "kiln spark",
         "aliases": ["spark", "kiln", "elemental"],
         "level": 3, "hp": 52, "dmg_min": 3, "dmg_max": 6, "xp": 195,

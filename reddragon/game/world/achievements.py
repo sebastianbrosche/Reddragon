@@ -52,7 +52,7 @@ ACHIEVEMENTS = {
         "tier": "Reboot",
         "issuer": "High Sovereign Valen",
         "how": "Be the first to slay a monster in this reboot.",
-        "boon": "realm recognition for this reboot",
+        "boon": "+3% experience from kills (this reboot)",
         "lines": [
             "The bells of Valenholm had barely stilled from the turning of the realm",
             "when {name} drew the first blood of the new cycle.",
@@ -154,7 +154,7 @@ ACHIEVEMENTS = {
         "tier": "Incarnation",
         "issuer": "The Crown of Valenholm",
         "how": "Reach Level 2 or higher in this incarnation.",
-        "boon": "a mark of readiness for this incarnation",
+        "boon": "+5 Max HP, +2% experience from kills",
         "lines": [
             "You have stepped beyond your first uncertain hours in Valenholm, {name}.",
             "May your steel hold true as the deeper roads open before you.",
@@ -166,7 +166,7 @@ ACHIEVEMENTS = {
         "tier": "Incarnation",
         "issuer": "High Sovereign Valen",
         "how": "Accept a race roll with one stat at least +35% above baseline.",
-        "boon": "a title for this race and guild",
+        "boon": "Title: Blessed Bloodline, +2% experience from kills",
         "lines": [
             "The royal heralds took note when your birthright roll struck {stat}.",
             "Such natural talent is rare in Valenholm. Spend it on deeds worthy of song.",
@@ -178,7 +178,7 @@ ACHIEVEMENTS = {
         "tier": "Incarnation",
         "issuer": "The Silver Seal of Valenholm",
         "how": "Swear an oath to a guild in the Hall of Guild Masters.",
-        "boon": "a guild title for this incarnation",
+        "boon": "Title: Oathbound, +3% gold from kills",
         "lines": [
             "By witness of the Silver Seal, {name} has taken the oath of {guild}.",
             "Serve your order well in this life, for the realm remembers those who keep faith.",
@@ -190,7 +190,7 @@ ACHIEVEMENTS = {
         "tier": "Incarnation",
         "issuer": "The Sovereign's Chancery of Valenholm",
         "how": "Cast a Cosmologist or Druid spell while the three-moon sky boosts it.",
-        "boon": "a title for this race and guild",
+        "boon": "Title: Moon-Touched, +2% critical hit chance",
         "lines": [
             "The three moons lent their tide to your spellwork over Valenholm.",
             "The Chancery records your attunement for the span of this incarnation.",
@@ -1216,6 +1216,8 @@ def crit_bonus(char):
     try:
         boons = _active_boons(char)
         bonus = 0.02 if "cursed_by_the_dice" in boons else 0.0
+        if "moon_touched" in boons:
+            bonus += 0.02
         if "godslayer" in boons:
             bonus += 0.08
         from world import reboot_meta
@@ -1258,6 +1260,12 @@ def xp_mult(char):
     try:
         boons = _active_boons(char)
         mult = 1.0
+        if "first_blood_of_the_reboot" in boons:
+            mult *= 1.03
+        if "rising_blade" in boons:
+            mult *= 1.02
+        if "freak_of_nature" in boons:
+            mult *= 1.02
         if "true_ascendant" in boons:
             mult *= 1.03
         if "first_level_50" in boons:
@@ -1572,3 +1580,21 @@ def achievements_text(char):
     lines.append(bar)
     lines.append("Read: |wach <#>|n | Equip: |wach equip <name>|n")
     return "\n".join(lines)
+
+
+def max_hp_bonus(char):
+    """Flat Max HP bonus from active achievement boons."""
+    try:
+        boons = _active_boons(char)
+        return 5 if "rising_blade" in boons else 0
+    except Exception:
+        return 0
+
+
+def gold_mult(char):
+    """Gold multiplier from active achievement boons."""
+    try:
+        boons = _active_boons(char)
+        return 1.03 if "oathbound" in boons else 1.0
+    except Exception:
+        return 1.0

@@ -768,12 +768,15 @@ def train_once(char, guild, ability, kind):
     xp_cost = P.cost_between(cur, nxt, ability=ability, char=char)
     coin_cost = step_coins(cur) * gained
     xp = int(char.db.xp or 0)
+    verb = "train" if kind == "skill" else "study"
     if xp < xp_cost:
-        return False, ("%s %d%%->%d%% costs %d XP\n(you have %d XP)."
-                       % (ability, cur, nxt, xp_cost, xp)), 0, 0, 0
+        shortfall = max(1, xp_cost - xp)
+        return False, ("You need %d more experience to %s %s. (%d%%->%d%% costs %d XP, you have %d XP.)"
+                       % (shortfall, verb, ability, cur, nxt, xp_cost, xp)), 0, 0, 0
     if purse_bronze(char) < coin_cost:
-        return False, ("%s %d%%->%d%% costs %s\n(you carry %s)."
-                       % (ability, cur, nxt, coins_text(coin_cost), coins_text(purse_bronze(char)))), 0, 0, 0
+        coin_short = max(1, coin_cost - purse_bronze(char))
+        return False, ("You need %s more to %s %s. (%d%%->%d%% costs %s, you carry %s.)"
+                       % (coins_text(coin_short), verb, ability, cur, nxt, coins_text(coin_cost), coins_text(purse_bronze(char)))), 0, 0, 0
     char.db.xp = xp - xp_cost
     spend_bronze(char, coin_cost)
     set_mastery(char, ability, nxt)

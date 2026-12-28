@@ -62,7 +62,7 @@ LATE_STEP_TIME_GROWTH: float = 1.005   # +0.5% step time per level, later game
 STEP_TIME_KNEE_LEVEL: int = 45        # last step that grows at the early rate
 
 # Legacy names kept for callers that read the old Bug #4 curve constants.
-BASE_LEVEL_2_XP: int = 1000
+BASE_LEVEL_2_XP: int = int(round(FIRST_STEP_HOURS * 26400.0))  # 2200 XP (~40-45 L1 kills)
 EARLY_XP_GROWTH_RATE: float = 0.25
 LATE_XP_GROWTH_RATE: float = 0.08
 XP_CURVE_KNEE_LEVEL: int = 30
@@ -71,10 +71,10 @@ XP_CURVE_KNEE_LEVEL: int = 30
 def default_xp_per_hour_for_level(level: int) -> float:
     """Baseline active grind XP/hr model used by progression simulations."""
     if level <= 1:
-        return 2500.0
+        return 26400.0
     if level <= XP_CURVE_KNEE_LEVEL:
-        return 2500.0 * (1.20 ** (level - 1))
-    knee_rate = 2500.0 * (1.20 ** (XP_CURVE_KNEE_LEVEL - 1))
+        return 26400.0 * (1.20 ** (level - 1))
+    knee_rate = 26400.0 * (1.20 ** (XP_CURVE_KNEE_LEVEL - 1))
     return knee_rate * (1.06 ** (level - XP_CURVE_KNEE_LEVEL))
 
 
@@ -217,11 +217,26 @@ class IncarnationState:
     skills: Dict[str, int] = field(default_factory=dict)
 
 
+def required_mastery_for_sacrifice(race: Optional[str] = None, skill_kind: str = "skill") -> int:
+    """Return racial mastery cap required for God-Sacrifice (default 100%)."""
+    if not race:
+        return PRESTIGE_REQUIRED_MASTERY
+    try:
+        from world import potions_and_scrolls as PS
+        caps = PS.get_racial_caps(str(race).lower())
+        key = "spell_max_pct" if str(skill_kind).lower() == "spell" else "skill_max_pct"
+        return int(caps.get(key, PRESTIGE_REQUIRED_MASTERY))
+    except Exception:
+        return PRESTIGE_REQUIRED_MASTERY
+
+
 def can_god_sacrifice(
     level: int,
     skills: Dict[str, int],
     soul: SoulPrestigeState,
     skill_key: str,
+    race: Optional[str] = None,
+    skill_kind: str = "skill",
 ) -> Tuple[bool, str]:
     """Validate whether a character may perform a God-Sacrifice for skill_key."""
     req_level = soul.required_level_for_next_sacrifice()
@@ -229,9 +244,10 @@ def can_god_sacrifice(
         return False, f"Requires Level {req_level} for your next God-Sacrifice (currently Level {level})."
     if skill_key in soul.kept_skills:
         return False, f"Skill {skill_key!r} is already permanently unlocked on your soul."
+    req_mastery = required_mastery_for_sacrifice(race=race, skill_kind=skill_kind)
     mastery = int(skills.get(skill_key, 0))
-    if mastery < PRESTIGE_REQUIRED_MASTERY:
-        return False, f"Skill {skill_key!r} must be at 100% mastery before sacrifice (currently {mastery}%)."
+    if mastery < req_mastery:
+        return False, f"Skill {skill_key!r} must be at {req_mastery}% mastery before sacrifice (currently {mastery}%)."
     return True, "Eligible for God-Sacrifice."
 
 
@@ -242,13 +258,18 @@ def perform_god_sacrifice(
     god_name: str,
     new_guild: Optional[str] = None,
     reboot_number: int = 0,
+    race: Optional[str] = None,
+    skill_kind: str = "skill",
 ) -> Dict[str, Any]:
     """Sacrifice a character to a God to permanently unlock one maxed skill.
 
     In the new life, every kept skill starts at 0% (untrained) so the player
     must spend XP to refill it.
     """
-    ok, reason = can_god_sacrifice(char_state.level, char_state.skills, soul, skill_key)
+    req_mastery = required_mastery_for_sacrifice(race=race, skill_kind=skill_kind)
+    ok, reason = can_god_sacrifice(
+        char_state.level, char_state.skills, soul, skill_key, race=race, skill_kind=skill_kind
+    )
     if not ok:
         return {"ok": False, "reason": reason}
 
@@ -272,6 +293,7 @@ def perform_god_sacrifice(
         "ok": True,
         "god": god_name,
         "unlocked_skill": skill_key,
+        "required_mastery": req_mastery,
         "kept_skills": list(soul.kept_skills),
         "new_level": char_state.level,
         "next_required_level": soul.required_level_for_next_sacrifice(),
@@ -1247,7 +1269,7 @@ LOW_TIDE_PHASE_SHIFT_HOURS: float = 8.0
 
 def low_tide_windows_for_reboot(
     reboot_number: int,
-    cycle_hours: float = 168.0,
+    cycle_hours: float = 176.0,
 ) -> List[Dict[str, float]]:
     """Return the 7 low-tide windows for reboot_number, shifted +8 h per reboot.
 

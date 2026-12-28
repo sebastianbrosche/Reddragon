@@ -2,7 +2,7 @@
 Wave D regression tests:
   - 10 canonical persistent named adventurers in autologin (no Wanderer-XXXX)
   - Cloud Road fresh starter replenishment uses distinct slot (never blocked by evolved mob)
-  - Wandering mob movement emits short 'leaves <dir>.' and 'arrives from the <dir>.' lines
+  - Wandering mob movement emits short 'Cat leaves.' and 'Cat enters.' lines
   - Corpse scavenge grace period >= 30 seconds so players can loot/eat/bury/purify
   - score_text displays Race (Unchosen, never Ghost)
   - No em dashes or en dashes in Wave D modified files
@@ -76,8 +76,8 @@ class TestWaveDNamedAdventurersAndFixes(EvenniaTest):
 
         self.assertTrue(moved)
         self.assertEqual(cat.location, room_b)
-        self.assertTrue(any("leaves south." in m for m in seen_a), seen_a)
-        self.assertTrue(any("arrives from the north." in m for m in seen_b), seen_b)
+        self.assertTrue(any(m == "Cat leaves." for m in seen_a), seen_a)
+        self.assertTrue(any(m == "Cat enters." for m in seen_b), seen_b)
 
         cat.delete()
         room_a.delete()

@@ -58,6 +58,22 @@ class Monster(Character):
         self.locks.add("get:false()")
         self.db.is_monster = True
 
+    def _short_move_name(self):
+        from world import combat_prose
+        return combat_prose.short_combat_name(self).capitalize()
+
+    def announce_move_from(self, destination, msg=None, mapping=None, move_type="move", **kwargs):
+        """Mobs leave without directions: 'Mongrel leaves.'"""
+        if not self.location:
+            return
+        self.location.msg_contents("%s leaves." % self._short_move_name(), exclude=(self,), from_obj=self)
+
+    def announce_move_to(self, source_location, msg=None, mapping=None, move_type="move", **kwargs):
+        """Mobs enter without directions: 'Mongrel enters.'"""
+        if not self.location:
+            return
+        self.location.msg_contents("%s enters." % self._short_move_name(), exclude=(self,), from_obj=self)
+
     def tier_name(self):
         base = self.db.short_name or self.key
         if self.attributes.get("proper_name"):

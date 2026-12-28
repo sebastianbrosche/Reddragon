@@ -276,23 +276,78 @@ def choose_adjacent_evolved_room(home_room):
     return None, 0
 
 
+def cloud_road_generation(monster_id):
+    """Darwinism rebirth count for the Cloud Road line of a species.
+
+    It follows the species slot kill_count (the original Cloud Road mob that
+    died and moved off as an evolved rebirth) and the Cloud Road line's own
+    deaths, whichever is higher. Level = 1 + generation.
+    """
+    scr, slots = get_slots()
+    slot = slots.get("slot_" + str(monster_id)) or {}
+    return max(int(slot.get("kill_count") or 0), int(slot.get("cloud_road_generation") or 0))
+
+
+def advance_cloud_road_generation(monster_id):
+    """Record one Cloud Road death for a species and return the new generation."""
+    scr, slots = get_slots()
+    slot_id = "slot_" + str(monster_id)
+    slot = slots.get(slot_id)
+    if slot is None:
+        slot = {"slot_id": slot_id, "monster_id": monster_id, "home_room_key": CLOUD_ROAD_ID,
+                "kill_count": 0, "current_room_key": CLOUD_ROAD_ID, "respawn_at": None,
+                "pending_delay": None, "monster_id_dbref": None, "darwin_resist": {}}
+    gen = max(int(slot.get("kill_count") or 0), int(slot.get("cloud_road_generation") or 0)) + 1
+    slot["cloud_road_generation"] = gen
+    slots[slot_id] = slot
+    _save_slots(scr, slots)
+    return gen
+
+
+def respawn_arrival_line(mon):
+    """Ultra-short respawn arrival line, e.g. 'A rat enters.'"""
+    from world import combat_prose
+    short = combat_prose.short_combat_name(mon)
+    article = "An" if short[:1].lower() in "aeiou" else "A"
+    return "%s %s enters." % (article, short)
+
+
+def _apply_cloud_road_generation(mon, spec, gen):
+    """Bring a living Cloud Road starter up to its species generation."""
+    stats = scaled_stats(spec, gen)
+    if int(mon.db.level or 1) == stats["level"] and int(mon.db.kill_count or 0) == gen:
+        return mon
+    was_full = int(mon.db.hp or 0) >= int(mon.db.max_hp or 1)
+    mon.db.kill_count = gen
+    mon.db.level = stats["level"]
+    mon.db.max_hp = stats["max_hp"]
+    mon.db.hp = stats["max_hp"] if was_full else min(int(mon.db.hp or 1), stats["max_hp"])
+    mon.db.dmg_min = stats["dmg_min"]
+    mon.db.dmg_max = stats["dmg_max"]
+    mon.db.xp_reward = stats["xp"]
+    return mon
+
+
 def spawn_fresh_cloud_road_starter(spec):
-    """Keep Cloud Road stocked with a fresh Level 1 starter mob so newbies never walk far."""
+    """Keep Cloud Road stocked with a starter mob of this species at its current Darwinism generation."""
     if not spec or spec.get("home") != CLOUD_ROAD_ID:
         return None
     rooms = _illium_rooms()
     cloud = rooms.get(CLOUD_ROAD_ID)
     if cloud is None:
         return None
-    # Check if a fresh Level 1 of this species is already on Cloud Road.
+    gen = cloud_road_generation(spec["id"])
+    # Check if a Cloud Road starter of this species is already here.
     for obj in cloud.contents:
         if (
             getattr(obj.db, "is_monster", False)
             and obj.db.monster_id == spec["id"]
-            and int(obj.db.level or 1) == 1
+            and (getattr(obj.db, "cloud_road_fresh", False) or int(obj.db.level or 1) == 1)
         ):
+            if getattr(obj.db, "cloud_road_fresh", False):
+                _apply_cloud_road_generation(obj, spec, gen)
             return obj
-    stats = scaled_stats(spec, 0)
+    stats = scaled_stats(spec, gen)
     mon = create_object("typeclasses.monsters.Monster", key=spec["key"], location=cloud)
     mon.tags.add(MONSTER_TAG, category=MONSTER_TAG)
     for a in spec.get("aliases", []):
@@ -302,8 +357,8 @@ def spawn_fresh_cloud_road_starter(spec):
     mon.db.monster_id = spec["id"]
     mon.db.spawn_slot_id = "fresh_" + spec["id"]
     mon.db.home_room_key = CLOUD_ROAD_ID
-    mon.db.kill_count = 0
-    mon.db.level = 1
+    mon.db.kill_count = gen
+    mon.db.level = stats["level"]
     mon.db.max_hp = stats["max_hp"]
     mon.db.hp = stats["max_hp"]
     mon.db.dmg_min = stats["dmg_min"]
@@ -317,7 +372,7 @@ def spawn_fresh_cloud_road_starter(spec):
     mon.db.cloud_road_fresh = True
     mon.db.darwin_resist = {}
     mon.locks.add("puppet:false()")
-    cloud.msg_contents("A fresh %s scurries onto Cloud Road." % mon.tier_name())
+    cloud.msg_contents(respawn_arrival_line(mon))
     return mon
 
 
@@ -587,6 +642,8 @@ def on_monster_death(monster, killing_damage_type=None):
     if getattr(monster.db, "cloud_road_fresh", False):
         mid = monster.db.monster_id
         delay = respawn_delay()
+        if mid:
+            advance_cloud_road_generation(mid)
         monster.delete()
         if mid:
             _schedule_fresh_starter(mid, delay)
@@ -666,21 +723,7 @@ def do_respawn(slot_id):
     _save_slots(scr, slots)
     mon = spawn_slot(slot_id, room=room)
     if mon is not None and mon.location:
-        lvl = int(mon.db.level or 1)
-        mhp = int(mon.db.max_hp or 1)
-        if lvl > 1:
-            dres = getattr(mon.db, "darwin_resist", None) or {}
-            adapt_note = ""
-            if hasattr(dres, "items") and dres:
-                desc_parts = ["%s (%d%%)" % (k, int(round(float(v) * 100))) for k, v in sorted(dres.items()) if float(v) > 0]
-                if desc_parts:
-                    adapt_note = " Its scarred hide has adapted against %s!" % ", ".join(desc_parts)
-            mon.location.msg_contents(
-                "|rA tougher %s (Level %d, %d HP) surges back into the street, ready for blood!%s|n"
-                % (mon.tier_name(), lvl, mhp, adapt_note)
-            )
-        else:
-            mon.location.msg_contents("%s prowls in, looking for trouble." % mon.tier_name().capitalize())
+        mon.location.msg_contents(respawn_arrival_line(mon))
     if spec.get("home") == CLOUD_ROAD_ID and int(slot.get("kill_count") or 0) >= 1:
         spawn_fresh_cloud_road_starter(spec)
     return mon
@@ -854,12 +897,11 @@ def wander_monster(mon, now=None, force=False, rng=None):
         "northwest": "southeast", "southeast": "northwest",
         "up": "below", "down": "above",
     }.get((ex.key or "").lower())
-    old_room.msg_contents("%s leaves %s." % (name.capitalize(), ex.key), exclude=[mon])
+    from world import combat_prose
+    short = combat_prose.short_combat_name(mon).capitalize()
+    old_room.msg_contents("%s leaves." % short, exclude=[mon])
     mon.move_to(dest, quiet=True)
-    if opposite:
-        dest.msg_contents("%s arrives from the %s." % (name.capitalize(), opposite), exclude=[mon])
-    else:
-        dest.msg_contents("%s arrives." % name.capitalize(), exclude=[mon])
+    dest.msg_contents("%s enters." % short, exclude=[mon])
     return True
 
 

@@ -58,7 +58,23 @@ class Character(DefaultCharacter):
                     text = (apply_mud_green(text[0]),) + text[1:]
         except Exception:
             pass
+        try:
+            from world import live_log
+
+            live_log.log_output(self, text)
+        except Exception:
+            pass
         return super().msg(text=text, from_obj=from_obj, session=session, options=options, **kwargs)
+
+    def execute_cmd(self, raw_string="", session=None, **kwargs):
+        try:
+            if raw_string and isinstance(raw_string, str):
+                from world import live_log
+
+                live_log.log_command(self, raw_string)
+        except Exception:
+            pass
+        return super().execute_cmd(raw_string=raw_string, session=session, **kwargs)
 
     def announce_move_from(self, destination, msg=None, mapping=None, move_type="move", **kwargs):
         """Short classic MUD departure line: 'Kaelen leaves south.'"""

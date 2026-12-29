@@ -15,8 +15,9 @@ DESCRIPTION = (
     "A brass slot machine with three wheels\n"
     "behind glass. A pull costs 10 gold.\n"
     "Type pull to play.\n"
-    "Three swords: weapon.\n"
-    "Three boots: armor or a ring.\n"
+    "Three of a kind gives that piece:\n"
+    "swords, boots, gloves, helms,\n"
+    "shields, vests or rings.\n"
     "Three gems: magic gear.\n"
     "Two or three coins: gold."
 )
@@ -110,7 +111,13 @@ WIN_LINES = (
     "The wheels offer a small apology.",
 )
 
-PLURALS = {"SKULL": "skulls", "BOOT": "boots", "SWORD": "swords", "COIN": "coins", "GEM": "gems"}
+PLURALS = {"SKULL": "skulls", "BOOT": "boots", "SWORD": "swords", "COIN": "coins", "GEM": "gems",
+           "GLOVE": "gloves", "HELM": "helms", "SHIELD": "shields", "VEST": "vests", "RING": "rings"}
+
+# Each gear symbol pays out exactly its own piece (Sebastian 29 Dec: three boots must give boots).
+ENTRY_SYMBOL = {"weapon": "SWORD", "boots": "BOOT", "gloves": "GLOVE", "helm": "HELM",
+                "shield": "SHIELD", "body": "VEST", "ring": "RING"}
+SYMBOL_ENTRY = {v: k for k, v in ENTRY_SYMBOL.items()}
 
 
 def machine_here(char):
@@ -186,10 +193,8 @@ def is_complete(char, owned=None):
 
 
 def compatible(symbol, missing):
-    if symbol == "SWORD":
-        return [e for e in missing if e == "weapon"]
-    if symbol == "BOOT":
-        return [e for e in missing if e != "weapon"]
+    if symbol in SYMBOL_ENTRY:
+        return [e for e in missing if e == SYMBOL_ENTRY[symbol]]
     if symbol == "GEM":
         return list(missing)
     return []
@@ -234,13 +239,13 @@ def spin_wheels(char, rng=None):
     if roll < gear:
         tier = 1 if rng.random() < (5.0 / 34.0 if not complete else 0) else 0
         if complete:
-            symbol = rng.choice(("SWORD", "BOOT"))
+            symbol = rng.choice(tuple(SYMBOL_ENTRY))
         else:
             if "weapon" in missing and rng.random() < 0.5:
                 entry = "weapon"
             else:
                 entry = rng.choice(missing)
-            symbol = "SWORD" if entry == "weapon" else "BOOT"
+            symbol = ENTRY_SYMBOL[entry]
         wheels = [symbol] * 3
     elif roll < gear + magic:
         tier = 2
@@ -283,7 +288,7 @@ def evaluate(wheels):
             return "coins"
         if a == "GEM":
             return "jackpot"
-        if a in ("SWORD", "BOOT"):
+        if a in SYMBOL_ENTRY:
             return "gear"
     if wheels.count("COIN") == 2:
         return "gold"

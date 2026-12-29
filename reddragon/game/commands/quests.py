@@ -79,6 +79,13 @@ class CmdTalk(Command):
                 target = cand
                 topic = " ".join(words[split:])
                 break
+        if target is not None:
+            from world.guild_menu import guild_master_guild
+
+            if guild_master_guild(target):
+                from world import guild_weapons
+
+                guild_weapons.safe(caller, target)
         if target is not None and ("ferryman" in (target.key or "").lower()
                                    or "ferryman" in [a.lower() for a in target.aliases.all()]):
             try:

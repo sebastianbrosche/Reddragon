@@ -1127,7 +1127,14 @@ def _handle(caller, raw_string, **kwargs):
         st["mode"] = "page"
         st["page"] = list_text(caller, guild, "spell")
     elif low == "e":
+        was_member = member_of(caller, guild)
         st["notice"] = join_guild(caller, guild, master)
+        if not was_member and master is not None and member_of(caller, guild):
+            # Let the join notice appear before the master offers a spare.
+            from evennia.utils.utils import delay
+            from world import guild_weapons
+
+            delay(0.2, guild_weapons.after_join, caller, master, persistent=False)
     elif low == "f":
         st["notice"] = advance_guild(caller, guild, master)
     elif low in PROMPTS:

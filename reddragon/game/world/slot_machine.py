@@ -204,8 +204,10 @@ def owned_items(char):
         if obj.pk in seen:
             continue
         seen.add(obj.pk)
-        for entry in item_slots(obj):
-            found[entry].append(obj)
+        # The Guild Master's spare does not take away the player's chance to win a slot weapon.
+        if not obj.db.guild_spare:
+            for entry in item_slots(obj):
+                found[entry].append(obj)
         if obj.is_typeclass("typeclasses.items.GameItem", exact=False):
             stack.extend(obj.contents)
     return found
@@ -301,6 +303,24 @@ def spin_wheels(char, rng=None):
     return wheels, entry, tier
 
 
+def _adapted(char):
+    from world.guild_weapons import slot_weapon
+
+    family = slot_weapon(char)
+    return family if family and family != "sword" else None
+
+
+def display_symbol(char, symbol, plural=False):
+    """Internal weapon symbol stays SWORD; show the weapon the player can win."""
+    if symbol == "SWORD":
+        family = _adapted(char)
+        if family:
+            from world.guild_weapons import WEAPONS
+
+            return WEAPONS[family][3].upper() if plural else family.upper()
+    return PLURALS.get(symbol, symbol).upper() if plural else symbol
+
+
 def evaluate(wheels):
     """Only the displayed wheels determine the kind of prize."""
     wheels = tuple(wheels)
@@ -325,6 +345,16 @@ def _give(char, entry, tier):
     from evennia.utils.create import create_object
 
     slot, *names, aliases = STARTER_SET[entry]
+    family = None
+    if entry == "weapon":
+        from world import guild_weapons
+
+        family = guild_weapons.slot_weapon(char)
+        if family:
+            damage, length, names, _ = guild_weapons.WEAPONS[family]
+            aliases = [family, "weapon"]
+            if family == "bow":
+                aliases.append("shortbow")
     name = names[tier]
     obj = create_object("typeclasses.items.GameItem", key=name, location=char)
     obj.db.slot_starter = entry
@@ -338,6 +368,12 @@ def _give(char, entry, tier):
     if entry == "weapon":
         obj.db.weapon_type = "slash"
         obj.db.length = "60 cm"
+        if family:
+            obj.db.weapon_family = family
+            obj.db.weapon_type = damage
+            obj.db.length = length
+            if family in ("staff", "bow"):
+                obj.db.material = "wood and leather"
         obj.db.two_handed = False
         obj.db.damage_bonus = (1, 2, 4)[tier]
         stats = "Stats: damage bonus %d." % obj.db.damage_bonus
@@ -449,6 +485,8 @@ def _finish(char, state):
     else:
         symbol = wheels[0]
         plural = "Three " + PLURALS[symbol]
+        if symbol == "SWORD" and _adapted(char):
+            plural = "Three " + display_symbol(char, symbol, plural=True).lower()
         _say(char, _verdict(char, WIN_LINES, rng))
         if not complete:
             if entry not in compatible(symbol, missing):
@@ -532,15 +570,15 @@ def advance(char_id, token, stage):
         _say(char, state["clink"])
     elif stage == 1:
         char.db.slot_spin = state
-        _say(char, "The first wheel stops: [%s]" % w[0])
+        _say(char, "The first wheel stops: [%s]" % display_symbol(char, w[0]))
     elif stage == 2:
         char.db.slot_spin = state
-        _say(char, "The second wheel stops: [%s]" % w[1])
+        _say(char, "The second wheel stops: [%s]" % display_symbol(char, w[1]))
     elif stage == 3:
         # Clear the lock before paying, so this spin can only settle once.
         char.attributes.remove("slot_spin")
-        _say(char, state["wobble"] % w[2])
-        _say(char, " ".join("[%s]" % s for s in w))
+        _say(char, state["wobble"] % display_symbol(char, w[2]))
+        _say(char, " ".join("[%s]" % display_symbol(char, s) for s in w))
         return _finish(char, state)
 
 

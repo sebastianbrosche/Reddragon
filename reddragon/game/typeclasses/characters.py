@@ -423,6 +423,9 @@ class Character(DefaultCharacter):
             from evennia.utils import logger
 
             logger.log_trace()
+        from world import guild_weapons
+
+        guild_weapons.safe(self)
 
     def at_post_unpuppet(self, account, session=None, **kwargs):
         from commands.autowalk import stop_autopilot

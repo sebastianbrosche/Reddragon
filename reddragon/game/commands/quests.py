@@ -128,6 +128,12 @@ class CmdTalk(Command):
                 from world.newbie_quests import try_newbie_quest_talk
                 if try_newbie_quest_talk(caller, target, topic):
                     return
+                from world import gossamer_swamp_quests
+                if gossamer_swamp_quests.try_talk(caller, target, topic):
+                    return
+                from world.farmland_quests import try_farmland_talk
+                if try_farmland_talk(caller, target, topic):
+                    return
             except Exception:
                 from evennia.utils import logger
 

@@ -63,6 +63,9 @@ class CmdSearchSecret(Command):
         from world import newbie_quests
         if newbie_quests.try_newbie_quest_search(caller):
             return
+        from world import gossamer_swamp_quests
+        if gossamer_swamp_quests.try_search(caller):
+            return
         from typeclasses.rooms import full_room_desc
         lines = [full_room_desc(room, caller)]
         if secret_entrances.has_shadow_eye(caller):

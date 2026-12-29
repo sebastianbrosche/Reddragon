@@ -157,6 +157,15 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Keep The Gossamer Fen (far southeast party swamp) respawn script active.
+    try:
+        from world import gossamer_swamp
+
+        gossamer_swamp.ensure_respawn_script()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Ensure native Evennia DefaultChannels and the 2-minute Gnosis Newbie tip broadcaster.
     try:
         from world.channels import ensure_default_channels, ensure_gnosis_tip_script
@@ -288,6 +297,15 @@ def at_server_reload_start():
 
         ensure_default_channels()
         ensure_gnosis_tip_script()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    # Ensure The Long Fields Farmland (level 10 to 20, southeast of Illium) is wired.
+    try:
+        from world.farmland import ensure_farmland
+
+        ensure_farmland()
     except Exception:
         from evennia.utils import logger
 

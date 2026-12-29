@@ -258,6 +258,18 @@ def quest_log(char):
         lines.extend(shop_tour.quest_log_lines(char))
     except Exception:
         pass
+    try:
+        from world import gossamer_swamp_quests
+
+        lines.extend(gossamer_swamp_quests.quest_log_lines(char))
+    except Exception:
+        pass
+    try:
+        from world.farmland_quests import farmland_quest_log_lines
+
+        lines.extend(farmland_quest_log_lines(char))
+    except Exception:
+        pass
     lines.append(fullness_line(char))
     return "\n".join(lines)
 

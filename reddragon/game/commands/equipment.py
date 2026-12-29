@@ -1069,6 +1069,9 @@ class CmdGive(Command):
                 continue
             if newbie_quests.try_newbie_quest_give(caller, item, target):
                 continue
+            from world import gossamer_swamp_quests
+            if gossamer_swamp_quests.try_give(caller, item, target):
+                continue
             give_item(caller, item, target)
 
 

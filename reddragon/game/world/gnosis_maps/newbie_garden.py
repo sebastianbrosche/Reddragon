@@ -15,71 +15,68 @@ AREA = {'id': 'newbie_garden',
  'entry': 'ng_gate',
  'rooms': [{'id': 'ng_thistle_corner',
             'title': 'Thistle Corner',
-            'desc': 'A neglected corner where thistles and nettles have taken over the '
-                    'fence line. The gardener clearly lost this battle some years ago.',
+            'desc': 'A neglected corner where thistles and nettles have taken over the fence line. '
+                    'The gardener clearly lost this battle some years ago.',
             'exits': {'south': 'ng_orchard_path', 'east': 'ng_farmer_stile'},
             'mobs': ['thistle_boar', 'hedge_beetle']},
            {'id': 'ng_farmer_stile',
             'title': "Farmer's Stile",
-            'desc': 'A worn stile crosses the northern fence, though the farmer has '
-                    'helpfully nailed it shut from the other side. A painted board '
-                    "reads FARMER JOE'S, KEEP OFF THE SEEDLINGS. Nobody has yet "
-                    'explained this to the seedlings.',
+            'desc': 'A worn stile crosses the northern fence, though the farmer has helpfully '
+                    "nailed it shut from the other side. A painted board reads FARMER JOE'S, KEEP "
+                    'OFF THE SEEDLINGS. Nobody has yet explained this to the seedlings.',
             'exits': {'west': 'ng_thistle_corner', 'east': 'ng_iom_002'},
             'mobs': [],
             'peaceful': True},
            {'id': 'ng_iom_002',
             'title': 'Plum Tree Walk',
-            'desc': 'Old plum trees shade the northern walk, their branches propped up '
-                    'with forked sticks. Overripe fruit bursts on the path. A basket '
-                    'beneath one tree is full of plums and, somehow, a single boot.',
+            'desc': 'Old plum trees shade the northern walk, their branches propped up with forked '
+                    'sticks. Overripe fruit bursts on the path. A basket beneath one tree is full '
+                    'of plums and, somehow, a single boot.',
             'exits': {'west': 'ng_farmer_stile', 'east': 'ng_apple_row'},
             'mobs': ['cider_wasp_worker', 'scarecrow_crow']},
            {'id': 'ng_apple_row',
             'title': 'Apple Tree Row',
-            'desc': 'Gnarled apple trees lean over the path, heavy with red fruit. '
-                    'Windfalls squelch underfoot, and wasps circle the sweetest ones.',
+            'desc': 'Gnarled apple trees lean over the path, heavy with red fruit. Windfalls '
+                    'squelch underfoot, and wasps circle the sweetest ones.',
             'exits': {'south': 'ng_pear_row', 'west': 'ng_iom_002'},
             'mobs': ['cider_wasp_worker']},
            {'id': 'ng_orchard_path',
             'title': 'Orchard Path',
-            'desc': 'A grassy path runs between old fruit trees, dappled with shade. '
-                    'Fallen apples lie bruised in the grass, each one sampled by small '
-                    'teeth.',
+            'desc': 'A grassy path runs between old fruit trees, dappled with shade. Fallen apples '
+                    'lie bruised in the grass, each one sampled by small teeth.',
             'exits': {'north': 'ng_thistle_corner', 'south': 'ng_iom_009'},
             'mobs': ['orchard_mole']},
            {'id': 'ng_pear_row',
             'title': 'Pear Tree Row',
-            'desc': 'Pear trees with silver bark line this row, their fruit hanging '
-                    'like green bells. A ladder rests against the tallest tree, '
-                    'missing two rungs.',
+            'desc': 'Pear trees with silver bark line this row, their fruit hanging like green '
+                    'bells. A ladder rests against the tallest tree, missing two rungs.',
             'exits': {'north': 'ng_apple_row', 'south': 'ng_hedgerow'},
             'mobs': ['scarecrow_crow']},
            {'id': 'ng_goose_pond',
             'title': 'Goose Pond',
-            'desc': 'A round pond edged with reeds, loud with honking. Feathers drift '
-                    'on the water, and the geese patrol the bank like unpaid guards.',
-            'exits': {'south': 'ng_irrigation_ditch', 'east': 'ng_willow_bank'},
+            'desc': 'A round pond edged with reeds, loud with honking. Feathers drift on the '
+                    'water, and the geese patrol the bank like unpaid guards.',
+            'exits': {'south': 'ng_irrigation_ditch',
+                      'east': 'ng_willow_bank',
+                      'west': 'ng_goose_nest'},
             'mobs': ['angry_goose', 'garden_toad']},
            {'id': 'ng_willow_bank',
             'title': 'Willow Bank',
-            'desc': 'A weeping willow trails its branches into the pond, making a '
-                    'green curtain over the bank. Dragonflies rest on the leaves like '
-                    'tiny blue needles.',
+            'desc': 'A weeping willow trails its branches into the pond, making a green curtain '
+                    'over the bank. Dragonflies rest on the leaves like tiny blue needles.',
             'exits': {'west': 'ng_goose_pond', 'east': 'ng_sluice_bridge'},
             'mobs': ['dragonfly_darter', 'angry_goose']},
            {'id': 'ng_sluice_bridge',
             'title': 'Sluice Bridge',
-            'desc': 'A plank bridge crosses the ditch beside a wooden sluice gate. '
-                    'Water gurgles through the half-open gate, and dragonflies dart '
-                    'above it.',
+            'desc': 'A plank bridge crosses the ditch beside a wooden sluice gate. Water gurgles '
+                    'through the half-open gate, and dragonflies dart above it.',
             'exits': {'west': 'ng_willow_bank', 'east': 'ng_iom_009'},
             'mobs': ['dragonfly_darter']},
            {'id': 'ng_iom_009',
             'title': 'Orchard Crossroads',
-            'desc': 'Gravel paths meet beneath a spreading walnut tree. Someone has '
-                    'planted a signpost with the words THIS WAY carved on every arm. '
-                    'Moss has started to take sides.',
+            'desc': 'Gravel paths meet beneath a spreading walnut tree. Someone has planted a '
+                    'signpost with the words THIS WAY carved on every arm. Moss has started to '
+                    'take sides.',
             'exits': {'north': 'ng_orchard_path',
                       'south': 'ng_iom_014',
                       'west': 'ng_sluice_bridge',
@@ -87,64 +84,62 @@ AREA = {'id': 'newbie_garden',
             'mobs': ['orchard_mole']},
            {'id': 'ng_bee_skeps',
             'title': 'Bee Skep Corner',
-            'desc': 'Straw skeps sit on a wooden bench in a sunny corner, humming like '
-                    'a distant choir. The bees are busy, and they do not like visitors '
-                    'who swat.',
+            'desc': 'Straw skeps sit on a wooden bench in a sunny corner, humming like a distant '
+                    'choir. The bees are busy, and they do not like visitors who swat.',
             'exits': {'west': 'ng_iom_009', 'east': 'ng_iom_011'},
             'mobs': ['honey_bee_swarm', 'cider_wasp_worker']},
            {'id': 'ng_iom_011',
             'title': 'Lavender Border',
-            'desc': 'Purple lavender runs along the path in a fragrant hedge. Bees '
-                    'work their way down the blossoms with the grim efficiency of tax '
-                    'collectors. A pair of forgotten shears lies open in the grass.',
+            'desc': 'Purple lavender runs along the path in a fragrant hedge. Bees work their way '
+                    'down the blossoms with the grim efficiency of tax collectors. A pair of '
+                    'forgotten shears lies open in the grass.',
             'exits': {'west': 'ng_bee_skeps', 'east': 'ng_hedgerow'},
             'mobs': ['honey_bee_swarm']},
            {'id': 'ng_hedgerow',
             'title': 'Sunlit Hedgerow',
-            'desc': 'A thick hawthorn hedge borders the far edge of the garden, '
-                    'clicking with armored beetles in the warm afternoon air.',
+            'desc': 'A thick hawthorn hedge borders the far edge of the garden, clicking with '
+                    'armored beetles in the warm afternoon air.',
             'exits': {'north': 'ng_pear_row', 'west': 'ng_iom_011'},
             'mobs': ['hedge_beetle', 'barn_rat']},
            {'id': 'ng_irrigation_ditch',
             'title': 'Irrigation Ditch',
-            'desc': 'A shallow ditch carries water along the western side of the upper '
-                    'garden, green with duckweed. Frogs plop into the water as you '
-                    'approach.',
+            'desc': 'A shallow ditch carries water along the western side of the upper garden, '
+                    'green with duckweed. Frogs plop into the water as you approach.',
             'exits': {'north': 'ng_goose_pond', 'south': 'ng_iom_015'},
             'mobs': ['garden_toad']},
            {'id': 'ng_iom_014',
             'title': 'Currant Walk',
-            'desc': 'Redcurrant and blackcurrant bushes line a walk between the '
-                    'northern plots. Most of the fruit is netted. The rest appears to '
-                    'have been netted too late.',
+            'desc': 'Redcurrant and blackcurrant bushes line a walk between the northern plots. '
+                    'Most of the fruit is netted. The rest appears to have been netted too late.',
             'exits': {'north': 'ng_iom_009', 'south': 'ng_well_yard'},
             'mobs': ['scarecrow_crow', 'cider_wasp_worker']},
            {'id': 'ng_iom_015',
             'title': 'Reed Corner',
-            'desc': 'Reeds crowd the southwest end of the watercourse, where the ditch '
-                    'slows into a muddy pool. A rusted watering can floats among them, '
-                    'upside down and apparently content.',
+            'desc': 'Reeds crowd the southwest end of the watercourse, where the ditch slows into '
+                    'a muddy pool. A rusted watering can floats among them, upside down and '
+                    'apparently content.',
             'exits': {'north': 'ng_irrigation_ditch', 'east': 'ng_iom_016'},
             'mobs': ['garden_toad', 'angry_goose']},
            {'id': 'ng_iom_016',
             'title': 'Duckweed Bank',
-            'desc': 'Duckweed covers a broad pool beside the path. Lily pads bob '
-                    'whenever anything moves underneath. A wooden duck sits on a post, '
-                    'and the real geese seem to resent it.',
+            'desc': 'Duckweed covers a broad pool beside the path. Lily pads bob whenever anything '
+                    'moves underneath. A wooden duck sits on a post, and the real geese seem to '
+                    'resent it.',
             'exits': {'west': 'ng_iom_015', 'east': 'ng_iom_017'},
             'mobs': ['dragonfly_darter']},
            {'id': 'ng_iom_017',
             'title': 'Watercress Beds',
-            'desc': 'Cool water trickles through shallow beds of watercress. '
-                    'Footprints cross the mud in both directions, most of them '
-                    'belonging to birds and one to something wearing very large boots.',
+            'desc': 'Cool water trickles through shallow beds of watercress. Footprints cross the '
+                    'mud in both directions, most of them belonging to birds and one to something '
+                    'wearing very large boots.',
             'exits': {'west': 'ng_iom_016', 'east': 'ng_well_yard'},
             'mobs': ['garden_toad']},
            {'id': 'ng_well_yard',
             'title': 'Well Yard',
-            'desc': 'A round stone well stands in a cobbled yard, its bucket rope '
-                    'frayed. Wet paw prints lead away from the well toward the '
-                    'orchard.',
+            'desc': 'A round stone well stands in a cobbled yard, its bucket rope frayed. Wet paw '
+                    'prints circle the well, and a dented dipper hangs from a nail. Paths leave '
+                    'the yard toward the herb beds, the currant walk and the watercress, each one '
+                    'curving away between the plots.',
             'exits': {'north': 'ng_iom_014',
                       'south': 'ng_iom_022',
                       'west': 'ng_iom_017',
@@ -152,350 +147,318 @@ AREA = {'id': 'newbie_garden',
             'mobs': ['barn_rat', 'garden_toad']},
            {'id': 'ng_herb_knot',
             'title': 'Herb Knot Garden',
-            'desc': 'Low box hedges weave a knot pattern around beds of thyme, sage, '
-                    'and mint. The smell is wonderful, and the bees know it.',
+            'desc': 'Low box hedges weave a knot pattern around beds of thyme, sage, and mint. The '
+                    'smell is wonderful, and the bees know it.',
             'exits': {'west': 'ng_well_yard', 'east': 'ng_glasshouse'},
             'mobs': ['honey_bee_swarm']},
            {'id': 'ng_glasshouse',
             'title': 'Glasshouse',
-            'desc': 'Warm glass panes fog with humidity above beds of tomatoes and '
-                    'cucumbers. Caterpillars have been busy here, and the leaves look '
-                    'like lace.',
+            'desc': 'Warm glass panes fog with humidity above beds of tomatoes and cucumbers. '
+                    'Caterpillars have been busy here, and the leaves look like lace.',
             'exits': {'west': 'ng_herb_knot', 'east': 'ng_potting_shed'},
             'mobs': ['cabbage_white_caterpillar', 'potting_spider']},
            {'id': 'ng_potting_shed',
             'title': 'Potting Shed',
-            'desc': 'The potting shed is crowded with clay pots, seed trays and bags '
-                    'of soil. Broken pots crunch underfoot, and a spider has claimed '
-                    'the window as a permanent residence.',
+            'desc': 'The potting shed is crowded with clay pots, seed trays and bags of soil. '
+                    'Broken pots crunch underfoot, and a spider has claimed the window as a '
+                    'permanent residence.',
             'exits': {'south': 'ng_iom_023', 'west': 'ng_glasshouse'},
             'mobs': ['potting_spider']},
            {'id': 'ng_iom_022',
             'title': 'Mint Walk',
-            'desc': 'Mint has escaped its bed and conquered both sides of this walk. '
-                    'Every step releases a sharp green smell. A note pinned to a stake '
-                    'reads: PLANTED MINT ONCE. REGRET NOTHING.',
+            'desc': 'Mint has escaped its bed and conquered both sides of this walk. Every step '
+                    'releases a sharp green smell. A note pinned to a stake reads: PLANTED MINT '
+                    'ONCE. REGRET NOTHING.',
             'exits': {'north': 'ng_well_yard', 'south': 'ng_iom_024'},
             'mobs': ['honey_bee_swarm']},
            {'id': 'ng_iom_023',
             'title': 'Tomato Trellis',
-            'desc': 'Tomato vines climb a long wooden trellis, heavy with fruit in '
-                    'various stages of ripeness. The best-looking tomatoes are behind '
-                    'a sign that says COUNTED.',
+            'desc': 'Tomato vines climb a long wooden trellis, heavy with fruit in various stages '
+                    'of ripeness. The best-looking tomatoes are behind a sign that says COUNTED.',
             'exits': {'north': 'ng_potting_shed', 'south': 'ng_compost_heap'},
             'mobs': ['cabbage_white_caterpillar']},
            {'id': 'ng_iom_024',
             'title': 'Hop Garden',
-            'desc': 'Hops twist up tall strings and across an overhead frame, casting '
-                    'a cool shade. Dried cones litter the ground. The farmer brews '
-                    'cider nearby and insists this is an unrelated hobby.',
+            'desc': 'Hops twist up tall strings and across an overhead frame, casting a cool '
+                    'shade. Dried cones litter the ground. The farmer brews cider nearby and '
+                    'insists this is an unrelated hobby.',
             'exits': {'north': 'ng_iom_022',
                       'south': 'ng_sunflower_walk',
                       'east': 'ng_root_cellar'},
             'mobs': ['bean_weevil', 'thistle_boar']},
            {'id': 'ng_root_cellar',
             'title': 'Root Cellar',
-            'desc': 'A stone storehouse stands open to the paths, its floor sunk a '
-                    'little into the earth. Crates of carrots, onions and potatoes '
-                    'fill it. Gnaw marks cover every crate within reach of the floor.',
+            'desc': 'A stone storehouse stands open to the paths, its floor sunk a little into the '
+                    'earth. Crates of carrots, onions and potatoes fill it. Gnaw marks cover every '
+                    'crate within reach of the floor.',
             'exits': {'west': 'ng_iom_024', 'east': 'ng_seed_vault'},
             'mobs': ['orchard_mole', 'barn_rat']},
            {'id': 'ng_seed_vault',
             'title': 'Seed Vault',
-            'desc': 'Labeled clay jars of seeds line the shelves, each sealed with '
-                    'wax. Several seals have been chewed open, and husks litter the '
-                    'packed earth floor.',
+            'desc': 'Labeled clay jars of seeds line the shelves, each sealed with wax. Several '
+                    'seals have been chewed open, and husks litter the packed earth floor.',
             'exits': {'west': 'ng_root_cellar', 'east': 'ng_compost_heap'},
             'mobs': ['field_mouse', 'bean_weevil', 'barn_rat']},
            {'id': 'ng_compost_heap',
             'title': 'Compost Heap',
-            'desc': 'A warm, steaming heap of garden waste fills a brick bay beside '
-                    'the seed store. Worms writhe through the pile, and the smell is '
-                    'heroic.',
+            'desc': 'A warm, steaming heap of garden waste fills a brick bay beside the seed '
+                    'store. Worms writhe through the pile, and the smell is heroic.',
             'exits': {'north': 'ng_iom_023', 'west': 'ng_seed_vault'},
             'mobs': ['compost_worm']},
            {'id': 'ng_sunflower_walk',
             'title': 'Sunflower Walk',
-            'desc': 'Sunflowers taller than a tall man turn their faces toward the '
-                    'afternoon sun. Their seeds are half gone, and the culprits are '
-                    'loud about it.',
+            'desc': 'Sunflowers taller than a tall man turn their faces toward the afternoon sun. '
+                    'Their seeds are half gone, and the culprits are loud about it.',
             'exits': {'north': 'ng_iom_024', 'south': 'ng_iom_038'},
             'mobs': ['scarecrow_crow', 'bean_weevil']},
            {'id': 'ng_scarecrow_top',
             'title': 'Scarecrow Hill',
-            'desc': 'A second scarecrow stands on a grassy mound, taller than its '
-                    "neighbour to the south and dressed in somebody's Sunday coat. "
-                    'From here the northern orchard and the long fields are both in '
-                    'view.',
-            'exits': {'south': 'ng_scarecrow_post', 'east': 'ng_iom_030'},
+            'desc': 'A grassy hill rises above the vegetable plots, crowned by the oldest '
+                    'scarecrow in the garden, who surveys his domain with straw dignity. The plots '
+                    'below spread out like a patchwork quilt: paths bend between the beds, loop '
+                    'around the barn and wander off toward the hedges.',
+            'exits': {'south': 'ng_scarecrow_post',
+                      'east': 'ng_iom_030',
+                      'southeast': 'ng_iom_040',
+                      'west': 'ng_scarecrow_hollow'},
             'mobs': ['scarecrow_crow', 'honey_bee_swarm']},
            {'id': 'ng_iom_030',
             'title': 'Leek Beds',
-            'desc': 'Leeks stand in straight ranks like a small green army. Several '
-                    'have been pulled up and laid down again, as if someone lost '
-                    'interest halfway through supper.',
-            'exits': {'south': 'ng_iom_040',
-                      'west': 'ng_scarecrow_top',
-                      'east': 'ng_iom_031'},
+            'desc': 'Leeks stand in straight ranks like a small green army. Several have been '
+                    'pulled up and laid down again, as if someone lost interest halfway through '
+                    'supper.',
+            'exits': {'west': 'ng_scarecrow_top', 'southeast': 'ng_iom_041'},
             'mobs': ['field_mouse']},
            {'id': 'ng_iom_031',
             'title': 'Carrot Furrows',
-            'desc': 'Feathery carrot tops rise from loose sandy soil. Here and there a '
-                    'forked carrot sticks out at an angle, looking offended about its '
-                    'shape.',
-            'exits': {'south': 'ng_iom_041',
-                      'west': 'ng_iom_030',
-                      'east': 'ng_iom_032'},
+            'desc': 'Feathery carrot tops rise from loose sandy soil. Here and there a forked '
+                    'carrot sticks out at an angle, looking offended about its shape.',
+            'exits': {'east': 'ng_iom_032',
+                      'southwest': 'ng_iom_040',
+                      'southeast': 'ng_bean_poles'},
             'mobs': ['orchard_mole']},
            {'id': 'ng_iom_032',
             'title': 'Onion Plots',
-            'desc': 'Onions swell in neat plots, their papery skins drying in the sun. '
-                    'The air stings the eyes. A handkerchief hangs from a marker post '
-                    'for the benefit of sensitive visitors.',
-            'exits': {'south': 'ng_bean_poles',
-                      'west': 'ng_iom_031',
-                      'east': 'ng_barn'},
+            'desc': 'Onions swell in neat plots, their papery skins drying in the sun. The air '
+                    'stings the eyes. A handkerchief hangs from a marker post for the benefit of '
+                    'sensitive visitors.',
+            'exits': {'south': 'ng_bean_poles', 'west': 'ng_iom_031', 'southwest': 'ng_iom_041'},
             'mobs': ['garden_snail']},
            {'id': 'ng_barn',
             'title': 'Tool Shed Steps',
-            'desc': 'Rusty hoes and coiled twine lean against a timber shed. Grain '
-                    'sacks along the wall have been chewed open at floor height.',
-            'exits': {'south': 'ng_turnips',
-                      'west': 'ng_iom_032',
-                      'east': 'ng_barn_loft'},
+            'desc': 'Rusty hoes and coiled twine lean against a timber shed. Grain sacks along the '
+                    'wall have been chewed open at floor height.',
+            'exits': {'east': 'ng_barn_loft', 'southwest': 'ng_bean_poles'},
             'mobs': ['barn_rat']},
            {'id': 'ng_barn_loft',
             'title': 'Hay Barn',
-            'desc': 'Dry hay and old sacks are piled inside an open barn. Dust drifts '
-                    'through the light, and mice rustle in the bales. The farmer '
-                    'estimates there are forty bales. The mice consider the barn '
-                    'theirs by occupancy.',
-            'exits': {'south': 'ng_cabbage_lane',
-                      'west': 'ng_barn',
-                      'east': 'ng_hay_window'},
+            'desc': 'Dry hay and old sacks are piled inside an open barn. Dust drifts through the '
+                    'light, and mice rustle in the bales. The farmer estimates there are forty '
+                    'bales. The mice consider the barn theirs by occupancy.',
+            'exits': {'south': 'ng_cabbage_lane', 'west': 'ng_barn', 'southeast': 'ng_iom_045'},
             'mobs': ['field_mouse', 'barn_rat']},
            {'id': 'ng_hay_window',
             'title': 'Hay Barn Yard',
-            'desc': 'An open hay hatch on the side of the barn looks out over the '
-                    'fields. A rope and pulley hang from a beam, and swallows nest '
-                    'under the eaves.',
-            'exits': {'south': 'ng_iom_045',
-                      'west': 'ng_barn_loft',
-                      'east': 'ng_iom_036'},
+            'desc': 'An open hay hatch on the side of the barn looks out over the fields. A rope '
+                    'and pulley hang from a beam, and swallows nest under the eaves.',
+            'exits': {'east': 'ng_iom_036', 'southwest': 'ng_cabbage_lane'},
             'mobs': ['scarecrow_crow']},
            {'id': 'ng_iom_036',
             'title': 'Pea Trellises',
-            'desc': 'Pea shoots cling to twine strung between wooden stakes. Empty '
-                    'pods hang from the lower vines, while the full ones wait above, '
-                    'smug and out of reach.',
-            'exits': {'south': 'ng_iom_046',
-                      'west': 'ng_hay_window',
-                      'east': 'ng_iom_037'},
+            'desc': 'Pea shoots cling to twine strung between wooden stakes. Empty pods hang from '
+                    'the lower vines, while the full ones wait above, smug and out of reach.',
+            'exits': {'south': 'ng_iom_046', 'west': 'ng_hay_window', 'southeast': 'ng_iom_047'},
             'mobs': ['bean_weevil', 'field_mouse']},
            {'id': 'ng_iom_037',
             'title': 'Rhubarb Patch',
-            'desc': 'Huge rhubarb leaves spread over the ground like umbrellas. Red '
-                    'stalks hide beneath them. Rainwater pools on one leaf, and a few '
-                    'beetles use it as a bath.',
-            'exits': {'south': 'ng_iom_047',
-                      'west': 'ng_iom_036',
-                      'east': 'ng_iom_038'},
+            'desc': 'Huge rhubarb leaves spread over the ground like umbrellas. Red stalks hide '
+                    'beneath them. Rainwater pools on one leaf, and a few beetles use it as a '
+                    'bath.',
+            'exits': {'east': 'ng_iom_038', 'southwest': 'ng_iom_046'},
             'mobs': ['garden_snail', 'hedge_beetle']},
            {'id': 'ng_iom_038',
             'title': 'Northern Field Junction',
-            'desc': 'The northern path meets the eastern end of the main fields. A '
-                    'wheelbarrow rests here with a load of manure, which explains why '
-                    'nobody is standing nearby.',
-            'exits': {'north': 'ng_sunflower_walk',
-                      'south': 'ng_iom_048',
-                      'west': 'ng_iom_037'},
+            'desc': 'The northern path meets the eastern end of the main fields. A wheelbarrow '
+                    'rests here with a load of manure, which explains why nobody is standing '
+                    'nearby.',
+            'exits': {'north': 'ng_sunflower_walk', 'south': 'ng_iom_048', 'west': 'ng_iom_037'},
             'mobs': ['barn_rat', 'field_mouse']},
            {'id': 'ng_scarecrow_post',
             'title': 'Scarecrow Post',
-            'desc': 'A crooked post holds a scarecrow in a patched coat and a straw '
-                    'hat. Crows perch on its shoulders anyway, completely unimpressed.',
+            'desc': 'A crooked post holds a scarecrow in a patched coat and a straw hat. Crows '
+                    'perch on its shoulders anyway, completely unimpressed.',
             'exits': {'north': 'ng_scarecrow_top',
                       'south': 'ng_iom_049',
-                      'east': 'ng_iom_040'},
+                      'east': 'ng_iom_040',
+                      'southeast': 'ng_iom_050'},
             'mobs': ['scarecrow_crow']},
            {'id': 'ng_iom_040',
             'title': 'Lettuce Rows',
-            'desc': 'Lettuce heads sit close together in pale green rows. A few have '
-                    'bolted into tall, bitter stalks. The farmer has labelled those '
-                    'ones decorative.',
-            'exits': {'north': 'ng_iom_030',
-                      'south': 'ng_iom_050',
-                      'west': 'ng_scarecrow_post',
-                      'east': 'ng_iom_041'},
+            'desc': 'Lettuce heads sit close together in pale green rows. A few have bolted into '
+                    'tall, bitter stalks. The farmer has labelled those ones decorative.',
+            'exits': {'west': 'ng_scarecrow_post',
+                      'northwest': 'ng_scarecrow_top',
+                      'northeast': 'ng_iom_031'},
             'mobs': ['garden_snail', 'cabbage_white_caterpillar']},
            {'id': 'ng_iom_041',
             'title': 'Broccoli Beds',
-            'desc': 'Broccoli plants crowd the middle field, resembling a forest made '
-                    'for very small travellers. White butterflies drift over them, '
-                    'laying eggs for the next generation of problems.',
-            'exits': {'north': 'ng_iom_031',
-                      'south': 'ng_iom_051',
-                      'west': 'ng_iom_040',
-                      'east': 'ng_bean_poles'},
+            'desc': 'Broccoli plants crowd the middle field, resembling a forest made for very '
+                    'small travellers. White butterflies drift over them, laying eggs for the next '
+                    'generation of problems.',
+            'exits': {'east': 'ng_bean_poles',
+                      'northwest': 'ng_iom_030',
+                      'northeast': 'ng_iom_032',
+                      'southwest': 'ng_iom_050'},
             'mobs': ['cabbage_white_caterpillar', 'cabbage_white_caterpillar']},
            {'id': 'ng_bean_poles',
             'title': 'Bean Pole Rows',
-            'desc': 'Tall hazel poles lean together in pairs, laced with climbing '
-                    'beans. The pods rattle when the wind passes, and something small '
-                    'rattles back.',
+            'desc': 'Tall hazel poles lean together in pairs, laced with climbing beans. The pods '
+                    'rattle when the wind passes, and something small rattles back.',
             'exits': {'north': 'ng_iom_032',
                       'south': 'ng_pumpkin_patch',
                       'west': 'ng_iom_041',
-                      'east': 'ng_turnips'},
+                      'northwest': 'ng_iom_031',
+                      'northeast': 'ng_barn',
+                      'southwest': 'ng_iom_051'},
             'mobs': ['bean_weevil']},
            {'id': 'ng_turnips',
             'title': 'Turnip Rows',
-            'desc': 'Dark loam smells of rain and crushed leaves. An irrigation pipe '
-                    'gurgles among the turnip beds, and silver slime trails run '
-                    'between the fat green tops.',
-            'exits': {'north': 'ng_barn',
-                      'south': 'ng_gate',
-                      'west': 'ng_bean_poles',
-                      'east': 'ng_cabbage_lane'},
+            'desc': 'Dark loam smells of rain and crushed leaves. An irrigation pipe gurgles among '
+                    'the turnip beds, and silver slime trails run between the fat green tops.',
+            'exits': {'south': 'ng_gate',
+                      'east': 'ng_cabbage_lane',
+                      'southwest': 'ng_pumpkin_patch',
+                      'southeast': 'ng_iom_054'},
             'mobs': ['garden_snail']},
            {'id': 'ng_cabbage_lane',
             'title': 'Cabbage Lane',
-            'desc': 'A straight lane between rows of blue-green cabbages, each head '
-                    'bigger than a helmet. Chewed leaves lie scattered like torn '
-                    'letters.',
-            'exits': {'north': 'ng_barn_loft',
-                      'south': 'ng_iom_054',
-                      'west': 'ng_turnips',
-                      'east': 'ng_iom_045'},
+            'desc': 'A straight lane between rows of blue-green cabbages, each head bigger than a '
+                    'helmet. Chewed leaves lie scattered like torn letters.',
+            'exits': {'north': 'ng_barn_loft', 'west': 'ng_turnips', 'northeast': 'ng_hay_window'},
             'mobs': ['cabbage_white_caterpillar', 'garden_snail']},
            {'id': 'ng_iom_045',
             'title': 'Potato Ridges',
-            'desc': 'Earth ridges mark the potato plots. A molehill has overturned one '
-                    'ridge, exposing a potato the size of a fist. Someone has drawn a '
-                    'face on it.',
-            'exits': {'north': 'ng_hay_window',
-                      'south': 'ng_iom_055',
-                      'west': 'ng_cabbage_lane',
-                      'east': 'ng_iom_046'},
+            'desc': 'Earth ridges mark the potato plots. A molehill has overturned one ridge, '
+                    'exposing a potato the size of a fist. Someone has drawn a face on it.',
+            'exits': {'east': 'ng_iom_046', 'northwest': 'ng_barn_loft', 'southwest': 'ng_iom_054'},
             'mobs': ['orchard_mole', 'field_mouse']},
            {'id': 'ng_iom_046',
             'title': 'Squash Vines',
-            'desc': 'Squash vines sprawl across the path and under a low fence. Yellow '
-                    'flowers open toward the sun. A wooden board warns visitors to '
-                    'watch their feet, without saying whose.',
+            'desc': 'Squash vines sprawl across the path and under a low fence. Yellow flowers '
+                    'open toward the sun. A wooden board warns visitors to watch their feet, '
+                    'without saying whose.',
             'exits': {'north': 'ng_iom_036',
                       'south': 'ng_iom_056',
                       'west': 'ng_iom_045',
-                      'east': 'ng_iom_047'},
+                      'northeast': 'ng_iom_037',
+                      'southeast': 'ng_iom_057'},
             'mobs': ['garden_snail']},
            {'id': 'ng_iom_047',
             'title': 'Garlic and Shallot Beds',
-            'desc': 'Garlic and shallots grow side by side, filling the air with a '
-                    'pungent smell. The farmer claims this keeps monsters away. The '
-                    'monsters appear unable to read.',
-            'exits': {'north': 'ng_iom_037',
-                      'south': 'ng_iom_057',
-                      'west': 'ng_iom_046',
-                      'east': 'ng_iom_048'},
+            'desc': 'Garlic and shallots grow side by side, filling the air with a pungent smell. '
+                    'The farmer claims this keeps monsters away. The monsters appear unable to '
+                    'read.',
+            'exits': {'east': 'ng_iom_048', 'northwest': 'ng_iom_036'},
             'mobs': ['field_mouse', 'orchard_mole']},
            {'id': 'ng_iom_048',
             'title': 'Eastern Field Lane',
-            'desc': 'A packed dirt lane runs along the eastern fields, marked by the '
-                    'tracks of handcarts. Sunflower seeds and stray cabbage leaves '
-                    'have been flattened into the ruts.',
+            'desc': 'A packed dirt lane runs along the eastern fields, marked by the tracks of '
+                    'handcarts. Sunflower seeds and stray cabbage leaves have been flattened into '
+                    'the ruts.',
             'exits': {'north': 'ng_iom_038',
                       'south': 'ng_iom_058',
-                      'west': 'ng_iom_047'},
+                      'west': 'ng_iom_047',
+                      'southwest': 'ng_iom_057'},
             'mobs': ['barn_rat']},
            {'id': 'ng_iom_049',
             'title': 'Southwest Fence',
-            'desc': 'The southern fence meets the western boundary here, both patched '
-                    'with mismatched boards. Nettles grow along the bottom. An old '
-                    "crow's feather is stuck to the top rail like a claim flag.",
+            'desc': 'The southern fence meets the western boundary here, both patched with '
+                    "mismatched boards. Nettles grow along the bottom. An old crow's feather is "
+                    'stuck to the top rail like a claim flag.',
             'exits': {'north': 'ng_scarecrow_post', 'east': 'ng_iom_050'},
             'mobs': ['thistle_boar']},
            {'id': 'ng_iom_050',
             'title': 'Radish Plot',
-            'desc': 'Radishes poke red shoulders out of the soil in an uneven plot. A '
-                    "child's sign announces RADISHES, ONE COPPER, and a bowl beside it "
-                    'contains three buttons.',
-            'exits': {'north': 'ng_iom_040',
-                      'west': 'ng_iom_049',
-                      'east': 'ng_iom_051'},
+            'desc': "Radishes poke red shoulders out of the soil in an uneven plot. A child's sign "
+                    'announces RADISHES, ONE COPPER, and a bowl beside it contains three buttons.',
+            'exits': {'west': 'ng_iom_049',
+                      'northwest': 'ng_scarecrow_post',
+                      'northeast': 'ng_iom_041'},
             'mobs': ['field_mouse', 'garden_snail']},
            {'id': 'ng_iom_051',
             'title': 'Marrow Field',
-            'desc': 'Long marrows lie among broad, coarse leaves. The largest wears a '
-                    "blue ribbon from last year's harvest fair. It is slowly rotting, "
-                    "which has not affected the farmer's pride.",
-            'exits': {'north': 'ng_iom_041',
-                      'west': 'ng_iom_050',
-                      'east': 'ng_pumpkin_patch'},
+            'desc': 'Long marrows lie among broad, coarse leaves. The largest wears a blue ribbon '
+                    "from last year's harvest fair. It is slowly rotting, which has not affected "
+                    "the farmer's pride.",
+            'exits': {'east': 'ng_pumpkin_patch', 'northeast': 'ng_bean_poles'},
             'mobs': ['cabbage_white_caterpillar']},
            {'id': 'ng_pumpkin_patch',
             'title': 'Pumpkin Patch',
-            'desc': 'Sprawling pumpkin vines cover the ground, each fruit the size of '
-                    'a barrel. Several pumpkins have neat round holes gnawed into '
-                    'their sides.',
-            'exits': {'north': 'ng_bean_poles',
-                      'west': 'ng_iom_051',
-                      'east': 'ng_gate'},
+            'desc': 'Sprawling pumpkin vines cover the ground, each fruit the size of a barrel. '
+                    'Several pumpkins have neat round holes gnawed into their sides.',
+            'exits': {'north': 'ng_bean_poles', 'west': 'ng_iom_051', 'northeast': 'ng_turnips'},
             'mobs': ['cabbage_white_caterpillar', 'field_mouse']},
            {'id': 'ng_gate',
             'title': 'Newbie Garden Gate',
-            'desc': 'A weathered wooden gate stands open onto the southern fields, '
-                    'where cabbages and turnips grow in stubborn rows. A shimmering '
-                    'return portal hovers by the fence (type |wportal|n to return to '
-                    'Gnosis).',
-            'exits': {'north': 'ng_turnips',
-                      'west': 'ng_pumpkin_patch',
-                      'east': 'ng_iom_054'},
+            'desc': 'A weathered wooden gate stands open onto the southern fields, where cabbages '
+                    'and turnips grow in stubborn rows. A shimmering return portal hovers by the '
+                    'fence (type |wportal|n to return to Gnosis).',
+            'exits': {'north': 'ng_turnips', 'east': 'ng_iom_054'},
             'mobs': ['field_mouse']},
            {'id': 'ng_iom_054',
             'title': 'Parsnip Beds',
-            'desc': 'Parsnips grow in deep, soft earth just beside the gate. Their '
-                    'coarse leaves rustle dryly. A digging fork stands upright in the '
-                    'soil, waiting for a worker who seems to have gone to lunch '
-                    'permanently.',
-            'exits': {'north': 'ng_cabbage_lane',
-                      'west': 'ng_gate',
-                      'east': 'ng_iom_055'},
+            'desc': 'Parsnips grow in deep, soft earth just beside the gate. Their coarse leaves '
+                    'rustle dryly. A digging fork stands upright in the soil, waiting for a worker '
+                    'who seems to have gone to lunch permanently.',
+            'exits': {'west': 'ng_gate', 'northwest': 'ng_turnips', 'northeast': 'ng_iom_045'},
             'mobs': ['orchard_mole']},
            {'id': 'ng_iom_055',
             'title': 'Beetroot Rows',
-            'desc': 'Beetroots show dark red crowns above the soil. Purple stains mark '
-                    'a cutting stump nearby. Someone has written a name on the stump '
-                    'in beet juice, then thought better of it.',
-            'exits': {'north': 'ng_iom_045',
-                      'west': 'ng_iom_054',
-                      'east': 'ng_iom_056'},
+            'desc': 'Beetroots show dark red crowns above the soil. Purple stains mark a cutting '
+                    'stump nearby. Someone has written a name on the stump in beet juice, then '
+                    'thought better of it. The path between the beds ends here at the hedge, and '
+                    "tucked under the stump is a gardener's seed tin, still full of beetroot seed "
+                    'and a folded note listing who owes whom a sack of potatoes.',
+            'exits': {'east': 'ng_iom_056'},
             'mobs': ['garden_snail', 'field_mouse']},
            {'id': 'ng_iom_056',
             'title': 'Stray Melon Beds',
-            'desc': 'Melons ripen on straw mats along the sunny southern fence. One '
-                    'has split open, and wasps and ants are negotiating a division of '
-                    'the contents without much diplomacy.',
-            'exits': {'north': 'ng_iom_046',
-                      'west': 'ng_iom_055',
-                      'east': 'ng_iom_057'},
+            'desc': 'Melons ripen on straw mats along the sunny southern fence. One has split '
+                    'open, and wasps and ants are negotiating a division of the contents without '
+                    'much diplomacy.',
+            'exits': {'north': 'ng_iom_046', 'west': 'ng_iom_055'},
             'mobs': ['cider_wasp_worker']},
            {'id': 'ng_iom_057',
             'title': 'Fallow Strip',
-            'desc': 'This strip of field has been left to rest, and weeds have taken '
-                    'full advantage. Poppies and cornflowers grow among the stubble. '
-                    'The weeds look healthier than most of the crops.',
-            'exits': {'north': 'ng_iom_047',
-                      'west': 'ng_iom_056',
-                      'east': 'ng_iom_058'},
+            'desc': 'This strip of field has been left to rest, and weeds have taken full '
+                    'advantage. Poppies and cornflowers grow among the stubble. The weeds look '
+                    'healthier than most of the crops.',
+            'exits': {'east': 'ng_iom_058', 'northwest': 'ng_iom_046', 'northeast': 'ng_iom_048'},
             'mobs': ['hedge_beetle', 'thistle_boar']},
            {'id': 'ng_iom_058',
             'title': 'Southeast Tool Corner',
-            'desc': 'Broken rakes, bent spades and a ladder with one missing rung are '
-                    'stacked in the southeastern corner. A sign above them reads SPARE '
-                    'TOOLS, which is generous.',
+            'desc': 'Broken rakes, bent spades and a ladder with one missing rung are stacked in '
+                    'the southeastern corner. A sign above them reads SPARE TOOLS, which is '
+                    'generous.',
             'exits': {'north': 'ng_iom_048', 'west': 'ng_iom_057'},
-            'mobs': ['barn_rat']}]}
-
+            'mobs': ['barn_rat']},
+           {'id': 'ng_scarecrow_hollow',
+            'title': "Scarecrow's Hollow",
+            'desc': "Behind the scarecrow hill, a hollow under the hedge holds the scarecrows' "
+                    'off-duty quarters: a heap of straw, a spare coat and a row of turnip heads on '
+                    'sticks in various stages of carving. In a biscuit tin beneath the straw lies '
+                    "the gardeners' lost property, gloves, a pocket knife, and a purse of coppers "
+                    'collected from coat pockets over many seasons.',
+            'exits': {'east': 'ng_scarecrow_top'},
+            'mobs': ['scarecrow_crow']},
+           {'id': 'ng_goose_nest',
+            'title': 'Goose Nest Reeds',
+            'desc': "A gap in the reeds behind the goose pond opens into the nest of the garden's "
+                    'largest goose, a rampart of feathers, straw and stolen washing. Tucked into '
+                    "the lining is a silver teaspoon, a brass thimble and a child's marble, all "
+                    'guarded with the devotion of a dragon and the temperament of a goose.',
+            'exits': {'east': 'ng_goose_pond'},
+            'mobs': ['angry_goose']}]}
 MOBS = {'field_mouse': {'key': 'field mouse',
                  'short': 'field mouse',
                  'aliases': ['mouse'],

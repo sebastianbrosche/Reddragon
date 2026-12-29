@@ -9,164 +9,145 @@ AREA = {'id': 'spider_cave',
  'entry': 'sc_arch',
  'rooms': [{'id': 'sc_arch',
             'title': 'Webbed Fissure',
-            'desc': 'Grey cobwebs drape a narrow 3 m crack in the hillside. A clean '
-                    'blue return portal keeps the silk at bay (type |wportal|n to '
-                    'return to Gnosis).',
+            'desc': 'Grey cobwebs drape a narrow 3 m crack in the hillside. A clean blue return '
+                    'portal keeps the silk at bay (type |wportal|n to return to Gnosis).',
             'exits': {'east': 'sc_roots'},
             'mobs': ['thorny_spider']},
            {'id': 'sc_tunnel',
             'title': 'Silk-Draped Tunnel',
-            'desc': 'Sticky strands hang from the 2.5 m ceiling, swaying softly '
-                    'whenever something crawls across the floor.',
+            'desc': 'Sticky strands hang from the 2.5 m ceiling, swaying softly whenever something '
+                    'crawls across the floor.',
             'exits': {'south': 'sc_silk', 'west': 'sc_nest'},
             'mobs': ['cellar_centipede']},
            {'id': 'sc_alcove',
             'title': 'Damp Slate Alcove',
-            'desc': 'Loose shale slabs shelter pale egg sacs and irritable spiny '
-                    'spiders.',
+            'desc': 'Loose shale slabs shelter pale egg sacs and irritable spiny spiders.',
             'exits': {'east': 'sc_nest', 'southwest': 'sc_eggs'},
             'mobs': ['thorny_spider']},
            {'id': 'sc_nest',
             'title': "Spinner's Hollow",
-            'desc': 'Thick funnel webs bridge the 6 m cavern, vibrating at the '
-                    'slightest footstep. A small silk cage hangs from the ceiling, and '
-                    'something green flickers inside it.',
+            'desc': 'Thick funnel webs bridge the 6 m cavern, vibrating at the slightest footstep. '
+                    'A small silk cage hangs from the ceiling, and something green flickers inside '
+                    'it.',
             'exits': {'east': 'sc_tunnel', 'west': 'sc_alcove', 'down': 'sc_bridge'},
             'mobs': ['web_spinner']},
            {'id': 'sc_roots',
             'title': 'Root-Hung Entrance',
-            'desc': 'Tree roots push through the ceiling and hang down like dusty '
-                    'ropes, each one wrapped in old silk. Beetles have made a home in '
-                    'the bark, and they resent the company.',
+            'desc': 'Tree roots push through the ceiling and hang down like dusty ropes, each one '
+                    'wrapped in old silk. Beetles have made a home in the bark, and they resent '
+                    'the company.',
             'exits': {'east': 'sc_crack', 'west': 'sc_arch'},
             'mobs': ['silk_mite', 'silk_mite']},
            {'id': 'sc_slope',
             'title': 'Shale Slope',
-            'desc': 'The floor tilts down over broken shale that clinks like crockery '
-                    'underfoot. Webs stretch between the slabs at ankle height, placed '
-                    'with malice.',
+            'desc': 'The floor tilts down over broken shale that clinks like crockery underfoot. '
+                    'Webs stretch between the slabs at ankle height, placed with malice.',
             'exits': {'north': 'sc_moss', 'southwest': 'sc_crack'},
             'mobs': ['thorny_spider']},
            {'id': 'sc_moss',
             'title': 'Mossy Seep',
-            'desc': 'Water seeps from a seam in the rock and feeds a carpet of dark '
-                    'moss. Pale cave crickets hop through it, and something with too '
-                    'many legs follows them.',
+            'desc': 'Water seeps from a seam in the rock and feeds a carpet of dark moss. Pale '
+                    'cave crickets hop through it, and something with too many legs follows them.',
             'exits': {'north': 'sc_gravel', 'south': 'sc_slope', 'east': 'sc_iom_027'},
             'mobs': ['spider_cave_cricket', 'cellar_centipede']},
            {'id': 'sc_crack',
             'title': 'Collapsed Side Passage',
-            'desc': 'Fallen rock blocks most of this passage, leaving a low gap that '
-                    'opens into a dry pocket of stone. Old cocoons hang from the '
-                    'ceiling, empty and papery.',
+            'desc': 'Fallen rock blocks most of this passage, leaving a low gap that opens into a '
+                    'dry pocket of stone. Old cocoons hang from the ceiling, empty and papery.',
             'exits': {'west': 'sc_roots', 'northeast': 'sc_slope'},
             'mobs': []},
            {'id': 'sc_silk',
             'title': 'Silk Store',
-            'desc': 'Bundles of raw silk are stacked against the wall like bales of '
-                    'wool, each one neatly tied. The spiders here are tidy, which '
-                    'somehow makes them worse.',
+            'desc': 'Bundles of raw silk are stacked against the wall like bales of wool, each one '
+                    'neatly tied. The spiders here are tidy, which somehow makes them worse.',
             'exits': {'north': 'sc_tunnel', 'south': 'sc_drips'},
             'mobs': ['silk_mite', 'web_spinner']},
            {'id': 'sc_eggs',
             'title': 'Egg Sac Chamber',
-            'desc': 'Hundreds of egg sacs hang in rows from the ceiling, pale and '
-                    'round as onions. A few twitch. Most are simply waiting.',
+            'desc': 'Hundreds of egg sacs hang in rows from the ceiling, pale and round as onions. '
+                    'A few twitch. Most are simply waiting.',
             'exits': {'northeast': 'sc_alcove', 'southeast': 'sc_hatch'},
             'mobs': ['egg_guardian', 'thorny_spider']},
            {'id': 'sc_hatch',
             'title': 'Hatchery Hollow',
-            'desc': 'Torn egg sacs litter the floor, and tiny spiders scatter from '
-                    'your boots in every direction. The adults nearby take this '
-                    'personally.',
-            'exits': {'east': 'sc_bridge',
-                      'northwest': 'sc_eggs',
-                      'southwest': 'sc_bones'},
+            'desc': 'Torn egg sacs litter the floor, and tiny spiders scatter from your boots in '
+                    'every direction. The adults nearby take this personally.',
+            'exits': {'east': 'sc_bridge', 'northwest': 'sc_eggs', 'southwest': 'sc_bones'},
             'mobs': ['egg_guardian', 'silk_mite']},
            {'id': 'sc_gravel',
             'title': 'Gravel Crawl',
-            'desc': 'A low passage of loose gravel runs east beneath the egg chambers. '
-                    'Shed spider skins crunch underfoot, dry and weightless as paper.',
+            'desc': 'A low passage of loose gravel runs east beneath the egg chambers. Shed spider '
+                    'skins crunch underfoot, dry and weightless as paper.',
             'exits': {'south': 'sc_moss', 'northwest': 'sc_bones'},
             'mobs': ['cellar_centipede']},
            {'id': 'sc_bones',
             'title': 'Cocoon Graveyard',
-            'desc': 'Silk-wrapped shapes hang from the ceiling in rows, some small, '
-                    'some uncomfortably person-sized. A rusted sword lies beneath one '
-                    'of them, still in its scabbard.',
+            'desc': 'Silk-wrapped shapes hang from the ceiling in rows, some small, some '
+                    'uncomfortably person-sized. A rusted sword lies beneath one of them, still in '
+                    'its scabbard.',
             'exits': {'northeast': 'sc_hatch', 'southeast': 'sc_gravel'},
             'mobs': ['cocoon_husk']},
            {'id': 'sc_bridge',
             'title': 'Web Bridge Landing',
-            'desc': 'The tunnel ends at a ledge where thick cables of silk stretch out '
-                    'across a dark gap. The bridge sags in the middle, but it holds, '
-                    'mostly.',
+            'desc': 'The tunnel ends at a ledge where thick cables of silk stretch out across a '
+                    'dark gap. The bridge sags in the middle, but it holds, mostly.',
             'exits': {'east': 'sc_drips', 'west': 'sc_hatch', 'up': 'sc_nest'},
             'mobs': ['web_spinner']},
            {'id': 'sc_drips',
             'title': 'Dripping Gallery',
-            'desc': 'Water drips steadily from the ceiling into shallow pools, and '
-                    'each drop sends ripples through the webs stretched above them. '
-                    'The sound is oddly musical and deeply annoying.',
+            'desc': 'Water drips steadily from the ceiling into shallow pools, and each drop sends '
+                    'ripples through the webs stretched above them. The sound is oddly musical and '
+                    'deeply annoying.',
             'exits': {'north': 'sc_silk', 'west': 'sc_bridge'},
             'mobs': ['cellar_centipede', 'spider_cave_cricket']},
            {'id': 'sc_funnel',
             'title': 'Funnel Web Junction',
-            'desc': 'Three passages meet beneath a funnel web 4 m wide, its mouth '
-                    'pointing down into darkness. Something shifts at the bottom of '
-                    'the funnel and then goes very still.',
+            'desc': 'Three passages meet beneath a funnel web 4 m wide, its mouth pointing down '
+                    'into darkness. Something shifts at the bottom of the funnel and then goes '
+                    'very still.',
             'exits': {'northwest': 'sc_web', 'northeast': 'sc_span'},
             'mobs': ['web_spinner', 'pale_widow']},
            {'id': 'sc_web',
             'title': 'Tangled Web Gallery',
-            'desc': 'Sheets of silk hang from floor to ceiling like laundry left out '
-                    'in a storm. Walking through them feels like pushing through wet '
-                    'curtains.',
+            'desc': 'Sheets of silk hang from floor to ceiling like laundry left out in a storm. '
+                    'Walking through them feels like pushing through wet curtains.',
             'exits': {'west': 'sc_iom_027', 'southeast': 'sc_funnel'},
             'mobs': ['thorny_spider', 'silk_mite']},
            {'id': 'sc_span',
             'title': 'High Web Span',
-            'desc': 'A lattice of silk bridges spans the gallery at shoulder height, '
-                    'woven into a walkway for creatures that prefer not to touch the '
-                    'ground.',
+            'desc': 'A lattice of silk bridges spans the gallery at shoulder height, woven into a '
+                    'walkway for creatures that prefer not to touch the ground.',
             'exits': {'northeast': 'sc_larder', 'southwest': 'sc_funnel'},
             'mobs': ['pale_widow']},
            {'id': 'sc_larder',
             'title': 'Spider Larder',
-            'desc': 'Cocoons hang from hooks of hardened silk, each labeled by some '
-                    'instinct only spiders understand. A few are fresh enough to '
-                    'wriggle.',
+            'desc': 'Cocoons hang from hooks of hardened silk, each labeled by some instinct only '
+                    'spiders understand. A few are fresh enough to wriggle.',
             'exits': {'north': 'sc_pool', 'east': 'sc_sump', 'southwest': 'sc_span'},
             'mobs': ['pale_widow', 'cellar_centipede']},
            {'id': 'sc_loft',
             'title': 'Upper Silk Loft',
-            'desc': 'A climb up the silk sheets leads to a loft where the webs are '
-                    'woven into flat platforms. Moths flutter here, drawn by a faint '
-                    'glow from below.',
+            'desc': 'A climb up the silk sheets leads to a loft where the webs are woven into flat '
+                    'platforms. Moths flutter here, drawn by a faint glow from below.',
             'exits': {'south': 'sc_pool', 'southeast': 'sc_grotto'},
             'mobs': ['web_moth', 'web_moth']},
            {'id': 'sc_pool',
             'title': 'Subterranean Pool',
-            'desc': 'A still pool fills the cavern floor, black and mirror smooth. '
-                    'Silk strands trail into the water, and pale shapes drift beneath '
-                    'the surface.',
+            'desc': 'A still pool fills the cavern floor, black and mirror smooth. Silk strands '
+                    'trail into the water, and pale shapes drift beneath the surface.',
             'exits': {'north': 'sc_loft', 'south': 'sc_larder', 'east': 'sc_grotto'},
             'mobs': ['pool_spider']},
            {'id': 'sc_grotto',
             'title': 'Glowworm Grotto',
-            'desc': 'Tiny blue lights dot the ceiling, glowworms dangling on threads '
-                    'of their own silk. The spiders here have learned to hunt by '
-                    'starlight that never sees the sky.',
-            'exits': {'south': 'sc_sump',
-                      'east': 'sc_island',
-                      'west': 'sc_pool',
-                      'northwest': 'sc_loft'},
+            'desc': 'Tiny blue lights dot the ceiling, glowworms dangling on threads of their own '
+                    'silk. The spiders here have learned to hunt by starlight that never sees the '
+                    'sky.',
+            'exits': {'east': 'sc_island', 'west': 'sc_pool', 'northwest': 'sc_loft'},
             'mobs': ['pool_spider', 'spider_cave_cricket']},
            {'id': 'sc_well',
             'title': 'Flooded Well',
-            'desc': "A shaft drops into cold water 3 m below the pool's edge. The "
-                    'walls are slick with algae, and silk ropes hang down like fishing '
-                    'lines.',
+            'desc': "A shaft drops into cold water 3 m below the pool's edge. The walls are slick "
+                    'with algae, and silk ropes hang down like fishing lines.',
             'exits': {'north': 'sc_iom_035',
                       'south': 'sc_iom_044',
                       'east': 'sc_iom_042',
@@ -174,92 +155,84 @@ AREA = {'id': 'spider_cave',
             'mobs': ['pool_spider', 'cellar_centipede']},
            {'id': 'sc_island',
             'title': 'Pool Island',
-            'desc': 'A flat rock rises from the middle of the pool, reached by a '
-                    'bridge of woven silk. Dry bones are piled neatly on top, as if '
-                    'someone set a table.',
-            'exits': {'south': 'sc_matriarch',
-                      'east': 'sc_cage',
-                      'west': 'sc_grotto',
-                      'up': 'sc_iom_010'},
+            'desc': 'A flat rock rises from the middle of the pool, reached by a bridge of woven '
+                    'silk. Dry bones are piled neatly on top, as if someone set a table. The silk '
+                    'bridge sags toward the grotto on one side and the firefly cages on the other, '
+                    'and black water laps at the stones between them.',
+            'exits': {'east': 'sc_cage', 'west': 'sc_grotto', 'up': 'sc_iom_010'},
             'mobs': ['pale_widow']},
            {'id': 'sc_cage',
             'title': 'Firefly Cage Walk',
-            'desc': 'Silk cages hang in a row along the wall, most empty, a few '
-                    'holding faint green lights. The moths outside flutter anxiously '
-                    'and keep their distance.',
-            'exits': {'south': 'sc_hoard', 'west': 'sc_island'},
+            'desc': 'Silk cages hang in a row along the wall, most empty, a few holding faint '
+                    'green lights. The moths outside flutter anxiously and keep their distance. '
+                    'The walk ends at the last cage, which is not empty at all: inside, wrapped in '
+                    'silk beside a sleeping firefly, lies a purse of coins and a silver ring taken '
+                    'from someone who wandered too close to the matriarch.',
+            'exits': {'west': 'sc_island'},
             'mobs': ['web_spinner', 'web_moth']},
            {'id': 'sc_deep',
             'title': 'Deep Silk Warren',
-            'desc': 'The passage narrows between walls packed with layered silk, old '
-                    'and yellowed. The air is warm and smells faintly of vinegar.',
+            'desc': 'The passage narrows between walls packed with layered silk, old and yellowed. '
+                    'The air is warm and smells faintly of vinegar.',
             'exits': {'north': 'sc_sump', 'east': 'sc_iom_034'},
             'mobs': ['egg_guardian', 'pale_widow']},
            {'id': 'sc_sump',
             'title': 'Northern Sump',
-            'desc': 'The pool drains into a sump where the water sinks away through '
-                    'gravel. Webs stretch across the outflow, catching whatever the '
-                    'current brings.',
-            'exits': {'north': 'sc_grotto',
-                      'south': 'sc_deep',
-                      'east': 'sc_matriarch',
-                      'west': 'sc_larder'},
+            'desc': 'The pool drains into a sump where the water sinks away through gravel. Webs '
+                    'stretch across the outflow, catching whatever the current brings.',
+            'exits': {'south': 'sc_deep', 'east': 'sc_matriarch', 'west': 'sc_larder'},
             'mobs': ['pool_spider']},
            {'id': 'sc_matriarch',
             'title': "Matriarch's Chamber",
-            'desc': 'A vaulted chamber 10 m across is lined with silk so thick it '
-                    'looks like plaster. At the center sits a web throne, and its '
-                    'owner does not care for guests.',
-            'exits': {'north': 'sc_island', 'east': 'sc_hoard', 'west': 'sc_sump'},
+            'desc': 'A vaulted chamber 10 m across is lined with silk so thick it looks like '
+                    'plaster. At the center sits a web throne, and its owner does not care for '
+                    'guests. Around the throne, passages bend around the pool, silk bridges loop '
+                    'between the rocks, and the side caves end in quiet alcoves where the spiders '
+                    'keep what they steal.',
+            'exits': {'east': 'sc_hoard', 'west': 'sc_sump'},
             'mobs': ['brood_matriarch']},
            {'id': 'sc_hoard',
             'title': 'Silk-Wrapped Hoard',
-            'desc': 'Bundles of cocoons are stacked to the ceiling, and among them '
-                    'glint buckles, coins and a dented lantern. The spiders collect '
-                    'more than food.',
-            'exits': {'north': 'sc_cage', 'west': 'sc_matriarch'},
+            'desc': 'Bundles of cocoons are stacked to the ceiling, and among them glint buckles, '
+                    'coins and a dented lantern. The spiders collect more than food. At the back '
+                    'of the hoard, behind the tallest stack, a cocoon has split open to reveal a '
+                    'leather satchel, a handful of silver and a note that simply says DO NOT EAT.',
+            'exits': {'west': 'sc_matriarch'},
             'mobs': ['brood_matriarch', 'cocoon_husk']},
            {'id': 'sc_iom_003',
             'title': 'Western Chimney Foot',
-            'desc': 'A natural chimney rises through the rock, its walls rough enough '
-                    'to climb. Cold air slides down it and smells of rain.',
-            'exits': {'east': 'sc_iom_004',
-                      'southeast': 'sc_iom_010',
-                      'north': 'sc_iom_057'},
+            'desc': 'A natural chimney rises through the rock, its walls rough enough to climb. '
+                    'Cold air slides down it and smells of rain.',
+            'exits': {'east': 'sc_iom_004', 'southeast': 'sc_iom_010', 'north': 'sc_iom_057'},
             'mobs': ['web_moth', 'silk_mite']},
            {'id': 'sc_iom_004',
             'title': 'Chimney Ledge, West',
-            'desc': 'A ledge halfway up the western chimney looks down on the caves '
-                    'below. Webs anchor climbers here, which is either helpful or a '
-                    'trap.',
-            'exits': {'south': 'sc_iom_010',
-                      'east': 'sc_iom_005',
-                      'west': 'sc_iom_003'},
+            'desc': 'A ledge halfway up the western chimney looks down on the caves below. Webs '
+                    'anchor climbers here, which is either helpful or a trap.',
+            'exits': {'south': 'sc_iom_010', 'east': 'sc_iom_005', 'west': 'sc_iom_003'},
             'mobs': ['silk_mite', 'web_moth']},
            {'id': 'sc_iom_005',
             'title': 'Upper Chimney Gallery',
-            'desc': 'The chimney opens into a gallery near the surface. Roots poke '
-                    'through the roof, and daylight leaks in around them.',
+            'desc': 'The chimney opens into a gallery near the surface. Roots poke through the '
+                    'roof, and daylight leaks in around them.',
             'exits': {'west': 'sc_iom_004', 'southwest': 'sc_iom_010'},
             'mobs': ['web_moth', 'silk_mite']},
            {'id': 'sc_iom_006',
             'title': 'Eastern Chimney Foot',
-            'desc': 'A second chimney climbs through the rock, slick with damp. '
-                    'Scratch marks score the walls where many legs have climbed.',
-            'exits': {'south': 'sc_iom_011',
-                      'east': 'sc_iom_007',
-                      'north': 'sc_iom_058'},
+            'desc': 'A second chimney climbs through the rock, slick with damp. Scratch marks '
+                    'score the walls where many legs have climbed.',
+            'exits': {'south': 'sc_iom_011', 'east': 'sc_iom_007', 'north': 'sc_iom_058'},
             'mobs': ['web_moth']},
            {'id': 'sc_iom_007',
             'title': 'Chimney Ledge, East',
-            'desc': 'A stone ledge circles the eastern chimney. From here the cave '
-                    'sounds rise as one long whisper of legs.',
+            'desc': 'A stone ledge circles the eastern chimney. From here the cave sounds rise as '
+                    'one long whisper of legs.',
             'exits': {'west': 'sc_iom_006', 'southwest': 'sc_iom_011'},
             'mobs': ['thorny_spider']},
            {'id': 'sc_iom_010',
             'title': 'Wind Hole',
-            'desc': 'A hole in the roof lets in wind and the occasional leaf. Spiders '
-                    'have strung webs across it like nets for catching supper.',
+            'desc': 'A hole in the roof lets in wind and the occasional leaf. Spiders have strung '
+                    'webs across it like nets for catching supper.',
             'exits': {'north': 'sc_iom_004',
                       'northwest': 'sc_iom_003',
                       'northeast': 'sc_iom_005',
@@ -267,30 +240,26 @@ AREA = {'id': 'spider_cave',
             'mobs': ['silk_mite', 'web_moth']},
            {'id': 'sc_iom_011',
             'title': 'Upper Chimney Hollow',
-            'desc': 'The top of the chimney widens into a hollow full of dry leaves '
-                    'blown in from above. Spiders sleep in the drifts.',
-            'exits': {'north': 'sc_iom_006',
-                      'northeast': 'sc_iom_007',
-                      'down': 'sc_iom_037'},
+            'desc': 'The top of the chimney widens into a hollow full of dry leaves blown in from '
+                    'above. Spiders sleep in the drifts.',
+            'exits': {'north': 'sc_iom_006', 'northeast': 'sc_iom_007', 'down': 'sc_iom_037'},
             'mobs': ['web_moth']},
            {'id': 'sc_iom_027',
             'title': 'Silk-Lined Passage',
-            'desc': 'Silk lines the passage from floor to roof, layered so thick that '
-                    'the stone beneath is only a rumour.',
+            'desc': 'Silk lines the passage from floor to roof, layered so thick that the stone '
+                    'beneath is only a rumour.',
             'exits': {'east': 'sc_web', 'west': 'sc_moss'},
             'mobs': ['silk_mite']},
            {'id': 'sc_iom_030',
             'title': 'Shaft Head',
-            'desc': 'A shaft drops away into darkness, its walls notched with '
-                    'footholds. Silk ropes hang down it like fishing lines.',
-            'exits': {'southwest': 'sc_iom_034',
-                      'north': 'sc_iom_055',
-                      'east': 'sc_iom_059'},
+            'desc': 'A shaft drops away into darkness, its walls notched with footholds. Silk '
+                    'ropes hang down it like fishing lines.',
+            'exits': {'southwest': 'sc_iom_034', 'north': 'sc_iom_055', 'east': 'sc_iom_059'},
             'mobs': ['pale_widow']},
            {'id': 'sc_iom_034',
             'title': 'Shaft Ledge',
-            'desc': 'A ledge beside the shaft looks down into the lower caves. Cold '
-                    'air rises from below, carrying the smell of wet stone.',
+            'desc': 'A ledge beside the shaft looks down into the lower caves. Cold air rises from '
+                    'below, carrying the smell of wet stone.',
             'exits': {'west': 'sc_deep',
                       'northeast': 'sc_iom_030',
                       'down': 'sc_well',
@@ -298,8 +267,8 @@ AREA = {'id': 'spider_cave',
             'mobs': ['pool_spider']},
            {'id': 'sc_iom_035',
             'title': 'Lower Silk Warren',
-            'desc': 'The lower warren is warm, packed with layered silk. The air '
-                    'smells faintly of vinegar and old prey.',
+            'desc': 'The lower warren is warm, packed with layered silk. The air smells faintly of '
+                    'vinegar and old prey.',
             'exits': {'south': 'sc_well',
                       'east': 'sc_iom_036',
                       'west': 'sc_iom_034',
@@ -307,8 +276,8 @@ AREA = {'id': 'spider_cave',
             'mobs': ['cocoon_husk']},
            {'id': 'sc_iom_036',
             'title': 'Egg Vault',
-            'desc': 'A vaulted chamber holds egg sacs stacked like sacks of flour. '
-                    'Guardians crouch among them, counting visitors.',
+            'desc': 'A vaulted chamber holds egg sacs stacked like sacks of flour. Guardians '
+                    'crouch among them, counting visitors.',
             'exits': {'south': 'sc_iom_042',
                       'east': 'sc_iom_037',
                       'west': 'sc_iom_035',
@@ -316,8 +285,8 @@ AREA = {'id': 'spider_cave',
             'mobs': ['pool_spider']},
            {'id': 'sc_iom_037',
             'title': 'Brood Pit',
-            'desc': 'A shallow pit in the floor is filled with wriggling spiderlings. '
-                    'Their mothers are somewhere nearby, and unhappy.',
+            'desc': 'A shallow pit in the floor is filled with wriggling spiderlings. Their '
+                    'mothers are somewhere nearby, and unhappy.',
             'exits': {'south': 'sc_iom_043',
                       'west': 'sc_iom_036',
                       'up': 'sc_iom_011',
@@ -326,8 +295,8 @@ AREA = {'id': 'spider_cave',
             'mobs': ['egg_guardian']},
            {'id': 'sc_iom_042',
             'title': 'Lower Web Maze',
-            'desc': 'Webs divide the cavern into passages, some real and some only '
-                    'silk. Choosing wrong means a face full of spider.',
+            'desc': 'Webs divide the cavern into passages, some real and some only silk. Choosing '
+                    'wrong means a face full of spider.',
             'exits': {'north': 'sc_iom_036',
                       'south': 'sc_iom_045',
                       'east': 'sc_iom_043',
@@ -336,8 +305,8 @@ AREA = {'id': 'spider_cave',
             'mobs': ['cocoon_husk']},
            {'id': 'sc_iom_043',
             'title': 'Cocoon Store',
-            'desc': 'Cocoons are stored here in tidy rows, labelled by some instinct '
-                    'only spiders understand. A few are fresh enough to wriggle.',
+            'desc': 'Cocoons are stored here in tidy rows, labelled by some instinct only spiders '
+                    'understand. A few are fresh enough to wriggle.',
             'exits': {'north': 'sc_iom_037',
                       'south': 'sc_iom_046',
                       'west': 'sc_iom_042',
@@ -345,14 +314,14 @@ AREA = {'id': 'spider_cave',
             'mobs': ['pool_spider']},
            {'id': 'sc_iom_044',
             'title': 'Damp Lower Passage',
-            'desc': 'Water trickles along the floor of the passage, and pale spiders '
-                    'skate across it on splayed legs.',
+            'desc': 'Water trickles along the floor of the passage, and pale spiders skate across '
+                    'it on splayed legs.',
             'exits': {'north': 'sc_well', 'east': 'sc_iom_045'},
             'mobs': ['egg_guardian']},
            {'id': 'sc_iom_045',
             'title': 'Lower Cavern',
-            'desc': 'A wide cavern spreads out under the shaft. Bones crunch '
-                    'underfoot, and the roof is lost in darkness and silk.',
+            'desc': 'A wide cavern spreads out under the shaft. Bones crunch underfoot, and the '
+                    'roof is lost in darkness and silk.',
             'exits': {'north': 'sc_iom_042',
                       'east': 'sc_iom_046',
                       'west': 'sc_iom_044',
@@ -360,8 +329,8 @@ AREA = {'id': 'spider_cave',
             'mobs': ['cocoon_husk']},
            {'id': 'sc_iom_046',
             'title': 'Spider Guard Room',
-            'desc': 'The passage widens into a chamber where larger spiders rest '
-                    'between hunts. They do not rest when you arrive.',
+            'desc': 'The passage widens into a chamber where larger spiders rest between hunts. '
+                    'They do not rest when you arrive.',
             'exits': {'north': 'sc_iom_043',
                       'east': 'sc_iom_047',
                       'west': 'sc_iom_045',
@@ -370,95 +339,89 @@ AREA = {'id': 'spider_cave',
             'mobs': ['pool_spider']},
            {'id': 'sc_iom_047',
             'title': 'Silk Vault',
-            'desc': 'Bundles of silk are stacked to the roof, and among them glint '
-                    'buckles and coins from unlucky adventurers.',
-            'exits': {'west': 'sc_iom_046',
-                      'southeast': 'sc_iom_048',
-                      'south': 'sc_iom_056'},
+            'desc': 'Bundles of silk are stacked to the roof, and among them glint buckles and '
+                    'coins from unlucky adventurers.',
+            'exits': {'west': 'sc_iom_046', 'southeast': 'sc_iom_048', 'south': 'sc_iom_056'},
             'mobs': ['egg_guardian']},
            {'id': 'sc_iom_048',
             'title': 'Deep Hollow',
-            'desc': 'A hollow at the deepest point of the cave is lined with silk so '
-                    'thick it looks like plaster. Something breathes in the dark.',
+            'desc': 'A hollow at the deepest point of the cave is lined with silk so thick it '
+                    'looks like plaster. Something breathes in the dark.',
             'exits': {'east': 'sc_iom_049', 'northwest': 'sc_iom_047'},
             'mobs': ['cocoon_husk']},
            {'id': 'sc_iom_049',
             'title': 'Far Silk Chamber',
-            'desc': 'The last chamber of the lower caves is quiet and warm. Silk '
-                    'curtains hang across it, and something large waits behind them.',
+            'desc': 'The last chamber of the lower caves is quiet and warm. Silk curtains hang '
+                    'across it, and something large waits behind them.',
             'exits': {'west': 'sc_iom_048', 'east': 'sc_iom_056'},
             'mobs': ['pool_spider']},
            {'id': 'sc_iom_050',
             'title': 'Crystal Seep',
-            'desc': 'Clear crystal spikes grow from the walls around a slow seep of '
-                    'water. The crystals catch the light and throw pale shards across '
-                    'the silk, and spiders avoid them as if they dislike being seen.',
+            'desc': 'Clear crystal spikes grow from the walls around a slow seep of water. The '
+                    'crystals catch the light and throw pale shards across the silk, and spiders '
+                    'avoid them as if they dislike being seen.',
             'exits': {'south': 'sc_iom_036'},
             'mobs': ['pool_spider', 'silk_mite']},
            {'id': 'sc_iom_051',
             'title': 'Brood Nursery',
-            'desc': 'Hundreds of spiderlings cling to silk mats spread across the '
-                    'floor, a moving carpet of tiny legs. Their minders are close, and '
-                    'they are not gentle with visitors.',
+            'desc': 'Hundreds of spiderlings cling to silk mats spread across the floor, a moving '
+                    'carpet of tiny legs. Their minders are close, and they are not gentle with '
+                    'visitors.',
             'exits': {'west': 'sc_iom_037'},
             'mobs': ['egg_guardian', 'egg_guardian']},
            {'id': 'sc_iom_052',
             'title': 'Cocoon Chapel',
-            'desc': 'Tall cocoons stand upright in a ring, wrapped so carefully they '
-                    'look like statues in a chapel. A single candle of hardened silk '
-                    'stands in the middle, never lit.',
+            'desc': 'Tall cocoons stand upright in a ring, wrapped so carefully they look like '
+                    'statues in a chapel. A single candle of hardened silk stands in the middle, '
+                    'never lit.',
             'exits': {'west': 'sc_iom_043'},
             'mobs': ['cocoon_husk', 'pale_widow']},
            {'id': 'sc_iom_053',
             'title': 'Bone Reliquary',
-            'desc': 'Bones are stacked in alcoves along the walls, sorted by creature '
-                    "and size. A knight's breastplate sits in the largest alcove, "
-                    'polished clean by generations of small legs.',
+            'desc': 'Bones are stacked in alcoves along the walls, sorted by creature and size. A '
+                    "knight's breastplate sits in the largest alcove, polished clean by "
+                    'generations of small legs.',
             'exits': {'north': 'sc_iom_045'},
             'mobs': ['cocoon_husk', 'cocoon_husk']},
            {'id': 'sc_iom_054',
             'title': "Widow's Alcove",
-            'desc': 'A round alcove hung with black silk. Pale widows rest in the '
-                    'folds, and the floor is littered with the dry husks of their '
-                    'suitors.',
+            'desc': 'A round alcove hung with black silk. Pale widows rest in the folds, and the '
+                    'floor is littered with the dry husks of their suitors.',
             'exits': {'north': 'sc_iom_046'},
             'mobs': ['pale_widow', 'pale_widow']},
            {'id': 'sc_iom_055',
             'title': 'Shaft Overlook',
-            'desc': 'A rocky shelf above the shaft looks down into the lower caves. '
-                    'Silk ropes drop away into the dark, and cold air rises past, '
-                    'carrying the smell of wet stone.',
+            'desc': 'A rocky shelf above the shaft looks down into the lower caves. Silk ropes '
+                    'drop away into the dark, and cold air rises past, carrying the smell of wet '
+                    'stone.',
             'exits': {'south': 'sc_iom_030'},
             'mobs': ['pale_widow']},
            {'id': 'sc_iom_056',
             'title': 'Hidden Silk Gallery',
-            'desc': 'A gallery hidden behind curtains of silk, where the spiders store '
-                    'their finest work. Sheets of shimmering silk hang like banners, '
-                    'and something valuable glints behind the last one.',
+            'desc': 'A gallery hidden behind curtains of silk, where the spiders store their '
+                    'finest work. Sheets of shimmering silk hang like banners, and something '
+                    'valuable glints behind the last one.',
             'exits': {'west': 'sc_iom_049', 'north': 'sc_iom_047'},
             'mobs': ['brood_matriarch', 'cocoon_husk']},
            {'id': 'sc_iom_057',
             'title': 'Root Chimney Top',
-            'desc': 'The western chimney ends beneath a tangle of tree roots and '
-                    'packed earth. Beetles crawl between the roots, and a little '
-                    'daylight filters down through the soil.',
+            'desc': 'The western chimney ends beneath a tangle of tree roots and packed earth. '
+                    'Beetles crawl between the roots, and a little daylight filters down through '
+                    'the soil.',
             'exits': {'south': 'sc_iom_003'},
             'mobs': ['web_moth', 'spider_cave_cricket']},
            {'id': 'sc_iom_058',
             'title': 'Leaf Nest Hollow',
-            'desc': 'The eastern chimney opens into a hollow packed with dry leaves. '
-                    'Spiders have woven the leaves into nests, and moth wings litter '
-                    'the floor like confetti.',
+            'desc': 'The eastern chimney opens into a hollow packed with dry leaves. Spiders have '
+                    'woven the leaves into nests, and moth wings litter the floor like confetti.',
             'exits': {'south': 'sc_iom_006'},
             'mobs': ['web_moth', 'web_moth', 'thorny_spider']},
            {'id': 'sc_iom_059',
             'title': 'Glowworm Pool Cave',
-            'desc': 'A small cave beside the shaft where glowworms light a still pool '
-                    'with blue-green sparks. Pale shapes drift under the water, '
-                    'following the lights.',
+            'desc': 'A small cave beside the shaft where glowworms light a still pool with '
+                    'blue-green sparks. Pale shapes drift under the water, following the lights.',
             'exits': {'west': 'sc_iom_030'},
             'mobs': ['pool_spider', 'pool_spider']}]}
-
 MOBS = {'thorny_spider': {'key': 'thorny spider',
                    'short': 'thorny spider',
                    'aliases': ['spider'],

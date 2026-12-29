@@ -9,230 +9,203 @@ AREA = {'id': 'termite_forest',
  'entry': 'tf_trail',
  'rooms': [{'id': 'tf_trail',
             'title': 'Sawdust Trailhead',
-            'desc': 'Fine pale sawdust coats the forest floor around leaning, '
-                    'hollowed-out pines. A return portal hums beside a fallen log '
-                    '(type |wportal|n to return to Gnosis).',
-            'exits': {'north': 'tf_mounds',
-                      'east': 'tf_bark',
-                      'west': 'tf_fern',
-                      'south': 'tf_path'},
+            'desc': 'Fine pale sawdust coats the forest floor around leaning, hollowed-out pines. '
+                    'A return portal hums beside a fallen log (type |wportal|n to return to '
+                    'Gnosis).',
+            'exits': {'west': 'tf_fern',
+                      'south': 'tf_path',
+                      'northwest': 'tf_sap',
+                      'southeast': 'tf_needles'},
             'mobs': ['termite_worker']},
            {'id': 'tf_mounds',
             'title': 'Clay Mound Clearing',
-            'desc': 'Two-meter clay chimneys rise between dead stumps, humming with '
-                    'the dry rattle of thousands of mandibles. One mound is capped '
-                    'with a crust of amber resin, sticky and fragrant.',
-            'exits': {'south': 'tf_trail',
-                      'east': 'tf_heart',
-                      'west': 'tf_sap',
-                      'north': 'tf_chimney',
-                      'up': 'tf_mound_low'},
+            'desc': 'Two-meter clay chimneys rise between dead stumps, humming with the dry rattle '
+                    'of thousands of mandibles. One mound is capped with a crust of amber resin, '
+                    'sticky and fragrant.',
+            'exits': {'west': 'tf_sap', 'up': 'tf_mound_low', 'southeast': 'tf_bark'},
             'mobs': ['termite_worker']},
            {'id': 'tf_bark',
             'title': 'Flaking Cedar Grove',
-            'desc': 'Long strips of dead cedar bark peel away in sheets, exposing busy '
-                    'beetle galleries underneath.',
-            'exits': {'west': 'tf_trail',
-                      'north': 'tf_heart',
-                      'south': 'tf_needles',
-                      'east': 'tf_stump'},
+            'desc': 'Long strips of dead cedar bark peel away in sheets, exposing busy beetle '
+                    'galleries underneath.',
+            'exits': {'north': 'tf_heart', 'northwest': 'tf_mounds'},
             'mobs': ['bark_beetle']},
            {'id': 'tf_heart',
             'title': 'Hollow Trunk Nest',
-            'desc': 'A massive 3 m wide fallen trunk forms a sawdust-choked tunnel '
-                    'guarded by amber-jawed termite soldiers.',
-            'exits': {'west': 'tf_mounds',
-                      'south': 'tf_bark',
-                      'east': 'tf_gallery',
-                      'north': 'tf_ring',
-                      'up': 'tf_trunk_mid'},
+            'desc': 'A massive 3 m wide fallen trunk forms a sawdust-choked tunnel guarded by '
+                    'amber-jawed termite soldiers.',
+            'exits': {'south': 'tf_bark', 'up': 'tf_trunk_mid', 'northwest': 'tf_chimney'},
             'mobs': ['termite_soldier']},
            {'id': 'tf_fern',
             'title': 'Fern Thicket',
-            'desc': 'Tall ferns crowd a damp hollow west of the trail, their fronds '
-                    'chewed into lace. Ants march along the stems in tidy columns, '
-                    'ignoring you with discipline.',
-            'exits': {'east': 'tf_trail', 'north': 'tf_sap'},
+            'desc': 'Tall ferns crowd a damp hollow west of the trail, their fronds chewed into '
+                    'lace. Ants march along the stems in tidy columns, ignoring you with '
+                    'discipline.',
+            'exits': {'east': 'tf_trail', 'north': 'tf_sap', 'southeast': 'tf_path'},
             'mobs': ['resin_ant', 'resin_ant']},
            {'id': 'tf_path',
             'title': 'Needle Path',
-            'desc': 'A narrow path winds south through brown pine needles, soft and '
-                    'silent underfoot. Woodpecker holes pepper the trunks on either '
-                    'side.',
-            'exits': {'north': 'tf_trail', 'east': 'tf_needles'},
+            'desc': 'A narrow path winds on through brown pine needles, soft and silent underfoot. '
+                    'Woodpecker holes pepper the trunks on either side.',
+            'exits': {'north': 'tf_trail', 'east': 'tf_needles', 'northwest': 'tf_fern'},
             'mobs': ['pine_weevil']},
            {'id': 'tf_needles',
             'title': 'Needle Drift',
-            'desc': 'Wind has piled needles into drifts 1 m deep against a fallen '
-                    'pine. Something burrows beneath them, leaving small ridges like '
-                    'veins.',
-            'exits': {'west': 'tf_path', 'north': 'tf_bark', 'northeast': 'tf_stump'},
+            'desc': 'Wind has piled needles into drifts 1 m deep against a fallen pine. Something '
+                    'burrows beneath them, leaving small ridges like veins.',
+            'exits': {'west': 'tf_path', 'northeast': 'tf_stump', 'northwest': 'tf_trail'},
             'mobs': ['sawdust_grub', 'bark_beetle']},
            {'id': 'tf_stump',
             'title': 'Rotting Stump Circle',
-            'desc': 'A ring of rotten stumps surrounds a patch of bare earth, each one '
-                    'hollowed to a shell. Wood dust spills from cracks like flour from '
-                    'a torn sack.',
-            'exits': {'west': 'tf_bark',
-                      'southwest': 'tf_needles',
-                      'east': 'tf_creek',
-                      'north': 'tf_gallery'},
+            'desc': 'A ring of rotten stumps surrounds a patch of bare earth, each one hollowed to '
+                    'a shell. Wood dust spills from cracks like flour from a torn sack.',
+            'exits': {'southwest': 'tf_needles', 'east': 'tf_creek', 'northeast': 'tf_gallery'},
             'mobs': ['bark_beetle', 'carpenter_ant']},
            {'id': 'tf_creek',
             'title': 'Sawdust Creek',
-            'desc': 'A shallow creek runs east, its banks lined with pale sawdust '
-                    'washed down from the mounds. Minnows dart between roots, and '
-                    'something longer slides after them.',
+            'desc': 'A shallow creek runs east, its banks lined with pale sawdust washed down from '
+                    'the mounds. Minnows dart between roots, and something longer slides after '
+                    'them.',
             'exits': {'west': 'tf_stump', 'down': 'tf_roots', 'north': 'tf_deadfall'},
             'mobs': ['mound_snake']},
            {'id': 'tf_roots',
             'title': 'Root Cellar',
-            'desc': 'Beneath the creek bank, tangled roots form a low chamber packed '
-                    'with damp soil. Grubs curl in the mud, fat and pale and entirely '
-                    'unbothered.',
+            'desc': 'Beneath the creek bank, tangled roots form a low chamber packed with damp '
+                    'soil. Grubs curl in the mud, fat and pale and entirely unbothered.',
             'exits': {'up': 'tf_creek'},
             'mobs': ['sawdust_grub', 'sawdust_grub']},
            {'id': 'tf_sap',
             'title': 'Sap-Weeping Pines',
-            'desc': 'Sticky sap runs down the trunks in amber streaks, trapping ants '
-                    'and beetles mid-stride. The air smells sharp and sweet, like a '
-                    "carpenter's workshop.",
-            'exits': {'south': 'tf_fern', 'east': 'tf_mounds', 'north': 'tf_birch'},
+            'desc': 'Sticky sap runs down the trunks in amber streaks, trapping ants and beetles '
+                    "mid-stride. The air smells sharp and sweet, like a carpenter's workshop.",
+            'exits': {'south': 'tf_fern',
+                      'east': 'tf_mounds',
+                      'north': 'tf_birch',
+                      'southeast': 'tf_trail'},
             'mobs': ['resin_ant', 'pine_weevil']},
            {'id': 'tf_gallery',
             'title': 'Beetle Gallery',
-            'desc': 'The inside of a split log reveals winding tunnels carved under '
-                    'the bark, each one packed with frass. Beetles click warnings from '
-                    'every opening.',
-            'exits': {'west': 'tf_heart',
-                      'south': 'tf_stump',
-                      'east': 'tf_deadfall',
-                      'north': 'tf_resin'},
+            'desc': 'The inside of a split log reveals winding tunnels carved under the bark, each '
+                    'one packed with frass. Beetles click warnings from every opening.',
+            'exits': {'north': 'tf_resin', 'southwest': 'tf_stump'},
             'mobs': ['bark_beetle', 'bark_beetle', 'carpenter_ant']},
            {'id': 'tf_deadfall',
             'title': 'Deadfall Maze',
-            'desc': 'Fallen trunks lie crisscrossed in a tangle 3 m high, forcing you '
-                    'to climb and duck. Termites have riddled every log until they '
-                    'ring hollow when tapped.',
-            'exits': {'west': 'tf_gallery', 'south': 'tf_creek', 'north': 'tf_hollow'},
+            'desc': 'Fallen trunks lie piled in a tangle, hollowed out by beetles and furred with '
+                    'moss. The maze of logs bends and doubles back, and somewhere inside it '
+                    'something large is chewing with great patience.',
+            'exits': {'south': 'tf_creek', 'north': 'tf_hollow', 'northwest': 'tf_resin'},
             'mobs': ['termite_soldier', 'wood_wasp']},
            {'id': 'tf_birch',
             'title': 'White Birch Stand',
-            'desc': 'Slender birches rise from a carpet of yellow leaves, their bark '
-                    'peeling in curls. Bracket fungus climbs the trunks in shelves '
-                    'like stairs for squirrels.',
+            'desc': 'Slender birches rise from a carpet of yellow leaves, their bark peeling in '
+                    'curls. Bracket fungus climbs the trunks in shelves like stairs for squirrels.',
             'exits': {'south': 'tf_sap', 'east': 'tf_chimney', 'north': 'tf_bramble'},
             'mobs': ['rot_fungus_blob']},
            {'id': 'tf_chimney',
             'title': 'Tall Chimney Mound',
-            'desc': 'A clay chimney 4 m tall rises from the clearing, venting warm, '
-                    'sour air from its tip. Workers stream in and out of holes at its '
-                    'base in endless shifts.',
-            'exits': {'south': 'tf_mounds',
-                      'west': 'tf_birch',
-                      'east': 'tf_ring',
-                      'north': 'tf_ridge',
-                      'up': 'tf_spire'},
+            'desc': 'A clay chimney 4 m tall rises from the clearing, venting warm, sour air from '
+                    'its tip. Workers stream in and out of holes at its base in endless shifts.',
+            'exits': {'west': 'tf_birch',
+                      'up': 'tf_spire',
+                      'northwest': 'tf_bramble',
+                      'southeast': 'tf_heart'},
             'mobs': ['termite_worker', 'termite_worker']},
            {'id': 'tf_ring',
             'title': 'Mushroom Ring',
-            'desc': 'A ring of pale mushrooms circles a mossy patch, 5 m across and '
-                    'perfectly round. Foresters say stepping inside brings luck, and '
-                    'the termites say nothing at all.',
-            'exits': {'west': 'tf_chimney',
-                      'south': 'tf_heart',
-                      'east': 'tf_resin',
-                      'north': 'tf_queenpath'},
+            'desc': 'A ring of pale mushrooms circles a mossy patch, 5 m across and perfectly '
+                    'round. Foresters say stepping inside brings luck, and the termites say '
+                    'nothing at all.',
+            'exits': {'north': 'tf_queenpath', 'northwest': 'tf_ridge'},
             'mobs': ['rot_fungus_blob', 'pine_weevil']},
            {'id': 'tf_resin',
             'title': 'Resin Hollow',
-            'desc': 'A hollow pine weeps thick amber resin into a pool at its roots. '
-                    'Hardened lumps glitter like honeyed glass, and the termites guard '
-                    'them jealously.',
-            'exits': {'west': 'tf_ring',
-                      'south': 'tf_gallery',
-                      'east': 'tf_hollow',
-                      'north': 'tf_grove'},
+            'desc': 'A hollow pine weeps thick amber resin into a pool at its roots. Hardened '
+                    'lumps glitter like honeyed glass, and the termites guard them jealously.',
+            'exits': {'south': 'tf_gallery',
+                      'northwest': 'tf_queenpath',
+                      'northeast': 'tf_grove',
+                      'southeast': 'tf_deadfall'},
             'mobs': ['termite_soldier', 'resin_ant']},
            {'id': 'tf_hollow',
             'title': 'Hollow Oak',
-            'desc': 'A vast oak stands hollow from root to crown, its inside blackened '
-                    'by old fire. Winged termites spiral up through the opening toward '
-                    'the light.',
-            'exits': {'west': 'tf_resin', 'south': 'tf_deadfall', 'north': 'tf_amber'},
+            'desc': 'A vast oak stands hollow from root to crown, its inside blackened by old '
+                    'fire. Winged termites spiral up through the opening toward the light.',
+            'exits': {'south': 'tf_deadfall', 'north': 'tf_amber'},
             'mobs': ['winged_alate', 'winged_alate']},
            {'id': 'tf_ridge',
             'title': 'Needle Ridge',
-            'desc': 'The ground rises to a ridge where the pines thin and the wind '
-                    'moves freely. From here the mounds below look like a village '
-                    'built by very small, very busy people.',
-            'exits': {'south': 'tf_chimney',
-                      'east': 'tf_queenpath',
-                      'west': 'tf_bramble'},
+            'desc': 'The ground rises to a ridge where the pines thin and the wind moves freely. '
+                    'From here the mounds below look like a village built by very small, very busy '
+                    'people.',
+            'exits': {'west': 'tf_bramble', 'southeast': 'tf_ring'},
             'mobs': ['wood_wasp']},
            {'id': 'tf_queenpath',
             'title': "Queen's Approach",
-            'desc': 'A broad trail of packed earth leads north, worn smooth by '
-                    'countless tiny feet. Soldier termites stand at intervals along it '
-                    'like a very short honor guard.',
-            'exits': {'south': 'tf_ring', 'west': 'tf_ridge', 'east': 'tf_grove'},
+            'desc': 'A broad track of packed earth leads toward the heart of the colony, worn '
+                    'smooth by thousands of tiny feet. Termite soldiers stand along the edges like '
+                    'guards at a very small palace. The track bends around old stumps and mounds, '
+                    'and the side paths wander off between the pines in crooked lines.',
+            'exits': {'south': 'tf_ring', 'southeast': 'tf_resin'},
             'mobs': ['termite_soldier', 'termite_queen']},
            {'id': 'tf_grove',
             'title': 'Old Growth Grove',
-            'desc': 'Ancient pines tower 30 m overhead, their trunks scarred but still '
-                    'standing. The shade is deep and cool, and the silence feels '
-                    'deliberate.',
-            'exits': {'west': 'tf_queenpath', 'south': 'tf_resin', 'east': 'tf_amber'},
+            'desc': 'Ancient pines tower 30 m overhead, their trunks scarred but still standing. '
+                    'The shade is deep and cool, and the silence feels deliberate.',
+            'exits': {'east': 'tf_amber', 'southwest': 'tf_resin'},
             'mobs': ['bark_fox']},
            {'id': 'tf_amber',
             'title': 'Amber Seep',
-            'desc': 'Resin seeps from a crack in a cliff of roots and hardens into '
-                    'golden sheets. Insects trapped inside stare out from a thousand '
-                    'years ago.',
-            'exits': {'west': 'tf_grove', 'south': 'tf_hollow'},
+            'desc': 'Resin seeps from a crack in a cliff of roots and hardens into golden sheets. '
+                    'Insects trapped inside stare out from a thousand years ago.',
+            'exits': {'west': 'tf_grove', 'south': 'tf_hollow', 'east': 'tf_amber_hollow'},
             'mobs': ['resin_ant', 'winged_alate']},
            {'id': 'tf_bramble',
             'title': 'Bramble Edge',
-            'desc': 'Thorny brambles tangle along the western edge of the forest, '
-                    'heavy with dark berries. A fox trail threads through them at knee '
-                    'height.',
-            'exits': {'east': 'tf_ridge', 'south': 'tf_birch'},
+            'desc': 'Thorny brambles tangle along the western edge of the forest, heavy with dark '
+                    'berries. A fox trail threads through them at knee height.',
+            'exits': {'east': 'tf_ridge', 'south': 'tf_birch', 'southeast': 'tf_chimney'},
             'mobs': ['bark_fox', 'wood_wasp']},
            {'id': 'tf_mound_low',
             'title': 'Lower Mound Gallery',
-            'desc': 'Inside the mound, a spiral gallery climbs through walls of chewed '
-                    'wood and clay. The air is warm, humid, and loud with clicking.',
+            'desc': 'Inside the mound, a spiral gallery climbs through walls of chewed wood and '
+                    'clay. The air is warm, humid, and loud with clicking.',
             'exits': {'down': 'tf_mounds', 'up': 'tf_mound_high'},
             'mobs': ['termite_worker', 'termite_soldier']},
            {'id': 'tf_mound_high',
             'title': 'Upper Mound Vent',
-            'desc': 'The spiral ends near the top of the mound, where narrow vents let '
-                    'in thin shafts of daylight. Winged termites crowd the openings, '
-                    'waiting for rain.',
+            'desc': 'The spiral ends near the top of the mound, where narrow vents let in thin '
+                    'shafts of daylight. Winged termites crowd the openings, waiting for rain.',
             'exits': {'down': 'tf_mound_low'},
             'mobs': ['winged_alate', 'termite_soldier']},
            {'id': 'tf_trunk_mid',
             'title': 'Mid Trunk Hollow',
-            'desc': 'A climb inside the fallen trunk leads up into a standing dead '
-                    'pine, hollow and echoing. Shelves of fungus jut from the walls '
-                    'like steps.',
+            'desc': 'A climb inside the fallen trunk leads up into a standing dead pine, hollow '
+                    'and echoing. Shelves of fungus jut from the walls like steps.',
             'exits': {'down': 'tf_heart', 'up': 'tf_crown'},
             'mobs': ['bark_beetle', 'rot_fungus_blob']},
            {'id': 'tf_crown',
             'title': 'Dead Pine Crown',
-            'desc': 'The hollow trunk opens near the crown, 12 m above the forest '
-                    'floor. Broken branches frame a view of mounds stretching away in '
-                    'every direction.',
+            'desc': 'The hollow trunk opens near the crown, 12 m above the forest floor. Broken '
+                    'branches frame a view of mounds stretching away in every direction.',
             'exits': {'down': 'tf_trunk_mid'},
             'mobs': ['wood_wasp', 'winged_alate']},
            {'id': 'tf_spire',
             'title': 'Chimney Spire Top',
-            'desc': 'The top of the tall chimney is flat and crusted, wide enough to '
-                    'stand on. Vents puff warm air around your boots, and the view '
-                    'south shows the trailhead portal.',
+            'desc': 'The top of the tall chimney is flat and crusted, wide enough to stand on. '
+                    'Vents puff warm air around your boots, and the view south shows the trailhead '
+                    'portal.',
             'exits': {'down': 'tf_chimney'},
-            'mobs': ['winged_alate']}]}
-
+            'mobs': ['winged_alate']},
+           {'id': 'tf_amber_hollow',
+            'title': 'Amber Hollow',
+            'desc': 'A hollow beneath the amber seep is lined with hardened resin, golden and '
+                    'clear, and inside it the forest has trapped its treasures: beetles, leaves, a '
+                    'feather, and a bronze ring still on the finger bone of someone who reached '
+                    'too far. Lumps of raw amber lie scattered on the floor, warm-looking even in '
+                    'the shade.',
+            'exits': {'west': 'tf_amber'},
+            'mobs': ['resin_ant']}]}
 MOBS = {'termite_worker': {'key': 'termite worker',
                     'short': 'termite worker',
                     'aliases': ['termite', 'worker'],

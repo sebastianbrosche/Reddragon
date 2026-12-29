@@ -9,222 +9,223 @@ AREA = {'id': 'troll_cave',
  'entry': 'tc_mouth',
  'rooms': [{'id': 'tc_mouth',
             'title': 'Troll Cave Mouth',
-            'desc': 'Cold air drifts from a 4 m limestone arch dripping with '
-                    'groundwater. A return portal shimmers just inside the entrance '
-                    '(type |wportal|n to return to Gnosis).',
-            'exits': {'north': 'tc_drip',
-                      'east': 'tc_ledge',
-                      'west': 'tc_hermit',
-                      'south': 'tc_cairn'},
+            'desc': 'Cold air drifts from a 4 m limestone arch dripping with groundwater. A return '
+                    'portal shimmers just inside the entrance (type |wportal|n to return to '
+                    'Gnosis).',
+            'exits': {'west': 'tc_hermit', 'south': 'tc_cairn', 'northeast': 'tc_den'},
             'mobs': ['cave_bat']},
            {'id': 'tc_drip',
             'title': 'Dripstone Gallery',
-            'desc': 'Slick calcite columns catch the dim light while pale slugs ooze '
-                    'along the puddles. Three cave chimes hang from a low arch: one '
-                    'iron, one brass, one silver, each waiting for someone patient.',
-            'exits': {'south': 'tc_mouth',
-                      'east': 'tc_den',
-                      'west': 'tc_lichen',
-                      'north': 'tc_echo'},
+            'desc': 'Slick calcite columns catch the dim light while pale slugs ooze along the '
+                    'puddles. Three cave chimes hang from a low arch: one iron, one brass, one '
+                    'silver, each waiting for someone patient.',
+            'exits': {'north': 'tc_echo', 'northeast': 'tc_pillar', 'southeast': 'tc_ledge'},
             'mobs': ['bog_slug']},
            {'id': 'tc_ledge',
             'title': 'Bat Roost Ledge',
-            'desc': 'Guano-streaked stone shelves rise 3 m overhead, rustling with '
-                    'folded wings.',
-            'exits': {'west': 'tc_mouth',
-                      'north': 'tc_den',
-                      'east': 'tc_shelf',
-                      'up': 'tc_climb'},
+            'desc': 'Guano-streaked stone shelves rise 3 m overhead, rustling with folded wings.',
+            'exits': {'north': 'tc_den',
+                      'up': 'tc_climb',
+                      'northwest': 'tc_drip',
+                      'northeast': 'tc_bones'},
             'mobs': ['cave_bat']},
            {'id': 'tc_den',
             'title': 'Whelp Hollow',
-            'desc': 'Piles of cracked river stones and gnawed bones mark the crude den '
-                    'of a young stone troll.',
-            'exits': {'west': 'tc_drip',
-                      'south': 'tc_ledge',
-                      'north': 'tc_pillar',
-                      'east': 'tc_bones'},
+            'desc': 'Piles of cracked river stones and gnawed bones mark the crude den of a young '
+                    'stone troll.',
+            'exits': {'south': 'tc_ledge',
+                      'northwest': 'tc_echo',
+                      'northeast': 'tc_nest',
+                      'southwest': 'tc_mouth'},
             'mobs': ['troll_whelp']},
            {'id': 'tc_hermit',
             'title': 'Hermit Niche',
-            'desc': 'A dry side niche holds a straw pallet, a chipped kettle and a row '
-                    'of tuning forks hung like cutlery. Someone lives here who values '
-                    'quiet, and the cave has not cooperated.',
+            'desc': 'A dry side niche holds a straw pallet, a chipped kettle and a row of tuning '
+                    'forks hung like cutlery. Someone lives here who values quiet, and the cave '
+                    'has not cooperated.',
             'exits': {'east': 'tc_mouth'},
             'mobs': []},
            {'id': 'tc_cairn',
             'title': 'Warning Cairn',
-            'desc': 'A stack of flat stones stands beside the path, each one scratched '
-                    'with a crude warning. The top stone reads, in charcoal, GO AWAY, '
-                    'and under it, smaller, PLEASE.',
+            'desc': 'A stack of flat stones stands beside the path, each one scratched with a '
+                    'crude warning. The top stone reads, in charcoal, GO AWAY, and under it, '
+                    'smaller, PLEASE.',
             'exits': {'north': 'tc_mouth', 'south': 'tc_slope'},
             'mobs': ['cave_cricket']},
            {'id': 'tc_slope',
             'title': 'Rubble Slope',
-            'desc': 'Loose limestone rubble slides underfoot toward a dark opening in '
-                    'the floor. Old boot prints go down and, notably, fewer come back '
-                    'up.',
+            'desc': 'Loose limestone rubble slides underfoot toward a dark opening in the floor. '
+                    'Old boot prints go down and, notably, fewer come back up.',
             'exits': {'north': 'tc_cairn', 'down': 'tc_sump'},
             'mobs': ['blind_cave_salamander']},
            {'id': 'tc_sump',
             'title': 'Sunken Sump',
-            'desc': 'Black water fills a stone basin 5 m across, fed by a trickle from '
-                    'the rubble above. Something pale turns over beneath the surface '
-                    'and decides you are not worth the effort. Yet.',
+            'desc': 'Black water fills a stone basin 5 m across, fed by a trickle from the rubble '
+                    'above. Something pale turns over beneath the surface and decides you are not '
+                    'worth the effort. Yet.',
             'exits': {'up': 'tc_slope', 'east': 'tc_grotto'},
             'mobs': ['blind_cavefish', 'pale_cave_eel']},
            {'id': 'tc_grotto',
             'title': 'Drowned Grotto',
-            'desc': 'The sump narrows into a grotto where stalactites touch the water '
-                    'like stone teeth. The air smells of cold fish and old patience.',
+            'desc': 'The sump narrows into a grotto where stalactites touch the water like stone '
+                    'teeth. The air smells of cold fish and old patience.',
             'exits': {'west': 'tc_sump'},
             'mobs': ['pale_cave_eel']},
            {'id': 'tc_lichen',
             'title': 'Lichen Hollow',
-            'desc': 'Pale green lichen carpets the walls and glows faintly when you '
-                    'stop moving. Cave crickets pick their way across it with the '
-                    'confidence of landlords.',
-            'exits': {'east': 'tc_drip', 'north': 'tc_fungus'},
+            'desc': 'Pale green lichen carpets the walls and glows faintly when you stop moving. '
+                    'Cave crickets pick their way across it with the confidence of landlords. The '
+                    'hollow ends here, and behind a curtain of lichen a troll child has hidden a '
+                    'collection: smooth pebbles, a bent spoon, and a pouch of coppers stolen from '
+                    'a sleeping adventurer who is still, presumably, looking for them.',
+            'exits': {'north': 'tc_fungus'},
             'mobs': ['cave_cricket', 'bog_slug']},
            {'id': 'tc_fungus',
             'title': 'Fungus Beds',
-            'desc': 'Shelves of white cave fungus sprout from heaped bat droppings, '
-                    'each cap the size of a dinner plate. The smell is agricultural '
-                    'and proud of it.',
+            'desc': 'Shelves of white cave fungus sprout from heaped bat droppings, each cap the '
+                    'size of a dinner plate. The smell is agricultural and proud of it.',
             'exits': {'south': 'tc_lichen', 'east': 'tc_echo'},
             'mobs': ['guano_beetle', 'guano_beetle']},
            {'id': 'tc_echo',
             'title': 'Echo Chamber',
-            'desc': 'The ceiling lifts into a dome 8 m high, and every footstep '
-                    'returns three times, slightly ruder than the last. A cracked bell '
-                    'lies on its side, retired from service.',
+            'desc': 'The ceiling lifts into a dome 8 m high, and every footstep returns three '
+                    'times, slightly ruder than the last. A cracked bell lies on its side, retired '
+                    'from service.',
             'exits': {'south': 'tc_drip',
                       'west': 'tc_fungus',
-                      'east': 'tc_pillar',
-                      'north': 'tc_spring'},
+                      'north': 'tc_spring',
+                      'northeast': 'tc_gallery',
+                      'southeast': 'tc_den'},
             'mobs': ['cave_bat']},
            {'id': 'tc_pillar',
             'title': 'Pillar Hall',
-            'desc': 'Stalactites and stalagmites have met in the middle to form '
-                    'pillars thick as oak trunks. Troll claw marks score the stone at '
-                    'shoulder height, which for a troll is low.',
-            'exits': {'west': 'tc_echo',
-                      'south': 'tc_den',
-                      'north': 'tc_gallery',
-                      'east': 'tc_nest'},
+            'desc': 'Thick limestone pillars hold up the cavern roof here, their surfaces rippled '
+                    'like frozen waterfalls. The hall opens in several directions, and the paths '
+                    'between the pillars twist and turn so that the echoes seem to come from '
+                    'everywhere at once.',
+            'exits': {'northwest': 'tc_spring',
+                      'northeast': 'tc_kitchen',
+                      'southwest': 'tc_drip',
+                      'southeast': 'tc_bones'},
             'mobs': ['troll_whelp']},
            {'id': 'tc_bones',
             'title': 'Bone Midden',
-            'desc': 'A heap of cracked bones rises against the wall, sorted by size '
-                    'with surprising care. Deer, goat, and one helmet that still has '
-                    'opinions.',
-            'exits': {'west': 'tc_den',
-                      'south': 'tc_shelf',
-                      'north': 'tc_nest',
-                      'east': 'tc_ford'},
+            'desc': 'A heap of cracked bones rises against the wall, sorted by size with '
+                    'surprising care. Deer, goat, and one helmet that still has opinions.',
+            'exits': {'south': 'tc_shelf',
+                      'east': 'tc_ford',
+                      'northwest': 'tc_pillar',
+                      'southwest': 'tc_ledge'},
             'mobs': ['gravel_troll_youth', 'guano_beetle']},
            {'id': 'tc_shelf',
             'title': 'High Stone Shelf',
-            'desc': 'A natural shelf of limestone runs along the eastern wall, 2 m '
-                    'above the cave floor. Scratched tally marks count something, and '
-                    'the count is high.',
-            'exits': {'west': 'tc_ledge', 'north': 'tc_bones', 'east': 'tc_bridge'},
+            'desc': 'A natural shelf of limestone runs along the eastern wall, 2 m above the cave '
+                    'floor. Scratched tally marks count something, and the count is high. The '
+                    'shelf ends at a crack in the rock, where a troll hunter stashed a bundle of '
+                    'dried meat, a whetstone and a few silver coins against a lean winter.',
+            'exits': {'north': 'tc_bones'},
             'mobs': ['cave_bat', 'cave_cricket']},
            {'id': 'tc_climb',
             'title': 'Chimney Climb',
-            'desc': 'A vertical chimney climbs through the rock, its walls polished '
-                    'smooth by generations of troll hands and feet. Knobs of stone '
-                    'serve as holds, spaced for someone much taller than you.',
+            'desc': 'A vertical chimney climbs through the rock, its walls polished smooth by '
+                    'generations of troll hands and feet. Knobs of stone serve as holds, spaced '
+                    'for someone much taller than you.',
             'exits': {'down': 'tc_ledge', 'up': 'tc_roost'},
             'mobs': ['cave_bat']},
            {'id': 'tc_roost',
             'title': 'Upper Bat Roost',
-            'desc': 'The chimney opens into a high roost where hundreds of bats hang '
-                    'in clusters like dark fruit. The floor is soft, and you try not '
-                    'to think about why.',
+            'desc': 'The chimney opens into a high roost where hundreds of bats hang in clusters '
+                    'like dark fruit. The floor is soft, and you try not to think about why.',
             'exits': {'down': 'tc_climb'},
             'mobs': ['cave_bat', 'cave_bat', 'echo_moth']},
            {'id': 'tc_spring',
             'title': 'Cold Spring',
-            'desc': 'Clear water bubbles up from a crack in the floor and runs south '
-                    'in a shallow channel. The cold bites through boot leather in '
-                    'seconds.',
+            'desc': 'Clear water bubbles up from a crack in the floor and runs south in a shallow '
+                    'channel. The cold bites through boot leather in seconds.',
             'exits': {'south': 'tc_echo',
                       'west': 'tc_blue',
                       'north': 'tc_falls',
-                      'east': 'tc_gallery'},
+                      'southeast': 'tc_pillar'},
             'mobs': ['blind_cave_salamander', 'bog_slug']},
            {'id': 'tc_gallery',
             'title': 'Long Gallery',
-            'desc': 'A straight gallery runs east and west, its floor worn into a '
-                    'shallow groove by heavy feet. Troll graffiti covers the walls, '
-                    'mostly pictures of goats and fists.',
-            'exits': {'south': 'tc_pillar',
-                      'west': 'tc_spring',
-                      'east': 'tc_kitchen',
-                      'north': 'tc_throne'},
+            'desc': 'A long gallery crosses the cave, its floor worn into a shallow groove by '
+                    'heavy feet. Troll graffiti covers the walls, mostly pictures of goats and '
+                    'fists.',
+            'exits': {'north': 'tc_throne',
+                      'northwest': 'tc_falls',
+                      'southwest': 'tc_echo',
+                      'southeast': 'tc_nest'},
             'mobs': ['gravel_troll_youth']},
            {'id': 'tc_nest',
             'title': 'Whelp Nursery',
-            'desc': 'Nests of dried moss and goat hide line the walls, each sized for '
-                    'a small troll. Chewed stones serve as toys, and several have been '
-                    'chewed into rough dolls.',
-            'exits': {'west': 'tc_pillar', 'south': 'tc_bones', 'north': 'tc_kitchen'},
+            'desc': 'Nests of dried moss and goat hide line the walls, each sized for a small '
+                    'troll. Chewed stones serve as toys, and several have been chewed into rough '
+                    'dolls.',
+            'exits': {'northwest': 'tc_gallery', 'southwest': 'tc_den'},
             'mobs': ['troll_whelp', 'troll_whelp']},
            {'id': 'tc_blue',
             'title': 'Blue Grotto',
-            'desc': 'The spring water pools here beneath a ceiling of blue-white '
-                    'crystal. The light bends strangely, and your reflection looks '
-                    'slightly more confident than you feel.',
+            'desc': 'The spring water pools here beneath a ceiling of blue-white crystal. The '
+                    'light bends through the crystals and paints the water in cold colours. At the '
+                    'bottom of the pool, glinting among the pebbles, lie offerings dropped by '
+                    'visitors long ago: copper coins, a silver ring and a small carved fish of '
+                    'pale stone.',
             'exits': {'east': 'tc_spring'},
             'mobs': ['blind_cavefish']},
            {'id': 'tc_falls',
             'title': 'Underground Falls',
-            'desc': 'A curtain of water drops 6 m from a hole in the ceiling and '
-                    'crashes into a basin of foam. The roar drowns out everything, '
-                    'including the bats complaining about it.',
-            'exits': {'south': 'tc_spring', 'east': 'tc_throne'},
+            'desc': 'A curtain of water drops 6 m from a hole in the ceiling and crashes into a '
+                    'basin of foam. The roar drowns out everything, including the bats complaining '
+                    'about it.',
+            'exits': {'south': 'tc_spring', 'east': 'tc_throne', 'southeast': 'tc_gallery'},
             'mobs': ['blind_cave_salamander']},
            {'id': 'tc_ford',
             'title': 'Shallow Ford',
-            'desc': 'A stream crosses the passage here, knee deep and quick. Flat '
-                    'stepping stones have been placed by someone with very large feet.',
+            'desc': 'A stream crosses the passage here, knee deep and quick. Flat stepping stones '
+                    'have been placed by someone with very large feet.',
             'exits': {'west': 'tc_bones', 'south': 'tc_bridge', 'east': 'tc_overlook'},
             'mobs': ['pale_cave_eel']},
            {'id': 'tc_bridge',
             'title': 'Stone Arch Bridge',
-            'desc': 'A natural stone arch spans a dry channel 4 m below. Pebbles '
-                    'dropped from the edge take a worryingly long time to land.',
-            'exits': {'west': 'tc_shelf', 'north': 'tc_ford'},
+            'desc': 'A natural stone arch spans a dry channel 4 m below. Pebbles dropped from the '
+                    'edge take a worryingly long time to land. The arch ends at a broken lip, and '
+                    "wedged in the crack at its foot is a traveller's satchel, dusty but intact, "
+                    'holding a coil of rope and a handful of coins.',
+            'exits': {'north': 'tc_ford'},
             'mobs': ['echo_moth']},
            {'id': 'tc_overlook',
             'title': 'Eastern Overlook',
-            'desc': 'The passage ends on a lip of stone above a vast dark cavern. Far '
-                    'below, water glints, and somewhere a troll is snoring like a '
-                    'landslide.',
+            'desc': 'The passage ends on a lip of stone above a vast dark cavern. Far below, water '
+                    'glints in the darkness, and the echoes of dripping carry up from depths '
+                    "nobody has measured. On the lip itself, wedged in a crack, sits a troll's "
+                    'trophy pouch of hide, holding teeth, buttons and a tarnished silver brooch.',
             'exits': {'west': 'tc_ford'},
             'mobs': ['echo_moth', 'cave_bat']},
            {'id': 'tc_kitchen',
             'title': 'Troll Kitchen',
-            'desc': 'A fire pit smolders beneath a spit made from a cart axle. Pots of '
-                    'grey stew bubble with ingredients best left unidentified.',
-            'exits': {'south': 'tc_nest', 'west': 'tc_gallery', 'north': 'tc_larder'},
+            'desc': 'A fire pit smolders beneath a spit made from a cart axle. Pots of grey stew '
+                    'bubble with ingredients best left unidentified.',
+            'exits': {'north': 'tc_larder', 'northwest': 'tc_throne', 'southwest': 'tc_pillar'},
             'mobs': ['gravel_troll_youth', 'troll_whelp']},
            {'id': 'tc_throne',
             'title': 'Old Troll Seat',
-            'desc': 'A block of limestone has been carved into a crude throne, wide '
-                    'enough for a troll of considerable standing. Goat skulls are '
-                    'stacked on either side as decoration, or as snacks.',
-            'exits': {'south': 'tc_gallery', 'west': 'tc_falls', 'east': 'tc_larder'},
+            'desc': 'A block of limestone has been carved into a crude throne, wide enough for a '
+                    'troll and polished by years of sitting. Bones and shiny trinkets are piled '
+                    'around its base as tribute. Passages wind away from the throne room between '
+                    'the pillars, bending around rock falls and old bone heaps.',
+            'exits': {'south': 'tc_gallery',
+                      'west': 'tc_falls',
+                      'east': 'tc_larder',
+                      'southeast': 'tc_kitchen'},
             'mobs': ['stone_troll_brute']},
            {'id': 'tc_larder',
             'title': 'Bone Larder',
-            'desc': 'Smoked haunches of goat hang from iron hooks driven into the '
-                    'ceiling. The air is thick with salt and smoke, and the floor is '
-                    'swept clean, which is the most unsettling detail.',
+            'desc': 'Smoked haunches of goat hang from iron hooks driven into the ceiling. The air '
+                    'is thick with salt and smoke, and the floor is swept clean, which is the most '
+                    'unsettling detail.',
             'exits': {'south': 'tc_kitchen', 'west': 'tc_throne'},
             'mobs': ['stone_troll_brute', 'guano_beetle']}]}
-
 MOBS = {'cave_bat': {'key': 'cave bat',
               'short': 'cave bat',
               'aliases': ['bat'],

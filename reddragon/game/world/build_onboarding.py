@@ -180,7 +180,9 @@ def move_shops():
     armorer = _landmark("landmark_ar")
 
     if weaponsmith is not None:
-        _detach_shop(weaponsmith, (street,), "sign_weaponsmith_moved",
+        square = _landmark("I_15_26")
+        keep = (street,) if square is None else (street, square)
+        _detach_shop(weaponsmith, keep, "sign_weaponsmith_moved",
                      "A painted sign reads: The Weaponsmith has moved. "
                      "It now stands one street north of the Adventurers' Guild, on Cloud Road.")
         # Undo the earlier side-room placement if it was ever applied.
@@ -359,6 +361,17 @@ def build_onboarding():
 
     sysmod.GOODS.setdefault("lodestone", LODESTONE_GOOD)
     stats = {}
+    try:
+        from world.illium import sync_illium
+
+        sync_illium()
+        from world.town_portrait import apply_portrait_town
+
+        stats["portrait"] = apply_portrait_town()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     stats["shops"] = move_shops()
     stats["fountain"] = bool(ensure_fountain())
     stats["slot"] = bool(ensure_slot_room())

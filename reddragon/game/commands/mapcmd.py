@@ -66,5 +66,8 @@ class CmdMap(Command):
         out.append("")
         out.append("    |Y@|n = You are here")
         if note:
-            out.append("    " + note)
+            # Keep the note inside a phone screen (38 columns).
+            import textwrap
+
+            out.extend(textwrap.wrap(note, width=38, initial_indent="    ", subsequent_indent="    "))
         caller.msg("\n".join(out))

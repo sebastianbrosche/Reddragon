@@ -269,6 +269,11 @@ def combat_assist(char, rng=None):
         char.msg(wrapped)
         room.msg_contents(wrapped, exclude=[char])
         combat.monster_died(char, target, swallowed=True)
+        try:
+            from world.puke import maybe_puke
+            maybe_puke(dog, t)
+        except Exception:
+            pass
         return "swallow"
 
     hp = int(target.db.hp or 0)
@@ -292,3 +297,19 @@ def combat_assist(char, rng=None):
     if int(target.db.hp or 0) <= 0:
         combat.monster_died(char, target)
     return "bite"
+
+
+def companion_tag(obj):
+    # Loyal dog shows (companion of Name) in room lists, Sebastian 29 Dec.
+    try:
+        if not is_companion(obj):
+            return None
+        cid = obj.db.following_char_id or obj.db.loyal_to
+        from evennia.objects.models import ObjectDB
+        owner = ObjectDB.objects.filter(id=int(cid)).first() if str(cid).isdigit() else None
+        if owner is None:
+            return None
+        n = owner.key
+        return "companion of %s" % (n[:1].upper() + n[1:])
+    except Exception:
+        return None

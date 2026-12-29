@@ -109,7 +109,15 @@ class Monster(Character):
         return article + name
 
     def get_display_name(self, looker=None, **kwargs):
-        return self.tier_name()
+        name = self.tier_name()
+        try:
+            from world.dog_companion import companion_tag
+            tag = companion_tag(self)
+            if tag:
+                name = "%s (%s)" % (name, tag)
+        except Exception:
+            pass
+        return name
 
     def pronoun(self):
         g = str(getattr(self.db, "gender", "") or "").strip().lower()

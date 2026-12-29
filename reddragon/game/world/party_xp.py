@@ -1,0 +1,92 @@
+"""
+Party experience (Sebastian, 29 Dec 2026).
+
+Level 10 to 20 is when partying becomes natural: a solo player can kill a
+farm animal, but goblins (about 12k XP) and the southeast swamp (10k to 20k XP
+monsters) are party targets.
+
+Before this module there was no shared party XP: only the killer got the
+experience, and Party Balance (newbie_economy) only helps mixed newbie and
+veteran groups.
+
+Now, when a monster dies, every other player in the same room who is fighting
+that same monster counts as a party member for the kill:
+  - each of them gets a share of the kill XP (PARTY_SHARE of the killer's XP),
+  - everyone in the party, the killer included, gets a modest bonus of
+    PARTY_BONUS_PER_EXTRA per extra member, up to PARTY_BONUS_MAX.
+A solo kill is unchanged.
+"""
+
+PARTY_SHARE = 0.50
+PARTY_BONUS_PER_EXTRA = 0.10
+PARTY_BONUS_MAX = 0.30
+
+
+def _is_player(obj):
+    """A player character: puppeted by an account, or a character typeclass."""
+    if obj is None or getattr(getattr(obj, "db", None), "is_monster", False):
+        return False
+    if getattr(obj, "has_account", False):
+        return True
+    path = str(getattr(obj, "db_typeclass_path", "") or "")
+    return path.endswith("characters.Character") and getattr(obj, "destination", None) is None
+
+
+def party_for_kill(killer, target):
+    """Other players in the room fighting the same monster."""
+    room = getattr(target, "location", None)
+    if room is None:
+        return []
+    members = []
+    for obj in list(room.contents):
+        if obj is killer or not _is_player(obj):
+            continue
+        if int(getattr(obj.db, "hp", 1) or 0) <= 0:
+            continue
+        fighting = getattr(obj.ndb, "combat_target", None) is target
+        if not fighting:
+            fighting = target in list(getattr(obj.ndb, "engaged_mobs", None) or [])
+        if not fighting:
+            try:
+                fighting = obj in list(getattr(target.ndb, "attackers", None) or [])
+            except Exception:
+                fighting = False
+        if fighting:
+            members.append(obj)
+    return members
+
+
+def party_bonus_mult(size):
+    extra = max(0, int(size) - 1)
+    return 1.0 + min(PARTY_BONUS_MAX, PARTY_BONUS_PER_EXTRA * extra)
+
+
+def share_kill_xp(killer, target, xp):
+    """Apply the party bonus and share XP with party members.
+
+    Returns the killer's XP after the party bonus.
+    """
+    from world.character_creation import rewards_allowed
+
+    members = party_for_kill(killer, target)
+    if not members:
+        return xp
+    size = 1 + len(members)
+    mult = party_bonus_mult(size)
+    killer_xp = max(1, int(round(xp * mult)))
+    if size > 1:
+        killer.msg("Party bonus: +%d%% XP for fighting together (%d adventurers)." % (
+            int(round((mult - 1.0) * 100)), size))
+    for mate in members:
+        try:
+            if not rewards_allowed(mate):
+                continue
+            gain = max(1, int(round(xp * PARTY_SHARE * mult)))
+            mate.db.xp = int(mate.db.xp or 0) + gain
+            mate.msg("Your party brings down %s. You receive %d exp." % (
+                target.db.short_name or target.key, gain))
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+    return killer_xp

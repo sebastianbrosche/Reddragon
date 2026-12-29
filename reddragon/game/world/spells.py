@@ -388,6 +388,12 @@ def _scaled(char, amount, key):
         amount = amount * monster_grading.power_spike_mult(char)
     except Exception:
         pass
+    try:
+        from world import guild_spike
+
+        amount = amount * guild_spike.caster_mult(char)
+    except Exception:
+        pass
     return max(1, int(round(amount)))
 
 

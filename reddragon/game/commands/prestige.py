@@ -615,6 +615,13 @@ def _special_strike(caller, target, skill, mult, crit_chance, opening):
     if crit:
         dmg *= 2
         try:
+            from world import guild_spike
+
+            # Strike skills may beat a normal swing, but never the crit cap (2x level).
+            dmg = min(dmg, guild_spike.crit_cap(caller.db.level))
+        except Exception:
+            pass
+        try:
             from world import player_stats
 
             player_stats.record_crit(caller, target)
@@ -740,6 +747,12 @@ class CmdUse(Command):
                     continue
                 pres = monster_grading.area_physical_resist(foe)
                 dmg = max(1, int(round(random.randint(low, high) * power * spike * (1.0 - pres))))
+                try:
+                    from world import guild_spike
+
+                    dmg = min(dmg, guild_spike.crit_cap(caller.db.level))
+                except Exception:
+                    pass
                 foe.db.hp = int(foe.db.hp or 0) - dmg
                 display = combat.settings(caller)
                 if combat_prose.is_stompable_roach(foe):

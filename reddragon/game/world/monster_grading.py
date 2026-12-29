@@ -255,8 +255,8 @@ def monster_hit_cap(level):
 # Player swing caps for character Levels 10 to 20 (Sebastian 29 Dec: the
 # second guild spike must let a trained guild member solo 100 to 200 HP
 # monsters). Below 10 and above 20 this is the old monster hit cap.
-PLAYER_SWING_CAPS = {10: 12, 11: 13, 12: 14, 13: 14, 14: 15, 15: 16,
-                    16: 16, 17: 17, 18: 18, 19: 18, 20: 19}
+PLAYER_SWING_CAPS = {10: 13, 11: 14, 12: 15, 13: 16, 14: 16, 15: 17,
+                    16: 18, 17: 18, 18: 19, 19: 20, 20: 20}
 
 
 def player_swing_cap(level):

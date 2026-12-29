@@ -79,6 +79,7 @@ def ensure_player_stats(char):
 
 
 DEFAULT_COMBAT_SETTINGS = {
+    "report": True,
     "attack": True,
     "defend": True,
     "tank": True,
@@ -138,6 +139,7 @@ def format_combat_status(char):
     """Render the canonical IOM 'combat status' table with 28-char padded labels."""
     s = settings(char)
     lines = ["Combat settings:"]
+    lines.append("%-28s : %s" % ("Combat report", "On" if s.get("report", True) else "Off"))
     for label, key in COMBAT_STATUS_ROWS:
         state = "On" if s.get(key, False) else "Off"
         lines.append("%-28s : %s" % (label, state))
@@ -935,6 +937,221 @@ def _ach_dodge(char):
         return 0.0
 
 
+WOUND_MISS_LINES = (
+    "You miss. You're bleeding too much to aim.",
+    'You fumble your attack. The pain gets in the way.',
+    'Your swing goes wide. Blood in your eyes.',
+    'You flinch mid-swing. That wound is talking.',
+    'You miss. Your arm files a complaint.',
+    'Your strike falls short. It hurts to move.',
+    'You swing late. The pain slowed you down.',
+    'You miss. Hard to aim while leaking.',
+    'You stumble into the swing and miss.',
+    'You wince and miss. Courage has limits.',
+    'The pain spikes and your attack misses.',
+    'You miss. Your wounds want a meeting.',
+    'Your grip slips on your own blood.',
+    'You miss. The bruises are in charge now.',
+    'A sneeze of an attack. Your side throbs.',
+    'You miss by a hand. The hurt one, sadly.',
+    'You pull the attack. Your wound objects.',
+    'You miss. Pain is a terrible tutor.',
+    'Your aim wobbles. So does everything else.',
+    'You miss. Bleeding is quite distracting.',
+    'You flinch and hit the scenery instead.',
+    'Your attack goes astray. Ouch, apparently.',
+)
+
+WOUND_MISS_HARSH_LINES = (
+    'You barely lift your weapon. You miss badly.',
+    'You collapse into a swing and hit nothing.',
+    'Your vision swims. You miss completely.',
+    'You can hardly stand, let alone strike.',
+    'Blood everywhere. Your attack goes nowhere.',
+    'You gasp and miss. You are nearly done.',
+    'Your arms fail you. A pitiful miss.',
+    'You swing at a blur and miss it.',
+    'The pain is blinding. You miss.',
+    'You lurch forward and miss by a mile.',
+    'Your knees buckle. So does your attack.',
+    'You miss. Your body has stopped listening.',
+    'You swing weakly. Gravity wins again.',
+    'You miss. You can see your life flashing by.',
+    'A hopeless swipe. You are running on fumes.',
+    'You miss. Even the air feels sorry for you.',
+    'You stagger and drop the attack midway.',
+    'You miss. Holding yourself upright is plenty.',
+    'Your attack fizzles. Blood loss, mostly.',
+    'You miss. Someone should call a priest.',
+    'You flail and miss. This is getting grim.',
+    'You miss. Your pulse suggests a nap.',
+)
+
+WOUND_WEAK_LINES = (
+    'You land a weak hit. Your wounds sap the force.',
+    'You connect, feebly. The pain holds you back.',
+    'A feeble blow. You are bleeding too much.',
+    'You hit, but there is nothing behind it.',
+    'Your strike lands soft. That wound hurts.',
+    'A weak hit. Your arm is not cooperating.',
+    'You graze it. The pain took your momentum.',
+    'A limp hit. Your wound collected its share.',
+    'You connect weakly. Bruises send regards.',
+    'Your hit is weak. Blood loss does that.',
+    'You tap it. Your aching side says enough.',
+    'A soft hit. You flinched on the way in.',
+    'You land a feeble blow through the pain.',
+    'A weak strike. Your wound is pulling rank.',
+    'You hit lightly. Half your strength leaks out.',
+    'A sad little hit. That injury hurts.',
+    'You connect, barely. Your grip is slick.',
+    'Your blow loses steam. The wound protests.',
+    'A feeble hit. Wounds make poor teammates.',
+    'You hit weakly. Your body wants a break.',
+    'A muted blow. The pain muffled it.',
+    'You tap away. Your wounds demand attention.',
+)
+
+WOUND_WEAK_HARSH_LINES = (
+    'A pathetic tap. You are bleeding out.',
+    'You barely scratch it. You can hardly move.',
+    'Your blow is a whisper. You are failing.',
+    'A feeble hit. You are close to collapse.',
+    'You brush it. Your strength is nearly gone.',
+    'A dying nudge. Not your finest hour.',
+    'You touch it weakly. The blood took the rest.',
+    'Your hit barely lands. You are fading fast.',
+    'A feeble poke. Your arms have resigned.',
+    'You barely connect. Everything hurts.',
+    'A weak hit. Your life is leaking out.',
+    'You flop against it. Call that a hit.',
+    'A tiny hit. You have almost nothing left.',
+    'You graze it while swaying on your feet.',
+    'Your blow lands. A breeze hits harder.',
+    'You hit faintly. The wound laughs last.',
+    'A miserable hit. You need a miracle soon.',
+    'You nudge it. Your strength has left town.',
+    'A feeble strike. Your body is shutting down.',
+    'You barely land a hit before sagging again.',
+)
+
+MONSTER_WOUND_MISS_LINES = (
+    '{A} stumbles, bleeding badly.',
+    '{A} sways and misses, badly hurt.',
+    '{A} lunges weakly and misses.',
+    '{A} falters from its wounds.',
+    '{A} slips in its own blood.',
+    '{A} wobbles and swings wide.',
+    '{A} misses. The wounds are winning.',
+    '{A} winces and loses its aim.',
+    '{A} misses, reconsidering this career.',
+    '{A} lurches and strikes nothing.',
+    '{A} bleeds and misses you entirely.',
+    '{A} flinches. A useless attack follows.',
+    '{A} misses. It looks worse for wear.',
+    '{A} staggers through a sloppy miss.',
+    '{A} attacks feebly and misses.',
+    '{A} grimaces and misses badly.',
+    '{A} misses. Pain ruins its timing.',
+    '{A} reels from its injuries and misses.',
+    '{A} swipes wide, trailing blood.',
+    '{A} misses. Its wounds demand a break.',
+    '{A} totters and misses you.',
+    '{A} misses, leaking confidence and blood.',
+)
+
+HEAL_NUDGES = (
+    'You need healing.',
+    'Find a healer.',
+    'Drink something.',
+    'Heal soon.',
+    'Find the fountain.',
+    'Drink a potion.',
+    'You are badly hurt.',
+    'Get healed, fast.',
+    'Patch yourself up.',
+    'Time for a bandage.',
+    'Seek healing now.',
+    'You could use a healer.',
+    'Stop that bleeding.',
+    'Rest and recover.',
+    'Your wounds need tending.',
+    'Heal before you regret it.',
+    'A potion would help.',
+    'Get to safety and heal.',
+    'You are in poor shape. Heal.',
+    'Consider healing. Now.',
+)
+
+def _hp_pct(obj):
+    try:
+        mx = int(getattr(obj.db, "max_hp", 0) or 0)
+        return int(getattr(obj.db, "hp", 0) or 0) * 100.0 / mx if mx > 0 else 100.0
+    except Exception:
+        return 100.0
+
+
+def wound_miss_line(char):
+    pool = WOUND_MISS_HARSH_LINES if _hp_pct(char) < 10 else WOUND_MISS_LINES
+    return random.choice(pool)
+
+
+def wound_weak_line(char):
+    pool = WOUND_WEAK_HARSH_LINES if _hp_pct(char) < 10 else WOUND_WEAK_LINES
+    return random.choice(pool)
+
+def wound_penalty(obj):
+    """Fraction lost from hit chance and damage because of wounds.
+
+    No penalty above 40% HP. From 40% down to 10% HP it scales linearly
+    to 30%. Below 10% it worsens to 60% at 0 HP. Players and monsters.
+    """
+    try:
+        hp = int(getattr(obj.db, "hp", 0) or 0)
+        mx = int(getattr(obj.db, "max_hp", 0) or 0)
+    except Exception:
+        return 0.0
+    if mx <= 0:
+        return 0.0
+    pct = max(0.0, min(1.0, hp / float(mx)))
+    if pct >= 0.40:
+        return 0.0
+    if pct >= 0.10:
+        return (0.40 - pct) / 0.30 * 0.30
+    return 0.30 + (0.10 - pct) / 0.10 * 0.30
+
+
+def wound_miss(attacker):
+    pen = wound_penalty(attacker)
+    return pen > 0 and random.random() < pen
+
+
+def wound_damage(attacker, dmg):
+    pen = wound_penalty(attacker)
+    if pen <= 0 or dmg <= 0:
+        return dmg
+    return max(1, int(round(dmg * (1.0 - pen))))
+
+
+def wound_monster_line(target):
+    from world import combat_prose
+
+    name = str(combat_prose.short_combat_name(target) or "foe").strip()
+    proper = False
+    try:
+        proper = bool(target.attributes.get("proper_name"))
+    except Exception:
+        pass
+    if not proper:
+        for art in ("a ", "an ", "the "):
+            if name.lower().startswith(art):
+                name = name[len(art):].strip()
+                break
+        name = "the " + name
+    name = name[:1].upper() + name[1:]
+    return random.choice(MONSTER_WOUND_MISS_LINES).format(A=name)
+
+
 def _player_attacks(char, target, s, room_out=None):
     lines = []
     hits = 0
@@ -1011,6 +1228,9 @@ def _player_attacks(char, target, s, room_out=None):
             stat_acc = 0.0
         if roll < max(0.03, 0.08 - hit_bonus * 0.5 - stat_acc):
             p_miss, r_miss = combat_prose.format_player_miss(target, attacker_name=char.key, char=char)
+            pen = wound_penalty(char)
+            if pen > 0 and random.random() < pen:
+                p_miss = wound_miss_line(char)
             lines.append(p_miss)
             if room_out is not None:
                 room_out.append(r_miss)
@@ -1020,6 +1240,13 @@ def _player_attacks(char, target, s, room_out=None):
             lines.append(p_dodge)
             if room_out is not None:
                 room_out.append(r_dodge)
+            continue
+        if wound_miss(char):
+            p_miss, r_miss = combat_prose.format_player_miss(target, attacker_name=char.key, char=char)
+            p_miss = wound_miss_line(char)
+            lines.append(p_miss)
+            if room_out is not None:
+                room_out.append(r_miss)
             continue
         apostasy_mult = 1.0
         extra_crit_chance = 0.0
@@ -1070,6 +1297,9 @@ def _player_attacks(char, target, s, room_out=None):
                 crit_cap = 10 + char_lvl * 2 + min(wb, 6) + max(0, (high - low) // 2)
                 dmg = min(dmg, max(12, crit_cap))
         dmg = apply_exhaustion(char, dmg)
+        _pre_wound = dmg
+        dmg = wound_damage(char, dmg)
+        wound_weakened = dmg < _pre_wound
         dmg, res_pct = apply_darwin_resistance(target, dmg, dmg_type)
         verb = combat_prose.pick_player_verb(char, dmg, category=w_cat, target=target)
         from world import anatomy
@@ -1088,14 +1318,27 @@ def _player_attacks(char, target, s, room_out=None):
             target=target, called_shot=called_shot,
         )
         if not crit and dmg in (1, 2):
-            taunt = combat_prose.maybe_low_damage_taunt(dmg)
-            if taunt:
-                line = "%s %s" % (line, taunt)
+            roll = random.random()
+            if roll < 0.3:
+                line = "%s (%d)" % (combat_prose.format_affectionate_graze(target), dmg)
+            elif roll < 0.7:
+                line = "%s\n%s" % (line, combat_prose.low_damage_reaction(short_name))
+            else:
+                taunt = combat_prose.maybe_low_damage_taunt(dmg)
+                if taunt:
+                    line = "%s %s" % (line, taunt)
         hint = combat_prose.vulnerability_hint(
             target, dmg, category=w_cat, part=(part if part and part != "__amorphous__" else "ribs"), char=char
         )
         if hint:
             line += "\n" + hint
+        if wound_weakened and not crit and (dmg <= 2 or dmg <= max(3, low)):
+            if dmg not in (1, 2) or random.random() < 0.5:
+                wound_text = "%s (%d)" % (wound_weak_line(char).rstrip("."), dmg)
+                # Keep any vulnerability hint, replacing only the weak-hit prose.
+                if hint:
+                    wound_text += "\n" + hint
+                line = wound_text
         if res_pct > 0:
             note = adaptation_notice(
                 char, target, dmg_type,
@@ -1184,6 +1427,7 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             if clumsy_swarm and random.random() < 0.22:
                 victim = random.choice(peers)
                 ff_dmg = max(1, random.randint(max(1, low), max(1, high)))
+                ff_dmg = wound_damage(target, ff_dmg)
                 victim.db.hp = max(0, int(victim.db.hp or 0) - ff_dmg)
                 ff_line = combat_prose.format_swarm_friendly_fire(target, victim, dmg=ff_dmg)
                 lines.append("|y%s|n" % ff_line)
@@ -1193,6 +1437,8 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
                     ff_killed.append(victim)
                 continue
             p_miss, r_miss = combat_prose.format_monster_miss(target, defender_name=char.key)
+            if wound_penalty(target) > 0 and random.random() < 0.35:
+                p_miss = wound_monster_line(target)
             lines.append(p_miss)
             if room_out is not None:
                 room_out.append(r_miss)
@@ -1216,6 +1462,14 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             if room_out is not None:
                 room_out.append(r_parry)
             # Parry is counted once per defended round with the other defensive passives.
+            continue
+        if wound_miss(target):
+            m_miss, r_miss = combat_prose.format_monster_miss(target, defender_name=char.key)
+            if random.random() < 0.5:
+                m_miss = wound_monster_line(target)
+            lines.append(m_miss)
+            if room_out is not None and r_miss:
+                room_out.append(r_miss)
             continue
         coag_bonus = 0
         try:
@@ -1263,6 +1517,7 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             verbs[1] = verb_pref
         verb = _verb_for(verbs, dmg, low, high * 2)
         part = random.choice(BODY_PARTS) if combat_prose.should_include_part(dmg, crit=crit) else ""
+        dmg = wound_damage(target, dmg)
         char.db.hp = int(char.db.hp) - dmg
         hits += 1
         lines.append(_hit_line(name, "you", verb, part, dmg, int(char.db.max_hp), s, crit, attacker=target, defender=char))
@@ -1287,6 +1542,40 @@ def combat_round(char):
         from evennia.utils import logger
         logger.log_trace()
         stop_combat(char)
+
+
+DYING_WARNINGS = (
+    'You are about to |WDIE|n.',
+    'Heal now! You are about to |WDIE|n.',
+    'Flee or heal, or you |WDIE|n.',
+    'You are bleeding out. You will |WDIE|n.',
+)
+
+
+def combat_report_line(char, foes):
+    """Short status line: your HP and each opponent's condition in words."""
+    from world import player_stats, combat_prose
+
+    hp = max(0, int(char.db.hp or 0))
+    parts = ["You: |g%d/%d HP|n." % (hp, int(char.db.max_hp or 0))]
+    conditions = []
+    for m in foes or []:
+        if m is None or getattr(m, "pk", None) is None or int(getattr(m.db, "hp", 0) or 0) <= 0:
+            continue
+        mx = max(1, int(getattr(m.db, "max_hp", 1) or 1))
+        phrase = player_stats.health_condition_for_pct(int(m.db.hp) * 100.0 / mx)
+        if phrase.startswith("in "):
+            phrase = phrase[3:]
+        if phrase.startswith("suffering from "):
+            phrase = phrase[len("suffering from "):]
+        name = str(combat_prose.short_combat_name(m))
+        name = name[:1].upper() + name[1:]
+        conditions.append("%s: %s" % (name, phrase))
+    if conditions:
+        parts.append(", ".join(conditions) + ".")
+    if hp > 0 and _hp_pct(char) < 40:
+        parts.append(random.choice(HEAL_NUDGES))
+    return " ".join(parts)
 
 
 def _combat_round(char):
@@ -1375,7 +1664,17 @@ def _combat_round(char):
     else:
         out.extend(p_lines)
         out.extend(m_lines)
-    if s.get("reporter", False) and not dead:
+    if s.get("report", True):
+        try:
+            line = combat_report_line(char, alive_engaged)
+            if line:
+                out.append(line)
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
+    if 0 < _hp_pct(char) < 10 and int(char.db.hp or 0) > 0:
+        out.append(random.choice(DYING_WARNINGS))
+    if s.get("reporter", False) and not s.get("report", True) and not dead:
         try:
             from world import player_stats
 
@@ -1635,6 +1934,13 @@ def player_died(char, target):
     stop_combat(char)
     from world import hell_overhaul
 
+    try:
+        from world import onboarding
+
+        onboarding.add_scar(char, target, getattr(char.location, "key", None))
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     char.msg("You fall to the ground DEAD!")
     hell_overhaul.broadcast_death(char, target)
     if char.location:
@@ -1803,21 +2109,20 @@ def _regen_one(obj, now):
     if h_mult <= 0.0:
         return 0
     try:
-        from world import campfire
-
-        if campfire.has_campfire(getattr(obj, "location", None)):
-            amount = campfire.campfire_heal_amount()
-            obj.db.hp = min(mx, hp + amount)
-            return int(obj.db.hp) - hp
-    except Exception:
-        pass
-    try:
         from world import stat_engine
 
         amount = stat_engine.hp_regen_amount(obj)
     except Exception:
         amount = max(REGEN_MIN, int(round(mx * REGEN_FRACTION)))
     amount = max(1, int(round(amount * h_mult)))
+    # Sebastian 29 Dec: the campfire adds to normal regen, never replaces it.
+    try:
+        from world import campfire
+
+        if campfire.has_campfire(getattr(obj, "location", None)):
+            amount += int(campfire.campfire_heal_amount())
+    except Exception:
+        pass
     obj.db.hp = min(mx, hp + amount)
     return int(obj.db.hp) - hp
 

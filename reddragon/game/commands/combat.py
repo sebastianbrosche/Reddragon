@@ -442,6 +442,11 @@ def _onoff(word):
 
 
 COMBAT_HELP_TEXT = """USAGE: combat <arg>
+combat report on|off: show your HP and
+each foe's condition after every round.
+Also works with reporting, status, hp,
+blocks or percentage. On by default.
+
 Possible arguments are:
   'status'                    - Current settings.
   'percent'                   - How effective did the hit appear to be.
@@ -499,8 +504,10 @@ class CmdCombat(Command):
     Canonical Islands of Myth combat display and stance settings.
 
     Usage:
+      combat
       combat help
       combat status
+      combat <report|reporting|status|hp|blocks|percentage> <on|off>
       combat <percent|blocks|number|reporter|attack|defend|tank> [on|off]
       combat silent <on|off|generic|start use|finish use|words|skill action|round> [other]
     """
@@ -513,6 +520,20 @@ class CmdCombat(Command):
         caller = self.caller
         s = combat.settings(caller)
         raw = " ".join((self.args or "").strip().lower().split())
+        report_words = ("report", "reporting", "status", "hp", "blocks", "percentage")
+        rp = raw.split()
+        if len(rp) == 2 and rp[0] in report_words and rp[1] in ("on", "off"):
+            val = rp[1] == "on"
+            s["report"] = val
+            caller.db.combat_settings = s
+            caller.msg("Combat report is now %s." % ("On" if val else "Off"))
+            return
+        if raw in ("report", "reporting", "hp"):
+            val = not s.get("report", True)
+            s["report"] = val
+            caller.db.combat_settings = s
+            caller.msg("Combat report is now %s." % ("On" if val else "Off"))
+            return
         if not raw or raw == "status":
             caller.msg(combat.format_combat_status(caller))
             return

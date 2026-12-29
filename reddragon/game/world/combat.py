@@ -2092,7 +2092,10 @@ def monster_died(char, target, keep_engaged=False):
     # Notify when ready to advance with Achman (east of the Adventurers' Guild Entrance).
     cur_level = int(char.db.level)
     need = xp_to_next(cur_level)
-    if int(char.db.xp) >= need:
+    import time as _t
+    _nag = char.db.lvl_nag or (0, 0)
+    if int(char.db.xp) >= need and (_nag[0] != cur_level or _t.time() - _nag[1] >= 600):
+        char.db.lvl_nag = (cur_level, _t.time())
         char.msg(
             "|gYou have enough experience (%d / %d) to reach Level %d! "
             "Visit Achman east of the Adventurers' Guild Entrance and type: |wadvance|n"

@@ -133,7 +133,8 @@ class CmdReddragonLook(CmdLook):
             try:
                 from world import gnosis
                 if args.strip().lower() in ("gnosis", "guide", "newbie guide") and gnosis.gnosis_in_room(caller.location) is not None:
-                    caller.msg(gnosis.gnosis_menu_text())
+                    npc = gnosis.gnosis_in_room(caller.location)
+                    caller.msg(str(npc.db.desc or "") + "\n\n" + gnosis.gnosis_menu_text())
                     return
             except Exception:
                 pass

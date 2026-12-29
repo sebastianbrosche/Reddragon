@@ -131,9 +131,15 @@ def free_after_death(char):
     if not getattr(char.db, "gnosis_free_potion_due", False):
         return None
     char.db.gnosis_free_potion_due = False
+    seen = list(getattr(char.db, "gnosis_items_seen", None) or [])
+    if "item:potion" not in seen:
+        seen.append("item:potion")
+        char.db.gnosis_items_seen = seen
     give_healing_potion(char)
     line = 'Gnosis [|cnewbie|n]: "Dying is thirsty work. Take this healing potion, free, just this once."'
-    char.msg(line)
+    from world import gnosis_voice
+
+    gnosis_voice.deliver(char, line, important=True, kind="death potion")
     return line
 
 
@@ -170,14 +176,17 @@ def scar_notice(char):
     if deaths <= seen:
         return None
     char.db.gnosis_scar_seen = deaths
+    char.db.gnosis_death_pending = False
     scars = getattr(char.db, "scar_log", None) or []
     lines = [random.choice(SCAR_OPENERS)]
     if scars:
         last = scars[-1]
         lines.append("Slain by %s at %s." % (last.get("by", "something"), last.get("where", "somewhere")))
     lines.extend(_advice(char))
-    for line in lines:
-        char.msg(line)
+    from world import gnosis_voice
+
+    body = " ".join([gnosis_voice.body_of(lines[0])] + [gnosis_voice.plain(x) for x in lines[1:]])
+    gnosis_voice.deliver(char, body, important=True, kind="death")
     return lines
 
 

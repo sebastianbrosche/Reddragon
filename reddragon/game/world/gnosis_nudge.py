@@ -124,6 +124,10 @@ def maybe_nudge(char, reason="enter", now=None, rng=None):
     """Send the personal nudge if all conditions hold. Returns the line or None."""
     if not _is_player(char):
         return None
+    from world import gnosis_voice
+
+    if not gnosis_voice.in_realm(char):
+        return None
     if reason == "enter":
         room = getattr(char, "location", None)
         if room is None or (room.key or "").strip().lower() not in NUDGE_ROOMS:
@@ -141,13 +145,22 @@ def maybe_nudge(char, reason="enter", now=None, rng=None):
     line = format_nudge(char, rng)
     if not line:
         return None
+    first = not getattr(char.db, "gnosis_bulk_parts_told", False)
     char.db.gnosis_part_nudge_at = time.time() if now is None else now
-    char.msg(line)
+    gnosis_voice.deliver(char, line, important=first, kind="parts", now=now)
+    char.db.gnosis_bulk_parts_told = True
     return line
 
 
 def on_inventory_gain(char, obj):
     """Called when something lands in a player's inventory."""
-    if obj is None or not getattr(obj.db, "beast_part", False):
+    if obj is None:
+        return None
+    from world import gnosis_voice
+
+    first = gnosis_voice.first_item_tip(char, obj)
+    if first:
+        return first
+    if not getattr(obj.db, "beast_part", False):
         return None
     return maybe_nudge(char, reason="pickup")

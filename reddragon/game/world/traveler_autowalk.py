@@ -381,7 +381,16 @@ def _drop_script(char):
 
 
 def _say(char, reason):
-    line = random.choice(STOP_LINES.get(reason, STOP_LINES["stop"]))
+    from world import gnosis_voice
+
+    options = tuple(STOP_LINES.get(reason, STOP_LINES["stop"]))
+    if not gnosis_voice.in_realm(char):
+        filtered = tuple(x for x in options if not x.startswith("Gnosis"))
+        options = filtered or ("Your autowalk stopped.",)
+    line = random.choice(options)
+    if line.startswith("Gnosis"):
+        gnosis_voice.deliver(char, line, important=True, kind="autowalk")
+        return
     char.msg(_wrap(line))
 
 

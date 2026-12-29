@@ -62,39 +62,37 @@ CHANNEL_COLORS = {spec["key"].lower(): spec["color"] for spec in CHANNEL_SPECS}
 GNOSIS_TIP_SCRIPT_KEY = "gnosis_newbie_tip_broadcaster"
 
 GNOSIS_NEWBIE_TIPS = (
-    "Type 'warp' anytime out of combat to snap straight back to the Adventurer Guild Entrance.",
-    "Need starter hunting grounds? From warp go 'se' then 'e' to reach Gnosis's Shrine and 12 newbie zones.",
-    "Low on health? Walk to the Central Square campfire and rest by the flames for cozy HP ticks.",
-    "Type 'list' in any Valenholm shop to browse gear, 'buy <item>' to purchase, and 'sell <item>' to cash out loot.",
-    "Ready to level up? Visit Achman at the Adventurer Guild Entrance and type 'advance' or 'ask achman'.",
-    "Go 'sw' from the Adventurer Guild Entrance into the Portal Room to inspect and join the Alpha Guilds.",
-    "Hungry or bruised after a fight? Type 'eat all' to devour corpses in the room for HP, EP, and SP.",
-    "Feeling bold? Type 'kill all' to engage every monster in the room at once, or 'kill monster' for the weakest one.",
-    "Type 'loot' or 'loot all' after a fight to grab coins from every corpse and loose pile in the room.",
-    "Save typing on mobile with personal shortcuts: 'command k=kill monster' or 'command la=loot all'.",
-    "Exploring Newbie Ocean? Visit Ahab's Shack by the pier for a Ring of Underwater Action before you dive.",
-    "Got a question? Type 'newbie <message>' to ask on the [Newbie] channel anytime.",
-    "Graduated past the basics? Mute these tips anytime with 'newbie off' or 'channel/mute Newbie'.",
-    "Check how tough a foe is before swinging by typing 'consider <target>' (or 'con <target>').",
-    "Fight going badly? Type 'flee' to break off combat and scramble out through a random exit.",
-    "Grab everything loose on the ground in one stroke with 'get all' (or 'get all from <container>').",
-    "Type 'score' or 'ss' for a quick read on your level, HP, XP, silver, gold, and race bonus.",
-    "Type 'skills' to check your mastery percentages. Combat skills practice passively up to 50%.",
-    "Past 50% mastery, spend XP at a trainer with 'train <skill>'. Past 75%, bring both XP and gold.",
-    "Visit the Blacksmith or Apothecary and type 'recipes' then 'craft <recipe>' to make your own gear.",
-    "Lost in the streets of Valenholm? Type 'map' to see your surroundings and nearby exits.",
-    "Track your active tasks with 'quests' and check your unlocked realm bonuses with 'achievements'.",
-    "Curious who leads the realm? Type 'plaque' to read the Hall of Adventurers standings.",
-    "Type 'help <topic>' for plain-English guides on combat, guilds, crafting, and world commands.",
-    "Equip new finds with 'wield <weapon>' and 'wear <armor>', and check your gear with 'eq'.",
-    "Use 'public <msg>', 'trade <msg>', and 'ooc <msg>' to chat across Valenholm's native channels.",
-    "Type 'channels' to see every realm channel and whether you are currently listening or muted.",
-    "Set an automatic panic retreat with 'wimpy <hp>' so you bolt before taking a fatal blow.",
-    "Want cleaner combat spam? Type 'report crit off' to hide extra critical-hit sentences while keeping bold numbers.",
-    "Type 'look' (or 'l') to inspect the full room, or 'look <target>' to examine any monster or item.",
-    "Watch your manners around guards and shopkeepers: kicking or slapping NPCs has real consequences.",
-    "Leave corpses lying around too long and they may rise as aggressive zombies or ghouls. Eat or bury them!",
+    "Type warp to get back to the Adventurers' Guild.",
+    "Before a fight, type consider <monster> to see how dangerous it is. Confidence is cheaper beforehand.",
+    "After a kill, type loot to collect coins and corpse loot. The gold will not follow you home.",
+    "Sell beast parts to my sister Sisong in the Newbie Guild: type warp, go southeast, then sell all.",
+    "Want to loot without thinking? Type autoloot on. Thinking remains recommended during combat.",
+    "Need easy hunting? From warp, go southeast and east to my shrine, then type list areas.",
+    "Enough experience to advance? Visit Achman east of the Adventurers' Guild and type advance.",
+    "Buy a weapon with list and buy <item> in a shop, then type wield <weapon>.",
+    "Armor protects you only while you wear it. Type wear <armor>, and check it with eq.",
+    "Fight going badly? Type flee. A retreat is just a heroic story told from a safer room.",
+    "Set wimpy <hp> to flee automatically when your health gets low.",
+    "Hurt? Ask Sisong to heal you in the Newbie Guild, or drink from the Fountain of Healing north of my shrine.",
+    "Loot a corpse, then type dig grave to bury it before it gets up and objects.",
+    "Burying corpses is dull work. Type autodig on and let someone else hold the shovel. Actually, it is still you.",
+    "Found a healing potion? Drink it when hurt, or type pour potion on dog to heal your companion.",
+    "Type score to see your level, health, experience and money.",
+    "Type inventory to see what you carry. If it smells of rat, start looking there.",
+    "Type look <target> to examine a monster, item or person. Some of them would rather you did not.",
+    "Lost? Type map to see your surroundings, or where <place> for directions.",
+    "Type newbie to see your starter checklist, or newbie <message> to ask for help here.",
+    "Type skills to check your skills. Practice improves them, as does hitting things that cannot hit back.",
+    "Join a guild by going southwest from the Adventurers' Guild to the Portal Room.",
+    "Returning to me from a hunting ground? Go to its entrance and type portal.",
+    "Up to level 25 you can ask me for a free healing potion: ask gnosis for potion at my shrine.",
+    "Warp works through level 25. After that, buy a lodestone at the General Store and rub lodestone.",
+    "Type help <topic> for command help. Yes, I know, reading is a heavy burden.",
+    "To stop these tips, type newbie off. To return to wisdom, type newbie on.",
 )
+
+GNOSIS_TIP_INTERVAL = 600
+GNOSIS_TIP_MAX_LEVEL = 25
 
 
 def get_channel(name):
@@ -272,16 +270,45 @@ def send_to_channel(chan, caller, message):
     return True
 
 
+def low_level_listeners(chan):
+    """Online low-level players who can hear the Newbie channel."""
+    from evennia.server.sessionhandler import SESSION_HANDLER
+    from world.onboarding import is_player, level_of
+
+    found = []
+    for session in SESSION_HANDLER.get_sessions():
+        char = session.get_puppet()
+        if char is None or char in found or not is_player(char):
+            continue
+        if level_of(char) > GNOSIS_TIP_MAX_LEVEL or is_muted(chan, char):
+            continue
+        account = getattr(char, "account", None)
+        if chan.has_connection(char) or (account is not None and chan.has_connection(account)):
+            found.append(char)
+    return found
+
+
 def broadcast_gnosis_tip(index=None):
     """Broadcast one rotating Gnosis tip to the native Newbie DefaultChannel."""
-    channels = ensure_default_channels()
-    newbie = channels.get("Newbie")
+    import time
+    from world.formatting import wrap_plain
+
+    newbie = ChannelDB.objects.filter(db_key__iexact="Newbie").first()
+    if newbie is None:
+        newbie = ensure_default_channels().get("Newbie")
     if newbie is None:
         return None
+    if not low_level_listeners(newbie):
+        return None
+    from evennia.contrib.game_systems.cooldowns.cooldowns import CooldownHandler
+
+    cooldown = CooldownHandler(newbie)
+    if not cooldown.ready("gnosis_newbie_tip"):
+        return None
+    scripts = search_script(GNOSIS_TIP_SCRIPT_KEY)
     if index is None:
-        scripts = search_script(GNOSIS_TIP_SCRIPT_KEY)
         if scripts:
-            idx = int(scripts[0].db.tip_index or 0)
+            idx = int(scripts[0].db.tip_index or 0) % len(GNOSIS_NEWBIE_TIPS)
             scripts[0].db.tip_index = (idx + 1) % len(GNOSIS_NEWBIE_TIPS)
         else:
             idx = 0
@@ -289,6 +316,9 @@ def broadcast_gnosis_tip(index=None):
         idx = int(index) % len(GNOSIS_NEWBIE_TIPS)
     tip = GNOSIS_NEWBIE_TIPS[idx]
     body = "Gnosis %s: %s" % (colored_channel_tag(newbie), tip)
+    body = "\n".join(wrap_plain(body, 38))
+    cooldown.add("gnosis_newbie_tip", GNOSIS_TIP_INTERVAL)
+    newbie.db.gnosis_last_tip_at = time.time()
     newbie.msg(body, emit=True, iom_formatted=True)
     return tip
 
@@ -299,16 +329,14 @@ class GnosisTipBroadcaster(DefaultScript):
     def at_script_creation(self):
         self.key = GNOSIS_TIP_SCRIPT_KEY
         self.desc = "Broadcasts a rotating newbie tip from Gnosis to the Newbie channel every 2 minutes."
-        self.interval = 900
+        self.interval = GNOSIS_TIP_INTERVAL
         self.persistent = True
         self.start_delay = True
         if self.db.tip_index is None:
             self.db.tip_index = 0
 
     def at_repeat(self, **kwargs):
-        idx = int(self.db.tip_index or 0) % len(GNOSIS_NEWBIE_TIPS)
-        self.db.tip_index = (idx + 1) % len(GNOSIS_NEWBIE_TIPS)
-        broadcast_gnosis_tip(index=idx)
+        broadcast_gnosis_tip()
 
 
 def ensure_gnosis_tip_script():
@@ -323,15 +351,15 @@ def ensure_gnosis_tip_script():
                 extra.delete()
             except Exception:
                 pass
-        if int(script.interval or 0) != 900:
-            script.interval = 900
+        if int(script.interval or 0) != GNOSIS_TIP_INTERVAL:
+            script.interval = GNOSIS_TIP_INTERVAL
         if not script.is_active:
             script.start()
         return script
     script = create_script(
         GnosisTipBroadcaster,
         key=GNOSIS_TIP_SCRIPT_KEY,
-        interval=900,
+        interval=GNOSIS_TIP_INTERVAL,
         persistent=True,
         autostart=True,
     )

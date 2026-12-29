@@ -196,6 +196,10 @@ def _occurrences(hist, seq):
 def check_repeat(char, rng=None):
     if getattr(char.db, "used_dir", False):
         return None
+    from world import gnosis_voice
+
+    if not gnosis_voice.in_realm(char) or gnosis_voice._muted(char):
+        return None
     hist = list(getattr(char.ndb, "step_history", None) or [])
     hinted = set(getattr(char.db, "repeat_hinted", None) or [])
     for n in range(REPEAT_MAX_STEPS, REPEAT_MIN_STEPS - 1, -1):
@@ -209,6 +213,6 @@ def check_repeat(char, rng=None):
             hinted.add(key)
             char.db.repeat_hinted = sorted(hinted)
             line = "Gnosis [|cnewbie|n]: " + (rng or random).choice(REPEAT_HINTS)
-            char.msg(line)
+            gnosis_voice.deliver(char, line, important=False, kind="path")
             return line
     return None

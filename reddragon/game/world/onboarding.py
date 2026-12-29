@@ -445,6 +445,12 @@ def add_scar(char, killer=None, place=None):
     char.db.scars = len(scars)
     char.db.scar_deaths = int(getattr(char.db, "scar_deaths", 0) or 0) + 1
     char.db.gnosis_free_potion_due = True
+    try:
+        from world import gnosis_voice
+
+        char.db.gnosis_death_pending = bool(gnosis_voice.in_realm(char))
+    except Exception:
+        pass
     return entry
 
 

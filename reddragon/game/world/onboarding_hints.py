@@ -180,6 +180,10 @@ def mark_learned(char, kind):
 def send_hint(char, kind, now=None, rng=None):
     if not _is_player(char) or _muted(char):
         return None
+    from world import gnosis_voice
+
+    if not gnosis_voice.in_realm(char):
+        return None
     from world.onboarding import level_of
 
     if level_of(char) > MAX_LEVEL:
@@ -190,13 +194,17 @@ def send_hint(char, kind, now=None, rng=None):
         return None
     if int(st.get("shown_" + kind, 0)) >= MAX_SHOWS:
         return None
-    if now - float(st.get("last_any", 0) or 0) < HINT_GAP_SECONDS:
+    important = kind == "lowhp"
+    gap_key = "last_lowhp" if important else "last_any"
+    if now - float(st.get(gap_key, 0) or 0) < HINT_GAP_SECONDS:
         return None
     line = (rng or random).choice(POOLS[kind])
     st["shown_" + kind] = int(st.get("shown_" + kind, 0)) + 1
     st["last_any"] = now
+    if important:
+        st["last_lowhp"] = now
     _save(char, st)
-    char.msg(line)
+    gnosis_voice.deliver(char, line, important=important, kind=kind, now=now)
     return line
 
 
@@ -237,6 +245,13 @@ def on_enter(char):
     room = getattr(char, "location", None)
     char.ndb.hint_room_id = getattr(room, "id", None)
     char.ndb.hint_room_since = time.time()
+    from world import gnosis_voice
+
+    if not gnosis_voice.in_realm(char):
+        return None
+    # Shrine arrival delivers death advice in person through the greeting.
+    if getattr(room.db, "area_id", None) != "gnosis_shrine" and getattr(char.db, "gnosis_death_pending", False):
+        gnosis_voice.check_progress(char)
     if room_has_gold(room):
         send_hint(char, "loot")
     if room_has_risen(room):
@@ -310,6 +325,9 @@ def tick():
     for char in ObjectDB.objects.filter(db_typeclass_path__endswith="characters.Character"):
         try:
             if char.sessions.count() and _is_player(char):
+                from world import gnosis_voice
+
+                gnosis_voice.check_progress(char)
                 check_idle(char, now)
         except Exception:
             continue

@@ -344,6 +344,7 @@ class TestGnosisNudge(EvenniaCommandTest):
         gnosis.ensure_gnosis_and_newbie_areas()
         sisong.ensure_sisong()
         self.guild = sisong.find_room()
+        self.char1.location.db.area_id = "circus"
 
     def _parts(self, n, pid="rat_tail"):
         return [BP.make_part(pid, self.char1) for _ in range(n)]
@@ -365,7 +366,10 @@ class TestGnosisNudge(EvenniaCommandTest):
         self.char1.msg = lambda text=None, **kw: seen.append(text)
         seen = []
         self.char1.move_to(self.guild, quiet=True)
-        text = "\n".join(str(t) for t in seen)
+        self.assertIsNone(gnosis_nudge.maybe_nudge(self.char1, reason="pickup"))
+        self.char1.move_to(gnosis.get_shrine(), quiet=True)
+        text = "\n".join(str(t[0] if isinstance(t, tuple) else t) for t in seen)
+        text = " ".join(text.split())
         self.assertIn("4 rat tails", text)
         self.assertIn("Sisong", text)
 
@@ -388,7 +392,8 @@ class TestGnosisNudge(EvenniaCommandTest):
         self.char1.msg = lambda text=None, **kw: seen.append(text)
         seen = []
         BP.make_part("wolf_pelt", self.char1)
-        text = "\n".join(str(t) for t in seen)
+        text = "\n".join(str(t[0] if isinstance(t, tuple) else t) for t in seen)
+        text = " ".join(text.split())
         self.assertIn("Sisong", text)
 
     def test_muted_newbie_channel_gets_no_nudge(self):

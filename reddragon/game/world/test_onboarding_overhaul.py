@@ -238,12 +238,20 @@ class TestGnosisCare(Base):
 
 
 class TestHints(Base):
+    def setUp(self):
+        super().setUp()
+        self.room1.db.area_id = "circus"
+
     def test_loot_hint_and_fade(self):
         pile = create_object("typeclasses.objects.Object", key="pile of coins (3 gold)", location=self.room1)
         pile.db.is_coin_pile = True
         self.msgs = []
+        from world import gnosis_voice
+
         onboarding_hints.on_enter(self.char)
-        self.assertIn("loot", self.text().lower())
+        queued = gnosis_voice.pending(self.char)
+        self.assertEqual([e["kind"] for e in queued], ["loot"])
+        self.assertNotIn("Gnosis", self.text())
         onboarding_hints.note_command(self.char, "loot")
         self.assertTrue(onboarding_hints.learned(self.char, "loot"))
         self.char.db.hint_state = dict(self.char.db.hint_state, last_any=0)
@@ -254,13 +262,16 @@ class TestHints(Base):
         self.msgs = []
         for _ in range(3):
             onboarding_hints.note_command(self.char, "blargh", failed=True)
-        self.assertIn("Gnosis", self.text())
+        from world import gnosis_voice
+
+        self.assertEqual([e["kind"] for e in gnosis_voice.pending(self.char)], ["fail"])
+        self.assertNotIn("Gnosis", self.text())
 
     def test_idle_hint(self):
         now = time.time()
         self.char.ndb.hint_room_id = self.room1.id
-        self.char.ndb.hint_room_since = now - 500
-        self.char.ndb.hint_last_cmd = now - 500
+        self.char.ndb.hint_room_since = now - onboarding_hints.IDLE_SECONDS - 1
+        self.char.ndb.hint_last_cmd = now - onboarding_hints.IDLE_SECONDS - 1
         self.msgs = []
         self.assertIsNotNone(onboarding_hints.check_idle(self.char, now))
 
@@ -356,7 +367,8 @@ class TestSavedPaths(Base):
         self.assertFalse(saved_paths.try_walk_saved(self.char, "nothing"))
 
     def test_repeat_hint_once_and_fades(self):
-        from world import saved_paths
+        from world import saved_paths, gnosis_voice
+        self.room1.db.area_id = "circus"
         self.char.ndb.step_history = []
         out = None
         for _ in range(3):
@@ -364,8 +376,7 @@ class TestSavedPaths(Base):
                 r = saved_paths.record_step(self.char, d)
                 out = out or r
         self.assertIsNotNone(out)
-        self.assertIn("Gnosis [", out)
-        self.assertIn("[|cnewbie|n]", out)
+        self.assertEqual([e["kind"] for e in gnosis_voice.pending(self.char)], ["path"])
         self.char.db.used_dir = True
         self.char.ndb.step_history = []
         again = None

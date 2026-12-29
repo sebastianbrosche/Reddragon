@@ -1502,6 +1502,14 @@ def greet_on_shrine_arrival(arriving_obj, room):
         gnosis_care.on_meet_gnosis(arriving_obj)
     except Exception:
         pass
+    try:
+        from world import gnosis_voice
+
+        gnosis_voice.flush(arriving_obj)
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     _GREETING_INDEX += 1
     return True
 
@@ -1686,6 +1694,14 @@ def try_gnosis_talk(caller, target, topic=""):
     """Hook for CmdTalk / CmdAsk when speaking with Gnosis."""
     if not is_gnosis(target):
         return False
+    from world import gnosis_voice
+
+    if caller.location is None or caller.location != target.location:
+        if gnosis_voice.in_realm(caller):
+            gnosis_voice.deliver(caller, "Come to my shrine if you wish to talk. The scrying pool is for watching, reluctantly.", important=True, kind="talk")
+        else:
+            caller.msg("Gnosis is not here.")
+        return True
     try:
         from world import gnosis_care
 
@@ -1825,13 +1841,7 @@ def ensure_gnosis_and_newbie_areas():
             gnosis.location = shrine
     for alias in ("gnosis", "guide", "newbie guide", "noob helper", "gnosis, the noob helper"):
         gnosis.aliases.add(alias)
-    gnosis.db.desc = (
-        "Gnosis is a lean, tired-eyed guide\n"
-        "in a dust-grey cloak who has watched\n"
-        "thousands of rookies lose to rats.\n"
-        "Type |wtalk gnosis|n or |wlist areas|n\n"
-        "to see the newbie portals."
-    )
+    gnosis.db.desc = 'Gnosis is a lean, tired-eyed guide\nin a dust-grey cloak. Before him\nfloats a scrying pool the colour of\nweak tea, and through it he watches\neverything that happens in his\ntwenty-four hunting grounds. When a\nrat claims another victim, he sends\na tell. He considers this charity.\nBeyond the borders of his realm, the\npool shows nothing, which he\ndescribes as a well-earned holiday.\nType talk gnosis or list areas\nto see the newbie portals.'
     gnosis.db.is_monster = False
     gnosis.db.is_peaceful = True
     gnosis.db.no_attack = True

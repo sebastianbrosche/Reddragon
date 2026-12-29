@@ -19,7 +19,7 @@
         1,
         3
       ],
-      "xp": 30,
+      "xp": 125,
       "weight_kg": 1.2,
       "length_cm": 45,
       "attack": "bites",
@@ -42,7 +42,7 @@
         2,
         4
       ],
-      "xp": 36,
+      "xp": 140,
       "weight_kg": 18,
       "length_cm": null,
       "attack": "bites",
@@ -64,7 +64,7 @@
         1,
         3
       ],
-      "xp": 32,
+      "xp": 130,
       "weight_kg": 32,
       "length_cm": null,
       "attack": "swings a stick at",
@@ -85,7 +85,7 @@
         1,
         3
       ],
-      "xp": 28,
+      "xp": 120,
       "weight_kg": 0.8,
       "length_cm": 30,
       "attack": "snaps its mandibles at",
@@ -107,7 +107,7 @@
         2,
         4
       ],
-      "xp": 35,
+      "xp": 138,
       "weight_kg": 64,
       "length_cm": null,
       "attack": "slashes at",
@@ -129,7 +129,7 @@
         2,
         5
       ],
-      "xp": 30,
+      "xp": 125,
       "weight_kg": 1.5,
       "length_cm": 50,
       "attack": "bites",
@@ -150,7 +150,7 @@
         1,
         3
       ],
-      "xp": 26,
+      "xp": 115,
       "weight_kg": 0.25,
       "length_cm": 45,
       "attack": "pecks",
@@ -172,7 +172,7 @@
         3,
         5
       ],
-      "xp": 40,
+      "xp": 150,
       "weight_kg": 92,
       "length_cm": null,
       "attack": "punches",
@@ -194,7 +194,7 @@
         1,
         3
       ],
-      "xp": 28,
+      "xp": 120,
       "weight_kg": 4.5,
       "length_cm": null,
       "attack": "claws",
@@ -214,7 +214,7 @@
         1,
         4
       ],
-      "xp": 27,
+      "xp": 118,
       "weight_kg": 0.9,
       "length_cm": 38,
       "attack": "bites",
@@ -234,7 +234,7 @@
         2,
         4
       ],
-      "xp": 31,
+      "xp": 128,
       "weight_kg": 2.2,
       "length_cm": 28,
       "attack": "pinches",
@@ -255,7 +255,7 @@
         1,
         3
       ],
-      "xp": 25,
+      "xp": 115,
       "weight_kg": 0.35,
       "length_cm": 33,
       "attack": "buffets",
@@ -276,7 +276,7 @@
         2,
         5
       ],
-      "xp": 35,
+      "xp": 138,
       "weight_kg": 58,
       "length_cm": null,
       "attack": "swings a hooked pole at",
@@ -298,7 +298,7 @@
         2,
         5
       ],
-      "xp": 33,
+      "xp": 133,
       "weight_kg": 14,
       "length_cm": null,
       "attack": "charges",
@@ -319,7 +319,7 @@
         2,
         4
       ],
-      "xp": 32,
+      "xp": 130,
       "weight_kg": 6,
       "length_cm": null,
       "attack": "scratches",
@@ -339,7 +339,7 @@
         3,
         5
       ],
-      "xp": 38,
+      "xp": 145,
       "weight_kg": 11,
       "length_cm": null,
       "attack": "snaps at",
@@ -360,7 +360,7 @@
         1,
         2
       ],
-      "xp": 35,
+      "xp": 138,
       "weight_kg": 3.5,
       "length_cm": 40,
       "attack": "splashes",
@@ -383,7 +383,7 @@
         1,
         3
       ],
-      "xp": 40,
+      "xp": 150,
       "weight_kg": 9.5,
       "length_cm": 72,
       "attack": "snaps at",
@@ -405,7 +405,7 @@
         2,
         3
       ],
-      "xp": 45,
+      "xp": 163,
       "weight_kg": 24,
       "length_cm": 105,
       "attack": "jabs",
@@ -427,7 +427,7 @@
         2,
         4
       ],
-      "xp": 45,
+      "xp": 163,
       "weight_kg": 68,
       "length_cm": 172,
       "attack": "slashes",
@@ -435,13 +435,12 @@
       "desc": "A lean street tough in a patched woollen coat loiters at the corner of Gossamer and Cloud, slapping a length of iron pipe against an open palm and sizing up passing newcomers."
     },
     {
-      "id": "street_rascal",
-      "key": "a nimble street rascal",
-      "short": "street rascal",
+      "id": "alley_goblin",
+      "key": "a knife-twirling alley goblin",
+      "short": "alley goblin",
       "aliases": [
-        "rascal",
-        "street rascal",
-        "thug"
+        "goblin",
+        "alley goblin"
       ],
       "home": "I_12_36",
       "hp": 25,
@@ -449,12 +448,12 @@
         2,
         4
       ],
-      "xp": 42,
-      "weight_kg": 58,
-      "length_cm": 164,
+      "xp": 155,
+      "weight_kg": 31,
+      "length_cm": 112,
       "attack": "lunges at",
       "playground": true,
-      "desc": "A wiry cut-alley ruffian with soot across both cheeks bounces lightly on worn boots at the junction of Enchant and Cloud, twirling a notched kitchen knife between scarred fingers."
+      "desc": "A wiry alley goblin with soot on both green cheeks bounces on stolen boots at the junction of Enchant and Cloud, twirling a notched kitchen knife between knobbly fingers."
     }
   ]
 }

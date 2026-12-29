@@ -2021,7 +2021,7 @@ def monster_died(char, target, keep_engaged=False):
             from world.formatting import wrap_plain
 
             undead_kind = achievements.undead_species(target)
-            species_name = undead_kind or achievements.normalized_species(target)
+            species_name = undead_kind or achievements.species_head_noun(achievements.species_of(target))
             if not undead_kind and target.attributes.get("proper_name"):
                 species_name = combat_prose.short_combat_name(target)
             # Include the later kill multipliers in the reported bonus.

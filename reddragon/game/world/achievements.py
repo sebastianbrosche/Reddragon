@@ -786,13 +786,33 @@ def undead_species(monster):
     return None
 
 
+def species_head_noun(name):
+    """The creature type in a monster name (Sebastian 29 Dec 20:30).
+
+    'sneaky cobble goblin' and 'goblin runt' are both goblins; adjectives,
+    places and ranks never make a new species. 'Watchman of Valenholm' is a watchman.
+    """
+    text = str(name or "").replace("_", " ").lower()
+    text = re.split(r"\s+(?:of|from|in|with)\s+", text)[0]
+    words = re.findall(r"[a-z]+", text)
+    if not words:
+        return "creature"
+    for fam, spec in SPECIES_FAMILIES.items():
+        if spec["pattern"].search(" ".join(words)):
+            return fam
+    head = words[-1]
+    if head in ("runt", "whelp", "pup", "cub", "kit", "chief", "king", "queen", "elder", "scout", "brute") and len(words) > 1:
+        head = words[-2]
+    return head
+
+
 def first_kill_species(monster):
-    return undead_species(monster) or species_of(monster)
+    return undead_species(monster) or species_head_noun(species_of(monster))
 
 
 def first_kill_seen(species, seen):
     for old in seen:
-        if old == species:
+        if old == species or species_head_noun(old) == species:
             return True
         # Compare old entries from before undead variants shared one species.
         if species in set(_UNDEAD_SPECIES.values()) | {"undead"}:

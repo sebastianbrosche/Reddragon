@@ -152,6 +152,23 @@ WILDCHILD_BASE_XP = {
     "spellcraft": 65,        # IoM 'casting' / 'magical economy' (534 at 10->15%)
     # Mid-tier guild arts (IoM Alpha mid-high unlocks, guild lvl 10-19)
     "fire wave": 72,         # IoM 'magic blast' / 'fireball'
+    # Level 15 guild area attacks
+    "steel tempest": 85,
+    "shockwave palm": 85,
+    "briar storm": 85,
+    "maelstrom": 85,
+    "earthshaker": 85,
+    "primal roar": 85,
+    "arcane nova": 85,
+    "meteor shower": 85,
+    "runic nova": 85,
+    "consecrated wave": 85,
+    "radiant burst": 85,
+    "bone storm": 85,
+    "dusk tempest": 85,
+    "psychic wave": 85,
+    "dazzling crescendo": 85,
+    "fan of knives": 85,
     "lightning bolt": 76,
     "frost lance": 74,
     "radiant ward": 78,
@@ -396,7 +413,9 @@ def class_skills(char):
         from world import guild_menu as GM
 
         gl = max(1, int(getattr(char.db, "guild_level", 1) or 1))
-        return [ab for ab, lvl in GM.guild_abilities(cls) if lvl <= gl]
+        adv_l = max(1, int(getattr(char.db, "level", 1) or 1))
+        eff = max(gl, adv_l)
+        return [ab for ab, lvl in GM.guild_abilities(cls) if lvl <= gl or (lvl >= 15 and eff >= lvl)]
     except Exception:
         return list(CLASSES[cls]["skills"])
 
@@ -784,7 +803,16 @@ def sanctify_reduction(char):
 
 
 def spellcraft_damage_mult(char):
-    return 1.0 + 0.30 * _m(char, "spellcraft") / 100.0 + 0.18 * _m(char, "wild harmony") / 100.0
+    bonus = max(
+        0.15 * _m(char, "spellcraft") / 100.0,
+        0.12 * _m(char, "wild harmony") / 100.0,
+        0.12 * _m(char, "sanctify") / 100.0,
+        0.12 * _m(char, "willow roots") / 100.0,
+        0.12 * _m(char, "earthen touch") / 100.0,
+        0.12 * _m(char, "feral claw") / 100.0,
+        0.12 * _m(char, "troupe stance") / 100.0,
+    )
+    return 1.0 + min(0.15, bonus)
 
 
 def spell_power_mult(char, key):

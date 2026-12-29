@@ -373,6 +373,12 @@ def _scaled(char, amount, key):
         amount = amount * stat_engine.spell_multiplier(char, key, spec.get("kind"))
     except Exception:
         pass
+    try:
+        from world import monster_grading
+
+        amount = amount * monster_grading.power_spike_mult(char)
+    except Exception:
+        pass
     return max(1, int(round(amount)))
 
 
@@ -392,7 +398,7 @@ def _celestial_mult(char, key):
         if key in celestial.PHASE_GATES:
             extra, _ = celestial.sky_empowers(key, state)
             mult *= extra
-        return mult
+        return min(1.08, mult)
     except Exception:
         from evennia.utils import logger
 
@@ -465,14 +471,42 @@ def spell_damage_type(spell):
     return "arcane"
 
 
+HOLY_UNDEAD_BONUS_SPELLS = ("dawn judgment", "radiant burst", "consecrated wave")
+HOLY_UNDEAD_BONUS_MULT = 1.50
+
+
 def _hit(char, target, amount, spell):
     """Apply spell damage. Returns True if the monster died."""
     from world import combat
 
     dmg_type = spell_damage_type(spell)
+    undead_bonus = False
+    if (spell or "").lower() in HOLY_UNDEAD_BONUS_SPELLS:
+        try:
+            from world import corpse_ecosystem
+
+            if corpse_ecosystem.is_undead_monster(target):
+                amount = max(1, int(round(amount * HOLY_UNDEAD_BONUS_MULT)))
+                undead_bonus = True
+        except Exception:
+            pass
+    area_res_pct = 0
+    try:
+        from world import monster_grading
+
+        mres = monster_grading.area_magic_resist(target)
+        if mres > 0:
+            amount = max(1, int(round(amount * (1.0 - mres))))
+            area_res_pct = int(round(mres * 100))
+    except Exception:
+        pass
     amount, res_pct = combat.apply_darwin_resistance(target, amount, dmg_type)
     target.db.hp = int(target.db.hp or 0) - amount
     msg = _damage_line(char, target, amount, spell)
+    if undead_bonus:
+        msg += " Holy light sears the undead!"
+    if area_res_pct > 0:
+        msg += " (magic resist -%d%%)" % area_res_pct
     if res_pct > 0:
         note = combat.adaptation_notice(
             char, target, dmg_type,

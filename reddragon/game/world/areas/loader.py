@@ -592,6 +592,11 @@ def spawn_area_module(mod):
             stats["rooms_updated"] += 1
         obj.db.desc = spec["desc"]
         obj.db.area_id = mod.AREA_ID
+        try:
+            from world import monster_grading as MG
+            obj.db.area_favor = MG.area_favor_tag(mod.AREA_ID)
+        except Exception:
+            pass
         obj.db.room_id = rid
         obj.db.width_m = float(spec.get("width_m") or 10.0)
         obj.db.ceiling_m = float(spec["ceiling_m"]) if spec.get("ceiling_m") is not None else 20.0
@@ -663,6 +668,12 @@ def spawn_area_module(mod):
         mon.db.dmg_max = int(dmg[1])
         mon.db.xp_reward = int(mspec.get("xp", 15))
         mon.db.attack_verb = mspec.get("attack", "hits")
+        if "npc" not in (mspec.get("flags") or []):
+            try:
+                from world import monster_grading as MG
+                MG.grade_monster(mon, area_id=mod.AREA_ID, preserve_newbie_l1_5=True)
+            except Exception:
+                pass
         stats["monsters_created"] += 1
 
     return stats

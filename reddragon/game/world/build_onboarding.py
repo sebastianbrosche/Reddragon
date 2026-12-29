@@ -92,6 +92,9 @@ def _ensure_exit(tag, direction, src, dest):
     if alias:
         ex.aliases.add(alias)
     ex.locks.add("get:false()")
+    for other in list(src.exits):
+        if other.id != ex.id and (other.key or "").lower() == direction.lower() and other.destination == dest:
+            other.delete()
     return ex
 
 

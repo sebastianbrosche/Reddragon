@@ -111,6 +111,15 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Grade all live monsters to the canonical XP/HP/damage curve and area tags.
+    try:
+        from world import monster_grading
+
+        monster_grading.sync_all_monsters()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Ensure the Sovereign Antechamber, Throne Room, and sitting Monarch are ready.
     try:
         from world.throne import ensure_throne_room

@@ -1256,7 +1256,16 @@ def _player_attacks(char, target, s, room_out=None):
             extra_crit_chance = dm_persona.crit_chance_bonus()
         except Exception:
             pass
-        dmg = max(1, int(round(random.randint(low, high) * dmg_mult * _ach_damage(char, target) * apostasy_mult)))
+        spike_mult = 1.0
+        phys_res = 0.0
+        try:
+            from world import monster_grading
+
+            spike_mult = monster_grading.power_spike_mult(char)
+            phys_res = monster_grading.area_physical_resist(target)
+        except Exception:
+            pass
+        dmg = max(1, int(round(random.randint(low, high) * dmg_mult * _ach_damage(char, target) * apostasy_mult * spike_mult * (1.0 - phys_res))))
         ws_crit_bonus = 0.0
         ws_notice = ""
         try:

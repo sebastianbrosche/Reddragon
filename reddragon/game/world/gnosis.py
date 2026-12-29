@@ -1551,34 +1551,52 @@ def resolve_area(query, exact=False):
 
 
 def gnosis_menu_text():
-    """Crisp <= 36-column Gnosis portal menu."""
-    bar = "-" * 34
+    """Crisp <= 38-column Gnosis portal menu with area favor tags."""
+    from world import monster_grading as MG
+
+    bar = "-" * 36
     lines = [
         "|cGnosis's Newbie Portals|n",
         bar,
         "Pick a hunting ground. Try not to",
         "embarrass yourself.",
+        "[F] Fighter  [C] Caster  [N] Neutral",
         "",
     ]
     for idx, area in enumerate(NEWBIE_AREAS, 1):
-        lines.append(" %2d. %-17s (Lv %s)" % (idx, area["short"], area["level_band"]))
+        tag = MG.area_favor_tag(area["id"])
+        code = MG.area_favor_short_code(tag)
+        lines.append(" %2d. %-17s Lv%-3s [%s]" % (idx, area["short"], area["level_band"], code))
     lines.append(bar)
-    lines.append("Just type |wsay 1|n (or |wsay one|n).")
-    lines.append("Or: |wteleport 1|n / |wgo jensid|n")
+    lines.append("Type |wsay 1|n, |wgo jensid|n, or")
+    lines.append("|wask gnosis <area>|n for zone info.")
     lines.append("Back: |wportal|n at entry or |wwarp|n")
     return "\n".join(lines)
 
 
 def gnosis_talk_text(topic=""):
-    """Deadpan <= 36-column reply when talking to or asking Gnosis."""
+    """Deadpan <= 38-column reply when talking to or asking Gnosis."""
+    from world import monster_grading as MG
+
     t = (topic or "").strip().lower()
     if t:
         area = resolve_area(t)
         if area:
+            tag = MG.area_favor_tag(area["id"])
+            favor_line = MG.area_favor_blurb(tag)
+            body = "%s (Lv %s). %s %s Type say %s when ready." % (
+                area["name"], area["level_band"], area["blurb"], favor_line, area["aliases"][0],
+            )
+            wrapped = textwrap.fill(body, width=36)
+            return 'Gnosis sighs:\n"%s"' % wrapped
+        if any(w in t for w in ("fighter", "caster", "neutral", "tag", "tags", "type", "favor")):
             return (
-                'Gnosis sighs: "%s (Lv %s). %s\n'
-                'Type |wsay %s|n when ready."'
-            ) % (area["name"], area["level_band"], area["blurb"], area["aliases"][0])
+                'Gnosis says dryly:\n'
+                '"[F] Fighter zones: magic resist\n'
+                'and swarms. [C] Caster zones: heavy\n'
+                'armor, slow hard hitters. [N] zones\n'
+                'are neutral. Ask me about any zone."'
+            )
         if any(w in t for w in ("help", "how", "newbie", "xp", "tip", "bonus")):
             return (
                 'Gnosis says dryly: "Kill different\n'
@@ -1814,6 +1832,11 @@ def ensure_gnosis_and_newbie_areas():
                 room.key = rspec["title"]
             room.db.desc = rspec["desc"]
             room.db.area_id = area["id"]
+            try:
+                from world import monster_grading as MG
+                room.db.area_favor = MG.area_favor_tag(area["id"])
+            except Exception:
+                pass
             room.db.room_id = rspec["id"]
             room.db.is_newbie_area = True
             room.db.has_gnosis_return_portal = (rspec["id"] == area["entry"])

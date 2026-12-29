@@ -142,11 +142,24 @@ GUILD_LEVEL_OVERRIDES = {
     "Nightblade": {
         "attack": 1, "dodge": 2, "backstab": 4, "shadowstep": 5,
         "flurry": 6, "venom coat": 7, "honed eye": 8, "throat strike": 10,
+        "fan of knives": 15,
     },
     "Ashen Fist": {
         "attack": 1, "unarmed strike": 2, "focus breath": 4, "tiger claw": 5,
         "whirlwind": 6, "iron palm": 7, "inner calm": 8, "wyrm palm": 10,
+        "shockwave palm": 15,
     },
+}
+
+# Primary attack spells unlocked early so every caster and cleric solos well from Lv 1.
+EARLY_ATTACK_UNLOCKS = {
+    "Dawnweaver": {"dawn judgment": 1},
+    "Paladin": {"dawn judgment": 2},
+    "Coven of Mind": {"mind lance": 1},
+    "Aegisweaver": {"disrupt arcana": 1},
+    "Grovekeeper": {"hurl boulder": 1},
+    "Cosmologist": {"starlight bolt": 1},
+    "Inquisitor of Dusk": {"dusk brand": 1},
 }
 
 
@@ -191,16 +204,25 @@ def guild_abilities(guild, kind=None):
         out.sort(key=lambda x: (x[1], skills.index(x[0])))
         return out
 
-    rest = [ab for ab in skills if ab not in starters]
+    l15_aoe = getattr(G, "GUILD_L15_AOE", {}).get(guild)
+    early_map = EARLY_ATTACK_UNLOCKS.get(guild, {})
+    for ab, req in early_map.items():
+        if ab in skills and req == 1 and ab not in starters:
+            starters.append(ab)
+    rest = [ab for ab in skills if ab not in starters and ab != l15_aoe]
     r = len(rest)
     out = [(ab, 1) for ab in starters]
     for idx, ab in enumerate(rest):
-        if r == 1:
+        if ab in early_map:
+            lvl = int(early_map[ab])
+        elif r == 1:
             lvl = 2
         else:
             lvl = int(round(2 + idx * 8.0 / float(r - 1)))
         lvl = max(2, min(10, lvl))
         out.append((ab, lvl))
+    if l15_aoe and l15_aoe in skills:
+        out.append((l15_aoe, 15))
 
     if kind is not None:
         out = [(ab, lvl) for ab, lvl in out if ability_kind(ab) == kind]

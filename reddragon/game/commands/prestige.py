@@ -688,6 +688,36 @@ class CmdUse(Command):
             caller.msg("You activate %s, softening incoming blows by %d%% for about %d minutes." % (
                 key, pct, max(1, int(round(secs / 60.0)))))
             return
+        if style == "aoe":
+            from world import monster_grading
+
+            ready, rem = monster_grading.aoe_cooldown_ready(caller, key, seconds=3.0)
+            if not ready:
+                caller.msg("You need %.1f s before using %s again." % (rem, key))
+                return
+            loc = caller.location
+            foes = [o for o in (loc.contents if loc else []) if combat.is_monster(o) and int(getattr(o.db, "hp", 0) or 0) > 0]
+            if not foes:
+                caller.msg("There are no enemies here for %s." % key)
+                return
+            m = P.mastery(caller, key)
+            low, high = combat.player_damage_range(caller)
+            power = float(spec.get("power", 1.35)) + 0.65 * m / 100.0
+            spike = monster_grading.power_spike_mult(caller)
+            P.practice(caller, key)
+            caller.msg("You unleash %s across every foe here!" % key)
+            for foe in list(foes):
+                if not combat.is_monster(foe) or int(getattr(foe.db, "hp", 0) or 0) <= 0:
+                    continue
+                pres = monster_grading.area_physical_resist(foe)
+                dmg = max(1, int(round(random.randint(low, high) * power * spike * (1.0 - pres))))
+                foe.db.hp = int(foe.db.hp or 0) - dmg
+                caller.msg("[%2d] Your %s hits %s." % (dmg, key, foe.tier_name()))
+                if int(foe.db.hp) <= 0:
+                    combat.monster_died(caller, foe, keep_engaged=True)
+                elif not (caller.ndb.combat_target is foe and combat.in_combat(caller)):
+                    combat.engage_additional_mob(caller, foe)
+            return
         if style == "buff":
             combat.ensure_player_stats(caller)
             hp, mx = int(caller.db.hp), int(caller.db.max_hp)

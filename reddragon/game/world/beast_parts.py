@@ -65,6 +65,9 @@ PARTS = {
     "cricket_leg": ("a cricket leg", 100, 0.01, "A long, spiny cricket leg."),
     "mole_paw": ("a mole paw", 110, 0.05, "A broad mole paw with digging claws."),
     "centipede_legs": ("a string of centipede legs", 110, 0.02, "A string of tiny centipede legs."),
+    "flea_husk": ("a dead flea", 100, 0.01, "A dead flea. Even dead, it looks ready to jump."),
+    "mite_husk": ("a dead mite", 100, 0.01, "A dead mite, barely visible. Sisong will need her glasses."),
+    "mantis_claw": ("a mantis claw", 115, 0.01, "A folded, spiny mantis claw, still in prayer position."),
 }
 
 # Keyword -> part id. First match wins, so specific words come first.
@@ -116,8 +119,8 @@ KEYWORD_PARTS = (
     ("butterfly", "moth_wing"),
     ("cricket", "cricket_leg"),
     ("grasshopper", "cricket_leg"),
-    ("flea", "cricket_leg"),
-    ("mantis", "cricket_leg"),
+    ("flea", "flea_husk"),
+    ("mantis", "mantis_claw"),
     ("dragonfly", "moth_wing"),
     ("centipede", "centipede_legs"),
     ("caterpillar", "grub_fat"),
@@ -128,7 +131,7 @@ KEYWORD_PARTS = (
     ("silverfish", "beetle_shell"),
     ("ant", "beetle_shell"),
     ("alate", "beetle_shell"),
-    ("mite", "beetle_shell"),
+    ("mite", "mite_husk"),
     ("octopus", "octopus_ink_sac"),
     ("cuttlefish", "octopus_ink_sac"),
     ("squid", "octopus_ink_sac"),

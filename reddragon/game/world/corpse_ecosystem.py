@@ -41,6 +41,8 @@ SCAVENGER_KEYWORDS = (
 
 SCAVENGE_COOLDOWN_SECONDS = 20.0
 CORPSE_SCAVENGE_MIN_AGE = 30.0
+SCAVENGE_WAIT_MIN = 20.0  # Sebastian 29 Dec: players get 20 to 30 s to eat first
+SCAVENGE_WAIT_MAX = 30.0
 GRAVE_MOUND_DECAY_SECONDS = 180.0
 RIGHTEOUS_FERVOR_SECONDS = 75.0
 
@@ -577,17 +579,25 @@ def scavenger_feed_tick(now=None, force=False):
     now = time.time() if now is None else float(now)
     fed_count = 0
 
+    from world.dog_companion import is_companion
     for corpse in list(monsters.corpses()):
         room = getattr(corpse, "location", None)
         if room is None:
             continue
         created = float(getattr(corpse.db, "created_at", 0) or 0)
-        if not force and created and (now - created) < CORPSE_SCAVENGE_MIN_AGE:
+        if not created:
+            corpse.db.created_at = now
+            continue
+        wait = getattr(corpse.db, "scavenge_wait", None)
+        if wait is None:
+            import random as _r
+            wait = corpse.db.scavenge_wait = _r.uniform(SCAVENGE_WAIT_MIN, SCAVENGE_WAIT_MAX)
+        if not force and (now - created) < float(wait):
             continue
 
         scavengers = []
         for obj in list(room.contents):
-            if not is_scavenger(obj):
+            if not is_scavenger(obj) or is_companion(obj):
                 continue
             if int(getattr(obj.db, "hp", 0) or 0) <= 0:
                 continue
@@ -625,6 +635,11 @@ def scavenger_feed_tick(now=None, force=False):
         corpse.db.eaten = True
         corpse.delete()
         fed_count += 1
+        try:
+            from world.puke import maybe_puke
+            maybe_puke(mon, corpse_name)
+        except Exception:
+            pass
 
     return fed_count
 
@@ -836,6 +851,9 @@ def aggro_attack(mob, char):
     if mob is None or char is None or mob.location != char.location:
         return False
     if int(getattr(mob.db, "hp", 0) or 0) <= 0:
+        return False
+    from world.dog_companion import is_companion
+    if is_companion(mob):
         return False
     if getattr(mob.db, "is_reanimated", False):
         char.msg("|rThe %s lurches at you!|n" % (mob.db.short_name or mob.key))

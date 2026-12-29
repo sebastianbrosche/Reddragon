@@ -252,3 +252,57 @@ def chat_commands():
         CmdChannels(),
         CmdHolmChannel(),
     ]
+
+
+class CmdLast(Command):
+    """
+    Show recent messages from a channel.
+
+    Usage:
+      last <channel>    (e.g. last wizard)
+    """
+
+    key = "last"
+    locks = "cmd:all()"
+    help_category = "Communication"
+    arg_regex = r"\s|$"
+
+    HIDE = ("playbot_", "mapbot_", "builder-test")
+
+    def func(self):
+        import os, re
+        from evennia.comms.models import ChannelDB
+
+        name = (self.args or "").strip().lower() or "wizard"
+        if name == "wiz":
+            name = "wizard"
+        chan = ChannelDB.objects.channel_search(name)
+        if not chan:
+            self.caller.msg("No channel called %s." % name)
+            return
+        chan = chan[0]
+        if not chan.access(self.caller, "listen"):
+            self.caller.msg("You are not on that channel.")
+            return
+        path = os.path.join("server", "logs", "channel_%s.log" % chan.key.lower())
+        try:
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                lines = fh.read().splitlines()
+        except OSError:
+            lines = []
+        rx = re.compile(r"^\d\d-\d\d-\d\d (\d\d:\d\d):\d\d \[-\] (.*)$")
+        out = []
+        for ln in lines:
+            m = rx.match(ln)
+            if not m:
+                continue
+            body = m.group(2)
+            low = body.lower()
+            if any(("|n" + h) in low[:20] or low.startswith(h) for h in self.HIDE):
+                continue
+            out.append("%s %s" % (m.group(1), body))
+        out = out[-15:]
+        if not out:
+            self.caller.msg("Nothing said on %s yet." % chan.key)
+            return
+        self.caller.msg("Last %d on %s:\n" % (len(out), chan.key) + "\n".join(out))

@@ -190,9 +190,10 @@ class AccountCmdSet(default_cmds.AccountCmdSet):
         super().at_cmdset_creation()
         self.add(CmdSyncWorld())
         self.add(CmdReddragonNoMatch())
-        from commands.chat import CmdWizard
+        from commands.chat import CmdWizard, CmdLast
 
         self.add(CmdWizard())
+        self.add(CmdLast())
 
 
 class UnloggedinCmdSet(default_cmds.UnloggedinCmdSet):

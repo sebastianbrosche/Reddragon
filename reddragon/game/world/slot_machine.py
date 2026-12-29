@@ -111,6 +111,32 @@ WIN_LINES = (
     "The wheels offer a small apology.",
 )
 
+FIFTH_HAND = (
+    "Worn by probably hundreds of adventurers. Washed by none of them.",
+    "Fifth hand at best. Watch out for ringworm.",
+    "It smells like a goblin slept in it. A goblin did.",
+    "Crusty in places that should never be crusty.",
+    "Previous owners: many. Previous baths: zero.",
+    "Faint stains tell the story of a dozen bad days.",
+    "It has its own smell. The smell has its own smell.",
+    "Staph infection, included at no extra cost.",
+    "Something lives in the lining. It pays no rent.",
+    "Stiff with old sweat and older regrets.",
+    "Someone carved their initials inside. Then someone else did. Then six more.",
+    "Hand-me-down from a hand-me-down from a corpse, probably.",
+    "Even the moths gave up on this one.",
+    "You could wring it out. Please do not.",
+    "It squeaks. It should not squeak.",
+    "The leather is more patch than leather.",
+    "Smells of feet, fear and fried onions.",
+    "The tag inside just says: Good luck.",
+    "Certified pre-owned. Certified unwashed.",
+    "A rash is waiting for you inside. It is patient.",
+    "The machine was clearly glad to be rid of it.",
+    "Still warm from the last owner. Nobody knows where he went.",
+)
+
+
 PLURALS = {"SKULL": "skulls", "BOOT": "boots", "SWORD": "swords", "COIN": "coins", "GEM": "gems",
            "GLOVE": "gloves", "HELM": "helms", "SHIELD": "shields", "VEST": "vests", "RING": "rings"}
 
@@ -329,11 +355,11 @@ def _give(char, entry, tier):
     if tier == 2:
         obj.db.magic = True
         obj.db.slot_upgraded = True
-        obj.db.desc = "A faint shimmer runs over this well made piece of traveling gear."
+        obj.db.desc = "A faint shimmer runs over it. Magic, apparently, does not include laundry. " + random.choice(FIFTH_HAND)
     elif tier == 1:
-        obj.db.desc = "Sturdy, finely made traveling gear."
+        obj.db.desc = "Sturdy once, finely made once. " + random.choice(FIFTH_HAND)
     else:
-        obj.db.desc = "Simple, serviceable gear for a new adventurer."
+        obj.db.desc = "Simple gear for a new adventurer. " + random.choice(FIFTH_HAND)
     return obj
 
 

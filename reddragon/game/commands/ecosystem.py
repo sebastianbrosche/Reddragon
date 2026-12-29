@@ -33,9 +33,10 @@ class CmdFeed(Command):
         if room is None:
             caller.msg("There is nothing here to feed.")
             return
+        from world.dog_companion import is_feedable_dog
         dogs = [
             obj for obj in room.contents
-            if getattr(obj.db, "eco_species", None) == "dog" and int(obj.db.hp or 0) > 0
+            if is_feedable_dog(obj) and int(obj.db.hp or 0) > 0
         ]
         if not dogs:
             caller.msg("There is no street dog here to feed.")

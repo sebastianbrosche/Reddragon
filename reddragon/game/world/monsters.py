@@ -1149,6 +1149,9 @@ def wander_monster(mon, now=None, force=False, rng=None):
         return False
     if not mon.location or is_in_combat_with_anyone(mon):
         return False
+    from world.dog_companion import is_companion
+    if is_companion(mon):
+        return False
     if mon.db.scuffle_return or mon.db.scuffle_pending:
         return False
     entered = getattr(mon.ndb, "entered_room_at", None)

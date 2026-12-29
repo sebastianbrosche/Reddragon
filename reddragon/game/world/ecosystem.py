@@ -13,7 +13,7 @@ Implements the living urban ecosystem around Illium:
         cats claim the streets.
   - Street Dog following and bonding (feed <dog>):
       * First feed: the dog trots at your heels from room to room.
-      * Bond threshold (3 feeds, or 2 under The Flower Child): upgrades into a
+      * Bond threshold (2 feeds): upgrades into a
         reboot-long loyal pet with a utility quirk (sentinel, scavenger, guardian)
         and awards the Hound-Friend achievement.
   - Soul alignment: numeric -100 to +100 (Abyssal, Tainted, Balanced, Devout, Radiant).
@@ -559,10 +559,11 @@ def on_kill(char, target):
 
 # ------------------------------------------------------------ street dog followers & feral cat ambushes
 def following_dogs(char):
+    from world.dog_companion import is_feedable_dog
     return [
         obj for obj in _all_living_monsters()
-        if getattr(obj.db, "eco_species", None) == "dog"
-        and getattr(obj.db, "following_char_id", None) == char.id
+        if getattr(obj.db, "following_char_id", None) == char.id
+        and is_feedable_dog(obj)
     ]
 def feed_dog(char, dog):
     """Feed food scraps to a street dog to make it follow and bond with char."""
@@ -583,11 +584,7 @@ def feed_dog(char, dog):
     dog.db.bond_points = bonds
     dog.db.following_char_id = char.id
 
-    try:
-        from world import dm_persona
-        threshold = dm_persona.dog_bond_threshold()
-    except Exception:
-        threshold = 3
+    threshold = 2
 
     quirk = getattr(dog.db, "dog_quirk", "guardian")
     quirk_desc = DOG_QUIRKS.get(quirk, "stays close at your heels")

@@ -192,18 +192,18 @@ def _make_loot(kind, location):
     return obj
 
 
-def on_dungeon_death(monster, killer=None):
+def on_dungeon_death(monster, killer=None, swallowed=False):
     """Drop boss loot, retire the monster and schedule its respawn in a nearby room."""
     from world import monsters as town
 
     room = monster.location
     mid = monster.db.undercroft_monster_id
     drops = []
-    corpse = town.drop_corpse(monster)
+    corpse = None if swallowed else town.drop_corpse(monster)
     if corpse is not None and monster.db.undercroft_boss:
         corpse.db.silver = 12
         corpse.db.bronze = 30
-    if monster.db.undercroft_boss and room is not None:
+    if monster.db.undercroft_boss and room is not None and not swallowed:
         drops.append(_make_loot("signet", room))
         drops.append(_make_loot("glaive", room))
     from world import monster_respawn

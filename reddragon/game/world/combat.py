@@ -273,6 +273,12 @@ def is_attackable_mob(obj):
         if getattr(db, flag, False):
             return False
     try:
+        from world.dog_companion import is_companion
+        if is_companion(obj):
+            return False
+    except Exception:
+        pass
+    try:
         from world import hell_overhaul
         if hell_overhaul.is_city_guard(obj):
             return False
@@ -1707,11 +1713,22 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
 
 def combat_round(char):
     try:
+        char.ndb.dog_round_completed = False
+        room = char.location
         _combat_round(char)
+        if char.ndb.dog_round_completed and char.location == room:
+            try:
+                from world import dog_companion
+                dog_companion.combat_assist(char)
+            except Exception:
+                from evennia.utils import logger
+                logger.log_trace()
     except Exception:
         from evennia.utils import logger
         logger.log_trace()
         stop_combat(char)
+    finally:
+        char.ndb.dog_round_completed = False
 
 
 DYING_WARNINGS = (
@@ -1871,6 +1888,7 @@ def _combat_round(char):
     if room_lines and char.location:
         char.location.msg_contents("\n".join(room_lines), exclude=[char])
 
+    char.ndb.dog_round_completed = True
     for victim in ff_killed + extra_killed:
         if victim is not target and getattr(victim, "pk", None) is not None:
             monster_died(char, victim, keep_engaged=True)
@@ -1897,7 +1915,7 @@ def _combat_round(char):
         player_died(char, target)
 
 
-def monster_died(char, target, keep_engaged=False):
+def monster_died(char, target, keep_engaged=False, swallowed=False):
     from world import monsters
 
     if getattr(target.db, "city_guard", False):
@@ -1912,7 +1930,9 @@ def monster_died(char, target, keep_engaged=False):
     room = target.location
     name = target.tier_name()
     from world import combat_prose as _death_prose
-    if _death_prose.is_stompable_roach(target):
+    if swallowed:
+        pass
+    elif _death_prose.is_stompable_roach(target):
         char.msg("The flattened cockroach lies dead.")
         if room:
             room.msg_contents("The flattened cockroach lies dead.", exclude=[char])
@@ -1932,8 +1952,8 @@ def monster_died(char, target, keep_engaged=False):
     if target.attributes.get("undercroft_boss") and char.attributes.get("quest_cisterns_status") == "active":
         char.db.quest_cisterns_boss = True
     no_corpse = bool(getattr(target.db, "no_corpse", False) or getattr(target.db, "is_reanimated", False))
-    corpse = None if (dungeon or is_sov or is_god or no_corpse) else monsters.drop_corpse(target)
-    if no_corpse and room is not None:
+    corpse = None if (dungeon or is_sov or is_god or no_corpse or swallowed) else monsters.drop_corpse(target)
+    if no_corpse and not swallowed and room is not None:
         room.msg_contents("The %s crumbles to dust." % (target.db.short_name or target.key))
     if is_sov:
         throne.on_sovereign_slain(char, target)
@@ -1944,7 +1964,7 @@ def monster_died(char, target, keep_engaged=False):
     elif dungeon:
         from world import undercroft
 
-        drops = undercroft.on_dungeon_death(target, killer=char)
+        drops = undercroft.on_dungeon_death(target, killer=char, swallowed=True) if swallowed else undercroft.on_dungeon_death(target, killer=char)
         delay = undercroft.RESPAWN_DELAY
         for drop in drops:
             char.msg("%s%s clatters onto the floor." % (drop.key[0].upper(), drop.key[1:]))
@@ -1959,7 +1979,8 @@ def monster_died(char, target, keep_engaged=False):
     try:
         from commands.wave3_commands import maybe_moon_crystal_drop
 
-        maybe_moon_crystal_drop(char, target, room, corpse=corpse)
+        if not swallowed:
+            maybe_moon_crystal_drop(char, target, room, corpse=corpse)
     except Exception:
         from evennia.utils import logger
 

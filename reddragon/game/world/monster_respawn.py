@@ -353,6 +353,9 @@ def _create(rec, room):
                           else (ecosystem.STREET_DOG_SPECS, "dog"))
         spec = next((s for s in specs if s["eco_id"] == rec["mob_id"]), None)
         return ecosystem._spawn_eco_mob(spec, species, location=room) if spec else None
+    if kind == "farmland":
+        from world import farmland
+        return farmland.respawn_mob(rec["mob_id"], rec.get("slot_id"), location=room)
     return None
 
 
@@ -361,6 +364,13 @@ def schedule_unslotted(mon):
     if mon is None or temporary(mon):
         return None
     room = mon.location
+    farm = mon.db.farm_spawn
+    if farm:
+        farm = dict(farm)
+        key = "farmland:%s" % (farm.get("slot_id") or farm["mob_id"])
+        return add(key, "farmland", room, home_room=room_by_id(farm.get("home_room")),
+                   area_id=farm.get("area_id", "farmland"), mob_id=farm["mob_id"],
+                   slot_id=farm.get("slot_id"))
     area = mon.db.area_spawn
     if area:
         area = dict(area)

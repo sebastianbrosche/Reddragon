@@ -1040,6 +1040,18 @@ def drop_corpse(monster):
     except Exception:
         from evennia.utils import logger
         logger.log_trace()
+    try:
+        from world import loot_regions
+        loot_regions.drop_magic_in_corpse(monster, corpse)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    try:
+        from world import farmland_loot
+        farmland_loot.drop_farm_loot_in_corpse(monster, corpse)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     return corpse
 
 

@@ -38,7 +38,7 @@ SPECIFIC = {
     "frog_leg": (
         "Find a Frenchman. He will know what to do with these.",
         "Somewhere a French chef just felt a disturbance.",
-        "Add garlic and butter, and they become a delicacy.",
+        "Fry these in garlic and butter and you have a delicacy.",
         "Ooh la la. Dinner, if you know a good cook.",
         "They are still twitching. Very fresh.",
         "A French innkeeper would weep with joy.",

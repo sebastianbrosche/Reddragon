@@ -128,7 +128,8 @@ class TestDogGrowth(DogGrowthTest):
         lines = [s for s in said if "street dog" in s.lower()]
         self.assertTrue(lines, said)
         self.assertTrue(all("|" not in s for s in lines))
-        self.assertTrue(all(len(x) <= 38 for s in lines for x in s.splitlines()), lines)
+        # No hard wraps: the client wraps prose (Sebastian 29 Dec).
+        self.assertTrue(all("\n" not in s for s in lines), lines)
 
     def test_buried_and_carried_corpses(self):
         c, item = self.corpse()
@@ -221,7 +222,7 @@ class TestDogGrowth(DogGrowthTest):
             combat.stop_combat(self.c)
             foe.delete()
         self.assertEqual(dc.ASSIST_ROUNDS[1], (3, 8))
-        self.assertEqual(dc.ASSIST_ROUNDS[10], (1, 3))
+        self.assertEqual(dc.ASSIST_ROUNDS[10], (2, 4))
 
         stored = self.dog.attributes.get("level")
         self.assertEqual(stored, 10)

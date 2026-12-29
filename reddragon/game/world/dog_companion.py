@@ -220,8 +220,9 @@ def bite_range(dog):
         low, high = 1, 2
     else:
         low, high = monster_damage_for_level(lvl)
-    high = min(high, monster_hit_cap(lvl))
-    low = max(1, min(low, high))
+    # Sebastian 29 Dec: grows with level, but stays a helper (about 60% of a hit).
+    high = max(2, int(round(min(high, monster_hit_cap(lvl)) * 0.6)))
+    low = max(1, high // 2)
     return low, high
 
 
@@ -229,14 +230,7 @@ def bite_damage(dog, rng=None):
     from world.monster_grading import monster_damage_for_level, monster_hit_cap
 
     rng = rng or random
-    lvl = dog_level(dog)
-    if lvl <= 1:
-        low, high = 1, 2
-    else:
-        low, high = monster_damage_for_level(lvl)
-    cap = monster_hit_cap(lvl)
-    high = min(high, cap)
-    low = max(1, min(low, high))
+    low, high = bite_range(dog)
     return rng.randint(low, high)
 
 
@@ -353,7 +347,7 @@ MAX_LEVEL = 10
 # Rounds between companion attacks, by dog level.
 ASSIST_ROUNDS = {
     1: (3, 8), 2: (3, 7), 3: (3, 7), 4: (2, 6), 5: (2, 6),
-    6: (2, 5), 7: (2, 5), 8: (1, 4), 9: (1, 4), 10: (1, 3),
+    6: (2, 5), 7: (2, 5), 8: (2, 4), 9: (2, 4), 10: (2, 4),
 }
 
 CORPSE_LINES = (

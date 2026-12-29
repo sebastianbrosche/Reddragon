@@ -116,6 +116,10 @@ class CmdStokeFire(Command):
         caller = self.caller
         verb = (self.cmdstring or "").lower()
         raw = (self.args or "").strip()
+        if verb == "put" and "collar" in raw.lower():
+            from world.dog_collar import use_collar
+            use_collar(caller)
+            return
         if verb == "put" and "fire" not in raw.lower():
             caller.msg("Try: %s <wood> on fire." % verb)
             return

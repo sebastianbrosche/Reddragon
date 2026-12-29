@@ -290,8 +290,11 @@ def talk_reply(char, topic=""):
     text = ('Sisong says: "I buy beast parts. Type list to see what\n'
             'yours are worth, then sell all.\n'
             'I can heal you if you need it."')
-    if dog_collar.loyal_dogs(char):
+    dogs = dog_collar.loyal_dogs(char)
+    if dogs and not char.db.sisong_collar_given:
         text += '\nSisong adds: "Your dog is adorable.\nNeed a collar? Type collar."'
+    elif dogs and not any(d.db.companion_name for d in dogs) and dog_collar.carried_collar(char):
+        text += '\nSisong frowns. "And that collar I gave you?\nName the dog: write <name> on collar."'
     return text
 
 

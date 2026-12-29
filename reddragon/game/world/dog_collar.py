@@ -61,6 +61,30 @@ HUNGRY_LINES = (
     "{d} scratches at {your} leg and whines for emphasis.",
 )
 
+GRUMPY_LINES = (
+    "Sisong looks up. 'Oh, there you are.' She sees the bare neck of your dog and frowns. 'Wait. No name yet? I gave you a collar.'",
+    "Sisong crosses her arms. 'The collar I gave you. Where is it? In your pack. Not on the dog. Lovely.'",
+    "Sisong scratches your dog and glares at you. 'Still no name. This poor creature deserves better.'",
+    "Sisong sighs. 'I give you one free thing in my whole life and you leave it in your pack.'",
+    "Sisong pets the dog, then turns to you, grumpy. 'Name. Collar. Dog. It is not complicated.'",
+    "Sisong narrows her eyes. 'Did you lose the pen, or the will to live?'",
+    "Sisong says: 'Your dog still has no name. I am judging you. Silently. Mostly.'",
+    "Sisong mutters: 'Even Gnosis named his goose.'",
+    "Sisong taps the counter. 'The collar. On the dog. With a name. Today.'",
+    "Sisong kneels by your dog. 'He forgot about you, did he? I did not.'",
+    "Sisong looks grumpy. 'That collar cost me nothing and you still wasted it.'",
+    "Sisong shakes her head. 'A nameless dog and a careless owner. Classic.'",
+    "Sisong says: 'I see the collar sticking out of your pack. I see everything.'",
+    "Sisong frowns at you. 'You had one job. One small, dog shaped job.'",
+    "Sisong whispers to the dog. 'Bite him until he names you.'",
+    "Sisong sniffs. 'No name yet. I would have named it three times by now.'",
+    "Sisong rolls her eyes. 'If you cannot think of a name, call it Better Than You.'",
+    "Sisong grumbles: 'Write a name on that collar before I adopt it.'",
+    "Sisong says: 'Oh, there you are. Still unnamed, the dog. And you, unforgiven.'",
+    "Sisong eyes your pack. 'That collar is not a souvenir.'",
+    "Sisong pets the dog with exaggerated sympathy. 'Poor nameless thing.'",
+)
+
 PROFANITY_EXACT = {
     "ass", "arse", "asshole", "bastard", "bitch", "bollocks", "cock", "crap",
     "cunt", "dick", "dildo", "fag", "faggot", "fuck", "fucker", "fucking",
@@ -100,7 +124,8 @@ def carried_collar(char):
 def _create_collar(char, text):
     from evennia.utils.create import create_object
 
-    collar = create_object("typeclasses.objects.Object", key="a leather dog collar", location=char)
+    collar = create_object("typeclasses.items.GameItem", key="a leather dog collar", location=char)
+    collar.db.category = "misc"
     for alias in ("collar", "dog collar", "leather collar", "leather dog collar"):
         collar.aliases.add(alias)
     collar.db.sisong_dog_collar = True
@@ -154,6 +179,33 @@ def request_collar(char):
     else:
         text = "Sisong scratches the dog's ears. 'Another collar. Try to keep this one.' She hands you a leather collar."
     return _create_collar(char, text)
+
+
+def use_collar(char):
+    """use/put collar on dog: the name goes on the tag first."""
+    collar = carried_collar(char)
+    dogs = loyal_dogs(char)
+    if collar is None:
+        return say(char, "You have no dog collar. Sisong, the parts trader, keeps collars.")
+    if not dogs:
+        return say(char, "Your dog is not here to wear it.")
+    return say(char, "The tag is blank. Write a name first: write <name> on collar.")
+
+
+def nag_unnamed(char, rng=None, cooldown=180):
+    """Sisong grumbles when you bring the dog back still unnamed."""
+    from world import sisong
+    if char is None or char.db.is_monster or sisong.sisong_here(char) is None:
+        return None
+    dogs = loyal_dogs(char)
+    if not dogs or not carried_collar(char) or any(d.db.companion_name for d in dogs):
+        return None
+    now = time.time()
+    if now - float(char.db.sisong_nag_at or 0) < cooldown:
+        return None
+    char.db.sisong_nag_at = now
+    rng = rng or random
+    return say(char, rng.choice(GRUMPY_LINES) + "\nType: write <name> on collar.")
 
 
 def validate_name(raw):

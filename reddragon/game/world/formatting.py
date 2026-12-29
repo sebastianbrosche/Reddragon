@@ -61,7 +61,9 @@ def wrap_plain(text, width=DEFAULT_WIDTH):
         if not para.strip():
             out.append("")
             continue
-        out.extend(textwrap.wrap(para, width=w, break_long_words=True, break_on_hyphens=True))
+        # Sebastian 29 Dec: never hard-wrap prose. The phone client wraps itself,
+        # and our breaks landed mid-sentence on narrower screens.
+        out.append(re.sub(r"\s+", " ", para).strip())
     return out
 
 

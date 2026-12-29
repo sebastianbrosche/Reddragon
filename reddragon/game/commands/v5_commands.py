@@ -1006,6 +1006,10 @@ class CmdUse(Command):
             return
 
         matches = [k for k in WILDCHILD_SKILLS if slug in k][:5]
+        if "collar" in str(name).lower():
+            from world.dog_collar import use_collar
+            use_collar(self.caller)
+            return
         hint = f" Closest known skills: {', '.join(matches)}." if matches else ""
         self.caller.msg(f"You have no carried item or trained skill called '{name}'.{hint}")
 

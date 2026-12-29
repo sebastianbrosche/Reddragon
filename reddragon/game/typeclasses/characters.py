@@ -379,6 +379,9 @@ class Character(DefaultCharacter):
 
             if not self.db.is_monster and not self.db.sisong_collar_given:
                 give_first_collar(self)
+            elif not self.db.is_monster:
+                from world.dog_collar import nag_unnamed
+                nag_unnamed(self)
         except Exception:
             from evennia.utils import logger
 

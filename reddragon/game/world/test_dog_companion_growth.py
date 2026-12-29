@@ -141,8 +141,10 @@ class TestDogGrowth(DogGrowthTest):
 
     def test_xp_all_kill_types_and_absent_dog(self):
         goblin = self.mob("goblin")
+        self.c.db.level = 20
         self.kill(goblin)
-        self.assertEqual(self.dog.db.companion_xp, 20)
+        self.assertEqual(self.dog.db.companion_xp, 1)
+        self.dog.db.companion_xp = dc.xp_needed(1) - 1
 
         rat = self.mob("sewer rat", 20)
         rat.db.weight_kg = 1
@@ -158,17 +160,19 @@ class TestDogGrowth(DogGrowthTest):
         self.fight(weak)
         self.c.ndb.dog_assist_rounds = 1
         self.assertEqual(dc.combat_assist(self.c, rng=base.Rng()), "bite")
-        self.assertEqual(self.dog.db.companion_xp, 24)
+        self.assertEqual(self.dog.db.companion_xp, 1)
 
         self.dog.location = self.north
         self.kill(self.mob("goblin"))
-        self.assertEqual(self.dog.db.companion_xp, 24)
+        self.assertEqual(self.dog.db.companion_xp, 1)
         self.dog.location = self.room
         self.kill(self.mob("goblin"), killer=self.other)
-        self.assertEqual(self.dog.db.companion_xp, 24)
+        self.assertEqual(self.dog.db.companion_xp, 1)
 
     def test_levels_caps_persistence_and_look(self):
         said = []
+        self.c.db.level = 20
+        self.dog.db.companion_xp = dc.xp_needed(1) - 1
         self.dog.db.hp = 50
         with patch.object(type(self.c), "msg", autospec=True,
                           side_effect=lambda obj, text=None, **kw: said.append(str(text))):
@@ -201,6 +205,14 @@ class TestDogGrowth(DogGrowthTest):
         self.assertEqual(self.dog.db.level, 10)
         self.assertEqual(self.dog.db.companion_xp, 0)
         self.assertEqual(self.dog.db.max_hp, 100 + 9 * 25)
+
+        # Never above the owner (Sebastian 29 Dec).
+        self.dog.db.level = 2
+        self.c.db.level = 2
+        self.dog.db.companion_xp = dc.xp_needed(2) - 1
+        self.kill(self.mob("goblin"))
+        self.assertEqual(self.dog.db.level, 2)
+        self.assertEqual(self.dog.db.companion_xp, dc.xp_needed(2) - 1)
 
         class High:
             def randint(self, a, b):

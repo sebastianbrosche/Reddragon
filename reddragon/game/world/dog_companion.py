@@ -388,8 +388,11 @@ def assist_rounds(dog):
 
 
 def xp_needed(level):
-    """XP needed to go from this companion level to the next."""
-    return 20 + 20 * max(1, int(level))
+    """Kills needed to go from this companion level to the next.
+
+    Sebastian 29 Dec: at least 20 kills per level, a bit more each level.
+    """
+    return 20 + 5 * (max(1, int(level)) - 1)
 
 
 def owner_of(dog):
@@ -529,7 +532,11 @@ def award_fight_xp(char, snapshot):
         return []
     dogs, foe_level = snapshot
     dogs = [dog for dog in dogs if dog.pk and is_loyal(dog, char)]
-    gained = min(40, 20 + 2 * (foe_level - 1))
+    gained = 1  # one kill; xp_needed counts kills
+    try:
+        owner_level = max(1, int(char.db.level or 1))
+    except (TypeError, ValueError):
+        owner_level = 1
     for dog in dogs:
         level = dog_level(dog)
         if level >= MAX_LEVEL:
@@ -538,7 +545,8 @@ def award_fight_xp(char, snapshot):
             continue
         xp = int(dog.db.companion_xp or 0) + gained
         start = level
-        while level < MAX_LEVEL and xp >= xp_needed(level):
+        # Never above the owner (Sebastian 29 Dec).
+        while level < MAX_LEVEL and level < owner_level and xp >= xp_needed(level):
             xp -= xp_needed(level)
             level += 1
             old_max = max(1, int(dog.db.max_hp or 20))
@@ -549,6 +557,8 @@ def award_fight_xp(char, snapshot):
             dog.db.hp = min(old_max + growth, int(dog.db.hp or 0) + growth)
         if level >= MAX_LEVEL:
             xp = 0
+        elif level >= owner_level:
+            xp = min(xp, xp_needed(level) - 1)
         dog.db.level = level
         dog.db.companion_xp = xp
         dog.db.companion_growth = True

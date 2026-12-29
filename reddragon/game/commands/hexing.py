@@ -78,6 +78,11 @@ class CmdSmear(Command):
 
     def func(self):
         raw = (self.args or "").strip()
+        if (self.cmdstring or "").lower() == "press" and raw.lower() in ("button", "lever", "slot", "machine", "slot machine", "the button"):
+            from world import slot_machine
+            if slot_machine.machine_here(self.caller) is not None:
+                slot_machine.pull(self.caller)
+                return
         item_q, target_q = _split_prep(raw, (" on ", " onto ", " into ", " over "))
         if not item_q:
             self.caller.msg("Usage: smear <item> on <target>")

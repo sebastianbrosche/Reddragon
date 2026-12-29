@@ -106,6 +106,13 @@ class CmdMove(Command):
             exit_obj.at_traverse(caller, exit_obj.destination)
         finally:
             caller.ndb.reddragon_brief = False
+        try:
+            from world import saved_paths
+
+            if caller.location != location:
+                saved_paths.record_step(caller, self.direction)
+        except Exception:
+            pass
 
 
 def movement_commands():
@@ -139,6 +146,14 @@ class CmdWarp(Command):
         if not dest:
             caller.msg("The Adventurers' Guild Entrance could not be found.")
             return
+        from world import onboarding
+
+        allowed, gate_msg = onboarding.warp_gate(caller)
+        if not allowed:
+            caller.msg(gate_msg)
+            return
+        if gate_msg:
+            caller.msg(gate_msg)
         if caller.location == dest:
             caller.msg("You are already in the Adventurers' Guild Entrance.")
             return
@@ -154,4 +169,5 @@ class CmdWarp(Command):
             f"{caller.key} arrives in a shimmer of arcane light.",
             exclude=[caller],
         )
-        caller.msg(dest.return_appearance(caller))
+        # move_to already shows the room through at_post_move. Printing it
+        # here as well showed the room twice.

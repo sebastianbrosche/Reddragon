@@ -43,7 +43,7 @@ class CmdTalk(Command):
     """
 
     key = "talk"
-    aliases = ["greet", "hail", "ask"]
+    aliases = ["greet", "hail", "ask", "speak"]
     locks = "cmd:all()"
     help_category = "Quests"
 
@@ -78,6 +78,26 @@ class CmdTalk(Command):
                 from commands.v5_commands import try_ferryman_request
 
                 if try_ferryman_request(caller, topic):
+                    return
+            except Exception:
+                from evennia.utils import logger
+
+                logger.log_trace()
+        if target is not None:
+            try:
+                from world import sisong
+
+                if sisong.is_sisong(target):
+                    caller.msg(sisong.talk_reply(caller))
+                    return
+            except Exception:
+                from evennia.utils import logger
+
+                logger.log_trace()
+            try:
+                from world import onboarding_npcs
+
+                if onboarding_npcs.try_talk(caller, target, topic):
                     return
             except Exception:
                 from evennia.utils import logger
@@ -159,7 +179,10 @@ class CmdTalk(Command):
         # Not the quest giver: behave like the usual social emote.
         if try_emote(caller, self.raw_string.strip()):
             return
-        caller.msg("You see no %s here." % args)
+        if target is not None:
+            caller.msg("%s has nothing to tell you right now." % target.key)
+            return
+        caller.msg("You do not see anyone by that name here.")
 
 
 class CmdQuests(Command):

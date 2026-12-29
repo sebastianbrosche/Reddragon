@@ -28,6 +28,11 @@ class CmdNewbieQuestAction(Command):
 
         verb = (self.cmdstring or self.key or "").strip().lower()
         arg = (self.args or "").strip()
+        if verb == "pull" and arg.lower() in ("", "lever", "button", "slot", "machine", "slot machine", "the lever"):
+            from world import slot_machine
+            if slot_machine.machine_here(self.caller) is not None:
+                slot_machine.pull(self.caller)
+                return
         if newbie_quests.try_newbie_quest_action(self.caller, verb, arg):
             return
         self.caller.msg("Nothing here responds to '%s'." % verb)

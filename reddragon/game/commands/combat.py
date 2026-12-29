@@ -442,10 +442,10 @@ def _onoff(word):
 
 
 COMBAT_HELP_TEXT = """USAGE: combat <arg>
-combat report on|off: show your HP and
+combat status on|off: show your HP and
 each foe's condition after every round.
-Also works with reporting, status, hp,
-blocks or percentage. On by default.
+Also works with report, hp, blocks or
+percentage. On by default.
 
 Possible arguments are:
   'status'                    - Current settings.
@@ -526,13 +526,13 @@ class CmdCombat(Command):
             val = rp[1] == "on"
             s["report"] = val
             caller.db.combat_settings = s
-            caller.msg("Combat report is now %s." % ("On" if val else "Off"))
+            caller.msg("Combat status is now %s." % ("On" if val else "Off"))
             return
         if raw in ("report", "reporting", "hp"):
             val = not s.get("report", True)
             s["report"] = val
             caller.db.combat_settings = s
-            caller.msg("Combat report is now %s." % ("On" if val else "Off"))
+            caller.msg("Combat status is now %s." % ("On" if val else "Off"))
             return
         if not raw or raw == "status":
             caller.msg(combat.format_combat_status(caller))

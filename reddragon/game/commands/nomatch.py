@@ -56,6 +56,15 @@ class CmdReddragonNoMatch(default_cmds.MuxCommand):
         if _try_bare_race_pick(character, raw):
             return
         try:
+            from world import saved_paths
+
+            if saved_paths.try_walk_saved(character, raw):
+                return
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+        try:
             from commands.emotes import try_emote
 
             if try_emote(character, raw):
@@ -64,4 +73,8 @@ class CmdReddragonNoMatch(default_cmds.MuxCommand):
             from evennia.utils import logger
 
             logger.log_trace()
+        try:
+            character.ndb.cmd_failed = True
+        except Exception:
+            pass
         caller.msg(UNKNOWN_MSG)

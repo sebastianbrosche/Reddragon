@@ -354,6 +354,19 @@ class CmdJoinGuild(Command):
             caller.msg("\n".join(lines))
             return
 
+        try:
+            from world import freestanding_guilds as FG
+
+            if name and FG.resolve_freestanding_guild(name):
+                from commands.prestige import _join_guild_action
+
+                _join_guild_action(caller, name)
+                return
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+
         target = P.find_class(name)
         if target is None or target == "Adventurer":
             caller.msg("There is no playable guild called '%s'. Type |wguilds|n to see all fifteen orders." % name)

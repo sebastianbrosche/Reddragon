@@ -42,6 +42,14 @@ class _BaseChannelSpeak(Command):
                     return
             except Exception:
                 pass
+        if not msg and self.channel_key == "Newbie":
+            from world import onboarding_quests
+
+            caller.msg(onboarding_quests.checklist_text(caller))
+            muted = ch_mod.is_muted(chan, caller)
+            caller.msg("[%s] channel is %s. Usage: newbie <message>, newbie off, newbie on."
+                       % (chan.key, "OFF (muted)" if muted else "ON"))
+            return
         if not msg:
             muted = ch_mod.is_muted(chan, caller)
             if self.channel_key == "OOC" and not chat_enabled(caller):

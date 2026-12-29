@@ -858,6 +858,16 @@ class CmdConsumeVerb(Command):
         caller = self.caller
         verb = self.cmdstring.lower()
         typed = self.args.strip()
+        try:
+            from world import onboarding
+
+            if onboarding.in_fountain_room(caller) and onboarding.is_fountain_phrase(verb, typed):
+                onboarding.drink_fountain(caller)
+                return
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
         if not typed:
             caller.msg("%s what?" % verb.capitalize())
             return

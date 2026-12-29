@@ -64,6 +64,7 @@ from commands.puzzles_kol import puzzle_commands
 from commands.campfire import campfire_commands
 from commands.gnosis import gnosis_commands
 from commands.newbie_quests import newbie_quest_commands
+from commands.onboarding import onboarding_commands
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -164,6 +165,8 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in gnosis_commands():
             self.add(cmd)
         for cmd in newbie_quest_commands():
+            self.add(cmd)
+        for cmd in onboarding_commands():
             self.add(cmd)
         for cmd in travel_canon_commands():
             self.add(cmd)

@@ -2093,7 +2093,7 @@ def monster_died(char, target, keep_engaged=False, swallowed=False):
             # Include the later kill multipliers in the reported bonus.
             actual_bonus = int(round(xp * species_extra / float(species_total))) if species_total else species_extra
             char.msg("\n".join(wrap_plain(
-                "You killed a new species: %s." % species_name + "\n" + "+%d%% XP bonus." % species_pct, 38)))
+                "First %s kill! (+%d%% XP)" % (species_name, species_pct), 38)))
         char.msg("You receive %d exp." % xp)
     try:
         from world import blood_bar

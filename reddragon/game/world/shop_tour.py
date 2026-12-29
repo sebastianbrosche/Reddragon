@@ -106,6 +106,8 @@ def offer_text(char):
             'Armorer, Apothecary, Jeweler and the\n'
             'Wand Shop. Then visit my sister Sisong\n'
             'in the Newbie Guild. She buys tails.\n'
+            'The Armorer is on Cloud Road,\n'
+            'one street north of the guild.\n'
             'Come back here. Pays 2,000 gold.\n'
             'Still to find: %s."' % left)
 

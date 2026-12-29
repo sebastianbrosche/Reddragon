@@ -72,7 +72,7 @@ class TestCombatReportWounds(EvenniaTest):
         self.assertTrue(combat.settings(self.char)["report"])
         self.char.db.combat_settings = {"attack": True, "blocks": False, "reporter": False}
         self.assertTrue(combat.settings(self.char)["report"])
-        self.assertIn("Combat report", self.command())
+        self.assertIn("Combat status", self.command())
 
     def test_all_command_aliases_toggle_same_report(self):
         for word in ("report", "reporting", "status", "hp", "blocks", "percentage"):
@@ -81,7 +81,7 @@ class TestCombatReportWounds(EvenniaTest):
                 self.assertEqual(combat.settings(self.char)["report"], value == "on", (word, value, out))
                 shown = self.command()
                 self.assertTrue(shown.startswith("Combat settings:"))
-                row = [line for line in shown.splitlines() if line.startswith("Combat report")][0]
+                row = [line for line in shown.splitlines() if line.startswith("Combat status")][0]
                 self.assertTrue(row.endswith("On" if value == "on" else "Off"), shown)
         self.command(" REPORT   OFF ")
         self.assertFalse(combat.settings(self.char)["report"])

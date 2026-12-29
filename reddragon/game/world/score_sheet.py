@@ -685,5 +685,15 @@ def render_score(char):
 
     new, total = mail_counts(char)
     lines.extend(_guild_block(char, new, total, _int(char.db.kills, 0)))
+    try:
+        from world import onboarding
+
+        scar_lines = onboarding.score_scar_lines(char)
+        if scar_lines:
+            lines.append("|" + "-" * INNER + "|")
+            for sl in scar_lines:
+                lines.append(_line(sl[:INNER]))
+    except Exception:
+        pass
     lines.append("`" + "-" * INNER + "'")
     return "\n".join(_colorize(lines, char))

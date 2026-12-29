@@ -96,15 +96,18 @@ PRACTICE_CHANCE = 0.08
 TRAIN_STEP = 5
 TRAIN_GROWTH = 1.48  # legacy, kept for reference; the curve is STEP_COST_CURVE below.
 
-# Sebastian 29 Dec 2026: the first three steps are cheap, then the cost climbs
-# steeply. For a base-48 skill (mace mastery): 0-15% ~225 XP, to 40% ~10k,
-# to 60% ~35k, to 90% ~170k, to 95% ~220k (about one full clear of every newbie
-# area), to 100% ~280k. Values are step costs divided by 48 (one per 5% step).
-_STEP_COSTS_AT_48 = (
-    48, 72, 105, 600, 1100, 1900, 2700, 3500, 5000, 6000,
-    6800, 7200, 15000, 18000, 21000, 24000, 27000, 30000, 50000, 60000,
+# Sebastian 29 Dec 12:47 to 12:51: train attack starts at 500 XP, +37% per 5%
+# step to 50% (~30k total), then +32% per step: maxing a first (alpha) guild
+# skill costs ~558k XP. Abilities from later (highbie) guilds cost
+# HIGHBIE_TRAIN_MULT times more, so they take millions to max. Costs are for a
+# base-28 ability (attack); others scale by sqrt(base / 28).
+HIGHBIE_TRAIN_MULT = 5.0
+_CURVE_REF_BASE = 28.0
+_STEP_COSTS_AT_28 = (
+    500, 685, 940, 1285, 1760, 2415, 3305, 4530, 6205, 8500,
+    11220, 14810, 19550, 25810, 34065, 44965, 59355, 78350, 103425, 136520,
 )
-STEP_COST_CURVE = tuple(c / 48.0 for c in _STEP_COSTS_AT_48)
+STEP_COST_CURVE = tuple(float(c) for c in _STEP_COSTS_AT_28)
 
 # Canonical Wildchild guild base XP costs derived from the offline archives in
 # /workspace/reddragon/reference/_deep/text/gen_actions.html.txt (Training Cost
@@ -494,7 +497,13 @@ def step_cost_5pct(pct, ability=None, char=None):
     or spell learning cost percentages (e.g. Human 80%/80%, Giant 100%/160%).
     """
     k = max(0, min(19, int(pct) // 5))
-    base = int(round(ability_base_xp(ability) * STEP_COST_CURVE[k]))
+    base = int(round(STEP_COST_CURVE[k] * (max(1.0, float(ability_base_xp(ability))) / _CURVE_REF_BASE) ** 0.5))
+    if char is not None and ability:
+        try:
+            if not is_use_trained(char, normalize(ability)):
+                base = int(round(base * HIGHBIE_TRAIN_MULT))
+        except Exception:
+            pass
     if char is not None:
         try:
             from world import stat_engine

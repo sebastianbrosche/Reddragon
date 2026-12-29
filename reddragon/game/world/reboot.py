@@ -292,6 +292,14 @@ def perform_reboot(reason="scheduled"):
 
         logger.log_trace()
     try:
+        from world.build_onboarding import build_onboarding
+
+        build_onboarding()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    try:
         from world.areas.loader import spawn_wave1_areas, spawn_wave3_areas
 
         respawned["wave1"] = spawn_wave1_areas()

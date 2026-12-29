@@ -23,14 +23,15 @@ No em dashes or en dashes.
 import random
 import time
 
-HELL_ASCII = r"""    Hot FLAMES welcome you to
+HELL_ASCII = "\n".join((
+    r"|r(\ |y|\ |530/|r)\  |Y/\|r  |530/ \|n",
+    r"|530 \|r/|y \|530/ \|r/|Y__|530\ |r/|y__|530\|n",
+    "|Y   H  E  L  L|n",
+))
 
-      ___ ______________.____    .____
-     /   |   \_   _____/|    |   |    |
-    /    ~    \    __)_ |    |   |    |
-    \    Y    /        \|    |___|    |___
-     \___|_  /_______  /|_______ \_______ \
-           \/        \/         \/       \/"""
+
+def hell_banner():
+    return HELL_ASCII + "\n\n" + HELL_PROSE
 
 HELL_PROSE = (
     "Flames lick up around you as you land in the fiery pits of the underworld. "
@@ -75,7 +76,7 @@ HUB_ROOM = "hell_hub"
 
 CROSSING_BEAT_SECONDS = 1.2
 GUARD_MEMORY_SECONDS = 300
-DEFAULT_WIMPY = 0
+DEFAULT_WIMPY = 25
 
 
 # ------------------------------------------------------------------ helpers
@@ -121,8 +122,6 @@ def escape_pipes(text):
     return (text or "").replace("|", "||")
 
 
-def hell_banner():
-    return escape_pipes(HELL_ASCII) + "\n\n" + HELL_PROSE
 
 
 # ------------------------------------------------------------------ death
@@ -341,10 +340,6 @@ def check_wimpy(char, shock_chance=0.2, rng=None):
     if not wimpy_threshold_hit(char):
         return False
     rng = rng or random
-    if rng.random() < shock_chance:
-        char.msg("You try to FLEE!")
-        char.msg("You are in SHOCK and CAN NOT MOVE!")
-        return False
     room = char.location
     exits = [e for e in (room.exits if room else []) if e.destination is not None]
     if not exits:
@@ -362,6 +357,9 @@ def check_wimpy(char, shock_chance=0.2, rng=None):
     finally:
         char.ndb.reddragon_brief = False
     char.msg("You run into the room huffing and puffing.")
+    if not getattr(char.db, "wimpy_hint_shown", False):
+        char.db.wimpy_hint_shown = True
+        char.msg("You can change this with wimpy <percent>")
     return True
 
 

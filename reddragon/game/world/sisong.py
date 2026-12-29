@@ -181,3 +181,105 @@ def value_text(char, text):
     price = SE.sell_price(char, SE.base_value(item))
     return 'Sisong says: "%s? I would pay %s. Sell it with sell %s."' % (
         item.key[0].upper() + item.key[1:], SE.gold_text(price), item.key.split()[-1])
+
+
+# ------------------------------------------------------ greeting and healing
+# Sisong speaks first when a player walks into her room, and patches up
+# anyone who arrives badly hurt (below 50% HP). One greeting per visit,
+# and at most one per GREET_COOLDOWN seconds per player.
+
+GREET_COOLDOWN = 300
+HEAL_BELOW_PCT = 50
+
+GREET_LINES = (
+    'Sisong looks up from her scale. "Back again? I can heal you if you need it."',
+    'Sisong says: "Welcome. Parts on the table, please. I can heal you if you need it."',
+    'Sisong says: "Ah, a customer. Or a patient. I can heal you if you need it."',
+    'Sisong says: "You look like you fought a goose and lost. I can heal you if you need it."',
+    'Sisong says: "Tails, pelts, fangs, I buy them all. I can heal you if you need it."',
+    'Sisong says: "Mind the jars. I can heal you if you need it."',
+    'Sisong says: "Gnosis sent you? Of course he did. I can heal you if you need it."',
+    'Sisong says: "Sit if you must. I can heal you if you need it."',
+    'Sisong waves you over. "I can heal you if you need it."',
+    'Sisong says: "Fresh parts get better prices. I can heal you if you need it."',
+    'Sisong says: "You smell of slime. I can heal you if you need it."',
+    'Sisong says: "Good day, rookie. I can heal you if you need it."',
+    'Sisong says: "Sell all works fine. I can heal you if you need it."',
+    'Sisong says: "Do not bleed on the ledger. I can heal you if you need it."',
+    'Sisong says: "Another brave soul. I can heal you if you need it."',
+    'Sisong says: "I buy beast parts for good gold. I can heal you if you need it."',
+    'Sisong says: "You came back in one piece. Mostly. I can heal you if you need it."',
+    'Sisong says: "Hello there. I can heal you if you need it."',
+    'Sisong says: "Put the tails here. I can heal you if you need it."',
+    'Sisong says: "My brother talks too much. I can heal you if you need it."',
+    'Sisong says: "Welcome to the Newbie Guild. I can heal you if you need it."',
+    'Sisong says: "Let me look at you. I can heal you if you need it."',
+)
+
+HEAL_LINES = (
+    'Sisong tuts, dabs a sharp-smelling salve on your wounds, and you feel whole again.',
+    'Sisong says: "Hold still." A warm sting, and your wounds close.',
+    'Sisong presses a cool cloth to your cuts. The pain fades.',
+    'Sisong says: "You are leaking. Stop that." She heals you.',
+    'Sisong mutters about rookies and mends you anyway.',
+    'Sisong wraps your arm in clean linen. You feel strong again.',
+    'Sisong says: "On the house. Tell nobody, especially Gnosis." You are healed.',
+    'Sisong traces a small sign in the air. Your wounds knit shut.',
+    'Sisong says: "There. Good as new. Try to stay that way."',
+    'Sisong pours a drop of green tonic on your worst cut. You are healed.',
+    'Sisong says: "Breathe." Warmth spreads through you, and you are whole.',
+    'Sisong patches you up with quick, practised hands.',
+    'Sisong says: "I have seen worse. Not often." She heals you.',
+    'Sisong clicks her tongue and closes your wounds.',
+    'Sisong says: "Free today. Do not make it a habit." You are healed.',
+    'Sisong lays a hand on your shoulder. Your strength returns.',
+    'Sisong says: "Fixed. Now sell me something."',
+    'Sisong binds your wounds neatly. You feel ready again.',
+    'Sisong says: "You would not last a day without me." She heals you.',
+    'Sisong hums while she works, and your hurts disappear.',
+    'Sisong says: "All mended. Go on, then."',
+    'Sisong brushes herb dust over your cuts. They close at once.',
+)
+
+
+def greet_on_enter(char, room=None, now=None, rng=None):
+    """Sisong greets a player entering her room and heals low HP. Returns text or None."""
+    import time
+
+    room = room or getattr(char, "location", None)
+    if char is None or room is None or sisong_here(char) is None:
+        return None
+    if getattr(char.db, "is_monster", False):
+        return None
+    try:
+        if not char.is_typeclass("typeclasses.characters.Character", exact=False):
+            return None
+    except Exception:
+        return None
+    rng = rng or random
+    now = time.time() if now is None else now
+    out = []
+    try:
+        hp = int(char.db.hp or 0)
+        mx = int(char.db.max_hp or 0)
+    except Exception:
+        hp, mx = 0, 0
+    if mx > 0 and 0 < hp * 100 < HEAL_BELOW_PCT * mx:
+        char.db.hp = mx
+        line = rng.choice(HEAL_LINES)
+        char.msg(line)
+        char.msg("Sisong heals you to %d/%d HP." % (mx, mx))
+        out.append(line)
+    last = float(getattr(char.db, "sisong_greet_at", 0) or 0)
+    if now - last >= GREET_COOLDOWN:
+        char.db.sisong_greet_at = now
+        line = rng.choice(GREET_LINES)
+        char.msg(line)
+        out.append(line)
+    return "\n".join(out) if out else None
+
+
+def talk_reply(char):
+    return ('Sisong says: "I buy beast parts. Type list to see what\n'
+            'yours are worth, then sell all.\n'
+            'I can heal you if you need it."')

@@ -97,8 +97,8 @@ class TestWaveGMobileAndCombatProse(EvenniaTest):
         self.assertNotIn("|ya rusty dagger", view)
         self.assertNotIn("|Ya rusty dagger", view)
 
-        # Calm mob is |r (not yellow); aggro mob name is |Y
-        self.assertIn("|rsewer rat|n", view)
+        # Calm mob is green; aggro mob name is bright yellow
+        self.assertIn("|gsewer rat|n", view)
         self.assertIn("|Ygoblin scout|n", view)
         # Room desc is MUD green |g
         self.assertIn("|g Damp cobblestones", view)
@@ -218,7 +218,7 @@ class TestWaveGMobileAndCombatProse(EvenniaTest):
         view = room.return_appearance(self.char1)
 
         self.assertIn("Ten", view)
-        self.assertIn("|rsewer rats|n", view)
+        self.assertIn("|gsewer rats|n", view)
         self.assertIn("|gTwenty|n |Ycockroaches|n", view)
         # Never repeats 'cockroach' 20 times
         self.assertEqual(view.lower().count("cockroach"), 1)

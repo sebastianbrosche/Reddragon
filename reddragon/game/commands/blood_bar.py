@@ -14,12 +14,12 @@ class CmdBloodBurn(Command):
     Drain your charged Blood Bar in combat to unleash a massive critical strike.
 
     Usage:
-      bloodburn
+      boom  (or bloodburn)
       unleash
     """
 
     key = "bloodburn"
-    aliases = ["bb", "unleash", "burnblood"]
+    aliases = ["boom", "bb", "unleash", "burnblood"]
     locks = "cmd:all()"
     help_category = "Combat"
 

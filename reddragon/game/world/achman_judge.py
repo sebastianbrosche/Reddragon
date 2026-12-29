@@ -619,7 +619,7 @@ HELP_TOPICS: Dict[str, Dict[str, Any]] = {
             "  Abyssal Low Tide    ~2-hour daily windows when Silver and Crimson oppose;",
             "                      the Exposed Seabed dries for rare island crossings.",
             "  Last Night          Final 12 hours before alignment; waters climb high.",
-            "  Great Submersion    Every 7 days (168h), all three align and flood the",
+            "  Great Submersion    Every 176h (7d 8h), all three align and flood the",
             "                      world for a clean reboot. Check the Valenholm Chronicle.",
         ],
     },

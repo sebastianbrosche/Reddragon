@@ -36,6 +36,17 @@ def is_game_item(obj):
 class GameItem(ObjectParent, DefaultObject):
     """A takeable item: general item, weapon, armor or consumable."""
 
+    def at_post_move(self, source_location, move_type="move", **kwargs):
+        super().at_post_move(source_location, move_type=move_type, **kwargs)
+        if getattr(self.db, "beast_part", False) and getattr(self.location, "has_account", False):
+            try:
+                from world import part_quips
+
+                part_quips.on_pickup(self, self.location, source=source_location)
+            except Exception:
+                pass
+
+
     def at_object_creation(self):
         self.db.category = "general"
         self.db.slot = None
@@ -86,7 +97,16 @@ class GameItem(ObjectParent, DefaultObject):
         if self.is_wielded:
             flags.append("(wielded)")
         if self.is_kept:
-            flags.append("(kept)")
+            flags.append("[kept]")
+        try:
+            if self.attributes.get("is_charm"):
+                from world import jeweler
+
+                holder = self.location
+                active = holder is not None and any(o.id == self.id for o in jeweler.active_charms(holder))
+                flags.append("(charm)" if active else "(charm inactive)")
+        except Exception:
+            pass
         return flags
 
     def inventory_label(self):
@@ -100,9 +120,17 @@ class GameItem(ObjectParent, DefaultObject):
         return [slot] if slot else []
 
     def plural_name(self):
+        def _strip_article(text):
+            low = text.lower()
+            if low.startswith("an "):
+                return text[3:].strip()
+            if low.startswith("a "):
+                return text[2:].strip()
+            return text.strip()
+
         if self.db.plural:
-            return self.db.plural
-        key = self.key
+            return _strip_article(str(self.db.plural))
+        key = _strip_article(str(self.key or ""))
         if key.endswith(("s", "x", "ch", "sh")):
             return key + "es"
         return key + "s"

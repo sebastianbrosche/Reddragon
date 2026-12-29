@@ -300,6 +300,7 @@ class CmdHell(Command):
             lines.append("        %s" % o["summary"])
         lines.append("Moon-Silt carried: %d. Level %d, experience %d." % (
             opts["moon_silt"], opts["level"], opts["xp"]))
+        lines.append("Reincarnation (reborn) is done only by a live experienced Healer. On your own, use resurrect or ferry.")
         caller.msg("\n".join(lines))
 
 
@@ -341,7 +342,7 @@ class CmdResurrect(_HellExit):
     """
 
     key = "resurrect"
-    aliases = ["resurrection"]
+    aliases = ["resurrection", "res", "revive", "rise"]
 
     def func(self):
         if not self._check():
@@ -381,12 +382,6 @@ class CmdFerry(_HellExit):
         from world import hell_overhaul
 
         hell_overhaul.start_crossing(self.caller, qty)
-        return
-        res = _hell().take_ferry(self.caller, qty)
-        if not res.get("ok"):
-            self.caller.msg(res["message"])
-            return
-        _leave_to_living(self.caller, res)
 
 
 class CmdReborn(_HellExit):
@@ -407,14 +402,11 @@ class CmdReborn(_HellExit):
     aliases = ["hellreborn", "newbody"]
 
     def func(self):
-        if not self._check():
-            return
-        race = (self.args or "").strip() or None
-        res = _hell().reincarnate_soul(self.caller, race)
-        if not res.get("ok"):
-            self.caller.msg(res["message"])
-            return
-        _leave_to_living(self.caller, res)
+        self.caller.msg(
+            "Solo reborn and reincarnate are disabled. Only a live experienced Healer player "
+            "can cast 'reborn <target>' or 'reincarnate <target>' on you. "
+            "To leave Hell solo, use 'resurrect' (east hall, 5% XP) or 'ferry' (Cinder Ferry, 25% XP minus Moon-Silt)."
+        )
 
 
 # ------------------------------------------------------------------ tactical
@@ -960,7 +952,7 @@ class CmdPrestigeSacrifice(Command):
         if confirm:
             words = words[:-1]
         legs = P.legacies(caller)
-        eligible = [k for k in P.SKILL_ORDER if k not in legs and P.mastery(caller, k) >= 100 and P.legacy_allowed(k)]
+        eligible = [k for k in P.SKILL_ORDER if k not in legs and P.mastery(caller, k) >= P.racial_mastery_cap(caller, k) and P.legacy_allowed(k)]
         if len(words) < 2:
             caller.msg("\n".join([
                 "GOD-SACRIFICE TRUE PRESTIGE",
@@ -995,8 +987,9 @@ class CmdPrestigeSacrifice(Command):
             caller.msg(blocked)
             return
         if skill not in eligible:
-            caller.msg("Your %s is at %d%% mastery. Only a skill or spell mastered to 100%% can be kept." % (
-                skill, P.mastery(caller, skill)))
+            req_cap = P.racial_mastery_cap(caller, skill)
+            caller.msg("Your %s is at %d%% mastery. Reach your racial mastery cap (%d%%) before God-Sacrifice." % (
+                skill, P.mastery(caller, skill), req_cap))
             return
         god_name = god.get("name", "the god")
         if not confirm:

@@ -33,6 +33,15 @@ def adventurer_guild_start():
 
 
 class Character(DefaultCharacter):
+    def at_object_receive(self, moved_obj, source_location, **kwargs):
+        """Gnosis nudges players who pick up several beast parts to sell them to Sisong."""
+        try:
+            from world import gnosis_nudge
+
+            gnosis_nudge.on_inventory_gain(self, moved_obj)
+        except Exception:
+            pass
+
     def at_object_creation(self):
         room = adventurer_guild_start()
         if room:
@@ -254,6 +263,14 @@ class Character(DefaultCharacter):
 
         mark_visited(self)
         try:
+            from world.score_sheet import record_room_explored
+
+            record_room_explored(self)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+        try:
             from world.combat import disengage_if_left
 
             disengage_if_left(self, source_location)
@@ -271,6 +288,22 @@ class Character(DefaultCharacter):
             from world.quests import check_stop
 
             check_stop(self)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+        try:
+            from world import shop_tour
+
+            shop_tour.check_visit(self)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+        try:
+            from world import gnosis_nudge
+
+            gnosis_nudge.maybe_nudge(self, reason="enter")
         except Exception:
             from evennia.utils import logger
 
@@ -303,6 +336,12 @@ class Character(DefaultCharacter):
             from world import gnosis
 
             gnosis.greet_on_shrine_arrival(self, self.location)
+        except Exception:
+            pass
+        try:
+            from world import newbie_quests
+
+            newbie_quests.greet_quest_npcs_on_enter(self, self.location)
         except Exception:
             pass
 

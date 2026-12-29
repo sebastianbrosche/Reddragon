@@ -288,10 +288,13 @@ def archetype_for(target):
     blob = _target_blob(target)
     if not blob:
         return "humanoid"
-    tokens = set(blob.replace("-", " ").replace("_", " ").split())
+    import re as _re
+    tokens = set(_re.findall(r"[a-z]+", blob))
+    # Whole-word match only (with simple plurals). Substring matching let
+    # "stray cat" hit "ray" and gave cats fins and tentacles.
     for arch, keywords in _ARCHETYPE_KEYWORDS:
         for kw in keywords:
-            if kw in tokens or kw in blob:
+            if kw in tokens or (kw + "s") in tokens or (kw + "es") in tokens:
                 return arch
     return "humanoid"
 

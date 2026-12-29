@@ -34,6 +34,29 @@ for _direction, _shorts in DIRECTIONS.items():
 
 NO_EXIT_MSG = "It doesn't seem possible to go that direction."
 
+_CAVE_WORDS = ("cave", "cavern", "tunnel", "mine", "quarry", "underground", "crypt", "dungeon", "rock")
+_FOREST_WORDS = ("forest", "woods", "woodland", "jungle", "grove", "thicket")
+_WATER_WORDS = ("underwater", "ocean", "sea", "river", "lake", "reef", "depths")
+
+
+def blocked_exit_message(location):
+    """Return terrain-specific blocked-exit line matching classic IOM feel."""
+    if location is None:
+        return NO_EXIT_MSG
+    terrain = str(getattr(getattr(location, "db", None), "terrain", "") or "").strip().lower()
+    blob = " ".join([
+        terrain,
+        str(getattr(location, "key", "") or "").lower(),
+        str(getattr(getattr(location, "db", None), "area", "") or "").lower(),
+    ])
+    if any(w in blob for w in _CAVE_WORDS):
+        return "The rock is too hard to let you through."
+    if any(w in blob for w in _FOREST_WORDS):
+        return "The dense trees block your way."
+    if any(w in blob for w in _WATER_WORDS):
+        return "The water blocks your way in that direction."
+    return NO_EXIT_MSG
+
 
 def find_exact_exit(location, direction):
     """Return the exit in location whose key or alias exactly names direction."""
@@ -73,10 +96,10 @@ class CmdMove(Command):
             return
         exit_obj = find_exact_exit(location, self.direction)
         if exit_obj is None:
-            caller.msg(NO_EXIT_MSG)
+            caller.msg(blocked_exit_message(location))
             return
         if not exit_obj.access(caller, "traverse"):
-            caller.msg(NO_EXIT_MSG)
+            caller.msg(blocked_exit_message(location))
             return
         caller.ndb.reddragon_brief = True
         try:

@@ -153,6 +153,51 @@ def _join_prep(prep, target):
     return (prep + " " + target) if prep else target
 
 
+def _soul(text):
+    """Prefix a soul emote line with '*' (once)."""
+    if text is None:
+        return text
+    text = str(text)
+    return text if text.startswith("*") else "*" + text
+
+
+def _hi(caller, rest):
+    """IOM 'hi <target>' is a friendly wave: '*You wave Hi! to Zlame.'"""
+    actor = caller.key
+    rest = (rest or "").strip()
+    words = rest.split()
+    if words and words[0].lower() in ("at", "to"):
+        words = words[1:]
+    target = None
+    if words:
+        target = _match_target(caller, " ".join(words))
+        if target is None or target == "ambiguous":
+            caller.msg("There is no %s here." % " ".join(words))
+            return True
+    caller_line = "*You wave Hi!"
+    others_line = "*%s waves Hi!" % actor
+    target_line = None
+    if target is not None and target != caller:
+        tname = target.key
+        caller_line += " to %s" % tname
+        others_line += " to %s" % tname
+        target_line = "*%s waves Hi! to you." % actor
+    elif target == caller:
+        caller_line += " to yourself"
+        others_line += " to themselves"
+    caller.msg(caller_line + ".")
+    location = caller.location
+    if location:
+        for obj in location.contents:
+            if obj == caller or not (getattr(obj, "has_account", False) or _is_living(obj)):
+                continue
+            if target is not None and obj == target and target_line:
+                obj.msg(target_line)
+            else:
+                obj.msg(others_line + ".")
+    return True
+
+
 def try_emote(caller, raw_string):
     """Try to run raw_string as an emote. Return True if it was an emote."""
     raw = (raw_string or "").strip()
@@ -163,7 +208,11 @@ def try_emote(caller, raw_string):
     rest = parts[1].strip() if len(parts) > 1 else ""
     if not name or not name[0].isalpha():
         return False
+    if name == "hi":
+        return _hi(caller, rest)
     emotes = load_emotes()
+    if name not in emotes and name == "wave":
+        return _hi(caller, rest)
     if name not in emotes:
         return False
     rules = [_rule_parts(r) for r in emotes[name]]
@@ -175,7 +224,10 @@ def try_emote(caller, raw_string):
     verb3 = third_person(name)
 
     def emit(self_msg, others_msg, target=None, target_msg=None):
-        caller.msg(self_msg)
+        # Islands of Myth soul emotes start with a leading asterisk.
+        caller.msg(_soul(self_msg))
+        others_msg = _soul(others_msg)
+        target_msg = _soul(target_msg) if target_msg else target_msg
         location = caller.location
         if not location:
             return

@@ -125,6 +125,12 @@ class CmdReddragonLook(CmdLook):
 
         if args:
             try:
+                from commands.systems import try_shop_number_inspect
+                if try_shop_number_inspect(caller, args):
+                    return
+            except Exception:
+                pass
+            try:
                 from world import gnosis
                 if args.strip().lower() in ("gnosis", "guide", "newbie guide") and gnosis.gnosis_in_room(caller.location) is not None:
                     caller.msg(gnosis.gnosis_menu_text())

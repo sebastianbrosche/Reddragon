@@ -57,6 +57,12 @@ class CmdLookAt(Command):
         if not args or args.lower() in ("me", "self"):
             caller.msg(player_stats.format_la(caller))
             return
+        try:
+            from commands.systems import try_shop_number_inspect
+            if try_shop_number_inspect(caller, args):
+                return
+        except Exception:
+            pass
         from commands.look import find_target
 
         target, error = find_target(caller, args)
@@ -66,8 +72,28 @@ class CmdLookAt(Command):
         if not target:
             caller.msg("There is no %s here." % args)
             return
-        if _is_character(target) and not getattr(target.db, "is_monster", False):
+        is_npc = (
+            target.is_typeclass("typeclasses.cityfolk.CityNPC", exact=False)
+            or bool(getattr(target.db, "guild_master_for", None))
+            or bool(getattr(target.db, "sub_guild_master", None))
+            or bool(getattr(target.db, "hell_npc", None))
+        )
+        if _is_character(target) and not getattr(target.db, "is_monster", False) and not is_npc:
             caller.msg(player_stats.format_la(target))
+            return
+        if getattr(target.db, "is_lodestone", False) or "lodestone" in (target.key or "").lower():
+            base_desc = getattr(target.db, "desc", None) or "A smooth, faintly glowing lodestone."
+            dest_name = getattr(target.db, "destination_name", None)
+            if not dest_name:
+                dest_obj = getattr(target.db, "destination_room", None)
+                if dest_obj is not None and hasattr(dest_obj, "key"):
+                    dest_name = dest_obj.key
+                elif isinstance(dest_obj, str) and dest_obj.strip():
+                    dest_name = dest_obj.strip()
+                else:
+                    dest_name = "Adventurer Guild Entrance"
+            desc = "%s\nUnder the surface of the stone, you can see the letters: %s" % (base_desc, dest_name)
+            caller.msg(text=(desc, {"type": "look"}))
             return
         try:
             desc = caller.at_look(target)

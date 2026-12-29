@@ -698,6 +698,17 @@ class CmdUse(Command):
         if newbie_quests.try_newbie_quest_action(self.caller, "use", raw):
             return
 
+        # 0. Charged wands: use <wand> [target]
+        try:
+            from world import wands as _wands
+
+            _wand, _rest = _wands.find_wand(self.caller, raw)
+            if _wand is not None:
+                _wands.zap(self.caller, raw)
+                return
+        except Exception:
+            pass
+
         # 1. Check real carried inventory items first
         carried = _find_carried_item(self.caller, raw)
         if carried is not None:
@@ -1606,6 +1617,7 @@ class CmdTrain(Command):
             cmd = PrestigeCmdTrain()
             cmd.caller = self.caller
             cmd.args = self.args
+            cmd.cmdstring = getattr(self, "cmdstring", "train")
             cmd.func()
             return
 
@@ -1619,6 +1631,7 @@ class CmdTrain(Command):
             cmd = PrestigeCmdTrain()
             cmd.caller = self.caller
             cmd.args = self.args
+            cmd.cmdstring = getattr(self, "cmdstring", "train")
             cmd.func()
             return
 

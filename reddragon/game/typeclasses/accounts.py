@@ -139,6 +139,31 @@ class Account(DefaultAccount):
     pass
 
 
+    def at_post_login(self, session=None, **kwargs):
+        super().at_post_login(session=session, **kwargs)
+        # Islands of Myth style {login} broadcast (entered / reconnected).
+        try:
+            from world import login_channel
+
+            login_channel.announce_login(self, session=session)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+
+    def at_disconnect(self, reason=None, **kwargs):
+        # Broadcast before the default hook, while the puppet link is known.
+        try:
+            from world import login_channel
+
+            login_channel.announce_logout(self, session=kwargs.get("session"))
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+        super().at_disconnect(reason=reason, **kwargs)
+
+
 class Guest(DefaultGuest):
     """
     This class is used for guest logins. Unlike Accounts, Guests and their

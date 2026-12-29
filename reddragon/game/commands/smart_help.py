@@ -137,7 +137,7 @@ HOLM_FAQ = [
         "keywords": ["bloodburn", "bloodbar", "blood"],
         "answer": (
             "Bloodburn lets you channel your Blood Bar for a fierce combat surge at the cost of health.\n"
-            "Type |wbloodburn|n to inspect your Blood Bar or ignite Bloodburn during a fight."
+            "Type |wboom|n to inspect your Blood Bar or ignite Bloodburn during a fight."
         ),
     },
     {

@@ -131,3 +131,11 @@ class Channel(DefaultChannel):
         if not alias or alias == chan_key:
             return
         user.nicks.add(alias, chan_key, category="channel", **kwargs)
+
+    def channel_prefix(self):
+        """HOLM builds the full IOM line itself ('Sebbe [|cnewbie|n]: test').
+
+        Returning an empty prefix keeps the receiver hook from putting a
+        '[Channel]' tag in front of the sender name.
+        """
+        return ""

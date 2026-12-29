@@ -2,9 +2,10 @@
 Native Evennia DefaultChannel commands for HOLM.
 
 Channels:
-  public <message> | public off | public on     (alias: pub)
+  holm <message>   | holm off   | holm on       (alias: home)  main channel, red
+  public <message> | public off | public on     (alias: pub)   goes to chat
   newbie <message> | newbie off | newbie on     (alias: newb)
-  trade <message>  | trade off  | trade on      (alias: tr)
+  sales <message>  | sales off  | sales on      (aliases: trade, tr)
   ooc <message>    | ooc off    | ooc on        (aliases: chat, gchat)
   plq <message>    | plq off    | plq on        (Plaque channel)
   channels                                      (list channels & status)
@@ -76,12 +77,20 @@ class _BaseChannelSpeak(Command):
         ch_mod.send_to_channel(chan, caller, msg)
 
 
+class CmdHolm(_BaseChannelSpeak):
+    """Send a message to the main holm channel (shown in red)."""
+
+    key = "holm"
+    aliases = ["home"]
+    channel_key = "Public"
+
+
 class CmdPublic(_BaseChannelSpeak):
-    """Send a message to the native Public channel."""
+    """Send a message to the chat channel (IOM: 'public' is an alias of chat)."""
 
     key = "public"
     aliases = ["pub"]
-    channel_key = "Public"
+    channel_key = "OOC"
 
 
 class CmdNewbie(_BaseChannelSpeak):
@@ -96,7 +105,7 @@ class CmdTrade(_BaseChannelSpeak):
     """Send a message to the native Trade channel."""
 
     key = "trade"
-    aliases = ["tr"]
+    aliases = ["tr", "sales"]
     channel_key = "Trade"
     priority = 20
 
@@ -158,6 +167,7 @@ class CmdHolmChannel(EvenniaCmdChannel):
 
 def chat_commands():
     return [
+        CmdHolm(),
         CmdPublic(),
         CmdNewbie(),
         CmdTrade(),

@@ -168,15 +168,10 @@ def take_coin_piles(caller, piles):
         silver += int(getattr(pile.db, "silver", 0) or 0)
         bronze += int(getattr(pile.db, "bronze", 0) or 0)
         pile.delete()
-    caller.db.gold = int(caller.db.gold or 0) + gold
-    caller.db.bronze = int(caller.db.bronze or 0) + bronze
-    if silver:
-        try:
-            from world.evennia_systems import add_silver
-            add_silver(caller, silver)
-        except Exception:
-            caller.db.silver = int(caller.db.silver or 0) + silver
-    announce(caller, "You pick up %s in coins." % coin_phrase(gold, silver, bronze),
+    from world import shop_economy
+    gold = gold + silver + bronze
+    shop_economy.add_purse(caller, gold)
+    announce(caller, "You pick up %d gold." % gold,
              "%s picks up some coins." % caller.key)
 
 EMPTY_GET_ALL_LINES = (
@@ -381,7 +376,14 @@ class CmdKeep(Command):
         caller = self.caller
         typed = self.args.strip()
         if not typed:
-            caller.msg("%s what?" % self.key.capitalize())
+            if self.mark:
+                kept = [o for o in carried(caller) if is_game_item(o) and o.is_kept]
+                if not kept:
+                    caller.msg("No items are marked as kept. Type keep <item> to protect one from sell all and drop.")
+                else:
+                    caller.msg("Kept items:\n" + "\n".join("  %s [kept]" % o.key for o in kept))
+            else:
+                caller.msg("Unkeep what?")
             return
         pool = carried(caller)
         targets, q = resolve_targets(caller, typed, pool)
@@ -392,7 +394,7 @@ class CmdKeep(Command):
         for obj in targets:
             if self.mark:
                 obj.db.kept = True
-                caller.msg("You mark %s as 'Kept'. It can no longer be dropped." % obj.key)
+                caller.msg("You mark %s as kept [kept]. It will not be sold by sell all or dropped." % obj.key)
             else:
                 obj.db.kept = False
                 caller.msg("You remove the 'Kept' mark from %s." % obj.key)
@@ -809,6 +811,13 @@ class CmdInventory(Command):
 
 
 # ---------------------------------------------------------------- consumables
+def wands_is_wand(item):
+    try:
+        return bool(item.attributes.get("is_wand"))
+    except Exception:
+        return False
+
+
 def consume_message(item, verb):
     ctype = item.db.consumable_type
     if ctype == "balm":
@@ -870,6 +879,16 @@ class CmdConsumeVerb(Command):
         if ctype == "food":
             eat_food(caller, item)
             return
+        if ctype == "potion" and item.attributes.get("shop_potion"):
+            from world import wands
+
+            wands.drink_shop_potion(caller, item, verb)
+            return
+        if verb == "use" and wands_is_wand(item):
+            from world import wands
+
+            wands.zap(caller, item.key)
+            return
         if ctype == "flask":
             if item.db.empty or not item.db.uses_left:
                 caller.msg("You tip the %s to your lips, but it is empty." % item.key)
@@ -913,8 +932,30 @@ def eat_food(caller, item):
     item.delete()
 
 
+class CmdZap(Command):
+    """
+    Use one charge of a wand.
+
+    Usage:
+      zap <wand> [target]
+      use <wand> [target]
+    """
+
+    key = "zap"
+    locks = "cmd:all()"
+    help_category = "Equipment"
+
+    def func(self):
+        from world import wands
+
+        if not self.args.strip():
+            self.caller.msg("Zap what? Usage: zap <wand> [target]")
+            return
+        wands.zap(self.caller, self.args.strip())
+
+
 def consumable_commands():
-    commands = []
+    commands = [CmdZap()]
     for verb, aliases in (("drink", []), ("quaff", []), ("sip", []), ("use", []),
                           ("apply", []), ("rub", []), ("eat", ["consume", "devour", "bite"])):
         cmd = CmdConsumeVerb(key=verb, aliases=aliases)

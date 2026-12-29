@@ -255,42 +255,25 @@ class CmdRange(Command):
         steady_note = "Your footing is steady." if dist.steady else "Your footing is mobile."
         caller.msg(
             f"{CD.describe_band(dist.band)} Foe: {dist.foe_name}. {steady_note} "
-            "Use 'advance', 'stepback', or 'hold' to control distance."
+            "Use 'close', 'stepback', or 'hold' to control distance."
         )
 
 
-class CmdAdvance(Command):
-    """Step one combat range band closer to your foe (or advance level at Achman).
+class CmdClose(Command):
+    """Step one combat range band closer to your foe.
 
     Usage:
-      advance
-      advance guild
+      close
+      stepin
     """
 
-    key = "advance"
-    aliases = ["levelup", "level up"]
+    key = "close"
+    aliases = ["stepin", "step_in", "closein"]
     locks = "cmd:all()"
     help_category = "Combat"
 
     def func(self):
         caller = self.caller
-        arg = self.args.strip().lower()
-        # Preserve Playground Achman / Guild Masters Hall level advancement.
-        try:
-            from world import playground as PG
-            from commands.playground import CmdAdvance as PlaygroundAdvance
-
-            if arg in ("guild", "order", "rank", "class", "level") or (
-                arg == "" and (PG.is_in_achman_room(caller) or PG.is_in_guild_masters_hall(caller))
-            ):
-                pg_cmd = PlaygroundAdvance()
-                pg_cmd.caller = caller
-                pg_cmd.args = self.args
-                pg_cmd.func()
-                return
-        except Exception:
-            pass
-
         dist = _get_distance(caller)
         msg = CD.advance(dist)
         _save_distance(caller, dist)
@@ -743,7 +726,7 @@ def v4_commands() -> List[Command]:
     return [
         CmdAssess(),
         CmdRange(),
-        CmdAdvance(),
+        CmdClose(),
         CmdStepback(),
         CmdHold(),
         CmdCastStop(),

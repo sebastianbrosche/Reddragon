@@ -108,6 +108,89 @@ def _split_kill_targets(text):
     return cleaned
 
 
+FRIENDLY_NPC_LINES = (
+    "You can't attack {name}. They're a friendly NPC. Try talking to them instead.",
+    "{name} is a friendly NPC. Your weapon stays where it is. Try |wask {short} help|n.",
+    "No. {name} is a friendly NPC, not a target. Talking works better here.",
+    "You raise your weapon at {name}, then remember they are a friendly NPC. Try talking.",
+    "{name} is on your side. Friendly NPCs are not for killing. Try |wtalk {short}|n.",
+    "Attacking {name} is not allowed. They are a friendly NPC. Ask them for help instead.",
+    "{name} looks at you, unimpressed. Friendly NPC. Try |wask {short} help|n.",
+    "You can't attack {name}. Friendly NPC. They might even have a job for you.",
+    "The game declines your request to hit {name}. Friendly NPC. Try talking to them.",
+    "{name} is a friendly NPC. Save the violence for things that bite back.",
+    "That would be rude, and also impossible. {name} is a friendly NPC. Try |wtalk {short}|n.",
+    "You can't attack {name}. They're a friendly NPC. Type |wask {short} help|n to hear them out.",
+    "{name} is a friendly NPC. Your sword refuses to cooperate. Try talking instead.",
+    "Friendly NPC detected: {name}. No attacking. Talking is the approved approach.",
+    "{name} has done nothing to deserve this, and is a friendly NPC besides. Try |wtalk {short}|n.",
+    "You can't attack {name}. Friendly NPCs give quests, not experience. Try |wask {short} help|n.",
+    "Put that away. {name} is a friendly NPC. See what they have to say first.",
+    "{name} is not a monster. They are a friendly NPC. Try |wtalk {short}|n.",
+    "Attacking {name} would upset everyone, including the rules. Friendly NPC. Try talking.",
+    "You can't attack {name}. They're a friendly NPC. Maybe they need help. Try |wask {short} help|n.",
+    "{name} is a friendly NPC and stays that way. Talk to them instead of swinging at them.",
+    "Nice try. {name} is a friendly NPC. Type |wtalk {short}|n to see what they want.",
+)
+
+_FRIENDLY_LINE_INDEX = [0]
+
+
+def _is_friendly_npc(obj):
+    """True for quest, shop, trainer, guide and other peaceful NPCs."""
+    if obj is None:
+        return False
+    db = getattr(obj, "db", None)
+    if db is None:
+        return False
+    if getattr(db, "newbie_quest_area", None) or getattr(db, "is_gnosis", False):
+        return True
+    flags = ("is_peaceful", "no_attack", "peaceful", "is_shopkeeper", "is_guildmaster",
+             "is_trainer", "is_quest_npc", "city_guard", "is_guard")
+    if any(getattr(db, flag, False) for flag in flags):
+        # Players are never friendly NPCs
+        if getattr(obj, "has_account", False):
+            return False
+        return True
+    if combat.is_monster(obj) and not combat.is_attackable_mob(obj):
+        return True
+    return False
+
+
+def _friendly_npc_match(caller, text):
+    """Find a friendly NPC in the room matching the typed name."""
+    if not caller.location:
+        return None
+    cleaned = _strip_article(text).lower()
+    if not cleaned or cleaned in GENERIC_KILL_WORDS or cleaned in ALL_KILL_WORDS:
+        return None
+    pool = [
+        o for o in caller.location.contents
+        if o is not caller and _is_friendly_npc(o)
+    ]
+    if not pool:
+        return None
+    for o in pool:
+        names = [str(o.key or "").lower()] + [a.lower() for a in o.aliases.all()]
+        if cleaned in names:
+            return o
+    for o in pool:
+        names = [str(o.key or "").lower()] + [a.lower() for a in o.aliases.all()]
+        if any(n.startswith(cleaned) or cleaned in n.split() for n in names):
+            return o
+    return None
+
+
+def friendly_npc_refusal(npc):
+    """Pick the next deadpan refusal line for attacking a friendly NPC."""
+    name = str(getattr(npc, "key", "") or "them")
+    aliases = list(npc.aliases.all()) if hasattr(npc, "aliases") else []
+    short = min(aliases, key=len) if aliases else name.lower()
+    line = FRIENDLY_NPC_LINES[_FRIENDLY_LINE_INDEX[0] % len(FRIENDLY_NPC_LINES)]
+    _FRIENDLY_LINE_INDEX[0] += 1
+    return line.format(name=name, short=short)
+
+
 class CmdKill(Command):
     """
     Attack one or more monsters.
@@ -117,7 +200,7 @@ class CmdKill(Command):
       kill <target1> and <target2>
       kill <target1>, <target2>
       ka <target>
-      ka
+      ka            (attack everything here)
     """
 
     key = "kill"
@@ -128,6 +211,9 @@ class CmdKill(Command):
     def func(self):
         caller = self.caller
         text = self.args.strip()
+        # Bare "ka" means kill all (Sebastian 29 Dec 2026).
+        if not text and (getattr(self, "cmdstring", "") or "").strip().lower() == "ka":
+            text = "all"
         if _strip_article(text).lower() in ALL_KILL_WORDS:
             attackable = [m for m in _room_monsters(caller) if combat.is_attackable_mob(m)]
             if not attackable:
@@ -136,11 +222,18 @@ class CmdKill(Command):
             if len(attackable) == 1:
                 combat.start_combat(caller, attackable[0])
                 return
-            combat.start_multi_combat(caller, attackable, engage_all=True)
+            combat.engage_foes(caller, attackable, announce=True)
             return
         phrases = _split_kill_targets(text)
         if len(phrases) <= 1:
+            friendly = _friendly_npc_match(caller, phrases[0] if phrases else text)
+            if friendly is not None:
+                caller.msg(friendly_npc_refusal(friendly))
+                return
             target, err = _find_monster(caller, phrases[0] if phrases else "")
+            if target is not None and not combat.is_attackable_mob(target) and _is_friendly_npc(target):
+                caller.msg(friendly_npc_refusal(target))
+                return
             if err:
                 caller.msg(err)
                 return
@@ -309,6 +402,9 @@ class CmdFlee(Command):
         caller = self.caller
         fighting = caller.ndb.combat_target is not None
         foe = caller.ndb.combat_target if fighting else None
+        if fighting and combat.is_exhausted(caller):
+            caller.msg("You are too exhausted to flee. " + combat.exhausted_hint(caller))
+            return
         combat.stop_combat(caller)
         if foe is not None:
             try:
@@ -345,16 +441,68 @@ def _onoff(word):
     return None
 
 
+COMBAT_HELP_TEXT = """USAGE: combat <arg>
+Possible arguments are:
+  'status'                    - Current settings.
+  'percent'                   - How effective did the hit appear to be.
+  'blocks'                    - Shows 2 color blocks. The first block is
+                                how damaged the attacker appears to be.
+                                The latter shows how damaged the target
+                                appears to be.
+  'number'                    - Numerical indexing of hit strength. The larger
+                                value, the harder the hit was.
+  'reporter'                  - Report the conditions of you and your target.
+  'silent on'                 - Toggle combat spam off.
+  'silent off'                - Toggle combat spam on.
+  'silent generic'            - Toggle most fighter spam.
+  'silent start use'          - Toggle skill/spell start messages.
+  'silent finish use'         - Toggle skill/spell finish messages.
+  'silent words'              - Toggle spell words.
+  'silent skill action'       - Toggle skill/spell action messages.
+  'silent round'              - Toggle 'New Round' messages on and off.
+  'silent generic other'      - Toggle most fighter spam from others.
+  'silent start use other'    - Toggle skill/spell start messages from others.
+  'silent finish use other'   - Toggle skill/spells finish messages from others.
+  'silent words other'        - Toggle spell words from others.
+  'silent skill action other' - Toggle skill/spell action messages from others.
+  'attack'                    - Toggle whether or not you will melee with your target.
+  'defend'                    - Toggle whether or not you will dodge your target.
+  'tank'                      - Toggle whether or not you will tank for those behind you."""
+
+_SIMPLE_COMBAT_TOGGLES = {
+    "percent": ("percent", "Percent"),
+    "blocks": ("blocks", "Blocks"),
+    "number": ("number", "Number"),
+    "reporter": ("reporter", "Reporter"),
+    "attack": ("attack", "Attacking"),
+    "defend": ("defend", "Defending"),
+    "tank": ("tank", "Tanking"),
+}
+
+_SILENT_SUB_TOGGLES = {
+    "generic": ("silent_generic", "Silent (generic)"),
+    "start use": ("silent_start_use", "Silent (start use)"),
+    "finish use": ("silent_finish_use", "Silent (finish use)"),
+    "words": ("silent_words", "Silent (words)"),
+    "skill action": ("silent_skill_action", "Silent (skill action)"),
+    "round": ("silent_round", "Silent (round)"),
+    "generic other": ("silent_generic_other", "Silent (generic other)"),
+    "start use other": ("silent_start_use_other", "Silent (start use other)"),
+    "finish use other": ("silent_finish_use_other", "Silent (finish use other)"),
+    "words other": ("silent_words_other", "Silent (words other)"),
+    "skill action other": ("silent_skill_action_other", "Silent (skill action other)"),
+}
+
+
 class CmdCombat(Command):
     """
-    Combat display settings.
+    Canonical Islands of Myth combat display and stance settings.
 
     Usage:
-      combat
+      combat help
       combat status
-      combat silent on/off
-      combat number on/off
-      combat percent on/off
+      combat <percent|blocks|number|reporter|attack|defend|tank> [on|off]
+      combat silent <on|off|generic|start use|finish use|words|skill action|round> [other]
     """
 
     key = "combat"
@@ -364,20 +512,61 @@ class CmdCombat(Command):
     def func(self):
         caller = self.caller
         s = combat.settings(caller)
-        args = self.args.strip().lower().split()
-        if args and args[0] != "status":
-            name = args[0]
-            if name not in ("silent", "number", "percent"):
-                caller.msg("Usage: combat [status | silent on/off | number on/off | percent on/off]")
-                return
-            value = _onoff(args[1]) if len(args) > 1 else None
-            if value is None:
-                value = not s.get(name, False)
-            s[name] = value
+        raw = " ".join((self.args or "").strip().lower().split())
+        if not raw or raw == "status":
+            caller.msg(combat.format_combat_status(caller))
+            return
+        if raw in ("help", "?"):
+            caller.msg(COMBAT_HELP_TEXT)
+            return
+
+        parts = raw.split()
+        head = parts[0]
+
+        if head in _SIMPLE_COMBAT_TOGGLES:
+            key, label = _SIMPLE_COMBAT_TOGGLES[head]
+            explicit = _onoff(parts[1]) if len(parts) > 1 else None
+            val = (not s.get(key, False)) if explicit is None else explicit
+            s[key] = val
             caller.db.combat_settings = s
-            caller.msg("Combat %s is now %s." % (name, "on" if value else "off"))
-        caller.msg("Combat settings: silent %s, number %s, percent %s." % (
-            "on" if s["silent"] else "off", "on" if s["number"] else "off", "on" if s["percent"] else "off"))
+            caller.msg("%s is now %s." % (label, "On" if val else "Off"))
+            return
+
+        if head == "silent":
+            rest = " ".join(parts[1:]).strip()
+            if not rest:
+                val = not s.get("silent", False)
+                s["silent"] = val
+                s["silent_generic"] = val
+                caller.db.combat_settings = s
+                caller.msg("Silent (generic) is now %s." % ("On" if val else "Off"))
+                return
+            if rest in ("on", "off"):
+                val = rest == "on"
+                s["silent"] = val
+                for k in combat.SILENT_SETTING_KEYS:
+                    s[k] = val
+                caller.db.combat_settings = s
+                caller.msg("All combat silent filters are now %s." % ("On" if val else "Off"))
+                return
+            # Check optional trailing on/off after sub-flag name
+            explicit = None
+            sub_tokens = parts[1:]
+            if sub_tokens and _onoff(sub_tokens[-1]) is not None:
+                explicit = _onoff(sub_tokens[-1])
+                sub_tokens = sub_tokens[:-1]
+            sub_key = " ".join(sub_tokens)
+            if sub_key in _SILENT_SUB_TOGGLES:
+                key, label = _SILENT_SUB_TOGGLES[sub_key]
+                val = (not s.get(key, False)) if explicit is None else explicit
+                s[key] = val
+                if key == "silent_generic":
+                    s["silent"] = val
+                caller.db.combat_settings = s
+                caller.msg("%s is now %s." % (label, "On" if val else "Off"))
+                return
+
+        caller.msg("Unknown combat argument '%s'. Type 'combat help' for options." % raw)
 
 
 class CmdLoot(Command):
@@ -396,18 +585,20 @@ class CmdLoot(Command):
     help_category = "Combat"
 
     def _loot_one_corpse(self, caller, obj):
+        # Body parts and loose items inside the corpse come along with the coins.
+        for item in list(getattr(obj, "contents", []) or []):
+            if item.move_to(caller, quiet=True):
+                self._taken_items.append(item.key)
         bronze = int(obj.db.bronze or 0)
         silver = int(obj.db.silver or 0)
         gold = int(obj.db.gold or 0)
         combat.ensure_player_stats(caller)
-        caller.db.bronze = int(caller.db.bronze) + bronze
-        try:
-            from world.evennia_systems import add_silver
-            add_silver(caller, silver)
-        except Exception:
-            caller.db.silver = int(caller.db.silver or 0) + silver
+        # Gold-only economy: every coin on a corpse is gold.
+        gold = gold + silver + bronze
+        silver = bronze = 0
         if gold > 0:
-            caller.db.gold = int(caller.db.gold or 0) + gold
+            from world import shop_economy
+            shop_economy.add_purse(caller, gold)
         obj.db.looted = True
         return gold, silver, bronze
 
@@ -420,9 +611,13 @@ class CmdLoot(Command):
         raw = self.args.strip()
         low = _strip_article(raw).lower()
         corpses = [o for o in room.contents if getattr(o.db, "is_corpse", False)]
+        self._taken_items = []
 
         if not low or low in ("all", "everything", "corpses", "bodies"):
-            unlooted = [c for c in corpses if not getattr(c.db, "looted", False)]
+            unlooted = [
+                c for c in corpses
+                if not getattr(c.db, "looted", False) or getattr(c, "contents", None)
+            ]
             loose_items = [
                 o for o in list(room.contents)
                 if o is not caller
@@ -444,20 +639,16 @@ class CmdLoot(Command):
                 tot_g += g
                 tot_s += s
                 tot_b += b
-            taken_names = []
+            taken_names = list(self._taken_items)
             for item in loose_items:
                 if getattr(item.db, "is_coin_pile", False):
                     g = int(item.db.gold or 0)
                     s = int(item.db.silver or 0)
                     b = int(item.db.bronze or 0)
                     combat.ensure_player_stats(caller)
-                    caller.db.gold = int(caller.db.gold or 0) + g
-                    caller.db.bronze = int(caller.db.bronze or 0) + b
-                    try:
-                        from world.evennia_systems import add_silver
-                        add_silver(caller, s)
-                    except Exception:
-                        caller.db.silver = int(caller.db.silver or 0) + s
+                    from world import shop_economy
+                    shop_economy.add_purse(caller, g + s + b)
+                    g, s, b = g + s + b, 0, 0
                     tot_g += g
                     tot_s += s
                     tot_b += b
@@ -467,10 +658,7 @@ class CmdLoot(Command):
                         taken_names.append(item.key)
             parts = []
             if tot_g or tot_s or tot_b:
-                if tot_g > 0:
-                    parts.append("%d gold, %d silver and %d bronze coins" % (tot_g, tot_s, tot_b))
-                else:
-                    parts.append("%d silver and %d bronze coins" % (tot_s, tot_b))
+                parts.append("%d gold" % (tot_g + tot_s + tot_b))
             if taken_names:
                 parts.append(", ".join(taken_names))
             src = (
@@ -490,14 +678,20 @@ class CmdLoot(Command):
         if obj is None:
             caller.msg("You see no %s here." % raw)
             return
-        if obj.db.looted:
+        if obj.db.looted and not getattr(obj, "contents", None):
             caller.msg("The %s has already been looted." % obj.key)
             return
         gold, silver, bronze = self._loot_one_corpse(caller, obj)
-        if gold > 0:
-            caller.msg("You loot %d gold, %d silver and %d bronze coins from the %s." % (gold, silver, bronze, obj.key))
+        total = gold + silver + bronze
+        taken = list(self._taken_items)
+        if total > 0 and taken:
+            caller.msg("You loot %d gold and %s from the %s." % (total, ", ".join(taken), obj.key))
+        elif total > 0:
+            caller.msg("You loot %d gold from the %s." % (total, obj.key))
+        elif taken:
+            caller.msg("You loot %s from the %s." % (", ".join(taken), obj.key))
         else:
-            caller.msg("You loot %d silver and %d bronze coins from the %s." % (silver, bronze, obj.key))
+            caller.msg("You search the %s and find no gold." % obj.key)
 
 
 def _is_builder(caller):

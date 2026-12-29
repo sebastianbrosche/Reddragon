@@ -40,6 +40,24 @@ def cmdparser(raw_string, cmdset, caller, match_index=None, **kwargs):
         from evennia.utils import logger
 
         logger.log_trace()
+    # Classic speedwalking: capital runs (S, NE, NORTH) and counted walks
+    # (10 west). Lowercase directions fall through to the normal one-step move.
+    if match_index is None and character is not None:
+        try:
+            from commands.speedwalk import CmdSpeedwalk, parse_speedwalk
+
+            from commands.speedwalk import parse_speedwalk_chain
+
+            # Comma chains (north, south, 3 west) arrive as one line and are
+            # split by the game itself, never by the client.
+            if parse_speedwalk(raw_string) is not None or parse_speedwalk_chain(raw_string) is not None:
+                cmd = CmdSpeedwalk()
+                token = (raw_string or "").strip()
+                return [(cmd.key, "", cmd, len(token), 1.0, token)]
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
     matches = default_cmdparser(raw_string, cmdset, caller, match_index=match_index, **kwargs)
     # Newbie area gates have both a return exit and a return command.
     # Both lead back to Gnosis's Shrine, so prefer the exit.

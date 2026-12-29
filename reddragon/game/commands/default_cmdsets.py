@@ -24,6 +24,8 @@ from commands.look import CmdReddragonLook
 from commands.mapcmd import CmdMap
 from commands.syncillium import CmdSyncIllium
 from commands.movement import CmdWarp, movement_commands
+from commands.travel_canon import travel_canon_commands
+from commands.speedwalk import CmdSpeedwalk
 from commands.nomatch import CmdReddragonNoMatch
 from commands.syncworld import CmdSyncWorld
 from commands.quests import quest_commands
@@ -74,6 +76,7 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in movement_commands():
             self.add(cmd)
         self.add(CmdWarp())
+        self.add(CmdSpeedwalk())
         self.add(CmdEmoteApropos())
         self.add(CmdShowEmote())
         self.add(CmdCommandAlias())
@@ -161,6 +164,8 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in gnosis_commands():
             self.add(cmd)
         for cmd in newbie_quest_commands():
+            self.add(cmd)
+        for cmd in travel_canon_commands():
             self.add(cmd)
         # Re-add the Trade channel after newbie quest aliases, which otherwise replace it.
         from commands.chat import CmdTrade as ChannelCmdTrade

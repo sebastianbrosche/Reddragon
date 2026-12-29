@@ -16,6 +16,7 @@ import re
 from evennia.objects.objects import DefaultRoom
 
 from .objects import ObjectParent
+from world.floor_item_prose import FLOOR_ITEM_LINES, floor_item_line, format_inline_exits
 
 NUMBER_WORDS = {
     2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven",
@@ -279,6 +280,14 @@ def format_grouped_characters(objs, looker, colored):
     return lines
 
 
+class _FloorItemName:
+    # Keep the existing item key and glow while using the shared floor-item prose.
+
+    def __init__(self, obj):
+        self.id = obj.id
+        self.key = "%s%s" % (obj.key, _glow(obj))
+
+
 def ground_lines(room, looker):
     """Islands of Myth style lines for things lying in the room (soft white |w, never yellow)."""
     colored = _use_color(looker)
@@ -299,19 +308,27 @@ def ground_lines(room, looker):
                 stacks.append([obj])
         else:
             stacks.append([obj])
+    floor_index = 0
     for group in stacks:
         obj = group[0]
         count = len(group)
         if _is_game_item(obj):
+            item_index = floor_index
+            floor_index += 1
             if count > 1:
                 word = NUMBER_WORDS.get(count, str(count))
                 if hasattr(obj, "plural_name"):
                     plural = _strip_leading_article(obj.plural_name())
                 else:
                     plural = _pluralize_noun(obj.key)
-                raw = "%s %s lie here." % (word, plural)
+                template = FLOOR_ITEM_LINES[(int(obj.id or 0) + item_index) % len(FLOOR_ITEM_LINES)]
+                suffix = template[len("{item} "):]
+                verb, rest = suffix.split(" ", 1)
+                verb = {"lies": "lie", "sits": "sit", "rests": "rest",
+                        "catches": "catch", "waits": "wait"}.get(verb, verb)
+                raw = "%s %s %s %s" % (word, plural, verb, rest)
             else:
-                raw = "%s%s lies here." % (obj.key, _glow(obj))
+                raw = floor_item_line(_FloorItemName(obj), item_index)
             lines.append(_c("|w", raw, colored))
         else:
             raw = obj.get_display_name(looker)
@@ -331,11 +348,7 @@ class Room(ObjectParent, DefaultRoom):
         return _c("|C", name, _use_color(looker))
 
     def get_display_exits(self, looker, **kwargs):
-        exits = [ex.key for ex in self.exits if not looker or ex.access(looker, "view")]
-        if not exits:
-            return ""
-        text = "Exits: %s" % _join_exits(illium_exit_names(self))
-        return _c("|M", text, _use_color(looker))
+        return format_exits_line(_visible_exit_names(self, looker), _use_color(looker))
 
     def get_display_things(self, looker, **kwargs):
         # Things on the ground are listed by get_display_footer instead.
@@ -365,12 +378,28 @@ EXIT_DISPLAY_ORDER = [
 ]
 
 
+def format_exits_line(names, colored=True):
+    """Green 'Exits:' label followed by the exits in purple brackets."""
+    inside = ", ".join(names) if names else "none"
+    if not colored:
+        return "Exits: [%s]" % inside
+    return "|gExits:|n |M[%s]|n" % inside
+
+
 def _join_exits(names):
     if not names:
         return "none"
     if len(names) == 1:
         return names[0]
     return ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def _visible_exit_names(room, looker):
+    names = [
+        ex.key for ex in room.exits
+        if not looker or ex.access(looker, "view")
+    ]
+    return [n for n in illium_exit_names(room) if n in names]
 
 
 def illium_exit_names(room):
@@ -386,8 +415,7 @@ def illium_exit_names(room):
 def _illium_appearance(self, looker, **kwargs):
     colored = _use_color(looker)
     title = _c("|C", self.key, colored)
-    exits = _c("|M", "Exits: %s" % _join_exits(illium_exit_names(self)), colored)
-    parts = [title, exits]
+    parts = [format_inline_exits(title, illium_exit_names(self), colored)]
     brief = _is_brief(looker)
     has_desc = False
     if not brief:
@@ -415,8 +443,7 @@ def _hell_appearance(self, looker, **kwargs):
     """Islands of Myth style room view for Hell: 'HELL [exits: east, west and south]'."""
     colored = _use_color(looker)
     title = _c("|C", self.key, colored)
-    exits = _c("|M", "Exits: %s" % _join_exits(illium_exit_names(self)), colored)
-    parts = [title, exits]
+    parts = [format_inline_exits(title, illium_exit_names(self), colored)]
     brief = _is_brief(looker)
     desc = short_room_desc(self)
     has_desc = False
@@ -434,6 +461,8 @@ def _hell_appearance(self, looker, **kwargs):
             item_lines.append(_c("|w", "A longboat floating at the end of the dock.", colored))
         elif _is_character(o) or o.attributes.get("hell_npc"):
             chars.append(o)
+        elif _is_game_item(o):
+            item_lines.append(_c("|w", floor_item_line(_FloorItemName(o), len(item_lines)), colored))
         else:
             item_lines.append(_c("|w", o.get_display_name(looker), colored))
     on_boat = [c for c in chars if boat is not None and c.attributes.get("stands_on_longboat")]
@@ -454,10 +483,7 @@ def _standard_appearance(self, looker, **kwargs):
     """Clean, phone-friendly ANSI room view for standard rooms (halls, portals, interiors)."""
     colored = _use_color(looker)
     title = _c("|C", self.key, colored)
-    parts = [title]
-    exits = self.get_display_exits(looker, **kwargs)
-    if exits:
-        parts.append(exits)
+    parts = [format_inline_exits(title, _visible_exit_names(self, looker), colored)]
     brief = _is_brief(looker)
     has_desc = False
     if not brief:

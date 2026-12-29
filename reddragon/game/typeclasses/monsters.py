@@ -11,21 +11,15 @@ from typeclasses.characters import Character
 from typeclasses.objects import Object
 
 
-def condition_line(hp, max_hp):
+def condition_line(hp, max_hp, pronoun="It"):
+    from world import player_stats
+
     if max_hp <= 0:
-        return "It is in awful condition."
-    ratio = hp / float(max_hp)
-    if ratio >= 0.99:
-        return "It is in excellent shape."
-    if ratio >= 0.75:
-        return "It has a few bruises."
-    if ratio >= 0.5:
-        return "It has some small wounds and bruises."
-    if ratio >= 0.25:
-        return "It has quite a few wounds."
-    if ratio > 0.1:
-        return "It is bleeding freely from many wounds."
-    return "It is in awful condition."
+        return "%s is in awful shape." % pronoun
+    pct = 100.0 * max(0, int(hp)) / float(max_hp)
+    cond = player_stats.health_condition_for_pct(pct)
+    verb = "are" if pronoun == "They" else "is"
+    return "%s %s %s." % (pronoun, verb, cond)
 
 
 def tier_word(level):
@@ -96,6 +90,46 @@ class Monster(Character):
     def get_display_name(self, looker=None, **kwargs):
         return self.tier_name()
 
+    def pronoun(self):
+        g = str(getattr(self.db, "gender", "") or "").strip().lower()
+        if g in ("male", "m", "he"):
+            return "He"
+        if g in ("female", "f", "she"):
+            return "She"
+        return "It"
+
+    def format_equipment_box(self):
+        """Render the canonical IOM dashed equipment box for gear worn/wielded by this mob."""
+        entries = []
+        worn = getattr(self.db, "worn", None) or {}
+        if isinstance(worn, dict):
+            for slot, item in worn.items():
+                if not item:
+                    continue
+                name = item.key if hasattr(item, "key") else str(item)
+                entries.append("%s (%s)" % (name, str(slot).replace("_", " ")))
+        wielded = getattr(self.db, "wielded", None)
+        if wielded:
+            name = wielded.key if hasattr(wielded, "key") else str(wielded)
+            label = "%s (right hand)" % name
+            if label not in entries:
+                entries.append(label)
+        eq_list = getattr(self.db, "equipment", None) or []
+        for entry in eq_list:
+            if isinstance(entry, (tuple, list)) and len(entry) >= 2:
+                entries.append("%s (%s)" % (entry[0], str(entry[1]).replace("_", " ")))
+            elif isinstance(entry, str) and entry.strip():
+                entries.append(entry.strip())
+        if not entries:
+            return ""
+        bar = "   " + ("-" * 72)
+        lines = [bar]
+        for row in entries:
+            centered = row[:68].center(68)
+            lines.append("   - %s -" % centered)
+        lines.append(bar)
+        return "\n".join(lines)
+
     def return_appearance(self, looker, **kwargs):
         lines = [self.db.desc or "You see nothing special."]
         level = int(self.db.level or 1)
@@ -104,7 +138,11 @@ class Monster(Character):
             lines.append("It is a %s foe, level %d." % (word, level))
         else:
             lines.append("It is level %d." % level)
-        lines.append(condition_line(int(self.db.hp or 0), int(self.db.max_hp or 1)))
+        eq_box = self.format_equipment_box()
+        if eq_box:
+            lines.append("")
+            lines.append(eq_box)
+        lines.append(condition_line(int(self.db.hp or 0), int(self.db.max_hp or 1), pronoun=self.pronoun()))
         res = getattr(self.db, "darwin_resist", None)
         if hasattr(res, "items") and res:
             parts = ["%s (%d%%)" % (k, int(round(float(v) * 100))) for k, v in sorted(res.items()) if float(v) > 0]
@@ -114,16 +152,11 @@ class Monster(Character):
 
 
 def _coin_phrase(bronze, silver, gold=0):
-    parts = []
-    if gold:
-        parts.append("%d gold coin%s" % (gold, "" if gold == 1 else "s"))
-    if silver:
-        parts.append("%d silver coin%s" % (silver, "" if silver == 1 else "s"))
-    if bronze:
-        parts.append("%d bronze coin%s" % (bronze, "" if bronze == 1 else "s"))
-    if not parts:
+    # Gold-only economy: older bronze and silver coins count as gold.
+    total = int(gold or 0) + int(silver or 0) + int(bronze or 0)
+    if not total:
         return "Nothing"
-    return ", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 2 else " and ".join(parts)
+    return "%d gold coin%s" % (total, "" if total == 1 else "s")
 
 
 class Corpse(Object):

@@ -226,6 +226,14 @@ class CmdTrain(Command):
             return
         cur = P.mastery(caller, key)
         cap = int(P.racial_mastery_cap(caller, key))
+        if (
+            P.is_combat_skill(key)
+            and cur >= P.COMBAT_PASSIVE_CAP
+            and P.char_class(caller) == "Adventurer"
+            and not P.freestanding_guild(caller)
+        ):
+            caller.msg("Past %d%%, %s needs a guild trainer. Join a guild first." % (P.COMBAT_PASSIVE_CAP, key))
+            return
         if cur >= cap:
             caller.msg("%s is already at cap (%d%%)." % (key, cap))
             return
@@ -262,7 +270,7 @@ class CmdTrain(Command):
             nxt = min(goal, cur + P.TRAIN_STEP)
             need = P.cost_between(cur, nxt, ability=key, char=caller)
             need_gold = P.training_gold_cost(cur, nxt, ability=key, char=caller)
-            verb = "study" if (self.cmdstring or "").strip().lower() == "study" else "train"
+            verb = "study" if (getattr(self, "cmdstring", "") or "").strip().lower() == "study" else "train"
             if stopped_by_gold or (xp_avail >= need and gold_avail < need_gold):
                 g_short = max(1, need_gold - gold_avail)
                 caller.msg(
@@ -616,8 +624,6 @@ def _special_strike(caller, target, skill, mult, crit_chance, opening):
     if caller.location:
         caller.location.msg_contents("%s strikes %s with %s!" % (caller.key, target.tier_name(), skill), exclude=[caller])
     P.practice(caller, skill)
-    if skill != "attack" and P.knows(caller, "attack"):
-        P.practice(caller, "attack", chance=P.PRACTICE_CHANCE / 2)
     if int(target.db.hp) <= 0:
         combat.monster_died(caller, target)
         return

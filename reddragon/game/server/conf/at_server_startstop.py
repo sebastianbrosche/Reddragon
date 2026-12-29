@@ -30,6 +30,15 @@ def at_server_start():
     This is called every time the server starts up, regardless of
     how it was shut down.
     """
+    # Friendly bug reports with an XP bounty instead of raw tracebacks.
+    try:
+        from world import bug_bounty
+
+        bug_bounty.install()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Keep the daily world reboot scheduler (04:00 Lisbon time) running.
     try:
         from world.reboot import ensure_reboot_script
@@ -158,6 +167,59 @@ def _broadcast_system(text):
         logger.log_trace()
 
 
+import random
+
+REALM_BACK_LINES = (
+    "We're back in action.",
+    "We are back. Sorry for the inconvenience.",
+    "We are back. Sorry, not sorry for the inconvenience.",
+    "We're back. Nothing to see here.",
+    "We're back. You may resume swinging.",
+    "We're back. The monsters were told to wait.",
+    "Back in action. Try to look busy.",
+    "We're back. Everything is where you left it.",
+    "Back online. The gods apologize, sort of.",
+    "We're back. Please continue your poor decisions.",
+    "And we're back. Nobody died. Probably.",
+    "We're back. The monsters noticed you froze.",
+    "Back in action. That was a planned miracle.",
+    "We're back. Gnosis says that was on purpose.",
+    "We're back. Consider it a free nap.",
+    "Back in action. Mind your step.",
+    "We're back. The realm kept your place warm.",
+    "We're back. Small hiccup, big world.",
+    "Back in action. Apologies are in the mail.",
+    "We're back. Sorry, not sorry. Carry on.",
+    "We're back. The world remembers everything.",
+    "Back in action. Please hold your applause.",
+)
+
+REALM_FREEZE_LINES = (
+    "The world freezes for a moment. Hold on...",
+    "The world freezes. Cue elevator music.",
+    "Hold on. The elevator music is loading.",
+    "The world freezes for a moment. Do not panic.",
+    "Time stops. Hold that swing.",
+    "The world holds its breath. Back shortly.",
+    "Everything freezes. Even the monsters are confused.",
+    "A brief pause while the gods fix something.",
+    "The realm blinks. Hold on...",
+    "The world freezes. Stay where you are.",
+    "Hold on. The gods are rearranging the furniture.",
+    "The sky stops moving. Back in a moment.",
+    "The world freezes. Your enemy waits politely.",
+    "A pause in the weave. Hold tight.",
+    "The world stalls. Do not wander off.",
+    "Everything stops. Even Gnosis shuts up.",
+    "The world freezes for a moment. Breathe.",
+    "Hold on. Someone tripped over the realm.",
+    "The world freezes. This is fine.",
+    "A short freeze. The gods swear it is routine.",
+    "Time hiccups. Hold on...",
+    "The world freezes. Back before your ale warms.",
+)
+
+
 def at_server_reload_start():
     """
     This is called only when server starts back up after a reload.
@@ -180,14 +242,14 @@ def at_server_reload_start():
         from evennia.utils import logger
 
         logger.log_trace()
-    _broadcast_system("|G[System] The realm stirs back to life.|n")
+    _broadcast_system("|G[Realm]|n %s" % random.choice(REALM_BACK_LINES))
 
 
 def at_server_reload_stop():
     """
     This is called only time the server stops before a reload.
     """
-    _broadcast_system("|Y[System] The world freezes for a moment. Hold on...|n")
+    _broadcast_system("|Y[Realm]|n %s" % random.choice(REALM_FREEZE_LINES))
 
 
 def at_server_cold_start():

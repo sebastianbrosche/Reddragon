@@ -1,0 +1,3 @@
+"""HOLM Blackavar (Ravenmoor) Wildchild sub-area packs."""
+
+PACK_MODULES = ['abandoned_tower', 'ankh_morpork_city', 'baladorg', 'blackavar_city', 'cat_jungle', 'city_of_bakhgrul', 'curly_grubb_inn', 'desert_oasis', 'desert_storm', 'draculas_castle', 'draejars_tower', 'dryad_forest', 'forlorn_forest', 'goodwin_castle', 'highland_keep', 'insect_mound', 'lynne_mine', 'merlins_keep', 'mindflayer_city', 'mountain_dungeon', 'mountain_path', 'mt_nevermind', 'mt_olympus', 'necropolis', 'newbie_valley', 'old_church', 'orc_mine', 'ruo_gen_city', 'southern_wastes', 'spirit_temple', 'stony_brook_forest', 'tavern', 'tower_of_arabidopsis', 'tower_ruins', 'tunnel', 'underworld', 'valley_of_giants', 'valley_of_magic', 'wyvern_cave']

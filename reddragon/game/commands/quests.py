@@ -106,6 +106,19 @@ class CmdTalk(Command):
                 from evennia.utils import logger
 
                 logger.log_trace()
+        if target is not None:
+            try:
+                from world import jeweler
+
+                if jeweler.is_jeweler(target):
+                    reply = jeweler.jeweler_reply(caller, topic)
+                    if reply:
+                        caller.msg(reply)
+                        return
+            except Exception:
+                from evennia.utils import logger
+
+                logger.log_trace()
         if target is not None and not is_quest_giver(target):
             try:
                 from world.city_quests import handle_talk

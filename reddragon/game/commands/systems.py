@@ -6,7 +6,7 @@ Player commands for the Evennia built-in systems unlocked in Valenholm.
   list                      see what the merchant here sells
   buy <item>                buy from the merchant here
   sell <item>               sell a carried item to the merchant here
-  purse                     see your silver (also coins, silver)
+  purse                     see your gold (also coins, gold)
   traits                    see your traits (also score)
   bless [npc]               ask a Watchman, a City Guard or the Cathedral priest for a blessing
   blessings                 see your active blessings (also buffs)
@@ -74,6 +74,11 @@ class CmdRecipes(Command):
                     caller.msg(_recipes_text_one(r))
                     return
             caller.msg("No recipe is called '%s'. Type recipes to see them all." % arg)
+            return
+        from world import jeweler
+
+        if jeweler.jeweler_here(caller) is not None:
+            caller.msg(jeweler.recipes_text())
             return
         crafters = sysmod.folk_here(caller, "crafter")
         caller.msg(_recipes_text(crafters[0] if crafters else None))
@@ -239,11 +244,14 @@ def _match_stock(merchant, text, buyer=None):
 
 class CmdList(Command):
     """
-    See what the merchant or barkeeper here sells (including loyalty discounts and secret menu items).
+    See what the merchant or barkeeper here sells.
 
     Usage:
       list
       menu
+
+    The list is laid out for phones: every row is 38 characters or less.
+    Magic items are shown in cyan.
     """
 
     key = "list"
@@ -281,61 +289,45 @@ class CmdList(Command):
             _, msg, _ = hexing.buy_workshop_item(caller, text)
             caller.msg(msg)
             return
+        from world import sisong
+
+        if sisong.sisong_here(caller) is not None and not raw_arg:
+            caller.msg(sisong.list_text(caller))
+            return
         merchant = _merchant_or_hint(caller, "trade")
         if not merchant:
             return
-        mood, greeting, stock = _merchant_stock(merchant, caller)
+        from world import shop_economy as SE
+
+        if raw_arg:
+            from world import jeweler
+
+            text = jeweler.filter_text_for_shop(caller, merchant, raw_arg)
+            if text is None:
+                caller.msg("No shop filter is called '%s'. Try list tank, list caster, list strength, list charms, list rings or list amulets." % raw_arg)
+                return
+            caller.msg(text)
+            return
+
+        mood, greeting, _stock = _merchant_stock(merchant, caller)
         lines = []
         if greeting:
             lines.append("|y%s|n" % greeting)
-            lines.append("")
-        tag_note = ""
         if mood == "happy":
-            tag_note = " |g(20% Loyalty Discount + Secret Menu Unlocked!)|n"
+            lines.append("|g(20% Loyalty Discount)|n")
         elif mood == "grumpy":
-            tag_note = " |r(Grumpy +15% Rival-Reign Markup)|n"
+            lines.append("|r(Grumpy +15% markup)|n")
         elif mood == "chaos":
-            tag_note = " |R(ABSOLUTE CHAOS: Wild Price Swings!)|n"
-        sanctuary_note = ""
-        try:
-            from world import npc_loyalty
-            if mood == "chaos" and any(
-                npc_loyalty.is_sanctuary_ration(merchant, n, sec, caller) for n, _p, sec in stock
-            ):
-                sanctuary_note = (
-                    "|g[SANCTUARY RATIONING]|n Bread, water and basic ale stay at fair prices "
-                    "for Level 1 to 5 newcomers, whatever the chaos outside."
-                )
-        except Exception:
-            pass
-        scar_note = ""
-        try:
-            from world import ecosystem
-            if ecosystem.soul_scar_active(caller):
-                scar_note = (
-                    "|y%s eyes you sideways. 'Your soul keeps changing coats, friend. "
-                    "Light one day, dark the next. We notice.'|n" % merchant.key
-                )
-        except Exception:
-            pass
-        if scar_note:
-            lines.append(scar_note)
-            lines.append("")
-        lines.append("%s offers these goods for sale:%s" % (merchant.key, tag_note))
-        if sanctuary_note:
-            lines.append(sanctuary_note)
-        lines.append("")
-        for name, price, is_secret in stock:
-            label = sysmod.GOODS[name]["key"]
-            if is_secret:
-                label += " |Y[SECRET MENU]|n"
-            lines.append("  %-34s %s" % (label, sysmod.coin_text(price)))
-        if not stock:
-            lines.append("  Nothing today.")
-        lines.append("")
+            lines.append("|R(Chaos: wild price swings!)|n")
+        rows = SE.stock_rows(merchant, caller)
+        lines.append("%s sells:" % merchant.key)
+        lines.extend(SE.format_list(rows))
+        lines.append("|cCyan|n = magic item.")
+        lines.append("Buy: buy <#> or buy <item>")
+        lines.append("Stats: inspect <#>")
         if merchant.db.buys:
-            lines.append("%s also buys spare goods and gear. Type sell <item>." % merchant.key)
-        lines.append("Buy with buy <item>. You carry %s." % sysmod.coin_text(sysmod.silver(caller)))
+            lines.append("Sell: sell <item> or sell all")
+        lines.append("You carry %s." % SE.gold_text(SE.purse(caller)))
         caller.msg("\n".join(lines))
 
 
@@ -345,6 +337,7 @@ class CmdBuy(Command):
 
     Usage:
       buy <item>
+      buy <#>
     """
 
     key = "buy"
@@ -357,24 +350,44 @@ class CmdBuy(Command):
         merchant = _merchant_or_hint(caller, "trade")
         if not merchant:
             return
+        from world import shop_economy as SE
+
         text = self.args.strip()
         if not text:
             caller.msg("Buy what? Type list to see what %s sells." % merchant.key)
             return
-        name, price = _match_stock(merchant, text, caller)
-        if name is None:
-            caller.msg("%s does not sell '%s'. Type list to see the goods for sale." % (merchant.key, text))
+        rows = SE.stock_rows(merchant, caller)
+        row = SE.find_row(rows, text)
+        if row is None:
+            caller.msg("%s does not sell '%s'. Type list to see the goods." % (merchant.key, text))
             return
-        have = sysmod.silver(caller)
+        if int(row["qty"]) <= 0:
+            caller.msg("%s is sold out of %s right now." % (merchant.key, row["label"]))
+            return
+        price = int(row["price"])
+        have = SE.purse(caller)
         if have < price:
-            caller.msg("%s costs %s, but you carry only %s." % (sysmod.GOODS[name]["key"], sysmod.coin_text(price), sysmod.coin_text(have)))
+            caller.msg("%s costs %s, but you carry only %s." % (
+                row["label"], SE.gold_text(price), SE.gold_text(have)))
             return
-        obj = sysmod.spawn_good(name, caller)
-        sysmod.add_silver(caller, -price)
+        obj = SE.spawn_row(merchant, row, caller)
+        SE.add_purse(caller, -price)
         caller.msg("You buy %s from %s for %s. You now carry %s." % (
-            obj.key, merchant.key, sysmod.coin_text(price), sysmod.coin_text(sysmod.silver(caller))))
+            obj.key, merchant.key, SE.gold_text(price), SE.gold_text(SE.purse(caller))))
         if caller.location:
             caller.location.msg_contents("%s buys %s from %s." % (caller.key, obj.key, merchant.key), exclude=[caller])
+        SE.maybe_passive_haggle(caller)
+
+
+def _sell_one(caller, merchant, item):
+    """Sell one item. Returns gold paid."""
+    from world import shop_economy as SE
+
+    price = SE.sell_price(caller, SE.base_value(item))
+    SE.add_buyback(merchant, item)
+    item.delete()
+    SE.add_purse(caller, price)
+    return price
 
 
 class CmdSell(Command):
@@ -383,6 +396,10 @@ class CmdSell(Command):
 
     Usage:
       sell <item>
+      sell all
+
+    sell all sells every carried item that is not kept, worn or wielded.
+    Anything you sell stays in the shop's stock so you can buy it back.
     """
 
     key = "sell"
@@ -392,22 +409,78 @@ class CmdSell(Command):
     def func(self):
         _ready()
         caller = self.caller
-        merchant = _merchant_or_hint(caller, "trade")
+        from world import sisong
+
+        buyer = sisong.sisong_here(caller)
+        merchant = buyer or _merchant_or_hint(caller, "trade")
         if not merchant:
             return
+        from world import shop_economy as SE
+
         if not merchant.db.buys:
             caller.msg("%s does not buy goods." % merchant.key)
             return
         text = self.args.strip()
         if not text:
-            caller.msg("Sell what? Name an item you carry, for example: sell herbs")
+            caller.msg("Sell what? Name an item you carry, or type sell all.")
+            return
+        if text.lower() in ("all", "everything"):
+            sold = []
+            kept = equipped = 0
+            total = 0
+            last_part = None
+            for item in list(caller.contents):
+                if buyer is not None and not sisong.is_beast_part(item):
+                    continue
+                reason = SE.sellable_reason(item)
+                if reason == "kept":
+                    kept += 1
+                    continue
+                if reason == "equipped":
+                    equipped += 1
+                    continue
+                if reason:
+                    continue
+                name = item.key
+                total += _sell_one(caller, merchant, item)
+                sold.append(name)
+                last_part = name
+                if buyer is not None:
+                    caller.db.sold_to_sisong = True
+            if not sold:
+                if buyer is not None:
+                    caller.msg("You have no beast parts to sell. Kept parts stay with you. Sisong only buys beast parts.")
+                else:
+                    caller.msg("You have nothing to sell. Kept, worn and wielded items stay with you.")
+                return
+            counts = []
+            for name in sold:
+                for c in counts:
+                    if c[0] == name:
+                        c[1] += 1
+                        break
+                else:
+                    counts.append([name, 1])
+            summary = ", ".join(n if k == 1 else "%s x%d" % (n, k) for n, k in counts)
+            lines = ["You sell %s to %s." % (summary, merchant.key),
+                     "You earn %s and now carry %s." % (SE.gold_text(total), SE.gold_text(SE.purse(caller)))]
+            notes = []
+            if kept:
+                notes.append("%d kept" % kept)
+            if equipped:
+                notes.append("%d worn or wielded" % equipped)
+            if notes:
+                lines.append("You held on to %s item%s." % (" and ".join(notes), "" if (kept + equipped) == 1 else "s"))
+            caller.msg("\n".join(lines))
+            if buyer is not None and last_part:
+                caller.msg(sisong.buy_remark(last_part, total))
+            SE.maybe_passive_haggle(caller)
             return
         item = caller.search(text, location=caller, quiet=True)
         if not item:
             caller.msg("You are not carrying '%s'." % text)
             return
         if len(item) > 1:
-            # prefer an item that is not worn, wielded or kept
             free = [o for o in item if not (getattr(o, "is_equipped", False) or getattr(o, "is_kept", False))]
             item = free or list(item)
         item = item[0]
@@ -417,38 +490,39 @@ class CmdSell(Command):
         if getattr(item, "is_kept", False):
             caller.msg("%s is marked as kept. Type unkeep %s first if you really want to sell it." % (item.key, item.key))
             return
-        if item.destination is not None or item.is_typeclass("typeclasses.cityfolk.CityNPC", exact=False):
+        if SE.sellable_reason(item) is not None:
             caller.msg("You cannot sell that.")
             return
-        price = sysmod.sell_value(item)
-        try:
-            from world import stat_engine
-
-            price = stat_engine.sell_price(caller, price)
-        except Exception:
-            pass
+        if buyer is not None and not sisong.is_beast_part(item):
+            caller.msg('Sisong glances at %s. "I only buy beast parts. The General Store buys everything else."' % item.key)
+            return
         name = item.key
-        item.delete()
-        sysmod.add_silver(caller, price)
+        price = _sell_one(caller, merchant, item)
         caller.msg("You sell %s to %s for %s. You now carry %s." % (
-            name, merchant.key, sysmod.coin_text(price), sysmod.coin_text(sysmod.silver(caller))))
+            name, merchant.key, SE.gold_text(price), SE.gold_text(SE.purse(caller))))
+        if buyer is not None:
+            caller.db.sold_to_sisong = True
+            caller.msg(sisong.buy_remark(name, price))
+        SE.maybe_passive_haggle(caller)
 
 
 class CmdPurse(Command):
     """
-    See how much silver you carry.
+    See how much gold you carry.
 
     Usage:
       purse
     """
 
     key = "purse"
-    aliases = ["coins", "silver", "money"]
+    aliases = ["coins", "silver", "money", "gold"]
     locks = "cmd:all()"
     help_category = "Trade"
 
     def func(self):
-        self.caller.msg("Your purse holds %s." % sysmod.coin_text(sysmod.silver(self.caller)))
+        from world import shop_economy as SE
+
+        self.caller.msg("Your purse holds %s." % SE.gold_text(SE.purse(self.caller)))
 
 
 # ---------------------------------------------------------------------------
@@ -477,7 +551,9 @@ class CmdTraits(Command):
                 lines.append("  %-10s %s / %s" % (trait.name, int(trait.current), int(trait.max)))
             except Exception:
                 lines.append("  %-10s %s" % (trait.name, trait.value))
-        lines.append("  %-10s %s" % ("Silver", sysmod.silver(caller)))
+        from world import shop_economy as SE
+
+        lines.append("  %-10s %s" % ("Gold", SE.purse(caller)))
         caller.msg("\n".join(lines))
 
 
@@ -663,6 +739,159 @@ class CmdAsk(Command):
             caller.msg("%s does not answer." % npc.key)
 
 
+
+def shop_inspect_text(caller, text):
+    """Inspect text for a numbered or named shop item, or None if not in a shop."""
+    from world import evennia_systems as sysmod
+    from world import jeweler
+    from world import shop_economy as SE
+
+    merchants = sysmod.merchants_here(caller)
+    if not merchants:
+        return None
+    merchant = merchants[0]
+    rows = SE.stock_rows(merchant, caller)
+    row = SE.find_row(rows, text)
+    if row is None:
+        return "%s does not sell '%s'. Type list to see the goods." % (merchant.key, text)
+    number = rows.index(row) + 1
+    return jeweler.inspect_text(merchant, row, number)
+
+
+def try_shop_number_inspect(caller, args):
+    """True if args is a shop list number and the inspect text was shown."""
+    text = (args or "").strip().lower()
+    if text.startswith("at "):
+        text = text[3:].strip()
+    if not text.isdigit():
+        return False
+    out = shop_inspect_text(caller, text)
+    if out is None:
+        return False
+    caller.msg(out)
+    return True
+
+
+class CmdInspect(Command):
+    """
+    Inspect a shop item before you buy it.
+
+    Usage:
+      inspect <#>
+      inspect <item>
+
+    Shows the item type, wear slot (or Passive Inventory Charm), stat
+    bonuses, magic effects, weight in kg and the price you would pay.
+    In a shop, look <#> and la <#> show the same details.
+    """
+
+    key = "inspect"
+    aliases = ["appraise"]
+    locks = "cmd:all()"
+    help_category = "Trade"
+
+    def func(self):
+        _ready()
+        caller = self.caller
+        text = self.args.strip()
+        if not text:
+            caller.msg("Inspect what? Type inspect <#> with a number from list.")
+            return
+        out = shop_inspect_text(caller, text)
+        if out is None:
+            item = caller.search(text, quiet=True)
+            if item:
+                item = item[0]
+                try:
+                    caller.msg(caller.at_look(item))
+                except Exception:
+                    caller.msg(item.return_appearance(caller))
+                return
+            caller.msg("There is no merchant here. Stand in a shop and type inspect <#>.")
+            return
+        caller.msg(out)
+
+
+class CmdForge(Command):
+    """
+    Have the Jeweler forge a gem into jewelry for gold.
+
+    Usage:
+      forge <gem> <ring|necklace|amulet|charm>
+      forge <ring|necklace|amulet|charm> <gem>
+
+    Examples:
+      forge amethyst ring
+      forge ruby amulet
+      forge sapphire necklace
+      forge emerald charm
+
+    Uses Evennia's crafting recipes. The gem is taken from your inventory
+    and Daphne charges gold for the work. Type recipes at the Jeweler to
+    see every gem, fee and bonus.
+    """
+
+    key = "forge"
+    locks = "cmd:all()"
+    help_category = "Crafting"
+
+    def func(self):
+        _ready()
+        from evennia.contrib.game_systems.crafting.crafting import craft
+        from world import jeweler
+
+        caller = self.caller
+        name = jeweler.parse_forge(self.args)
+        if not name:
+            caller.msg("Forge what? For example: forge amethyst ring. Type recipes at the Jeweler to see the gems.")
+            return
+        if jeweler.jeweler_here(caller) is None:
+            caller.msg("Only the Jeweler can forge gems. Go to Daphne in the Illium Jeweler.")
+            return
+        cls = _recipe_class(name)
+        if cls is None:
+            caller.msg("Daphne does not know how to forge '%s'." % name)
+            return
+        carried = list(caller.contents)
+        room_objs = [o for o in caller.location.contents if o != caller]
+        chosen = []
+        bench = next((o for o in room_objs + carried if o.tags.has("jeweler_bench", category="crafting_tool")), None)
+        if bench is None:
+            caller.msg("The jeweler's bench is not here.")
+            return
+        chosen.append(bench)
+        gem = next((o for o in carried if o.tags.has(cls.gem, category="crafting_material")), None)
+        if gem is None:
+            caller.msg("You need %s %s to forge %s." % ("an" if cls.gem[0] in "aeiou" else "a", cls.gem, name))
+            return
+        chosen.append(gem)
+        craft(caller, cls.name, *chosen)
+
+
+class CmdCharms(Command):
+    """
+    See the passive charms you carry and which ones are active.
+
+    Usage:
+      charms
+
+    Charms give their bonuses while they sit in your inventory. At most 5
+    charms are active at once. Kept charms count first, then the highest
+    tier (relic, grand, small).
+    """
+
+    key = "charms"
+    aliases = ["charm"]
+    locks = "cmd:all()"
+    help_category = "Equipment"
+
+    def func(self):
+        from world import jeweler
+
+        caller = self.caller
+        jeweler.sync_charm_pools(caller)
+        caller.msg(jeweler.charms_text(caller))
+
 class CmdReddragonMail(CmdMailCharacter):
     """
     Send and read letters between characters.
@@ -688,9 +917,36 @@ class CmdBarterOnly(barter.CmdTrade):
     aliases = []
 
 
+class CmdValue(Command):
+    """
+    Ask Sisong what she would pay for a beast part you carry.
+
+    Usage:
+      value <part>
+
+    Sisong, Gnosis's sister in the Newbie Guild Entrance, buys beast
+    parts such as rat tails, pelts, fangs and whiskers.
+    """
+
+    key = "value"
+    aliases = ["appraise part"]
+    locks = "cmd:all()"
+    help_category = "Trade"
+
+    def func(self):
+        from world import sisong
+
+        caller = self.caller
+        if sisong.sisong_here(caller) is None:
+            caller.msg("Nobody here values beast parts. Sisong buys them in the Newbie Guild Entrance.")
+            return
+        caller.msg(sisong.value_text(caller, self.args))
+
+
 def system_commands():
     cmds = [
-        CmdRecipes(), CmdList(), CmdBuy(), CmdSell(), CmdPurse(),
+        CmdRecipes(), CmdList(), CmdBuy(), CmdSell(), CmdPurse(), CmdValue(),
+        CmdInspect(), CmdForge(), CmdCharms(),
         CmdTraits(), CmdBless(), CmdBlessings(), CmdAsk(), CmdReddragonMail(),
         CmdBarterOnly(),
     ]

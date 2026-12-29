@@ -4,7 +4,6 @@ Autopilot auto-walk for HOLM.
   autopilot            start walking to rooms you have not visited yet
   autopilot <seconds>  set the pause in each room (default 5) and start
   autopilot reset      forget visited rooms
-  autowalk             same as autopilot
   pp                   pause if walking, resume or start if paused or stopped
 
 Visited rooms are stored on the character in db.visited_rooms. The walker
@@ -140,7 +139,7 @@ class CmdAutopilot(Command):
     """
 
     key = "autopilot"
-    aliases = ["autowalk"]
+    aliases = []
     locks = "cmd:all()"
     help_category = "Movement"
 

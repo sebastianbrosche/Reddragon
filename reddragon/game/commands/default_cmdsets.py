@@ -3,6 +3,7 @@ from evennia.commands.default.syscommands import SystemMultimatch
 
 from commands.aliases import CmdCommandAlias, CmdUncommand
 from commands.autowalk import CmdAutopilot, CmdPausePilot
+from commands.traveler_autowalk import CmdTravelerAutowalk
 from commands.equipment import (
     CmdDrop,
     CmdEquipment,
@@ -84,6 +85,7 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         self.add(CmdUncommand())
         self.add(CmdAutopilot())
         self.add(CmdPausePilot())
+        self.add(CmdTravelerAutowalk())
         self.add(CmdMap())
         self.add(CmdSyncIllium())
         self.add(CmdReddragonNoMatch())

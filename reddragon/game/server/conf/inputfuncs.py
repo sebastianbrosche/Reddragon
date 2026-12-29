@@ -23,4 +23,16 @@ def text(session, *args, **kwargs):
                 live_log.log_command(puppet, raw)
     except Exception:
         pass
+    try:
+        raw = args[0] if args else None
+        if isinstance(raw, str):
+            puppet = getattr(session, "puppet", None)
+            if puppet is not None:
+                from world import traveler_autowalk
+
+                traveler_autowalk.note_player_input(puppet, raw)
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     return _default_text(session, *args, **kwargs)

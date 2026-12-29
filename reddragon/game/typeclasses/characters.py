@@ -130,6 +130,13 @@ class Character(DefaultCharacter):
                     return last_res
                 finally:
                     self.ndb._alias_depth = 0
+        try:
+            if isinstance(raw_string, str):
+                from world import traveler_autowalk
+
+                traveler_autowalk.note_manual_command(self, raw_string)
+        except Exception:
+            pass
         result = super().execute_cmd(raw_string=raw_string, session=session, **kwargs)
         try:
             from world import onboarding_hints
@@ -216,6 +223,12 @@ class Character(DefaultCharacter):
         from commands.autowalk import mark_visited
 
         mark_visited(self)
+        try:
+            from world import traveler_autowalk
+
+            traveler_autowalk.note_hand_visit(self)
+        except Exception:
+            pass
         try:
             from world import player_stats
 
@@ -375,6 +388,13 @@ class Character(DefaultCharacter):
 
         if not self.sessions.count():
             stop_autopilot(self)
+            try:
+                from world import traveler_autowalk
+
+                if traveler_autowalk.is_active(self):
+                    traveler_autowalk.stop(self, "logout", tell=False)
+            except Exception:
+                pass
             try:
                 from world import player_stats
 

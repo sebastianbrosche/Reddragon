@@ -1856,6 +1856,14 @@ def monster_died(char, target, keep_engaged=False):
             xp = max(1, int(round(xp * r_mult)))
     except Exception:
         pass
+    try:
+        from world import traveler_autowalk
+
+        if traveler_autowalk.is_active(char):
+            xp = max(1, int(round(xp * traveler_autowalk.XP_MULT)))
+            traveler_autowalk.note_kill(char, xp)
+    except Exception:
+        pass
     char.db.xp = int(char.db.xp) + xp
     try:
         from world import player_stats

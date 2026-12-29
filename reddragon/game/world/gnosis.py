@@ -1152,7 +1152,8 @@ _load_expanded_gnosis_maps()
 AREAS_BY_ID = {a["id"]: a for a in NEWBIE_AREAS}
 _NEWBIE_RESPAWN_DUE = {}
 _ROOM_LAST_IDLE_EMOTE = {}
-IDLE_EMOTE_INTERVAL = 60.0
+_ROOM_LAST_IDLE_OCCUPANTS = {}
+IDLE_EMOTE_INTERVAL = 20.0
 _NEWBIE_RESPAWN_CALLS = {}
 NEWBIE_RESPAWN_SECONDS = 60.0
 
@@ -1410,6 +1411,11 @@ def newbie_idle_emote_tick(now=None, force=False, rng=None):
             continue
         if not _room_has_player(room):
             continue
+        # One idle emote per arrival: the room stays quiet until the set of
+        # players in it changes. Ambient chatter is flavor, not a feed.
+        occ = frozenset(o.id for o in room.contents if getattr(o, "has_account", False))
+        if not force and _ROOM_LAST_IDLE_OCCUPANTS.get(room.id) == occ:
+            continue
         last = _ROOM_LAST_IDLE_EMOTE.get(room.id, 0.0)
         if not force and (now - last) < IDLE_EMOTE_INTERVAL:
             continue
@@ -1426,6 +1432,7 @@ def newbie_idle_emote_tick(now=None, force=False, rng=None):
         line = format_idle_emote(mon, rng=rng)
         room.msg_contents(line, exclude=[mon])
         _ROOM_LAST_IDLE_EMOTE[room.id] = now
+        _ROOM_LAST_IDLE_OCCUPANTS[room.id] = occ
         emitted += 1
     return emitted
 

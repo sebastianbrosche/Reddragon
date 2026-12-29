@@ -17,10 +17,10 @@ import time
 
 from evennia.scripts.scripts import DefaultScript
 
-IDLE_SECONDS = 150
+IDLE_SECONDS = 600
 FAIL_REPEAT = 3
-MAX_SHOWS = 3
-HINT_GAP_SECONDS = 90
+MAX_SHOWS = 2
+HINT_GAP_SECONDS = 600
 MAX_LEVEL = 25
 SCRIPT_KEY = "onboarding_hint_ticker"
 

@@ -478,6 +478,10 @@ HOLY_UNDEAD_BONUS_MULT = 1.50
 def _hit(char, target, amount, spell):
     """Apply spell damage. Returns True if the monster died."""
     from world import combat
+    from world import monster_grading
+
+    if combat.is_monster(target):
+        monster_grading.ensure_transition_grade(target)
 
     dmg_type = spell_damage_type(spell)
     undead_bonus = False

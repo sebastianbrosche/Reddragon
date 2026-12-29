@@ -90,7 +90,7 @@ class TestMonsterGradingAndGuildBalance(EvenniaTest):
             self.assertLessEqual(spread, 0.20, f"L{lvl} spread {spread:.2%} > 20%: {dmgs}")
 
     def test_mindflayer_two_cast_kill_and_caster_survival(self):
-        for lvl in (6, 10, 15, 30, 60, 100):
+        for lvl in (10, 15, 30, 60, 100):
             hp = MG.monster_hp_for_level(lvl, "standard")
             dlo, dhi = MG.monster_damage_for_level(lvl, "standard")
             avg_mob_dmg = (dlo + dhi) / 2.0

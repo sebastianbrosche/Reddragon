@@ -291,6 +291,14 @@ def armor_reduction(char):
 
 
 def player_damage_range(char):
+    """Return (low, high) melee damage per swing, including graded martial scaling."""
+    low, high = _base_player_damage_range(char)
+    from world import monster_grading
+
+    return monster_grading.graded_martial_range(char, low, high)
+
+
+def _base_player_damage_range(char):
     """Return (low, high) melee damage per swing.
 
     Bare-handed untrained fighters scale modestly by level, racial STR, and
@@ -794,6 +802,10 @@ def is_clumsy_swarm_mob(mob):
 
 
 def start_combat(char, target, announce=True):
+    if is_monster(target):
+        from world import monster_grading
+
+        monster_grading.ensure_transition_grade(target)
     try:
         from world import hell_overhaul
 
@@ -1393,6 +1405,9 @@ def _player_attacks(char, target, s, room_out=None):
 
 
 def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed=None):
+    from world import monster_grading
+
+    monster_grading.ensure_transition_grade(target)
     lines = []
     hits = 0
     low, high = int(target.db.dmg_min or 1), int(target.db.dmg_max or 2)

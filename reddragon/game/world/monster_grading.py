@@ -188,19 +188,63 @@ def monster_hp_for_level(level: int, surge: str = "standard") -> int:
     return max(8, int(round(base * mult)))
 
 
+def _standard_damage(lvl: int) -> Tuple[int, int]:
+    avg = caster_baseline_hp(lvl) / 3.5
+    lo = max(1, int(round(avg * 0.85)))
+    hi = max(lo + 1, int(round(avg * 1.15)))
+    return lo, hi
+
+
 def monster_damage_for_level(level: int, surge: str = "standard") -> Tuple[int, int]:
     """Fair same-level monster damage: casters survive 3 to 4 rounds (3.5 avg)."""
     lvl = max(1, int(level or 1))
     if lvl in STARTER_DMG:
         lo, hi = STARTER_DMG[lvl]
+    elif 6 <= lvl <= 9:
+        # Climb gradually from the gentle Level 5 damage to the Level 10 damage.
+        start_lo, start_hi = STARTER_DMG[5]
+        end_lo, end_hi = _standard_damage(10)
+        # A gentler first step keeps Level 6 safe for fresh players with starter gear.
+        step = ((lvl - 5) / 5.0) ** 1.35
+        lo = int(round(start_lo + (end_lo - start_lo) * step))
+        hi = int(round(start_hi + (end_hi - start_hi) * step))
     else:
-        avg = caster_baseline_hp(lvl) / 3.5
-        lo = max(1, int(round(avg * 0.85)))
-        hi = max(lo + 1, int(round(avg * 1.15)))
+        lo, hi = _standard_damage(lvl)
     mult = float(SURGE_TIERS.get(surge, SURGE_TIERS["standard"])["dmg_mult"])
     lo = max(1, int(round(lo * mult)))
     hi = max(lo + 1, int(round(hi * mult)))
     return lo, hi
+
+
+MARTIAL_GUILDS = {
+    "Ironbound", "Ashen Fist", "Nightblade", "Skinchanger", "Sylvan Warden",
+    "Gilded Troupe", "Paladin", "warrior", "rogue",
+}
+
+
+def graded_martial_range(char, low: int, high: int) -> Tuple[int, int]:
+    """Scale martial guild swings from Level 6 to match the graded monster HP."""
+    lvl = max(1, int(char.db.level or 1))
+    if lvl < 6:
+        return low, high
+    guild = str(char.db.char_class or "Adventurer")
+    if guild not in MARTIAL_GUILDS:
+        return low, high
+    hp = monster_hp_for_level(lvl, "standard")
+    bonus = 0
+    armed = False
+    for obj in char.contents:
+        if getattr(obj.db, "wielded", False):
+            armed = True
+            try:
+                bonus += max(1, int(obj.db.damage_bonus or 0))
+            except (TypeError, ValueError):
+                bonus += 1
+    weapon_mult = 1.0 + min(0.30, max(0, bonus - 2) * 0.03)
+    if not armed:
+        weapon_mult = 0.65
+    avg = hp * 0.38 * weapon_mult
+    return max(low, int(round(avg * 0.82))), max(high, int(round(avg * 1.18)))
 
 
 # ---------------------------------------------------------------------------
@@ -468,14 +512,39 @@ def grade_monster(mob, area_id: Optional[str] = None, preserve_newbie_l1_5: bool
     if tag == FAVOR_CASTER:
         lo = max(1, int(round(lo * 1.10)))
         hi = max(lo + 1, int(round(hi * 1.10)))
+    old_max = int(mob.db.max_hp or 0)
+    old_hp = mob.db.hp
+    new_hp = hp
+    if 6 <= lvl <= 9 and old_hp is not None and old_max > 0 and int(old_hp) < old_max:
+        # Keep an injured transition monster injured across a reload.
+        new_hp = max(1, int(round(hp * int(old_hp) / float(old_max)))) if int(old_hp) > 0 else 0
     mob.db.xp_reward = xp
     mob.db.max_hp = hp
-    mob.db.hp = hp
+    mob.db.hp = new_hp
     mob.db.damage_min = lo
     mob.db.damage_max = hi
     mob.db.dmg_min = lo
     mob.db.dmg_max = hi
+    if 6 <= lvl <= 9:
+        mob.db.transition_graded_level = lvl
+        mob.db.transition_graded_stats = [lvl, hp, lo, hi]
     return {"level": lvl, "xp": xp, "hp": hp, "dmg": (lo, hi), "surge": surge, "tag": tag}
+
+
+def ensure_transition_grade(mob) -> None:
+    """Grade freshly spawned or evolved Level 6 to 9 monsters before they fight."""
+    if mob is None or not hasattr(mob, "db"):
+        return
+    lvl = int(mob.db.level or 1)
+    if not 6 <= lvl <= 9 or mob.db.city_guard:
+        return
+    saved = mob.db.transition_graded_stats
+    current = [lvl, int(mob.db.max_hp or 0), int(mob.db.dmg_min or 0), int(mob.db.dmg_max or 0)]
+    if saved and list(saved) == current:
+        return
+    if mob.db.hp is not None and int(mob.db.hp) <= 0:
+        return
+    grade_monster(mob)
 
 
 def sync_all_monsters() -> dict:

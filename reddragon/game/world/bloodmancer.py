@@ -615,6 +615,8 @@ def apply_tether_redirect(char, incoming_dmg):
     redirected = max(1, int(round(incoming_dmg * 0.25)))
     reduced = max(1, incoming_dmg - redirected)
     target.db.hp = max(0, int(target.db.hp or 0) - redirected)
+    from world import scuffles
+    scuffles.record_player_wound(char, target, "blood")
     # Small leech heal
     char.db.hp = min(int(char.db.max_hp or 50), int(char.db.hp or 0) + max(1, redirected // 2))
     return reduced, "|rYour Crimson Tether shifts %d damage onto %s!|n" % (redirected, target.key)
@@ -634,6 +636,8 @@ def hemorrhage(char, target):
     target.db.hemorrhage_until = time.time() + 45.0
     dmg = max(2, int(round((5 + stacks * 2) * _spell_power_mult(char))))
     target.db.hp = max(0, int(target.db.hp or 0) - dmg)
+    from world import scuffles
+    scuffles.record_player_wound(char, target, "blood")
     from world import combat_prose
     if combat_prose.is_stompable_roach(target):
         return True, combat_prose.format_roach_stomp_hit(target, dmg)
@@ -685,6 +689,8 @@ def blood_boil(char):
         base = random.randint(10, 16) + stacks * 6
         dmg = max(4, int(round(base * mult)))
         mob.db.hp = max(0, int(mob.db.hp or 0) - dmg)
+        from world import scuffles
+        scuffles.record_player_wound(char, mob, "blood")
         extra = " (detonated Hemorrhage x%d!)" % stacks if stacks else ""
         if combat_prose.is_stompable_roach(mob):
             lines.append(combat_prose.format_roach_stomp_hit(mob, dmg))
@@ -729,6 +735,8 @@ def arterial_lance(char, target):
     missing_scale = 1.0 + max(c_miss, t_miss) * 0.85
     dmg = max(5, int(round(random.randint(10, 15) * missing_scale * _spell_power_mult(char))))
     target.db.hp = max(0, int(target.db.hp or 0) - dmg)
+    from world import scuffles
+    scuffles.record_player_wound(char, target, "blood")
     from world import combat_prose
     if combat_prose.is_stompable_roach(target):
         return True, combat_prose.format_roach_stomp_hit(target, dmg), dmg
@@ -774,6 +782,8 @@ def _exsanguinate(char, target):
     base = random.randint(24, 34) if execute_ready else random.randint(8, 13)
     dmg = max(5, int(round(base * _spell_power_mult(char))))
     target.db.hp = max(0, hp - dmg)
+    from world import scuffles
+    scuffles.record_player_wound(char, target, "blood")
 
     vial = None
     if target.db.hp <= 0:

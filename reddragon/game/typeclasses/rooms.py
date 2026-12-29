@@ -248,12 +248,14 @@ def format_grouped_characters(objs, looker, colored):
         if _is_monster(obj):
             disp = obj.get_display_name(looker)
             aggro = _is_aggro_monster(obj)
-            gkey = (disp.lower(), aggro)
+            from world.scuffles import condition_word
+            wound = condition_word(obj)
+            gkey = (disp.lower(), aggro, wound)
             if gkey in m_index:
                 monster_groups[m_index[gkey]]["count"] += 1
             else:
                 m_index[gkey] = len(monster_groups)
-                monster_groups.append({"obj": obj, "name": disp, "aggro": aggro, "count": 1})
+                monster_groups.append({"obj": obj, "name": disp, "aggro": aggro, "count": 1, "wound": wound})
         else:
             lines.append(_color_character_line(obj, looker, colored))
     for grp in monster_groups:
@@ -277,6 +279,8 @@ def format_grouped_characters(objs, looker, colored):
                 lines.append("%s %s" % (_c("|g", word, True), _c("|Y", plural, True)))
             else:
                 lines.append("%s %s" % (_c("|g", word, True), _c("|g", plural, True)))
+        if grp.get("wound"):
+            lines[-1] += " (%s)" % grp["wound"]
     return lines
 
 

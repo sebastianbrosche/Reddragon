@@ -515,6 +515,8 @@ def _hit(char, target, amount, spell):
         pass
     amount, res_pct = combat.apply_darwin_resistance(target, amount, dmg_type)
     target.db.hp = int(target.db.hp or 0) - amount
+    from world import scuffles
+    scuffles.record_player_wound(char, target, dmg_type)
     msg = _damage_line(char, target, amount, spell)
     if undead_bonus:
         msg += " Holy light sears the undead!"

@@ -29,6 +29,32 @@ BITE_LINES = (
     "{d} lunges at {t}. Its table manners are poor.",
 )
 
+BITE_SOFT = (
+    "{d} nibbles at {t}.",
+    "{d} scratches {t} with a paw.",
+    "{d} gives {t} a half-hearted nip.",
+    "{d} gums {t}. It counts, technically.",
+    "{d} paws at {t}.",
+    "{d} nips {t} on the way past.",
+    "{d} grazes {t} with its teeth.",
+    "{d} tugs at {t} and lets go.",
+    "{d} snaps at {t} and barely connects.",
+    "{d} gives {t} a quick, polite nibble.",
+)
+
+BITE_HARD = (
+    "{d} sinks its teeth deep into {t}.",
+    "{d} bites down hard on {t} and shakes.",
+    "{d} savages {t}.",
+    "{d} clamps its jaws on {t} and will not let go.",
+    "{d} tears into {t} like a starving wolf.",
+    "{d} mauls {t}. Good dog. Terrifying dog.",
+    "{d} rips into {t} with a deep growl.",
+    "{d} bites {t} hard enough to hear it.",
+    "{d} goes for the throat. {T} regrets everything.",
+    "{d} crunches into {t}. Something gives way.",
+)
+
 SWALLOW_LINES = (
     "{d} swallows {t} whole. It burps. Your fight is over.",
     "{d} eats your enemy. Rude, but effective.",
@@ -187,6 +213,18 @@ def is_swallowable(target):
     return False
 
 
+def bite_range(dog):
+    from world.monster_grading import monster_damage_for_level, monster_hit_cap
+    lvl = dog_level(dog)
+    if lvl <= 1:
+        low, high = 1, 2
+    else:
+        low, high = monster_damage_for_level(lvl)
+    high = min(high, monster_hit_cap(lvl))
+    low = max(1, min(low, high))
+    return low, high
+
+
 def bite_damage(dog, rng=None):
     from world.monster_grading import monster_damage_for_level, monster_hit_cap
 
@@ -293,22 +331,17 @@ def combat_assist(char, rng=None):
         return "swallow"
 
     hp = int(target.db.hp or 0)
-    dmg = min(hp, bite_damage(dog, rng))
+    raw = bite_damage(dog, rng)
+    dmg = min(hp, raw)
     target.db.hp = hp - dmg
-    pct = int(round(100.0 * dmg / combat._pct_max(target, dmg)))
-    part = anatomy.pick_body_part(target, rng=rng)
-    line = ""
-    if part:
-        possessive = combat_prose.possessive(t)
-        variants = (
-            "%s lunges in and bites %s %s." % (d, possessive, part),
-            "%s darts in and nips %s %s." % (d, possessive, part),
-        )
-        if rng.random() < 0.5:
-            line = rng.choice(variants)
-    if not line:
-        line = rng.choice(BITE_LINES).format(d=d, t=t, p="")
-    char.msg("\n".join(wrap_plain(line + " (%d dmg, %d%%)" % (dmg, pct), 38)))
+    # Sebastian 29 Dec: no numbers for the dog, the verb shows how hard it hit.
+    low, high = bite_range(dog)
+    frac = 0.0 if high <= low else (raw - low) / float(high - low)
+    pool = BITE_SOFT if frac < 0.34 else (BITE_LINES if frac < 0.8 else BITE_HARD)
+    if high <= low:
+        pool = BITE_LINES
+    line = rng.choice(pool).format(d=d, t=t, T=cap_t, p="")
+    char.msg("\n".join(wrap_plain(line, 38)))
     char.location.msg_contents(line, exclude=[char])
     if int(target.db.hp or 0) <= 0:
         combat.monster_died(char, target)

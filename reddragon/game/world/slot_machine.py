@@ -224,10 +224,10 @@ def spin_wheels(char, rng=None):
 
     if not complete:
         # 35% gear: seven pieces take about 20 pulls on average.
-        gear, magic, pair, triple = 34, 1, 38, 14
+        gear, magic, pair, triple = 34, 1, 38, 2
     else:
         # Keep the finished machine from becoming an endless source of gold.
-        gear, magic, pair, triple = 12, 2, 35, 6
+        gear, magic, pair, triple = 12, 2, 35, 1
 
     entry = None
     tier = 0
@@ -410,11 +410,11 @@ def _finish(char, state):
             gold = 10
             label = "Two coins"
         else:
-            gold = 30
+            gold = 300
             label = "Three coins"
         shop_economy.add_purse(char, gold)
         _say(char, _verdict(char, WIN_LINES, rng))
-        _say(char, "%s: you get back %d gold." % (label, gold))
+        _say(char, ("%s: you get back %d gold." if gold <= 10 else "%s: you win %d gold!") % (label, gold))
     else:
         symbol = wheels[0]
         plural = "Three " + PLURALS[symbol]

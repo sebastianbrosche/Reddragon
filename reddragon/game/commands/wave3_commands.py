@@ -1060,7 +1060,7 @@ class CmdPrestigeSacrifice(Command):
             logger.log_trace()
 
 
-def maybe_moon_crystal_drop(killer, monster, room):
+def maybe_moon_crystal_drop(killer, monster, room, corpse=None):
     """Natural Moon Crystal loot from monsters in level-capped newbie areas."""
     if killer is None or not getattr(killer, "has_account", False):
         return None
@@ -1074,6 +1074,11 @@ def maybe_moon_crystal_drop(killer, monster, room):
         area_max = int(band[1])
     res = NE.roll_newbie_area_moon_crystal_drop(area_max, _level(killer), _prestige(killer))
     if not res["dropped"]:
+        return res
+    if corpse is not None:
+        # Moon Crystals are ordinary loot: they wait in the corpse until you loot it.
+        corpse.db.moon_crystals = int(corpse.db.moon_crystals or 0) + int(res["moon_crystals"])
+        corpse.db.brine_pearls = int(corpse.db.brine_pearls or 0) + int(res["brine_pearls"] or 0)
         return res
     _goods_add(killer, NE.MOON_CRYSTAL, res["moon_crystals"])
     killer.msg("|WA Moon Crystal glints among the remains, and you pick it up.|n")

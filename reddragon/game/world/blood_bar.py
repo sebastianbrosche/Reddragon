@@ -65,7 +65,7 @@ def execute_bloodburn(char):
 
     pct = blood_pct(char)
     if pct < MIN_BURN_PCT:
-        return False, "Your Blood Bar is only at %d%%. Bloodburn needs a full Blood Bar (100%%)." % pct
+        return False, "Your Blood Bar is only at %d%%. It must be full (100%%) to use." % pct
 
     target = char.ndb.combat_target
     if target is None or not combat.is_monster(target) or target.location != char.location:
@@ -109,14 +109,14 @@ def execute_bloodburn(char):
         char.db.best_hit = dmg
 
     msg = (
-        "|R*** BLOOD BURN (%d%%) ***|n\n"
+        "|R*** BLOOD BAR (%d%%) ***|n\n"
         "You ignite your Blood Bar and tear into %s for |Y%d CRITICAL DAMAGE|n!"
         % (pct, target.tier_name(), dmg)
     )
     char.msg(msg)
     if char.location:
         char.location.msg_contents(
-            "%s unleashes a blazing Blood Burn against %s for %d damage!" % (char.key, target.tier_name(), dmg),
+            "%s unleashes a blazing Blood Bar against %s for %d damage!" % (char.key, target.tier_name(), dmg),
             exclude=[char],
         )
 

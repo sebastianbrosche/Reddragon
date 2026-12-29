@@ -147,11 +147,11 @@ PROGRESSIVE_ENTRIES = {
         "tier1": "Summons a cold rain cloud that soaks the room for 90 seconds.",
         "tier2": (
             "Tactical Mechanics: Costs 8 SP. Turns any dry room into wet ground for 90s, dampens Fire "
-            "spells by -25%, and immediately douses active burning or Bloodburn."
+            "spells by -25%, and immediately douses active burning or a Blood Bar blaze."
         ),
         "tier3": (
             "Synergies & Counters: Sets up Lightning Mages for +35% wet-ground arcs anywhere in the world, "
-            "and shuts down enemy fire casters or runaway Bloodburn."
+            "and shuts down enemy fire casters or a runaway Blood Bar."
         ),
         "tier4": (
             "Master Secrets: Because wet_until stays active for the full 90s, you can immediately follow "
@@ -260,7 +260,7 @@ PROGRESSIVE_ENTRIES = {
         ),
     },
     "bloodburn": {
-        "title": "Bloodburn",
+        "title": "Blood Bar",
         "kind": "Skill",
         "usage": "boom  (or: bloodburn, bb)",
         "aliases": ("bb", "blood bar"),
@@ -272,10 +272,10 @@ PROGRESSIVE_ENTRIES = {
         ),
         "tier3": (
             "Synergies & Counters: Watch out for Druid Drenching Squalls: a sudden rain cloud can "
-            "douse active Bloodburn flames into steam!"
+            "douse active Blood Bar flames into steam!"
         ),
         "tier4": (
-            "Master Secrets: Time Bloodburn alongside a Druid's Acid Mist (+20% physical taken by foes) "
+            "Master Secrets: Time your Blood Bar alongside a Druid's Acid Mist (+20% physical taken by foes) "
             "to maximize burst damage during boss burn phases."
         ),
     },

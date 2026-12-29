@@ -130,14 +130,14 @@ HOLM_FAQ = [
     },
     {
         "id": "bloodburn",
-        "title": "Bloodburn (Blood Bar)",
+        "title": "Blood Bar",
         "phrases": [
             "blood burn", "blood bar", "how does bloodburn",
         ],
         "keywords": ["bloodburn", "bloodbar", "blood"],
         "answer": (
-            "Bloodburn lets you channel your Blood Bar for a fierce combat surge at the cost of health.\n"
-            "Type |wboom|n to inspect your Blood Bar or ignite Bloodburn during a fight."
+            "The Blood Bar lets you channel your rage for a fierce combat surge at the cost of health.\n"
+            "Type |wboom|n to inspect your Blood Bar or unleash it during a fight."
         ),
     },
     {

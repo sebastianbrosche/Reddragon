@@ -611,6 +611,18 @@ class CmdLoot(Command):
         for item in list(getattr(obj, "contents", []) or []):
             if item.move_to(caller, quiet=True):
                 self._taken_items.append(item.key)
+        mc = int(obj.db.moon_crystals or 0)
+        bp = int(obj.db.brine_pearls or 0)
+        if mc or bp:
+            from world import newbie_economy as NE
+            if mc:
+                setattr(caller.db, NE.MOON_CRYSTAL, int(getattr(caller.db, NE.MOON_CRYSTAL, 0) or 0) + mc)
+                self._taken_items.append("a Moon Crystal" if mc == 1 else "%d Moon Crystals" % mc)
+            if bp:
+                setattr(caller.db, NE.BRINE_PEARL, int(getattr(caller.db, NE.BRINE_PEARL, 0) or 0) + bp)
+                self._taken_items.append("a brine pearl" if bp == 1 else "%d brine pearls" % bp)
+            obj.db.moon_crystals = 0
+            obj.db.brine_pearls = 0
         bronze = int(obj.db.bronze or 0)
         silver = int(obj.db.silver or 0)
         gold = int(obj.db.gold or 0)

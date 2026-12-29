@@ -43,23 +43,23 @@ MOBS = {
         "sentient": False, "anatomy": "quadruped",
         "desc": "A 25 cm grey kitten with a milk moustache and the nerve of a highwayman.",
     },
-    "gutter_rat": {
-        "key": "gutter rat",
-        "short": "gutter rat",
-        "aliases": ["rat"],
+    "mangy_alley_cat": {
+        "key": "mangy alley cat",
+        "short": "alley cat",
+        "aliases": ["cat", "alley cat"],
         "level": 1, "hp": 20, "dmg_min": 1, "dmg_max": 3, "xp": 123,
-        "attack": "bites", "weight_kg": 0.7,
+        "attack": "scratches", "weight_kg": 4.1,
         "sentient": False, "anatomy": "quadruped",
-        "desc": "A damp 26 cm rat that has learned to live among cats by being extremely quiet and extremely lucky.",
+        "desc": "A thin grey alley cat with half an ear missing, guarding a gutter full of fish heads.",
     },
-    "fish_gull": {
-        "key": "fish market gull",
-        "short": "fish gull",
-        "aliases": ["gull", "seagull", "bird"],
+    "young_lynx": {
+        "key": "tufted young lynx",
+        "short": "young lynx",
+        "aliases": ["lynx", "cat"],
         "level": 2, "hp": 30, "dmg_min": 2, "dmg_max": 4, "xp": 185,
-        "attack": "dives at", "weight_kg": 1.3,
-        "sentient": False, "anatomy": "avian",
-        "desc": "A loud white gull with a stolen sprat in its beak and no intention of sharing.",
+        "attack": "pounces on", "weight_kg": 9.5,
+        "sentient": False, "anatomy": "quadruped",
+        "desc": "A young lynx with black ear tufts, crouched over a stolen sprat and daring anyone to argue.",
     },
     "cellar_mouse_swarm": {
         "key": "bold cellar mouse",
@@ -68,7 +68,7 @@ MOBS = {
         "level": 1, "hp": 16, "dmg_min": 1, "dmg_max": 2, "xp": 120,
         "attack": "nibbles", "weight_kg": 0.2,
         "sentient": False, "anatomy": "quadruped",
-        "desc": "A 10 cm brown mouse that treats the cat quarter as a personal dare.",
+        "desc": "A 10 cm brown mouse, cat prey that keeps slipping out of the mousery shed.",
     },
     "chimney_pigeon": {
         "key": "sooty chimney pigeon",
@@ -77,7 +77,7 @@ MOBS = {
         "level": 1, "hp": 22, "dmg_min": 1, "dmg_max": 3, "xp": 125,
         "attack": "flaps at", "weight_kg": 0.5,
         "sentient": False, "anatomy": "avian",
-        "desc": "A pigeon blackened by chimney soot, strutting along the gutter as if it owns the roof.",
+        "desc": "A pigeon blackened by chimney soot, cat prey that the rooftop cats watch from the eaves.",
     },
     "calico_queen_guard": {
         "key": "calico queen's guard",
@@ -106,14 +106,14 @@ MOBS = {
         "sentient": False, "anatomy": "quadruped",
         "desc": "A confused 65 cm hound that wandered into the cat quarter and has been hissed at ever since.",
     },
-    "attic_spider": {
-        "key": "attic web spider",
-        "short": "attic spider",
-        "aliases": ["spider"],
+    "attic_tom": {
+        "key": "one-eyed attic tom",
+        "short": "attic tom",
+        "aliases": ["tom", "cat"],
         "level": 2, "hp": 32, "dmg_min": 2, "dmg_max": 4, "xp": 185,
-        "attack": "bites", "weight_kg": 1.5,
-        "sentient": False, "anatomy": "arachnid",
-        "desc": "A 20 cm dust-grey spider sitting in the middle of a web strung between old trunks.",
+        "attack": "claws", "weight_kg": 5.5,
+        "sentient": False, "anatomy": "quadruped",
+        "desc": "A heavy black tom with one eye, sprawled across an old trunk and claiming the whole attic.",
     },
     "belfry_owl": {
         "key": "belfry owl",
@@ -122,25 +122,25 @@ MOBS = {
         "level": 3, "hp": 46, "dmg_min": 3, "dmg_max": 5, "xp": 303,
         "attack": "talons", "weight_kg": 2.2,
         "sentient": False, "anatomy": "avian",
-        "desc": "A barn owl with a 90 cm wingspan, glaring from a beam beside a cracked bell.",
+        "desc": "A barn owl with a 90 cm wingspan, a rival hunter glaring down at the cats from a beam beside the bell.",
     },
-    "garden_adder": {
-        "key": "sunning garden snake",
-        "short": "garden snake",
-        "aliases": ["snake", "adder"],
+    "catnip_tom": {
+        "key": "catnip-drunk tom",
+        "short": "catnip tom",
+        "aliases": ["tom", "cat"],
         "level": 2, "hp": 30, "dmg_min": 2, "dmg_max": 4, "xp": 185,
-        "attack": "strikes", "weight_kg": 1.2,
-        "sentient": False, "anatomy": "serpent",
-        "desc": "A 90 cm green snake stretched across a warm garden stone, annoyed that the cats ignore it.",
+        "attack": "swats", "weight_kg": 5.0,
+        "sentient": False, "anatomy": "quadruped",
+        "desc": "A fat ginger tom rolling in the catnip, purring loudly and swatting at anything that blocks the sun.",
     },
-    "cream_slime": {
-        "key": "soured cream blob",
-        "short": "cream blob",
-        "aliases": ["blob", "cream", "slime"],
+    "pantry_cat": {
+        "key": "cream-stealing pantry cat",
+        "short": "pantry cat",
+        "aliases": ["cat", "pantry cat"],
         "level": 2, "hp": 36, "dmg_min": 2, "dmg_max": 4, "xp": 185,
-        "attack": "splats", "weight_kg": 7.0,
-        "sentient": False, "anatomy": "amorphous",
-        "desc": "A wobbling puddle of soured cream that has decided to become a creature out of spite.",
+        "attack": "claws", "weight_kg": 6.4,
+        "sentient": False, "anatomy": "quadruped",
+        "desc": "A plump white cat with cream on its whiskers, sitting between you and the last full milk pan.",
     },
 }
 
@@ -185,7 +185,7 @@ AREA = {
            "Fish heads bob in the slow current, and paw prints in the mud "
            "all point toward the smell of lunch.",
            {"north": "cw_alley", "east": "cw_sunledge"},
-           ["gutter_rat"]),
+           ["mangy_alley_cat"]),
         _r("cw_crates", "Milk Crate Stacks",
            "Wooden milk crates rise in crooked towers, some empty, some "
            "holding sleeping cats curled like commas. A chalk sign offers "
@@ -197,7 +197,7 @@ AREA = {
            "is green, the lids are chewed, and a small paw has left a "
            "perfect print on the dust of the nearest lid.",
            {"east": "cw_crates", "north": "cw_mousery"},
-           ["milk_thief_kitten", "gutter_rat"]),
+           ["milk_thief_kitten", "mangy_alley_cat"]),
         _r("cw_mousery", "Mousery Shed",
            "A shed stacked with tiny cages, all open and all empty. A "
            "painted board lists the mice by name, with a sad line drawn "
@@ -209,7 +209,7 @@ AREA = {
            "air is sweet and slightly suspicious. Several cats lie flat "
            "among the leaves, smiling at nothing.",
            {"south": "cw_crates", "east": "cw_tree", "west": "cw_mousery", "north": "cw_wallwalk"},
-           ["garden_adder", "alley_tom"]),
+           ["catnip_tom", "alley_tom"]),
         _r("cw_wallwalk", "Garden Wall Walk",
            "The top of the garden wall is wide enough for a cat and barely "
            "wide enough for you. Ivy spills over both sides, and the view "
@@ -251,7 +251,7 @@ AREA = {
            "Scales glitter on the ground, and the smell draws every cat "
            "within three streets.",
            {"west": "cw_market", "south": "cw_chimney", "north": "cw_tailor"},
-           ["catfolk_fishmonger", "fish_gull"]),
+           ["catfolk_fishmonger", "young_lynx"]),
         _r("cw_chimney", "Chimney Pot Row",
            "A line of clay chimney pots stands along a roof ridge, each "
            "puffing a thin thread of smoke. Soot streaks the tiles, and "
@@ -264,7 +264,7 @@ AREA = {
            "yawning cat. Rainwater drips from its mouth into a barrel far "
            "below, one patient drop at a time.",
            {"west": "cw_chimney"},
-           ["chimney_pigeon", "fish_gull"]),
+           ["chimney_pigeon", "young_lynx"]),
         _r("cw_sunledge", "Sunlit Ledge",
            "A wide stone ledge catches the afternoon sun. Cats lie in "
            "warm patches, arranged so that none of them touches another, "
@@ -276,19 +276,19 @@ AREA = {
            "barrels of salted fish. Ropes coil on the planks, and a cellar "
            "hatch stands open beside the mooring post.",
            {"west": "cw_sunledge", "north": "cw_chimney", "down": "cw_cellar"},
-           ["fish_gull", "gutter_rat"]),
+           ["young_lynx", "mangy_alley_cat"]),
         _r("cw_cellar", "Canal Cellar",
            "Damp steps lead down into a brick cellar stacked with fish "
            "barrels. The air is cold and salty, and small claws tick "
            "somewhere behind the barrels.",
            {"up": "cw_dock", "east": "cw_milk"},
-           ["cellar_mouse_swarm", "cream_slime"]),
+           ["cellar_mouse_swarm", "pantry_cat"]),
         _r("cw_milk", "Milk Pantry",
            "Shallow pans of milk cool on stone shelves, each covered with "
            "a cloth weighted by a pebble. Several cloths have been pushed "
            "aside with great care.",
            {"west": "cw_cellar"},
-           ["milk_thief_kitten", "cream_slime"]),
+           ["milk_thief_kitten", "pantry_cat"]),
         _r("cw_loft", "Scratching Tree Loft",
            "A platform high in the elm holds a nest of blankets and a "
            "basket of stolen ribbons. From here the quarter spreads out "
@@ -306,13 +306,13 @@ AREA = {
            "beam. Pigeons shuffle along the gutter, and the wind carries "
            "the smell of fish and woodsmoke.",
            {"west": "cw_bridge", "down": "cw_chimney"},
-           ["chimney_pigeon", "fish_gull"]),
+           ["chimney_pigeon", "young_lynx"]),
         _r("cw_attic", "Dusty Attic",
            "An attic under the laundry roof holds old trunks, broken "
            "spinning wheels, and cobwebs thick as lace. Light falls "
            "through gaps in the tiles in thin bright stripes.",
            {"down": "cw_laundry", "west": "cw_belfry", "south": "cw_loft"},
-           ["attic_spider"]),
+           ["attic_tom"]),
         _r("cw_belfry", "Bell Tower Belfry",
            "A cracked bronze bell hangs in an open tower. Droppings and "
            "old feathers cover the floor, and the beams above are quiet "
@@ -324,6 +324,6 @@ AREA = {
            "shelf of bell ropes coiled like sleeping snakes. The keeper "
            "left years ago. The cats moved in the same afternoon.",
            {"east": "cw_belfry"},
-           ["alley_tom", "attic_spider"]),
+           ["alley_tom", "attic_tom"]),
     ],
 }

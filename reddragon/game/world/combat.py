@@ -1845,7 +1845,7 @@ def monster_died(char, target, keep_engaged=False):
     try:
         from commands.wave3_commands import maybe_moon_crystal_drop
 
-        maybe_moon_crystal_drop(char, target, room)
+        maybe_moon_crystal_drop(char, target, room, corpse=corpse)
     except Exception:
         from evennia.utils import logger
 
@@ -1866,6 +1866,7 @@ def monster_died(char, target, keep_engaged=False):
     if creation_rewards:
         species_extra = 0
         species_total = 0
+        species_pct = 0
         try:
             from world import achievements, reboot_meta
 
@@ -1875,6 +1876,7 @@ def monster_died(char, target, keep_engaged=False):
                 xp += extra
                 species_extra = extra
                 species_total = xp
+                species_pct = int(round(bonus * 100))
             xm = achievements.xp_mult(char)
             try:
                 from world import dm_persona
@@ -1937,7 +1939,7 @@ def monster_died(char, target, keep_engaged=False):
             # Include the later kill multipliers in the reported bonus.
             actual_bonus = int(round(xp * species_extra / float(species_total))) if species_total else species_extra
             char.msg("\n".join(wrap_plain(
-                "You killed a new species: %s." % species_name + "\n" + "Bonus: %d XP." % actual_bonus, 38)))
+                "You killed a new species: %s." % species_name + "\n" + "+%d%% XP bonus." % species_pct, 38)))
         char.msg("You receive %d exp." % xp)
     try:
         from world import blood_bar

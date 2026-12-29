@@ -630,6 +630,9 @@ def scavenger_feed_tick(now=None, force=False):
         heal = max(5, int(round(max_hp * 0.25)) + lvl * 3)
         mon.db.hp = min(max_hp, hp + heal)
         mon.db.last_scavenge_at = now
+        if is_companion(mon):
+            from world.dog_collar import mark_fed
+            mark_fed(mon)
 
         try:
             mon_label = mon.tier_name()

@@ -24,16 +24,16 @@ BITE_LINES = (
     "{d} leaps in and bites {t}{p}.",
     "{d} takes a bite out of the situation. And {t}.",
     "{d} catches {t}{p} off guard with a bite.",
-    "{d} nips {t} and wags its tail.",
+    "{d} nips {t} and barks furiously.",
     "{d} slips in and bites {t}{p}.",
     "{d} lunges at {t}. Its table manners are poor.",
 )
 
 SWALLOW_LINES = (
     "{d} swallows {t} whole. It burps. Your fight is over.",
-    "The dog eats your enemy. Rude, but effective.",
+    "{d} eats your enemy. Rude, but effective.",
     "{d} gulps down {t}. No leftovers today.",
-    "One bite. {T} is gone. The dog looks innocent.",
+    "One bite. {T} is gone. {d} looks innocent.",
     "{d} swallows {t} and licks its lips.",
     "{d} snaps up {t} and swallows. Lunch is served.",
     "{d} eats {t}. Consider the matter closed.",
@@ -203,6 +203,8 @@ def bite_damage(dog, rng=None):
 
 
 def _dog_name(dog):
+    if dog.db.companion_name:
+        return str(dog.db.companion_name)
     if dog.db.eco_species == "dog":
         return "The street dog"
     if "mongrel" in _tokens(dog):
@@ -276,6 +278,8 @@ def combat_assist(char, rng=None):
         line = rng.choice(SWALLOW_LINES).format(d=d, t=t, T=cap_t)
         wrapped = "\n".join(wrap_plain(line, 38))
         room = char.location
+        from world.dog_collar import mark_fed
+        mark_fed(dog)
         _remove_contents(target)
         target.db.hp = 0
         char.msg(wrapped)
@@ -425,11 +429,16 @@ def companion_regen_tick():
                 continue
             hp = int(dog.db.hp or 0)
             mx = int(dog.db.max_hp or 0)
+            from world import dog_collar
+            if hp > 0:
+                dog_collar.hunger_tick(dog)
             if hp <= 0 or mx <= 0 or hp >= mx:
                 continue
             if companion_busy(dog):
                 continue
             rate = 0.06 if campfire.has_campfire(dog.location) else 0.02
+            if dog_collar.is_hungry(dog):
+                rate *= 0.5
             # Keep fractions so small dogs heal at the stated rate too.
             total = float(dog.db.companion_regen_frac or 0) + mx * rate
             whole = int(total + 1e-9)
@@ -517,8 +526,11 @@ def award_fight_xp(char, snapshot):
         dog.db.companion_xp = xp
         dog.db.companion_growth = True
         if level > start:
-            label = _dog_name(dog)[4:]
-            line = "Your %s looks tougher. It is now level %d." % (label, level)
+            if dog.db.companion_name:
+                line = "%s looks tougher. It is now level %d." % (dog.db.companion_name, level)
+            else:
+                label = _dog_name(dog)[4:]
+                line = "Your %s looks tougher. It is now level %d." % (label, level)
             char.msg("\n".join(wrap_plain(line, 38)))
     return dogs
 

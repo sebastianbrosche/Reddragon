@@ -26,6 +26,9 @@ class CityNPC(Character):
 
     def return_appearance(self, looker, **kwargs):
         lines = [self.db.desc or "You see nothing special."]
+        if self.db.is_sisong:
+            from world.sisong import SISONG_DESC
+            lines = [SISONG_DESC]
         gear = self.db.gear or []
         if gear:
             lines.append("")

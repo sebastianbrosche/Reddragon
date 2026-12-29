@@ -95,7 +95,9 @@ class CmdTalk(Command):
                 from world import sisong
 
                 if sisong.is_sisong(target):
-                    caller.msg(sisong.talk_reply(caller))
+                    reply = sisong.talk_reply(caller, topic=topic)
+                    if reply:
+                        caller.msg(reply)
                     return
             except Exception:
                 from evennia.utils import logger

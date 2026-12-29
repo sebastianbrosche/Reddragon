@@ -41,7 +41,7 @@ def is_nasty(food_name):
 
 def _name(eater):
     try:
-        n = eater.tier_name()
+        n = eater.db.companion_name or eater.tier_name()
     except Exception:
         n = getattr(eater.db, "short_name", None) or eater.key
     return (n[0].upper() + n[1:]) if n else "It"

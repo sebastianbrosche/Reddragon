@@ -30,7 +30,9 @@ SISONG_DESC = (
     "table piled with rat tails, pelts, fangs and whiskers, sorted into jars "
     "labelled in a handwriting nobody else can read. A brass scale and a "
     "cash box sit at her elbow. She buys beast parts from anyone, pays fair "
-    "gold, and has opinions about her brother, all of them free."
+    "gold, and has opinions about her brother, all of them free. She adores dogs far "
+    "more than she adores most people, and keeps leather collars under the "
+    "table for anyone who arrives with a loyal one."
 )
 
 # 20+ deadpan buy remarks in HOLM voice. {part} is the part name, {gold} the gold paid.
@@ -279,10 +281,18 @@ def greet_on_enter(char, room=None, now=None, rng=None):
     return "\n".join(out) if out else None
 
 
-def talk_reply(char):
-    return ('Sisong says: "I buy beast parts. Type list to see what\n'
+def talk_reply(char, topic=""):
+    from world import dog_collar
+
+    if "collar" in str(topic or "").lower() or "dog" in str(topic or "").lower().split():
+        dog_collar.request_collar(char)
+        return None
+    text = ('Sisong says: "I buy beast parts. Type list to see what\n'
             'yours are worth, then sell all.\n'
             'I can heal you if you need it."')
+    if dog_collar.loyal_dogs(char):
+        text += '\nSisong adds: "Your dog is adorable.\nNeed a collar? Type collar."'
+    return text
 
 
 HEAL_FULL_LINES = (

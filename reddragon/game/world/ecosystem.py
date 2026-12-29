@@ -576,6 +576,8 @@ def feed_dog(char, dog):
         return "You are not carrying any butcher scraps or leftover food to offer %s." % dog.tier_name()
 
     scrap.delete()
+    from world.dog_collar import mark_fed
+    mark_fed(dog)
     shift_soul(char, 5, "feeding a street dog")
 
     bonds = dict(getattr(dog.db, "bond_points", None) or {})
@@ -589,14 +591,16 @@ def feed_dog(char, dog):
     quirk = getattr(dog.db, "dog_quirk", "guardian")
     quirk_desc = DOG_QUIRKS.get(quirk, "stays close at your heels")
 
+    dog_label = dog.db.companion_name or dog.tier_name()
+    dog_start = dog.db.companion_name or dog.tier_name().capitalize()
     lines = [
         "You crouch and offer the butcher scraps to %s. It wolfs them down, licks your fingers, and falls in beside your heels."
-        % dog.tier_name()
+        % dog_label
     ]
     if char.location:
         char.location.msg_contents(
             "%s feeds butcher scraps to %s, which promptly trots over to follow at %s's heels."
-            % (char.key, dog.tier_name(), char.key),
+            % (char.key, dog_label, char.key),
             exclude=[char],
         )
 
@@ -605,8 +609,14 @@ def feed_dog(char, dog):
         char.db.bonded_dog_id = dog.id
         lines.append(
             "|g%s is now your loyal companion for this reboot! (Quirk: %s, %s)|n"
-            % (dog.tier_name().capitalize(), quirk, quirk_desc)
+            % (dog_start, quirk, quirk_desc)
         )
+        if not dog.db.companion_name_prompted:
+            dog.db.companion_name_prompted = True
+            if not dog.db.companion_name:
+                lines.append("Your new friend needs a name.\n"
+                             "Sisong, the parts trader,\n"
+                             "keeps collars.")
         try:
             from world import achievements, chronicle
             achievements.award(char, "hound_friend", foe=dog.tier_name())
@@ -614,7 +624,7 @@ def feed_dog(char, dog):
         except Exception:
             pass
     elif getattr(dog.db, "loyal_to", None) == char.id:
-        lines.append("%s wags its tail warmly and leans against your shin." % dog.tier_name().capitalize())
+        lines.append("%s wags its tail warmly and leans against your shin." % dog_start)
     else:
         lines.append(
             "%s now follows you from room to room (%d of %d feeds to become a loyal reboot companion)."
@@ -635,9 +645,9 @@ def on_player_move(char, source_location):
             old_loc = dog.location
             dog.move_to(dest, quiet=True)
             if old_loc:
-                old_loc.msg_contents("%s trots out after %s." % (dog.tier_name().capitalize(), char.key))
-            dest.msg_contents("%s trots in at %s's heels." % (dog.tier_name().capitalize(), char.key), exclude=[char])
-            char.msg("|g%s trots at your heels.|n" % dog.tier_name().capitalize())
+                old_loc.msg_contents("%s trots out after %s." % (dog.db.companion_name or dog.tier_name().capitalize(), char.key))
+            dest.msg_contents("%s trots in at %s's heels." % (dog.db.companion_name or dog.tier_name().capitalize(), char.key), exclude=[char])
+            char.msg("|g%s trots at your heels.|n" % (dog.db.companion_name or dog.tier_name().capitalize()))
 
     state = get_state()
     if state.get("feral_cats") and char.key in (state.get("rat_culprits") or []):
@@ -654,7 +664,7 @@ def on_player_move(char, source_location):
                         bite = random.randint(4, 7)
                         obj.db.hp = max(1, int(obj.db.hp or 1) - bite)
                         char.msg("|g%s snarls and snaps at %s for %d damage to defend you!|n"
-                                 % (dog.tier_name().capitalize(), obj.tier_name(), bite))
+                                 % (dog.db.companion_name or dog.tier_name().capitalize(), obj.tier_name(), bite))
                         break
                 try:
                     from world import combat

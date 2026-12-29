@@ -127,4 +127,5 @@ class CmdChronicle(Command):
 
 
 def ecosystem_commands():
-    return [CmdBait(), CmdEcosystem(), CmdChronicle()]
+    from commands.dog_collar import dog_collar_commands
+    return [CmdBait(), CmdEcosystem(), CmdChronicle()] + dog_collar_commands()

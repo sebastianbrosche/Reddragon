@@ -75,6 +75,8 @@ class Monster(Character):
 
     def _short_move_name(self):
         from world import combat_prose
+        if self.db.companion_name:
+            return str(self.db.companion_name)
         return combat_prose.short_combat_name(self).capitalize()
 
     def announce_move_from(self, destination, msg=None, mapping=None, move_type="move", **kwargs):
@@ -113,6 +115,11 @@ class Monster(Character):
         try:
             from world.dog_companion import companion_tag
             tag = companion_tag(self)
+            if tag and self.db.companion_name:
+                base = str(self.db.short_name or self.key)
+                if not base.lower().startswith(("a ", "an ", "the ")):
+                    base = ("an " if base[:1].lower() in "aeiou" else "a ") + base
+                name = "%s, %s" % (self.db.companion_name, base)
             if tag:
                 name = "%s (%s)" % (name, tag)
         except Exception:
@@ -163,7 +170,14 @@ class Monster(Character):
         lines = [self.db.desc or "You see nothing special."]
         level = int(self.db.level or 1)
         word = tier_word(level)
-        if word:
+        from world import dog_companion
+        companion = dog_companion.is_companion(self)
+        if companion and self.db.companion_name:
+            from world.formatting import wrap_plain
+            lines.extend(wrap_plain("%s wears a leather collar from Sisong." % self.db.companion_name, 38))
+        if companion:
+            lines.append("Level %d. Condition: %s." % (dog_companion.dog_level(self), dog_companion.condition_word(self)))
+        elif word:
             lines.append("It is a %s foe, level %d." % (word, level))
         else:
             lines.append("It is level %d." % level)
@@ -171,7 +185,8 @@ class Monster(Character):
         if eq_box:
             lines.append("")
             lines.append(eq_box)
-        lines.append(condition_line(int(self.db.hp or 0), int(self.db.max_hp or 1), pronoun=self.pronoun()))
+        if not companion:
+            lines.append(condition_line(int(self.db.hp or 0), int(self.db.max_hp or 1), pronoun=self.pronoun()))
         from world.scuffles import injury_line
         injury = injury_line(self)
         if injury:

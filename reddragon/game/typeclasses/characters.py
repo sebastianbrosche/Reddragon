@@ -373,6 +373,16 @@ class Character(DefaultCharacter):
             from evennia.utils import logger
 
             logger.log_trace()
+        # The dog follows after Sisong's greeting, so give the collar now.
+        try:
+            from world.dog_collar import give_first_collar
+
+            if not self.db.is_monster and not self.db.sisong_collar_given:
+                give_first_collar(self)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
         try:
             from commands.wave3_commands import record_visit
 

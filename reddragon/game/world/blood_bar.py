@@ -55,7 +55,7 @@ def add_blood_on_kill(char, target=None):
     new_val = min(100, cur + gain)
     char.db.blood_bar = new_val
     if new_val >= 100 and cur < 100:
-        char.msg("|R[BLOOD BAR 100%]|n Your Blood Bar boils over! Type |wbloodburn|n in combat to unleash a massive critical strike!")
+        char.msg("|R[BLOOD BAR 100%]|n Your Blood Bar boils over! Type |wboom|n to unleash your fury.")
     return new_val
 
 

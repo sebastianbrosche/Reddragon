@@ -73,20 +73,109 @@ def ensure_player_stats(char):
     if char.db.bronze is None:
         char.db.bronze = 0
     if char.db.combat_settings is None:
-        char.db.combat_settings = {"silent": False, "number": True, "percent": True}
+        char.db.combat_settings = dict(DEFAULT_COMBAT_SETTINGS)
     if char.db.report_crit is None:
         char.db.report_crit = True
 
 
+DEFAULT_COMBAT_SETTINGS = {
+    "attack": True,
+    "defend": True,
+    "tank": True,
+    "percent": True,
+    "blocks": False,
+    "reporter": False,
+    "number": True,
+    "silent": False,
+    "silent_generic": False,
+    "silent_start_use": False,
+    "silent_finish_use": False,
+    "silent_words": False,
+    "silent_skill_action": False,
+    "silent_round": False,
+    "silent_generic_other": False,
+    "silent_start_use_other": False,
+    "silent_finish_use_other": False,
+    "silent_words_other": False,
+    "silent_skill_action_other": False,
+}
+
+COMBAT_STATUS_ROWS = (
+    ("Attacking", "attack"),
+    ("Defending", "defend"),
+    ("Tanking", "tank"),
+    ("Percent", "percent"),
+    ("Blocks", "blocks"),
+    ("Reporter", "reporter"),
+    ("Number", "number"),
+    ("Silent (generic)", "silent_generic"),
+    ("Silent (start use)", "silent_start_use"),
+    ("Silent (finish use)", "silent_finish_use"),
+    ("Silent (words)", "silent_words"),
+    ("Silent (skill action)", "silent_skill_action"),
+    ("Silent (round)", "silent_round"),
+    ("Silent (generic other)", "silent_generic_other"),
+    ("Silent (start use other)", "silent_start_use_other"),
+    ("Silent (finish use other)", "silent_finish_use_other"),
+    ("Silent (words other)", "silent_words_other"),
+    ("Silent (skill action other)", "silent_skill_action_other"),
+)
+
+SILENT_SETTING_KEYS = tuple(key for _, key in COMBAT_STATUS_ROWS if key.startswith("silent_"))
+
+
 def settings(char):
     ensure_player_stats(char)
-    s = dict(char.db.combat_settings or {})
+    s = dict(DEFAULT_COMBAT_SETTINGS)
+    raw = dict(char.db.combat_settings or {})
+    s.update(raw)
     rc = getattr(char.db, "report_crit", None)
     s["crit_report"] = True if rc is None else bool(rc)
-    s.setdefault("silent", False)
-    s.setdefault("number", True)
-    s.setdefault("percent", True)
     return s
+
+
+def format_combat_status(char):
+    """Render the canonical IOM 'combat status' table with 28-char padded labels."""
+    s = settings(char)
+    lines = ["Combat settings:"]
+    for label, key in COMBAT_STATUS_ROWS:
+        state = "On" if s.get(key, False) else "Off"
+        lines.append("%-28s : %s" % (label, state))
+    return "\n".join(lines)
+
+
+def _condition_block(obj):
+    if obj is None or not hasattr(obj, "db"):
+        return "|g#|n"
+    hp = int(getattr(obj.db, "hp", 1) or 0)
+    mx = max(1, int(getattr(obj.db, "max_hp", 1) or 1))
+    ratio = hp / float(mx)
+    if ratio >= 0.75:
+        return "|g#|n"
+    if ratio >= 0.40:
+        return "|y#|n"
+    return "|r#|n"
+
+
+def endgame_multi_attack_profile(target):
+    """Return multi-attack calibration profile for ~200k+ XP endgame monsters, else None.
+
+    An endgame monster (e.g. Undead Blue Dragon at 200,000+ XP or level 75+)
+    swings 6 to 9 times per round landing ~14 to 15 damage per hit (~4-5% of a
+    high-level player's HP) with realistic misses, dodges, and fumbles.
+    """
+    if target is None or not hasattr(target, "db"):
+        return None
+    xp = int(getattr(target.db, "xp_reward", 0) or 0)
+    lvl = int(getattr(target.db, "level", 1) or 1)
+    if xp >= 150_000 or lvl >= 75:
+        return {
+            "min_swings": 6,
+            "max_swings": 9,
+            "dmg_min": 14,
+            "dmg_max": 16,
+        }
+    return None
 
 
 def is_monster(obj):
@@ -191,7 +280,12 @@ def armor_reduction(char):
             reduction += int(obj.db.armor_bonus or 0)
         except Exception:
             pass
-    return min(reduction, 10)
+    try:
+        from world.jeweler import charm_ac_bonus
+        reduction += int(charm_ac_bonus(char) or 0)
+    except Exception:
+        pass
+    return min(reduction, 14)
 
 
 def player_damage_range(char):
@@ -311,12 +405,14 @@ def crit_report_enabled(s):
     return True
 
 
-def _prefix(amount, target_max, s, crit=False, base_color=""):
+def _prefix(amount, target_max, s, crit=False, base_color="", attacker=None, defender=None):
     parts = []
+    if s.get("blocks", False):
+        parts.append("[%s%s%s]" % (_condition_block(attacker), _condition_block(defender), base_color))
     if s.get("number", True):
         if crit:
-            # Bold bright white damage number so crits pop inside the bracket.
-            parts.append("[|w%2d|n%s]" % (amount, base_color))
+            # Crit damage number in cyan so it pops; never yellow or red.
+            parts.append("[|c%2d|n%s]" % (amount, base_color))
         else:
             parts.append("[%2d]" % amount)
     if s.get("percent", True):
@@ -333,18 +429,18 @@ def _visible_len(text):
     return len(_ANSI_TAG_RE.sub("", str(text or "")))
 
 
-def _hit_line(attacker_name, defender_name, verb, part, amount, target_max, s, crit, target=None, called_shot=False):
+def _hit_line(attacker_name, defender_name, verb, part, amount, target_max, s, crit, target=None, called_shot=False, attacker=None, defender=None):
     if attacker_name == "You":
         verb = SECOND_PERSON_VERBS.get(verb, verb)
-    if attacker_name == "You":
-        base = "|Y" if crit else "|G"
-    elif defender_name == "you":
-        base = "|r"
+    # Yellow and red are reserved for real warnings (Sebastian 29 Dec 2026).
+    # Your hits and hits on you are both green; a crit only colors its number.
+    if attacker_name == "You" or defender_name == "you":
+        base = "|G"
     else:
         base = ""
     from world import combat_prose
 
-    pref = _prefix(amount, target_max, s, crit=crit, base_color=base)
+    pref = _prefix(amount, target_max, s, crit=crit, base_color=base, attacker=attacker, defender=defender)
     dmg = int(amount or 0)
     max_cols = 72 if (dmg >= 7 or crit or called_shot) else 36
     short_amorph = dmg < 7 and not crit and not called_shot
@@ -384,6 +480,146 @@ def _verb_for(verbs, amount, low, high):
     return verbs[max(0, min(len(verbs) - 1, idx))]
 
 
+# ------------------------------------------------------------ stamina (EP)
+CROWD_EP_PER_FOE = 1     # EP per round for each engaged foe beyond the first
+EXTRA_STRIKE_EP = 2     # EP per flurry or whirlwind extra strike
+EXHAUSTED_DAMAGE_MULT = 0.5
+
+EXHAUSTED_HINTS = (
+    "You are out of endurance. Rest, or drink an EP potion.",
+    "Your arms feel like wet rope. Rest or drink an EP potion.",
+    "No endurance left. Sit down before the floor does it for you.",
+    "You are spent. Rest a while, or drink an EP potion.",
+    "Your lungs file a formal complaint. Rest or drink an EP potion.",
+    "Nothing left in the tank. Rest, or find an EP potion.",
+    "You swing like a tired clerk. Rest or drink an EP potion.",
+    "Endurance gone. Rest, or drink an EP potion.",
+    "Your legs vote for a nap. Rest or drink an EP potion.",
+    "Out of breath and out of EP. Rest, or drink an EP potion.",
+    "You are running on spite alone. Rest or drink an EP potion.",
+    "Too tired to run. Rest, or drink an EP potion.",
+    "Your body asks for a chair. Rest or drink an EP potion.",
+    "Spent. Rest a moment, or drink an EP potion.",
+    "The well is dry. Rest, or drink an EP potion.",
+    "You wheeze like an old bellows. Rest or drink an EP potion.",
+    "No endurance left for heroics. Rest or drink an EP potion.",
+    "Even your shadow looks tired. Rest, or drink an EP potion.",
+    "Empty. Rest, or drink an EP potion.",
+    "You need a breather. Rest, or drink an EP potion.",
+    "Endurance: none. Rest, or drink an EP potion.",
+    "Your knees suggest surrender. Rest or drink an EP potion.",
+)
+
+
+def ensure_ep(char):
+    """Make sure EP and max EP exist, using the canonical stat pools."""
+    if char.db.max_ep is None or char.db.ep is None:
+        try:
+            from world import stat_engine
+
+            stat_engine.apply_canonical_pools(char)
+        except Exception:
+            pass
+    if char.db.max_ep is None:
+        char.db.max_ep = 60
+    if char.db.ep is None:
+        char.db.ep = int(char.db.max_ep)
+    return int(char.db.ep or 0)
+
+
+def is_exhausted(char):
+    """True when the character tracks EP and has none left."""
+    try:
+        if getattr(char.db, "ep", None) is None:
+            return False
+        return int(char.db.ep or 0) <= 0
+    except Exception:
+        return False
+
+
+def exhausted_hint(char):
+    idx = int(getattr(char.ndb, "exhausted_hint_idx", 0) or 0)
+    char.ndb.exhausted_hint_idx = idx + 1
+    return EXHAUSTED_HINTS[idx % len(EXHAUSTED_HINTS)]
+
+
+def spend_ep(char, amount):
+    """Spend EP. Returns True if it was paid. At 0 EP shows one short hint."""
+    amount = max(0, int(amount or 0))
+    if amount == 0:
+        return True
+    ep = ensure_ep(char)
+    if ep < amount:
+        char.db.ep = 0
+        if not getattr(char.ndb, "exhausted_hint_shown", False):
+            char.ndb.exhausted_hint_shown = True
+            char.msg(exhausted_hint(char))
+        return False
+    char.db.ep = ep - amount
+    if char.db.ep <= 0:
+        if not getattr(char.ndb, "exhausted_hint_shown", False):
+            char.ndb.exhausted_hint_shown = True
+            char.msg(exhausted_hint(char))
+    else:
+        char.ndb.exhausted_hint_shown = False
+    return True
+
+
+def apply_exhaustion(char, dmg):
+    """Halve damage while out of endurance."""
+    if is_exhausted(char):
+        return max(1, int(round(dmg * EXHAUSTED_DAMAGE_MULT)))
+    return dmg
+
+
+MULTI_STRIKE_GUILDS = {"Nightblade": "flurry", "Ashen Fist": "whirlwind"}
+
+
+def dex_extra_cap(char):
+    """DEX tier cap on extra strikes: under 8 none, 8 to 11 one, then +1 per 2 DEX, 18+ five."""
+    try:
+        from world import stat_engine
+
+        dex = int(stat_engine.stat(char, "DEX"))
+    except Exception:
+        dex = 10
+    if dex < 8:
+        return 0
+    return max(1, min(5, (dex - 6) // 2))
+
+
+def multi_strike_skill(char):
+    """(skill name, pct) of flurry or whirlwind if the guild allows it, else (None, 0)."""
+    try:
+        from world import prestige
+
+        guilds = set()
+        cls = prestige.char_class(char)
+        guilds.add(cls)
+        for g in list(getattr(char.db, "main_guilds", None) or []):
+            guilds.add(g)
+        fg = prestige.freestanding_guild(char)
+        if fg:
+            guilds.add(fg)
+        best = (None, 0)
+        for g, skill in MULTI_STRIKE_GUILDS.items():
+            if g in guilds and prestige.knows(char, skill):
+                pct = prestige.mastery(char, skill)
+                if pct > best[1]:
+                    best = (skill, pct)
+        return best
+    except Exception:
+        return (None, 0)
+
+
+def multi_strike_count(char):
+    """Extra foes struck per round: floor(skill% / 20), capped by DEX tier."""
+    skill, pct = multi_strike_skill(char)
+    if not skill:
+        return 0
+    return max(0, min(int(pct) // 20, dex_extra_cap(char)))
+
+
 # ------------------------------------------------------------ combat state
 def in_combat(char):
     target = char.ndb.combat_target
@@ -409,41 +645,133 @@ def disengage_if_left(char, source_location):
         stop_combat(char, "You leave the fight behind.")
 
 
-def start_multi_combat(char, targets, announce=True, engage_all=False):
-    """Engage multiple targets in sequence; killing one immediately engages the next."""
+def _alive_foe(char, mob):
+    return (
+        mob is not None and is_monster(mob) and mob.location == char.location
+        and int(mob.db.hp or 0) > 0
+    )
+
+
+def engaged_foes(char):
+    """All living foes engaged with char in this room, primary first."""
+    primary = getattr(char.ndb, "combat_target", None)
+    raw = list(getattr(char.ndb, "engaged_mobs", None) or [])
+    out = []
+    if _alive_foe(char, primary):
+        out.append(primary)
+    for m in raw:
+        if m not in out and _alive_foe(char, m):
+            out.append(m)
+    return out
+
+
+def foe_phrase(mob):
+    """'the frog' style name for attack announcements."""
+    from world import combat_prose
+
+    name = combat_prose.short_attack_name(mob)
+    try:
+        if mob.attributes.get("proper_name"):
+            return name
+    except Exception:
+        pass
+    low = name.lower()
+    if low.startswith(("a ", "an ", "the ")):
+        return name
+    return "the " + name
+
+
+def english_list(items):
+    """'a', 'a and b', 'a, b and c'."""
+    items = [str(i) for i in items if i]
+    if len(items) <= 1:
+        return "".join(items)
+    if len(items) == 2:
+        return "%s and %s" % (items[0], items[1])
+    return "%s and %s" % (", ".join(items[:-1]), items[-1])
+
+
+def _fighting(char):
+    cur = getattr(char.ndb, "combat_target", None)
+    return cur is not None and char.id in _loops and _alive_foe(char, cur)
+
+
+def _ensure_loop(char):
+    from twisted.internet.task import LoopingCall
+
+    loop = _loops.get(char.id)
+    if loop is None or not loop.running:
+        loop = LoopingCall(combat_round, char)
+        _loops[char.id] = loop
+        loop.start(ROUND_SECONDS, now=False)
+
+
+def engage_foes(char, targets, announce=True):
+    """Engage one or more foes without dropping foes already in the fight.
+
+    All engaged foes stay in combat and all of them attack each round.
+    The primary target (the one you strike) stays the same unless it is gone.
+    """
+    from world import combat_prose as _cp
+
     valid = []
-    seen = set()
-    for t in (targets or []):
-        if t is None or id(t) in seen:
-            continue
-        seen.add(id(t))
-        valid.append(t)
+    for t in targets or []:
+        if t is not None and t not in valid and is_monster(t):
+            valid.append(t)
     if not valid:
         return
-    if engage_all and len(valid) > 1 and announce:
-        char.msg("|cYou charge into the fray against %d foes!|n" % len(valid))
-    start_combat(char, valid[0], announce=announce)
-    if engage_all:
-        char.ndb.engaged_mobs = list(valid)
-        if len(valid) > 1:
-            char.ndb.combat_queue = list(valid[1:])
-            char.msg("|YYou engage all %d foes at once: %s!|n" % (
-                len(valid), ", ".join(t.tier_name() for t in valid)
-            ))
-    elif len(valid) > 1:
-        char.ndb.engaged_mobs = [valid[0]]
-        char.ndb.combat_queue = list(valid[1:])
-        char.msg("Engaged next: %s." % ", ".join(t.tier_name() for t in valid[1:]))
+    ensure_player_stats(char)
+    if not _fighting(char):
+        start_combat(char, valid[0], announce=announce and len(valid) == 1)
+        engaged = list(valid)
+        fresh = list(valid[1:]) if announce else []
+        if announce and len(valid) > 1:
+            fresh = list(valid)
+    else:
+        engaged = engaged_foes(char)
+        fresh = []
+        for t in valid:
+            if t in engaged:
+                if len(valid) == 1 and announce:
+                    if t == char.ndb.combat_target:
+                        char.msg("You are already fighting %s." % _cp.short_attack_name(t))
+                    else:
+                        char.ndb.combat_target = t
+                        char.msg("You turn on %s." % foe_phrase(t))
+                continue
+            engaged.append(t)
+            fresh.append(t)
+            try:
+                from world import hell_overhaul
+
+                hell_overhaul.remember_guard_attack(char, t)
+            except Exception:
+                pass
+    char.ndb.engaged_mobs = engaged
+    char.ndb.combat_queue = [m for m in engaged if m != char.ndb.combat_target]
+    if fresh:
+        char.msg("You attack %s." % english_list([foe_phrase(m) for m in fresh]))
+        if char.location:
+            char.location.msg_contents(
+                "%s attacks %s!" % (char.key, english_list([foe_phrase(m) for m in fresh])),
+                exclude=[char],
+            )
+
+
+def start_multi_combat(char, targets, announce=True, engage_all=False):
+    """Engage several targets at once. Every listed foe joins the fight."""
+    engage_foes(char, targets, announce=announce)
 
 
 def engage_additional_mob(char, mob):
     """Add an aggressive mob into a player's active multi-enemy fight."""
     if char is None or mob is None:
         return False
-    if getattr(char.ndb, "combat_target", None) is None:
+    if not _fighting(char):
         start_combat(char, mob, announce=False)
+        char.ndb.engaged_mobs = [mob]
         return True
-    engaged = list(getattr(char.ndb, "engaged_mobs", None) or [char.ndb.combat_target])
+    engaged = engaged_foes(char)
     if mob not in engaged:
         engaged.append(mob)
     char.ndb.engaged_mobs = engaged
@@ -478,14 +806,19 @@ def start_combat(char, target, announce=True):
     if char.ndb.combat_target == target and char.id in _loops:
         char.msg("You are already fighting %s." % opener_name)
         return
+    if target is not None and _fighting(char):
+        # Already fighting: add the new foe, keep the ones already engaged.
+        engage_foes(char, [target], announce=announce)
+        return
     stop_combat(char)
     if getattr(char.db, "posture", None) in ("sitting", "resting"):
         char.db.posture = "standing"
     char.ndb.combat_target = target
+    char.ndb.engaged_mobs = [target]
     char.ndb.combat_round = 0
     if announce:
         opener_line = _cp.format_attack_opener(target, player=char)
-        char.msg("|c%s|n" % opener_line)
+        char.msg(opener_line)
         if char.location:
             char.location.msg_contents("%s attacks %s!" % (char.key, opener_name), exclude=[char])
     loop = LoopingCall(combat_round, char)
@@ -605,6 +938,8 @@ def _ach_dodge(char):
 def _player_attacks(char, target, s, room_out=None):
     lines = []
     hits = 0
+    if not s.get("attack", True):
+        return lines, 0
     try:
         from world import pantheon
         if pantheon.is_invulnerable_avatar(target):
@@ -734,6 +1069,7 @@ def _player_attacks(char, target, s, room_out=None):
                 wb = weapon_bonus(char)
                 crit_cap = 10 + char_lvl * 2 + min(wb, 6) + max(0, (high - low) // 2)
                 dmg = min(dmg, max(12, crit_cap))
+        dmg = apply_exhaustion(char, dmg)
         dmg, res_pct = apply_darwin_resistance(target, dmg, dmg_type)
         verb = combat_prose.pick_player_verb(char, dmg, category=w_cat, target=target)
         from world import anatomy
@@ -754,7 +1090,7 @@ def _player_attacks(char, target, s, room_out=None):
         if not crit and dmg in (1, 2):
             taunt = combat_prose.maybe_low_damage_taunt(dmg)
             if taunt:
-                line = "%s |y%s|n" % (line, taunt)
+                line = "%s %s" % (line, taunt)
         hint = combat_prose.vulnerability_hint(
             target, dmg, category=w_cat, part=(part if part and part != "__amorphous__" else "ribs"), char=char
         )
@@ -795,7 +1131,6 @@ def _player_attacks(char, target, s, room_out=None):
         except Exception:
             pass
     if hits:
-        prestige.practice(char, "attack")
         if prestige.knows(char, "mace mastery"):
             prestige.practice(char, "mace mastery")
     return lines, hits
@@ -811,7 +1146,11 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
     extra_dodge = prestige.dodge_bonus(char)
     parry = prestige.parry_chance(char)
     ward = prestige.sanctify_reduction(char)
-    if is_gentle_starter(target) and int(target.db.level or 1) <= 1:
+    endgame_profile = endgame_multi_attack_profile(target)
+    if endgame_profile is not None:
+        swings = random.randint(endgame_profile["min_swings"], endgame_profile["max_swings"])
+        low, high = endgame_profile["dmg_min"], endgame_profile["dmg_max"]
+    elif is_gentle_starter(target) and int(target.db.level or 1) <= 1:
         swings = 1
     else:
         swings = random.choice([1, 1, 2])
@@ -819,6 +1158,8 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
     short_name = combat_prose.short_combat_name(target)
     name = short_name.capitalize()
     verb_pref = target.db.attack_verb
+    if endgame_profile is not None and not s.get("silent_start_use", False) and random.random() < 0.25:
+        lines.append("%s prepares himself to use a skill." % name)
     for _ in range(swings):
         if int(char.db.hp) <= 0:
             break
@@ -852,7 +1193,7 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             if room_out is not None:
                 room_out.append(r_miss)
             continue
-        if roll < dodge_top + extra_dodge + _ach_dodge(char) + crowding_pen:
+        if s.get("defend", True) and roll < dodge_top + extra_dodge + _ach_dodge(char) + crowding_pen:
             p_dodge, r_dodge = combat_prose.format_player_dodge(target, defender_name=char.key, defender=char)
             lines.append(p_dodge)
             if room_out is not None:
@@ -882,7 +1223,11 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
                 lines.append(bleed_msg)
         except Exception:
             pass
-        dmg = max(1, random.randint(low, high) - (reduction + coag_bonus))
+        if endgame_profile is not None:
+            # Endgame 200k+ XP multi-attack calibration: ~14 to 15 dmg per hit (~4-5% of high-level HP)
+            dmg = max(10, min(18, random.randint(low, high) - min(2, reduction // 4)))
+        else:
+            dmg = max(1, random.randint(low, high) - (reduction + coag_bonus))
         if ward:
             dmg = max(1, int(round(dmg * (1.0 - ward))))
         try:
@@ -917,7 +1262,7 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
         part = random.choice(BODY_PARTS) if combat_prose.should_include_part(dmg, crit=crit) else ""
         char.db.hp = int(char.db.hp) - dmg
         hits += 1
-        lines.append(_hit_line(name, "you", verb, part, dmg, int(char.db.max_hp), s, crit))
+        lines.append(_hit_line(name, "you", verb, part, dmg, int(char.db.max_hp), s, crit, attacker=target, defender=char))
         if room_out is not None:
             rline = combat_prose.format_hit_phrase(name, verb, char.key, part)
             if crit:
@@ -958,14 +1303,31 @@ def _combat_round(char):
     p_lines, p_hits = _player_attacks(char, target, s, room_out=room_lines)
     dead = int(target.db.hp) <= 0
 
-    engaged_raw = list(getattr(char.ndb, "engaged_mobs", None) or [target])
-    if target not in engaged_raw:
-        engaged_raw.insert(0, target)
-    alive_engaged = [
-        m for m in engaged_raw
-        if is_monster(m) and m.location == char.location and int(m.db.hp or 0) > 0
-    ]
+    alive_engaged = engaged_foes(char)
+    if not dead and target not in alive_engaged and _alive_foe(char, target):
+        alive_engaged.insert(0, target)
     char.ndb.engaged_mobs = alive_engaged
+
+    extra_used = 0
+    extra_killed = []
+    others = [m for m in alive_engaged if m is not target]
+    want = multi_strike_count(char)
+    for mob in others[:want]:
+        if int(char.db.hp or 0) <= 0:
+            break
+        if not spend_ep(char, EXTRA_STRIKE_EP):
+            break
+        extra_used += 1
+        xl, xh = _player_attacks(char, mob, s, room_out=room_lines)
+        p_lines.extend(xl)
+        p_hits += xh
+        if int(mob.db.hp or 0) <= 0:
+            extra_killed.append(mob)
+
+    # Stamina: every engaged foe beyond the first costs EP each round.
+    crowd = max(0, len(alive_engaged) - 1)
+    if crowd:
+        spend_ep(char, crowd * CROWD_EP_PER_FOE)
 
     m_lines = []
     m_hits = 0
@@ -983,8 +1345,10 @@ def _combat_round(char):
 
     from world import combat_prose
     short_name = combat_prose.short_combat_name(target)
-    out = ["\n|x---|| |yNew Round|x ||---|n"]
-    if s.get("silent"):
+    out = []
+    if not s.get("silent_round", False):
+        out.append("\n--------|| New Round ||--------")
+    if s.get("silent") or s.get("silent_generic"):
         if p_hits:
             out.append("You hit %s %d time%s." % (short_name, p_hits, "" if p_hits == 1 else "s"))
         else:
@@ -997,12 +1361,24 @@ def _combat_round(char):
     else:
         out.extend(p_lines)
         out.extend(m_lines)
-    char.msg("\n".join(out))
+    if s.get("reporter", False) and not dead:
+        try:
+            from world import player_stats
+
+            out.append("You: %s | %s: %s" % (
+                player_stats.health_phrase(char, "You"),
+                short_name.capitalize(),
+                player_stats.health_phrase(target, "It"),
+            ))
+        except Exception:
+            pass
+    if out:
+        char.msg("\n".join(out))
     if room_lines and char.location:
         char.location.msg_contents("\n".join(room_lines), exclude=[char])
 
-    for victim in ff_killed:
-        if victim is not target:
+    for victim in ff_killed + extra_killed:
+        if victim is not target and getattr(victim, "pk", None) is not None:
             monster_died(char, victim, keep_engaged=True)
     if dead:
         monster_died(char, target)
@@ -1090,6 +1466,13 @@ def monster_died(char, target, keep_engaged=False):
         logger.log_trace()
     ensure_player_stats(char)
     char.db.kills = int(char.db.kills) + 1
+    try:
+        from world import prestige
+
+        prestige.practice_kill(char, "attack")
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     unarmed = not any(getattr(o.db, "wielded", False) for o in char.contents)
     try:
         from world import achievements, reboot_meta
@@ -1192,12 +1575,23 @@ def monster_died(char, target, keep_engaged=False):
         if m is not target and is_monster(m) and m.location == char.location and int(m.db.hp or 0) > 0
     ]
     char.ndb.engaged_mobs = engaged
+    if keep_engaged:
+        cur = getattr(char.ndb, "combat_target", None)
+        if cur is target or not _alive_foe(char, cur):
+            if engaged and int(char.db.hp or 0) > 0:
+                char.ndb.combat_target = engaged[0]
+                _ensure_loop(char)
+                char.msg("You turn on %s." % foe_phrase(engaged[0]))
+            elif not engaged:
+                stop_combat(char)
+        return delay, level
     if not keep_engaged:
         if engaged:
             nxt = engaged[0]
-            start_combat(char, nxt, announce=True)
+            start_combat(char, nxt, announce=False)
             char.ndb.engaged_mobs = engaged
             char.ndb.combat_queue = list(engaged[1:])
+            char.msg("You turn on %s." % foe_phrase(nxt))
         else:
             queue = list(getattr(char.ndb, "combat_queue", None) or [])
             if queue and char.location:
@@ -1341,7 +1735,7 @@ def _report_regen(obj, hp_gain, sp_gain, ep_gain=0, hp_full=False, ep_full=False
         warm = campfire.has_campfire(getattr(obj, "location", None))
         msgs = []
         if warm and (hp_gain or sp_gain or ep_gain):
-            msgs.append("|y%s|n" % campfire.pick_campfire_tick_line(obj))
+            msgs.append(campfire.pick_campfire_tick_line(obj))
         line = stat_engine.regen_line(
             hp_gain, sp_gain,
             int(obj.db.hp or 0), int(obj.db.max_hp or 0),
@@ -1352,9 +1746,9 @@ def _report_regen(obj, hp_gain, sp_gain, ep_gain=0, hp_full=False, ep_full=False
         if hp_full:
             msgs.append("|gYou feel fully healed.|n")
         if ep_full:
-            msgs.append("|gYou feel fully refreshed.|n")
+            msgs.append("|gYou feel refreshed.|n")
         if sp_full:
-            msgs.append("|cYour body glows with energy.|n")
+            msgs.append("|cYour body glows with magical energy.|n")
         if msgs:
             obj.msg("\n".join(msgs))
     except Exception:
@@ -1371,12 +1765,28 @@ def _regen_blocked(obj, now):
     return False
 
 
+def _hunger_regen_mult(obj):
+    """Return canonical DaranMadrox hunger regen multiplier (0.0 at Starved, 0.85 at Full)."""
+    pct = getattr(getattr(obj, "db", None), "hunger_pct", None)
+    if pct is None:
+        return 1.0
+    try:
+        from world.core_scales_and_artifacts import get_hunger_tier
+
+        return float(get_hunger_tier(float(pct))["regen_multiplier"])
+    except Exception:
+        return 1.0
+
+
 def _regen_one(obj, now):
     """Apply one HP regen tick. Campfire ticks heal random varied 5 to 15 HP."""
     if _regen_blocked(obj, now):
         return 0
     hp, mx = int(obj.db.hp or 0), int(obj.db.max_hp)
     if hp <= 0 or hp >= mx:
+        return 0
+    h_mult = _hunger_regen_mult(obj)
+    if h_mult <= 0.0:
         return 0
     try:
         from world import campfire
@@ -1393,6 +1803,7 @@ def _regen_one(obj, now):
         amount = stat_engine.hp_regen_amount(obj)
     except Exception:
         amount = max(REGEN_MIN, int(round(mx * REGEN_FRACTION)))
+    amount = max(1, int(round(amount * h_mult)))
     obj.db.hp = min(mx, hp + amount)
     return int(obj.db.hp) - hp
 
@@ -1520,6 +1931,13 @@ def _growth_row(char):
 
 
 def score_text(char):
+    """Canonical Islands of Myth boxed score sheet (world.score_sheet)."""
+    from world.score_sheet import render_score
+
+    return render_score(char)
+
+
+def legacy_score_text(char):
     ensure_player_stats(char)
     from world import spells, prestige, races as _races
     from world.formatting import screen_width

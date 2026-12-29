@@ -17,31 +17,35 @@ from evennia.utils.search import search_script
 CHANNEL_SPECS = (
     {
         "key": "Public",
-        "aliases": ("pub",),
-        "desc": "Public realm discussion across Valenholm.",
+        "aliases": ("pub", "holm", "home"),
+        "desc": "Main realm channel (holm). Public discussion across Valenholm.",
         "locks": "control:perm(Admin);listen:all();send:all()",
-        "color": "|c",
+        "color": "|r",
+        "display": "holm",
     },
     {
         "key": "Newbie",
         "aliases": ("new", "newb"),
         "desc": "Newbie help, questions, and rotating tips from Gnosis.",
         "locks": "control:perm(Admin);listen:all();send:all()",
-        "color": "|g",
+        "color": "|c",
+        "display": "newbie",
     },
     {
         "key": "Trade",
-        "aliases": ("tr",),
+        "aliases": ("tr", "sales"),
         "desc": "Buying, selling, and bartering gear with other adventurers.",
         "locks": "control:perm(Admin);listen:all();send:all()",
-        "color": "|y",
+        "color": "|g",
+        "display": "sales",
     },
     {
         "key": "OOC",
-        "aliases": ("chat", "gchat"),
+        "aliases": ("chat", "gchat", "public"),
         "desc": "Out-of-character global chat.",
         "locks": "control:perm(Admin);listen:all();send:all()",
-        "color": "|m",
+        "color": "|y",
+        "display": "chat",
     },
     {
         "key": "Plaque",
@@ -49,6 +53,7 @@ CHANNEL_SPECS = (
         "desc": "Realm plaque milestones and top adventurer announcements.",
         "locks": "control:perm(Admin);listen:all();send:all()",
         "color": "|Y",
+        "display": "plaque",
     },
 )
 
@@ -97,10 +102,11 @@ def get_channel(name):
     if not name:
         return None
     low = str(name).strip().lower()
-    # Direct key match first
-    chan = ChannelDB.objects.get_channel(name)
-    if chan is not None:
-        return chan
+    # Direct key match first (never let another channel's alias shadow a key,
+    # e.g. the alias 'public' on the chat channel vs the key 'Public').
+    for ch in ChannelDB.objects.all():
+        if ch.key.lower() == low:
+            return ch
     for spec in CHANNEL_SPECS:
         if spec["key"].lower() == low or low in [a.lower() for a in spec["aliases"]]:
             chan = ChannelDB.objects.get_channel(spec["key"])
@@ -119,7 +125,11 @@ def ensure_default_channels():
     """Idempotently create or verify all 5 native HOLM DefaultChannel objects in DB."""
     channels = {}
     for spec in CHANNEL_SPECS:
-        chan = ChannelDB.objects.get_channel(spec["key"])
+        chan = None
+        for ch in ChannelDB.objects.all():
+            if ch.key.lower() == spec["key"].lower():
+                chan = ch
+                break
         if chan is None:
             chan = create_channel(
                 key=spec["key"],
@@ -133,29 +143,59 @@ def ensure_default_channels():
             for alias in spec["aliases"]:
                 if alias.lower() not in existing_aliases:
                     chan.aliases.add(alias)
+        if chan is not None and not chan.is_typeclass("typeclasses.channels.Channel", exact=True):
+            try:
+                chan.swap_typeclass("typeclasses.channels.Channel", clean_attributes=False)
+            except Exception:
+                pass
         channels[spec["key"]] = chan
+    owned = {}
+    for spec in CHANNEL_SPECS:
+        owned[spec["key"].lower()] = spec["key"]
+        for alias in spec["aliases"]:
+            owned[alias.lower()] = spec["key"]
+    for spec_key, chan in channels.items():
+        if chan is None:
+            continue
+        for alias in list(chan.aliases.all()):
+            owner = owned.get(alias.lower())
+            if owner is not None and owner != spec_key:
+                chan.aliases.remove(alias)
     return channels
 
 
-def subscribe_to_default_channels(subscriber):
-    """Auto-subscribe a Character (and its Account if present) to all 5 native channels.
+def _canonical_subscriber(subscriber):
+    """Always subscribe the Account when present so Character+Account never double-deliver."""
+    if subscriber is None:
+        return None
+    acct = getattr(subscriber, "account", None)
+    return acct if acct is not None else subscriber
 
-    Keeps [Newbie] ON by default unless the subscriber explicitly muted it.
+
+def subscribe_to_default_channels(subscriber):
+    """Auto-subscribe an Account (or lone subscriber) once to all 5 native channels.
+
+    Disconnects any duplicate Character subscription when an Account is present so
+    messages are never delivered twice.
     """
     if subscriber is None:
         return []
     channels = ensure_default_channels()
-    targets = [subscriber]
+    target = _canonical_subscriber(subscriber)
     connected = []
     for key, chan in channels.items():
         if chan is None:
             continue
-        for tgt in targets:
-            try:
-                if not chan.has_connection(tgt):
-                    chan.connect(tgt)
-            except Exception:
-                pass
+        try:
+            if target is not subscriber and chan.has_connection(subscriber):
+                chan.disconnect(subscriber)
+        except Exception:
+            pass
+        try:
+            if not chan.has_connection(target):
+                chan.connect(target)
+        except Exception:
+            pass
         connected.append(chan)
     return connected
 
@@ -176,26 +216,53 @@ def is_muted(chan, subscriber):
     return False
 
 
+CHANNEL_DISPLAY = {spec["key"].lower(): spec["display"] for spec in CHANNEL_SPECS}
+
+
+def channel_display_name(chan):
+    """IOM style lowercase channel label shown inside the brackets."""
+    key = str(getattr(chan, "key", chan) or "").lower()
+    return CHANNEL_DISPLAY.get(key, key)
+
+
+def colored_channel_tag(chan):
+    """Return '[|<color><channel>|n]' with plain brackets and only the name colored."""
+    key = str(getattr(chan, "key", chan) or "").lower()
+    color = CHANNEL_COLORS.get(key, "|w")
+    return "[%s%s|n]" % (color, channel_display_name(chan))
+
+
 def format_channel_line(chan, sender_name, message):
-    color = CHANNEL_COLORS.get(chan.key.lower(), "|c")
+    """IOM channel line: 'Sebbe [|cnewbie|n]: test'."""
+    tag = colored_channel_tag(chan)
     if sender_name:
-        return "%s[%s]|n |w%s:|n %s" % (color, chan.key, sender_name, message)
-    return "%s[%s]|n %s" % (color, chan.key, message)
+        return "%s %s: %s" % (sender_name, tag, message)
+    return "%s %s" % (tag, message)
 
 
 def send_to_channel(chan, caller, message):
     """Send a message through a native Evennia DefaultChannel."""
     if chan is None:
         return False
-    if not chan.has_connection(caller):
-        chan.connect(caller)
-    if is_muted(chan, caller):
+    sub = _canonical_subscriber(caller)
+    if sub is not caller and chan.has_connection(caller):
         try:
-            chan.unmute(caller)
+            chan.disconnect(caller)
         except Exception:
             pass
-    # Deliver via native DefaultChannel.msg()
-    chan.msg(message, senders=caller, online=False)
+    if not chan.has_connection(sub):
+        chan.connect(sub)
+    if is_muted(chan, sub):
+        try:
+            chan.unmute(sub)
+        except Exception:
+            pass
+    # Deliver via native DefaultChannel.msg(). The full IOM line is built here
+    # (sender first, then the colored channel tag) and the channel prefix hook
+    # returns ''. Sent without senders, because the receiver hook prepends
+    # 'Sender: ' whenever senders are given.
+    line = format_channel_line(chan, getattr(caller, "key", str(caller)), message)
+    chan.msg(line, online=False, iom_formatted=True)
     return True
 
 
@@ -215,8 +282,8 @@ def broadcast_gnosis_tip(index=None):
     else:
         idx = int(index) % len(GNOSIS_NEWBIE_TIPS)
     tip = GNOSIS_NEWBIE_TIPS[idx]
-    body = "|cGnosis says:|n %s" % tip
-    newbie.msg(body, emit=True)
+    body = "%s |cGnosis says:|n %s" % (colored_channel_tag(newbie), tip)
+    newbie.msg(body, emit=True, iom_formatted=True)
     return tip
 
 
@@ -226,7 +293,7 @@ class GnosisTipBroadcaster(DefaultScript):
     def at_script_creation(self):
         self.key = GNOSIS_TIP_SCRIPT_KEY
         self.desc = "Broadcasts a rotating newbie tip from Gnosis to the Newbie channel every 2 minutes."
-        self.interval = 120
+        self.interval = 900
         self.persistent = True
         self.start_delay = True
         if self.db.tip_index is None:
@@ -250,15 +317,15 @@ def ensure_gnosis_tip_script():
                 extra.delete()
             except Exception:
                 pass
-        if int(script.interval or 0) != 120:
-            script.interval = 120
+        if int(script.interval or 0) != 900:
+            script.interval = 900
         if not script.is_active:
             script.start()
         return script
     script = create_script(
         GnosisTipBroadcaster,
         key=GNOSIS_TIP_SCRIPT_KEY,
-        interval=120,
+        interval=900,
         persistent=True,
         autostart=True,
     )

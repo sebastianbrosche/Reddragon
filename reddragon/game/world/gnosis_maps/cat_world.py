@@ -1,329 +1,642 @@
-"""Expanded Cat World map (HOLM newbie area 8).
+"""HOLM Gnosis area map: Cat World. Rebuilt from the Islands of Myth layout and extended (58 rooms)."""
 
-Isolated data module. Exports AREA and MOBS in the same schema as
-world.gnosis.NEWBIE_AREAS / NEWBIE_MOBS. Not wired in yet.
-"""
+AREA = {'id': 'cat_world',
+ 'name': 'Cat World',
+ 'short': 'Cat World',
+ 'aliases': ['cat', 'cats', 'cat world', 'catfolk', '8'],
+ 'level_band': '1-3',
+ 'blurb': 'Milk-crate alleys, scratching trees, rogues.',
+ 'entry': 'cw_alley',
+ 'rooms': [{'id': 'cw_alley',
+            'title': 'Cat World Entry Alley',
+            'desc': 'Sun-warmed brick walls smell of salt fish and dry timber. A '
+                    'return portal hums beside a stack of milk crates (type |wportal|n '
+                    'to return to Gnosis).',
+            'exits': {'north': 'cw_tree', 'east': 'cw_roofs', 'west': 'cw_crates'},
+            'mobs': ['alley_tom']},
+           {'id': 'cw_tree',
+            'title': 'Great Scratching Tree',
+            'desc': 'A broad elm trunk is shredded 2 m up by generations of claws, '
+                    'with wooden platforms nailed into the lower boughs.',
+            'exits': {'south': 'cw_alley', 'east': 'cw_market', 'west': 'cw_garden'},
+            'mobs': ['rooftop_tabby']},
+           {'id': 'cw_roofs',
+            'title': 'Sunlit Timber Walk',
+            'desc': 'Narrow 1 m plank bridges connect low tile roofs overlooking the '
+                    'bustling feline quarter.',
+            'exits': {'north': 'cw_market', 'west': 'cw_alley'},
+            'mobs': ['rooftop_tabby']},
+           {'id': 'cw_market',
+            'title': 'Fishbone Square',
+            'desc': 'Striped awnings shade barrels of dried sprats while nimble '
+                    'catfolk eye every passing coin purse.',
+            'exits': {'north': 'cw_laundry',
+                      'south': 'cw_roofs',
+                      'west': 'cw_tree',
+                      'up': 'cw_loft'},
+            'mobs': ['catfolk_pickpocket']},
+           {'id': 'cw_gutter',
+            'title': 'South Gutter Run',
+            'desc': 'Rainwater trickles along a stone gutter between leaning houses. '
+                    'Fish heads bob in the slow current, and paw prints in the mud all '
+                    'point toward the smell of lunch.',
+            'exits': {'east': 'cw_barrel'},
+            'mobs': ['mangy_alley_cat']},
+           {'id': 'cw_crates',
+            'title': 'Milk Crate Stacks',
+            'desc': 'Wooden milk crates rise in crooked towers, some empty, some '
+                    'holding sleeping cats curled like commas. A chalk sign offers '
+                    'CRATES FOR RENT, NO DOGS.',
+            'exits': {'north': 'cw_garden',
+                      'east': 'cw_alley',
+                      'up': 'cw_eaves',
+                      'down': 'cw_dock'},
+            'mobs': ['milk_thief_kitten', 'alley_tom']},
+           {'id': 'cw_barrel',
+            'title': 'Rain Barrel Corner',
+            'desc': 'Three rain barrels stand under a dripping downpipe. The water is '
+                    'green, the lids are chewed, and a small paw has left a perfect '
+                    'print on the dust of the nearest lid.',
+            'exits': {'north': 'cw_mousery',
+                      'south': 'cw_garden',
+                      'west': 'cw_gutter',
+                      'up': 'cw_iom_032',
+                      'east': 'cw_laundry'},
+            'mobs': ['milk_thief_kitten', 'mangy_alley_cat']},
+           {'id': 'cw_mousery',
+            'title': 'Mousery Shed',
+            'desc': 'A shed stacked with tiny cages, all open and all empty. A painted '
+                    'board lists the mice by name, with a sad line drawn through every '
+                    'one.',
+            'exits': {'south': 'cw_barrel', 'west': 'cw_wallwalk'},
+            'mobs': ['cellar_mouse_swarm', 'mouser_hound']},
+           {'id': 'cw_garden',
+            'title': 'Catnip Garden',
+            'desc': 'Raised beds of catnip and valerian fill a walled garden. The air '
+                    'is sweet and slightly suspicious. Several cats lie flat among the '
+                    'leaves, smiling at nothing.',
+            'exits': {'north': 'cw_barrel', 'south': 'cw_crates', 'east': 'cw_tree'},
+            'mobs': ['catnip_tom', 'alley_tom']},
+           {'id': 'cw_wallwalk',
+            'title': 'Garden Wall Walk',
+            'desc': 'The top of the garden wall is wide enough for a cat and barely '
+                    'wide enough for you. Ivy spills over both sides, and the view '
+                    'north ends at a squat bell tower.',
+            'exits': {'east': 'cw_mousery'},
+            'mobs': ['rooftop_tabby']},
+           {'id': 'cw_laundry',
+            'title': 'Laundry Lines',
+            'desc': 'Lines of washing stretch between poles: small shirts, long '
+                    'scarves, and one enormous sock. Claw holes decorate most of the '
+                    'linen in neat rows.',
+            'exits': {'south': 'cw_market', 'west': 'cw_barrel'},
+            'mobs': ['alley_tom', 'milk_thief_kitten']},
+           {'id': 'cw_shrine',
+            'title': 'Shrine of the First Purr',
+            'desc': 'A stone alcove holds a carved cat with closed eyes and a bowl of '
+                    'offerings: fish bones, ribbons, and a single silver bell. '
+                    'Visitors are expected to whisper. The cats do not.',
+            'exits': {'north': 'cw_queen',
+                      'south': 'cw_cushion',
+                      'east': 'cw_tailor',
+                      'west': 'cw_iom_026'},
+            'mobs': ['calico_queen_guard']},
+           {'id': 'cw_queen',
+            'title': 'Cushion Hall of the Calico Queen',
+            'desc': 'Hundreds of cushions cover the floor of a long hall. At the far '
+                    'end, an empty velvet seat waits under a canopy. The queen is out. '
+                    'A note says she is napping, which is the same thing.',
+            'exits': {'south': 'cw_shrine',
+                      'east': 'cw_iom_023',
+                      'west': 'cw_iom_021',
+                      'up': 'cw_sunledge'},
+            'mobs': ['calico_queen_guard', 'catfolk_pickpocket']},
+           {'id': 'cw_cushion',
+            'title': 'Cushion Store',
+            'desc': 'Shelves sag under spare cushions, feather pillows, and folded '
+                    'blankets. A ladder leans against the highest shelf, where '
+                    'something purrs in its sleep.',
+            'exits': {'north': 'cw_shrine',
+                      'south': 'cw_iom_036',
+                      'east': 'cw_iom_035',
+                      'west': 'cw_iom_033'},
+            'mobs': ['rooftop_tabby']},
+           {'id': 'cw_tailor',
+            'title': "Catfolk Tailor's Shop",
+            'desc': 'Bolts of cloth and tiny brass bells cover a workbench. Half '
+                    'finished cloaks hang from hooks, each with a slit cut neatly for '
+                    'a tail.',
+            'exits': {'west': 'cw_shrine'},
+            'mobs': ['catfolk_pickpocket']},
+           {'id': 'cw_fishstall',
+            'title': "Sprat Seller's Stall",
+            'desc': 'A counter of wet slate holds rows of silver sprats on ice. Scales '
+                    'glitter on the ground, and the smell draws every cat within three '
+                    'streets.',
+            'exits': {'east': 'cw_milk'},
+            'mobs': ['catfolk_fishmonger', 'young_lynx']},
+           {'id': 'cw_chimney',
+            'title': 'Chimney Pot Row',
+            'desc': 'A line of clay chimney pots stands along a roof ridge, each '
+                    'puffing a thin thread of smoke. Soot streaks the tiles, and iron '
+                    'rungs climb toward the eaves.',
+            'exits': {'north': 'cw_iom_004', 'south': 'cw_dock', 'west': 'cw_iom_011'},
+            'mobs': ['chimney_pigeon']},
+           {'id': 'cw_rainspout',
+            'title': 'Rainspout Ledge',
+            'desc': 'A narrow ledge ends at a carved stone spout shaped like a yawning '
+                    'cat. Rainwater drips from its mouth into a barrel far below, one '
+                    'patient drop at a time.',
+            'exits': {'west': 'cw_iom_004'},
+            'mobs': ['chimney_pigeon', 'young_lynx']},
+           {'id': 'cw_sunledge',
+            'title': 'Sunlit Ledge',
+            'desc': 'A wide stone ledge catches the afternoon sun. Cats lie in warm '
+                    'patches, arranged so that none of them touches another, which '
+                    'appears to be a matter of principle.',
+            'exits': {'west': 'cw_milk', 'down': 'cw_queen'},
+            'mobs': ['alley_tom', 'rooftop_tabby']},
+           {'id': 'cw_dock',
+            'title': 'Fish Barrel Dock',
+            'desc': 'A small wooden dock juts over a canal where barges unload barrels '
+                    'of salted fish. Ropes coil on the planks, and a cellar hatch '
+                    'stands open beside the mooring post.',
+            'exits': {'north': 'cw_chimney', 'south': 'cw_cellar', 'up': 'cw_crates'},
+            'mobs': ['young_lynx', 'mangy_alley_cat']},
+           {'id': 'cw_cellar',
+            'title': 'Canal Cellar',
+            'desc': 'Damp steps lead down into a brick cellar stacked with fish '
+                    'barrels. The air is cold and salty, and small claws tick '
+                    'somewhere behind the barrels.',
+            'exits': {'north': 'cw_dock', 'south': 'cw_milk'},
+            'mobs': ['cellar_mouse_swarm', 'pantry_cat']},
+           {'id': 'cw_milk',
+            'title': 'Milk Pantry',
+            'desc': 'Shallow pans of milk cool on stone shelves, each covered with a '
+                    'cloth weighted by a pebble. Several cloths have been pushed aside '
+                    'with great care.',
+            'exits': {'north': 'cw_cellar',
+                      'east': 'cw_sunledge',
+                      'west': 'cw_fishstall'},
+            'mobs': ['milk_thief_kitten', 'pantry_cat']},
+           {'id': 'cw_loft',
+            'title': 'Scratching Tree Loft',
+            'desc': 'A platform high in the elm holds a nest of blankets and a basket '
+                    'of stolen ribbons. From here the quarter spreads out in tiles, '
+                    'chimneys, and sleeping cats.',
+            'exits': {'up': 'cw_bridge', 'down': 'cw_market', 'north': 'cw_iom_052'},
+            'mobs': ['rooftop_tabby']},
+           {'id': 'cw_bridge',
+            'title': 'Rope and Plank Bridge',
+            'desc': 'A swaying bridge of rope and short planks links the tree loft to '
+                    'the rooftops. It dips in the middle, and every plank has been '
+                    'scratched by someone testing their grip.',
+            'exits': {'down': 'cw_loft', 'east': 'cw_iom_050'},
+            'mobs': ['rooftop_tabby']},
+           {'id': 'cw_eaves',
+            'title': 'High Eaves',
+            'desc': 'The highest eaves of the quarter meet under a carved ridge beam. '
+                    'Pigeons shuffle along the gutter, and the wind carries the smell '
+                    'of fish and woodsmoke.',
+            'exits': {'up': 'cw_attic', 'down': 'cw_crates'},
+            'mobs': ['chimney_pigeon', 'young_lynx']},
+           {'id': 'cw_attic',
+            'title': 'Dusty Attic',
+            'desc': 'An attic under the laundry roof holds old trunks, broken spinning '
+                    'wheels, and cobwebs thick as lace. Light falls through gaps in '
+                    'the tiles in thin bright stripes.',
+            'exits': {'down': 'cw_eaves', 'east': 'cw_iom_051'},
+            'mobs': ['attic_tom']},
+           {'id': 'cw_belfry',
+            'title': 'Bell Tower Belfry',
+            'desc': 'A cracked bronze bell hangs in an open tower. Droppings and old '
+                    'feathers cover the floor, and the beams above are quiet in a way '
+                    'that feels deliberate.',
+            'exits': {'south': 'cw_iom_006', 'east': 'cw_nook'},
+            'mobs': ['belfry_owl']},
+           {'id': 'cw_nook',
+            'title': "Bell Keeper's Nook",
+            'desc': 'A small room off the belfry holds a cot, a cold stove, and a '
+                    'shelf of bell ropes coiled like sleeping snakes. The keeper left '
+                    'years ago. The cats moved in the same afternoon.',
+            'exits': {'south': 'cw_iom_007', 'west': 'cw_belfry'},
+            'mobs': ['alley_tom', 'attic_tom']},
+           {'id': 'cw_iom_002',
+            'title': 'Mine Entrance Gallery',
+            'desc': 'Timber props hold up the roof of the old mine. Claw marks score '
+                    'the wood, and the air smells of damp earth and fish.',
+            'exits': {'south': 'cw_iom_010', 'north': 'cw_iom_053'},
+            'mobs': ['pantry_cat', 'alley_tom']},
+           {'id': 'cw_iom_003',
+            'title': 'Ore Cart Passage',
+            'desc': 'Rusty rails run along the passage, and a tipped ore cart lies on '
+                    'its side. Cats have made a bed of the coal inside.',
+            'exits': {'east': 'cw_iom_004', 'north': 'cw_iom_011'},
+            'mobs': ['mangy_alley_cat', 'pantry_cat']},
+           {'id': 'cw_iom_004',
+            'title': 'Pick Handle Store',
+            'desc': 'Broken pick handles are stacked against the wall, chewed at the '
+                    'ends. Something with sharp teeth has been bored down here.',
+            'exits': {'south': 'cw_chimney',
+                      'east': 'cw_rainspout',
+                      'west': 'cw_iom_003'},
+            'mobs': ['alley_tom', 'mangy_alley_cat']},
+           {'id': 'cw_iom_006',
+            'title': 'Royal Antechamber',
+            'desc': 'A vaulted antechamber is lined with faded tapestries of cats in '
+                    'crowns. Guards once stood here. Cats nap here now.',
+            'exits': {'north': 'cw_belfry',
+                      'south': 'cw_iom_015',
+                      'east': 'cw_iom_007'},
+            'mobs': ['catfolk_pickpocket']},
+           {'id': 'cw_iom_007',
+            'title': 'Hall of Scratched Portraits',
+            'desc': 'Portraits of royal cats hang along the hall, every one scratched '
+                    'across the eyes by a critic with claws.',
+            'exits': {'north': 'cw_nook', 'south': 'cw_iom_017', 'west': 'cw_iom_006'},
+            'mobs': ['attic_tom']},
+           {'id': 'cw_iom_010',
+            'title': 'Dripping Mine Passage',
+            'desc': 'Water drips from the roof into a bucket that nobody has emptied '
+                    'in years. The drips echo like slow applause.',
+            'exits': {'north': 'cw_iom_002',
+                      'south': 'cw_iom_018',
+                      'east': 'cw_iom_011'},
+            'mobs': ['alley_tom', 'mangy_alley_cat']},
+           {'id': 'cw_iom_011',
+            'title': 'Coal Seam Chamber',
+            'desc': 'A black seam of coal runs through the wall, glittering faintly. '
+                    'Paw prints cross the dust in every direction.',
+            'exits': {'east': 'cw_chimney',
+                      'west': 'cw_iom_010',
+                      'south': 'cw_iom_003'},
+            'mobs': ['pantry_cat', 'alley_tom']},
+           {'id': 'cw_iom_015',
+            'title': 'Velvet Stair',
+            'desc': 'Worn velvet covers the steps of a broad stair. Cat hair drifts '
+                    'across it like thistledown.',
+            'exits': {'north': 'cw_iom_006',
+                      'east': 'cw_iom_016',
+                      'west': 'cw_iom_058'},
+            'mobs': ['catfolk_fishmonger']},
+           {'id': 'cw_iom_016',
+            'title': 'Throne Guard Room',
+            'desc': 'A guard room with rusted pikes in a rack and cushions on the '
+                    'floor. The cushions are occupied by cats who take their duties '
+                    'loosely.',
+            'exits': {'south': 'cw_iom_020',
+                      'east': 'cw_iom_017',
+                      'west': 'cw_iom_015'},
+            'mobs': ['catfolk_pickpocket']},
+           {'id': 'cw_iom_017',
+            'title': 'Royal Pantry',
+            'desc': 'Shelves of dusty jars line the royal pantry. Most are empty, and '
+                    'the rest smell strongly of sardines.',
+            'exits': {'north': 'cw_iom_007', 'west': 'cw_iom_016'},
+            'mobs': ['attic_tom']},
+           {'id': 'cw_iom_018',
+            'title': "Miners' Rest",
+            'desc': 'A bench and a cold stove mark where miners once ate lunch. Cat '
+                    'hair covers the bench now, in several colours.',
+            'exits': {'north': 'cw_iom_010', 'south': 'cw_iom_054'},
+            'mobs': ['mangy_alley_cat', 'pantry_cat']},
+           {'id': 'cw_iom_020',
+            'title': 'Chamber of Bells',
+            'desc': 'Tiny silver bells hang from the ceiling on silk cords, chiming '
+                    'whenever a tail brushes past.',
+            'exits': {'north': 'cw_iom_016', 'south': 'cw_iom_025'},
+            'mobs': ['rooftop_tabby']},
+           {'id': 'cw_iom_021',
+            'title': 'Dungeon Stair Foot',
+            'desc': 'Stone steps descend into the old dungeon, worn smooth in the '
+                    'middle by paws and feet.',
+            'exits': {'east': 'cw_queen', 'south': 'cw_iom_026'},
+            'mobs': ['attic_tom', 'alley_tom']},
+           {'id': 'cw_iom_023',
+            'title': "Gaoler's Room",
+            'desc': "A desk, a ring of keys, and a cold hearth fill the gaoler's room. "
+                    'The keys are arranged by size, and one is missing.',
+            'exits': {'west': 'cw_queen', 'south': 'cw_iom_035'},
+            'mobs': ['pantry_cat', 'attic_tom']},
+           {'id': 'cw_iom_025',
+            'title': 'Royal Bath Chamber',
+            'desc': 'A marble basin sits in the middle of the chamber, dry and full of '
+                    'shed fur. Cats dislike baths, and this one proves it.',
+            'exits': {'north': 'cw_iom_020',
+                      'southeast': 'cw_iom_032',
+                      'northwest': 'cw_iom_058'},
+            'mobs': ['attic_tom']},
+           {'id': 'cw_iom_026',
+            'title': 'Cell Block Passage',
+            'desc': 'Iron doors line the passage, most hanging open. Straw covers the '
+                    'floor, and eyes gleam from the cells.',
+            'exits': {'east': 'cw_shrine', 'north': 'cw_iom_021'},
+            'mobs': ['attic_tom', 'cellar_mouse_swarm']},
+           {'id': 'cw_iom_032',
+            'title': 'Throne of King Gungor',
+            'desc': 'A throne carved with fish and mice stands on a dais. King Gungor '
+                    'held court here, and the claw marks on the armrests suggest he '
+                    'did it firmly.',
+            'exits': {'northwest': 'cw_iom_025',
+                      'down': 'cw_barrel',
+                      'north': 'cw_iom_055'},
+            'mobs': ['rooftop_tabby']},
+           {'id': 'cw_iom_033',
+            'title': 'Empty Cell',
+            'desc': 'An empty cell with a stone bench and a bowl of water. Scratch '
+                    'marks tally days on the wall, in groups of four.',
+            'exits': {'east': 'cw_cushion', 'west': 'cw_iom_057'},
+            'mobs': ['cellar_mouse_swarm', 'pantry_cat']},
+           {'id': 'cw_iom_035',
+            'title': 'Chain Room',
+            'desc': 'Rusty chains hang from rings in the wall, clinking softly. Cats '
+                    'have wound themselves into the coils to sleep.',
+            'exits': {'west': 'cw_cushion', 'north': 'cw_iom_023'},
+            'mobs': ['attic_tom']},
+           {'id': 'cw_iom_036',
+            'title': 'Dungeon Crossroads',
+            'desc': 'Passages meet beneath a low vault. A torch bracket holds a stub '
+                    'of candle, recently lit and recently blown out.',
+            'exits': {'north': 'cw_cushion', 'south': 'cw_iom_056'},
+            'mobs': ['pantry_cat']},
+           {'id': 'cw_iom_050',
+            'title': 'High Branch Nest',
+            'desc': 'A nest of twigs and stolen scarves sits in the fork of a high '
+                    'branch. Ribbons flutter from the rim, and the whole quarter lies '
+                    'below like a map drawn by cats.',
+            'exits': {'west': 'cw_bridge'},
+            'mobs': ['rooftop_tabby', 'young_lynx']},
+           {'id': 'cw_iom_051',
+            'title': "Owl's Branch",
+            'desc': 'A thick branch near the top of the tree is white with owl '
+                    'droppings. Feathers stick to the bark, and the branch creaks in a '
+                    'way that suggests it would prefer fewer visitors.',
+            'exits': {'west': 'cw_attic'},
+            'mobs': ['belfry_owl', 'attic_tom']},
+           {'id': 'cw_iom_052',
+            'title': 'Ribbon Hoard',
+            'desc': 'A hollow in the trunk is stuffed with ribbons, bells, and one '
+                    'very expensive glove. Cats have hidden their treasures here for '
+                    'years, and they guard them with hissing enthusiasm.',
+            'exits': {'south': 'cw_loft'},
+            'mobs': ['milk_thief_kitten', 'rooftop_tabby']},
+           {'id': 'cw_iom_053',
+            'title': 'Collapsed Ore Face',
+            'desc': 'The mine ends at a wall of fallen rock and splintered props. '
+                    'Glints of ore still shine in the rubble, and cats nap in the warm '
+                    'dust at its foot.',
+            'exits': {'south': 'cw_iom_002'},
+            'mobs': ['pantry_cat', 'mangy_alley_cat']},
+           {'id': 'cw_iom_054',
+            'title': "Miners' Shrine",
+            'desc': 'A small shrine carved into the mine wall shows a cat with a '
+                    'lantern in its mouth. Offerings of dried fish lie at its paws, '
+                    'and the candles have burned down to stubs.',
+            'exits': {'north': 'cw_iom_018'},
+            'mobs': ['alley_tom', 'cellar_mouse_swarm']},
+           {'id': 'cw_iom_055',
+            'title': 'Royal Treasury',
+            'desc': 'Iron-bound chests line the royal treasury, most of them open and '
+                    'empty. What remains is a fortune in catnip, guarded more fiercely '
+                    'than gold ever was.',
+            'exits': {'south': 'cw_iom_032', 'up': 'cw_iom_059'},
+            'mobs': ['calico_queen_guard', 'catfolk_pickpocket']},
+           {'id': 'cw_iom_056',
+            'title': "Dungeon Master's Vault",
+            'desc': 'The vault of the Dungeon Master holds iron keys on hooks and a '
+                    'ledger of prisoners, most entries ending with the word RELEASED, '
+                    'and a few with nothing at all.',
+            'exits': {'north': 'cw_iom_036'},
+            'mobs': ['attic_tom', 'mouser_hound']},
+           {'id': 'cw_iom_057',
+            'title': 'Forgotten Cell',
+            'desc': 'A cell at the end of a forgotten passage, its door rusted open. '
+                    'Straw covers the floor, and scratched drawings of fish cover the '
+                    'walls, each one carefully eaten.',
+            'exits': {'east': 'cw_iom_033'},
+            'mobs': ['mangy_alley_cat', 'pantry_cat']},
+           {'id': 'cw_iom_058',
+            'title': "Servants' Passage",
+            'desc': 'A back servants runs behind the royal chambers, lined with empty '
+                    'food trays and brooms. Paw prints in the dust show the servants '
+                    'were mostly cats.',
+            'exits': {'east': 'cw_iom_015', 'southeast': 'cw_iom_025'},
+            'mobs': ['catfolk_fishmonger', 'pantry_cat']},
+           {'id': 'cw_iom_059',
+            'title': 'Moonlit Balcony',
+            'desc': 'A stone balcony above the royal caves looks out over the lanes. '
+                    'Moonlight pools on the flagstones, and cats sit along the rail '
+                    'like judges at a contest.',
+            'exits': {'down': 'cw_iom_055'},
+            'mobs': ['rooftop_tabby', 'attic_tom']}]}
 
-MOBS = {
-    # Original species
-    "alley_tom": {
-        "key": "alley tom",
-        "short": "alley tom",
-        "aliases": ["tom", "cat"],
-        "level": 1, "hp": 25, "dmg_min": 1, "dmg_max": 3, "xp": 128,
-        "attack": "rakes", "weight_kg": 5.2,
-        "sentient": False, "anatomy": "quadruped",
-        "desc": "A notch-eared tabby tomcat lounging on a crate and judging your posture.",
-    },
-    "rooftop_tabby": {
-        "key": "rooftop tabby",
-        "short": "rooftop tabby",
-        "aliases": ["tabby", "cat"],
-        "level": 2, "hp": 34, "dmg_min": 2, "dmg_max": 4, "xp": 185,
-        "attack": "claws", "weight_kg": 5.8,
-        "sentient": False, "anatomy": "quadruped",
-        "desc": "A sleek orange cat balancing along a 2 m timber rail, tail flicking.",
-    },
-    "catfolk_pickpocket": {
-        "key": "catfolk pickpocket",
-        "short": "catfolk pickpocket",
-        "aliases": ["catfolk", "pickpocket"],
-        "level": 3, "hp": 48, "dmg_min": 3, "dmg_max": 5, "xp": 303,
-        "attack": "stabs", "weight_kg": 46.0,
-        "sentient": True, "anatomy": "humanoid",
-        "desc": "A nimble 1.5 m feline rogue checking pockets with theatrical innocence.",
-    },
-    # New species
-    "milk_thief_kitten": {
-        "key": "milk thief kitten",
-        "short": "milk thief kitten",
-        "aliases": ["kitten", "cat", "thief"],
-        "level": 1, "hp": 18, "dmg_min": 1, "dmg_max": 2, "xp": 122,
-        "attack": "pounces on", "weight_kg": 1.2,
-        "sentient": False, "anatomy": "quadruped",
-        "desc": "A 25 cm grey kitten with a milk moustache and the nerve of a highwayman.",
-    },
-    "mangy_alley_cat": {
-        "key": "mangy alley cat",
-        "short": "alley cat",
-        "aliases": ["cat", "alley cat"],
-        "level": 1, "hp": 20, "dmg_min": 1, "dmg_max": 3, "xp": 123,
-        "attack": "scratches", "weight_kg": 4.1,
-        "sentient": False, "anatomy": "quadruped",
-        "desc": "A thin grey alley cat with half an ear missing, guarding a gutter full of fish heads.",
-    },
-    "young_lynx": {
-        "key": "tufted young lynx",
-        "short": "young lynx",
-        "aliases": ["lynx", "cat"],
-        "level": 2, "hp": 30, "dmg_min": 2, "dmg_max": 4, "xp": 185,
-        "attack": "pounces on", "weight_kg": 9.5,
-        "sentient": False, "anatomy": "quadruped",
-        "desc": "A young lynx with black ear tufts, crouched over a stolen sprat and daring anyone to argue.",
-    },
-    "cellar_mouse_swarm": {
-        "key": "bold cellar mouse",
-        "short": "cellar mouse",
-        "aliases": ["mouse", "cellar mouse"],
-        "level": 1, "hp": 16, "dmg_min": 1, "dmg_max": 2, "xp": 120,
-        "attack": "nibbles", "weight_kg": 0.2,
-        "sentient": False, "anatomy": "quadruped",
-        "desc": "A 10 cm brown mouse, cat prey that keeps slipping out of the mousery shed.",
-    },
-    "chimney_pigeon": {
-        "key": "sooty chimney pigeon",
-        "short": "chimney pigeon",
-        "aliases": ["pigeon", "bird"],
-        "level": 1, "hp": 22, "dmg_min": 1, "dmg_max": 3, "xp": 125,
-        "attack": "flaps at", "weight_kg": 0.5,
-        "sentient": False, "anatomy": "avian",
-        "desc": "A pigeon blackened by chimney soot, cat prey that the rooftop cats watch from the eaves.",
-    },
-    "calico_queen_guard": {
-        "key": "calico queen's guard",
-        "short": "calico guard",
-        "aliases": ["catfolk", "guard", "calico"],
-        "level": 3, "hp": 54, "dmg_min": 3, "dmg_max": 6, "xp": 303,
-        "attack": "slashes", "weight_kg": 52.0,
-        "sentient": True, "anatomy": "humanoid",
-        "desc": "A tall calico catfolk in a quilted vest, holding a hooked staff and yawning on duty.",
-    },
-    "catfolk_fishmonger": {
-        "key": "surly catfolk fishmonger",
-        "short": "catfolk fishmonger",
-        "aliases": ["catfolk", "fishmonger", "monger"],
-        "level": 2, "hp": 40, "dmg_min": 2, "dmg_max": 5, "xp": 185,
-        "attack": "swats with a fish", "weight_kg": 50.0,
-        "sentient": True, "anatomy": "humanoid",
-        "desc": "A broad catfolk in a stained apron swinging a 2 kg cod like a club and daring you to haggle.",
-    },
-    "mouser_hound": {
-        "key": "lost mouser hound",
-        "short": "mouser hound",
-        "aliases": ["hound", "dog"],
-        "level": 3, "hp": 50, "dmg_min": 3, "dmg_max": 5, "xp": 303,
-        "attack": "snaps at", "weight_kg": 26.0,
-        "sentient": False, "anatomy": "quadruped",
-        "desc": "A confused 65 cm hound that wandered into the cat quarter and has been hissed at ever since.",
-    },
-    "attic_tom": {
-        "key": "one-eyed attic tom",
-        "short": "attic tom",
-        "aliases": ["tom", "cat"],
-        "level": 2, "hp": 32, "dmg_min": 2, "dmg_max": 4, "xp": 185,
-        "attack": "claws", "weight_kg": 5.5,
-        "sentient": False, "anatomy": "quadruped",
-        "desc": "A heavy black tom with one eye, sprawled across an old trunk and claiming the whole attic.",
-    },
-    "belfry_owl": {
-        "key": "belfry owl",
-        "short": "belfry owl",
-        "aliases": ["owl", "bird"],
-        "level": 3, "hp": 46, "dmg_min": 3, "dmg_max": 5, "xp": 303,
-        "attack": "talons", "weight_kg": 2.2,
-        "sentient": False, "anatomy": "avian",
-        "desc": "A barn owl with a 90 cm wingspan, a rival hunter glaring down at the cats from a beam beside the bell.",
-    },
-    "catnip_tom": {
-        "key": "catnip-drunk tom",
-        "short": "catnip tom",
-        "aliases": ["tom", "cat"],
-        "level": 2, "hp": 30, "dmg_min": 2, "dmg_max": 4, "xp": 185,
-        "attack": "swats", "weight_kg": 5.0,
-        "sentient": False, "anatomy": "quadruped",
-        "desc": "A fat ginger tom rolling in the catnip, purring loudly and swatting at anything that blocks the sun.",
-    },
-    "pantry_cat": {
-        "key": "cream-stealing pantry cat",
-        "short": "pantry cat",
-        "aliases": ["cat", "pantry cat"],
-        "level": 2, "hp": 36, "dmg_min": 2, "dmg_max": 4, "xp": 185,
-        "attack": "claws", "weight_kg": 6.4,
-        "sentient": False, "anatomy": "quadruped",
-        "desc": "A plump white cat with cream on its whiskers, sitting between you and the last full milk pan.",
-    },
-}
-
-
-def _r(rid, title, desc, exits, mobs):
-    return {"id": rid, "title": title, "desc": desc, "exits": exits, "mobs": mobs}
-
-
-AREA = {
-    "id": "cat_world",
-    "name": "Cat World",
-    "short": "Cat World",
-    "aliases": ["cat", "cats", "cat world", "catfolk", "8"],
-    "level_band": "1-3",
-    "blurb": "Milk-crate alleys, scratching trees, rogues.",
-    "entry": "cw_alley",
-    "rooms": [
-        _r("cw_alley", "Cat World Entry Alley",
-           "Sun-warmed brick walls smell of salt fish and dry timber. A "
-           "return portal hums beside a stack of milk crates (type "
-           "|wportal|n to return to Gnosis).",
-           {"north": "cw_tree", "east": "cw_roofs", "south": "cw_gutter", "west": "cw_crates"},
-           ["alley_tom"]),
-        _r("cw_tree", "Great Scratching Tree",
-           "A broad elm trunk is shredded 2 m up by generations of claws, "
-           "with wooden platforms nailed into the lower boughs.",
-           {"south": "cw_alley", "east": "cw_market", "north": "cw_laundry",
-            "west": "cw_garden", "up": "cw_loft"},
-           ["rooftop_tabby"]),
-        _r("cw_roofs", "Sunlit Timber Walk",
-           "Narrow 1 m plank bridges connect low tile roofs overlooking "
-           "the bustling feline quarter.",
-           {"west": "cw_alley", "north": "cw_market", "east": "cw_chimney", "south": "cw_sunledge"},
-           ["rooftop_tabby"]),
-        _r("cw_market", "Fishbone Square",
-           "Striped awnings shade barrels of dried sprats while nimble "
-           "catfolk eye every passing coin purse.",
-           {"west": "cw_tree", "south": "cw_roofs", "east": "cw_fishstall", "north": "cw_shrine"},
-           ["catfolk_pickpocket"]),
-        _r("cw_gutter", "South Gutter Run",
-           "Rainwater trickles along a stone gutter between leaning houses. "
-           "Fish heads bob in the slow current, and paw prints in the mud "
-           "all point toward the smell of lunch.",
-           {"north": "cw_alley", "east": "cw_sunledge"},
-           ["mangy_alley_cat"]),
-        _r("cw_crates", "Milk Crate Stacks",
-           "Wooden milk crates rise in crooked towers, some empty, some "
-           "holding sleeping cats curled like commas. A chalk sign offers "
-           "CRATES FOR RENT, NO DOGS.",
-           {"east": "cw_alley", "north": "cw_garden", "west": "cw_barrel"},
-           ["milk_thief_kitten", "alley_tom"]),
-        _r("cw_barrel", "Rain Barrel Corner",
-           "Three rain barrels stand under a dripping downpipe. The water "
-           "is green, the lids are chewed, and a small paw has left a "
-           "perfect print on the dust of the nearest lid.",
-           {"east": "cw_crates", "north": "cw_mousery"},
-           ["milk_thief_kitten", "mangy_alley_cat"]),
-        _r("cw_mousery", "Mousery Shed",
-           "A shed stacked with tiny cages, all open and all empty. A "
-           "painted board lists the mice by name, with a sad line drawn "
-           "through every one.",
-           {"south": "cw_barrel", "east": "cw_garden"},
-           ["cellar_mouse_swarm", "mouser_hound"]),
-        _r("cw_garden", "Catnip Garden",
-           "Raised beds of catnip and valerian fill a walled garden. The "
-           "air is sweet and slightly suspicious. Several cats lie flat "
-           "among the leaves, smiling at nothing.",
-           {"south": "cw_crates", "east": "cw_tree", "west": "cw_mousery", "north": "cw_wallwalk"},
-           ["catnip_tom", "alley_tom"]),
-        _r("cw_wallwalk", "Garden Wall Walk",
-           "The top of the garden wall is wide enough for a cat and barely "
-           "wide enough for you. Ivy spills over both sides, and the view "
-           "north ends at a squat bell tower.",
-           {"east": "cw_laundry", "south": "cw_garden", "north": "cw_belfry"},
-           ["rooftop_tabby"]),
-        _r("cw_laundry", "Laundry Lines",
-           "Lines of washing stretch between poles: small shirts, long "
-           "scarves, and one enormous sock. Claw holes decorate most of "
-           "the linen in neat rows.",
-           {"south": "cw_tree", "east": "cw_shrine", "west": "cw_wallwalk", "up": "cw_attic"},
-           ["alley_tom", "milk_thief_kitten"]),
-        _r("cw_shrine", "Shrine of the First Purr",
-           "A stone alcove holds a carved cat with closed eyes and a bowl "
-           "of offerings: fish bones, ribbons, and a single silver bell. "
-           "Visitors are expected to whisper. The cats do not.",
-           {"south": "cw_market", "west": "cw_laundry", "east": "cw_tailor", "north": "cw_queen"},
-           ["calico_queen_guard"]),
-        _r("cw_queen", "Cushion Hall of the Calico Queen",
-           "Hundreds of cushions cover the floor of a long hall. At the far "
-           "end, an empty velvet seat waits under a canopy. The queen is "
-           "out. A note says she is napping, which is the same thing.",
-           {"south": "cw_shrine", "east": "cw_cushion"},
-           ["calico_queen_guard", "catfolk_pickpocket"]),
-        _r("cw_cushion", "Cushion Store",
-           "Shelves sag under spare cushions, feather pillows, and folded "
-           "blankets. A ladder leans against the highest shelf, where "
-           "something purrs in its sleep.",
-           {"west": "cw_queen", "south": "cw_tailor"},
-           ["rooftop_tabby"]),
-        _r("cw_tailor", "Catfolk Tailor's Shop",
-           "Bolts of cloth and tiny brass bells cover a workbench. Half "
-           "finished cloaks hang from hooks, each with a slit cut neatly "
-           "for a tail.",
-           {"west": "cw_shrine", "south": "cw_fishstall", "north": "cw_cushion"},
-           ["catfolk_pickpocket"]),
-        _r("cw_fishstall", "Sprat Seller's Stall",
-           "A counter of wet slate holds rows of silver sprats on ice. "
-           "Scales glitter on the ground, and the smell draws every cat "
-           "within three streets.",
-           {"west": "cw_market", "south": "cw_chimney", "north": "cw_tailor"},
-           ["catfolk_fishmonger", "young_lynx"]),
-        _r("cw_chimney", "Chimney Pot Row",
-           "A line of clay chimney pots stands along a roof ridge, each "
-           "puffing a thin thread of smoke. Soot streaks the tiles, and "
-           "iron rungs climb toward the eaves.",
-           {"west": "cw_roofs", "south": "cw_dock", "north": "cw_fishstall",
-            "east": "cw_rainspout", "up": "cw_eaves"},
-           ["chimney_pigeon"]),
-        _r("cw_rainspout", "Rainspout Ledge",
-           "A narrow ledge ends at a carved stone spout shaped like a "
-           "yawning cat. Rainwater drips from its mouth into a barrel far "
-           "below, one patient drop at a time.",
-           {"west": "cw_chimney"},
-           ["chimney_pigeon", "young_lynx"]),
-        _r("cw_sunledge", "Sunlit Ledge",
-           "A wide stone ledge catches the afternoon sun. Cats lie in "
-           "warm patches, arranged so that none of them touches another, "
-           "which appears to be a matter of principle.",
-           {"north": "cw_roofs", "west": "cw_gutter", "east": "cw_dock"},
-           ["alley_tom", "rooftop_tabby"]),
-        _r("cw_dock", "Fish Barrel Dock",
-           "A small wooden dock juts over a canal where barges unload "
-           "barrels of salted fish. Ropes coil on the planks, and a cellar "
-           "hatch stands open beside the mooring post.",
-           {"west": "cw_sunledge", "north": "cw_chimney", "down": "cw_cellar"},
-           ["young_lynx", "mangy_alley_cat"]),
-        _r("cw_cellar", "Canal Cellar",
-           "Damp steps lead down into a brick cellar stacked with fish "
-           "barrels. The air is cold and salty, and small claws tick "
-           "somewhere behind the barrels.",
-           {"up": "cw_dock", "east": "cw_milk"},
-           ["cellar_mouse_swarm", "pantry_cat"]),
-        _r("cw_milk", "Milk Pantry",
-           "Shallow pans of milk cool on stone shelves, each covered with "
-           "a cloth weighted by a pebble. Several cloths have been pushed "
-           "aside with great care.",
-           {"west": "cw_cellar"},
-           ["milk_thief_kitten", "pantry_cat"]),
-        _r("cw_loft", "Scratching Tree Loft",
-           "A platform high in the elm holds a nest of blankets and a "
-           "basket of stolen ribbons. From here the quarter spreads out "
-           "in tiles, chimneys, and sleeping cats.",
-           {"down": "cw_tree", "north": "cw_attic", "east": "cw_bridge"},
-           ["rooftop_tabby"]),
-        _r("cw_bridge", "Rope and Plank Bridge",
-           "A swaying bridge of rope and short planks links the tree loft "
-           "to the rooftops. It dips in the middle, and every plank has "
-           "been scratched by someone testing their grip.",
-           {"west": "cw_loft", "east": "cw_eaves"},
-           ["rooftop_tabby"]),
-        _r("cw_eaves", "High Eaves",
-           "The highest eaves of the quarter meet under a carved ridge "
-           "beam. Pigeons shuffle along the gutter, and the wind carries "
-           "the smell of fish and woodsmoke.",
-           {"west": "cw_bridge", "down": "cw_chimney"},
-           ["chimney_pigeon", "young_lynx"]),
-        _r("cw_attic", "Dusty Attic",
-           "An attic under the laundry roof holds old trunks, broken "
-           "spinning wheels, and cobwebs thick as lace. Light falls "
-           "through gaps in the tiles in thin bright stripes.",
-           {"down": "cw_laundry", "west": "cw_belfry", "south": "cw_loft"},
-           ["attic_tom"]),
-        _r("cw_belfry", "Bell Tower Belfry",
-           "A cracked bronze bell hangs in an open tower. Droppings and "
-           "old feathers cover the floor, and the beams above are quiet "
-           "in a way that feels deliberate.",
-           {"south": "cw_wallwalk", "east": "cw_attic", "west": "cw_nook"},
-           ["belfry_owl"]),
-        _r("cw_nook", "Bell Keeper's Nook",
-           "A small room off the belfry holds a cot, a cold stove, and a "
-           "shelf of bell ropes coiled like sleeping snakes. The keeper "
-           "left years ago. The cats moved in the same afternoon.",
-           {"east": "cw_belfry"},
-           ["alley_tom", "attic_tom"]),
-    ],
-}
+MOBS = {'alley_tom': {'key': 'alley tom',
+               'short': 'alley tom',
+               'aliases': ['tom', 'cat'],
+               'level': 1,
+               'hp': 25,
+               'dmg_min': 1,
+               'dmg_max': 3,
+               'xp': 128,
+               'attack': 'rakes',
+               'weight_kg': 5.2,
+               'sentient': False,
+               'anatomy': 'quadruped',
+               'desc': 'A notch-eared tabby tomcat lounging on a crate and judging '
+                       'your posture.'},
+ 'rooftop_tabby': {'key': 'rooftop tabby',
+                   'short': 'rooftop tabby',
+                   'aliases': ['tabby', 'cat'],
+                   'level': 2,
+                   'hp': 34,
+                   'dmg_min': 2,
+                   'dmg_max': 4,
+                   'xp': 185,
+                   'attack': 'claws',
+                   'weight_kg': 5.8,
+                   'sentient': False,
+                   'anatomy': 'quadruped',
+                   'desc': 'A sleek orange cat balancing along a 2 m timber rail, tail '
+                           'flicking.'},
+ 'catfolk_pickpocket': {'key': 'catfolk pickpocket',
+                        'short': 'catfolk pickpocket',
+                        'aliases': ['catfolk', 'pickpocket'],
+                        'level': 3,
+                        'hp': 48,
+                        'dmg_min': 3,
+                        'dmg_max': 5,
+                        'xp': 303,
+                        'attack': 'stabs',
+                        'weight_kg': 46.0,
+                        'sentient': True,
+                        'anatomy': 'humanoid',
+                        'desc': 'A nimble 1.5 m feline rogue checking pockets with '
+                                'theatrical innocence.'},
+ 'milk_thief_kitten': {'key': 'milk thief kitten',
+                       'short': 'milk thief kitten',
+                       'aliases': ['kitten', 'cat', 'thief'],
+                       'level': 1,
+                       'hp': 18,
+                       'dmg_min': 1,
+                       'dmg_max': 2,
+                       'xp': 122,
+                       'attack': 'pounces on',
+                       'weight_kg': 1.2,
+                       'sentient': False,
+                       'anatomy': 'quadruped',
+                       'desc': 'A 25 cm grey kitten with a milk moustache and the '
+                               'nerve of a highwayman.'},
+ 'mangy_alley_cat': {'key': 'mangy alley cat',
+                     'short': 'alley cat',
+                     'aliases': ['cat', 'alley cat'],
+                     'level': 1,
+                     'hp': 20,
+                     'dmg_min': 1,
+                     'dmg_max': 3,
+                     'xp': 123,
+                     'attack': 'scratches',
+                     'weight_kg': 4.1,
+                     'sentient': False,
+                     'anatomy': 'quadruped',
+                     'desc': 'A thin grey alley cat with half an ear missing, guarding '
+                             'a gutter full of fish heads.'},
+ 'young_lynx': {'key': 'tufted young lynx',
+                'short': 'young lynx',
+                'aliases': ['lynx', 'cat'],
+                'level': 2,
+                'hp': 30,
+                'dmg_min': 2,
+                'dmg_max': 4,
+                'xp': 185,
+                'attack': 'pounces on',
+                'weight_kg': 9.5,
+                'sentient': False,
+                'anatomy': 'quadruped',
+                'desc': 'A young lynx with black ear tufts, crouched over a stolen '
+                        'sprat and daring anyone to argue.'},
+ 'cellar_mouse_swarm': {'key': 'bold cellar mouse',
+                        'short': 'cellar mouse',
+                        'aliases': ['mouse', 'cellar mouse'],
+                        'level': 1,
+                        'hp': 16,
+                        'dmg_min': 1,
+                        'dmg_max': 2,
+                        'xp': 120,
+                        'attack': 'nibbles',
+                        'weight_kg': 0.2,
+                        'sentient': False,
+                        'anatomy': 'quadruped',
+                        'desc': 'A 10 cm brown mouse, cat prey that keeps slipping out '
+                                'of the mousery shed.'},
+ 'chimney_pigeon': {'key': 'sooty chimney pigeon',
+                    'short': 'chimney pigeon',
+                    'aliases': ['pigeon', 'bird'],
+                    'level': 1,
+                    'hp': 22,
+                    'dmg_min': 1,
+                    'dmg_max': 3,
+                    'xp': 125,
+                    'attack': 'flaps at',
+                    'weight_kg': 0.5,
+                    'sentient': False,
+                    'anatomy': 'avian',
+                    'desc': 'A pigeon blackened by chimney soot, cat prey that the '
+                            'rooftop cats watch from the eaves.'},
+ 'calico_queen_guard': {'key': "calico queen's guard",
+                        'short': 'calico guard',
+                        'aliases': ['catfolk', 'guard', 'calico'],
+                        'level': 3,
+                        'hp': 54,
+                        'dmg_min': 3,
+                        'dmg_max': 6,
+                        'xp': 303,
+                        'attack': 'slashes',
+                        'weight_kg': 52.0,
+                        'sentient': True,
+                        'anatomy': 'humanoid',
+                        'desc': 'A tall calico catfolk in a quilted vest, holding a '
+                                'hooked staff and yawning on duty.'},
+ 'catfolk_fishmonger': {'key': 'surly catfolk fishmonger',
+                        'short': 'catfolk fishmonger',
+                        'aliases': ['catfolk', 'fishmonger', 'monger'],
+                        'level': 2,
+                        'hp': 40,
+                        'dmg_min': 2,
+                        'dmg_max': 5,
+                        'xp': 185,
+                        'attack': 'swats with a fish',
+                        'weight_kg': 50.0,
+                        'sentient': True,
+                        'anatomy': 'humanoid',
+                        'desc': 'A broad catfolk in a stained apron swinging a 2 kg '
+                                'cod like a club and daring you to haggle.'},
+ 'mouser_hound': {'key': 'lost mouser hound',
+                  'short': 'mouser hound',
+                  'aliases': ['hound', 'dog'],
+                  'level': 3,
+                  'hp': 50,
+                  'dmg_min': 3,
+                  'dmg_max': 5,
+                  'xp': 303,
+                  'attack': 'snaps at',
+                  'weight_kg': 26.0,
+                  'sentient': False,
+                  'anatomy': 'quadruped',
+                  'desc': 'A confused 65 cm hound that wandered into the cat quarter '
+                          'and has been hissed at ever since.'},
+ 'attic_tom': {'key': 'one-eyed attic tom',
+               'short': 'attic tom',
+               'aliases': ['tom', 'cat'],
+               'level': 2,
+               'hp': 32,
+               'dmg_min': 2,
+               'dmg_max': 4,
+               'xp': 185,
+               'attack': 'claws',
+               'weight_kg': 5.5,
+               'sentient': False,
+               'anatomy': 'quadruped',
+               'desc': 'A heavy black tom with one eye, sprawled across an old trunk '
+                       'and claiming the whole attic.'},
+ 'belfry_owl': {'key': 'belfry owl',
+                'short': 'belfry owl',
+                'aliases': ['owl', 'bird'],
+                'level': 3,
+                'hp': 46,
+                'dmg_min': 3,
+                'dmg_max': 5,
+                'xp': 303,
+                'attack': 'talons',
+                'weight_kg': 2.2,
+                'sentient': False,
+                'anatomy': 'avian',
+                'desc': 'A barn owl with a 90 cm wingspan, a rival hunter glaring down '
+                        'at the cats from a beam beside the bell.'},
+ 'catnip_tom': {'key': 'catnip-drunk tom',
+                'short': 'catnip tom',
+                'aliases': ['tom', 'cat'],
+                'level': 2,
+                'hp': 30,
+                'dmg_min': 2,
+                'dmg_max': 4,
+                'xp': 185,
+                'attack': 'swats',
+                'weight_kg': 5.0,
+                'sentient': False,
+                'anatomy': 'quadruped',
+                'desc': 'A fat ginger tom rolling in the catnip, purring loudly and '
+                        'swatting at anything that blocks the sun.'},
+ 'pantry_cat': {'key': 'cream-stealing pantry cat',
+                'short': 'pantry cat',
+                'aliases': ['cat', 'pantry cat'],
+                'level': 2,
+                'hp': 36,
+                'dmg_min': 2,
+                'dmg_max': 4,
+                'xp': 185,
+                'attack': 'claws',
+                'weight_kg': 6.4,
+                'sentient': False,
+                'anatomy': 'quadruped',
+                'desc': 'A plump white cat with cream on its whiskers, sitting between '
+                        'you and the last full milk pan.'}}

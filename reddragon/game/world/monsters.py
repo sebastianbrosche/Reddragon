@@ -146,18 +146,79 @@ def is_sentient_monster(monster_or_spec):
     return False
 
 
-def coin_drops_for_level(level, coin_mult=1.0, rng=None):
-    """Return (bronze, silver, gold) coin drop scaled upward with monster level."""
-    rng = rng or random
+GOLD_DROP_BASE = 2.0
+GOLD_DROP_PER_LEVEL = 0.25
+
+
+def average_gold_drop(level):
+    """Average gold per kill at a monster level (gold-only economy)."""
     lvl = max(1, int(level or 1))
-    scale = 1.0 + 0.30 * (lvl - 1)
-    bronze = max(1, int(round((rng.randint(2, 6) + lvl * 2) * scale * coin_mult)))
-    if lvl == 1:
-        silver = 1 if rng.random() < 0.20 else 0
+    return GOLD_DROP_BASE + GOLD_DROP_PER_LEVEL * (lvl - 1)
+
+
+def coin_drops_for_level(level, coin_mult=1.0, rng=None):
+    """Return (bronze, silver, gold) for a kill. HOLM uses gold only.
+
+    Starter monsters (level 1 to 5) drop about 2 to 3 gold on average, so about
+    30 kills buys a solid normal weapon such as an iron longsword (85 gold).
+    Drops scale smoothly with monster level.
+    """
+    rng = rng or random
+    avg = average_gold_drop(level) * max(0.0, float(coin_mult))
+    gold = int(round(avg * rng.uniform(0.6, 1.4)))
+    if avg > 0 and gold < 1 and rng.random() < avg:
+        gold = 1
+    return 0, 0, max(0, gold)
+
+
+
+MONSTER_XP_TIER_MULT = {
+    "critter": 0.96,
+    "normal": 1.0,
+    "elite": 1.25,
+    "dragon": 1.35,
+    "boss": 1.65,
+}
+
+# Canonical anchor points (level -> baseline normal monster XP)
+_MONSTER_XP_ANCHORS = (
+    (1, 125),
+    (2, 185),
+    (5, 540),
+    (10, 2100),
+    (20, 11500),
+    (30, 31000),
+    (50, 95000),
+    (65, 130000),
+    (85, 215000),
+    (100, 310000),
+)
+
+
+def canonical_monster_xp(level, tier="normal"):
+    """Return canonical HOLM monster XP for a given level and tier.
+
+    Starter Level 1 critters (rats) award ~120 to 130 XP; mid-tier mobs award
+    thousands to tens of thousands; Red Dragon City dragons sit around 85k to
+    135k XP; endgame monsters like Undead Blue Dragon award 200,000+ XP.
+    """
+    lvl = max(1, int(level or 1))
+    mult = float(MONSTER_XP_TIER_MULT.get(str(tier or "normal").lower(), 1.0))
+    anchors = _MONSTER_XP_ANCHORS
+    if lvl <= anchors[0][0]:
+        base = float(anchors[0][1])
+    elif lvl >= anchors[-1][0]:
+        # Smooth upward continuation past level 100
+        extra = lvl - anchors[-1][0]
+        base = float(anchors[-1][1]) * (1.0 + 0.04 * extra)
     else:
-        silver = max(1, int(round((lvl - 1 + (1 if rng.random() < 0.35 else 0)) * coin_mult)))
-    gold = max(0, int(round(((lvl - 2) // 2) * coin_mult))) if lvl >= 4 else 0
-    return bronze, silver, gold
+        base = float(anchors[0][1])
+        for (l0, x0), (l1, x1) in zip(anchors, anchors[1:]):
+            if l0 <= lvl <= l1:
+                t = (lvl - l0) / float(l1 - l0)
+                base = x0 + (x1 - x0) * t
+                break
+    return max(100, int(round(base * mult)))
 
 
 def scaled_stats(spec, kill_count):
@@ -858,6 +919,12 @@ def drop_corpse(monster):
         corpse_ecosystem.schedule_rise(corpse)
     except Exception:
         pass
+    try:
+        from world import beast_parts
+        beast_parts.drop_part_in_corpse(monster, corpse)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     return corpse
 
 

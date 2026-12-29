@@ -90,16 +90,14 @@ def hours_for_level_step(level: int) -> float:
 
 
 def xp_for_level(level: int) -> int:
-    """Return the XP required for the single step into level (from level - 1).
+    """Return the Adventurer XP required for the single step into level.
 
-    Level 1 requires 0 XP. Every later step costs the step time multiplied by
-    the default active XP/hr earned while at the previous level.
+    Uses the canonical DaranMadrox Levels 1 to 147 table and HOLM's smooth
+    tapered post-148 curve capped at 1,000,000,000 XP per level.
     """
-    level = int(level)
-    if level <= 1:
-        return 0
-    hours = hours_for_level_step(level)
-    return int(round(hours * default_xp_per_hour_for_level(level - 1)))
+    from world.canonical_levels import adv_xp_for_level
+
+    return int(adv_xp_for_level(int(level)))
 
 
 def total_xp_to_level(level: int) -> int:

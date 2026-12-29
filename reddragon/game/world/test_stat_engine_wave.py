@@ -77,7 +77,7 @@ class TestCarryCapacity(StatBase):
             self.assertLessEqual(len(line), 36, line)
         self.hero.db.screen_width = 36
         score = plain(combat.score_text(self.hero))
-        self.assertIn("Load:", score)
+        self.assertRegex(score, r"Weight\s+:\s+[\d.]+ kg")
         self.assertIn("kg", score)
         sheet = plain(races.format_stats(self.hero))
         self.assertIn("Size: Huge", sheet)

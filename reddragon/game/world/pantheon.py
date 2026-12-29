@@ -376,6 +376,7 @@ def _check_jealous_discovery(char, trigger_context="prayer"):
     if random.random() >= chance:
         return None
     caught = rival_hit or slist[-1]
+    scene = _jealous_scene(pg, list(slist))
     slist = [s for s in slist if s != caught]
     char.db.pantheon_secret_gods = slist
     # Both gods unleash jealous wrath!
@@ -387,12 +388,21 @@ def _check_jealous_discovery(char, trigger_context="prayer"):
         "god": DEITIES[pg]["short"] + " and " + DEITIES[caught]["short"],
         "desc": "Both deities caught your secret double-dealing (+15% damage taken until you atone).",
     }
+    scene_text = scene.get("scene") if isinstance(scene, dict) else ""
+    header = "|R*** JEALOUS DISCOVERY! ***|n"
+    if scene_text:
+        return (
+            "%s\n%s\n"
+            "Twin bolts of jealous lightning slam into you for %d damage, shattering your "
+            "secret oath to %s and branding you |rTainted by Divine Jealousy|n!"
+            % (header, scene_text, burn, DEITIES[caught]["short"])
+        )
     return (
-        "|R*** JEALOUS DISCOVERY! ***|n\n"
+        "%s\n"
         "During your %s, |Y%s|n catches the unmistakable scent of |Y%s|n upon your soul! "
         "Twin bolts of jealous lightning slam into you for %d damage, shattering your "
         "secret oath to %s and branding you |rTainted by Divine Jealousy|n!"
-        % (trigger_context, DEITIES[pg]["short"], DEITIES[caught]["short"], burn, DEITIES[caught]["short"])
+        % (header, trigger_context, DEITIES[pg]["short"], DEITIES[caught]["short"], burn, DEITIES[caught]["short"])
     )
 
 
@@ -484,11 +494,16 @@ def forsake(char):
     add_belief(pg, -1)
 
     slug, wname, wdesc = random.choice(APOSTASY_WRATHS)
+    prof = _expanded_profile(pg)
+    aw = prof.get("apostasy_wrath") if isinstance(prof.get("apostasy_wrath"), dict) else {}
+    brand_display = aw.get("brand") or wname
+    curse_display = aw.get("curse") or wdesc
+    prose_display = aw.get("prose") or ("You spit upon the altar of %s and renounce your vows! The heavens crack open!" % d["name"])
     char.db.pantheon_apostasy = {
         "slug": slug,
-        "name": wname,
+        "name": brand_display,
         "god": d["short"],
-        "desc": wdesc,
+        "desc": curse_display,
     }
     # Immediate divine smite sting!
     if char.db.hp is not None and char.db.max_hp is not None:
@@ -499,12 +514,11 @@ def forsake(char):
 
     return True, (
         "|R*** APOSTASY WRATH! ***|n\n"
-        "You spit upon the altar of %s and renounce your vows! The heavens crack open "
-        "and sear you for %d damage!\n"
+        "%s (-%d HP)\n"
         "  Brand : |r%s|n\n"
         "  Curse : %s\n"
         "  (To lift this curse, swear to a deity and tithe at least 20 silver, or type 'atone' at the Cathedral.)"
-        % (d["name"], sting, wname, wdesc)
+        % (prose_display, sting, brand_display, curse_display)
     )
 
 
@@ -582,7 +596,9 @@ def try_miracle_save(char):
             d = DEITIES[slug]
             restore = 1 if slug != "vaelora" else max(5, int(int(char.db.max_hp or 60) * 0.15))
             char.db.hp = restore
-            msg = "|Y[DIVINE MIRACLE SAVE]|n %s" % d["save_line"]
+            prof = _expanded_profile(slug)
+            save_prose = prof.get("miracle_save") or d["save_line"]
+            msg = "|Y[DIVINE MIRACLE SAVE]|n %s" % save_prose
             if is_small_god(slug):
                 msg += " |m(A starving Small God drains your breath to keep you upright!)|n"
             return True, msg
@@ -795,6 +811,30 @@ def on_divine_avatar_slain(killer, avatar):
         pass
 
 
+def _expanded_profile(slug):
+    try:
+        from world.content_packs.pantheon_expanded import profile
+        return profile(slug) or {}
+    except Exception:
+        return {}
+
+
+def _expanded_descent(slug):
+    try:
+        from world.content_packs.pantheon_expanded import descent
+        return descent(slug) or {}
+    except Exception:
+        return {}
+
+
+def _jealous_scene(patron, secrets):
+    try:
+        from world.content_packs.pantheon_expanded import jealous_discovery_script
+        return jealous_discovery_script(patron, secrets) or {}
+    except Exception:
+        return {}
+
+
 def pantheon_text(char, detail_arg=""):
     if detail_arg:
         d = resolve_deity(detail_arg)
@@ -802,16 +842,38 @@ def pantheon_text(char, detail_arg=""):
             return "No deity is named '%s'. Type 'pantheon' to see all gods." % detail_arg
         slug = d["slug"]
         rival = DEITIES.get(d["rival"], {}).get("short", "None")
-        return "\n".join([
+        prof = _expanded_profile(slug)
+        desc_ev = _expanded_descent(slug)
+        out = [
             "|Y%s|n" % d["name"],
-            "  Status      : %s (%d worshippers)" % (stability_label(slug), worshipper_count(slug)),
-            "  Domain      : %s" % d["domain"],
-            "  Dogma       : %s" % d["dogma"],
-            "  Miracles    : %s" % d["boon"],
-            "  Rival Deity : %s" % rival,
-            "  Lore        : %s" % d["desc"],
-            "  Your Devotion: %d" % devotion(char, slug),
-        ])
+            "  Status       : %s (%d worshippers)" % (stability_label(slug), worshipper_count(slug)),
+            "  Domain       : %s" % d["domain"],
+            "  Dogma        : %s" % d["dogma"],
+            "  Miracles     : %s" % d["boon"],
+            "  Rival Deity  : %s" % rival,
+            "  Lore         : %s" % d["desc"],
+        ]
+        if prof:
+            if prof.get("holy_symbol"):
+                out.append("  Holy Symbol  : %s" % prof["holy_symbol"])
+            if prof.get("sacred_hour"):
+                out.append("  Sacred Hour  : %s" % prof["sacred_hour"])
+            if prof.get("temperament"):
+                out.append("  Temperament  : %s" % prof["temperament"])
+            ritual = prof.get("altar_ritual")
+            if isinstance(ritual, dict) and ritual.get("name"):
+                out.append("  Altar Ritual : %s" % ritual["name"])
+            cathedral = prof.get("cathedral")
+            if isinstance(cathedral, dict) and cathedral.get("name"):
+                out.append("  Cathedral    : %s" % cathedral["name"])
+        if desc_ev and desc_ev.get("event_title"):
+            relic_name = ""
+            gb = desc_ev.get("god_bane")
+            if isinstance(gb, dict) and gb.get("relic"):
+                relic_name = " (God-Bane Relic: %s)" % gb["relic"]
+            out.append("  Descent Event: %s%s" % (desc_ev["event_title"], relic_name))
+        out.append("  Your Devotion: %d" % devotion(char, slug))
+        return "\n".join(out)
 
     bar = "=" * 72
     lines = [

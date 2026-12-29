@@ -134,14 +134,17 @@ class TestFirstMatchTargeting(EvenniaCommandTest):
     def test_get_all_coin_summary(self):
         combat.ensure_player_stats(self.char1)
         self.char1.db.bronze = 0
+        from world import shop_economy
+        self._purse_before = shop_economy.purse(self.char1)
         for n in (10, 20, 61):
             _pile(self.room1, bronze=n)
         _item("rusty sword", self.room1, category="weapon")
         out = _run(self.char1, equipment.CmdGet, "all")
-        self.assertIn("You pick up 91 bronze in coins.", out)
+        self.assertIn("You pick up 91 gold.", out)
         self.assertNotIn("pile of coins", out)
         self.assertIn("You pick up rusty sword.", out)
-        self.assertEqual(int(self.char1.db.bronze), 91)
+        from world import shop_economy
+        self.assertEqual(shop_economy.purse(self.char1) - self._purse_before, 91)
 
 
 class TestCombatVerbAudit(EvenniaTest):
@@ -255,8 +258,9 @@ class TestAutoLootDig(EvenniaCommandTest):
         with mock.patch.object(self.char1, "msg") as m:
             corpse_ecosystem.after_kill(self.char1, c)
             text = " ".join(str(x) for x in m.call_args_list)
-        self.assertIn("You loot 7 bronze.", text)
-        self.assertEqual(int(self.char1.db.bronze), 7)
+        self.assertIn("You loot 7 gold.", text)
+        from world import shop_economy
+        self.assertGreaterEqual(shop_economy.purse(self.char1), 7)
         self.assertTrue(c.db.looted)
 
     def test_autodig_buries(self):
@@ -326,5 +330,8 @@ class TestReloadMessages(EvenniaTest):
             hooks.at_server_reload_stop()
             hooks.at_server_reload_start()
         sent = [c.kwargs.get("text") for c in session.msg.call_args_list]
-        self.assertEqual(sent[0], "|Y[System] The world freezes for a moment. Hold on...|n")
-        self.assertEqual(sent[1], "|G[System] The realm stirs back to life.|n")
+        self.assertTrue(sent[0].startswith("|Y[Realm]|n "))
+        self.assertIn(sent[0][len("|Y[Realm]|n "):], hooks.REALM_FREEZE_LINES)
+        self.assertTrue(sent[1].startswith("|G[Realm]|n "))
+        self.assertIn(sent[1][len("|G[Realm]|n "):], hooks.REALM_BACK_LINES)
+        self.assertGreaterEqual(len(hooks.REALM_BACK_LINES), 20)

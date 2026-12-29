@@ -398,6 +398,8 @@ def verify_ferry_connectivity() -> Dict[str, Any]:
         "ok": not missing_out and not missing_back and not asymmetric,
         "dock_count": len(all_docks),
         "route_count": len(FERRY_ROUTES),
+        "directed_leg_count": len(FERRY_ROUTES),
+        "bidirectional_route_count": len(FERRY_ROUTES) // 2,
         "unreachable_from_valenholm": missing_out,
         "cannot_return_to_valenholm": missing_back,
         "one_way_routes": asymmetric,

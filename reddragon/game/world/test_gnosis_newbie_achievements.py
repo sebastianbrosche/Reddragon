@@ -138,9 +138,9 @@ class TestGnosisNewbieAreasAndAchievements(EvenniaTest):
         for mob in newbie_mobs:
             lvl = int(mob.db.level or 0)
             xp = int(mob.db.xp_reward or 0)
-            self.assertIn(lvl, (1, 2, 3), "%s level out of 1..3: %d" % (mob.key, lvl))
-            self.assertGreaterEqual(xp, 50, "%s xp < 50: %d" % (mob.key, xp))
-            self.assertLessEqual(xp, 200, "%s xp > 200: %d" % (mob.key, xp))
+            self.assertIn(lvl, (1, 2, 3, 4, 5), "%s level out of 1..5: %d" % (mob.key, lvl))
+            self.assertGreaterEqual(xp, 120, "%s xp < 120: %d" % (mob.key, xp))
+            self.assertLessEqual(xp, 540, "%s xp > 540: %d" % (mob.key, xp))
             arch = getattr(mob.db, "anatomy_profile", None)
             self.assertIn(arch, anatomy.ANATOMY_PROFILES, "%s invalid anatomy %r" % (mob.key, arch))
             spec = gnosis.NEWBIE_MOBS[mob.db.monster_id]

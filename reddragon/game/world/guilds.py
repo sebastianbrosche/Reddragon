@@ -76,7 +76,7 @@ GUILDS = {
         "aliases": ["ashen fist", "ashenfist", "martial artist", "martialartist", "monk", "ma"],
         "role": "Unarmed disciplinarians of breath, stance forms, and blistering hand strikes.",
         "desc": "Ascetics of the open palm who temper bone and breath into lethal animal forms and wyrm strikes.",
-        "skills": ["attack", "unarmed strike", "focus breath", "tiger claw", "iron palm", "inner calm", "wyrm palm"],
+        "skills": ["attack", "unarmed strike", "focus breath", "tiger claw", "whirlwind", "iron palm", "inner calm", "wyrm palm"],
         "tree": [
             {"tier": 1, "name": "Ashen Fist", "prereq": "None", "grants": ["attack", "unarmed strike", "focus breath"]},
             {"tier": 2, "name": "Wyrmfist Disciple", "prereq": "20 levels in Ashen Fist", "grants": ["tiger claw", "iron palm"]},
@@ -227,7 +227,7 @@ GUILDS = {
         "aliases": ["nightblade", "rogue", "lurker", "thief", "assassin"],
         "role": "Shadow-walkers, venom brewers, and sudden assassins striking from ambush.",
         "desc": "Swift shadows who slip behind unguarded foes to deliver devastating backstabs, venom coats, and throat strikes.",
-        "skills": ["attack", "dodge", "backstab", "shadowstep", "venom coat", "honed eye", "throat strike"],
+        "skills": ["attack", "dodge", "backstab", "shadowstep", "flurry", "venom coat", "honed eye", "throat strike"],
         "tree": [
             {"tier": 1, "name": "Nightblade", "prereq": "None", "grants": ["attack", "dodge", "backstab"]},
             {"tier": 2, "name": "Whisper Assassin", "prereq": "20 levels in Nightblade", "grants": ["throat strike"]},
@@ -325,6 +325,10 @@ ABILITIES = {
               "desc": "Defensive deflection. Sometimes turns an incoming blow aside with your weapon."},
     "cleave": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.5,
                "desc": "A heavy two-handed strike that bites deep. Use: cleave <monster>."},
+    "flurry": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+               "desc": "Rogue multi-strike. Each 20% lets you strike one more engaged foe per round, if your DEX allows. Each extra strike costs 2 EP."},
+    "whirlwind": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+                  "desc": "Martial Artist multi-strike. Each 20% lets you strike one more engaged foe per round, if your DEX allows. Each extra strike costs 2 EP."},
     "dodge": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
               "desc": "Footwork and instinct. Gives you extra evasion against monster attacks."},
     "backstab": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.8, "ambush": True,

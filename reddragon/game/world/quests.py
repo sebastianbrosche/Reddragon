@@ -249,6 +249,12 @@ def quest_log(char):
         lines.extend(newbie_quest_log_lines(char))
     except Exception:
         pass
+    try:
+        from world import shop_tour
+
+        lines.extend(shop_tour.quest_log_lines(char))
+    except Exception:
+        pass
     lines.append(fullness_line(char))
     return "\n".join(lines)
 

@@ -165,12 +165,13 @@ class LookAtTests(StatsTestBase):
     def test_health_bands_and_neutral_pronoun(self):
         c = self.char1
         c.db.max_hp = 100
-        for hp, phrase in ((100, "excellent shape"), (80, "good shape"), (60, "wounded"),
-                           (30, "badly wounded"), (5, "near death")):
+        for hp, phrase in ((100, "excellent shape"), (85, "good shape"), (70, "minor cuts and bruises"),
+                           (55, "somewhat hurt"), (40, "not in good shape"), (25, "bad shape"),
+                           (10, "very bad shape"), (2, "awful shape")):
             c.db.hp = hp
             self.assertIn(phrase, PS.health_phrase(c, PS._pronouns(c)))
         self.assertEqual(PS._pronouns(c), "They")
-        self.assertIn("They are near death.", PS.health_phrase(c, "They"))
+        self.assertIn("They are in awful shape.", PS.health_phrase(c, "They"))
 
     def test_scars_fall_back_to_deaths(self):
         PS.record_death(self.char1)

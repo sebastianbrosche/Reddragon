@@ -311,6 +311,14 @@ def setup_systems():
         obj.tags.add(spec["tool"], category="crafting_tool")
         obj.locks.add("get:false()")
 
+    try:
+        from world import shop_economy
+
+        shop_economy.setup_shops()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     tag_formulae()
     install_cmdsets()
     # Give the shop keepers their names and voices, and build the Sunken Cisterns.

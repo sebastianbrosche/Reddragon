@@ -248,10 +248,81 @@ def _room_monsters(char):
     return [o for o in char.location.contents if combat.is_monster(o)]
 
 
-def _chant(char, words, flourish):
+FOCUSED_MIND_LINE = "You feel the true power of a focused mind!"
+
+# Vivid release lines in the Islands of Myth spirit. Fire wave uses the
+# canonical line from Sebastian's screenshot.
+RELEASE_LINES = {
+    "fire wave": "You unleash a terrible wave of fire energy!",
+}
+
+# Deadpan lines for an area spell cast with no hostile targets in the room.
+EMPTY_AOE_LINES = (
+    "You look a bit like a fool as you unleash your area spell against no one in particular.",
+    "Your spell roars across the empty room and impresses nobody.",
+    "The blast scorches the floor. The floor does not seem to mind.",
+    "You devastate the air in front of you. The air recovers quickly.",
+    "Nothing here was hostile, so nothing here is hurt. Well cast, in a way.",
+    "Your magic sweeps the room and finds only dust to punish.",
+    "A fine display of power, witnessed by no one worth mentioning.",
+    "You blast the empty room with great conviction and no results.",
+    "The spell hits nothing, which is exactly what was standing there.",
+    "Somewhere, a very small beetle is glad it stayed home.",
+    "You finish your casting and wait for applause. None comes.",
+    "The room is now slightly warmer and completely unimpressed.",
+    "Your area spell claims a decisive victory over an empty patch of ground.",
+    "No enemies fall, mostly because no enemies were here.",
+    "You look around for casualties. There are none, and no witnesses either.",
+    "The walls take the full force of your spell without complaint.",
+    "A bold attack on an empty room. The room survives.",
+    "Your spell echoes off the walls and fades, having harmed nothing.",
+    "You have shown this room who is in charge. It remains unmoved.",
+    "All that chanting, and the only thing defeated is the silence.",
+    "The dust settles. It was the only thing that moved.",
+    "You unleash your fury on the empty air and the empty air lets you.",
+)
+
+
+def focused_mind_chance(char, key):
+    """Chance of the focused mind proc, rising with spell mastery and intelligence."""
+    mastery = 0
+    try:
+        from world import prestige
+
+        mastery = int(prestige.mastery(char, key) or 0)
+    except Exception:
+        mastery = 0
+    intel = 10
+    try:
+        from world import races
+
+        intel = int(races.current_stats(char).get("intelligence", 10) or 10)
+    except Exception:
+        try:
+            intel = int((char.db.stats or {}).get("intelligence", 10) or 10)
+        except Exception:
+            intel = 10
+    chance = 0.05 + 0.25 * (mastery / 100.0) + max(0, intel - 10) * 0.002
+    return max(0.0, min(0.60, chance))
+
+
+def release_line(key, spec):
+    if key in RELEASE_LINES:
+        return RELEASE_LINES[key]
+    return spec.get("flourish") or "Arcane power bursts from your hands!"
+
+
+def empty_aoe_line(rng=None):
+    rng = rng or random
+    return rng.choice(EMPTY_AOE_LINES)
+
+
+def _chant(char, words, flourish, key=None):
     char.msg("You begin to chant.")
     char.msg("You finish the chant.")
     char.msg("You mutter the words '%s'" % words)
+    if key is not None and random.random() < focused_mind_chance(char, key):
+        char.msg(FOCUSED_MIND_LINE)
     char.msg(flourish)
 
 
@@ -447,7 +518,7 @@ def cast(char, args):
         words = words[1:]
     key, rest = find_spell(words)
     if key is None:
-        char.msg("You do not know a spell called '%s'. Type spells to see the spells you know." % " ".join(words))
+        char.msg("The spell '%s' does not exist." % " ".join(words))
         return
     spec = SPELLS[key]
     if not prestige.knows(char, key):
@@ -542,7 +613,7 @@ def _cast_single_target(char, key, spec, target_text, drain=False):
     except Exception:
         geo = None
     _spend(char, spec)
-    _chant(char, spec["chant"], spec["flourish"])
+    _chant(char, spec["chant"], release_line(key, spec), key)
     _room_tell(char, "%s casts %s at %s." % (char.key, spec["name"], target.tier_name()))
     dmg = _scaled(char, _spell_damage(char, spec["low"], spec["high"]), key)
     if geo is not None:
@@ -620,7 +691,13 @@ def _cast_aoe(char, key, spec, target_text):
             targets.remove(current)
             targets.insert(0, current)
     else:
-        char.msg("There is no monster here for your %s to strike. Usage: cast %s [monster]" % (spec["name"], spec["name"]))
+        # Empty room: the area spell still goes off, followed by a deadpan line.
+        _spend(char, spec)
+        _chant(char, spec["chant"], release_line(key, spec), key)
+        _room_tell(char, "%s unleashes %s across the chamber!" % (char.key, spec["name"]))
+        _practise(char, key)
+        char.msg(empty_aoe_line())
+        char.msg(_sp_note(char))
         return
     geo = None
     try:
@@ -637,7 +714,7 @@ def _cast_aoe(char, key, spec, target_text):
     except Exception:
         geo = None
     _spend(char, spec)
-    _chant(char, spec["chant"], spec["flourish"])
+    _chant(char, spec["chant"], release_line(key, spec), key)
     _room_tell(char, "%s unleashes %s across the chamber!" % (char.key, spec["name"]))
     if geo is not None and geo.backblast:
         from world import sensory_geometry
@@ -709,7 +786,7 @@ def _cast_heal(char, key, spec):
         char.msg("You are already at full health (%d/%d HP)." % (hp, mx))
         return
     _spend(char, spec)
-    _chant(char, spec["chant"], spec["flourish"])
+    _chant(char, spec["chant"], release_line(key, spec), key)
     _room_tell(char, "%s casts %s and looks steadier." % (char.key, spec["name"]))
     amount = _scaled(char, _spell_damage(char, spec["low"], spec["high"]), key)
     try:
@@ -728,7 +805,7 @@ def _cast_ward(char, key, spec):
     from world import prestige
 
     _spend(char, spec)
-    _chant(char, spec["chant"], spec["flourish"])
+    _chant(char, spec["chant"], release_line(key, spec), key)
     _room_tell(char, "A shimmering %s settles around %s." % (spec["name"], char.key))
     secs = int(SANCTIFY_SECONDS * (1.0 + 0.5 * prestige.mastery(char, key) / 100.0))
     char.attributes.add("sanctify_until", time.time() + secs)
@@ -745,7 +822,7 @@ def _cast_buff(char, key, spec):
 
     combat.ensure_player_stats(char)
     _spend(char, spec)
-    _chant(char, spec["chant"], spec["flourish"])
+    _chant(char, spec["chant"], release_line(key, spec), key)
     _room_tell(char, "%s weaves %s." % (char.key, spec["name"]))
     hp, mx = int(char.db.hp), int(char.db.max_hp)
     heal = min(mx - hp, _scaled(char, 6 + int(char.db.level or 1), key))
@@ -765,7 +842,7 @@ def _cast_light(char, spec):
     from world import prestige
 
     _spend(char, spec)
-    _chant(char, spec["chant"], spec["flourish"])
+    _chant(char, spec["chant"], release_line(key, spec), key)
     _room_tell(char, "A pale mote of lantern-light gathers above %s." % char.key)
     secs = prestige.light_seconds(char, ARCANE_LIGHT_SECONDS)
     char.attributes.add("arcane_light_until", time.time() + secs)

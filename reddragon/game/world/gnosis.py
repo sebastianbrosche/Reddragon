@@ -26,6 +26,7 @@ for vermin and beasts), and respects the 120s+ room-dwell timer.
 
 import random
 import textwrap
+from importlib import import_module
 import time
 
 from evennia.objects.models import ObjectDB
@@ -52,8 +53,27 @@ EXIT_ALIASES = {
     "portal": ["return", "gnosis", "shrine"],
     "shack": ["enter shack", "in"],
     "out": ["leave", "pier"],
-    "dive": ["down", "d", "ocean", "water", "swim"],
+    "dive": ["down", "d", "water", "swim"],
+    "ocean": ["swim", "water"],
 }
+
+# Aliases that older syncs attached to an exit key but that now belong to a
+# different exit in the same room. They are stripped on every sync so a typed
+# word never matches two exits (e.g. "ocean" on the Newbie Ocean beaches).
+RETIRED_EXIT_ALIASES = {
+    "dive": ["ocean"],
+}
+
+# Expanded 26 to 36 room layouts for all 24 Gnosis newbie areas, one isolated
+# module per area under world/gnosis_maps/. Listed in Gnosis menu order.
+GNOSIS_MAP_MODULES = (
+    "jensid_land", "newbie_garden", "newbie_valley", "newbie_forest",
+    "newbie_ocean", "strawberry_fields", "kobold_village", "cat_world",
+    "circus", "troll_cave", "spider_cave", "termite_forest",
+    "fungal_cellar", "clockwork_attic", "peat_bog", "salt_flats",
+    "old_orchard", "mill_creek", "dusty_belfry", "glass_greenhouse",
+    "abandoned_bakery", "bone_quarry", "ember_kiln", "frost_hollow",
+)
 
 # 38 distinct Level 1 to 3 starter species (50 to 200 XP) across 12 areas.
 # Every vermin/beast has sentient=False (zero coins, zero forged gear).
@@ -1098,6 +1118,37 @@ NEWBIE_AREAS = [
     for a in NEWBIE_AREAS
 ] + list(EXTRA_NEWBIE_AREAS)
 
+
+def _load_expanded_gnosis_maps():
+    """Replace the small starter layouts with the expanded gnosis_maps modules.
+
+    Keeps the Gnosis menu order. Mob keys are merged into NEWBIE_MOBS; a mob key
+    defined twice with different stats is an error instead of a silent overwrite.
+    """
+    global NEWBIE_AREAS
+    order = [a["id"] for a in NEWBIE_AREAS]
+    if order != list(GNOSIS_MAP_MODULES):
+        raise RuntimeError("gnosis_maps order does not match the Gnosis area order")
+    expanded = []
+    owner = {}
+    for aid in GNOSIS_MAP_MODULES:
+        mod = import_module("world.gnosis_maps." + aid)
+        area = mod.AREA
+        if area.get("id") != aid:
+            raise RuntimeError("gnosis_maps.%s exports area id %r" % (aid, area.get("id")))
+        for mob_id, spec in mod.MOBS.items():
+            if mob_id in owner and NEWBIE_MOBS.get(mob_id) != spec:
+                raise RuntimeError(
+                    "newbie mob key %r in %s collides with %s" % (mob_id, aid, owner[mob_id])
+                )
+            NEWBIE_MOBS[mob_id] = spec
+            owner[mob_id] = aid
+        expanded.append(area)
+    NEWBIE_AREAS = expanded
+
+
+_load_expanded_gnosis_maps()
+
 AREAS_BY_ID = {a["id"]: a for a in NEWBIE_AREAS}
 _NEWBIE_RESPAWN_DUE = {}
 _ROOM_LAST_IDLE_EMOTE = {}
@@ -1152,12 +1203,74 @@ def _upsert_exit(tag_key, key, src, dest):
         ex.destination = dest
     for alias in EXIT_ALIASES.get(key, []):
         ex.aliases.add(alias)
+    for alias in RETIRED_EXIT_ALIASES.get(key, []):
+        if alias in [a.lower() for a in ex.aliases.all()]:
+            ex.aliases.remove(alias)
     return ex
 
 
-def _spawn_newbie_mob(area_id, room_id, mob_id, room):
+def _prune_stale_area_exits(area, room_map):
+    """Delete exits left over from an older layout of this newbie area.
+
+    Only exits tagged as Gnosis newbie exits that start in one of the area's
+    rooms are touched. An exit survives if the room spec still lists its key
+    and it leads where the spec says. The entry return portal is kept.
+    """
+    removed = 0
+    specs = {r["id"]: r for r in area["rooms"]}
+    portal_tag = "ex_%s_portal" % area["entry"]
+    for rid, room in room_map.items():
+        wanted = specs[rid]["exits"]
+        for ex in list(room.exits):
+            tags = [t for t in ex.tags.get(category=GNOSIS_TAG_CAT, return_list=True) or []]
+            if not tags or portal_tag in tags:
+                continue
+            key = (ex.key or "").lower()
+            dest_id = wanted.get(key)
+            dest = room_map.get(dest_id) if dest_id else None
+            if dest is None or ex.destination != dest or _is_boundary_exit(ex):
+                ex.delete()
+                removed += 1
+    return removed
+
+
+def sync_newbie_mob_stats(mon, spec):
+    """Bring a live newbie monster in line with its spawn spec (level, HP, damage, XP).
+
+    Used when the spawn tables change (for example the Gnosis XP curve rebalance)
+    so monsters already standing in the world pick up the new numbers on reload.
+    A wounded monster keeps its missing HP.
+    """
+    changed = False
+    level = int(spec["level"])
+    if int(mon.db.level or 0) != level:
+        mon.db.level = level
+        mon.db.base_level = level
+        changed = True
+    new_max = int(spec["hp"])
+    old_max = int(mon.db.max_hp or 0)
+    if old_max != new_max:
+        hp = int(mon.db.hp or 0)
+        missing = max(0, old_max - hp)
+        mon.db.max_hp = new_max
+        mon.db.hp = max(1, new_max - missing) if hp > 0 else hp
+        changed = True
+    for field in ("dmg_min", "dmg_max"):
+        if int(getattr(mon.db, field, 0) or 0) != int(spec[field]):
+            setattr(mon.db, field, int(spec[field]))
+            changed = True
+    if int(mon.db.xp_reward or 0) != int(spec["xp"]):
+        mon.db.xp_reward = int(spec["xp"])
+        changed = True
+    if getattr(mon.db, "sentient", None) is None or bool(mon.db.sentient) != bool(spec["sentient"]):
+        mon.db.sentient = bool(spec["sentient"])
+    return changed
+
+
+def _spawn_newbie_mob(area_id, room_id, mob_id, room, slot_id=None):
     spec = NEWBIE_MOBS[mob_id]
-    slot_id = "newbie_%s_%s_%s" % (area_id, room_id, mob_id)
+    if not slot_id:
+        slot_id = "newbie_%s_%s_%s" % (area_id, room_id, mob_id)
     # Check if already alive via indexed tag lookup (fast O(1))
     existing = _find_by_tag(slot_id)
     if existing is not None:
@@ -1168,6 +1281,7 @@ def _spawn_newbie_mob(area_id, room_id, mob_id, room):
             existing.db.home_room = room
             if existing.location != room:
                 existing.move_to(room, quiet=True)
+            sync_newbie_mob_stats(existing, spec)
             return existing
         existing.delete()
     mon = create_object("typeclasses.monsters.Monster", key=spec["key"], location=room)
@@ -1229,7 +1343,7 @@ def schedule_newbie_respawn(monster, delay=NEWBIE_RESPAWN_SECONDS):
             _NEWBIE_RESPAWN_DUE.pop(slot_id, None)
             room = home_room if (home_room is not None and home_room.pk) else _find_by_tag("room_" + room_id)
             if room is not None:
-                _spawn_newbie_mob(area_id, room_id, mob_id, room)
+                _spawn_newbie_mob(area_id, room_id, mob_id, room, slot_id=slot_id)
 
         _NEWBIE_RESPAWN_CALLS[slot_id] = reactor.callLater(wait, _do)
         return True
@@ -1527,6 +1641,24 @@ def try_gnosis_talk(caller, target, topic=""):
     """Hook for CmdTalk / CmdAsk when speaking with Gnosis."""
     if not is_gnosis(target):
         return False
+    # Gnosis's Shop Tour: 2,000 gold for finding the five Illium shops.
+    try:
+        from world import shop_tour
+
+        t = (topic or "").strip().lower()
+        if not shop_tour.is_done(caller):
+            asks = any(w in t.split() for w in shop_tour.TOPIC_WORDS)
+            if asks or not t:
+                reply = shop_tour.report_back(caller)
+                if reply:
+                    caller.msg(reply)
+                    if asks:
+                        return True
+                    # Plain talk gnosis keeps showing the portal menu under the tour note.
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     caller.msg(gnosis_talk_text(topic))
     return True
 
@@ -1679,6 +1811,7 @@ def ensure_gnosis_and_newbie_areas():
                 dest = room_map.get(dest_id)
                 if dest is not None:
                     _upsert_exit("ex_%s_%s" % (rspec["id"], direction), direction, src, dest)
+        stats["stale_exits_removed"] = stats.get("stale_exits_removed", 0) + _prune_stale_area_exits(area, room_map)
 
         # Return portal at entrance room back to Gnosis's Shrine
         entry_room = room_map[area["entry"]]
@@ -1692,14 +1825,40 @@ def ensure_gnosis_and_newbie_areas():
                 if getattr(obj.db, "is_monster", False) and getattr(obj.db, "newbie_area_id", None) == area["id"]:
                     if getattr(obj.db, "monster_id", None) not in wanted:
                         obj.delete()
+            slot_counts = {}
+            keep_slots = set()
             for mob_id in rspec.get("mobs", []):
-                _spawn_newbie_mob(area["id"], rspec["id"], mob_id, room)
+                n = slot_counts.get(mob_id, 0)
+                slot_counts[mob_id] = n + 1
+                base = "newbie_%s_%s_%s" % (area["id"], rspec["id"], mob_id)
+                slot = base if n == 0 else "%s_%d" % (base, n + 1)
+                keep_slots.add(slot)
+                _spawn_newbie_mob(area["id"], rspec["id"], mob_id, room, slot_id=slot)
                 stats["mobs"] += 1
+            # Drop surplus copies (e.g. a room that used to hold more of a mob)
+            for obj in list(room.contents):
+                if getattr(obj.db, "is_monster", False) and getattr(obj.db, "newbie_area_id", None) == area["id"]:
+                    if getattr(obj.db, "monster_id", None) in wanted and getattr(obj.db, "spawn_slot_id", None) not in keep_slots:
+                        obj.delete()
 
     # Seed all 24 newbie-area quests (including Ahab in Newbie Ocean)
     try:
         from world import newbie_quests
         stats["quests"] = newbie_quests.ensure_newbie_quests()
+    except Exception:
+        pass
+
+    # Sisong, Gnosis's sister, buys beast parts in the Newbie Guild Entrance.
+    try:
+        from world import sisong
+        stats["sisong"] = bool(sisong.ensure_sisong())
+    except Exception:
+        pass
+
+    # Risen undead that rose before the 115 + 15 * level XP rule get it now.
+    try:
+        from world import corpse_ecosystem
+        stats["risen_xp_fixed"] = corpse_ecosystem.sync_risen_undead_xp()
     except Exception:
         pass
 

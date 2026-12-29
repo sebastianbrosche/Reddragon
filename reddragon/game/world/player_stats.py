@@ -389,24 +389,39 @@ def _gear_rows(char):
     return rows
 
 
+# Canonical DaranMadrox 10 health condition bands (percent -> phrase).
+HEALTH_PHRASE_BANDS = (
+    (100, "in excellent shape"),
+    (80, "in good shape"),
+    (65, "suffering from minor cuts and bruises"),
+    (60, "somewhat hurt"),
+    (50, "somewhat hurt"),
+    (40, "not in good shape"),
+    (35, "not in good shape"),
+    (20, "in bad shape"),
+    (5, "in very bad shape"),
+    (0, "in awful shape"),
+)
+
+
+def health_condition_for_pct(pct):
+    """Return canonical health phrase for a 0..100 health percentage."""
+    p = max(0.0, float(pct))
+    for threshold, phrase in HEALTH_PHRASE_BANDS:
+        if p >= threshold:
+            return phrase
+    return HEALTH_PHRASE_BANDS[-1][1]
+
+
 def health_phrase(char, pronoun="They"):
     try:
         hp = int(char.db.hp or 0)
         mx = int(char.db.max_hp or 0)
     except Exception:
         hp, mx = 0, 0
-    ratio = (hp / float(mx)) if mx > 0 else 1.0
+    pct = (100.0 * hp / float(mx)) if mx > 0 else 100.0
     is_ = _verb(pronoun, "is", "are")
-    if ratio >= 0.99:
-        cond = "in excellent shape"
-    elif ratio >= 0.75:
-        cond = "in good shape"
-    elif ratio >= 0.5:
-        cond = "wounded"
-    elif ratio >= 0.25:
-        cond = "badly wounded"
-    else:
-        cond = "near death"
+    cond = health_condition_for_pct(pct)
     return "%s %s %s." % (pronoun, is_, cond)
 
 

@@ -232,7 +232,7 @@ class TestCharon(EvenniaTest, HellWorldMixin):
         from evennia.utils.ansi import parse_ansi
 
         text = parse_ansi(self.rooms["hell_ferry"].return_appearance(self.char1), strip_ansi=True)
-        self.assertIn("Docks of the River Acheron\nExits: north", text)
+        self.assertIn("Docks of the River Acheron [exits: north]", text)
         self.assertIn("A longboat floating at the end of the dock.", text)
         self.assertIn("Standing on the longboat:", text)
         self.assertIn("Charon, the Ferryman", text)

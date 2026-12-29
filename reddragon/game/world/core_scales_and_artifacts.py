@@ -452,19 +452,16 @@ def effective_spell_pct(studied_pct, equipped_items, spell_name):
 
 _CONDITIONS = [
     ("Mint", "Brand new"),
-    ("Near-mint", "Good as new"),
-    ("Excellent", "Seen some use"),
-    ("Great", "Well repaired"),
-    ("Good", "Patched a few times"),
-    ("Scratched", "Heavily used"),
-    ("Heavily scratched", "Hastily repaired"),
-    ("Battered", "Heavily decayed"),
-    ("Damaged", "Nearly worn out"),
-    ("Heavily damaged", "Almost ruined"),
-    ("About to break", "Defective"),
-    ("Broken", "Broken"),
+    ("Near-mint", "As good as new"),
+    ("Excellent", "Has seen some use"),
+    ("Great", "Has been well repaired"),
+    ("Good", "Has been patched a few times"),
+    ("Somewhat scratched", "Has been heavily used"),
+    ("Heavily scratched", "Is heavily decayed"),
+    ("Battered", "Is nearly worn out"),
+    ("Broken", "Unusable"),
 ]
-REPAIR_PYRO_THRESHOLD_INDEX = 6  # Heavily scratched / Hastily repaired
+REPAIR_PYRO_THRESHOLD_INDEX = 6  # Heavily scratched / Is heavily decayed
 
 EQUIPMENT_CURRENT_CONDITIONS = [c for c, _ in _CONDITIONS]
 EQUIPMENT_MAX_CONDITIONS = [m for _, m in _CONDITIONS]
@@ -539,14 +536,18 @@ def repair_equipment(item, steps=1, method="repair"):
     return item
 
 
+# Canonical DaranMadrox 7 Hunger bands:
+#   0-2% Starved (regen stopped), 3-10% Craving, 11-20% Hungry,
+#   21-50% Peckish, 51-75% Content, 76-95% Full (regen starts to suffer),
+#   96-100% Stuffed.
 HUNGER_SCALE = [
-    {"tier": "Stuffed", "min_pct": 90, "regen_multiplier": 1.15},
-    {"tier": "Full", "min_pct": 75, "regen_multiplier": 1.05},
-    {"tier": "Content", "min_pct": 55, "regen_multiplier": 1.0},
-    {"tier": "Peckish", "min_pct": 40, "regen_multiplier": 0.85},
-    {"tier": "Hungry", "min_pct": 25, "regen_multiplier": 0.65},
-    {"tier": "Craving", "min_pct": 10, "regen_multiplier": 0.45},
-    {"tier": "Starved", "min_pct": 0, "regen_multiplier": 0.25},
+    {"tier": "Stuffed", "min_pct": 96, "max_pct": 100, "regen_multiplier": 0.70},
+    {"tier": "Full", "min_pct": 76, "max_pct": 95, "regen_multiplier": 0.85},
+    {"tier": "Content", "min_pct": 51, "max_pct": 75, "regen_multiplier": 1.00},
+    {"tier": "Peckish", "min_pct": 21, "max_pct": 50, "regen_multiplier": 0.90},
+    {"tier": "Hungry", "min_pct": 11, "max_pct": 20, "regen_multiplier": 0.75},
+    {"tier": "Craving", "min_pct": 3, "max_pct": 10, "regen_multiplier": 0.55},
+    {"tier": "Starved", "min_pct": 0, "max_pct": 2, "regen_multiplier": 0.00},
 ]
 
 

@@ -181,43 +181,135 @@ def sync_illium():
     return stats
 
 
+AMBIENT_INTERVAL = 90
+
+SILLY_AMBIENT_FRAGMENTS = (
+    "periwinkle",
+    "wisp",
+    "lorling",
+    "shift its position",
+)
+
+CITY_LIFE_CUES = [
+    "|cThe distant harbor bells toll the turn of the watch across Valenholm.|n",
+    "|cA brisk sea breeze carries salt air and the clink of anvil steel down the street.|n",
+    "|cCart wheels rumble toward Central Square as merchants haul fresh crates to market.|n",
+    "|cLantern-lighters pass in the next avenue, trimming wicks before the dusk watch.|n",
+]
+
+
+def _roaming_mob_cue(room):
+    """If a roaming monster lurks in an adjacent street, telegraph its direction."""
+    if not room:
+        return None
+    for ex in getattr(room, "exits", []):
+        dest = getattr(ex, "destination", None)
+        if not dest:
+            continue
+        for obj in dest.contents:
+            if not getattr(obj.db, "is_monster", False):
+                continue
+            low = (obj.key or "").lower()
+            if "goblin" in low:
+                return "|yFrom the %s, you hear the dry cackle of a cobble goblin prowling the gutter.|n" % ex.key
+            if "dog" in low or "mongrel" in low:
+                return "|yA stray dog barks somewhere down the street to the %s.|n" % ex.key
+            if "cat" in low:
+                return "|yQuick paws skitter across the rooftops to the %s.|n" % ex.key
+    return None
+
+
+def _celestial_cue():
+    """Return a real Three-Moon celestial phase cue when available."""
+    try:
+        from world import celestial
+
+        if hasattr(celestial, "brief_sky_cue"):
+            return "|c%s|n" % celestial.brief_sky_cue()
+    except Exception:
+        pass
+    return "|cThe pale light of the Three Moons shifts across Valenholm's rooftops as the tide turns.|n"
+
+
+def _is_silly_filler(line):
+    low = str(line or "").lower()
+    return any(frag in low for frag in SILLY_AMBIENT_FRAGMENTS)
+
+
+def meaningful_ambient_for_room(room, listeners=None):
+    """Build one meaningful environmental cue tied to real game state.
+
+    Returns (message, ley_surge_bool).
+    """
+    roll = random.random()
+    # 1. Nearby roaming mob telegraph (highest practical value).
+    if roll < 0.35:
+        mob_cue = _roaming_mob_cue(room)
+        if mob_cue:
+            return mob_cue, False
+    # 2. Arcane ley surge granting a small SP restore.
+    if roll < 0.55:
+        return "|cA quiet ley-line pulse washes down the cobbles, restoring a sliver of your focus (+2 SP).|n", True
+    # 3. Three-Moon / tide shift cue.
+    if roll < 0.78:
+        return _celestial_cue(), False
+    # 4. Grounded Valenholm city-life cue (never periwinkles or wisps).
+    custom = [m for m in (room.db.ambient or []) if not _is_silly_filler(m)]
+    pool = CITY_LIFE_CUES + (custom[:3] if custom else [])
+    return random.choice(pool), False
+
+
 def ensure_ambient_script():
     existing = search_script("illium_ambient")
     if existing:
         scr = existing[0]
+        if scr.interval != AMBIENT_INTERVAL:
+            scr.interval = AMBIENT_INTERVAL
         if not scr.is_active:
             scr.start()
         return scr
-    return create_script("world.illium.IlliumAmbient", key="illium_ambient", persistent=True, interval=20)
+    return create_script("world.illium.IlliumAmbient", key="illium_ambient", persistent=True, interval=AMBIENT_INTERVAL)
 
 
 from evennia.scripts.scripts import DefaultScript
 
 
 class IlliumAmbient(DefaultScript):
-    """Every so often, send one calm atmospheric line to players in Illium streets."""
+    """Send occasional, meaningful environmental cues to players who have ambient ON."""
 
     def at_script_creation(self):
         self.key = "illium_ambient"
-        self.desc = "Illium City ambient messages"
-        self.interval = 20
+        self.desc = "Valenholm meaningful ambient messages"
+        self.interval = AMBIENT_INTERVAL
         self.persistent = True
 
     def at_repeat(self):
         from evennia.objects.models import ObjectDB
+        from commands.preferences import ambient_enabled
 
-        seen = set()
+        rooms_by_id = {}
         for obj in ObjectDB.objects.filter(db_location__isnull=False).exclude(db_account__isnull=True):
             room = obj.location
-            if not room or room.id in seen:
+            if not room or not room.attributes.get("illium_room"):
                 continue
-            if not room.attributes.get("illium_room"):
+            if not ambient_enabled(obj):
                 continue
-            msgs = room.db.ambient or []
-            if not msgs:
+            rooms_by_id.setdefault(room.id, (room, []))[1].append(obj)
+
+        for room, listeners in rooms_by_id.values():
+            if not listeners:
                 continue
-            # calm pacing: roughly one message every 40 to 60 seconds per room
-            if random.random() > 0.4:
+            # Calm pacing: roughly one meaningful cue every ~4 minutes per room.
+            if random.random() > 0.35:
                 continue
-            seen.add(room.id)
-            room.msg_contents(random.choice(list(msgs)))
+            msg, ley_surge = meaningful_ambient_for_room(room, listeners)
+            for char in listeners:
+                if ley_surge:
+                    try:
+                        sp = int(char.db.sp or 0)
+                        max_sp = int(char.db.max_sp or 40)
+                        if sp < max_sp:
+                            char.db.sp = min(max_sp, sp + 2)
+                    except Exception:
+                        pass
+                char.msg(msg)

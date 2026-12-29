@@ -31,6 +31,7 @@ All text wraps cleanly within 36 columns with zero em or en dashes.
 """
 
 import textwrap
+import time
 
 from evennia.objects.models import ObjectDB
 from evennia.utils.create import create_object
@@ -149,6 +150,16 @@ def create_ahab_ring(owner):
     )
     ring.locks.add("get:true()")
     return ring, True
+
+
+INGREDIENT_QUIPS = {
+    "sf_sugar": (
+        "You found a bag of sugar. Don't let your dietitian know about this.",
+        "A whole bag of sugar. Your dietitian just felt a chill.",
+        "Sugar. Your teeth are already filing a complaint.",
+        "Pure sugar. Your dietitian must never find out.",
+    ),
+}
 
 
 def _give_quest_item(owner, key, item_id, aliases=None, desc="A useful quest item."):
@@ -920,6 +931,11 @@ def try_newbie_quest_search(caller):
         if _has_quest_item(caller, iid) is None:
             _give_quest_item(caller, ikey, iid, ialiases)
             caller.msg(_wrap36("|gYou gather: %s!|n" % ikey))
+            quips = INGREDIENT_QUIPS.get(iid)
+            if quips:
+                import random as _rnd
+
+                caller.msg(_wrap36(_rnd.choice(quips)))
             return True
 
     # Matched boots (Abandoned Bakery)
@@ -1133,3 +1149,78 @@ def newbie_quest_log_lines(char):
         if status == "OPEN":
             lines.append("Talk to %s to begin/check." % q["npc_key"])
     return lines
+
+# Quest NPC callouts when a player walks into their room before finishing the quest.
+QUEST_CALLOUT_COOLDOWN = 60.0
+QUEST_CALLOUTS = (
+    "Hey, I need some help. Can you help me?",
+    "Oh, a fresh face. I could use a hand, if you have a minute.",
+    "Psst. Yes, you. I have a small problem and no one else is listening.",
+    "You look capable. I have a job that needs doing.",
+    "Excuse me, adventurer. Could you help me with something?",
+    "Finally, someone who looks like they might help.",
+    "I have a favor to ask, and I promise it is only slightly dangerous.",
+    "Wait, don't walk past me. I need help.",
+    "Hello there. I have a problem, and you have legs. Let's talk.",
+    "Are you the helpful sort? I hope so, because I need help.",
+    "I could really use some help today. Interested?",
+    "Over here. I have something to ask you.",
+    "You arrived just in time. I need a hand.",
+    "Got a moment? I have a task for someone brave. Or bored.",
+    "Please tell me you are here to help. I have been waiting.",
+    "Adventurer! I have a job for you, if you want it.",
+    "I need help, and you look less busy than everyone else.",
+    "Hold on. Before you go wandering off, can you help me?",
+    "A word, please. I have a problem only an adventurer can fix.",
+    "Hey! I need some help around here. Want to hear about it?",
+    "You seem new. Good. New people still say yes to favors.",
+    "I have a task, a reward, and very little patience left. Help me?",
+)
+_CALLOUT_INDEX = [0]
+
+
+def _callout_hint_name(npc, q):
+    aliases = list(q.get("npc_aliases", []) or [])
+    if getattr(npc.db, "newbie_quest_role", "giver") == "receiver":
+        aliases = list(q.get("target_npc_aliases", []) or [])
+    if aliases:
+        return min(aliases, key=len)
+    return str(npc.key or "").lower()
+
+
+def greet_quest_npcs_on_enter(char, room):
+    """Have unfinished quest NPCs call out to a player entering their room.
+
+    Skips NPCs whose quest this player already finished, and NPCs that greeted
+    this player within the last QUEST_CALLOUT_COOLDOWN seconds.
+    """
+    if char is None or room is None:
+        return 0
+    if getattr(char.db, "is_monster", False):
+        return 0
+    if not char.is_typeclass("typeclasses.characters.Character", exact=False):
+        return 0
+    greeted = 0
+    now = time.time()
+    for npc in list(room.contents):
+        area_id = getattr(npc.db, "newbie_quest_area", None)
+        if not area_id or area_id not in NEWBIE_QUESTS:
+            continue
+        if is_quest_done(char, area_id):
+            continue
+        stamp_key = "quest_callout_%s_%s" % (area_id, npc.id)
+        last = (char.ndb.quest_callouts or {}).get(stamp_key, 0)
+        if now - float(last or 0) < QUEST_CALLOUT_COOLDOWN:
+            continue
+        stamps = dict(char.ndb.quest_callouts or {})
+        stamps[stamp_key] = now
+        char.ndb.quest_callouts = stamps
+        q = NEWBIE_QUESTS[area_id]
+        line = QUEST_CALLOUTS[_CALLOUT_INDEX[0] % len(QUEST_CALLOUTS)]
+        _CALLOUT_INDEX[0] += 1
+        hint = _callout_hint_name(npc, q)
+        char.msg(
+            _wrap36('|Y%s says:|n "%s (Type |wask %s help|n)"' % (npc.key, line, hint))
+        )
+        greeted += 1
+    return greeted

@@ -147,11 +147,12 @@ class TestBbsb153PolishWave(EvenniaTest):
         self.assertNotIn("kidney", out.lower())
         labels = corpse_buffs.active_corpse_buff_labels(self.char1)
         self.assertGreaterEqual(len(labels), 1)
-        # Visible in score_text
+        # The canonical Islands of Myth score box still renders (it has no Status row)
+        from evennia.utils import ansi
         sc = combat.score_text(self.char1)
-        self.assertIn("Status:", sc)
+        self.assertIn("Poisoned", sc)
         for line in sc.splitlines():
-            self.assertLessEqual(formatting.visible_len(line), 38, "Score line too wide: %r" % line)
+            self.assertEqual(len(ansi.parse_ansi(line, strip_ansi=True)), 78, "Score line wrong width: %r" % line)
 
     # ------------------------------------------------------------ 4. Combat prose overhaul
     def test_combat_prose_pools_no_sock_whole_body_single_row_parry_gate(self):
@@ -260,8 +261,7 @@ class TestBbsb153PolishWave(EvenniaTest):
         view = self.room1.return_appearance(self.char1)
         lines = view.splitlines()
         self.assertTrue(lines[0].startswith("|C"))
-        if len(lines) > 1 and "Exits:" in view:
-            self.assertTrue(lines[1].startswith("|MExits:"))
+        self.assertRegex(lines[0], r"^\|C.*\|n \[exits: \|m.+\|n\]$")
 
         # Train XP shortfall says 'You need <N> more experience to train <skill>.'
         self.char1.db.xp = 5
@@ -294,7 +294,7 @@ class TestBbsb153PolishWave(EvenniaTest):
             self.char1.move_to(shrine, quiet=False)
         joined = "\n".join(msgs)
         idx_title = joined.find("|CGnosis's Shrine|n")
-        idx_exits = joined.find("|MExits: west|n")
+        idx_exits = joined.find("[exits: |mwest|n]")
         idx_desc = joined.find("twenty-four shimmering portals")
         idx_npc = joined.find("Gnosis, the Noob Helper")
         idx_greet = joined.find("Hey, where do you want to go?")
@@ -317,8 +317,8 @@ class TestBbsb153PolishWave(EvenniaTest):
 
         # Racial XP rates
         self.char1.db.race = "Kobold"
-        self.assertEqual(races.exp_rate(self.char1), 117)
-        self.assertAlmostEqual(races.exp_multiplier(self.char1), 1.17)
+        self.assertEqual(races.exp_rate(self.char1), 130)
+        self.assertAlmostEqual(races.exp_multiplier(self.char1), 1.30)
         self.char1.db.race = "Human"
         self.assertEqual(races.exp_rate(self.char1), 100)
         self.assertIn("XP Rate: 100%", races.format_stats(self.char1))

@@ -175,11 +175,101 @@ def stats_of(char):
         return races.current_stats(char)
     except Exception:
         raw = getattr(getattr(char, "db", None), "stats", None) or {}
-        return {s: int(raw.get(s, 10) or 10) for s in ("STR", "DEX", "CON", "INT", "WIS", "CHA")}
+        return {s: int(raw.get(s, 10) or 10) for s in ("STR", "DEX", "CON", "STA", "INT", "WIS", "CHA")}
+
+
+# Canonical DaranMadrox 10 stat pool formulas:
+#   STR: +0.5 HP/pt, DEX: +0.5 EP/pt, CON: +2.5 HP/pt, STA: +2.5 EP/pt,
+#   INT: +2.0 SP/pt, WIS: +2.0 SP/pt, CHA: shop prices,
+#   HP Max: +5 HP/pt, SP Max: +5 SP/pt, EP Max: +5 EP/pt
+BASE_CANONICAL_HP = 30
+BASE_CANONICAL_SP = 20
+BASE_CANONICAL_EP = 30
+
+
+def stat_pool_contributions(stats, hp_max_pts=0, sp_max_pts=0, ep_max_pts=0):
+    """Return exact pool deltas from the 10 canonical DaranMadrox stat formulas."""
+    s = {k: int((stats or {}).get(k, 10) or 10) for k in ("STR", "DEX", "CON", "STA", "INT", "WIS", "CHA")}
+    hp = (s["STR"] * 0.5) + (s["CON"] * 2.5) + (int(hp_max_pts or 0) * 5.0)
+    sp = (s["INT"] * 2.0) + (s["WIS"] * 2.0) + (int(sp_max_pts or 0) * 5.0)
+    ep = (s["DEX"] * 0.5) + (s["STA"] * 2.5) + (int(ep_max_pts or 0) * 5.0)
+    return {
+        "hp": hp,
+        "sp": sp,
+        "ep": ep,
+        "max_hp": int(round(BASE_CANONICAL_HP + hp)),
+        "max_sp": int(round(BASE_CANONICAL_SP + sp)),
+        "max_ep": int(round(BASE_CANONICAL_EP + ep)),
+    }
+
+
+def apply_canonical_pools(char):
+    """Recalculate and apply max_hp, max_sp, max_ep from char's 7 stats + level + pool training."""
+    if char is None or not hasattr(char, "db"):
+        return {}
+    st = stats_of(char)
+    lvl = max(1, int(getattr(char.db, "level", 1) or 1))
+    hp_pts = int(getattr(char.db, "hp_max_trained", 0) or 0)
+    sp_pts = int(getattr(char.db, "sp_max_trained", 0) or 0)
+    ep_pts = int(getattr(char.db, "ep_max_trained", 0) or 0)
+    pools = stat_pool_contributions(st, hp_max_pts=hp_pts, sp_max_pts=sp_pts, ep_max_pts=ep_pts)
+    level_hp = max(0, lvl - 1) * 10
+    level_sp = max(0, lvl - 1) * 4
+    level_ep = max(0, lvl - 1) * 4
+    new_hp = max(10, pools["max_hp"] + level_hp)
+    new_sp = max(10, pools["max_sp"] + level_sp)
+    new_ep = max(10, pools["max_ep"] + level_ep)
+    char.db.max_hp = new_hp
+    char.db.max_sp = new_sp
+    char.db.max_ep = new_ep
+    if char.db.hp is None or int(char.db.hp) > new_hp:
+        char.db.hp = new_hp
+    if char.db.sp is None or int(char.db.sp) > new_sp:
+        char.db.sp = new_sp
+    if char.db.ep is None or int(char.db.ep) > new_ep:
+        char.db.ep = new_ep
+    return {"max_hp": new_hp, "max_sp": new_sp, "max_ep": new_ep}
+
+
+def stat_training_cost(train_level):
+    """Mount Olympus stat training cost (levels 1 to 31).
+
+    Exp cost grows x1.25 each level from 200,000; gold grows x1.15 from 30,000.
+    """
+    n = max(1, min(31, int(train_level or 1)))
+    exp_cost = int(200_000 * (1.25 ** (n - 1)))
+    gold_cost = int(30_000 * (1.15 ** (n - 1)))
+    return {"level": n, "exp": exp_cost, "gold": gold_cost}
 
 
 def stat(char, key):
-    val = int(stats_of(char).get(key, 10))
+    if key == "STA":
+        raw = getattr(getattr(char, "db", None), "stamina", None)
+        if raw is None:
+            try:
+                raw = (getattr(char.db, "stats", None) or {}).get("STA")
+            except Exception:
+                raw = None
+        if raw is None:
+            raw = stats_of(char).get("CON", 10)
+        val = int(raw)
+    else:
+        val = int(stats_of(char).get(key, 10))
+    if not isinstance(char, str) and char is not None and hasattr(char, "contents"):
+        try:
+            from world import jeweler
+
+            val += int(jeweler.jewelry_bonuses(char).get(key, 0) or 0)
+            jeweler.sync_charm_pools(char)
+        except Exception:
+            pass
+    if not isinstance(char, str) and char is not None and hasattr(char, "db"):
+        try:
+            from world import wands
+
+            val += wands.potion_stat_bonus(char, key)
+        except Exception:
+            pass
     if key == "CON" and not isinstance(char, str) and char is not None:
         val += con_growth_bonus(char)
     return val
@@ -529,7 +619,14 @@ def hp_regen_amount(char):
     except Exception:
         mx = 60
     base = max(2, int(round(mx * 0.04)))
-    return max(1, base + mod(char, "CON"))
+    extra = 0
+    try:
+        from world import jeweler
+
+        extra = int(jeweler.jewelry_bonuses(char).get("regen", 0) or 0)
+    except Exception:
+        extra = 0
+    return max(1, base + mod(char, "CON") + extra)
 
 
 def sp_regen_amount(char):

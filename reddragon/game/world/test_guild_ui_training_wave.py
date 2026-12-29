@@ -106,7 +106,7 @@ class GuildUITrainingWaveTest(EvenniaTest):
 
         self.assertEqual(int(self.char1.db.level), 3)
         sc = combat.score_text(self.char1)
-        self.assertIn("Lvl 3", sc)
+        self.assertRegex(sc, r"Level\s+:\s+3\b")
 
         # Join Paladin and train attack several times; Character Level must stay 3!
         self.char1.location = self.paladin_hall
@@ -124,7 +124,7 @@ class GuildUITrainingWaveTest(EvenniaTest):
         self.assertEqual(int(self.char1.db.level), 3)
         self.assertEqual(P.mastery(self.char1, "attack"), 20)
         sc_after = combat.score_text(self.char1)
-        self.assertIn("Lvl 3", sc_after)
+        self.assertRegex(sc_after, r"Level\s+:\s+3\b")
 
     # ---------------------------------------------------------- 3. Level 1 join & Guild Level gate + 1-10 unlocks
     def test_join_at_level_1_and_guild_level_gated_by_char_level(self):

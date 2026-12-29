@@ -197,7 +197,6 @@ def enter_portal(caller, text):
         if ether:
             caller.msg("You step through the portal and emerge in Ether.")
             caller.move_to(ether, quiet=True)
-            caller.msg(caller.at_look(ether))
             return True
         return False
     sub = _find_tagged(spec["guild"], SUB_TAG_CATEGORY)
@@ -205,7 +204,6 @@ def enter_portal(caller, text):
         return False
     caller.msg("You step into the %s and the world shifts around you." % spec["portal"][2:])
     caller.move_to(sub, quiet=True)
-    caller.msg(caller.at_look(sub))
     return True
 
 

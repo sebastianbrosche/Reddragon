@@ -355,6 +355,9 @@ def eat_corpse(char, corpse, rng=None):
     return True, msg
 
 
+DIG_GRAVE_EP = 3  # endurance cost of digging a grave
+
+
 def bury_corpse(char, corpse):
     """Dig a grave and bury a corpse. Returns (ok, message)."""
     from world import combat
@@ -366,6 +369,10 @@ def bury_corpse(char, corpse):
     corpse_name = corpse.key
     short_name = getattr(corpse.db, "short_name", None) or corpse_name
     lvl = max(1, int(getattr(corpse.db, "mob_level", 1) or 1))
+    try:
+        combat.spend_ep(char, DIG_GRAVE_EP)
+    except Exception:
+        pass
 
     spill = spill_corpse_loot(corpse, room)
     combat.ensure_player_stats(char)
@@ -626,7 +633,7 @@ def cleanup_grave_mounds(now=None):
 # ------------------------------------------------------------ autoloot / autodig
 RISE_MIN_SECONDS = 90.0
 RISE_MAX_SECONDS = 150.0
-RISEN_XP_CAP = 99
+RISEN_XP_CAP = 350
 
 
 def loot_corpse_quietly(char, corpse):
@@ -639,14 +646,12 @@ def loot_corpse_quietly(char, corpse):
     silver = int(getattr(corpse.db, "silver", 0) or 0)
     bronze = int(getattr(corpse.db, "bronze", 0) or 0)
     combat.ensure_player_stats(char)
-    char.db.bronze = int(char.db.bronze or 0) + bronze
-    char.db.gold = int(char.db.gold or 0) + gold
-    if silver:
-        try:
-            from world.evennia_systems import add_silver
-            add_silver(char, silver)
-        except Exception:
-            char.db.silver = int(char.db.silver or 0) + silver
+    # Gold-only economy: every coin on a corpse is gold.
+    total = gold + silver + bronze
+    if total:
+        from world import shop_economy
+        shop_economy.add_purse(char, total)
+    gold, silver, bronze = total, 0, 0
     items = []
     for item in list(getattr(corpse, "contents", []) or []):
         if item.move_to(char, quiet=True):
@@ -716,6 +721,44 @@ def _risen_name(corpse, rng=None):
     return "%s %s" % (prefix, noun)
 
 
+def risen_undead_xp(level):
+    """XP for any risen undead: 115 + 15 per level of the corpse, capped."""
+    level = max(1, int(level or 1))
+    return max(115, min(RISEN_XP_CAP, 115 + 15 * level))
+
+
+def is_risen_undead(mob):
+    """True for undead that rose from a corpse (zombie, ghoul, skeletal, undead, ghostly)."""
+    if mob is None:
+        return False
+    if getattr(mob.db, "is_reanimated", False):
+        return True
+    if not getattr(mob.db, "is_undead", False):
+        return False
+    first = str(mob.key or "").strip().lower().split()
+    return bool(first) and first[0] in UNDEAD_REANIMATE_PREFIXES + ("shambling", "restless")
+
+
+def sync_risen_undead_xp():
+    """Raise every live risen undead below the 115 + 15 * level formula. Returns count fixed."""
+    from evennia.objects.models import ObjectDB
+
+    fixed = 0
+    for mob in ObjectDB.objects.filter(db_typeclass_path__iendswith="Monster"):
+        try:
+            if not is_risen_undead(mob):
+                continue
+            want = risen_undead_xp(getattr(mob.db, "level", 1) or 1)
+            if int(getattr(mob.db, "xp_reward", 0) or 0) < want:
+                mob.db.xp_reward = want
+                mob.db.xp = want
+                mob.db.exp_value = want
+                fixed += 1
+        except Exception:
+            continue
+    return fixed
+
+
 def reanimate_corpse(corpse):
     """Turn an unattended corpse into a small aggro undead. Returns the undead or None."""
     room = getattr(corpse, "location", None)
@@ -724,8 +767,7 @@ def reanimate_corpse(corpse):
     spill_corpse_loot(corpse, room)
     name = _risen_name(corpse)
     level = max(1, int(getattr(corpse.db, "mob_level", 1) or 1))
-    base_xp = 25 + 5 * level
-    xp = max(25, min(RISEN_XP_CAP, base_xp))
+    xp = risen_undead_xp(level)
     hp = max(8, min(60, 10 + 4 * level))
     mob = create_object("typeclasses.monsters.Monster", key=name, location=room)
     prefix_word = name.split()[0].lower()
@@ -747,6 +789,8 @@ def reanimate_corpse(corpse):
     mob.db.dmg_min = 1
     mob.db.dmg_max = max(2, min(6, 1 + level))
     mob.db.xp_reward = xp
+    mob.db.exp_value = xp
+    mob.db.xp = xp
     mob.db.attack_verb = "claws"
     mob.db.bronze = 0
     mob.db.silver = 0

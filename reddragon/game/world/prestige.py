@@ -19,9 +19,92 @@ from collections.abc import MutableMapping, MutableSequence
 from world import guilds as G
 
 REINCARNATION_TAX = 0.10
+REINC_TAX_DAILY_GOLD_EQUIV = 50_000
+EJE_TP_GOLD_EQUIV = {
+    0: 100_000,
+    1: 250_000,
+    2: 500_000,
+    3: 800_000,
+    5: 1_600_000,
+    7: 3_000_000,
+    10: 4_000_000,
+}
+
+
+def reinc_tax_rate(char):
+    """Return character's current reincarnation tax fraction (default 0.10)."""
+    if char is None or not hasattr(char, "db"):
+        return REINCARNATION_TAX
+    raw = getattr(char.db, "reinc_tax", None)
+    if raw is None:
+        return REINCARNATION_TAX
+    return max(0.0, min(1.0, float(raw)))
+
+
+def eje_tax_after_gold(tax_before, gold):
+    """Canonical DaranMadrox Eje formula: A = B * 2^(-G / 1,000,000).
+
+    When tax_before < 0.005 (0.5%), each 1,000,000 gold reduces tax by ~0.1%.
+    """
+    b = max(0.0, float(tax_before))
+    g = max(0.0, float(gold))
+    if b <= 0.0 or g <= 0.0:
+        return b
+    if b < 0.005:
+        reduction = 0.001 * (g / 1_000_000.0)
+        return max(0.0, b - reduction)
+    return max(0.0, b * (2.0 ** (-g / 1_000_000.0)))
+
+
+def apply_reinc_tax_daily_decay(char, days=1):
+    """Apply natural in-game daily reincarnation tax decay (50,000 gold equiv/day)."""
+    d = max(0, int(days or 0))
+    before = reinc_tax_rate(char)
+    after = eje_tax_after_gold(before, REINC_TAX_DAILY_GOLD_EQUIV * d)
+    if char is not None and hasattr(char, "db"):
+        char.db.reinc_tax = after
+    return {"before": before, "after": after, "days": d}
+
+
+def sacrifice_to_eje(char, gold=0, item_tp=None):
+    """Sacrifice gold or qualifying EQ (by TP worth) to Eje in Illium's Church."""
+    before = reinc_tax_rate(char)
+    gold_equiv = max(0, int(gold or 0))
+    if item_tp is not None:
+        tp = int(item_tp)
+        matched = 100_000
+        for k in sorted(EJE_TP_GOLD_EQUIV.keys()):
+            if tp >= k:
+                matched = EJE_TP_GOLD_EQUIV[k]
+        gold_equiv += matched
+    if gold and char is not None and hasattr(char, "db"):
+        cur_gold = int(getattr(char.db, "gold", 0) or 0)
+        if cur_gold < int(gold):
+            return {"ok": False, "before": before, "after": before, "message": "You do not have that much gold."}
+        char.db.gold = cur_gold - int(gold)
+    after = eje_tax_after_gold(before, gold_equiv)
+    if char is not None and hasattr(char, "db"):
+        char.db.reinc_tax = after
+    return {
+        "ok": True,
+        "before": before,
+        "after": after,
+        "gold_equiv": gold_equiv,
+        "message": "Eje accepts your offering. Your reincarnation tax drops from %.2f%% to %.2f%%." % (before * 100.0, after * 100.0),
+    }
 PRACTICE_CHANCE = 0.08
 TRAIN_STEP = 5
-TRAIN_GROWTH = 1.48
+TRAIN_GROWTH = 1.48  # legacy, kept for reference; the curve is STEP_COST_CURVE below.
+
+# Sebastian 29 Dec 2026: the first three steps are cheap, then the cost climbs
+# steeply. For a base-48 skill (mace mastery): 0-15% ~225 XP, to 40% ~10k,
+# to 60% ~35k, to 90% ~170k, to 95% ~220k (about one full clear of every newbie
+# area), to 100% ~280k. Values are step costs divided by 48 (one per 5% step).
+_STEP_COSTS_AT_48 = (
+    48, 72, 105, 600, 1100, 1900, 2700, 3500, 5000, 6000,
+    6800, 7200, 15000, 18000, 21000, 24000, 27000, 30000, 50000, 60000,
+)
+STEP_COST_CURVE = tuple(c / 48.0 for c in _STEP_COSTS_AT_48)
 
 # Canonical Wildchild guild base XP costs derived from the offline archives in
 # /workspace/reddragon/reference/_deep/text/gen_actions.html.txt (Training Cost
@@ -77,6 +160,8 @@ WILDCHILD_BASE_XP = {
     "sunder blow": 80,
     "war cry": 74,
     "tiger claw": 78,
+    "flurry": 78,
+    "whirlwind": 78,
     "iron palm": 80,
     "disrupt arcana": 84,
     "earthbind": 74,
@@ -331,6 +416,9 @@ def freestanding_skills(char):
 def available(char):
     """Skills and spells the character may use: guild skills, freestanding skills, Prestige Legacies, quest, item, and unique relics."""
     out = class_skills(char)
+    # Everyone knows the basic attack skill, guild or not.
+    if "attack" not in out:
+        out.insert(0, "attack")
     for extra in (freestanding_skills(char), legacies(char), G.quest_abilities(char), G.item_abilities(char), G.unique_abilities(char)):
         for k in extra:
             if k not in out:
@@ -400,14 +488,27 @@ def ability_base_xp(ability=None):
 
 
 def step_cost_5pct(pct, ability=None, char=None):
-    """XP cost for one 5% mastery step starting at pct (0, 5, 10, ..., 95)."""
+    """XP cost for one 5% mastery step starting at pct (0, 5, 10, ..., 95).
+
+    Applies both INT training modifier and canonical DaranMadrox racial skill
+    or spell learning cost percentages (e.g. Human 80%/80%, Giant 100%/160%).
+    """
     k = max(0, min(19, int(pct) // 5))
-    base = int(round(ability_base_xp(ability) * (TRAIN_GROWTH ** k)))
+    base = int(round(ability_base_xp(ability) * STEP_COST_CURVE[k]))
     if char is not None:
         try:
             from world import stat_engine
 
-            return stat_engine.training_cost(char, base)
+            base = stat_engine.training_cost(char, base)
+        except Exception:
+            pass
+        try:
+            from world import races
+
+            spec = SKILLS.get(normalize(ability), {}) if ability else {}
+            kind = spec.get("kind", "skill")
+            mult = races.racial_learning_multiplier(char, kind=kind)
+            base = int(round(base * mult))
         except Exception:
             pass
     return max(1, base)
@@ -452,6 +553,7 @@ _COMBAT_SKILL_KEYWORDS = (
     "spear", "bow", "staff", "shield", "bash", "kick", "backstab", "brawl",
     "melee", "stance", "weapon", "limber grace", "troupe stance", "inner calm",
     "pathfinder", "strike", "blade", "bludgeon", "polearm",
+    "flurry", "whirlwind",
 )
 
 
@@ -477,18 +579,44 @@ def training_gold_cost(a, b, ability=None, char=None):
     return total
 
 
-def practice(char, key, chance=PRACTICE_CHANCE):
-    """Small chance to raise a used skill by strictly +1% (combat skills cap at 50%)."""
+def practice_uses_needed(pct):
+    """Uses (or kills) needed for the next +1%: 10, 20, 30, 40 and so on."""
+    return 10 * (max(0, int(pct)) + 1)
+
+
+def practice_kill(char, key="attack"):
+    """Count one kill toward the use-based gain of a combat skill."""
+    return practice(char, key, counted=True)
+
+
+def practice(char, key, chance=PRACTICE_CHANCE, counted=False):
+    """Raise a used skill by +1%.
+
+    Combat skills use counted practice: the first +1% needs 10 uses, the next
+    +1% 20 uses, then 30, 40 and so on, capped at COMBAT_PASSIVE_CAP (50%).
+    Above that only trainer training raises them. Other skills keep the
+    small random chance.
+    """
     try:
         if key not in SKILLS or not knows(char, key):
             return False
         cur = mastery(char, key)
         if key in legacies(char):
             return False
-        cap = COMBAT_PASSIVE_CAP if is_combat_skill(key) else 100
+        combat_skill = is_combat_skill(key)
+        cap = COMBAT_PASSIVE_CAP if combat_skill else 100
         if cur >= cap:
             return False
-        if random.random() >= chance:
+        if combat_skill:
+            uses = dict(char.db.practice_uses or {})
+            n = int(uses.get(key, 0) or 0) + 1
+            if n < practice_uses_needed(cur):
+                uses[key] = n
+                char.db.practice_uses = uses
+                return False
+            uses[key] = 0
+            char.db.practice_uses = uses
+        elif random.random() >= chance:
             return False
         m = dict(char.db.mastery)
         m[key] = cur + 1

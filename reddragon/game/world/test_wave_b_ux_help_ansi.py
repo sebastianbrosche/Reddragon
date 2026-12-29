@@ -73,8 +73,10 @@ class TestWaveBUxHelpAnsi(EvenniaTest):
 
         colored = room.return_appearance(self.char1)
         self.assertIn("|CCloud Road|n", colored)
-        self.assertIn("|MExits: south|n", colored)
-        self.assertIn("|wan iron dagger lies here.|n", colored)
+        self.assertEqual(colored.splitlines()[0], "|CCloud Road|n [exits: |msouth|n]")
+        from world.floor_item_prose import FLOOR_ITEM_LINES
+        self.assertTrue(any("|w" + line.format(item="An iron dagger") + "|n" in colored
+                            for line in FLOOR_ITEM_LINES), colored)
         self.assertIn("|rsewer rat|n", colored)
         self.assertIn("|mMaren Vale|n", colored)
 
@@ -87,7 +89,7 @@ class TestWaveBUxHelpAnsi(EvenniaTest):
         self.assertNotIn("|w", plain)
         self.assertNotIn("|r", plain)
         self.assertNotIn("|m", plain)
-        self.assertIn("Cloud Road\nExits: south", plain)
+        self.assertEqual(plain.splitlines()[0], "Cloud Road [exits: south]")
 
         # Character.msg also strips ANSI markup when color is OFF
         captured = []

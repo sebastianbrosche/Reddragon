@@ -29,7 +29,18 @@ import textwrap
 
 RULE = "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
 MAX_GUILD_LEVEL = 20
+MAX_MAIN_GUILD_TREES = 2
 GUILD_LEVEL_GATE = 1
+
+# The 6 Foundation Guild Trunks linked from the Portal Room (sw from Adventurer Guild Entrance).
+FOUNDATION_TRUNKS = (
+    ("Order of Steel", ("Ironbound", "Ashen Fist", "Sylvan Warden")),
+    ("Order of Matter", ("Stormbinder", "Grovekeeper", "Skinchanger")),
+    ("Order of the Void", ("Arcane Evoker", "Cosmologist")),
+    ("Order of the Protectors", ("Aegisweaver", "Paladin", "Dawnweaver")),
+    ("Order of Blood", ("Ossuary", "Inquisitor of Dusk", "Coven of Mind")),
+    ("Order of Shadows", ("Gilded Troupe", "Nightblade")),
+)
 ID_FEE_BRONZE = 5000  # 50 silver, the classic "costs 50k" guild item identification
 HALL_TAG_CATEGORY = "guild_hall"
 PORTAL_TAG = "portal_room"
@@ -125,6 +136,20 @@ def ability_kind(key):
     return "spell" if kind == "spell" else "skill"
 
 
+# Guilds with pinned unlock levels (levels as they were before flurry and
+# whirlwind were added, 29 Dec 2026).
+GUILD_LEVEL_OVERRIDES = {
+    "Nightblade": {
+        "attack": 1, "dodge": 2, "backstab": 4, "shadowstep": 5,
+        "flurry": 6, "venom coat": 7, "honed eye": 8, "throat strike": 10,
+    },
+    "Ashen Fist": {
+        "attack": 1, "unarmed strike": 2, "focus breath": 4, "tiger claw": 5,
+        "whirlwind": 6, "iron palm": 7, "inner calm": 8, "wyrm palm": 10,
+    },
+}
+
+
 def guild_abilities(guild, kind=None):
     """[(ability, guild_level_required)] spread progressively across Guild Levels 1 to 10.
 
@@ -157,6 +182,15 @@ def guild_abilities(guild, kind=None):
         elif n >= 10:
             starters.append(skills[1])
 
+    fixed = GUILD_LEVEL_OVERRIDES.get(guild)
+    if fixed:
+        # Fixed unlock levels, so adding a skill never shifts the others.
+        out = [(ab, int(fixed.get(ab, 1))) for ab in skills]
+        if kind is not None:
+            out = [(ab, lvl) for ab, lvl in out if ability_kind(ab) == kind]
+        out.sort(key=lambda x: (x[1], skills.index(x[0])))
+        return out
+
     rest = [ab for ab in skills if ab not in starters]
     r = len(rest)
     out = [(ab, 1) for ab in starters]
@@ -182,11 +216,29 @@ def unlock_level(guild, ability):
 
 
 # ------------------------------------------------------------------ player state
+def main_guilds_of(char):
+    """Return ordered list of main guild trees sworn by char (up to 2 under Two-Tree Mastery)."""
+    P = _P()
+    stored = list(getattr(char.db, "main_guilds", None) or [])
+    cur = P.char_class(char)
+    if cur and cur != "Adventurer" and cur not in stored:
+        stored.insert(0, cur)
+    return stored
+
+
+def has_maxed_tree(char, guild):
+    """True when char has mastered the capstone (MAX_GUILD_LEVEL) of `guild`."""
+    return guild_level_of(char, guild) >= MAX_GUILD_LEVEL
+
+
 def member_of(char, guild):
     P = _P()
     if is_freestanding(guild):
-        return P.freestanding_guild(char) == guild
-    return P.char_class(char) == guild
+        levels = getattr(char.db, "freestanding_levels", None) or {}
+        if P.freestanding_guild(char) == guild:
+            return True
+        return guild in levels
+    return guild in main_guilds_of(char)
 
 
 def guild_level_of(char, guild):
@@ -197,20 +249,36 @@ def guild_level_of(char, guild):
         if isinstance(levels, dict) or hasattr(levels, "get"):
             return max(1, int(levels.get(guild, 1) or 1))
         return 1
+    mlevels = getattr(char.db, "main_guild_levels", None)
+    if isinstance(mlevels, dict) or hasattr(mlevels, "get"):
+        if guild in mlevels:
+            return max(1, int(mlevels.get(guild, 1) or 1))
     return max(1, int(char.db.guild_level or 1))
 
 
 def set_guild_level(char, guild, level):
+    lvl = int(level)
     if is_freestanding(guild):
         levels = dict(char.db.freestanding_levels or {})
-        levels[guild] = int(level)
+        levels[guild] = lvl
         char.db.freestanding_levels = levels
     else:
-        char.db.guild_level = int(level)
+        mlevels = dict(getattr(char.db, "main_guild_levels", None) or {})
+        mlevels[guild] = lvl
+        char.db.main_guild_levels = mlevels
+        char.db.guild_level = lvl
 
 
 def guild_xp_to_next(level):
-    return 150 * max(1, int(level or 1))
+    from world.canonical_levels import xp_to_next_guild
+
+    return int(xp_to_next_guild(max(0, int(level or 0))))
+
+
+def guild_advance_cost(next_level):
+    from world.canonical_levels import guild_xp_for_level
+
+    return int(guild_xp_for_level(max(1, int(next_level or 1))))
 
 
 def raw_mastery(char, ability):
@@ -553,7 +621,7 @@ def format_join_guild(guild, order="", desc="", unlocked=None, legacies_txt=None
     return "\n".join(lines)
 
 
-def format_advance_level(new_level, spent, remaining, max_hp, hp_gain, max_sp=None):
+def format_advance_level(new_level, spent, remaining, max_hp, hp_gain, max_sp=None, stat_gains=None):
     """Mobile-first <= 36-col announcement for Character Level advancement."""
     lines = [
         MOBILE_RULE,
@@ -565,6 +633,15 @@ def format_advance_level(new_level, spent, remaining, max_hp, hp_gain, max_sp=No
         lines.append("HP: %d (+%d)  SP: %d" % (int(max_hp), int(hp_gain), int(max_sp)))
     else:
         lines.append("HP: %d (+%d)" % (int(max_hp), int(hp_gain)))
+    if stat_gains:
+        try:
+            from world.races import STAT_NAMES, STATS
+        except Exception:
+            STAT_NAMES, STATS = {}, list(stat_gains)
+        lines.append("")
+        for key in sorted(stat_gains, key=lambda k: (-int(stat_gains[k]), STATS.index(k) if k in STATS else 99)):
+            name = STAT_NAMES.get(key, key)
+            lines.append("|g+%d to %s|n" % (int(stat_gains[key]), name.lower()))
     lines.append("Vitals fully restored.")
     lines.append(MOBILE_RULE)
     return "\n".join(lines)
@@ -671,14 +748,39 @@ def join_guild(char, guild, master=None):
         mark_learned(char, guild, starters)
         spec = _G().GUILDS.get(guild) or {}
         return format_join_guild(guild, spec.get("order", "Freestanding"), spec.get("desc", ""), unlocked=starters)
-    current = P.char_class(char)
-    if current != "Adventurer":
-        return ("Already sworn to %s.\nUse: reincarnate %s" % (current, guild.lower()))
     level = int(char.db.level or 1)
     if level < GUILD_LEVEL_GATE:
         return ("Reach Level %d before joining %s." % (GUILD_LEVEL_GATE, guild))
-    char.db.char_class = guild
-    char.db.guild_level = 1
+    trees = main_guilds_of(char)
+    if len(trees) >= MAX_MAIN_GUILD_TREES:
+        return (
+            "Two-Tree Mastery allows at most %d main guild trees (%s).\n"
+            "Standalone guilds (Traveler, Navigator, Blacksmith, Enchanter) remain freely joinable.\n"
+            "Use: reincarnate %s"
+            % (MAX_MAIN_GUILD_TREES, ", ".join(trees), guild.lower())
+        )
+    if len(trees) == 1:
+        first_tree = trees[0]
+        if not has_maxed_tree(char, first_tree):
+            return (
+                "You must max out your first guild tree (%s, Guild Level %d / %d) "
+                "before joining a second main guild tree.\n"
+                "Standalone guilds remain freely joinable."
+                % (first_tree, guild_level_of(char, first_tree), MAX_GUILD_LEVEL)
+            )
+        trees.append(guild)
+        char.db.main_guilds = trees
+        mlevels = dict(getattr(char.db, "main_guild_levels", None) or {})
+        mlevels.setdefault(first_tree, guild_level_of(char, first_tree))
+        mlevels[guild] = 1
+        char.db.main_guild_levels = mlevels
+        char.db.char_class = guild
+        char.db.guild_level = 1
+    else:
+        char.db.main_guilds = [guild]
+        char.db.main_guild_levels = {guild: 1}
+        char.db.char_class = guild
+        char.db.guild_level = 1
     try:
         from world import achievements
         achievements.on_join_guild(char, guild)
@@ -1145,6 +1247,7 @@ def ensure_portal_room():
     )
     ge = PG.guild_entrance()
     if ge:
+        _ensure_exit(ge, "southwest", portal, aliases=("sw",))
         _ensure_exit(portal, "northeast", ge, aliases=("ne",))
 
     catalog = PG._guild_catalog()

@@ -45,10 +45,11 @@ class TestWaveGMobileAndCombatProse(EvenniaTest):
         self._run(CmdWidth, "38")
         self.assertEqual(formatting.screen_width(self.char1), 38)
 
-        # Score fits cleanly within 38 columns by default
+        # Score is the canonical 78 column Islands of Myth box on every screen
+        from evennia.utils import ansi
         sc = combat.score_text(self.char1)
         for line in sc.splitlines():
-            self.assertLessEqual(formatting.visible_len(line), 38, "Score line too wide: %r" % line)
+            self.assertEqual(len(ansi.parse_ansi(line, strip_ansi=True)), 78, "Score line wrong width: %r" % line)
 
         # Summary and xpwho fit cleanly within 38 columns
         player_stats.record_xp(self.char1, 250)
@@ -90,7 +91,9 @@ class TestWaveGMobileAndCombatProse(EvenniaTest):
         view = room.return_appearance(self.char1)
 
         # Ground item is soft white |w, NEVER yellow
-        self.assertIn("|wa rusty dagger lies here.|n", view)
+        from world.floor_item_prose import FLOOR_ITEM_LINES
+        self.assertTrue(any("|w" + line.format(item="A rusty dagger") + "|n" in view
+                            for line in FLOOR_ITEM_LINES), view)
         self.assertNotIn("|ya rusty dagger", view)
         self.assertNotIn("|Ya rusty dagger", view)
 

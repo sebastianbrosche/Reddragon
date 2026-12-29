@@ -520,8 +520,9 @@ def ensure_playground():
 
 # ------------------------------------------------------------ NPC dialogue
 def guild_xp_to_next(guild_level):
-    gl = max(1, int(guild_level or 1))
-    return 150 * gl
+    from world.canonical_levels import xp_to_next_guild
+
+    return int(xp_to_next_guild(max(0, int(guild_level or 0))))
 
 
 def handle_playground_talk(caller, target, topic=""):

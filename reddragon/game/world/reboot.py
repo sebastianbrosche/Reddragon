@@ -278,6 +278,37 @@ def perform_reboot(reason="scheduled"):
     eq = sync_equipment(reset=False)
     npcs = restore_illium_npcs()
     monsters = reset_monster_escalation()
+    # reset_all_monsters deletes every illium_monster tagged monster, and the
+    # Gnosis newbie area monsters carry that tag too. Put them back through the
+    # normal spawn paths, otherwise the daily reboot empties all 24 Gnosis areas
+    # (this happened on 29 Dec 2026 at 05:50 Lisbon time).
+    respawned = {}
+    try:
+        from world.gnosis import ensure_gnosis_and_newbie_areas
+
+        respawned["gnosis"] = ensure_gnosis_and_newbie_areas()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    try:
+        from world.areas.loader import spawn_wave1_areas, spawn_wave3_areas
+
+        respawned["wave1"] = spawn_wave1_areas()
+        respawned["wave3"] = spawn_wave3_areas()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    try:
+        from world.ecosystem import ensure_ecosystem
+
+        ensure_ecosystem()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    monsters["respawned_areas"] = respawned
     try:
         from world.undercroft import reset_undercroft
 

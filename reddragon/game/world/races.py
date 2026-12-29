@@ -18,14 +18,53 @@ accept the roll they want.
 
 import random
 
-STATS = ["STR", "DEX", "CON", "INT", "WIS", "CHA"]
+STATS = ["STR", "DEX", "CON", "STA", "INT", "WIS", "CHA"]
 STAT_NAMES = {
     "STR": "Strength",
     "DEX": "Dexterity",
     "CON": "Constitution",
+    "STA": "Stamina",
     "INT": "Intelligence",
     "WIS": "Wisdom",
     "CHA": "Charisma",
+}
+
+# Canonical DaranMadrox racial skill/spell learning cost multipliers (percent).
+# Format: race_lower -> (skill_pct, spell_pct)
+RACIAL_LEARNING_COSTS = {
+    "cromagnon": (68, 84),
+    "drow": (84, 80),
+    "dwarf": (72, 92),
+    "elf": (96, 80),
+    "ent": (104, 80),
+    "faerie": (88, 72),
+    "gargoyle": (80, 72),
+    "giant": (100, 160),
+    "gnome": (84, 80),
+    "goblin": (80, 128),
+    "grorrark": (76, 128),
+    "halfelf": (84, 76),
+    "half-elf": (84, 76),
+    "hobbit": (76, 96),
+    "human": (80, 80),
+    "kobold": (80, 84),
+    "leprechaun": (84, 72),
+    "lizardman": (88, 96),
+    "mindflayer": (112, 72),
+    "minotaur": (80, 120),
+    "ogier": (92, 112),
+    "phoenix": (92, 76),
+    "snakeman": (96, 72),
+    "thrikhren": (88, 80),
+    "troll": (104, 160),
+    "vampire": (88, 80),
+    "vinnipier": (80, 80),
+    "xorn": (88, 160),
+    "celestial mage": (100, 100),
+    "archangel": (100, 100),
+    "archdemon": (100, 100),
+    "ghyrdon": (88, 100),
+    "gnoll": (92, 108),
 }
 NORMAL = 10          # baseline of a Ghost, and "normal" for the +/- % readout
 ROLL_SPREAD = 45     # each stat rolls between -45% and +45% of the race baseline
@@ -63,6 +102,12 @@ CORPSE_EATING_RACES = {
 
 
 def _race(name, iom, mods, poster, traits, special, quest_only=False, unlock_hint="", estimated=False, can_eat_corpse=None):
+    mods = dict(mods or {})
+    if "STA" not in mods:
+        # Derive canonical physical Stamina modifier from CON/DEX profile when omitted.
+        con_m = int(mods.get("CON", 0))
+        dex_m = int(mods.get("DEX", 0))
+        mods["STA"] = int(round((con_m * 0.7) + (dex_m * 0.3)))
     base = {s: NORMAL + int(mods.get(s, 0)) for s in STATS}
     fits = [g for g, score in zip(POSTER_GUILDS, poster) if score >= 4]
     good = [g for g, score in zip(POSTER_GUILDS, poster) if score == 3]
@@ -110,7 +155,7 @@ for _r in [
           "Slender, graceful and nearly ageless. Wise and fascinating, at home with nature and holy magic.",
           "Sometimes casts a spell instantly."),
     _race("Ent", {"exp": 88, "dark": True, "corpses": False},
-          {"STR": 1, "WIS": 4, "INT": 0, "DEX": -4, "CON": 2, "CHA": 2},
+          {"STR": 1, "WIS": 4, "INT": 0, "DEX": -4, "CON": 2, "STA": 2, "CHA": 2},
           [2, 1, 4, 1, 3, 4, 4, 1, 3, 3, 4, 3, 3, 1],
           "Ancient tree shepherds of the forests. Deeply wise and sturdy, but very slow, and extremely vulnerable to fire.",
           "Draws nourishment from sunlight, like eating food."),
@@ -159,13 +204,13 @@ for _r in [
           [3, 3, 3, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3],
           "The most common and most adaptable race. Balanced in every stat, able to master skills and spells equally.",
           "Sometimes earns double experience for a kill."),
-    _race("Kobold", {"exp": 117, "dark": True, "corpses": True},
-          {"STR": -1, "WIS": -2, "INT": -2, "DEX": 1, "CON": -1, "CHA": -2},
+    _race("Kobold", {"exp": 130, "dark": True, "corpses": True},
+          {"STR": -3, "WIS": -2, "INT": -2, "DEX": 1, "CON": -3, "CHA": -3},
           [2, 2, 1, 2, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2],
           "Small dog-like tribal humanoids. Weak alone, strong in numbers, and vulnerable to many kinds of harm.",
           "Can flee a room with no penalty."),
-    _race("Leprechaun", {"exp": 118, "dark": False, "corpses": False},
-          {"STR": -3, "WIS": 1, "INT": 1, "DEX": 1, "CON": -1, "CHA": 2},
+    _race("Leprechaun", {"exp": 128, "dark": False, "corpses": False},
+          {"STR": -4, "WIS": 0, "INT": 1, "DEX": 1, "CON": -3, "CHA": 1},
           [1, 1, 2, 1, 2, 2, 2, 1, 2, 2, 2, 2, 2, 1],
           "Tiny, playful and mischievous. Nimble with a quick mind for magic, but very weak.",
           "Sometimes teleports away from a blow."),
@@ -180,7 +225,7 @@ for _r in [
           "Tentacled horrors of the Underworld with evil genius unmatched. Brilliant and wise, frail and repulsive.",
           "Sometimes tortures a foe's mind for psionic damage."),
     _race("Minotaur", {"exp": 92, "dark": False, "corpses": False},
-          {"STR": 3, "WIS": -3, "INT": -3, "DEX": 2, "CON": 3, "CHA": -1},
+          {"STR": 3, "WIS": -3, "INT": -3, "DEX": 2, "CON": 3, "STA": 3, "CHA": -1},
           [4, 3, 1, 2, 2, 1, 1, 2, 1, 1, 1, 1, 1, 2],
           "Huge bull-headed humanoids with horns, hooves and thick skin. Strong and tough, but simple-minded.",
           "Sometimes charges and gores a foe."),
@@ -361,8 +406,73 @@ def exp_rate(char):
 
 
 def exp_multiplier(char):
-    """Return racial kill XP multiplier (e.g. Kobold 1.17, Human 1.00, Giant 0.75)."""
+    """Return racial kill XP multiplier (e.g. Kobold 1.30, Human 1.00, Giant 0.75)."""
     return max(0.50, exp_rate(char) / 100.0)
+
+
+def racial_learning_pct(race_or_char, kind="skill"):
+    """Return canonical DaranMadrox learning cost percentage for a race (skill or spell)."""
+    if isinstance(race_or_char, str):
+        rname = race_or_char.strip().lower()
+    elif race_or_char is not None:
+        rname = current_race(race_or_char).strip().lower()
+    else:
+        rname = "human"
+    pair = RACIAL_LEARNING_COSTS.get(rname, (100, 100))
+    return int(pair[1] if str(kind or "skill").lower() == "spell" else pair[0])
+
+
+def racial_learning_multiplier(race_or_char, kind="skill"):
+    """Return racial learning cost multiplier (e.g. Human 0.80, Giant spell 1.60)."""
+    return racial_learning_pct(race_or_char, kind=kind) / 100.0
+
+
+def race_stat_weights(race_name):
+    """Return positive random level-up weights for all 7 stats based on race baselines.
+
+    Races with high baselines in a stat (e.g. Troll STR 14 / CON 14) receive
+    much higher weight than low-baseline stats (e.g. Troll INT 6 / WIS 6),
+    using a cubed baseline weighting so strengths dominate while rare off-stat
+    rolls remain possible.
+    """
+    race = find_race(race_name)
+    base = dict(race["stats"]) if race else ghost_stats()
+    weights = {}
+    for s in STATS:
+        v = max(1, int(base.get(s, NORMAL)))
+        # Cubic emphasis on racial affinity above 4 so Troll strongly favors STR/CON/STA
+        # and Elf strongly favors DEX/INT/WIS.
+        weights[s] = max(0.15, float(max(1, v - 4)) ** 2.6)
+    return weights
+
+
+def roll_level_up_stats(char, race_name=None, points=3, rng=None, apply=True):
+    """Randomly roll stat gains on level-up weighted by the character's race.
+
+    Returns a dict of {stat_key: gained_points} for stats that increased.
+    """
+    rng = rng or random
+    ensure_race(char)
+    rname = race_name or current_race(char)
+    weights_map = race_stat_weights(rname)
+    stat_keys = list(STATS)
+    weights = [weights_map[s] for s in stat_keys]
+    gains = {}
+    for _ in range(max(1, int(points or 3))):
+        chosen = rng.choices(stat_keys, weights=weights, k=1)[0]
+        gains[chosen] = gains.get(chosen, 0) + 1
+    if apply and char is not None and hasattr(char, "db"):
+        cur = current_stats(char)
+        for s, delta in gains.items():
+            cur[s] = int(cur.get(s, NORMAL)) + delta
+        char.db.stats = cur
+        try:
+            from world import stat_engine
+
+            stat_engine.apply_canonical_pools(char)
+        except Exception:
+            pass
+    return gains
 
 
 def is_small_race(char):

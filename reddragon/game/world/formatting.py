@@ -34,7 +34,7 @@ def screen_width(char=None):
 def divider(char=None, ch="-", width=None):
     """Return a clean divider line fitting the character's screen width (max 38 when compact)."""
     w = screen_width(char) if width is None else max(MIN_WIDTH, min(MAX_WIDTH, int(width)))
-    return ch * min(w, DEFAULT_WIDTH)
+    return ch * min(w, 36)
 
 
 def full_divider(char=None, ch="-", width=None):

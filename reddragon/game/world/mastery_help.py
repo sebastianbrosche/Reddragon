@@ -262,13 +262,13 @@ PROGRESSIVE_ENTRIES = {
     "bloodburn": {
         "title": "Bloodburn",
         "kind": "Skill",
-        "usage": "bloodburn  (or: bb)",
+        "usage": "boom  (or: bloodburn, bb)",
         "aliases": ("bb", "blood bar"),
         "school_keys": ("bloodburn",),
         "tier1": "Ignites a full 100% Blood Bar for an explosive burst of combat power.",
         "tier2": (
             "Tactical Mechanics: Build your Blood Bar by fighting monsters. Once it reaches 100%, "
-            "type 'bloodburn' (or 'bb') to unleash heightened strike power and fury."
+            "type 'boom' to unleash heightened strike power and fury."
         ),
         "tier3": (
             "Synergies & Counters: Watch out for Druid Drenching Squalls: a sudden rain cloud can "

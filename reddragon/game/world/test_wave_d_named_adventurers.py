@@ -34,7 +34,7 @@ class TestWaveDNamedAdventurersAndFixes(EvenniaTest):
         self.char1.db.race = None
         races.ensure_race(self.char1)
         out = combat.score_text(self.char1)
-        self.assertIn("Race", out)
+        self.assertIn("the Unchosen", out)
         self.assertIn("Unchosen", out)
         self.assertNotIn("Ghost", out)
 

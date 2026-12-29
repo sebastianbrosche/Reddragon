@@ -78,6 +78,7 @@ def _caps(name, skill_max, spell_max, hp_regen_step, sp_regen_step, note,
 
 
 # race key (same keys as world.races.RACES) -> caps
+# Single canonical runtime source of truth for racial training caps (imported by world.race_traits_full.FULL_RACE_TRAITS).
 RACIAL_TRAINING_CAPS = {
     "cromagnon": _caps("Cromagnon", 90, 70, 0, -3,
                        "Dawn-age brute with a tough hide and a slow grasp of magic.", "bruiser"),

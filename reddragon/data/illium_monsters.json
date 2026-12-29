@@ -454,6 +454,146 @@
       "attack": "lunges at",
       "playground": true,
       "desc": "A wiry alley goblin with soot on both green cheeks bounces on stolen boots at the junction of Enchant and Cloud, twirling a notched kitchen knife between knobbly fingers."
+    },
+    {
+      "id": "scuttling_cockroach",
+      "key": "a scuttling cockroach",
+      "short": "scuttling cockroach",
+      "aliases": [
+        "cockroach",
+        "roach"
+      ],
+      "home": "landmark_gsp",
+      "level": 1,
+      "hp": 3,
+      "dmg": [
+        1,
+        2
+      ],
+      "xp": 50,
+      "weight_kg": 0.002,
+      "length_cm": 3,
+      "attack": "nibbles",
+      "desc": "A small brown cockroach hurries along as if late for a very dull appointment. It regards your boots as a temporary inconvenience.",
+      "sentient": false,
+      "fixed_cockroach": true
+    },
+    {
+      "id": "scuttling_cockroach_lair",
+      "key": "a scuttling cockroach",
+      "short": "scuttling cockroach",
+      "aliases": [
+        "cockroach",
+        "roach"
+      ],
+      "home": "ck_spoon_cellar",
+      "level": 1,
+      "hp": 3,
+      "dmg": [
+        1,
+        2
+      ],
+      "xp": 50,
+      "weight_kg": 0.002,
+      "length_cm": 3,
+      "attack": "nibbles",
+      "desc": "A small brown cockroach hurries along as if late for a very dull appointment. It regards your boots as a temporary inconvenience.",
+      "sentient": false,
+      "fixed_cockroach": true,
+      "home_tag_category": "roach_id"
+    },
+    {
+      "id": "scuttling_cockroach_drain",
+      "key": "a scuttling cockroach",
+      "short": "scuttling cockroach",
+      "aliases": [
+        "cockroach",
+        "roach"
+      ],
+      "home": "ck_drain",
+      "level": 1,
+      "hp": 3,
+      "dmg": [
+        1,
+        2
+      ],
+      "xp": 50,
+      "weight_kg": 0.002,
+      "length_cm": 3,
+      "attack": "nibbles",
+      "desc": "A small brown cockroach hurries along as if late for a very dull appointment. It regards your boots as a temporary inconvenience.",
+      "sentient": false,
+      "fixed_cockroach": true,
+      "home_tag_category": "roach_id"
+    },
+    {
+      "id": "scuttling_cockroach_lane",
+      "key": "a scuttling cockroach",
+      "short": "scuttling cockroach",
+      "aliases": [
+        "cockroach",
+        "roach"
+      ],
+      "home": "I_12_36",
+      "level": 1,
+      "hp": 3,
+      "dmg": [
+        1,
+        2
+      ],
+      "xp": 50,
+      "weight_kg": 0.002,
+      "length_cm": 3,
+      "attack": "nibbles",
+      "desc": "A small brown cockroach hurries along as if late for a very dull appointment. It regards your boots as a temporary inconvenience.",
+      "sentient": false,
+      "fixed_cockroach": true
+    },
+    {
+      "id": "scuttling_cockroach_market",
+      "key": "a scuttling cockroach",
+      "short": "scuttling cockroach",
+      "aliases": [
+        "cockroach",
+        "roach"
+      ],
+      "home": "S_11_30",
+      "level": 1,
+      "hp": 3,
+      "dmg": [
+        1,
+        2
+      ],
+      "xp": 50,
+      "weight_kg": 0.002,
+      "length_cm": 3,
+      "attack": "nibbles",
+      "desc": "A small brown cockroach hurries along as if late for a very dull appointment. It regards your boots as a temporary inconvenience.",
+      "sentient": false,
+      "fixed_cockroach": true
+    },
+    {
+      "id": "scuttling_cockroach_fish",
+      "key": "a scuttling cockroach",
+      "short": "scuttling cockroach",
+      "aliases": [
+        "cockroach",
+        "roach"
+      ],
+      "home": "S_2_37",
+      "level": 1,
+      "hp": 3,
+      "dmg": [
+        1,
+        2
+      ],
+      "xp": 50,
+      "weight_kg": 0.002,
+      "length_cm": 3,
+      "attack": "nibbles",
+      "desc": "A small brown cockroach hurries along as if late for a very dull appointment. It regards your boots as a temporary inconvenience.",
+      "sentient": false,
+      "fixed_cockroach": true
     }
   ]
 }

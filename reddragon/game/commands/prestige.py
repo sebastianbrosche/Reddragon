@@ -634,7 +634,11 @@ def _special_strike(caller, target, skill, mult, crit_chance, opening):
         attacker=caller,
         defender=target,
     )
-    if skill == "backstab":
+    from world import combat_prose
+    roach = combat_prose.is_stompable_roach(target)
+    if roach:
+        pass
+    elif skill == "backstab":
         caller.msg("You slip behind %s and drive your strike home!" % target.tier_name())
     elif skill == "cleave":
         caller.msg("You wind up and cleave down with all your strength!")
@@ -642,7 +646,10 @@ def _special_strike(caller, target, skill, mult, crit_chance, opening):
         caller.msg("You unleash %s against %s!" % (skill, target.tier_name()))
     caller.msg(line)
     if caller.location:
-        caller.location.msg_contents("%s strikes %s with %s!" % (caller.key, target.tier_name(), skill), exclude=[caller])
+        if roach:
+            caller.location.msg_contents("%s stomps on the cockroach." % caller.key, exclude=[caller])
+        else:
+            caller.location.msg_contents("%s strikes %s with %s!" % (caller.key, target.tier_name(), skill), exclude=[caller])
     P.practice(caller, skill)
     if int(target.db.hp) <= 0:
         combat.monster_died(caller, target)
@@ -723,7 +730,11 @@ class CmdUse(Command):
             power = float(spec.get("power", 1.35)) + 0.65 * m / 100.0
             spike = monster_grading.power_spike_mult(caller)
             P.practice(caller, key)
-            caller.msg("You unleash %s across every foe here!" % key)
+            from world import combat_prose
+            if all(combat_prose.is_stompable_roach(foe) for foe in foes):
+                caller.msg("You lift your boot over the cockroaches.")
+            else:
+                caller.msg("You unleash %s across every foe here!" % key)
             for foe in list(foes):
                 if not combat.is_monster(foe) or int(getattr(foe.db, "hp", 0) or 0) <= 0:
                     continue
@@ -731,7 +742,9 @@ class CmdUse(Command):
                 dmg = max(1, int(round(random.randint(low, high) * power * spike * (1.0 - pres))))
                 foe.db.hp = int(foe.db.hp or 0) - dmg
                 display = combat.settings(caller)
-                if display.get("blocks", True):
+                if combat_prose.is_stompable_roach(foe):
+                    caller.msg(combat_prose.format_roach_stomp_hit(foe, dmg, display))
+                elif display.get("blocks", True):
                     prefix = combat._prefix(dmg, int(foe.db.max_hp or 1), {"number": True, "percent": False, "blocks": True},
                                             attacker=caller, defender=foe)
                     caller.msg("%sYour %s hits %s." % (prefix, key, foe.tier_name()))

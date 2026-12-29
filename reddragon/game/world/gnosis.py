@@ -1303,7 +1303,10 @@ def _spawn_newbie_mob(area_id, room_id, mob_id, room, slot_id=None):
     mon.db.level = int(spec["level"])
     mon.db.base_level = int(spec["level"])
     spawn_hp = int(spec["hp"])
-    if 1 <= int(spec["level"]) <= 5:
+    if spec.get("fixed_cockroach"):
+        from world import monsters
+        monsters.stamp_cockroach(mon)
+    elif 1 <= int(spec["level"]) <= 5:
         from world.monster_grading import roll_starter_hp
         spawn_hp = roll_starter_hp(int(spec["level"]))
         mon.db.starter_hp_grade = [int(spec["level"]), spawn_hp]

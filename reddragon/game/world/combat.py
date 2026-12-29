@@ -479,6 +479,32 @@ def _visible_len(text):
     return len(_ANSI_TAG_RE.sub("", str(text or "")))
 
 
+# Sebastian 29 Dec 20:17: kick hits for 10 to 12 become Chuck Norris kicks.
+CHUCK_NORRIS_KICKS = (
+    'You Chuck Norris kick %(t)s in the face.',
+    'You kick %(t)s in the face. Chuck Norris nods.',
+    'You kick %(t)s in the face. Chuck Norris approved.',
+    'You roundhouse %(t)s in the face. Somewhere, Chuck Norris smiles.',
+    'You kick %(t)s in the face. Chuck Norris sheds a single tear.',
+    'You Chuck Norris kick %(t)s. Its face files a complaint.',
+    'You kick %(t)s in the face. Chuck Norris writes your name down.',
+    'You kick %(t)s in the face so hard Chuck Norris feels it.',
+    'You Chuck Norris kick %(t)s in the face. Texas Ranger certified.',
+    'You kick %(t)s in the face. Chuck Norris slow claps.',
+    'You kick %(t)s in the face. Chuck Norris calls it a decent start.',
+    'You Chuck Norris kick %(t)s. Its ancestors felt that.',
+    'You kick %(t)s in the face. Chuck Norris gives a thumbs up.',
+    'You kick %(t)s in the face. Chuck Norris has seen worse. Barely.',
+    'You Chuck Norris kick %(t)s in the face. The beard of approval.',
+    'You kick %(t)s in the face. Chuck Norris adds it to the reel.',
+    'You kick %(t)s in the face. Chuck Norris did not even have to help.',
+    'You Chuck Norris kick %(t)s in the face. Gravity takes notes.',
+    'You kick %(t)s in the face. Chuck Norris approves. Reluctantly.',
+    'You kick %(t)s in the face. Chuck Norris says nothing. That is praise.',
+    'You Chuck Norris kick %(t)s. Its face moves to a new address.',
+)
+
+
 def _hit_line(attacker_name, defender_name, verb, part, amount, target_max, s, crit, target=None, called_shot=False, attacker=None, defender=None):
     if attacker_name == "You":
         verb = SECOND_PERSON_VERBS.get(verb, verb)
@@ -492,6 +518,8 @@ def _hit_line(attacker_name, defender_name, verb, part, amount, target_max, s, c
 
     if defender is None:
         defender = target
+    if attacker_name == "You" and combat_prose.is_stompable_roach(defender):
+        return combat_prose.format_roach_stomp_hit(defender, amount, s)
     pref = _prefix(amount, target_max, s, crit=crit, base_color=base, attacker=attacker, defender=defender,
                    own_hit=(attacker_name == "You"))
     dmg = int(amount or 0)
@@ -501,6 +529,18 @@ def _hit_line(attacker_name, defender_name, verb, part, amount, target_max, s, c
         attacker_name, verb, defender_name, part, target=target, short=short_amorph
     )
     line = pref + phrase
+    # Sebastian 29 Dec 20:17: a kick that lands for 10 to 12 is a Chuck Norris kick.
+    if attacker_name == "You" and 10 <= dmg <= 12 and "kick" in str(verb or "").lower():
+        faceless = False
+        try:
+            from world import anatomy
+            faceless = bool(target is not None and anatomy.is_amorphous(target))
+        except Exception:
+            pass
+        if not faceless:
+            import random as _r
+            phrase = _r.choice(CHUCK_NORRIS_KICKS) % {"t": defender_name}
+            line = pref + phrase
     # Enforce mobile portrait column budgets: 1-6 dmg <= 36 cols, 7+ dmg <= 72 cols (max 2 rows).
     if _visible_len(line) > max_cols and part:
         plain_phrase = combat_prose.format_hit_phrase(
@@ -803,12 +843,20 @@ def engage_foes(char, targets, announce=True):
     char.ndb.engaged_mobs = engaged
     char.ndb.combat_queue = [m for m in engaged if m != char.ndb.combat_target]
     if fresh:
-        char.msg("You attack %s." % english_list([foe_phrase(m) for m in fresh]))
-        if char.location:
-            char.location.msg_contents(
-                "%s attacks %s!" % (char.key, english_list([foe_phrase(m) for m in fresh])),
-                exclude=[char],
-            )
+        if all(_cp.is_stompable_roach(m) for m in fresh):
+            char.msg("You try to stomp on %s." % english_list([foe_phrase(m) for m in fresh]))
+            if char.location:
+                char.location.msg_contents(
+                    "%s tries to stomp on %s!" % (char.key, english_list([foe_phrase(m) for m in fresh])),
+                    exclude=[char],
+                )
+        else:
+            char.msg("You attack %s." % english_list([foe_phrase(m) for m in fresh]))
+            if char.location:
+                char.location.msg_contents(
+                    "%s attacks %s!" % (char.key, english_list([foe_phrase(m) for m in fresh])),
+                    exclude=[char],
+                )
 
 
 def start_multi_combat(char, targets, announce=True, engage_all=False):
@@ -877,7 +925,7 @@ def start_combat(char, target, announce=True):
         opener_line = _cp.format_attack_opener(target, player=char)
         char.msg(opener_line)
         if char.location:
-            char.location.msg_contents("%s attacks %s!" % (char.key, opener_name), exclude=[char])
+            char.location.msg_contents(("%s tries to stomp on %s!" if _cp.is_stompable_roach(target) else "%s attacks %s!") % (char.key, opener_name), exclude=[char])
     loop = LoopingCall(combat_round, char)
     _loops[char.id] = loop
     loop.start(ROUND_SECONDS, now=False)
@@ -1285,7 +1333,8 @@ def _player_attacks(char, target, s, room_out=None):
             p_miss, r_miss = combat_prose.format_player_miss(target, attacker_name=char.key, char=char)
             pen = wound_penalty(char)
             if pen > 0 and random.random() < pen:
-                p_miss = wound_miss_line(char)
+                if not combat_prose.is_stompable_roach(target):
+                    p_miss = wound_miss_line(char)
             lines.append(p_miss)
             if room_out is not None:
                 room_out.append(r_miss)
@@ -1298,7 +1347,8 @@ def _player_attacks(char, target, s, room_out=None):
             continue
         if wound_miss(char):
             p_miss, r_miss = combat_prose.format_player_miss(target, attacker_name=char.key, char=char)
-            p_miss = wound_miss_line(char)
+            if not combat_prose.is_stompable_roach(target):
+                p_miss = wound_miss_line(char)
             lines.append(p_miss)
             if room_out is not None:
                 room_out.append(r_miss)
@@ -1381,7 +1431,11 @@ def _player_attacks(char, target, s, room_out=None):
             "You", short_name, verb, part, dmg, int(target.db.max_hp), s, crit,
             target=target, called_shot=called_shot, attacker=char, defender=target,
         )
-        if not crit and dmg in (1, 2):
+        roach_stomp = combat_prose.is_stompable_roach(target)
+        if roach_stomp:
+            verb = "stomp on"
+            part = ""
+        if not roach_stomp and not crit and dmg in (1, 2):
             roll = random.random()
             if roll < 0.3:
                 line = _prefix(dmg, int(target.db.max_hp), s, attacker=char, defender=target) + combat_prose.format_affectionate_graze(target)
@@ -1391,12 +1445,12 @@ def _player_attacks(char, target, s, room_out=None):
                 taunt = combat_prose.maybe_low_damage_taunt(dmg)
                 if taunt:
                     line = "%s %s" % (line, taunt)
-        hint = combat_prose.vulnerability_hint(
+        hint = "" if roach_stomp else combat_prose.vulnerability_hint(
             target, dmg, category=w_cat, part=(part if part and part != "__amorphous__" else "ribs"), char=char
         )
         if hint:
             line += "\n" + hint
-        if wound_weakened and not crit and (dmg <= 2 or dmg <= max(3, low)):
+        if not roach_stomp and wound_weakened and not crit and (dmg <= 2 or dmg <= max(3, low)):
             if dmg not in (1, 2) or random.random() < 0.5:
                 wound_text = _prefix(dmg, int(target.db.max_hp), s, attacker=char, defender=target) + wound_weak_line(char)
                 # Keep any vulnerability hint, replacing only the weak-hit prose.
@@ -1415,12 +1469,15 @@ def _player_attacks(char, target, s, room_out=None):
         if dmg > best:
             char.db.best_hit = dmg
         if cleaved:
-            line += "\nYou cleave deep!"
+            if not roach_stomp:
+                line += "\nYou cleave deep!"
             prestige.practice(char, "cleave")
-        if ws_notice:
+        if ws_notice and not roach_stomp:
             lines.append(ws_notice)
         lines.append(line)
-        if room_out is not None:
+        if room_out is not None and roach_stomp:
+            room_out.append("%s stomps on the cockroach." % char.key)
+        elif room_out is not None:
             rverb = combat_prose.third_person_verb(verb)
             rline = combat_prose.format_hit_phrase(char.key, rverb, short_name, part, target=target)
             if crit:
@@ -1434,7 +1491,10 @@ def _player_attacks(char, target, s, room_out=None):
             smite_dmg, smite_lines = pantheon.try_divine_smite(char, target)
             if smite_dmg > 0:
                 target.db.hp = int(target.db.hp) - smite_dmg
-                lines.extend(smite_lines)
+                if combat_prose.is_stompable_roach(target) and smite_lines:
+                    lines.extend([combat_prose.format_roach_stomp_hit(target, smite_dmg, s)])
+                else:
+                    lines.extend(smite_lines)
         except Exception:
             pass
     if hits:
@@ -1736,7 +1796,12 @@ def _combat_round(char):
     if not s.get("silent_round", False):
         out.append("\n--------|| New Round ||--------")
     if s.get("silent") or s.get("silent_generic"):
-        if p_hits:
+        if combat_prose.is_stompable_roach(target):
+            if p_hits:
+                out.append(combat_prose.format_roach_stomp(target, int(target.db.max_hp or 1) if int(target.db.hp or 0) <= 0 else 1))
+            else:
+                out.append(combat_prose.format_roach_stomp(target, miss=True))
+        elif p_hits:
             out.append("You hit %s %d time%s." % (short_name, p_hits, "" if p_hits == 1 else "s"))
         else:
             out.append("You miss %s." % short_name)
@@ -1803,9 +1868,15 @@ def monster_died(char, target, keep_engaged=False):
         stop_combat(char, keep_queue=True)
     room = target.location
     name = target.tier_name()
-    char.msg("|Y%s falls to the ground DEAD!|n" % name.capitalize())
-    if room:
-        room.msg_contents("|Y%s falls to the ground DEAD!|n" % name.capitalize(), exclude=[char])
+    from world import combat_prose as _death_prose
+    if _death_prose.is_stompable_roach(target):
+        char.msg("The flattened cockroach lies dead.")
+        if room:
+            room.msg_contents("The flattened cockroach lies dead.", exclude=[char])
+    else:
+        char.msg("|Y%s falls to the ground DEAD!|n" % name.capitalize())
+        if room:
+            room.msg_contents("|Y%s falls to the ground DEAD!|n" % name.capitalize(), exclude=[char])
     from world.undercroft import is_dungeon_monster
 
     from world import throne, pantheon
@@ -2262,26 +2333,172 @@ def ObjectDB_players():
 
 
 # ------------------------------------------------------------ info views
+def fight_estimate(char, target):
+    """Estimate rounds needed by each side, using current HP and existing combat rules."""
+    from world import prestige, monster_grading, darwinism
+
+    def safe(fn, default):
+        try:
+            return fn()
+        except Exception:
+            return default
+
+    low, high = player_damage_range(char)
+    avg = (float(low) + float(high)) / 2.0
+    from world import stat_engine
+
+    hit_bonus = float(safe(lambda: prestige.attack_hit_bonus(char), 0.0))
+    stat_acc = float(safe(lambda: stat_engine.accuracy_bonus(char), 0.0))
+    try:
+        from world import corpse_ecosystem
+        fervor = corpse_ecosystem.righteous_fervor_bonuses(char)
+    except Exception:
+        fervor = {"active": False}
+    mult = float(safe(lambda: prestige.melee_damage_mult(char), 1.0))
+    if fervor.get("active"):
+        hit_bonus += float(fervor.get("hit_bonus", 0.0))
+        mult *= float(fervor.get("damage_mult", 1.0))
+    mult *= float(safe(lambda: _ach_damage(char, target), 1.0))
+    mult *= float(safe(lambda: monster_grading.power_spike_mult(char), 1.0))
+    mult *= 1.0 - float(safe(lambda: monster_grading.area_physical_resist(target), 0.0))
+    res_map = getattr(target.db, "darwin_resist", None)
+    dtype = safe(lambda: weapon_damage_type(char), "unarmed")
+    resistance = float(safe(lambda: darwinism.effective_resistance(
+        res_map, dtype, target.db.darwin_last_combat_at, time.time(),
+        target.db.level, target.db.zone_max_level, bool(target.db.starter_ward)), 0.0))
+    mult *= max(0.0, 1.0 - resistance)
+    if safe(lambda: is_exhausted(char), False):
+        mult *= EXHAUSTED_DAMAGE_MULT
+    p_wound = float(safe(lambda: wound_penalty(char), 0.0))
+    m_wound = float(safe(lambda: wound_penalty(target), 0.0))
+
+    avoided = max(
+        max(0.03, 0.08 - hit_bonus * 0.5 - stat_acc),
+        max(0.06, 0.18 - hit_bonus - stat_acc),
+    )
+    p_hit = max(0.0, min(1.0, 1.0 - avoided)) * (1.0 - p_wound)
+
+    swings = 1.0
+    dh = _trained_skill_pct(char, "double_hit", "double hit")
+    mh = _trained_skill_pct(char, "multi_hit", "multi hit")
+    dw = _trained_skill_pct(char, "dual_wield", "dual wield")
+    if dh > 0:
+        swings += min(0.85, 0.25 + dh / 140.0)
+    if mh > 0:
+        swings += min(0.75, 0.15 + mh / 150.0)
+    if dw > 0 and sum(1 for o in char.contents if getattr(o.db, "wielded", False)) >= 2:
+        swings += 1.0
+
+    s = settings(char)
+    if not s.get("attack", True):
+        p_hit = 0.0
+    p_damage = max(1.0, avg * mult * (1.0 - p_wound)) * p_hit * swings
+    target_hp = max(0, int(target.db.hp or 0))
+    try:
+        from world import pantheon
+        if pantheon.is_invulnerable_avatar(target):
+            p_damage = 0.0
+    except Exception:
+        pass
+
+    mlow = int(target.db.dmg_min or 1)
+    mhigh = int(target.db.dmg_max or 2)
+    profile = endgame_multi_attack_profile(target)
+    gentle = is_gentle_starter(target)
+    if profile is not None:
+        mswings = (profile["min_swings"] + profile["max_swings"]) / 2.0
+        mlow, mhigh = profile["dmg_min"], profile["dmg_max"]
+    elif gentle and int(target.db.level or 1) <= 1:
+        mswings = 1.0
+    else:
+        mswings = 4.0 / 3.0
+    extra = getattr(target.db, "attacks", None)
+    if extra and isinstance(extra, (int, float)) and extra > mswings:
+        mswings = float(extra)
+
+    reduction = armor_reduction(char)
+    from world import bloodmancer
+    coag = int(safe(lambda: bloodmancer.coagulate_armor_bonus(char), 0))
+    ward = float(safe(lambda: prestige.sanctify_reduction(char), 0.0))
+    mhigh = max(mlow, mhigh)
+    if mhigh - mlow > 200:
+        samples = [mlow + (mhigh - mlow) * i / 200.0 for i in range(201)]
+    else:
+        samples = list(range(mlow, mhigh + 1))
+    values = []
+    from world import pantheon
+    taken = float(safe(lambda: pantheon.apostasy_damage_taken_mult(char), 1.0))
+    for d in samples:
+        if profile is not None:
+            v = max(10, min(18, d - min(2, reduction // 4)))
+        else:
+            v = max(1, d - (reduction + coag))
+        if ward:
+            v = max(1, int(round(v * (1.0 - ward))))
+        v = max(1, int(round(v * taken)))
+        crit = v if gentle else v * 2
+        if gentle and int(char.db.level or 1) <= 1:
+            cap = max(1, int(char.db.max_hp or 60) // 5)
+            v, crit = min(v, cap), min(crit, cap)
+        values.append(0.94 * max(1, round(v * (1.0 - m_wound))) +
+                      0.06 * max(1, round(crit * (1.0 - m_wound))))
+    mavg = sum(values) / float(len(values))
+    mavoid = 0.15
+    if s.get("defend", True):
+        dodge = float(safe(lambda: stat_engine.dodge_chance(char), 0.28))
+        dodge += float(safe(lambda: prestige.dodge_bonus(char), 0.0)) + float(safe(lambda: _ach_dodge(char), 0.0))
+        mavoid = max(mavoid, dodge)
+    mhit = max(0.0, min(1.0, 1.0 - mavoid)) * (1.0 - m_wound)
+    if _trained_skill_pct(char, "parry") > 0:
+        mhit *= 1.0 - float(safe(lambda: prestige.parry_chance(char), 0.0))
+    m_damage = mavg * mhit * mswings
+
+    player_hp = max(0, int(char.db.hp or 0))
+    to_kill = target_hp / p_damage if p_damage > 0 else float("inf")
+    to_die = player_hp / m_damage if m_damage > 0 else float("inf")
+    if to_kill == 0:
+        ratio = float("inf")
+    elif to_kill == float("inf"):
+        ratio = 0.0
+    else:
+        ratio = to_die / to_kill
+    return {"player_rounds": to_kill, "monster_rounds": to_die, "ratio": ratio}
+
+
+def consider_verdict(estimate):
+    import math
+
+    ratio = estimate["ratio"]
+    # The player strikes first in every combat round.
+    if math.ceil(estimate["player_rounds"]) <= math.ceil(estimate["monster_rounds"]):
+        first = True
+    else:
+        first = False
+    if estimate["monster_rounds"] <= 1 and estimate["player_rounds"] > 1:
+        return "Run."
+    if ratio >= 4.0:
+        return "It seems much weaker than you.\nEasy win."
+    if ratio >= 1.6:
+        return "It seems weaker than you."
+    if ratio >= 0.8:
+        return "An even fight. Could go either way."
+    if ratio >= 0.55:
+        return "It seems stronger than you.\nBe careful."
+    if ratio >= 0.3 or first:
+        return "It seems much stronger than you.\nYou would likely die."
+    return "Run."
+
+
 def consider_text(char, target):
     ensure_player_stats(char)
     mlvl = int(target.db.level or 1)
     plvl = int(char.db.level)
-    diff = mlvl - plvl
-    if diff <= -3:
-        verdict = "You could kill it with one hand tied behind your back."
-    elif diff < 0:
-        verdict = "It looks a little weaker than you."
-    elif diff == 0:
-        verdict = "It looks like an even fight."
-    elif diff <= 2:
-        verdict = "It looks a little stronger than you. Be careful."
-    elif diff <= 5:
-        verdict = "It looks much stronger than you. Bring a friend."
-    else:
-        verdict = "It would kill you without a second thought."
-    lines = ["You consider %s." % target.tier_name(),
-             "It is level %d. You are level %d." % (mlvl, plvl),
-             verdict]
+    verdict = consider_verdict(fight_estimate(char, target))
+    from world.formatting import wrap_plain
+
+    lines = wrap_plain("You consider %s." % target.tier_name(), 38)
+    lines += wrap_plain("It is level %d. You are level %d." % (mlvl, plvl), 38)
+    lines += wrap_plain(verdict, 38)
     res = getattr(target.db, "darwin_resist", None)
     if hasattr(res, "items") and res:
         parts = ["%s (%d%%)" % (k, int(round(float(v) * 100))) for k, v in sorted(res.items()) if float(v) > 0]

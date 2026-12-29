@@ -317,13 +317,17 @@ def empty_aoe_line(rng=None):
     return rng.choice(EMPTY_AOE_LINES)
 
 
-def _chant(char, words, flourish, key=None):
-    char.msg("You begin to chant.")
-    char.msg("You finish the chant.")
-    char.msg("You mutter the words '%s'" % words)
+def _chant(char, words, flourish, key=None, stomp=False):
+    if not stomp:
+        char.msg("You begin to chant.")
+        char.msg("You finish the chant.")
+        char.msg("You mutter the words '%s'" % words)
     if key is not None and random.random() < focused_mind_chance(char, key):
         char.msg(FOCUSED_MIND_LINE)
-    char.msg(flourish)
+    if stomp:
+        char.msg("You lift your boot over the cockroach.")
+    else:
+        char.msg(flourish)
 
 
 def _room_tell(char, text):
@@ -340,9 +344,11 @@ def _engage(char, target):
 
 
 def _damage_line(char, target, amount, spell):
-    from world import combat
+    from world import combat, combat_prose
 
     s = combat.settings(char)
+    if combat_prose.is_stompable_roach(target):
+        return combat_prose.format_roach_stomp_hit(target, amount, s)
     pct = ""
     if s.get("percent", True):
         pct = " (%d%%)" % int(round(100.0 * amount / max(1, int(target.db.max_hp or 1))))
@@ -662,8 +668,13 @@ def _cast_single_target(char, key, spec, target_text, drain=False):
     except Exception:
         geo = None
     _spend(char, spec)
-    _chant(char, spec["chant"], release_line(key, spec), key)
-    _room_tell(char, "%s casts %s at %s." % (char.key, spec["name"], target.tier_name()))
+    from world import combat_prose
+    if combat_prose.is_stompable_roach(target):
+        _chant(char, spec["chant"], release_line(key, spec), key, stomp=True)
+        _room_tell(char, "%s lifts a boot over the cockroach." % char.key)
+    else:
+        _chant(char, spec["chant"], release_line(key, spec), key)
+        _room_tell(char, "%s casts %s at %s." % (char.key, spec["name"], target.tier_name()))
     dmg = _scaled(char, _spell_damage(char, spec["low"], spec["high"]), key)
     if geo is not None:
         if geo.damage_multiplier != 1.0:
@@ -704,7 +715,8 @@ def _cast_single_target(char, key, spec, target_text, drain=False):
         other_targets = [m for m in _room_monsters(char) if m is not target and int(m.db.hp or 0) > 0]
         if other_targets:
             arc_dmg = max(2, int(round(dmg * 0.65)))
-            char.msg("|CAn extra thunderhead arc forks into %s!|n" % other_targets[0].tier_name())
+            if not combat_prose.is_stompable_roach(other_targets[0]):
+                char.msg("|CAn extra thunderhead arc forks into %s!|n" % other_targets[0].tier_name())
             _hit(char, other_targets[0], arc_dmg, spec["name"] + " (thunderhead arc)")
     if fire_detonation > 0:
         for mon in list(_room_monsters(char)):
@@ -763,8 +775,14 @@ def _cast_aoe(char, key, spec, target_text):
     except Exception:
         geo = None
     _spend(char, spec)
-    _chant(char, spec["chant"], release_line(key, spec), key)
-    _room_tell(char, "%s unleashes %s across the chamber!" % (char.key, spec["name"]))
+    from world import combat_prose
+    active_targets = [t for t in targets if combat.is_monster(t)]
+    if active_targets and all(combat_prose.is_stompable_roach(t) for t in active_targets):
+        _chant(char, spec["chant"], release_line(key, spec), key, stomp=True)
+        _room_tell(char, "%s lifts a boot over the cockroaches." % char.key)
+    else:
+        _chant(char, spec["chant"], release_line(key, spec), key)
+        _room_tell(char, "%s unleashes %s across the chamber!" % (char.key, spec["name"]))
     if geo is not None and geo.backblast:
         from world import sensory_geometry
         base_aoe = _scaled(char, _spell_damage(char, spec["low"], spec["high"]), key)

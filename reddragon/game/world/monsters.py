@@ -224,6 +224,8 @@ def canonical_monster_xp(level, tier="normal"):
 def scaled_stats(spec, kill_count):
     """Scale HP, damage, XP, and expected coin value consistently on every rebirth."""
     kill_count = max(0, int(kill_count or 0))
+    if spec.get("fixed_cockroach"):
+        kill_count = 0
     level = level_for_kills(kill_count)
     power = power_for_kills(kill_count)
     hp = max(1, int(round(spec["hp"] * power)))
@@ -626,6 +628,58 @@ def refresh_starter_monster(mon, spec, slot):
     return mon
 
 
+def _spec_home_room(spec, rooms):
+    cat = spec.get("home_tag_category")
+    if cat:
+        return ObjectDB.objects.filter(db_tags__db_key=str(spec["home"]).lower(),
+                                       db_tags__db_category=cat).first()
+    return rooms.get(spec.get("home"))
+
+
+def stamp_cockroach(mon):
+    """Keep the tiny cockroach at its authored stats."""
+    mon.db.fixed_cockroach = True
+    mon.db.stomp_only = True
+    mon.db.sentient = False
+    mon.db.stationary = True
+    mon.db.can_wander = False
+    mon.db.wanders = False
+    mon.db.anatomy_profile = "arachnid"
+    return mon
+
+
+def create_corpse_cockroach(room, expires_at):
+    mon = create_object("typeclasses.monsters.Monster", key="a scuttling cockroach", location=None)
+    stamp_cockroach(mon)
+    mon.aliases.clear()
+    mon.aliases.add("cockroach")
+    mon.aliases.add("roach")
+    mon.db.short_name = "scuttling cockroach"
+    mon.db.monster_id = "scuttling_cockroach"
+    mon.db.desc = 'A small brown cockroach hurries along as if late for a very dull appointment. It regards your boots as a temporary inconvenience.'
+    mon.db.level = 1
+    mon.db.base_level = 1
+    mon.db.max_hp = 3
+    mon.db.hp = 3
+    mon.db.dmg_min = 1
+    mon.db.dmg_max = 2
+    mon.db.xp_reward = 50
+    mon.db.attack_verb = "nibbles"
+    mon.db.weight_kg = 0.002
+    mon.db.is_monster = True
+    mon.db.starter_ward = True
+    mon.db.darwin_resist = {}
+    # Temporary corpse roaches leave nothing behind, so they cannot multiply endlessly.
+    mon.db.no_corpse = True
+    mon.db.is_scavenger = False
+    mon.db.corpse_roach_expires_at = float(expires_at)
+    mon.db.spawn_slot_id = "slot_corpse_roach_%d" % mon.pk
+    mon.tags.add("corpse_roach", category="corpse_roach")
+    mon.locks.add("puppet:false()")
+    mon.location = room
+    return mon
+
+
 def spawn_slot(slot_id, room=None):
     """Spawn (or refresh) the monster for a slot at its current kill_count."""
     roster = {s["id"]: s for s in load_roster()["monsters"]}
@@ -640,9 +694,11 @@ def spawn_slot(slot_id, room=None):
             refresh_starter_monster(existing, spec, slot)
         return existing
     rooms = _illium_rooms()
-    if room is None:
+    if spec.get("fixed_cockroach"):
+        room = _spec_home_room(spec, rooms)
+    elif room is None:
         room = rooms.get(slot.get("current_room_key") or slot["home_room_key"]) or rooms.get(slot["home_room_key"])
-    if room is None or is_safe_room(room):
+    if not spec.get("fixed_cockroach") and (room is None or is_safe_room(room)):
         room = rooms.get(slot["home_room_key"])
     if room is None:
         return None
@@ -668,6 +724,9 @@ def spawn_slot(slot_id, room=None):
     mon.db.attack_verb = spec.get("attack") or "hits"
     mon.db.weight_kg = spec.get("weight_kg")
     mon.db.is_monster = True
+    if spec.get("fixed_cockroach"):
+        stamp_cockroach(mon)
+        mon.db.monster_id = "scuttling_cockroach"
     from world import darwinism
     darwinism.fade_slot(slot, time.time())
     if darwinism.is_starter_ward(mon.db.level if hasattr(mon.db, "level") else None,
@@ -859,7 +918,10 @@ def do_respawn(slot_id):
     rooms = _illium_rooms()
     home = rooms.get(slot["home_room_key"])
     room, dist = (None, None)
-    if home is not None:
+    if spec.get("fixed_cockroach"):
+        home = _spec_home_room(spec, rooms)
+        room, dist = home, 0
+    elif home is not None:
         if spec.get("home") == CLOUD_ROAD_ID and int(slot.get("kill_count") or 0) >= 1:
             room, dist = choose_adjacent_evolved_room(home)
         elif spec.get("playground"):

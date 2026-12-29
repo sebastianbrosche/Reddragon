@@ -204,18 +204,23 @@ class CmdChannels(Command):
         caller = self.caller
         ch_mod.ensure_default_channels()
         chans = list(ChannelDB.objects.all().order_by("db_key"))
-        lines = ["|w=== Realm Channels ===|n"]
+        # Phone-first (Sebastian 29 Dec 20:20): one short line per channel.
+        short = {"newbie": ("newbie", "Help and tips"), "ooc": ("chat", "Global chat"),
+                 "plaque": ("plq", "Milestones"), "public": ("holm", "Public talk"),
+                 "trade": ("trade", "Buy and sell"), "wizard": ("wiz", "Talk to Builder"),
+                 "mudinfo": ("mudinfo", "Login log")}
+        lines = ["|wChannels|n"]
         for chan in chans:
             if chan.key.lower() == "wizard" and not chan.access(caller, "listen"):
                 continue
             connected = chan.has_connection(caller)
             muted = ch_mod.is_muted(chan, caller)
-            status = "|gON|n" if (connected and not muted) else ("|yMUTED|n" if muted else "|xOFF|n")
-            aliases = ", ".join(chan.aliases.all())
-            alias_str = " (%s)" % aliases if aliases else ""
-            desc = chan.db.desc or ""
-            lines.append("  %-10s%-14s [%s]  %s" % (chan.key, alias_str, status, desc))
-        lines.append("Use |w<channel> <msg>|n, |w<channel> off|n, |w<channel> on|n, or |wchannel/mute <name>|n.")
+            status = "|gON |n" if (connected and not muted) else "OFF"
+            word, desc = short.get(chan.key.lower(), (chan.key.lower(), (chan.db.desc or "")[:16]))
+            lines.append(" %s  %-8s %s" % (status, word, desc))
+        lines.append("")
+        lines.append("Talk: |wnewbie hello|n")
+        lines.append("Toggle: |wnewbie off|n or |wnewbie on|n")
         caller.msg("\n".join(lines))
 
 

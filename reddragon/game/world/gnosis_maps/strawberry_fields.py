@@ -209,7 +209,7 @@ AREA = {
                 "line the walls. Red splatters cover every surface."
             ),
             "exits": {"west": "sf_shed", "north": "sf_greenhouse", "up": "sf_loft", "east": "sf_pantry"},
-            "mobs": ["strawberry_slime", "sugar_ant"],
+            "mobs": ['strawberry_slime', 'sugar_ant', 'scuttling_cockroach'],
         },
         {
             "id": "sf_loft",
@@ -355,6 +355,7 @@ AREA = {
 }
 
 MOBS = {
+    'scuttling_cockroach': {'key': 'a scuttling cockroach', 'short': 'scuttling cockroach', 'aliases': ['cockroach', 'roach'], 'level': 1, 'hp': 3, 'dmg_min': 1, 'dmg_max': 2, 'xp': 50, 'attack': 'nibbles', 'weight_kg': 0.002, 'sentient': False, 'anatomy': 'arachnid', 'fixed_cockroach': True, 'desc': 'A small brown cockroach hurries along as if late for a very dull appointment. It regards your boots as a temporary inconvenience.'},
     # Original Strawberry Fields species
     "orchard_wasp": {
         "key": "orchard wasp",

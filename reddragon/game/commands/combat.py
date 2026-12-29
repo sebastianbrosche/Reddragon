@@ -2,7 +2,7 @@
 Combat, experience and monster commands for HOLM.
 
   kill <target>, ka, attack   start fighting a monster
-  consider <target>, con      compare a monster's level with yours
+  consider <target>, con      judge how likely you are to beat a monster
   xp, score, ss               level, HP, XP, kills, coins, fullness
   flee                        break off the fight and step away
   combat ...                  combat display settings
@@ -76,7 +76,7 @@ def _weakest_attackable(caller):
     return mobs[0]
 
 
-def _find_monster(caller, text):
+def _find_monster(caller, text, consider=False):
     pool = _room_monsters(caller)
     try:
         from world import hell_overhaul
@@ -88,7 +88,7 @@ def _find_monster(caller, text):
     except Exception:
         pass
     cleaned = _strip_article(text)
-    if not cleaned or cleaned.lower() in GENERIC_KILL_WORDS:
+    if not cleaned or cleaned.lower() in GENERIC_KILL_WORDS or (consider and cleaned.lower() == "npc"):
         weakest = _weakest_attackable(caller)
         return (weakest if weakest is not None else (pool[0] if pool else None)), None
     obj, err, q = resolve(caller, cleaned, pool)
@@ -273,6 +273,25 @@ class CmdKill(Command):
         combat.start_multi_combat(caller, targets)
 
 
+def _consider_friendly(obj):
+    """Peaceful NPCs, including city folk that are not in the monster pool."""
+    if obj is None or not hasattr(obj, "db"):
+        return False
+    if getattr(obj, "has_account", False) or getattr(obj, "destination", None) is not None:
+        return False
+    if getattr(obj.db, "is_corpse", False):
+        return False
+    try:
+        if obj.is_typeclass("typeclasses.cityfolk.CityNPC"):
+            return True
+    except Exception:
+        pass
+    if getattr(obj.db, "is_npc", False):
+        return not (combat.is_monster(obj) and combat.is_attackable_mob(obj)
+                    and not _is_friendly_npc(obj))
+    return _is_friendly_npc(obj)
+
+
 class CmdConsider(Command):
     """
     Judge how strong a monster is compared with you.
@@ -280,6 +299,8 @@ class CmdConsider(Command):
     Usage:
       consider <target>
       con <target>
+
+    Consider monster or consider npc picks the weakest monster here.
     """
 
     key = "consider"
@@ -288,11 +309,37 @@ class CmdConsider(Command):
     help_category = "Combat"
 
     def func(self):
+        from world.formatting import wrap_plain
+
         caller = self.caller
         text = self.args.strip()
-        target, err = _find_monster(caller, text)
+        target, err = _find_monster(caller, text, consider=True)
         if err:
             caller.msg(err)
+            return
+        cleaned = _strip_article(text).lower()
+        friendly = None
+        if cleaned == "npc":
+            if target is not None and not combat.is_attackable_mob(target):
+                target = None
+            if target is None and caller.location:
+                friendly = next((o for o in caller.location.contents
+                                 if o is not caller and _consider_friendly(o)), None)
+        elif cleaned and cleaned not in GENERIC_KILL_WORDS and caller.location:
+            pool = [o for o in caller.location.contents
+                    if o is not caller and _consider_friendly(o)]
+            exact = [o for o in pool if cleaned in
+                     [str(o.key or "").lower()] + [str(a).lower() for a in o.aliases.all()]]
+            if exact:
+                friendly = exact[0]
+            elif target is None and pool:
+                friendly, _e, _q = resolve(caller, cleaned, pool)
+        if friendly is None and target is not None and _consider_friendly(target):
+            friendly = target
+        if friendly is not None:
+            name = str(friendly.key or "That").strip()
+            name = name[:1].upper() + name[1:]
+            caller.msg("\n".join(wrap_plain("%s is a friendly NPC, not a fight." % name, 38)))
             return
         if target is None:
             caller.msg("Consider what?" if not text else "You see no %s here." % text)

@@ -166,7 +166,7 @@ AREA = {'id': 'fungal_cellar',
                     'purple streaks on the walls. The current is lazy, but it has '
                     'opinions about where loose corks should go.',
             'exits': {'south': 'fc_cistern', 'east': 'fc_roots', 'west': 'fc_sump'},
-            'mobs': ['cellar_slug', 'vinegar_eel']},
+            'mobs': ['cellar_slug', 'vinegar_eel', 'scuttling_cockroach']},
            {'id': 'fc_cistern',
             'title': 'Forgotten Cistern',
             'desc': 'A vaulted cistern holds still water under arches furred with '
@@ -234,7 +234,9 @@ AREA = {'id': 'fungal_cellar',
             'exits': {'south': 'fc_bell', 'west': 'fc_drying', 'down': 'fc_chapel'},
             'mobs': []}]}
 
-MOBS = {'cap_shroomling': {'key': 'cap shroomling',
+MOBS = {
+    'scuttling_cockroach': {'key': 'a scuttling cockroach', 'short': 'scuttling cockroach', 'aliases': ['cockroach', 'roach'], 'level': 1, 'hp': 3, 'dmg_min': 1, 'dmg_max': 2, 'xp': 50, 'attack': 'nibbles', 'weight_kg': 0.002, 'sentient': False, 'anatomy': 'arachnid', 'fixed_cockroach': True, 'desc': 'A small brown cockroach hurries along as if late for a very dull appointment. It regards your boots as a temporary inconvenience.'},
+    'cap_shroomling': {'key': 'cap shroomling',
                     'short': 'cap shroomling',
                     'aliases': ['shroomling', 'mushroom', 'shroom'],
                     'level': 1,

@@ -189,6 +189,8 @@ def grade_starter_hp(mob, force: bool = False) -> bool:
     if mob is None or not hasattr(mob, "db"):
         return False
     db = mob.db
+    if db.fixed_cockroach:
+        return False
     try:
         lvl = int(db.level or 1)
     except (TypeError, ValueError):
@@ -528,6 +530,9 @@ def grade_monster(mob, area_id: Optional[str] = None, preserve_newbie_l1_5: bool
     """Apply canonical XP, HP, damage, surge tier, and area favor tag to one Monster."""
     if mob is None or not hasattr(mob, "db"):
         return {}
+    if mob.db.fixed_cockroach:
+        return {"level": 1, "xp": int(mob.db.xp_reward or 50), "hp": int(mob.db.max_hp or 3),
+                "surge": "standard", "tag": area_favor_tag(area_id) if area_id else monster_area_tag(mob)}
     lvl = max(1, int(getattr(mob.db, "level", 1) or 1))
     surge = classify_surge_tier(mob)
     tag = area_favor_tag(area_id) if area_id else monster_area_tag(mob)

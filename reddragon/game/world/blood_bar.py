@@ -113,8 +113,14 @@ def execute_bloodburn(char):
         "You ignite your Blood Bar and tear into %s for |Y%d CRITICAL DAMAGE|n!"
         % (pct, target.tier_name(), dmg)
     )
+    from world import combat_prose
+    roach = combat_prose.is_stompable_roach(target)
+    if roach:
+        msg = combat_prose.format_roach_stomp_hit(target, dmg, combat.settings(char))
     char.msg(msg)
-    if char.location:
+    if char.location and roach:
+        char.location.msg_contents("%s stomps on the cockroach." % char.key, exclude=[char])
+    elif char.location:
         char.location.msg_contents(
             "%s unleashes a blazing Blood Bar against %s for %d damage!" % (char.key, target.tier_name(), dmg),
             exclude=[char],

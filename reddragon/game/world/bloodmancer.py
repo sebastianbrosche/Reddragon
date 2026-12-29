@@ -634,6 +634,9 @@ def hemorrhage(char, target):
     target.db.hemorrhage_until = time.time() + 45.0
     dmg = max(2, int(round((5 + stacks * 2) * _spell_power_mult(char))))
     target.db.hp = max(0, int(target.db.hp or 0) - dmg)
+    from world import combat_prose
+    if combat_prose.is_stompable_roach(target):
+        return True, combat_prose.format_roach_stomp_hit(target, dmg)
     return True, (
         "|rYou rip open %s's veins for %d damage (Hemorrhage x%d: bleeds on every attack or move)!|n"
         % (target.key, dmg, stacks)
@@ -652,6 +655,9 @@ def tick_hemorrhage(target):
         return 0, ""
     dmg = stacks * 3
     target.db.hp = max(0, int(target.db.hp or 0) - dmg)
+    from world import combat_prose
+    if combat_prose.is_stompable_roach(target):
+        return dmg, combat_prose.format_roach_stomp_hit(target, dmg)
     return dmg, "|r%s's Hemorrhage (x%d) tears open for %d bleed damage!|n" % (target.key, stacks, dmg)
 
 
@@ -668,7 +674,11 @@ def blood_boil(char):
         return False, sp_err, []
 
     mult = _spell_power_mult(char)
-    lines = ["|RYou raise your hands and detonate the blood across the room with Blood Boil!|n"]
+    from world import combat_prose
+    if all(combat_prose.is_stompable_roach(m) for m in hostiles):
+        lines = ["You lift your boot over the cockroaches."]
+    else:
+        lines = ["|RYou raise your hands and detonate the blood across the room with Blood Boil!|n"]
     hit_results = []
     for mob in hostiles:
         stacks = int(getattr(mob.db, "hemorrhage_stacks", 0) or 0)
@@ -676,7 +686,10 @@ def blood_boil(char):
         dmg = max(4, int(round(base * mult)))
         mob.db.hp = max(0, int(mob.db.hp or 0) - dmg)
         extra = " (detonated Hemorrhage x%d!)" % stacks if stacks else ""
-        lines.append("  |r%s takes %d boiling blood damage%s.|n" % (mob.key, dmg, extra))
+        if combat_prose.is_stompable_roach(mob):
+            lines.append(combat_prose.format_roach_stomp_hit(mob, dmg))
+        else:
+            lines.append("  |r%s takes %d boiling blood damage%s.|n" % (mob.key, dmg, extra))
         hit_results.append((mob, dmg))
     return True, "\n".join(lines), hit_results
 
@@ -716,6 +729,9 @@ def arterial_lance(char, target):
     missing_scale = 1.0 + max(c_miss, t_miss) * 0.85
     dmg = max(5, int(round(random.randint(10, 15) * missing_scale * _spell_power_mult(char))))
     target.db.hp = max(0, int(target.db.hp or 0) - dmg)
+    from world import combat_prose
+    if combat_prose.is_stompable_roach(target):
+        return True, combat_prose.format_roach_stomp_hit(target, dmg), dmg
     return True, (
         "|RAn Arterial Lance skewers %s for %d piercing blood damage!|n" % (target.key, dmg)
     ), dmg
@@ -741,7 +757,7 @@ def coagulate_armor_bonus(char):
     return 0
 
 
-def exsanguinate(char, target):
+def _exsanguinate(char, target):
     ok, err = _require_bloodmancer(char)
     if not ok:
         return False, err, None
@@ -778,6 +794,21 @@ def exsanguinate(char, target):
             "condensing a superior %s straight into your hand!|n" % (target.key, dmg, spec["name"])
         ), vial
     return True, "|rExsanguinate drains %s for %d damage.|n" % (target.key, dmg), None
+
+
+def exsanguinate(char, target):
+    from world import combat_prose
+
+    roach = target is not None and combat_prose.is_stompable_roach(target)
+    before = int(target.db.hp or 0) if roach else 0
+    result = _exsanguinate(char, target)
+    if roach and result[0]:
+        dealt = max(1, before - int(target.db.hp or 0))
+        msg = combat_prose.format_roach_stomp_hit(target, dealt)
+        if result[2] is not None:
+            msg += "\nYou collect %s." % result[2].key
+        return True, msg, result[2]
+    return result
 
 
 # ---------------------------------------------------------------------------

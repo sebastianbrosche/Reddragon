@@ -49,7 +49,7 @@ _UNARMED_HEAVY = [
     "axe kick", "tornado kick", "overhand right", "liver shot", "jumping front kick",
     "sucker punch", "bitch slap", "backhand", "shin-kick", "haymaker",
     "spinning elbow", "crescent kick", "wheel kick", "dropkick", "knee strike",
-    "throat chop", "groin kick",
+    "throat chop", "groin kick", "groin punch",
 ]
 
 _UNARMED_FINISHER = [
@@ -57,7 +57,7 @@ _UNARMED_FINISHER = [
     "axe kick", "tornado kick", "overhand right", "liver shot", "jumping front kick",
     "suplex", "body slam", "hip toss", "pile-drive", "dropkick",
     "sucker punch", "bitch slap", "haymaker", "spinning elbow", "crescent kick",
-    "wheel kick", "groin kick",
+    "wheel kick", "groin kick", "groin punch",
 ]
 
 _UNARMED_DEVASTATE = [
@@ -563,11 +563,28 @@ PLAYER_PARRY_LINES = (
 )
 
 GROIN_KICK_REACTIONS = (
-    "Ow!",
-    "Not cool.",
-    "Cheap shot!",
-    "Dirty move.",
-    "Low blow!",
+    'Ow!',
+    'Not cool.',
+    'Cheap shot!',
+    'Dirty move.',
+    'Low blow!',
+    'Hey, that breaks bro code.',
+    'Bro code, violated.',
+    'Not cool, bro. Not cool.',
+    'Somewhere, every bro just winced.',
+    'That is a bro code violation.',
+    'The bro council will hear of this.',
+    'You will answer to the bro tribunal.',
+    'Even the referee looks away.',
+    'Dude. Not the jewels.',
+    'Below the belt. Literally.',
+    'Its eyes water. Yours should too.',
+    'A bro does not do that to a bro.',
+    'Rude.',
+    'Unsportsmanlike. Effective, but unsportsmanlike.',
+    'Every guild frowns on that one.',
+    'Its voice goes up an octave.',
+    'Bro code, article one. You just broke it.',
 )
 
 _BLUNT_WORDS = ("club", "mace", "hammer", "cudgel", "flail", "maul", "morningstar", "baton", "blackjack", "bat", "fist")
@@ -591,7 +608,7 @@ BODY_PART_LOCKED_VERBS = frozenset({
 })
 
 SELF_LOCATED_VERBS = frozenset({
-    "shin-kick", "knee", "groin kick", "calf kick", "inside leg kick",
+    "shin-kick", "knee", "groin kick", "groin punch", "calf kick", "inside leg kick",
     "thigh kick", "chest kick", "rib jab", "chin check", "nose flick",
     "liver shot", "throat chop", "cheek slap", "shoulder tap",
     "knee strike", "body jab", "body shot",
@@ -734,6 +751,7 @@ def format_attack_opener(target, rng=None, force_quip=False, player=None):
     """Return the player's attack-start line, with snarky quip for tiny or low-level critters."""
     rng = rng or random
     name = short_attack_name(target)
+    roach = is_stompable_roach(target)
     overleveled = False
     if player is not None and target is not None:
         try:
@@ -745,7 +763,11 @@ def format_attack_opener(target, rng=None, force_quip=False, player=None):
             pass
     if (is_tiny_critter(target) or overleveled) and (force_quip or rng.random() < 0.80):
         quip = rng.choice(TINY_CRITTER_OPENERS)
+        if roach:
+            return "You try to stomp on %s! %s" % (name, quip)
         return "You attack %s! %s" % (name, quip)
+    if roach:
+        return "You try to stomp on %s!" % name
     return "You attack %s!" % name
 
 
@@ -845,6 +867,8 @@ def damage_tier(amount):
 def pick_player_verb(char, amount, rng=None, category=None, target=None):
     """Pick a weapon-aware verb for the player's damage tier (anatomy-safe)."""
     rng = rng or random
+    if target is not None and is_stompable_roach(target):
+        return "stomp on"
     cat = category or weapon_category(char)
     tier = damage_tier(amount)
     pool = list(PLAYER_VERBS.get(cat, PLAYER_VERBS["unarmed"]).get(tier, PLAYER_VERBS["unarmed"][1]))
@@ -852,7 +876,7 @@ def pick_player_verb(char, amount, rng=None, category=None, target=None):
         try:
             from world import anatomy
             if anatomy.is_amorphous(target):
-                pool = [v for v in pool if v != "groin kick"]
+                pool = [v for v in pool if v not in ("groin kick", "groin punch")]
         except Exception:
             pass
     return rng.choice(pool)
@@ -879,7 +903,7 @@ NOUN_PHRASE_STRIKES = frozenset({
     "spinning heel kick", "axe kick", "tornado kick", "overhand right",
     "liver shot", "jumping front kick", "sucker punch", "shin-kick",
     "haymaker", "spinning elbow", "crescent kick", "wheel kick",
-    "knee strike", "throat chop", "groin kick", "low kick", "calf kick",
+    "knee strike", "throat chop", "groin kick", "groin punch", "low kick", "calf kick",
     "palm strike", "snap kick", "body jab", "inside leg kick", "knuckle tap",
     "shin tap", "open-hand slap", "chin check", "wrist snap", "quick jab",
     "toe poke", "heel tap", "rib jab", "shoulder tap", "nose flick",
@@ -932,7 +956,7 @@ def format_hit_phrase(attacker_name, verb, defender_name, part=None, target=None
     vlow = verb.lower()
     part_str = str(part or "").strip()
 
-    if vlow == "groin kick":
+    if vlow in ("groin kick", "groin punch"):
         reaction = rng.choice(GROIN_KICK_REACTIONS)
         base = _format_noun_phrase_strike(attacker_name, verb, defender_name, "", rng=rng)
         return "%s %s" % (base, reaction)
@@ -1072,6 +1096,8 @@ def vulnerability_hint(target, amount, category="unarmed", part="ribs", rng=None
 def format_player_miss(target, attacker_name="You", rng=None, char=None):
     """Return single-row (player_line, room_line) for a deadpan snarky player miss."""
     rng = rng or random
+    if is_stompable_roach(target):
+        return format_roach_stomp(target, miss=True, rng=rng), "%s stomps at the cockroach and misses." % attacker_name
     short = short_combat_name(target)
     pool = list(QUIRKY_MISSES) + list(TIMING_MISSES) + list(EXTENDED_MISSES)
 
@@ -1154,6 +1180,8 @@ def format_player_dodge(attacker, defender_name="You", rng=None, defender=None, 
 def format_mob_dodge(target, attacker=None, attacker_name="you", rng=None, underwater=False):
     """Return single-row (player_line, room_line) when a mob dodges the player's attack."""
     rng = rng or random
+    if is_stompable_roach(target):
+        return format_roach_stomp(target, miss=True, rng=rng), "%s stomps at the cockroach and misses." % attacker_name
     short_cap = short_combat_name(target).capitalize()
     attack = incoming_attack_noun(attacker, rng=rng)
     if _is_underwater_context(target, attacker, underwater=underwater):
@@ -1219,8 +1247,99 @@ LOW_DAMAGE_REACTIONS = (
 def low_damage_reaction(name, rng=None):
     """Opponent reaction line for a 1-2 damage hit."""
     rng = rng or random
+    if re.search(r"\b(?:cock)?roach(?:es)?\b", str(name or "").lower()):
+        return rng.choice(ROACH_STOMP_LOW)
     n = str(name or "Your opponent").strip()
     if n[:1].islower() and not n.lower().startswith(("the ", "a ", "an ")):
         n = "the " + n
     n = n[:1].upper() + n[1:]
     return rng.choice(LOW_DAMAGE_REACTIONS).format(N=n)
+
+
+# Every player attack on a cockroach is a stomp.
+ROACH_STOMP_MISS = (
+    'You stomp. The cockroach sidesteps.\nThe floor takes full damage.',
+    'Your boot meets empty floor.\nThe roach watches from a safe spot.',
+    'You bring your heel down hard.\nThe cockroach has already left.',
+    'You stomp at the cockroach.\nIt slips between your feet.',
+    'A mighty stomp. A missed roach.\nYour timing could use some work.',
+    'You stamp down. The roach darts off.\nThe floor files no complaint.',
+    'You try to stomp the cockroach.\nIt runs across your other boot.',
+    'Your boot lands with a mighty thud.\nThe roach is elsewhere entirely.',
+)
+
+ROACH_STOMP_LOW = (
+    'You stomp on the cockroach.\nIt springs back up, unbothered.',
+    'Your boot comes down. The roach\npops back out, a little flatter\nand a lot angrier.',
+    'You stomp the roach.\nIt pops up and dusts itself off.',
+    'Your heel clips the cockroach.\nIt bounces back like nothing happened.',
+    'You stomp. The roach flattens,\nthen reinflates out of spite.',
+    'You press down on the cockroach.\nIt springs back up and glares.',
+    'You stomp the cockroach lightly.\nIt stands up, mildly inconvenienced.',
+    'Your sole descends on the roach.\nIt peels itself off and resumes duty.',
+    'You stomp on the cockroach.\nIt springs up. Another life spent.',
+    'Your boot pins the roach briefly.\nIt pops back out, antennae twitching.',
+    'You stomp the cockroach.\nIt wobbles, then stands up straighter.',
+    'You bring a heel down on the roach.\nIt rebounds with insulting energy.',
+    'You stomp the cockroach.\nIt pops back up, now slightly oval.',
+    'Your boot squishes the roach a bit.\nIt springs back up for another round.',
+    'You stamp on the cockroach.\nIt springs right back. Unbelievable.',
+    'You stomp the roach underfoot.\nIt climbs out and stretches its legs.',
+)
+
+ROACH_STOMP_HEAVY = (
+    'You stomp hard on the cockroach.\nIt gets back up, noticeably flatter.',
+    'A devastating stomp hits the roach.\nIt pops back up anyway.',
+    'You stomp the roach with passion.\nIt stands up and pretends not to care.',
+)
+
+ROACH_STOMP_KILL = (
+    'You give the roach one final stomp.\nThis time, it stays flat.',
+    'Your boot comes down. Crunch.\nThe cockroach is now floor decoration.',
+    'You stomp the roach into oblivion.\nCheck your sole when you get inside.',
+    'One last stomp. The cockroach\nretires, permanently and horizontally.',
+    'You flatten the cockroach for good.\nYour boot accepts no applause.',
+    'A perfect stomp ends the roach.\nThe floor is only slightly worse off.',
+)
+
+
+def is_stompable_roach(target):
+    """True for cockroaches, which players can only attack by stomping."""
+    if target is None:
+        return False
+    db = getattr(target, "db", None)
+    try:
+        if db is not None and getattr(db, "stomp_only", False):
+            return True
+        if db is not None and (getattr(db, "is_boss", False) or getattr(db, "is_reanimated", False)):
+            return False
+        if db is not None and not getattr(db, "is_monster", False):
+            return False
+        text = " ".join(str(x or "") for x in (
+            getattr(target, "key", ""),
+            getattr(db, "short_name", "") if db is not None else "",
+        )).lower()
+    except Exception:
+        return False
+    return bool(re.search(r"\b(?:cock)?roach(?:es)?\b", text))
+
+
+def format_roach_stomp(target, amount=0, miss=False, rng=None):
+    """Describe a player attack on a cockroach as a stomp."""
+    rng = rng or random
+    if miss:
+        return rng.choice(ROACH_STOMP_MISS)
+    if int(getattr(target.db, "hp", 0) or 0) <= 0:
+        return rng.choice(ROACH_STOMP_KILL)
+    if int(amount or 0) <= 2:
+        return rng.choice(ROACH_STOMP_LOW)
+    return rng.choice(ROACH_STOMP_HEAVY)
+
+
+def format_roach_stomp_hit(target, amount, display=None):
+    """Stomp text preceded by an optional plain damage count."""
+    text = format_roach_stomp(target, amount)
+    if display is not None and display.get("number", True):
+        return "[%2d]\n%s" % (int(amount or 0), text)
+    return text
+

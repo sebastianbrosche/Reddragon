@@ -103,7 +103,7 @@ AREA = {
                 "lead down into the flour cellars."
             ),
             "exits": {"south": "ab_shop", "east": "ab_cellar", "west": "ab_mill", "north": "ab_flourstair"},
-            "mobs": ["crust_beetle", "flour_pigeon"],
+            "mobs": ['crust_beetle', 'flour_pigeon', 'scuttling_cockroach'],
         },
         {
             "id": "ab_flourstair",
@@ -125,7 +125,7 @@ AREA = {
                 "it into a pale fog, and something large has rolled through it."
             ),
             "exits": {"up": "ab_flourstair", "west": "ab_bin", "east": "ab_sack"},
-            "mobs": ["dough_lump", "flour_weevil"],
+            "mobs": ['dough_lump', 'flour_weevil', 'scuttling_cockroach'],
         },
         {
             "id": "ab_bin",
@@ -331,6 +331,7 @@ AREA = {
 }
 
 MOBS = {
+    'scuttling_cockroach': {'key': 'a scuttling cockroach', 'short': 'scuttling cockroach', 'aliases': ['cockroach', 'roach'], 'level': 1, 'hp': 3, 'dmg_min': 1, 'dmg_max': 2, 'xp': 50, 'attack': 'nibbles', 'weight_kg': 0.002, 'sentient': False, 'anatomy': 'arachnid', 'fixed_cockroach': True, 'desc': 'A small brown cockroach hurries along as if late for a very dull appointment. It regards your boots as a temporary inconvenience.'},
     "dough_lump": {
         "key": "risen dough golem",
         "short": "risen dough lump",

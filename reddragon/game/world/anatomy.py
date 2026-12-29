@@ -322,6 +322,15 @@ def body_parts_for(target):
 def pick_body_part(target, rng=None):
     """Pick a random anatomy-appropriate body part, or '' for amorphous targets."""
     rng = rng or random
+    # Sebastian 29 Dec 20:21: up to level 5 only humanoids (goblins, kobolds)
+    # get body parts. Rats, hornets and moths just get hit.
+    if target is not None and not isinstance(target, str):
+        try:
+            lvl = int(getattr(target.db, "level", 1) or 1)
+        except Exception:
+            lvl = 1
+        if lvl <= 5 and archetype_for(target) != "humanoid":
+            return ""
     parts = body_parts_for(target)
     if not parts:
         return ""

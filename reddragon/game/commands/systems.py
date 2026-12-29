@@ -467,9 +467,9 @@ class CmdSell(Command):
                         break
                 else:
                     counts.append([name, 1])
-            summary = ", ".join(n if k == 1 else "%s x%d" % (n, k) for n, k in counts)
-            lines = ["You sell %s to %s." % (summary, merchant.key),
-                     "You earn %s and now carry %s." % (SE.gold_text(total), SE.gold_text(SE.purse(caller)))]
+            lines = ["You sell to %s:" % merchant.key]
+            lines += ["  * %s" % (n if k == 1 else "%s x%d" % (n, k)) for n, k in counts]
+            lines.append("You earn |y%s|n gold and now carry %s." % (format(int(total), ","), SE.gold_text(SE.purse(caller))))
             notes = []
             if kept:
                 notes.append("%d kept" % kept)
@@ -504,8 +504,8 @@ class CmdSell(Command):
             return
         name = item.key
         price = _sell_one(caller, merchant, item)
-        caller.msg("You sell %s to %s for %s. You now carry %s." % (
-            name, merchant.key, SE.gold_text(price), SE.gold_text(SE.purse(caller))))
+        caller.msg("You sell %s to %s for |y%s|n gold. You now carry %s." % (
+            name, merchant.key, format(int(price), ","), SE.gold_text(SE.purse(caller))))
         if buyer is not None:
             caller.db.sold_to_sisong = True
             caller.msg(sisong.buy_remark(name, price))

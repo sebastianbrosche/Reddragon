@@ -126,6 +126,14 @@ def stamp_corpse_metadata(corpse, monster):
     corpse.db.necro_reagent_ready = True
     corpse.db.can_animate_zombie = True
     corpse.db.created_at = time.time()
+    if getattr(monster.db, "no_corpse", False) or getattr(monster.db, "is_reanimated", False):
+        corpse.db.no_reanimation = True
+    try:
+        from world.undercroft import is_dungeon_monster
+        if is_dungeon_monster(monster):
+            corpse.db.no_reanimation = True
+    except Exception:
+        pass
     return corpse
 
 
@@ -330,6 +338,7 @@ def eat_corpse(char, corpse, rng=None):
             tries += 1
         char.ndb.last_organ_comment = comment
 
+    corpse.db.eaten = True
     corpse.delete()
 
     if room is not None:
@@ -613,6 +622,7 @@ def scavenger_feed_tick(now=None, force=False):
         room.msg_contents(
             "%s tears into the %s, bolstering its strength." % (mon_label, corpse_name)
         )
+        corpse.db.eaten = True
         corpse.delete()
         fed_count += 1
 
@@ -765,7 +775,7 @@ def sync_risen_undead_xp():
 def reanimate_corpse(corpse):
     """Turn an unattended corpse into a small aggro undead. Returns the undead or None."""
     room = getattr(corpse, "location", None)
-    if room is None or not getattr(corpse.db, "is_corpse", False):
+    if room is None or not getattr(corpse.db, "is_corpse", False) or corpse.db.eaten:
         return None
     spill_corpse_loot(corpse, room)
     name = _risen_name(corpse)
@@ -896,15 +906,137 @@ def battle_cry(mob):
     return _r.choice(BATTLE_CRIES).format(N=n)
 
 
+CORPSE_FATES = ("rot", "roaches", "undead")
+CORPSE_ROACH_COUNT = 5
+CORPSE_ROACH_ROOM_CAP = 10
+CORPSE_ROACH_SECONDS = 600.0
+
+
+def corpse_can_transform(corpse):
+    """Whether an unattended corpse may turn into undead or cockroaches."""
+    from world import monsters
+
+    room = getattr(corpse, "location", None)
+    if room is None:
+        return False
+    if room.location is not None:
+        return False
+    if corpse.db.eaten or corpse.db.no_corpse or corpse.db.no_reanimation:
+        return False
+    if monsters.is_safe_room(room):
+        return False
+    for flag in ("safe", "is_safe", "is_peaceful", "peaceful", "no_combat",
+                 "no_corpse", "no_corpses", "undercroft_room", "is_dungeon", "dungeon"):
+        if getattr(room.db, flag, False):
+            return False
+    try:
+        if room.tags.has(category="undercroft_id"):
+            return False
+    except Exception:
+        pass
+    return True
+
+
+def rot_corpse(corpse):
+    room = corpse.location
+    spill = spill_corpse_loot(corpse, room)
+    name = corpse.key
+    corpse.delete()
+    if room is not None:
+        room.msg_contents("The %s rots away.%s" % (name, _loot_spill_note(spill)))
+
+
+def burst_corpse_roaches(corpse, now=None):
+    from world import monsters, combat_prose
+
+    now = time.time() if now is None else now
+    room = corpse.location
+    existing = sum(1 for o in room.contents if o.db.is_monster and combat_prose.is_stompable_roach(o))
+    count = max(0, min(CORPSE_ROACH_COUNT, CORPSE_ROACH_ROOM_CAP - existing))
+    if count == 0:
+        rot_corpse(corpse)
+        return []
+    spill = spill_corpse_loot(corpse, room)
+    spawned = [monsters.create_corpse_cockroach(room, now + CORPSE_ROACH_SECONDS) for _ in range(count)]
+    corpse.delete()
+    if count == 5:
+        msg = "The corpse twitches. Five cockroaches\npour out of it."
+    elif count == 1:
+        msg = "The corpse twitches. One cockroach\ncrawls out of it."
+    else:
+        words = {2: "Two", 3: "Three", 4: "Four"}
+        msg = "The corpse twitches. %s cockroaches\npour out of it." % words[count]
+    room.msg_contents(msg + _loot_spill_note(spill))
+    return spawned
+
+
+def resolve_corpse_fate(corpse, now=None, rng=None):
+    """Roll the final fate of a corpse that was left uneaten."""
+    if corpse is None or corpse.pk is None or corpse.location is None:
+        return None
+    if not corpse.db.is_corpse or corpse.db.eaten:
+        return None
+    if not corpse_can_transform(corpse):
+        corpse.db.risen_checked = True
+        return None
+    rng = rng or random
+    fate = rng.choice(CORPSE_FATES)
+    corpse.db.risen_checked = True
+    if fate == "rot":
+        rot_corpse(corpse)
+    elif fate == "roaches":
+        burst_corpse_roaches(corpse, now=now)
+    else:
+        reanimate_corpse(corpse)
+    return fate
+
+
+def expire_corpse_roaches(now=None):
+    """Remove temporary corpse roaches after ten minutes."""
+    now = time.time() if now is None else now
+    expired = 0
+    for roach in list(ObjectDB.objects.filter(db_tags__db_category="corpse_roach",
+                                              db_tags__db_key="corpse_roach")):
+        try:
+            until = roach.db.corpse_roach_expires_at
+            if not until or now < float(until):
+                continue
+            room = roach.location
+            if room is not None:
+                from world import combat
+                for obj in list(room.contents):
+                    if getattr(obj.ndb, "combat_target", None) == roach:
+                        rest = [m for m in list(getattr(obj.ndb, "engaged_mobs", None) or [])
+                                if m != roach and combat._alive_foe(obj, m)]
+                        if rest:
+                            obj.ndb.combat_target = rest[0]
+                            obj.ndb.engaged_mobs = rest
+                        else:
+                            combat.stop_combat(obj, "The cockroach scuttles away.")
+                    else:
+                        engaged = list(getattr(obj.ndb, "engaged_mobs", None) or [])
+                        if roach in engaged:
+                            obj.ndb.engaged_mobs = [m for m in engaged if m != roach]
+            roach.delete()
+            expired += 1
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
+    return expired
+
+
 def reanimation_tick(now=None):
-    """Rise corpses whose timer passed and that still lie unattended in a room."""
+    """Resolve uneaten corpses whose existing corpse timer has passed."""
     from evennia.objects.models import ObjectDB
 
     now = now or time.time()
+    expire_corpse_roaches(now)
     risen = 0
     for corpse in ObjectDB.objects.filter(db_typeclass_path="typeclasses.monsters.Corpse"):
         try:
             if corpse.location is None or not getattr(corpse.db, "is_corpse", False):
+                continue
+            if corpse.db.eaten or corpse.db.risen_checked:
                 continue
             rise_at = getattr(corpse.db, "rise_at", None)
             if not rise_at:
@@ -913,10 +1045,7 @@ def reanimation_tick(now=None):
                 continue
             if now < float(rise_at):
                 continue
-            decay_at = getattr(corpse.db, "decay_at", None)
-            if decay_at and now >= float(decay_at):
-                continue
-            if reanimate_corpse(corpse) is not None:
+            if resolve_corpse_fate(corpse, now=now) == "undead":
                 risen += 1
         except Exception:
             from evennia.utils import logger

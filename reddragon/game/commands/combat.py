@@ -21,7 +21,8 @@ from world import combat
 def _room_monsters(caller):
     if not caller.location:
         return []
-    mobs = [o for o in caller.location.contents if combat.is_monster(o)]
+    from world.dog_companion import is_companion
+    mobs = [o for o in caller.location.contents if combat.is_monster(o) and not is_companion(o)]
     mobs.sort(key=combat.monster_rank_order)
     return mobs
 

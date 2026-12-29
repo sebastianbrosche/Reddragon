@@ -12,29 +12,27 @@ AREA = {'id': 'glass_greenhouse',
  'short': 'Glass Greenhouse',
  'aliases': ['greenhouse', 'glass', 'glass greenhouse', '20'],
  'level_band': '2-3',
- 'blurb': 'Overgrown conservatory wings, tropical fern domes, lily pond, iron rib '
-          'bridge, vines, mantises.',
+ 'blurb': 'Overgrown conservatory wings, tropical fern domes, lily pond, iron rib bridge, vines, '
+          'mantises.',
  'entry': 'gg_door',
  'rooms': [{'id': 'gg_door',
             'title': 'Conservatory Arch',
-            'desc': 'Steamy air rolls through broken glass panes smelling of crushed '
-                    'mint and wet soil. Return portal here (|wportal|n). A gravel path '
-                    'leads north past the dry fountain toward the potting shed.',
+            'desc': 'Steamy air rolls through broken glass panes smelling of crushed mint and wet '
+                    'soil. Return portal here (|wportal|n). A gravel path leads north past the dry '
+                    'fountain toward the potting shed.',
             'exits': {'north': 'gg_fountain'},
             'mobs': ['pollen_hornet']},
            {'id': 'gg_fountain',
             'title': 'Dry Fountain Court',
-            'desc': 'A marble fountain shaped like a bored cherub stands in the middle '
-                    'of a tiled court, its basin filled with dead leaves instead of '
-                    'water. Moss has written its own opinion across the rim.',
-            'exits': {'northeast': 'gg_iom_039',
-                      'northwest': 'gg_herb',
-                      'south': 'gg_door'},
+            'desc': 'A marble fountain shaped like a bored cherub stands in the middle of a tiled '
+                    'court, its basin filled with dead leaves instead of water. Moss has written '
+                    'its own opinion across the rim.',
+            'exits': {'northeast': 'gg_iom_039', 'northwest': 'gg_herb', 'south': 'gg_door'},
             'mobs': ['glass_frog']},
            {'id': 'gg_iom_039',
             'title': 'Lily Pond',
-            'desc': 'A shallow pond fills this part of the greenhouse, covered with '
-                    'lily pads and green weed.',
+            'desc': 'A shallow pond fills this part of the greenhouse, covered with lily pads and '
+                    'green weed.',
             'exits': {'north': 'gg_glassworks',
                       'northeast': 'gg_iom_037',
                       'northwest': 'gg_potting',
@@ -42,53 +40,48 @@ AREA = {'id': 'glass_greenhouse',
             'mobs': ['glass_frog', 'dew_slime']},
            {'id': 'gg_herb',
             'title': 'Herb Bench Walk',
-            'desc': 'Long wooden benches hold rows of clay pots labelled in fading '
-                    'ink: sage, thyme, rue, and one marked simply DO NOT. The DO NOT '
-                    'pot is the largest and the most recently watered.',
+            'desc': 'Long wooden benches hold rows of clay pots labelled in fading ink: sage, '
+                    'thyme, rue, and one marked simply DO NOT. The DO NOT pot is the largest and '
+                    'the most recently watered.',
             'exits': {'northeast': 'gg_potting', 'southeast': 'gg_fountain'},
             'mobs': ['fern_moth', 'glasswing_butterfly']},
            {'id': 'gg_glassworks',
             'title': 'Broken Pane Store',
-            'desc': 'Crates of spare glass panes lean against the wall, most of them '
-                    'cracked into glittering maps of nowhere. Walking here requires '
-                    "care and a certain respect for one's boots.",
+            'desc': 'Crates of spare glass panes lean against the wall, most of them cracked into '
+                    'glittering maps of nowhere. Walking here requires care and a certain respect '
+                    "for one's boots.",
             'exits': {'east': 'gg_iom_037', 'south': 'gg_iom_039'},
             'mobs': ['pollen_hornet']},
            {'id': 'gg_iom_037',
             'title': 'Pond Steps',
-            'desc': 'Stone steps lead down to the edge of the lily pond, slick with '
-                    'algae.',
+            'desc': 'Stone steps lead down to the edge of the lily pond, slick with algae.',
             'exits': {'southwest': 'gg_iom_039', 'west': 'gg_glassworks'},
             'mobs': ['pond_dragonfly', 'pond_dragonfly']},
            {'id': 'gg_potting',
             'title': 'Potting Shed',
-            'desc': 'A cluttered shed of potting tables, twine balls, and stacked '
-                    'terracotta pots. Soil spills from every surface, and a pair of '
-                    'gloves lies abandoned mid-task, fingers still curled.',
-            'exits': {'north': 'gg_iom_030',
-                      'southeast': 'gg_iom_039',
-                      'southwest': 'gg_herb'},
+            'desc': 'A cluttered shed of potting tables, twine balls, and stacked terracotta pots. '
+                    'Soil spills from every surface, and a pair of gloves lies abandoned mid-task, '
+                    'fingers still curled.',
+            'exits': {'north': 'gg_iom_030', 'southeast': 'gg_iom_039', 'southwest': 'gg_herb'},
             'mobs': ['dew_slime']},
            {'id': 'gg_iom_030',
             'title': 'Broadleaf Walk',
-            'desc': 'Broad leaves the size of shields hang over the path, dripping '
-                    'warm water onto the tiles.',
+            'desc': 'Broad leaves the size of shields hang over the path, dripping warm water onto '
+                    'the tiles.',
             'exits': {'northwest': 'gg_tools', 'south': 'gg_potting'},
             'mobs': ['thorn_mantis', 'orchid_spider']},
            {'id': 'gg_tools',
             'title': 'Tool Alcove',
-            'desc': 'Rakes, hoes, and watering cans hang from iron hooks in a narrow '
-                    'alcove. One watering can has rusted through at the bottom and '
-                    'drips steadily onto a very smug patch of moss.',
-            'exits': {'east': 'gg_boiler',
-                      'northeast': 'gg_iom_018',
-                      'southeast': 'gg_iom_030'},
+            'desc': 'Rakes, hoes, and watering cans hang from iron hooks in a narrow alcove. One '
+                    'watering can has rusted through at the bottom and drips steadily onto a very '
+                    'smug patch of moss.',
+            'exits': {'east': 'gg_boiler', 'northeast': 'gg_iom_018', 'southeast': 'gg_iom_030'},
             'mobs': ['orchid_spider']},
            {'id': 'gg_boiler',
             'title': 'Old Boiler Room',
-            'desc': 'A squat iron boiler squats among cold pipes that once carried '
-                    'heat to every wing of the conservatory. The gauge reads zero, yet '
-                    'the pipes tick softly, as if remembering warmer days.',
+            'desc': 'A squat iron boiler squats among cold pipes that once carried heat to every '
+                    'wing of the conservatory. The gauge reads zero, yet the pipes tick softly, as '
+                    'if remembering warmer days.',
             'exits': {'east': 'gg_seed',
                       'northwest': 'gg_iom_018',
                       'southeast': 'gg_ferns',
@@ -96,187 +89,188 @@ AREA = {'id': 'glass_greenhouse',
             'mobs': ['brass_boiler_sprite']},
            {'id': 'gg_iom_018',
             'title': 'Vine Curtain Path',
-            'desc': 'Vines climb the iron ribs of the greenhouse and hang down in '
-                    'tangled curtains.',
-            'exits': {'north': 'gg_iom_017',
-                      'southeast': 'gg_boiler',
-                      'southwest': 'gg_tools'},
+            'desc': 'Vines climb the iron ribs of the greenhouse and hang down in tangled '
+                    'curtains.',
+            'exits': {'north': 'gg_iom_017', 'southeast': 'gg_boiler', 'southwest': 'gg_tools'},
             'mobs': ['snap_vine', 'snap_vine']},
            {'id': 'gg_seed',
             'title': 'Seed Library',
-            'desc': 'Hundreds of tiny labelled drawers line the walls, each once '
-                    'holding seeds from a different corner of the world. Most are '
-                    'empty now, plundered by mice with excellent taste.',
-            'exits': {'east': 'gg_grotto',
-                      'north': 'gg_iom_019',
+            'desc': 'Hundreds of tiny labelled drawers line the walls, each once holding seeds '
+                    'from a different corner of the world. Most are empty now, though a few still '
+                    'rattle when pulled, and one is labelled simply DO NOT, underlined twice. '
+                    'Paths leave the library between the benches at odd angles, winding off into '
+                    'the fern walks.',
+            'exits': {'north': 'gg_iom_019',
                       'south': 'gg_ferns',
-                      'west': 'gg_boiler'},
+                      'west': 'gg_boiler',
+                      'southeast': 'gg_compost'},
             'mobs': ['fern_moth']},
            {'id': 'gg_ferns',
             'title': 'Dripstone Fern Walk',
-            'desc': 'Condensation patters off iron ribs onto giant ferns and clear '
-                    'green slimes. The path continues north into a shaded grotto where '
-                    'the ferns grow taller than a tall man.',
+            'desc': 'Condensation patters off iron ribs onto giant ferns and clear green slimes. '
+                    'The path continues north into a shaded grotto where the ferns grow taller '
+                    'than a tall man.',
             'exits': {'east': 'gg_compost',
                       'north': 'gg_seed',
-                      'northwest': 'gg_boiler'},
+                      'northwest': 'gg_boiler',
+                      'northeast': 'gg_grotto'},
             'mobs': ['dew_slime', 'snap_vine']},
            {'id': 'gg_iom_017',
             'title': 'Steamy Plant Beds',
-            'desc': 'The air is thick and steamy, heavy with the smell of wet soil and '
-                    'flowers.',
+            'desc': 'The air is thick and steamy, heavy with the smell of wet soil and flowers.',
             'exits': {'northeast': 'gg_cistern', 'south': 'gg_iom_018'},
             'mobs': ['pollen_hornet', 'thorn_mantis']},
            {'id': 'gg_grotto',
             'title': 'Fern Grotto',
-            'desc': 'A hollow of stacked stones shelters ferns with fronds like green '
-                    'lace. Water trickles down the rock face into a shallow pool, and '
-                    'frogs watch from the rim with judicial calm.',
-            'exits': {'east': 'gg_iom_027',
-                      'north': 'gg_mist',
-                      'south': 'gg_compost',
-                      'west': 'gg_seed'},
+            'desc': 'A hollow of stacked stones shelters ferns with fronds like green lace. Water '
+                    'trickles down the rock face into a shallow pool, and frogs watch from the rim '
+                    'with judicial calm.',
+            'exits': {'north': 'gg_mist', 'southwest': 'gg_ferns', 'southeast': 'gg_roses'},
             'mobs': ['glass_frog', 'glass_frog']},
            {'id': 'gg_iom_019',
             'title': 'Palm Tub Walk',
-            'desc': 'Palm trees in huge wooden tubs reach up toward the glass roof, '
-                    'their fronds scraping the panes.',
+            'desc': 'Palm trees in huge wooden tubs reach up toward the glass roof, their fronds '
+                    'scraping the panes.',
             'exits': {'east': 'gg_mist', 'south': 'gg_seed'},
             'mobs': ['pollen_hornet', 'thorn_mantis']},
            {'id': 'gg_compost',
             'title': 'Compost Court',
-            'desc': 'Heaps of rotting leaves and kitchen scraps steam gently behind a '
-                    'low brick wall. The smell is honest, agricultural, and entirely '
-                    'unwilling to leave your clothes.',
-            'exits': {'east': 'gg_roses', 'north': 'gg_grotto', 'west': 'gg_ferns'},
+            'desc': 'Heaps of rotting leaves and kitchen scraps steam gently behind a low brick '
+                    'wall. The smell is honest, agricultural, and entirely unwilling to leave your '
+                    'clothes.',
+            'exits': {'west': 'gg_ferns', 'northwest': 'gg_seed', 'northeast': 'gg_iom_027'},
             'mobs': ['compost_grub', 'dew_slime']},
            {'id': 'gg_cistern',
             'title': 'Rain Cistern',
-            'desc': 'A brick cistern collects rain from the glass roof through a '
-                    'copper pipe green with age. The water is dark and still, and '
-                    'something beneath it moves whenever a drop falls.',
-            'exits': {'east': 'gg_iom_014',
-                      'north': 'gg_cactus',
-                      'southwest': 'gg_iom_017'},
+            'desc': 'A brick cistern collects rain from the glass roof through a copper pipe green '
+                    'with age. The water is dark and still, and something beneath it moves '
+                    'whenever a drop falls.',
+            'exits': {'east': 'gg_iom_014', 'north': 'gg_cactus', 'southwest': 'gg_iom_017'},
             'mobs': ['cistern_eel']},
            {'id': 'gg_iom_027',
             'title': 'Iron Rib Hall',
-            'desc': 'A lattice of iron ribs arches overhead, holding up what is left '
-                    'of the glass.',
+            'desc': 'A lattice of iron ribs arches overhead, holding up what is left of the glass.',
             'exits': {'east': 'gg_iom_028',
                       'north': 'gg_aviary',
-                      'south': 'gg_roses',
-                      'west': 'gg_grotto'},
+                      'southwest': 'gg_compost',
+                      'southeast': 'gg_dome',
+                      'northwest': 'gg_mist'},
             'mobs': ['thorn_mantis', 'glasswing_butterfly']},
            {'id': 'gg_mist',
             'title': 'Mist House',
-            'desc': 'A fine warm mist hangs in this glass chamber, beading on every '
-                    'leaf and on your eyelashes. Shapes loom and vanish a few paces '
-                    'ahead, most of them plants, and one or two of them not.',
-            'exits': {'east': 'gg_aviary', 'south': 'gg_grotto', 'west': 'gg_iom_019'},
+            'desc': 'A fine warm mist hangs in this glass chamber, beading on every leaf and on '
+                    'your eyelashes. Shapes loom and vanish a few paces ahead, most of them '
+                    'plants, and one or two of them not.',
+            'exits': {'east': 'gg_aviary',
+                      'south': 'gg_grotto',
+                      'west': 'gg_iom_019',
+                      'southeast': 'gg_iom_027'},
             'mobs': ['snap_vine', 'dew_slime']},
            {'id': 'gg_roses',
             'title': 'Thorny Rose Trellis',
-            'desc': 'Tangled crimson briars climb the cracked glass walls, hiding '
-                    'hornets and razor-armed mantises. A gravel path leads east toward '
-                    'a drier wing where the glass is still mostly whole.',
-            'exits': {'east': 'gg_dome', 'north': 'gg_iom_027', 'west': 'gg_compost'},
+            'desc': 'Tangled crimson briars climb the cracked glass walls, hiding hornets and '
+                    'razor-armed mantises. A gravel path leads east toward a drier wing where the '
+                    'glass is still mostly whole.',
+            'exits': {'east': 'gg_dome', 'northwest': 'gg_grotto'},
             'mobs': ['thorn_mantis', 'pollen_hornet']},
            {'id': 'gg_iom_014',
             'title': 'Fern Bed Walk',
-            'desc': 'Ferns spill over the edges of raised beds, their fronds brushing '
-                    'your arms as you pass.',
+            'desc': 'Ferns spill over the edges of raised beds, their fronds brushing your arms as '
+                    'you pass.',
             'exits': {'east': 'gg_iom_015', 'west': 'gg_cistern'},
             'mobs': ['fern_moth', 'dew_slime']},
            {'id': 'gg_cactus',
             'title': 'Dry Glass Wing',
-            'desc': 'Barrel cacti and spiny aloes sit in sand beds under glass that '
-                    'has stayed miraculously intact. The air is hot and dry, and every '
-                    'plant here looks personally offended by visitors.',
+            'desc': 'Barrel cacti and spiny aloes sit in sand beds under glass that has stayed '
+                    'miraculously intact. The air is hot and dry, and every plant here looks '
+                    'personally offended by visitors.',
             'exits': {'north': 'gg_tropical', 'south': 'gg_cistern'},
             'mobs': ['glass_scorpion_imp', 'thorn_mantis']},
            {'id': 'gg_iom_028',
             'title': 'Quiet Palm House',
-            'desc': 'The palm house is warm and still. Butterflies drift between the '
-                    'fronds.',
+            'desc': 'The palm house is warm and still. Butterflies drift between the fronds.',
             'exits': {'east': 'gg_palm',
-                      'north': 'gg_iom_022',
                       'south': 'gg_dome',
-                      'west': 'gg_iom_027'},
+                      'west': 'gg_iom_027',
+                      'northwest': 'gg_aviary'},
             'mobs': ['pollen_hornet', 'pollen_hornet']},
            {'id': 'gg_aviary',
             'title': 'Empty Aviary Cage',
-            'desc': 'A tall wire cage fills the corner of the wing, its door hanging '
-                    'open on one hinge. Whatever birds lived here left long ago, '
-                    'though the moths seem to consider it a fine inheritance.',
-            'exits': {'east': 'gg_iom_022', 'south': 'gg_iom_027', 'west': 'gg_mist'},
+            'desc': 'A tall wire cage fills the corner of the wing, its door hanging open on one '
+                    'hinge. Whatever birds lived here left long ago, though the moths seem to '
+                    'consider it a fine inheritance.',
+            'exits': {'east': 'gg_iom_022',
+                      'south': 'gg_iom_027',
+                      'west': 'gg_mist',
+                      'southeast': 'gg_iom_028'},
             'mobs': ['fern_moth', 'glasswing_butterfly']},
            {'id': 'gg_dome',
             'title': 'Shattered Glass Dome',
-            'desc': 'Sunlight pours through a 3 m hole in the roof onto a jungle of '
-                    'snapping vines and overturned seed benches. An iron ladder climbs '
-                    'to a bridge among the roof ribs overhead.',
-            'exits': {'north': 'gg_iom_028', 'west': 'gg_roses'},
+            'desc': 'Sunlight pours through a 3 m hole in the roof onto a jungle of snapping vines '
+                    'and overturned seed benches. An iron ladder leans against the dome wall, '
+                    'missing rungs and ambition. The conservatory spreads out as a maze of glass '
+                    'wings, paths bending around ponds, boilers and toppled palms rather than '
+                    "following any gardener's plan.",
+            'exits': {'north': 'gg_iom_028', 'west': 'gg_roses', 'northwest': 'gg_iom_027'},
             'mobs': ['snap_vine', 'thorn_mantis']},
            {'id': 'gg_iom_015',
             'title': 'Mossy Fern Path',
-            'desc': 'Moss grows thick on the brick paths between beds of drooping '
-                    'ferns.',
+            'desc': 'Moss grows thick on the brick paths between beds of drooping ferns.',
             'exits': {'east': 'gg_vine', 'west': 'gg_iom_014'},
             'mobs': ['snap_vine', 'glass_frog']},
            {'id': 'gg_tropical',
             'title': 'Tropical Fern Dome',
-            'desc': 'A soaring dome shelters tree ferns with trunks like hairy pillars '
-                    'and fronds that brush the glass 8 m above. The heat is thick '
-                    'enough to lean on, and the air tastes of green.',
+            'desc': 'A soaring dome shelters tree ferns with trunks like hairy pillars and fronds '
+                    'that brush the glass 8 m above. The heat is thick enough to lean on, and the '
+                    'air tastes of green.',
             'exits': {'north': 'gg_iom_007', 'south': 'gg_cactus'},
             'mobs': ['snap_vine', 'orchid_spider']},
            {'id': 'gg_palm',
             'title': 'Palm House',
-            'desc': 'Tall palms rise from tiled beds, their crowns rattling faintly in '
-                    'a draft from a broken pane. Fallen coconuts lie about like '
-                    'cannonballs nobody bothered to collect.',
-            'exits': {'west': 'gg_iom_028'},
+            'desc': 'Tall palms rise from tiled beds, their crowns rattling faintly in a draft '
+                    'from a broken pane. Fallen coconuts lie about like cannonballs nobody '
+                    'bothered to collect.',
+            'exits': {'west': 'gg_iom_028', 'east': 'gg_orchid_vault'},
             'mobs': ['pollen_hornet', 'glasswing_butterfly']},
            {'id': 'gg_iom_022',
             'title': 'Fallen Frond Path',
-            'desc': 'Fallen palm fronds lie across the path, dry and rattling '
-                    'underfoot.',
-            'exits': {'south': 'gg_iom_028', 'west': 'gg_aviary'},
+            'desc': 'Fallen palm fronds lie across the path, dry and rattling underfoot. The path '
+                    "ends against a cracked glass wall, and under the fronds a gardener's basket "
+                    'has been left behind, holding seed packets, a brass trowel and a purse of '
+                    'coins the gardener clearly meant to come back for.',
+            'exits': {'west': 'gg_aviary'},
             'mobs': ['pollen_hornet']},
            {'id': 'gg_vine',
             'title': 'Vine Tunnel',
-            'desc': 'A tunnel of woven willow hoops is completely swallowed by '
-                    'climbing vines, turning the passage into a green throat. Leaves '
-                    'brush your face with unwelcome familiarity.',
+            'desc': 'A tunnel of woven willow hoops is completely swallowed by climbing vines, '
+                    'turning the passage into a green throat. Leaves brush your face with '
+                    'unwelcome familiarity.',
             'exits': {'north': 'gg_orchid', 'west': 'gg_iom_015'},
             'mobs': ['snap_vine', 'snap_vine']},
            {'id': 'gg_iom_007',
             'title': 'Rain-Soaked Ferns',
-            'desc': 'Broken glass panes overhead let rain fall straight onto a bed of '
-                    'ferns, which seem delighted.',
-            'exits': {'north': 'gg_banana',
-                      'south': 'gg_tropical',
-                      'west': 'gg_iom_006'},
+            'desc': 'Broken glass panes overhead let rain fall straight onto a bed of ferns, which '
+                    'seem delighted.',
+            'exits': {'north': 'gg_banana', 'south': 'gg_tropical', 'west': 'gg_iom_006'},
             'mobs': ['dew_slime']},
            {'id': 'gg_orchid',
             'title': 'Orchid Alcove',
-            'desc': 'Rare orchids hang in baskets from the ceiling, their blooms '
-                    'shaped like tiny slippers, moths, and open mouths. A brass label '
-                    'warns that several of them bite, without specifying which.',
+            'desc': 'Rare orchids hang in baskets from the ceiling, their blooms shaped like tiny '
+                    'slippers, moths, and open mouths. A brass label warns that several of them '
+                    'bite, without specifying which.',
             'exits': {'north': 'gg_lily', 'south': 'gg_vine'},
             'mobs': ['orchid_spider', 'thorn_mantis']},
            {'id': 'gg_banana',
             'title': 'Banana Walk',
-            'desc': 'Broad banana leaves arch over a brick path, dripping warm water '
-                    'onto the stones. Green fruit hangs in heavy hands overhead, '
-                    'guarded by insects with proprietary feelings.',
+            'desc': 'Broad banana leaves arch over a brick path, dripping warm water onto the '
+                    'stones. Green fruit hangs in heavy hands overhead, guarded by insects with '
+                    'proprietary feelings.',
             'exits': {'east': 'gg_pondedge', 'south': 'gg_iom_007'},
             'mobs': ['pollen_hornet', 'fern_moth']},
            {'id': 'gg_iom_006',
             'title': 'Heating Pipe Passage',
-            'desc': 'Iron pipes run along the wall here, ticking as they cool. The air '
-                    'is warm and smells of rust and wet earth.',
+            'desc': 'Iron pipes run along the wall here, ticking as they cool. The air is warm and '
+                    'smells of rust and wet earth.',
             'exits': {'down': 'gg_iom_101',
                       'east': 'gg_iom_007',
                       'north': 'gg_nursery',
@@ -284,65 +278,72 @@ AREA = {'id': 'glass_greenhouse',
             'mobs': ['brass_boiler_sprite']},
            {'id': 'gg_lily',
             'title': 'Lily Pond Gallery',
-            'desc': 'A long rectangular pond runs the length of this gallery, covered '
-                    'with lily pads the size of shields. White blooms float among '
-                    'them, and dragonflies stitch the air above.',
+            'desc': 'A long rectangular pond runs the length of this gallery, covered with lily '
+                    'pads the size of shields. White blooms float among them, and dragonflies '
+                    'stitch the air above.',
             'exits': {'north': 'gg_bridge', 'south': 'gg_orchid'},
             'mobs': ['glass_frog', 'pond_dragonfly']},
            {'id': 'gg_pondedge',
             'title': 'Pond Edge Steps',
-            'desc': "Worn stone steps descend to the water's edge, slick with algae. A "
-                    'rusted watering scoop hangs from a nail, and tadpoles flicker in '
-                    'the shallows like commas in a hurried sentence.',
+            'desc': "Worn stone steps descend to the water's edge, slick with algae. A rusted "
+                    'watering scoop hangs from a nail, and tadpoles flicker in the shallows like '
+                    'commas in a hurried sentence.',
             'exits': {'east': 'gg_roofwalk', 'west': 'gg_banana'},
             'mobs': ['cistern_eel', 'glass_frog']},
            {'id': 'gg_iom_101',
             'title': 'Coal Sack Passage',
-            'desc': 'A narrow service passage behind the glass walls holds coal sacks '
-                    'and a rusted shovel.',
+            'desc': 'A narrow service passage behind the glass walls holds coal sacks and a rusted '
+                    'shovel.',
             'exits': {'up': 'gg_iom_006'},
             'mobs': ['brass_boiler_sprite']},
            {'id': 'gg_nursery',
             'title': 'Seedling Nursery',
-            'desc': 'Trays of seedlings crowd every shelf, some sprouted into leggy '
-                    'green threads reaching for the light. Tiny wooden labels name '
-                    'each tray, and several names have been scratched out.',
+            'desc': 'Trays of seedlings crowd every shelf, some sprouted into leggy green threads '
+                    'reaching for the light. Tiny wooden labels name each tray, and several names '
+                    'have been scratched out.',
             'exits': {'south': 'gg_iom_006', 'up': 'gg_iom_100'},
             'mobs': ['compost_grub', 'dew_slime']},
            {'id': 'gg_iom_005',
             'title': 'Warm Service Passage',
-            'desc': 'The old heating pipes hiss softly, though nobody has lit the '
-                    'boiler in years.',
+            'desc': 'The old heating pipes hiss softly, though nobody has lit the boiler in years.',
             'exits': {'east': 'gg_iom_006'},
             'mobs': ['compost_grub']},
            {'id': 'gg_bridge',
             'title': 'Iron Rib Bridge',
-            'desc': 'A narrow iron walkway runs between the curved ribs of the dome, 6 '
-                    'm above the jungle floor. The metal is warm from the sun and '
-                    'rings faintly underfoot like a struck bell.',
+            'desc': 'A narrow iron walkway runs between the curved ribs of the dome, 6 m above the '
+                    'jungle floor. The metal is warm from the sun and rings faintly underfoot like '
+                    'a struck bell.',
             'exits': {'north': 'gg_lantern', 'south': 'gg_lily'},
             'mobs': ['pond_dragonfly', 'pollen_hornet']},
            {'id': 'gg_roofwalk',
             'title': 'Gutter Walk',
-            'desc': 'The walkway follows the roof gutter, where leaves and rainwater '
-                    'have gathered into a thin black soup. Through the glass below, '
-                    'the ferns look like a green sea seen from a very small ship.',
+            'desc': 'The walkway follows the roof gutter, where leaves and rainwater have gathered '
+                    'into a thin black soup. Through the glass below, the ferns look like a green '
+                    'sea seen from a very small ship.',
             'exits': {'east': 'gg_lantern', 'west': 'gg_pondedge'},
             'mobs': ['orchid_spider']},
            {'id': 'gg_iom_100',
             'title': 'Cracked Pot Store',
-            'desc': 'Stacked terracotta pots line the passage, cracked and full of '
-                    'dead leaves.',
+            'desc': 'Stacked terracotta pots line the passage, cracked and full of dead leaves.',
             'exits': {'down': 'gg_nursery'},
             'mobs': ['orchid_spider']},
            {'id': 'gg_lantern',
             'title': 'Lantern Orchid Niche',
-            'desc': "A small platform at the roof's peak holds a hanging lantern and a "
-                    'cluster of pale orchids that only bloom up here. The view through '
-                    'the cracked glass is all sky and rust.',
+            'desc': "A small platform at the roof's peak holds a hanging lantern and a cluster of "
+                    'pale orchids that only bloom up here. The view through the cracked glass is '
+                    'all sky and rust.',
             'exits': {'south': 'gg_bridge', 'west': 'gg_roofwalk'},
-            'mobs': ['glasswing_butterfly']}]}
-
+            'mobs': ['glasswing_butterfly']},
+           {'id': 'gg_orchid_vault',
+            'title': 'Glass Orchid Vault',
+            'desc': 'A small vault of thick green glass stands at the end of a path behind the '
+                    'palm house, its door warped shut for years and finally sprung by the damp. '
+                    'Inside, orchids still bloom in glass cases, fed by a trickle of water from a '
+                    "cracked pipe. On a shelf sits the head gardener's specimen book, pressed "
+                    'flowers between every page, and a silver trowel engraved with a name worn '
+                    'almost away.',
+            'exits': {'west': 'gg_palm'},
+            'mobs': ['orchid_spider']}]}
 MOBS = {'snap_vine': {'key': 'snapping vine',
                'short': 'snapping vine',
                'aliases': ['vine', 'snap'],

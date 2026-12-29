@@ -17,17 +17,15 @@ AREA = {'id': 'old_orchard',
  'entry': 'oo_stile',
  'rooms': [{'id': 'oo_stile',
             'title': 'Orchard Stile',
-            'desc': 'Mossy stone steps cross a low wall into crooked rows of apple '
-                    'trees. A return portal hangs by the gate (|wportal|n). A grassy '
-                    'lane runs south along the wall, and the old boundary wall '
-                    'continues west.',
+            'desc': 'Mossy stone steps cross a low wall into crooked rows of apple trees. A return '
+                    'portal hangs by the gate (|wportal|n). A grassy lane runs south along the '
+                    'wall, and the old boundary wall continues west.',
             'exits': {'south': 'oo_row'},
             'mobs': ['orchard_crow']},
            {'id': 'oo_cellar',
             'title': 'Cider Cellar',
-            'desc': 'Barrels line the damp cellar walls, some still sealed, most long '
-                    'since tapped by someone thirsty. Slugs glide across the '
-                    'flagstones, leaving silver trails.',
+            'desc': 'Barrels line the damp cellar walls, some still sealed, most long since tapped '
+                    'by someone thirsty. Slugs glide across the flagstones, leaving silver trails.',
             'exits': {'east': 'oo_iom_003'},
             'mobs': ['cider_slug', 'orchard_rat', 'apple_worm']},
            {'id': 'oo_iom_003',
@@ -37,39 +35,31 @@ AREA = {'id': 'old_orchard',
             'mobs': ['orchard_dormouse', 'orchard_crow']},
            {'id': 'oo_beehives',
             'title': 'Abandoned Apiary',
-            'desc': 'Rows of straw skeps sit on stone slabs, most of them empty. One '
-                    'still hums, and the bees inside sound organized and deeply '
-                    'unimpressed by strangers.',
+            'desc': 'Rows of straw skeps sit on stone slabs, most of them empty. One still hums, '
+                    'and the bees inside sound organized and deeply unimpressed by strangers.',
             'exits': {'east': 'oo_iom_005', 'southeast': 'oo_brook'},
             'mobs': ['orchard_bee', 'orchard_bee']},
            {'id': 'oo_iom_005',
             'title': 'Old Orchard Paddock',
             'desc': 'An old paddock beside the orchard, its fence broken in places.',
-            'exits': {'east': 'oo_windfall',
-                      'south': 'oo_brook',
-                      'southeast': 'oo_iom_015',
-                      'west': 'oo_beehives'},
+            'exits': {'east': 'oo_windfall', 'southeast': 'oo_iom_015', 'west': 'oo_beehives'},
             'mobs': ['orchard_frog', 'prickle_hedgehog']},
            {'id': 'oo_windfall',
             'title': 'Deep Windfall Hollow',
-            'desc': 'A hollow where generations of windfalls have rotted into soft '
-                    'black earth. Hedgehogs root through the leaves, and the air is '
-                    'thick with the smell of vinegar.',
-            'exits': {'south': 'oo_iom_015',
-                      'southwest': 'oo_brook',
-                      'west': 'oo_iom_005'},
+            'desc': 'A hollow where generations of windfalls have rotted into soft black earth. '
+                    'Hedgehogs root through the leaves, and the air is thick with the smell of '
+                    'vinegar.',
+            'exits': {'south': 'oo_iom_015', 'southwest': 'oo_brook', 'west': 'oo_iom_005'},
             'mobs': ['prickle_hedgehog', 'apple_worm']},
            {'id': 'oo_iom_007',
             'title': 'Northern Orchard Path',
-            'desc': 'A grassy path runs through the northern orchard, shaded by old '
-                    'apple trees.',
+            'desc': 'A grassy path runs through the northern orchard, shaded by old apple trees.',
             'exits': {'east': 'oo_row'},
             'mobs': ['cider_wasp']},
            {'id': 'oo_row',
             'title': 'Windfall Row',
-            'desc': 'Knee-deep grass hides bruised apples, bristling hedgehogs, and '
-                    'tipsy yellowjackets. The apples smell sweet enough to forgive the '
-                    'bruises.',
+            'desc': 'Knee-deep grass hides bruised apples, bristling hedgehogs, and tipsy '
+                    'yellowjackets. The apples smell sweet enough to forgive the bruises.',
             'exits': {'east': 'oo_iom_009',
                       'north': 'oo_stile',
                       'south': 'oo_press',
@@ -77,21 +67,19 @@ AREA = {'id': 'old_orchard',
             'mobs': ['prickle_hedgehog', 'cider_wasp']},
            {'id': 'oo_iom_009',
             'title': 'Sour Apple Path',
-            'desc': 'The northern path passes beneath leaning trees heavy with small, '
-                    'sour apples.',
+            'desc': 'The northern path passes beneath leaning trees heavy with small, sour apples.',
             'exits': {'west': 'oo_row'},
             'mobs': ['prickle_hedgehog']},
            {'id': 'oo_iom_010',
             'title': 'Old Barn Interior',
-            'desc': 'Inside the old barn, shafts of light fall through gaps in the '
-                    'roof.',
+            'desc': 'Inside the old barn, shafts of light fall through gaps in the roof.',
             'exits': {'southeast': 'oo_branch'},
             'mobs': ['orchard_rat', 'cider_slug']},
            {'id': 'oo_canopy',
             'title': 'Pippin Tree Canopy',
-            'desc': 'The crown of the pippin tree spreads into a tangle of boughs '
-                    'heavy with red apples. Thick limbs reach east and west to '
-                    'neighboring trees, forming a walkway for anyone brave or foolish.',
+            'desc': 'The crown of the pippin tree spreads into a tangle of boughs heavy with red '
+                    'apples. Thick limbs reach east and west to neighboring trees, forming a '
+                    'walkway for anyone brave or foolish.',
             'exits': {'south': 'oo_branch'},
             'mobs': ['orchard_crow', 'cider_wasp']},
            {'id': 'oo_iom_012',
@@ -101,17 +89,15 @@ AREA = {'id': 'old_orchard',
             'mobs': []},
            {'id': 'oo_iom_013',
             'title': 'Eastern Orchard Lane',
-            'desc': 'A lane runs along the eastern side of the orchard, rutted by old '
-                    'carts.',
+            'desc': 'A lane runs along the eastern side of the orchard, rutted by old carts.',
             'exits': {'south': 'oo_iom_025'},
             'mobs': ['orchard_plum_weevil', 'orchard_bee']},
            {'id': 'oo_brook',
             'title': 'Orchard Brook',
-            'desc': 'A clear brook runs along the southern edge of the orchard, '
-                    'carrying the odd apple downstream. Willow roots trail in the '
-                    'water, and frogs croak from the bank.',
+            'desc': 'A clear brook runs along the southern edge of the orchard, carrying the odd '
+                    'apple downstream. Willow roots trail in the water, and frogs croak from the '
+                    'bank.',
             'exits': {'east': 'oo_iom_015',
-                      'north': 'oo_iom_005',
                       'northeast': 'oo_windfall',
                       'northwest': 'oo_beehives',
                       'south': 'oo_bridge',
@@ -130,9 +116,8 @@ AREA = {'id': 'old_orchard',
             'mobs': ['orchard_snake', 'orchard_frog']},
            {'id': 'oo_meadow',
             'title': 'Wasp Meadow',
-            'desc': 'Long grass and wild flowers fill a clearing west of the apple '
-                    'rows. Wasps drift between the blooms with the lazy menace of tax '
-                    'collectors at a fair.',
+            'desc': 'Long grass and wild flowers fill a clearing west of the apple rows. Wasps '
+                    'drift between the blooms with the lazy menace of tax collectors at a fair.',
             'exits': {'east': 'oo_iom_017', 'south': 'oo_hive'},
             'mobs': ['cider_wasp', 'cider_wasp', 'prickle_hedgehog']},
            {'id': 'oo_iom_017',
@@ -142,16 +127,15 @@ AREA = {'id': 'old_orchard',
             'mobs': ['cider_wasp']},
            {'id': 'oo_lane',
             'title': 'Cider Cart Lane',
-            'desc': 'A grassy lane runs between the orchard wall and a row of plum '
-                    'trees. Cart ruts filled with fallen plums have fermented into a '
-                    'purple mud that smells like a tavern floor.',
+            'desc': 'A grassy lane runs between the orchard wall and a row of plum trees. Cart '
+                    'ruts filled with fallen plums have fermented into a purple mud that smells '
+                    'like a tavern floor.',
             'exits': {'east': 'oo_press', 'west': 'oo_iom_017'},
             'mobs': ['cider_wasp', 'orchard_plum_weevil']},
            {'id': 'oo_press',
             'title': 'Rotting Cider Press',
-            'desc': 'A wooden screw press drips sweet, sharp juice onto the gravel, '
-                    'buzzing with wasps. A larger press barn stands to the east, its '
-                    'doors sagging open.',
+            'desc': 'A wooden screw press drips sweet, sharp juice onto the gravel, buzzing with '
+                    'wasps. A larger press barn stands to the east, its doors sagging open.',
             'exits': {'east': 'oo_iom_020',
                       'north': 'oo_row',
                       'south': 'oo_tree',
@@ -159,22 +143,24 @@ AREA = {'id': 'old_orchard',
             'mobs': ['cider_wasp', 'orchard_crow']},
            {'id': 'oo_iom_020',
             'title': 'Old Orchard Rows',
-            'desc': 'Rows of old apple trees stretch across the orchard, their '
-                    'branches twisted and unpruned.',
+            'desc': 'Rows of old apple trees stretch across the orchard, their branches twisted '
+                    'and unpruned.',
             'exits': {'west': 'oo_press'},
             'mobs': ['apple_magpie', 'orchard_plum_weevil', 'prickle_hedgehog']},
            {'id': 'oo_barn',
             'title': 'Cider Press Barn',
-            'desc': 'A timber barn houses a great stone cider mill and a press the '
-                    'size of a cart. Straw and pomace cover the floor, and a ladder '
-                    'climbs to the hay loft above.',
+            'desc': 'A timber barn houses a great stone cider mill and a press the size of a cart. '
+                    'Straw and pomace cover the floor, and a ladder climbs to the hay loft above.',
             'exits': {'east': 'oo_branch'},
             'mobs': ['cider_wasp', 'orchard_rat']},
            {'id': 'oo_branch',
             'title': 'High Branch Walk',
-            'desc': 'A long limb of a perry pear bends underfoot, 4 m above the grass. '
-                    'Below, hedgehogs trundle through windfalls, blissfully unaware of '
-                    'the wobbling overhead.',
+            'desc': 'A long limb of a perry pear bends underfoot, 4 m above the grass. Below, '
+                    'hedgehogs trundle through windfalls, and the orchard spreads out in crooked '
+                    'rows that wander around old walls, lean toward the brook and curl back on '
+                    'themselves. Whoever planted this place clearly lost interest in straight '
+                    'lines halfway through, and the trees have been quietly rearranging it ever '
+                    'since.',
             'exits': {'east': 'oo_loft',
                       'north': 'oo_canopy',
                       'northeast': 'oo_iom_012',
@@ -186,9 +172,8 @@ AREA = {'id': 'old_orchard',
             'mobs': ['apple_magpie']},
            {'id': 'oo_loft',
             'title': 'Press Barn Loft',
-            'desc': 'The hay loft above the press barn is warm and dusty, stacked with '
-                    'apple crates. Dormice rustle in the straw, and pigeons mutter on '
-                    'the rafters.',
+            'desc': 'The hay loft above the press barn is warm and dusty, stacked with apple '
+                    'crates. Dormice rustle in the straw, and pigeons mutter on the rafters.',
             'exits': {'east': 'oo_iom_024', 'west': 'oo_branch'},
             'mobs': ['orchard_dormouse', 'orchard_crow']},
            {'id': 'oo_iom_024',
@@ -199,61 +184,49 @@ AREA = {'id': 'old_orchard',
            {'id': 'oo_iom_025',
             'title': 'Ivy-Covered Wall Lane',
             'desc': 'A stone wall runs beside the eastern lane, covered in ivy.',
-            'exits': {'north': 'oo_iom_013',
-                      'southeast': 'oo_iom_039',
-                      'west': 'oo_iom_024'},
+            'exits': {'north': 'oo_iom_013', 'southeast': 'oo_iom_039', 'west': 'oo_iom_024'},
             'mobs': ['orchard_bee', 'orchard_bee', 'apple_magpie']},
            {'id': 'oo_spring',
             'title': 'Cider House Spring',
-            'desc': 'A stone-lined spring bubbles up at the corner of the orchard, '
-                    'cold and clear. An old dipper hangs on a chain, green with age '
-                    'but still serviceable.',
+            'desc': 'A stone-lined spring bubbles up at the corner of the orchard, cold and clear. '
+                    'An old dipper hangs on a chain, green with age but still serviceable.',
             'exits': {'east': 'oo_bridge', 'northeast': 'oo_brook'},
             'mobs': ['orchard_snake', 'orchard_frog']},
            {'id': 'oo_bridge',
             'title': 'Plank Bridge over the Brook',
-            'desc': 'Two mossy planks span the brook, bowing slightly in the middle. '
-                    'Someone has carved initials into the rail, then crossed them out '
-                    'with considerable feeling.',
-            'exits': {'east': 'oo_iom_028',
-                      'north': 'oo_brook',
-                      'northeast': 'oo_iom_015',
-                      'west': 'oo_spring'},
+            'desc': 'Two mossy planks span the brook, bowing slightly in the middle. Someone has '
+                    'carved initials into the rail, then crossed them out with considerable '
+                    'feeling.',
+            'exits': {'north': 'oo_brook', 'northeast': 'oo_iom_015', 'west': 'oo_spring'},
             'mobs': ['orchard_frog']},
            {'id': 'oo_iom_028',
             'title': 'Cracked Water Trough',
             'desc': 'A water trough stands in the paddock, cracked and dry.',
-            'exits': {'north': 'oo_iom_015',
-                      'northwest': 'oo_brook',
-                      'west': 'oo_bridge'},
+            'exits': {'north': 'oo_iom_015', 'northwest': 'oo_brook'},
             'mobs': ['orchard_snake', 'orchard_lizard']},
            {'id': 'oo_hive',
             'title': 'Paper Wasp Nest Tree',
-            'desc': 'A dead pear tree holds a grey paper nest the size of a barrel, '
-                    'humming steadily. The ground beneath is littered with chewed bark '
-                    'and the hats of previous visitors.',
-            'exits': {'east': 'oo_iom_030',
-                      'north': 'oo_meadow',
-                      'south': 'oo_iom_040'},
+            'desc': 'A dead pear tree holds a grey paper nest the size of a barrel, humming '
+                    'steadily. The ground beneath is littered with chewed bark and the hats of '
+                    'previous visitors.',
+            'exits': {'north': 'oo_meadow'},
             'mobs': ['cider_hornet', 'cider_hornet']},
            {'id': 'oo_iom_030',
             'title': 'Dusty Plum Trees',
-            'desc': 'Old plum trees grow along the western edge, their fruit purple '
-                    'and dusty.',
-            'exits': {'north': 'oo_iom_017', 'south': 'oo_iom_041', 'west': 'oo_hive'},
+            'desc': 'Old plum trees grow along the western edge, their fruit purple and dusty.',
+            'exits': {'north': 'oo_iom_017'},
             'mobs': ['orchard_lizard']},
            {'id': 'oo_wall',
             'title': 'Mossy Orchard Wall',
-            'desc': 'A dry stone wall, furred with moss, marks the western edge of the '
-                    'orchard. Lizards sun themselves on the warm stones and vanish '
-                    'into the gaps when boots approach.',
+            'desc': 'A dry stone wall, furred with moss, marks the western edge of the orchard. '
+                    'Lizards sun themselves on the warm stones and vanish into the gaps when boots '
+                    'approach.',
             'exits': {'east': 'oo_tree'},
             'mobs': ['orchard_lizard']},
            {'id': 'oo_tree',
             'title': 'Hollow Pippin Tree',
-            'desc': 'A gnarled 5 m apple tree splits down the trunk, spilling pulp and '
-                    'oversized orchard worms. Stubs of old branches make a rough '
-                    'ladder up into the canopy.',
+            'desc': 'A gnarled 5 m apple tree splits down the trunk, spilling pulp and oversized '
+                    'orchard worms. Stubs of old branches make a rough ladder up into the canopy.',
             'exits': {'east': 'oo_perry',
                       'north': 'oo_press',
                       'south': 'oo_scarecrow',
@@ -261,9 +234,9 @@ AREA = {'id': 'old_orchard',
             'mobs': ['apple_worm', 'prickle_hedgehog']},
            {'id': 'oo_perry',
             'title': 'Perry Pear Rows',
-            'desc': 'Tall pear trees stand in straight rows, their fruit small, hard, '
-                    'and famously better pressed than eaten. A thick limb overhead can '
-                    'be reached by climbing the lowest bough.',
+            'desc': 'Tall pear trees stand in straight rows, their fruit small, hard, and famously '
+                    'better pressed than eaten. A thick limb overhead can be reached by climbing '
+                    'the lowest bough.',
             'exits': {'east': 'oo_iom_034', 'west': 'oo_tree'},
             'mobs': ['orchard_crow', 'orchard_plum_weevil']},
            {'id': 'oo_iom_034',
@@ -273,16 +246,15 @@ AREA = {'id': 'old_orchard',
             'mobs': ['cider_slug', 'cider_slug']},
            {'id': 'oo_nest',
             'title': 'Crow Nest Fork',
-            'desc': 'A wide fork in an old apple tree holds a crow nest built of '
-                    'twigs, ribbon, and one stolen spoon. The owners regard the spoon '
-                    'as a family heirloom.',
+            'desc': 'A wide fork in an old apple tree holds a crow nest built of twigs, ribbon, '
+                    'and one stolen spoon. The owners regard the spoon as a family heirloom.',
             'exits': {'north': 'oo_branch'},
             'mobs': ['orchard_crow', 'apple_magpie']},
            {'id': 'oo_vat',
             'title': 'Fermenting Vat Room',
-            'desc': 'Huge oak vats stand in a cool stone room, their lids crusted with '
-                    'foam. The fumes are strong enough to make a sober man sing, and a '
-                    'trapdoor leads down to the cellar.',
+            'desc': 'Huge oak vats stand in a cool stone room, their lids crusted with foam. The '
+                    'fumes are strong enough to make a sober man sing, and a trapdoor leads down '
+                    'to the cellar.',
             'exits': {'northwest': 'oo_branch'},
             'mobs': ['orchard_rat', 'cider_wasp']},
            {'id': 'oo_iom_037',
@@ -298,32 +270,28 @@ AREA = {'id': 'old_orchard',
            {'id': 'oo_iom_039',
             'title': 'Berry Bramble Lane',
             'desc': 'Brambles arch over the eastern lane, heavy with berries.',
-            'exits': {'northwest': 'oo_iom_025',
-                      'southwest': 'oo_iom_046',
-                      'west': 'oo_iom_038'},
+            'exits': {'northwest': 'oo_iom_025', 'southwest': 'oo_iom_046', 'west': 'oo_iom_038'},
             'mobs': ['orchard_plum_weevil', 'orchard_plum_weevil']},
            {'id': 'oo_iom_040',
             'title': 'Leaf-Choked Ditch',
             'desc': 'A ditch runs along the western hedge, choked with leaves.',
-            'exits': {'east': 'oo_iom_041', 'north': 'oo_hive', 'south': 'oo_shed'},
+            'exits': {'east': 'oo_iom_041', 'southwest': 'oo_iom_042'},
             'mobs': ['orchard_dormouse', 'prickle_hedgehog']},
            {'id': 'oo_iom_041',
             'title': 'Wild Rose Edge',
             'desc': 'The western edge is overgrown with nettles and wild roses.',
-            'exits': {'north': 'oo_iom_030',
-                      'south': 'oo_iom_048',
-                      'west': 'oo_iom_040'},
+            'exits': {'south': 'oo_iom_048', 'west': 'oo_iom_040'},
             'mobs': ['orchard_dormouse', 'orchard_lizard']},
            {'id': 'oo_iom_042',
             'title': 'Long Grass Rows',
             'desc': 'Long grass grows between the orchard rows, hiding fallen fruit.',
-            'exits': {'east': 'oo_scarecrow'},
+            'exits': {'east': 'oo_scarecrow', 'northeast': 'oo_iom_040'},
             'mobs': ['cider_wasp', 'apple_magpie']},
            {'id': 'oo_scarecrow',
             'title': 'Leaning Scarecrow',
-            'desc': 'A scarecrow in a moth-eaten coat leans at a tired angle, its '
-                    'straw arms spread wide. The crows sit on its shoulders, which '
-                    'rather defeats the purpose.',
+            'desc': 'A scarecrow in a moth-eaten coat leans at a tired angle, its straw arms '
+                    'spread wide. The crows sit on its shoulders, which rather defeats the '
+                    'purpose.',
             'exits': {'east': 'oo_iom_044',
                       'north': 'oo_tree',
                       'south': 'oo_iom_050',
@@ -331,8 +299,7 @@ AREA = {'id': 'old_orchard',
             'mobs': ['orchard_crow', 'apple_magpie']},
            {'id': 'oo_iom_044',
             'title': 'Old Pear Tree',
-            'desc': 'An old pear tree stands among the apples, its fruit hard and '
-                    'speckled.',
+            'desc': 'An old pear tree stands among the apples, its fruit hard and speckled.',
             'exits': {'west': 'oo_scarecrow'},
             'mobs': ['cider_wasp', 'apple_magpie', 'orchard_crow']},
            {'id': 'oo_iom_045',
@@ -343,16 +310,16 @@ AREA = {'id': 'old_orchard',
            {'id': 'oo_iom_046',
             'title': 'Leaf-Scented Lane',
             'desc': 'The eastern lane is shaded and cool, smelling of leaves.',
-            'exits': {'northeast': 'oo_iom_039',
-                      'south': 'oo_iom_052',
-                      'west': 'oo_iom_045'},
+            'exits': {'northeast': 'oo_iom_039', 'south': 'oo_iom_052', 'west': 'oo_iom_045'},
             'mobs': ['apple_magpie', 'orchard_bee', 'cider_hornet']},
            {'id': 'oo_shed',
             'title': 'Orchard Tool Shed',
-            'desc': 'A small shed stacked with ladders, baskets, and pruning hooks. A '
-                    'dormouse has made a nest in a basket of dried apples and clearly '
-                    'considers the shed its own.',
-            'exits': {'east': 'oo_iom_048', 'north': 'oo_iom_040'},
+            'desc': 'A small shed stacked with ladders, baskets, and pruning hooks. A dormouse has '
+                    'made a nest in a basket of dried apples and clearly considers the shed its '
+                    'own. Behind the ladders, a loose floorboard lifts to reveal the orchard '
+                    "keeper's savings jar, still half full of coppers and one button of no value "
+                    'to anyone but the keeper.',
+            'exits': {'east': 'oo_iom_048'},
             'mobs': ['orchard_dormouse', 'orchard_dormouse']},
            {'id': 'oo_iom_048',
             'title': 'Worn Hedge Stile',
@@ -361,9 +328,8 @@ AREA = {'id': 'old_orchard',
             'mobs': ['prickle_hedgehog']},
            {'id': 'oo_gate',
             'title': 'Fallen Orchard Gate',
-            'desc': 'An iron gate lies flat in the grass, its hinges rusted through '
-                    'years ago. Nobody bothered to lift it, and now ivy has claimed it '
-                    'as a trellis.',
+            'desc': 'An iron gate lies flat in the grass, its hinges rusted through years ago. '
+                    'Nobody bothered to lift it, and now ivy has claimed it as a trellis.',
             'exits': {'east': 'oo_iom_050', 'west': 'oo_iom_048'},
             'mobs': ['prickle_hedgehog']},
            {'id': 'oo_iom_050',
@@ -387,10 +353,7 @@ AREA = {'id': 'old_orchard',
            {'id': 'oo_iom_053',
             'title': 'Broken Orchard Ladder',
             'desc': 'A broken ladder leans against a tree, missing half its rungs.',
-            'exits': {'east': 'oo_iom_054',
-                      'north': 'oo_iom_050',
-                      'south': 'oo_iom_059',
-                      'southwest': 'oo_iom_058'},
+            'exits': {'east': 'oo_iom_054', 'north': 'oo_iom_050', 'southwest': 'oo_iom_058'},
             'mobs': ['orchard_plum_weevil', 'apple_magpie', 'prickle_hedgehog']},
            {'id': 'oo_iom_054',
             'title': 'Rotting Windfalls',
@@ -402,12 +365,12 @@ AREA = {'id': 'old_orchard',
             'mobs': ['cider_wasp', 'apple_worm']},
            {'id': 'oo_ruin',
             'title': 'Ruined Cider House',
-            'desc': 'The roof of the old cider house has fallen in, leaving beams open '
-                    'to the sky. Broken jugs crunch underfoot, and the smell of old '
-                    'cider lingers like a fond memory.',
-            'exits': {'south': 'oo_iom_061',
-                      'southwest': 'oo_compost',
-                      'west': 'oo_iom_054'},
+            'desc': 'The roof of the old cider house has fallen in, leaving beams open to the sky. '
+                    'Broken jugs crunch underfoot, and a stone trough still holds a dark, sticky '
+                    "residue that smells faintly of last century's harvest. On the one standing "
+                    'wall, a painted sign still reads CIDER TASTING, with an arrow pointing '
+                    'nowhere in particular and a great deal of confidence.',
+            'exits': {'south': 'oo_iom_061', 'southwest': 'oo_compost', 'west': 'oo_iom_054'},
             'mobs': ['apple_worm', 'orchard_dormouse']},
            {'id': 'oo_iom_056',
             'title': 'Mossy Lane Stones',
@@ -427,60 +390,43 @@ AREA = {'id': 'old_orchard',
            {'id': 'oo_iom_059',
             'title': 'Blackberry Brambles',
             'desc': 'Brambles tangle between the rows, heavy with blackberries.',
-            'exits': {'east': 'oo_compost',
-                      'north': 'oo_iom_053',
-                      'southeast': 'oo_iom_065',
-                      'southwest': 'oo_iom_064'},
+            'exits': {'east': 'oo_compost', 'southeast': 'oo_iom_065', 'southwest': 'oo_iom_064'},
             'mobs': ['apple_magpie']},
            {'id': 'oo_compost',
             'title': 'Pomace Compost Heap',
-            'desc': 'A steaming heap of pressed apple pulp rises beside the lane. It '
-                    'is warm, sweet, and alive with worms and beetles, a feast that '
-                    'nobody sensible would attend.',
-            'exits': {'east': 'oo_iom_061',
-                      'north': 'oo_iom_054',
-                      'northeast': 'oo_ruin',
-                      'west': 'oo_iom_059'},
+            'desc': 'A steaming heap of pressed apple pulp rises beside the lane. It is warm, '
+                    'sweet, and alive with worms and beetles, a feast that nobody sensible would '
+                    'attend.',
+            'exits': {'north': 'oo_iom_054', 'northeast': 'oo_ruin', 'west': 'oo_iom_059'},
             'mobs': ['apple_worm', 'orchard_plum_weevil']},
            {'id': 'oo_iom_061',
             'title': 'Pruning Wood Pile',
             'desc': 'A pile of pruning wood lies rotting at the end of a row.',
-            'exits': {'north': 'oo_ruin',
-                      'northwest': 'oo_iom_054',
-                      'west': 'oo_compost'},
+            'exits': {'north': 'oo_ruin', 'northwest': 'oo_iom_054'},
             'mobs': ['orchard_plum_weevil']},
            {'id': 'oo_iom_062',
             'title': 'Buzzing Pomace Heap',
             'desc': 'The lane passes a heap of rotting pomace, buzzing with flies.',
-            'exits': {'north': 'oo_iom_003',
-                      'south': 'oo_iom_067',
-                      'west': 'oo_iom_056'},
+            'exits': {'north': 'oo_iom_003', 'south': 'oo_iom_067', 'west': 'oo_iom_056'},
             'mobs': ['cider_hornet', 'orchard_plum_weevil']},
            {'id': 'oo_iom_063',
             'title': 'Southern Orchard Meadow',
-            'desc': 'A meadow at the southern end of the orchard, long grass waving in '
-                    'the wind.',
+            'desc': 'A meadow at the southern end of the orchard, long grass waving in the wind.',
             'exits': {'east': 'oo_iom_064', 'north': 'oo_iom_057'},
             'mobs': ['prickle_hedgehog', 'prickle_hedgehog']},
            {'id': 'oo_iom_064',
             'title': 'Scattered Fruit Trees',
-            'desc': 'The southern meadow is dotted with old fruit trees, scattered and '
-                    'untended.',
-            'exits': {'northeast': 'oo_iom_059',
-                      'southeast': 'oo_iom_068',
-                      'west': 'oo_iom_063'},
+            'desc': 'The southern meadow is dotted with old fruit trees, scattered and untended.',
+            'exits': {'northeast': 'oo_iom_059', 'southeast': 'oo_iom_068', 'west': 'oo_iom_063'},
             'mobs': ['cider_wasp']},
            {'id': 'oo_iom_065',
             'title': 'Buttercup Meadow',
             'desc': 'Buttercups and clover cover the southern meadow.',
-            'exits': {'east': 'oo_iom_066',
-                      'northwest': 'oo_iom_059',
-                      'southwest': 'oo_iom_068'},
+            'exits': {'east': 'oo_iom_066', 'northwest': 'oo_iom_059', 'southwest': 'oo_iom_068'},
             'mobs': ['apple_magpie', 'cider_wasp']},
            {'id': 'oo_iom_066',
             'title': 'Sunken Hay Cart',
-            'desc': 'An old hay cart sits in the meadow, its wheels sunk into the '
-                    'ground.',
+            'desc': 'An old hay cart sits in the meadow, its wheels sunk into the ground.',
             'exits': {'west': 'oo_iom_065'},
             'mobs': ['orchard_crow', 'apple_magpie']},
            {'id': 'oo_iom_067',
@@ -491,9 +437,7 @@ AREA = {'id': 'old_orchard',
            {'id': 'oo_iom_068',
             'title': 'Sloping Meadow',
             'desc': 'The meadow slopes gently down toward a line of trees.',
-            'exits': {'northeast': 'oo_iom_065',
-                      'northwest': 'oo_iom_064',
-                      'south': 'oo_iom_071'},
+            'exits': {'northeast': 'oo_iom_065', 'northwest': 'oo_iom_064', 'south': 'oo_iom_071'},
             'mobs': ['orchard_crow']},
            {'id': 'oo_iom_069',
             'title': 'Neighboring Field Gate',
@@ -503,21 +447,20 @@ AREA = {'id': 'old_orchard',
            {'id': 'oo_iom_070',
             'title': 'Bee-Busy Wildflowers',
             'desc': 'Wildflowers grow thick in the southern meadow, busy with bees.',
-            'exits': {'east': 'oo_iom_071', 'south': 'oo_iom_075'},
+            'exits': {'south': 'oo_iom_075', 'southeast': 'oo_iom_076'},
             'mobs': ['apple_magpie', 'cider_wasp']},
            {'id': 'oo_iom_071',
             'title': 'Rainwater Stone Trough',
-            'desc': 'A stone trough stands in the meadow, full of rainwater and '
-                    'leaves.',
-            'exits': {'east': 'oo_iom_072',
-                      'north': 'oo_iom_068',
-                      'south': 'oo_iom_076',
-                      'west': 'oo_iom_070'},
+            'desc': 'A stone trough stands in the meadow, full of rainwater and leaves.',
+            'exits': {'north': 'oo_iom_068',
+                      'southwest': 'oo_iom_075',
+                      'southeast': 'oo_iom_077',
+                      'east': 'oo_iom_072'},
             'mobs': ['orchard_crow', 'orchard_crow']},
            {'id': 'oo_iom_072',
             'title': 'Grasshopper Grass',
             'desc': 'The grass here is tall and full of grasshoppers.',
-            'exits': {'south': 'oo_iom_077', 'west': 'oo_iom_071'},
+            'exits': {'south': 'oo_iom_077', 'southwest': 'oo_iom_076', 'west': 'oo_iom_071'},
             'mobs': ['cider_wasp', 'apple_magpie']},
            {'id': 'oo_iom_073',
             'title': 'Leaning Apple Lane',
@@ -532,21 +475,27 @@ AREA = {'id': 'old_orchard',
            {'id': 'oo_iom_075',
             'title': 'Leaning Meadow Fence',
             'desc': 'An old fence crosses the meadow, its posts leaning.',
-            'exits': {'east': 'oo_iom_076', 'north': 'oo_iom_070'},
+            'exits': {'north': 'oo_iom_070', 'northeast': 'oo_iom_071'},
             'mobs': ['cider_wasp', 'apple_magpie']},
            {'id': 'oo_iom_076',
             'title': 'Hay-Scented Meadow',
             'desc': 'The southern meadow smells of hay and apples.',
-            'exits': {'east': 'oo_iom_077',
-                      'north': 'oo_iom_071',
-                      'west': 'oo_iom_075'},
+            'exits': {'northwest': 'oo_iom_070', 'northeast': 'oo_iom_072'},
             'mobs': ['orchard_crow', 'prickle_hedgehog']},
            {'id': 'oo_iom_077',
             'title': 'Tall Purple Thistles',
             'desc': 'Thistles stand tall among the grass, purple and prickly.',
-            'exits': {'north': 'oo_iom_072', 'west': 'oo_iom_076'},
-            'mobs': ['cider_wasp', 'cider_wasp']}]}
-
+            'exits': {'north': 'oo_iom_072', 'northwest': 'oo_iom_071', 'east': 'oo_cider_cache'},
+            'mobs': ['cider_wasp', 'cider_wasp']},
+           {'id': 'oo_cider_cache',
+            'title': 'Sunken Cider Cache',
+            'desc': 'A slab of old orchard stone has tipped aside to reveal a sunken brick cache, '
+                    'cool and dry beneath the meadow. Inside, straw-packed bottles of cider lie in '
+                    'rows, each sealed with wax and labelled in a careful hand with a year and a '
+                    'verdict: GOOD, BETTER, DO NOT OPEN NEAR THE BEES. A tin cup hangs from a '
+                    'nail, and the air smells of apples kept safe from every thief but time.',
+            'exits': {'west': 'oo_iom_077'},
+            'mobs': ['orchard_dormouse']}]}
 MOBS = {'orchard_crow': {'key': 'orchard crow',
                   'short': 'orchard crow',
                   'aliases': ['crow', 'bird'],

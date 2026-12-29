@@ -17,91 +17,95 @@ AREA = {'id': 'mill_creek',
  'entry': 'mc_bridge',
  'rooms': [{'id': 'mc_bridge',
             'title': 'Plank Footbridge',
-            'desc': 'Clear creek water chuckles under wet cedar planks beside a return '
-                    'portal (|wportal|n). The path continues south along the bank, and '
-                    'stepping stones lead west across a side channel.',
+            'desc': 'Clear creek water chuckles under wet cedar planks beside a return portal '
+                    '(|wportal|n). The path continues south along the bank, and stepping stones '
+                    'lead west across a side channel.',
             'exits': {'east': 'mc_bank'},
             'mobs': ['water_vole']},
            {'id': 'mc_bank',
             'title': 'Pebble Shallows',
-            'desc': 'Smooth stones glint under 30 cm of rushing creek where blue '
-                    'crayfish scuttle into willow roots. The shallows widen north '
-                    'toward a gravel bar.',
+            'desc': 'Smooth stones glint under 30 cm of rushing creek where blue crayfish scuttle '
+                    'into willow roots. The shallows widen north toward a gravel bar.',
             'exits': {'east': 'mc_gravel', 'west': 'mc_bridge'},
             'mobs': ['creek_crayfish', 'water_vole']},
            {'id': 'mc_gravel',
             'title': 'Gravel Bar',
-            'desc': 'A long bar of pale gravel splits the creek above the shallows. '
-                    'Kingfishers dive from the overhanging alder, and small fish flash '
-                    'in the riffles.',
-            'exits': {'east': 'mc_wheel', 'west': 'mc_bank'},
+            'desc': 'A long bar of pale gravel splits the creek above the shallows. Kingfishers '
+                    'dive from the overhanging alder, and small fish flash in the riffles.',
+            'exits': {'east': 'mc_wheel', 'west': 'mc_bank', 'southeast': 'mc_alder'},
             'mobs': ['kingfisher', 'creek_minnow']},
            {'id': 'mc_wheel',
             'title': 'Jammed Millwheel',
-            'desc': 'A 4 m mossy paddlewheel groans against a wedged driftwood log '
-                    'while an iron release lever sits rusted on the wall. The mill '
-                    'house door stands open to the east.',
+            'desc': 'A 4 m mossy paddlewheel groans against a wedged driftwood log while an iron '
+                    'release lever sits rusted on the wall. The mill house door stands open to the '
+                    'east.',
             'exits': {'east': 'mc_pond', 'south': 'mc_alder', 'west': 'mc_gravel'},
             'mobs': ['river_otter']},
            {'id': 'mc_pond',
             'title': 'Millpond Eddy',
-            'desc': 'Deep green water swirls behind the stone weir, patrolled by '
-                    'otters and bad-tempered snapping turtles. Spray drifts over the '
-                    'weir crest to the north.',
-            'exits': {'east': 'mc_weir', 'west': 'mc_wheel'},
+            'desc': 'Deep green water swirls behind the stone weir, patrolled by otters and '
+                    'bad-tempered snapping turtles. Spray drifts over the weir crest to the north.',
+            'exits': {'east': 'mc_weir', 'west': 'mc_wheel', 'southeast': 'mc_iom_012'},
             'mobs': ['snap_turtle', 'creek_crayfish']},
            {'id': 'mc_weir',
             'title': 'Stone Weir Crest',
-            'desc': 'A broad stone weir holds back the millpond, and water slides over '
-                    'its lip in a smooth green sheet. The crest is slick, and crossing '
-                    'it requires care and a certain lack of imagination.',
+            'desc': 'A broad stone weir holds back the millpond, and water slides over its lip in '
+                    'a smooth green sheet. The crest is slick, and crossing it requires care and a '
+                    'certain lack of imagination. Below, side channels wander off through the '
+                    'alders and reeds, and the beavers have added a few channels of their own.',
             'exits': {'east': 'mc_upper', 'west': 'mc_pond'},
             'mobs': ['river_otter', 'creek_minnow']},
            {'id': 'mc_upper',
             'title': 'Upper Creek Reach',
-            'desc': 'The creek runs wide and slow above the weir, reflecting the '
-                    'alders on its banks. Dragonflies skim the surface, and a sunken '
-                    'log offers turtles a place to bask.',
-            'exits': {'east': 'mc_ford', 'west': 'mc_weir'},
+            'desc': 'The creek runs wide and slow above the weir, reflecting the alders on its '
+                    'banks. Dragonflies skim the surface, and a sunken log offers turtles a place '
+                    'to bask.',
+            'exits': {'east': 'mc_ford', 'west': 'mc_weir', 'southwest': 'mc_iom_012'},
             'mobs': ['snap_turtle', 'dragonfly']},
            {'id': 'mc_ford',
             'title': 'Old Cattle Ford',
-            'desc': 'Flat stones make a ford across the upper creek, worn smooth by '
-                    'generations of cattle. The water is knee deep and cold enough to '
-                    'make anyone reconsider the crossing.',
+            'desc': 'Flat stones make a ford across the upper creek, worn smooth by generations of '
+                    'cattle. The water is knee deep and cold enough to make anyone reconsider the '
+                    'crossing.',
             'exits': {'east': 'mc_headrace', 'west': 'mc_upper'},
             'mobs': ['creek_crayfish', 'river_otter']},
            {'id': 'mc_headrace',
             'title': 'Mill Headrace',
-            'desc': 'A stone-lined channel carries water from above the weir toward '
-                    'the mill. The current runs fast and straight, and moss grows '
-                    'thick on the channel walls.',
+            'desc': 'A stone-lined channel carries water from above the weir toward the mill. The '
+                    'current runs fast and straight, and moss grows thick on the channel walls.',
             'exits': {'south': 'mc_sluice', 'west': 'mc_ford'},
             'mobs': ['creek_minnow', 'dragonfly']},
            {'id': 'mc_alder',
             'title': 'Alder Shade',
-            'desc': 'Old alders lean over the creek, their roots gripping the bank '
-                    'like knotted fingers. The shade is cool and green, and voles have '
-                    'dug burrows all along the waterline.',
-            'exits': {'east': 'mc_millrace', 'north': 'mc_wheel', 'south': 'mc_willow'},
+            'desc': 'Old alders lean over the creek, their roots gripping the bank like knotted '
+                    'fingers. The shade is cool and green, and voles have dug burrows all along '
+                    'the waterline.',
+            'exits': {'east': 'mc_millrace',
+                      'north': 'mc_wheel',
+                      'south': 'mc_willow',
+                      'northwest': 'mc_gravel',
+                      'southeast': 'mc_tailrace',
+                      'west': 'mc_otter_holt'},
             'mobs': ['water_vole', 'water_vole']},
            {'id': 'mc_millrace',
             'title': 'Rushing Millrace',
-            'desc': 'The millrace narrows between high stone walls and gathers speed '
-                    'toward the wheel. A narrow ledge runs along the wall, wet and '
-                    'treacherous underfoot.',
+            'desc': 'The millrace narrows between high stone walls and gathers speed toward the '
+                    'wheel. A narrow ledge runs along the wall, wet and treacherous underfoot.',
             'exits': {'east': 'mc_iom_011', 'west': 'mc_alder'},
             'mobs': ['creek_crayfish', 'water_snake']},
            {'id': 'mc_iom_011',
             'title': 'Millpond Water',
-            'desc': 'The millpond spreads out, green and still, with lily pads '
-                    'floating on the surface.',
-            'exits': {'east': 'mc_iom_012', 'west': 'mc_millrace'},
+            'desc': 'The millpond spreads out, green and still, with lily pads floating on the '
+                    'surface.',
+            'exits': {'east': 'mc_iom_012', 'west': 'mc_millrace', 'southeast': 'mc_pool'},
             'mobs': ['creek_minnow', 'creek_crayfish']},
            {'id': 'mc_iom_012',
             'title': 'Swaying Water Weeds',
             'desc': 'Water weeds sway beneath the surface of the pond.',
-            'exits': {'east': 'mc_iom_013', 'west': 'mc_iom_011'},
+            'exits': {'east': 'mc_iom_013',
+                      'west': 'mc_iom_011',
+                      'northwest': 'mc_pond',
+                      'northeast': 'mc_upper'},
             'mobs': ['river_otter', 'snap_turtle']},
            {'id': 'mc_iom_013',
             'title': 'Clear Shallow Pond',
@@ -110,52 +114,59 @@ AREA = {'id': 'mill_creek',
             'mobs': ['creek_eel']},
            {'id': 'mc_sluice',
             'title': 'Headrace Sluice',
-            'desc': 'An iron sluice gate regulates the headrace, its wheel stiff with '
-                    'rust. Water roars beneath it, and spray beads on every surface '
-                    'like cold sweat.',
-            'exits': {'east': 'mc_sack', 'north': 'mc_headrace', 'west': 'mc_iom_013'},
+            'desc': 'An iron sluice gate regulates the headrace, its wheel stiff with rust. Water '
+                    'roars beneath it, and spray beads on every surface like cold sweat.',
+            'exits': {'east': 'mc_sack',
+                      'north': 'mc_headrace',
+                      'west': 'mc_iom_013',
+                      'southwest': 'mc_stones'},
             'mobs': ['river_otter']},
            {'id': 'mc_sack',
             'title': 'Sack Loading Dock',
-            'desc': 'A wooden dock beside the tailrace where flour sacks were loaded '
-                    'onto barges. The mooring rings are rusted, and a rotted barge '
-                    'lies half sunk in the mud.',
+            'desc': 'A wooden dock beside the tailrace where flour sacks were loaded onto barges. '
+                    'The mooring rings are rusted, and a rotted barge lies half sunk in the mud.',
             'exits': {'west': 'mc_sluice'},
             'mobs': ['creek_mill_rat', 'snap_turtle']},
            {'id': 'mc_willow',
             'title': 'Willow Hollow',
-            'desc': 'A hollow beneath a huge old willow, its hanging branches forming '
-                    'a green curtain. The ground is soft with fallen leaves, and otter '
-                    'tracks lead down to the water.',
-            'exits': {'east': 'mc_tailrace', 'north': 'mc_alder', 'south': 'mc_reeds'},
+            'desc': 'A hollow beneath a huge old willow, its hanging branches forming a green '
+                    'curtain. The ground is soft with fallen leaves, and otter tracks lead down to '
+                    'the water.',
+            'exits': {'east': 'mc_tailrace',
+                      'north': 'mc_alder',
+                      'south': 'mc_reeds',
+                      'southeast': 'mc_eel'},
             'mobs': ['river_otter', 'water_vole']},
            {'id': 'mc_tailrace',
             'title': 'Mill Tailrace',
-            'desc': 'Water pours out below the wheel into a foaming channel that '
-                    'rejoins the creek. Foam gathers in the corners, and otters slide '
-                    'down the current for sport.',
-            'exits': {'east': 'mc_pool', 'south': 'mc_eel', 'west': 'mc_willow'},
+            'desc': 'Water pours out below the wheel into a foaming channel that rejoins the '
+                    'creek. Foam gathers in the corners, and otters slide down the current for '
+                    'sport.',
+            'exits': {'east': 'mc_pool',
+                      'south': 'mc_eel',
+                      'west': 'mc_willow',
+                      'northwest': 'mc_alder'},
             'mobs': ['river_otter', 'creek_eel']},
            {'id': 'mc_pool',
             'title': 'Deep Weir Pool',
-            'desc': 'A deep pool lies below a small natural weir, its water dark and '
-                    'turning slowly. Trout rise to sip insects from the surface, and '
-                    'otters watch them with interest.',
-            'exits': {'east': 'mc_stones', 'west': 'mc_tailrace'},
+            'desc': 'A deep pool lies below a small natural weir, its water dark and turning '
+                    'slowly. Trout rise to sip insects from the surface, and otters watch them '
+                    'with interest.',
+            'exits': {'east': 'mc_stones',
+                      'west': 'mc_tailrace',
+                      'northwest': 'mc_iom_011',
+                      'southwest': 'mc_eel'},
             'mobs': ['river_otter', 'snap_turtle']},
            {'id': 'mc_stones',
             'title': 'Creek Stepping Stones',
-            'desc': 'A line of broad stepping stones crosses the side channel, each '
-                    'one slick with algae. Crayfish hide in the gaps between them, '
-                    'claws raised at passing feet.',
-            'exits': {'east': 'mc_iom_020', 'west': 'mc_pool'},
+            'desc': 'A line of broad stepping stones crosses the side channel, each one slick with '
+                    'algae. Crayfish hide in the gaps between them, claws raised at passing feet.',
+            'exits': {'east': 'mc_iom_020', 'west': 'mc_pool', 'northeast': 'mc_sluice'},
             'mobs': ['creek_crayfish', 'creek_frog']},
            {'id': 'mc_iom_020',
             'title': 'Moorhen Reeds',
             'desc': 'Reeds rise from the pond, and moorhens paddle between them.',
-            'exits': {'down': 'mc_millhouse',
-                      'east': 'mc_iom_021',
-                      'west': 'mc_stones'},
+            'exits': {'down': 'mc_millhouse', 'east': 'mc_iom_021', 'west': 'mc_stones'},
             'mobs': ['creek_minnow', 'creek_minnow']},
            {'id': 'mc_iom_021',
             'title': 'Cold Deep Water',
@@ -164,63 +175,61 @@ AREA = {'id': 'mill_creek',
             'mobs': ['creek_crayfish', 'creek_minnow', 'creek_minnow']},
            {'id': 'mc_reeds',
             'title': 'Reed-Lined Channel',
-            'desc': 'A narrow side channel winds west through dense reeds. Voles swim '
-                    'across it with tiny wakes, and the reeds whisper in the breeze '
-                    'like gossiping neighbors.',
-            'exits': {'east': 'mc_eel', 'north': 'mc_willow'},
+            'desc': 'A narrow side channel winds west through dense reeds. Voles swim across it '
+                    'with tiny wakes, and the reeds whisper in the breeze like gossiping '
+                    "neighbors. The channel ends in a reed bed where a fisherman's punt lies half "
+                    'sunk, and under its seat a tin box holds hooks, a cork float and a few coins '
+                    'saved for bait that was never bought.',
+            'exits': {'north': 'mc_willow'},
             'mobs': ['water_vole', 'creek_crayfish']},
            {'id': 'mc_eel',
             'title': 'Eel Weir Baskets',
-            'desc': 'Wicker eel baskets are staked across the lower channel, most of '
-                    'them torn. Eels still lurk in the shadows beneath, fat and '
-                    'unhurried.',
-            'exits': {'north': 'mc_tailrace', 'west': 'mc_reeds'},
+            'desc': 'Wicker eel baskets are staked across the lower channel, most of them torn. '
+                    'Eels still lurk in the shadows beneath, fat and unhurried.',
+            'exits': {'north': 'mc_tailrace', 'northwest': 'mc_willow', 'northeast': 'mc_pool'},
             'mobs': ['creek_eel', 'creek_eel']},
            {'id': 'mc_millhouse',
             'title': 'Flour-Dusty Mill House',
-            'desc': 'Great millstones sit silent in the middle of the room, dusted '
-                    'with old flour. Sacks are stacked against the wall, and a ladder '
-                    'climbs to the grain loft overhead.',
+            'desc': 'Great millstones sit silent in the middle of the room, dusted with old flour. '
+                    'Sacks are stacked against the wall, and a ladder climbs to the grain loft '
+                    'overhead.',
             'exits': {'east': 'mc_loft', 'south': 'mc_gears', 'up': 'mc_iom_020'},
             'mobs': ['creek_mill_rat', 'creek_mill_rat']},
            {'id': 'mc_loft',
             'title': 'Mill Grain Loft',
-            'desc': 'The loft is stacked with sacks of barley, some split open and '
-                    'spilling grain across the boards. Rats have grown fat here, and '
-                    'pigeons have grown bold.',
+            'desc': 'The loft is stacked with sacks of barley, some split open and spilling grain '
+                    'across the boards. Rats have grown fat here, and pigeons have grown bold.',
             'exits': {'east': 'mc_path', 'west': 'mc_millhouse'},
             'mobs': ['creek_mill_rat', 'mill_pigeon', 'mill_pigeon']},
            {'id': 'mc_path',
             'title': 'Willow Bank Path',
-            'desc': 'A muddy path follows the south bank beneath trailing willows. '
-                    'Frog spawn clings to the reeds, and dragonflies hover over the '
-                    'slow water.',
+            'desc': 'A muddy path follows the south bank beneath trailing willows. Frog spawn '
+                    'clings to the reeds, and dragonflies hover over the slow water.',
             'exits': {'south': 'mc_marsh', 'west': 'mc_loft'},
             'mobs': ['dragonfly', 'creek_frog']},
            {'id': 'mc_stonebridge',
             'title': 'Old Stone Bridge',
-            'desc': 'A single arch of grey stone spans the creek, its parapets furred '
-                    'with moss. Carts once crossed here, and the ruts in the stones '
-                    'still show their passing.',
+            'desc': 'A single arch of grey stone spans the creek, its parapets furred with moss. '
+                    'Carts once crossed here, and the ruts in the stones still show their passing. '
+                    'The creek can be followed from the crown of the arch as it bends around '
+                    'gravel bars, splits into channels past the mill and curls back through the '
+                    'reeds, never running straight for long.',
             'exits': {'east': 'mc_iom_028', 'up': 'mc_iom_021'},
             'mobs': ['kingfisher']},
            {'id': 'mc_iom_028',
             'title': 'Inside the Old Dam',
-            'desc': 'Inside the old dam, wooden beams and sluice gates hold back the '
-                    'water.',
+            'desc': 'Inside the old dam, wooden beams and sluice gates hold back the water.',
             'exits': {'east': 'mc_heron', 'west': 'mc_stonebridge'},
             'mobs': ['water_snake']},
            {'id': 'mc_heron',
             'title': 'Kingfisher Bank',
-            'desc': 'A steep clay bank rises above the upper creek, pocked with nest '
-                    'holes. Kingfishers flash blue and orange as they dart in and out, '
-                    'shrill and busy.',
+            'desc': 'A steep clay bank rises above the upper creek, pocked with nest holes. '
+                    'Kingfishers flash blue and orange as they dart in and out, shrill and busy.',
             'exits': {'east': 'mc_iom_030', 'west': 'mc_iom_028'},
             'mobs': ['kingfisher', 'kingfisher']},
            {'id': 'mc_iom_030',
             'title': 'Seeping Dam Chamber',
-            'desc': "The dam's inner chamber is wet and echoing, water seeping through "
-                    'the planks.',
+            'desc': "The dam's inner chamber is wet and echoing, water seeping through the planks.",
             'exits': {'east': 'mc_iom_031', 'west': 'mc_heron'},
             'mobs': ['creek_mill_rat', 'river_otter']},
            {'id': 'mc_iom_031',
@@ -230,23 +239,21 @@ AREA = {'id': 'mill_creek',
             'mobs': ['water_snake', 'river_otter']},
            {'id': 'mc_iom_032',
             'title': 'Old Millrace Tunnel',
-            'desc': 'A brick tunnel carries the millrace, the water rushing past your '
-                    'feet.',
+            'desc': 'A brick tunnel carries the millrace, the water rushing past your feet.',
             'exits': {'south': 'mc_iom_035'},
             'mobs': ['mill_pigeon', 'creek_crayfish']},
            {'id': 'mc_gears',
             'title': 'Mill Gear Pit',
-            'desc': 'Below the mill floor, huge wooden gears wait in the dark, their '
-                    'teeth furred with moss. The pit smells of damp oak and old '
-                    'grease, and something slithers between the spokes.',
+            'desc': 'Below the mill floor, huge wooden gears wait in the dark, their teeth furred '
+                    'with moss. The pit smells of damp oak and old grease, and something slithers '
+                    'between the spokes.',
             'exits': {'north': 'mc_millhouse', 'south': 'mc_heronhide'},
             'mobs': ['water_snake', 'creek_mill_rat']},
            {'id': 'mc_marsh',
             'title': 'Marshy Backwater',
-            'desc': 'The creek spills into a marshy backwater of reeds and mud. Frogs '
-                    'croak from every tussock, and the mud sucks at boots with quiet '
-                    'enthusiasm.',
-            'exits': {'north': 'mc_path'},
+            'desc': 'The creek spills into a marshy backwater of reeds and mud. Frogs croak from '
+                    'every tussock, and the mud sucks at boots with quiet enthusiasm.',
+            'exits': {'north': 'mc_path', 'east': 'mc_beaver_lodge'},
             'mobs': ['creek_frog', 'creek_frog', 'water_snake']},
            {'id': 'mc_iom_035',
             'title': 'Dark Echoing Tunnel',
@@ -255,12 +262,31 @@ AREA = {'id': 'mill_creek',
             'mobs': ['water_snake', 'creek_crayfish']},
            {'id': 'mc_heronhide',
             'title': 'Heron Reed Bed',
-            'desc': 'Tall reeds hide a shallow pool where herons stand motionless on '
-                    'one leg, waiting for fish. They watch visitors with the cold '
-                    'patience of unpaid creditors.',
+            'desc': 'Tall reeds hide a shallow pool where herons stand motionless on one leg, '
+                    'waiting for fish. They watch visitors with the cold patience of unpaid '
+                    'creditors.',
             'exits': {'north': 'mc_gears', 'west': 'mc_iom_035'},
-            'mobs': ['grey_heron', 'creek_frog']}]}
-
+            'mobs': ['grey_heron', 'creek_frog']},
+           {'id': 'mc_otter_holt',
+            'title': 'Otter Holt',
+            'desc': 'A hollow under the alder roots opens into an otter holt, dry and lined with '
+                    'reeds and fish bones. The otters have collected things from the creek with '
+                    'the dedication of magpies: a brass buckle, a clay pipe, three glass marbles '
+                    "and a silver spoon engraved with the miller's initials. A well-worn slide of "
+                    'mud leads back out to the water, polished smooth by generations of otter '
+                    'bottoms.',
+            'exits': {'east': 'mc_alder'},
+            'mobs': ['river_otter']},
+           {'id': 'mc_beaver_lodge',
+            'title': 'Beaver Lodge',
+            'desc': 'A dome of gnawed branches and packed mud rises from the backwater, its '
+                    'underwater entrance hidden below the reeds. Inside, the lodge is surprisingly '
+                    'tidy, with a sleeping shelf of dry grass and a store of peeled sticks. Wedged '
+                    "into the wall is a miller's iron wedge, and beside it a beaver has arranged a "
+                    'small pile of coins, buttons and one pocket watch, presumably for reasons of '
+                    'its own.',
+            'exits': {'west': 'mc_marsh'},
+            'mobs': ['water_vole']}]}
 MOBS = {'water_vole': {'key': 'water vole',
                 'short': 'water vole',
                 'aliases': ['vole', 'water'],

@@ -16,8 +16,8 @@ AREA = {'id': 'frost_hollow',
  'entry': 'fh_lip',
  'rooms': [{'id': 'fh_lip',
             'title': 'Rim of Frost Hollow',
-            'desc': 'Rime-crusted pines ring a sudden cold sinkhole where breath turns '
-                    'to fog. Return portal here (|wportal|n).',
+            'desc': 'Rime-crusted pines ring a sudden cold sinkhole where breath turns to fog. '
+                    'Return portal here (|wportal|n).',
             'exits': {'north': 'fh_iom_023', 'south': 'fh_drift', 'west': 'fh_iom_030'},
             'mobs': ['rime_hare']},
            {'id': 'fh_iom_023',
@@ -27,8 +27,8 @@ AREA = {'id': 'frost_hollow',
             'mobs': ['rime_hare', 'frost_fox']},
            {'id': 'fh_drift',
             'title': 'Blue Snowdrift',
-            'desc': 'Packed drifts squeak underfoot while pale hares and shimmering '
-                    'icicle sprites dart between boulders.',
+            'desc': 'Packed drifts squeak underfoot while pale hares and shimmering icicle sprites '
+                    'dart between boulders.',
             'exits': {'north': 'fh_lip', 'south': 'fh_iom_039'},
             'mobs': ['icicle_sprite', 'rime_hare']},
            {'id': 'fh_iom_030',
@@ -38,20 +38,19 @@ AREA = {'id': 'frost_hollow',
             'mobs': ['frost_fox', 'frost_fox']},
            {'id': 'fh_glade',
             'title': 'Frozen Birch Glade',
-            'desc': 'Glass-clear ice sheaths every birch twig, clinking softly as '
-                    'frost foxes prowl the crust.',
+            'desc': 'Glass-clear ice sheaths every birch twig, clinking softly as frost foxes '
+                    'prowl the crust.',
             'exits': {'south': 'fh_iom_023', 'west': 'fh_iom_018'},
             'mobs': ['frost_fox']},
            {'id': 'fh_iom_039',
             'title': 'Wind-Packed Slope',
-            'desc': 'The southeast slope is covered in wind-packed snow, hard and '
-                    'squeaky.',
+            'desc': 'The southeast slope is covered in wind-packed snow, hard and squeaky.',
             'exits': {'north': 'fh_drift', 'south': 'fh_iom_043'},
             'mobs': ['snow_owl', 'snow_owl']},
            {'id': 'fh_den',
             'title': 'Glacier Cub Den',
-            'desc': 'A low limestone overhang lined with frozen pine boughs shelters a '
-                    'grumpy glacier cub.',
+            'desc': 'A low limestone overhang lined with frozen pine boughs shelters a grumpy '
+                    'glacier cub.',
             'exits': {'east': 'fh_iom_030', 'south': 'fh_pines', 'west': 'fh_iom_028'},
             'mobs': ['glacier_cub', 'frost_fox']},
            {'id': 'fh_iom_018',
@@ -66,22 +65,21 @@ AREA = {'id': 'frost_hollow',
             'mobs': ['snow_owl', 'icicle_sprite']},
            {'id': 'fh_pines',
             'title': 'Rime Pine Stand',
-            'desc': 'Tall pines west of the rim wear sleeves of rime so thick their '
-                    'branches droop to the snow. Snow voles tunnel beneath the crust, '
-                    'leaving faint ridges that wander off in every direction.',
+            'desc': 'Tall pines west of the rim wear sleeves of rime so thick their branches droop '
+                    'to the snow. Snow voles tunnel beneath the crust, leaving faint ridges that '
+                    'wander off in every direction.',
             'exits': {'north': 'fh_den', 'south': 'fh_watch'},
             'mobs': ['snow_vole', 'snow_vole']},
            {'id': 'fh_iom_028',
             'title': 'White Birch Stand',
-            'desc': 'Birch trunks rise white against the snow, peeling in papery '
-                    'curls.',
+            'desc': 'Birch trunks rise white against the snow, peeling in papery curls.',
             'exits': {'east': 'fh_den', 'west': 'fh_iom_027'},
             'mobs': ['frost_fox', 'icicle_sprite']},
            {'id': 'fh_tarn',
             'title': 'Frozen Tarn',
-            'desc': 'A small round tarn lies frozen solid north of the drifts, its ice '
-                    'clear enough to show trapped bubbles and one startled fish. Hares '
-                    'cross it at a skid, claws scratching tiny white lines.',
+            'desc': 'A small round tarn lies frozen solid north of the drifts, its ice clear '
+                    'enough to show trapped bubbles and one startled fish. Hares cross it at a '
+                    'skid, claws scratching tiny white lines.',
             'exits': {'north': 'fh_iom_011', 'south': 'fh_iom_018'},
             'mobs': ['rime_hare']},
            {'id': 'fh_iom_048',
@@ -91,31 +89,31 @@ AREA = {'id': 'frost_hollow',
             'mobs': ['hoarfrost_wisp', 'icicle_sprite']},
            {'id': 'fh_watch',
             'title': "Hunter's Watch",
-            'desc': 'A rough platform lashed between two pines gives a view down into '
-                    'the hollow. A frozen blanket and a cold tin mug suggest the '
-                    'hunter spends more time up here than he admits.',
+            'desc': 'A rough platform lashed between two pines gives a view down into the hollow. '
+                    'A frozen blanket lies folded on the seat, left by a hunter who meant to come '
+                    'back for it. Below, the hollow is a web of winding tracks: paths curve '
+                    'between the birches, loop around the frozen tarn and vanish into snow '
+                    'tunnels, as if the snow itself dislikes a straight line.',
             'exits': {'north': 'fh_pines', 'southwest': 'fh_iom_042'},
             'mobs': []},
            {'id': 'fh_iom_027',
             'title': 'Frozen Stream Crossing',
-            'desc': 'A frozen stream crosses the track, its ice clear enough to show '
-                    'stones beneath.',
+            'desc': 'A frozen stream crosses the track, its ice clear enough to show stones '
+                    'beneath.',
             'exits': {'east': 'fh_iom_028', 'west': 'fh_ridge'},
             'mobs': ['rime_hare', 'frost_fox']},
            {'id': 'fh_iom_011',
             'title': 'Snow-Laden Pines',
-            'desc': 'Snow-laden pines crowd a narrow lane, their branches bent low '
-                    'under the weight.',
+            'desc': 'Snow-laden pines crowd a narrow lane, their branches bent low under the '
+                    'weight.',
             'exits': {'north': 'fh_iom_008', 'south': 'fh_tarn'},
             'mobs': ['rime_hare', 'rime_hare']},
            {'id': 'fh_stones',
             'title': 'Standing Stones',
-            'desc': 'Three leaning stones stand in the snow southwest of the rim, '
-                    'carved with spirals filled by blue ice. Hoarfrost wisps circle '
-                    'them slowly, as if keeping an old appointment.',
-            'exits': {'north': 'fh_iom_048',
-                      'southwest': 'fh_slope',
-                      'west': 'fh_iom_055'},
+            'desc': 'Three leaning stones stand in the snow southwest of the rim, carved with '
+                    'spirals filled by blue ice. Hoarfrost wisps circle them slowly, as if keeping '
+                    'an old appointment.',
+            'exits': {'north': 'fh_iom_048', 'southwest': 'fh_slope', 'west': 'fh_iom_055'},
             'mobs': ['hoarfrost_wisp']},
            {'id': 'fh_iom_042',
             'title': 'Deep Snow Hollow',
@@ -124,9 +122,9 @@ AREA = {'id': 'frost_hollow',
             'mobs': ['frost_fox', 'snow_vole']},
            {'id': 'fh_ridge',
             'title': 'Snowy Ridge',
-            'desc': 'A ridge of wind-packed snow runs east of the birch glade, '
-                    'sculpted into sharp waves by the north wind. Snowy owls sit on '
-                    'the crest, turning their heads to follow anything that moves.',
+            'desc': 'A ridge of wind-packed snow runs east of the birch glade, sculpted into sharp '
+                    'waves by the north wind. Snowy owls sit on the crest, turning their heads to '
+                    'follow anything that moves.',
             'exits': {'east': 'fh_iom_027',
                       'north': 'fh_steps',
                       'south': 'fh_iom_033',
@@ -134,15 +132,14 @@ AREA = {'id': 'frost_hollow',
             'mobs': ['snow_owl']},
            {'id': 'fh_iom_008',
             'title': 'Frosted Pine Lane',
-            'desc': 'Frost glitters on every twig, and the snow crunches loudly '
-                    'underfoot.',
+            'desc': 'Frost glitters on every twig, and the snow crunches loudly underfoot.',
             'exits': {'north': 'fh_iom_005', 'south': 'fh_iom_011'},
             'mobs': ['snow_owl', 'rime_hare']},
            {'id': 'fh_slope',
             'title': 'Cub Slide Slope',
-            'desc': 'A smooth slope polished by sliding bear cubs drops gently toward '
-                    'the den. The tracks at the bottom are deep, wide, and suggest a '
-                    'cub with more enthusiasm than grace.',
+            'desc': 'A smooth slope polished by sliding bear cubs drops gently toward the den. The '
+                    'tracks at the bottom are deep, wide, and suggest a cub with more enthusiasm '
+                    'than grace.',
             'exits': {'northeast': 'fh_stones', 'southwest': 'fh_hollow'},
             'mobs': ['glacier_cub']},
            {'id': 'fh_iom_055',
@@ -157,25 +154,22 @@ AREA = {'id': 'frost_hollow',
             'mobs': ['rime_hare', 'frost_fox']},
            {'id': 'fh_steps',
             'title': 'Ice Stair',
-            'desc': 'Steps cut into the sinkhole wall descend from the rim, each one '
-                    'glazed with ice and notched for grip. A frayed rope handrail '
-                    'helps, provided you trust knots made by strangers.',
+            'desc': 'Steps cut into the sinkhole wall descend from the rim, each one glazed with '
+                    'ice and notched for grip. A frayed rope handrail helps, provided you trust '
+                    'knots made by strangers.',
             'exits': {'north': 'fh_boughs', 'south': 'fh_ridge'},
             'mobs': ['rime_hare']},
            {'id': 'fh_iom_033',
             'title': 'Deep Southwest Snow',
-            'desc': 'The snow deepens toward the southwest, drifting against dark '
-                    'rocks.',
+            'desc': 'The snow deepens toward the southwest, drifting against dark rocks.',
             'exits': {'north': 'fh_ridge', 'south': 'fh_iom_037'},
             'mobs': ['rime_adder', 'frost_fox']},
            {'id': 'fh_ledge',
             'title': 'Frost Ledge',
-            'desc': 'A narrow ledge halfway down the sinkhole looks out over the '
-                    'frozen floor below. Icicle sprites gather here to gossip, and '
-                    'they stop the moment you arrive.',
-            'exits': {'east': 'fh_ridge',
-                      'northeast': 'fh_burrow',
-                      'west': 'fh_iom_024'},
+            'desc': 'A narrow ledge halfway down the sinkhole looks out over the frozen floor '
+                    'below. Icicle sprites gather here to gossip, and they stop the moment you '
+                    'arrive.',
+            'exits': {'east': 'fh_ridge', 'northeast': 'fh_burrow', 'west': 'fh_iom_024'},
             'mobs': ['icicle_sprite', 'icicle_sprite']},
            {'id': 'fh_iom_005',
             'title': 'Frozen Drift Path',
@@ -184,9 +178,9 @@ AREA = {'id': 'frost_hollow',
             'mobs': ['snow_vole', 'snow_vole']},
            {'id': 'fh_hollow',
             'title': 'Birch Hollow',
-            'desc': 'The roots of a huge birch have torn a hollow in the sinkhole '
-                    'wall, lined with frozen leaves. Frost foxes use it as a lookout, '
-                    'and tufts of white fur cling to the bark.',
+            'desc': 'The roots of a huge birch have torn a hollow in the sinkhole wall, lined with '
+                    'frozen leaves. Frost foxes use it as a lookout, and tufts of white fur cling '
+                    'to the bark.',
             'exits': {'northeast': 'fh_slope', 'southwest': 'fh_iom_068'},
             'mobs': ['frost_fox']},
            {'id': 'fh_iom_054',
@@ -196,8 +190,7 @@ AREA = {'id': 'frost_hollow',
             'mobs': ['snow_vole', 'snow_vole']},
            {'id': 'fh_iom_053',
             'title': 'Sheltered Snow Hollow',
-            'desc': 'The ground dips into a sheltered hollow where the snow lies deep '
-                    'and soft.',
+            'desc': 'The ground dips into a sheltered hollow where the snow lies deep and soft.',
             'exits': {'east': 'fh_iom_054',
                       'northeast': 'fh_iom_047',
                       'southeast': 'fh_iom_059',
@@ -205,9 +198,9 @@ AREA = {'id': 'frost_hollow',
             'mobs': ['rime_hare', 'snow_vole']},
            {'id': 'fh_boughs',
             'title': 'Frozen Bough Walk',
-            'desc': 'Fallen birch trunks lie wedged across a gap in the wall, forming '
-                    'a creaking walkway crusted with ice. Glacier moths rest on the '
-                    'bark, wings patterned like frost on a window.',
+            'desc': 'Fallen birch trunks lie wedged across a gap in the wall, forming a creaking '
+                    'walkway crusted with ice. Glacier moths rest on the bark, wings patterned '
+                    'like frost on a window.',
             'exits': {'north': 'fh_iom_013', 'south': 'fh_steps'},
             'mobs': ['glacier_moth', 'frost_fox']},
            {'id': 'fh_iom_037',
@@ -217,9 +210,9 @@ AREA = {'id': 'frost_hollow',
             'mobs': ['frost_fox', 'frost_fox']},
            {'id': 'fh_burrow',
             'title': 'Vole Burrow Bank',
-            'desc': 'A snow bank on the western wall is riddled with burrow mouths, '
-                    'each ringed with tiny paw prints. The voles inside are small, but '
-                    'they defend their pantry with surprising fury.',
+            'desc': 'A snow bank on the western wall is riddled with burrow mouths, each ringed '
+                    'with tiny paw prints. The voles inside are small, but they defend their '
+                    'pantry with surprising fury.',
             'exits': {'northeast': 'fh_iom_016', 'southwest': 'fh_ledge'},
             'mobs': ['snow_vole', 'snow_vole']},
            {'id': 'fh_iom_024',
@@ -229,9 +222,9 @@ AREA = {'id': 'frost_hollow',
             'mobs': ['rime_hare']},
            {'id': 'fh_shelf',
             'title': 'Icicle Shelf',
-            'desc': 'Icicles hang from an overhang above this shelf in rows, some as '
-                    "long as 2 m and thick as a man's arm. Every so often one drops, "
-                    'and the crash echoes around the hollow for a long time.',
+            'desc': 'Icicles hang from an overhang above this shelf in rows, some as long as 2 m '
+                    "and thick as a man's arm. Every so often one drops, and the crash echoes "
+                    'around the hollow for a long time.',
             'exits': {'east': 'fh_iom_005', 'west': 'fh_iom_003'},
             'mobs': ['icicle_sprite']},
            {'id': 'fh_iom_068',
@@ -246,70 +239,64 @@ AREA = {'id': 'frost_hollow',
             'mobs': ['frost_fox']},
            {'id': 'fh_cairn',
             'title': 'Trail Cairn',
-            'desc': 'A cairn of ice-rimed stones marks the old trail down, though the '
-                    'trail itself has vanished under snow. Someone has tied a red '
-                    'ribbon to the top stone, frozen stiff as a blade.',
+            'desc': 'A cairn of ice-rimed stones marks the old trail down, though the trail itself '
+                    'has vanished under snow. Someone has tied a red ribbon to the top stone, '
+                    'frozen stiff as a blade.',
             'exits': {'east': 'fh_iom_053', 'west': 'fh_floor'},
             'mobs': ['snow_owl']},
            {'id': 'fh_iom_013',
             'title': 'Icicle Branches',
             'desc': 'Icicles hang from the pine branches like rows of glass teeth.',
-            'exits': {'northeast': 'fh_iom_010',
-                      'south': 'fh_boughs',
-                      'southwest': 'fh_iom_016'},
+            'exits': {'northeast': 'fh_iom_010', 'south': 'fh_boughs', 'southwest': 'fh_iom_016'},
             'mobs': ['rime_hare']},
            {'id': 'fh_spring',
             'title': 'Frozen Spring',
-            'desc': 'A spring once bubbled here and froze mid-flow, leaving a fan of '
-                    'rippled ice across the rock. A rime adder lies along the frozen '
-                    'stream, pale as the ice and twice as cold.',
-            'exits': {'north': 'fh_iom_037',
-                      'south': 'fh_iom_046',
-                      'southwest': 'fh_cavern'},
+            'desc': 'A spring once bubbled here and froze mid-flow, leaving a fan of rippled ice '
+                    'across the rock. A rime adder lies along the frozen stream, pale as the ice '
+                    'and twice as cold.',
+            'exits': {'north': 'fh_iom_037', 'south': 'fh_iom_046', 'southwest': 'fh_cavern'},
             'mobs': ['rime_adder']},
            {'id': 'fh_iom_016',
             'title': 'Snowy Birch Track Path',
-            'desc': 'A snowy track crosses the hollow between stands of frosted birch. '
-                    'An old trap lies half buried in the snow, rusted open.',
+            'desc': 'A snowy track crosses the hollow between stands of frosted birch. An old trap '
+                    'lies half buried in the snow, rusted open.',
             'exits': {'northeast': 'fh_iom_013', 'southwest': 'fh_burrow'},
             'mobs': ['snow_vole']},
            {'id': 'fh_iom_020',
             'title': 'Frozen Fern Patch Path',
-            'desc': 'Frozen ferns poke through the snow, brittle as glass. An old trap '
-                    'lies half buried in the snow, rusted open.',
+            'desc': 'Frozen ferns poke through the snow, brittle as glass. An old trap lies half '
+                    'buried in the snow, rusted open.',
             'exits': {'north': 'fh_iom_015', 'south': 'fh_iom_024'},
             'mobs': ['snow_vole']},
            {'id': 'fh_perch',
             'title': 'Owl Perch',
-            'desc': 'A dead pine juts from the eastern wall, its bare branches a '
-                    'favourite perch for snowy owls. Pellets of fur and small bones '
-                    'litter the snow beneath it.',
+            'desc': 'A dead pine juts from the eastern wall, its bare branches a favourite perch '
+                    'for snowy owls. Pellets of fur and small bones litter the snow beneath it.',
             'exits': {'north': 'fh_iom_024', 'south': 'fh_warren'},
             'mobs': ['snow_owl', 'glacier_moth']},
            {'id': 'fh_iom_003',
             'title': 'Sighing Pines',
-            'desc': 'The wind sighs through the frozen trees, shaking loose small '
-                    'showers of snow.',
+            'desc': 'The wind sighs through the frozen trees, shaking loose small showers of snow.',
             'exits': {'east': 'fh_shelf', 'west': 'fh_iom_002'},
             'mobs': ['snow_vole']},
            {'id': 'fh_slide',
             'title': 'Ice Slide',
-            'desc': 'A chute of blue ice curves down the eastern wall, worn smooth by '
-                    'generations of sliding cubs. Climbing back up is possible, though '
-                    'dignity is not included.',
+            'desc': 'A chute of blue ice curves down the eastern wall, worn smooth by generations '
+                    'of sliding cubs. Climbing back up is possible, though dignity is not '
+                    'included.',
             'exits': {'east': 'fh_iom_068', 'northwest': 'fh_iom_063'},
             'mobs': ['glacier_cub']},
            {'id': 'fh_iom_063',
             'title': 'Deep Snow Hollow Path',
-            'desc': 'A hollow of deep snow lies between banks of frozen earth. A '
-                    'hollow log lies under the snow, its end dark and inviting.',
+            'desc': 'A hollow of deep snow lies between banks of frozen earth. A hollow log lies '
+                    'under the snow, its end dark and inviting.',
             'exits': {'northwest': 'fh_iom_059', 'southeast': 'fh_slide'},
             'mobs': ['rime_hare']},
            {'id': 'fh_floor',
             'title': 'Sinkhole Floor',
-            'desc': 'The bottom of the sinkhole is a flat sheet of ice dusted with '
-                    'snow, ringed by walls of grey limestone. Cold pools here like '
-                    'water in a bowl, and breath freezes on your collar.',
+            'desc': 'The bottom of the sinkhole is a flat sheet of ice dusted with snow, ringed by '
+                    'walls of grey limestone. Cold pools here like water in a bowl, and breath '
+                    'freezes on your collar.',
             'exits': {'east': 'fh_cairn', 'north': 'fh_iom_046', 'south': 'fh_grotto'},
             'mobs': ['frost_fox', 'rime_hare']},
            {'id': 'fh_iom_010',
@@ -324,44 +311,40 @@ AREA = {'id': 'frost_hollow',
             'mobs': ['hoarfrost_wisp']},
            {'id': 'fh_cavern',
             'title': 'Icicle Cavern',
-            'desc': 'A cavern opens off the sinkhole floor, its ceiling crowded with '
-                    'icicles and its floor with their broken tips. Icicle sprites flit '
-                    'among them, chiming as they pass.',
+            'desc': 'A cavern opens off the sinkhole floor, its ceiling crowded with icicles and '
+                    'its floor with their broken tips. Icicle sprites flit among them, chiming as '
+                    'they pass.',
             'exits': {'northeast': 'fh_spring', 'southwest': 'fh_iom_050'},
             'mobs': ['icicle_sprite', 'icicle_sprite']},
            {'id': 'fh_iom_015',
             'title': 'Paw-Packed Snow Path',
-            'desc': 'The snow here is packed hard by the passage of many paws. An old '
-                    'trap lies half buried in the snow, rusted open.',
+            'desc': 'The snow here is packed hard by the passage of many paws. An old trap lies '
+                    'half buried in the snow, rusted open.',
             'exits': {'north': 'fh_tunnel', 'south': 'fh_iom_020'},
             'mobs': ['snow_vole']},
            {'id': 'fh_warren',
             'title': 'Fox Warren',
-            'desc': 'Tunnels dug into a snowbank beside the floor lead to a warm '
-                    'warren lined with feathers and moss. Frost foxes slip in and out, '
-                    'watching you with pale, clever eyes.',
+            'desc': 'Tunnels dug into a snowbank beside the floor lead to a warm warren lined with '
+                    'feathers and moss. Frost foxes slip in and out, watching you with pale, '
+                    'clever eyes.',
             'exits': {'north': 'fh_perch', 'south': 'fh_iom_040'},
             'mobs': ['frost_fox', 'frost_fox']},
            {'id': 'fh_iom_002',
             'title': 'Snow-Laden Pines Path',
-            'desc': 'Snow-laden pines crowd a narrow lane, their branches bent low '
-                    'under the weight. A pine cone lies on the snow, furred with '
-                    'frost.',
-            'exits': {'east': 'fh_iom_003',
-                      'southwest': 'fh_iom_007',
-                      'west': 'fh_lake'},
+            'desc': 'Snow-laden pines crowd a narrow lane, their branches bent low under the '
+                    'weight. A pine cone lies on the snow, furred with frost.',
+            'exits': {'east': 'fh_iom_003', 'southwest': 'fh_iom_007', 'west': 'fh_lake'},
             'mobs': ['snow_vole']},
            {'id': 'fh_grotto',
             'title': 'Blue Ice Grotto',
-            'desc': 'The ice here is ancient and blue, pressed clear of bubbles over '
-                    'centuries. Shapes are frozen deep inside, and it is kinder not to '
-                    'look too closely.',
+            'desc': 'The ice here is ancient and blue, pressed clear of bubbles over centuries. '
+                    'Shapes are frozen deep inside, and it is kinder not to look too closely.',
             'exits': {'north': 'fh_floor', 'south': 'fh_iom_062'},
             'mobs': ['glacier_moth', 'hoarfrost_wisp']},
            {'id': 'fh_iom_007',
             'title': 'Frosted Pine Lane Path',
-            'desc': 'Frost glitters on every twig, and the snow crunches loudly '
-                    'underfoot. A pine cone lies on the snow, furred with frost.',
+            'desc': 'Frost glitters on every twig, and the snow crunches loudly underfoot. A pine '
+                    'cone lies on the snow, furred with frost.',
             'exits': {'northeast': 'fh_iom_002', 'southwest': 'fh_iom_010'},
             'mobs': ['snow_owl']},
            {'id': 'fh_iom_050',
@@ -371,9 +354,9 @@ AREA = {'id': 'frost_hollow',
             'mobs': ['rime_adder']},
            {'id': 'fh_tunnel',
             'title': 'Snow Tunnel',
-            'desc': 'A tunnel through packed snow leads away from the floor, its walls '
-                    'carved with claw marks. Snow voles have nibbled small side '
-                    'passages, none of them worth following.',
+            'desc': 'A tunnel through packed snow leads away from the floor, its walls carved with '
+                    'claw marks. Snow voles have nibbled small side passages, none of them worth '
+                    'following.',
             'exits': {'northeast': 'fh_iom_009', 'south': 'fh_iom_015'},
             'mobs': ['snow_vole']},
            {'id': 'fh_iom_040',
@@ -383,78 +366,98 @@ AREA = {'id': 'frost_hollow',
             'mobs': ['frost_fox']},
            {'id': 'fh_lake',
             'title': 'Frozen Lake Cave',
-            'desc': 'The tunnel opens onto an underground lake frozen to a depth of '
-                    'several metres, smooth as polished glass. A rime adder sleeps at '
-                    'the edge, curled around a stone.',
+            'desc': 'The tunnel opens onto an underground lake frozen to a depth of several '
+                    'metres, smooth as polished glass. Shapes are frozen beneath the surface, fish '
+                    'and branches and something larger that might be a boat. The ice creaks softly '
+                    'underfoot, a sound like an old house settling, and the cold here has a '
+                    'patient, watchful quality.',
             'exits': {'east': 'fh_iom_002', 'west': 'fh_crystals'},
             'mobs': ['rime_adder', 'icicle_sprite']},
            {'id': 'fh_iom_062',
             'title': 'Deep Southwest Snow Path',
-            'desc': 'The snow deepens toward the southwest, drifting against dark '
-                    'rocks. A feather frozen into the ice trembles in the wind.',
+            'desc': 'The snow deepens toward the southwest, drifting against dark rocks. A feather '
+                    'frozen into the ice trembles in the wind.',
             'exits': {'north': 'fh_grotto', 'south': 'fh_iom_066'},
             'mobs': ['frost_fox']},
            {'id': 'fh_shrine',
             'title': 'Frost Shrine',
-            'desc': 'A small shrine carved into the south wall holds a bowl of frozen '
-                    "offerings: berries, a coin, a child's wooden fox. Hoarfrost wisps "
-                    'hover over it, glowing faintly blue.',
+            'desc': 'A small shrine carved into the south wall holds a bowl of frozen offerings: '
+                    "berries, a coin, a child's wooden fox. Hoarfrost wisps hover over it, glowing "
+                    'faintly blue.',
             'exits': {'northeast': 'fh_iom_050',
                       'northwest': 'fh_nest',
-                      'south': 'fh_iom_061'},
+                      'south': 'fh_iom_061',
+                      'west': 'fh_ice_reliquary'},
             'mobs': ['hoarfrost_wisp']},
            {'id': 'fh_iom_009',
             'title': 'Frozen Drift Path Path',
-            'desc': 'A frozen path winds between drifts of blue-white snow. A pine '
-                    'cone lies on the snow, furred with frost.',
+            'desc': 'A frozen path winds between drifts of blue-white snow. A pine cone lies on '
+                    'the snow, furred with frost.',
             'exits': {'northeast': 'fh_den2', 'southwest': 'fh_tunnel'},
             'mobs': ['snow_owl']},
            {'id': 'fh_iom_044',
             'title': 'Frosted Boulders Path',
-            'desc': 'Frost-covered boulders sit in the snow like sleeping animals. A '
-                    'feather frozen into the ice trembles in the wind.',
+            'desc': 'Frost-covered boulders sit in the snow like sleeping animals. A feather '
+                    'frozen into the ice trembles in the wind.',
             'exits': {'northwest': 'fh_iom_040', 'southeast': 'fh_nest'},
             'mobs': ['hoarfrost_wisp']},
            {'id': 'fh_crystals',
             'title': 'Crystal Hollow',
-            'desc': 'Frost crystals grow across this hollow in feathery fans, some as '
-                    'wide as a dinner plate. They chime when the wind finds its way '
-                    'down, a thin music that sets teeth on edge.',
-            'exits': {'east': 'fh_lake', 'southwest': 'fh_den2'},
+            'desc': 'Frost crystals grow across this hollow in feathery fans, some as wide as a '
+                    'dinner plate. They chime when the wind finds its way down, a thin music that '
+                    'sets teeth on edge.',
+            'exits': {'east': 'fh_lake', 'southwest': 'fh_den2', 'north': 'fh_fox_cache'},
             'mobs': ['hoarfrost_wisp', 'glacier_moth']},
            {'id': 'fh_iom_066',
             'title': 'Rocky Snow Trail Path',
-            'desc': 'A narrow trail winds between snow-covered rocks and bent pines. A '
-                    'feather frozen into the ice trembles in the wind.',
+            'desc': 'A narrow trail winds between snow-covered rocks and bent pines. A feather '
+                    'frozen into the ice trembles in the wind.',
             'exits': {'north': 'fh_iom_062', 'west': 'fh_iom_065'},
             'mobs': ['hoarfrost_wisp']},
            {'id': 'fh_nest',
             'title': 'Owl Nest Hollow',
-            'desc': 'A hollow in the eastern wall is heaped with sticks, feathers, and '
-                    'the remains of many unfortunate voles. A snowy owl guards it with '
-                    'a stare that could freeze soup.',
+            'desc': 'A hollow in the eastern wall is heaped with sticks, feathers, and the remains '
+                    'of many unfortunate voles. A snowy owl guards it with a stare that could '
+                    'freeze soup.',
             'exits': {'northwest': 'fh_iom_044', 'southeast': 'fh_shrine'},
             'mobs': ['snow_owl', 'snow_owl']},
            {'id': 'fh_iom_061',
             'title': 'Biting Cold Hollow Path',
-            'desc': 'The cold bites harder here, and your breath hangs in the air. A '
-                    'feather frozen into the ice trembles in the wind.',
+            'desc': 'The cold bites harder here, and your breath hangs in the air. A feather '
+                    'frozen into the ice trembles in the wind.',
             'exits': {'north': 'fh_shrine', 'south': 'fh_iom_065'},
             'mobs': ['frost_fox']},
            {'id': 'fh_den2',
             'title': 'Deep Cub Hollow',
-            'desc': 'Below the slide, a hollow in the ice is lined with pine boughs '
-                    'and shed white fur. Glacier cubs nap here when the den above '
-                    'grows too busy.',
+            'desc': 'Below the slide, a hollow in the ice is lined with pine boughs and shed white '
+                    'fur. Glacier cubs nap here when the den above grows too busy.',
             'exits': {'northeast': 'fh_crystals', 'southwest': 'fh_iom_009'},
             'mobs': ['glacier_cub', 'frost_fox']},
            {'id': 'fh_iom_065',
             'title': 'Ice-Sheeted Rocks Path',
-            'desc': 'Ice coats the rocks in thick sheets, blue and smooth. A feather '
-                    'frozen into the ice trembles in the wind.',
+            'desc': 'Ice coats the rocks in thick sheets, blue and smooth. A feather frozen into '
+                    'the ice trembles in the wind.',
             'exits': {'east': 'fh_iom_066', 'north': 'fh_iom_061'},
-            'mobs': ['rime_adder']}]}
-
+            'mobs': ['rime_adder']},
+           {'id': 'fh_ice_reliquary',
+            'title': 'Ice Reliquary',
+            'desc': 'A narrow cleft behind the frost shrine opens into a chamber of clear blue '
+                    'ice, where the cold has kept everything exactly as it was left. Offerings lie '
+                    'frozen in the walls: a carved bone flute, a string of amber beads, and a '
+                    'silver circlet resting on a shelf of ice as if waiting for a head that never '
+                    'came back. The air is perfectly still, and every sound you make seems to be '
+                    'politely remembered.',
+            'exits': {'east': 'fh_shrine'},
+            'mobs': ['hoarfrost_wisp']},
+           {'id': 'fh_fox_cache',
+            'title': 'Frost Fox Cache',
+            'desc': "A burrow beneath a fallen pine opens into the frost foxes' winter cache. "
+                    'Frozen hares hang from roots in the ceiling, neatly stored, and among them '
+                    'the foxes have stashed shinier things stolen from travelers: a brass compass, '
+                    'a pair of silver buckles and a mitten with a coin sewn into the lining. The '
+                    'smell suggests the owners are not far away, and not pleased.',
+            'exits': {'south': 'fh_crystals'},
+            'mobs': ['frost_fox']}]}
 MOBS = {'rime_hare': {'key': 'rime hare',
                'short': 'rime hare',
                'aliases': ['hare', 'rime', 'rabbit'],

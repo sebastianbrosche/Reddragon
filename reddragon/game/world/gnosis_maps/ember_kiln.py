@@ -16,8 +16,8 @@ AREA = {'id': 'ember_kiln',
  'entry': 'ek_yard',
  'rooms': [{'id': 'ek_yard',
             'title': 'Brickyard Gate',
-            'desc': 'Heat waves shimmer over stacked red bricks and a cold iron signal '
-                    'brazier. Return portal here (|wportal|n).',
+            'desc': 'Heat waves shimmer over stacked red bricks and a cold iron signal brazier. '
+                    'Return portal here (|wportal|n).',
             'exits': {'south': 'ek_iom_010'},
             'mobs': ['ash_beetle']},
            {'id': 'ek_iom_010',
@@ -30,8 +30,8 @@ AREA = {'id': 'ember_kiln',
             'mobs': ['kiln_rat', 'ash_beetle']},
            {'id': 'ek_ash',
             'title': 'Ash Heap',
-            'desc': 'Warm grey cinders crunch underfoot beside a second unlit brazier '
-                    'and glowing salamanders.',
+            'desc': 'Warm grey cinders crunch underfoot beside a second unlit brazier and glowing '
+                    'salamanders.',
             'exits': {'west': 'ek_iom_010'},
             'mobs': ['cinder_newt', 'ash_beetle']},
            {'id': 'ek_iom_016',
@@ -41,27 +41,25 @@ AREA = {'id': 'ember_kiln',
             'mobs': ['kiln_rat', 'ash_beetle']},
            {'id': 'ek_flue',
             'title': 'Chimney Flue',
-            'desc': 'Blackened brick arches channel dry kiln heat past a third cold '
-                    'brazier and cackling soot imps.',
+            'desc': 'Blackened brick arches channel dry kiln heat past a third cold brazier and '
+                    'cackling soot imps.',
             'exits': {'east': 'ek_iom_010'},
             'mobs': ['soot_imp']},
            {'id': 'ek_iom_021',
             'title': 'Baked Clay Ground',
-            'desc': 'The ground here is churned clay, baked hard in some places and '
-                    'sticky in others.',
+            'desc': 'The ground here is churned clay, baked hard in some places and sticky in '
+                    'others.',
             'exits': {'east': 'ek_iom_022', 'north': 'ek_iom_016'},
             'mobs': ['ash_beetle', 'clinker_crab']},
            {'id': 'ek_iom_022',
             'title': 'Steaming Clay Pit',
             'desc': 'A clay pit holds a pool of rusty water, steaming faintly.',
-            'exits': {'down': 'ek_hearth',
-                      'southeast': 'ek_iom_202',
-                      'west': 'ek_iom_021'},
+            'exits': {'down': 'ek_hearth', 'southeast': 'ek_iom_202', 'west': 'ek_iom_021'},
             'mobs': ['ash_beetle', 'kiln_rat']},
            {'id': 'ek_hearth',
             'title': 'Kiln Heart',
-            'desc': 'The domed brick furnace still radiates fierce warmth, waking '
-                    'stacks of glowing kiln sparks.',
+            'desc': 'The domed brick furnace still radiates fierce warmth, waking stacks of '
+                    'glowing kiln sparks.',
             'exits': {'down': 'ek_clay', 'up': 'ek_iom_022', 'west': 'ek_iom_027'},
             'mobs': ['kiln_elemental', 'cinder_newt']},
            {'id': 'ek_iom_202',
@@ -74,10 +72,9 @@ AREA = {'id': 'ember_kiln',
             'mobs': ['ash_beetle', 'cinder_newt']},
            {'id': 'ek_clay',
             'title': 'Clay Pit',
-            'desc': 'A shallow pit of wet red clay lies west of the gate, pocked with '
-                    'boot prints and the neat holes of digging beetles. A wooden '
-                    'paddle stands upright in the mud, left by someone who meant to '
-                    'come right back.',
+            'desc': 'A shallow pit of wet red clay lies west of the gate, pocked with boot prints '
+                    'and the neat holes of digging beetles. A wooden paddle stands upright in the '
+                    'mud, left by someone who meant to come right back.',
             'exits': {'southwest': 'ek_shed', 'up': 'ek_hearth', 'west': 'ek_iom_029'},
             'mobs': ['ash_beetle']},
            {'id': 'ek_iom_027',
@@ -92,37 +89,32 @@ AREA = {'id': 'ember_kiln',
             'mobs': ['ash_beetle', 'clinker_crab']},
            {'id': 'ek_pug',
             'title': 'Pug Mill',
-            'desc': 'A circular mill where an ox once walked in rings to knead clay '
-                    'now turns slowly on its own, groaning at every quarter turn. '
-                    'Nobody has hitched an ox here in years, which raises questions '
-                    'the mill declines to answer.',
+            'desc': 'A circular mill where an ox once walked in rings to knead clay now turns '
+                    'slowly on its own, groaning at every quarter turn. Nobody has hitched an ox '
+                    'here in years, which raises questions the mill declines to answer.',
             'exits': {'east': 'ek_iom_024', 'southwest': 'ek_iom_202'},
             'mobs': ['clinker_crab']},
            {'id': 'ek_iom_030',
             'title': 'Iron Grate Floor',
-            'desc': 'Iron grates sit over a bed of embers, ticking as they cool and '
-                    'heat again.',
+            'desc': 'Iron grates sit over a bed of embers, ticking as they cool and heat again.',
             'exits': {'north': 'ek_iom_202'},
             'mobs': ['cinder_newt', 'brick_golem']},
            {'id': 'ek_shed',
             'title': 'Drying Shed',
-            'desc': 'Long open-sided sheds hold racks of pale unfired bricks, stacked '
-                    'with obsessive care. Kiln rats nest in the lower shelves and chew '
-                    'the corners off anything they can reach.',
-            'exits': {'east': 'ek_racks',
-                      'northeast': 'ek_clay',
-                      'south': 'ek_iom_033'},
+            'desc': 'Long open-sided sheds hold racks of pale unfired bricks, stacked with '
+                    'obsessive care. Kiln rats nest in the lower shelves and chew the corners off '
+                    'anything they can reach.',
+            'exits': {'east': 'ek_racks', 'northeast': 'ek_clay', 'south': 'ek_iom_033'},
             'mobs': ['kiln_rat', 'kiln_rat']},
            {'id': 'ek_iom_029',
             'title': 'Sparking Firebox',
-            'desc': 'Soot coats the walls of the firebox, and sparks drift up from the '
-                    'coals.',
+            'desc': 'Soot coats the walls of the firebox, and sparks drift up from the coals.',
             'exits': {'east': 'ek_clay', 'north': 'ek_iom_027'},
             'mobs': ['brick_golem', 'coal_wisp']},
            {'id': 'ek_iom_024',
             'title': 'Clay Pit Yard Walk',
-            'desc': 'Pits of grey clay surround a yard of cracked, baked earth. A '
-                    'wooden shovel stands upright in the clay.',
+            'desc': 'Pits of grey clay surround a yard of cracked, baked earth. A wooden shovel '
+                    'stands upright in the clay.',
             'exits': {'east': 'ek_dome',
                       'north': 'ek_iom_017',
                       'south': 'ek_iom_028',
@@ -130,22 +122,22 @@ AREA = {'id': 'ember_kiln',
             'mobs': ['clinker_crab', 'kiln_rat']},
            {'id': 'ek_racks',
             'title': 'Brick Racks',
-            'desc': 'Rows of drying racks stretch north of the ash heap, their bricks '
-                    'baked pink by the heat drifting from the kilns. Ember wasps drone '
-                    'between the slats, building nests of chewed clay and spite.',
+            'desc': 'Rows of drying racks stretch north of the ash heap, their bricks baked pink '
+                    'by the heat drifting from the kilns. Ember wasps drone between the slats, '
+                    'building nests of chewed clay and spite.',
             'exits': {'west': 'ek_shed'},
             'mobs': ['ember_wasp', 'ember_wasp']},
            {'id': 'ek_iom_033',
             'title': 'Coal Heap Room',
-            'desc': 'A heap of coal sits beside the firebox, gleaming dully in the red '
-                    'light.',
+            'desc': 'A heap of coal sits beside the firebox, gleaming dully in the red light.',
             'exits': {'north': 'ek_shed', 'southwest': 'ek_iom_034'},
             'mobs': ['coal_wisp', 'brick_golem']},
            {'id': 'ek_dome',
             'title': 'Domed Kiln Chamber',
-            'desc': 'A second kiln dome rises behind the racks, its arched doorway '
-                    'breathing slow waves of heat. Inside, bricks glow a dull cherry '
-                    'red, and something made of bricks is watching from the back wall.',
+            'desc': 'A domed kiln chamber rises overhead, its brick crown blackened by centuries '
+                    'of firing. Heat still radiates from the walls, and the air shimmers above the '
+                    'floor grates. Passages leave the dome at odd angles, bending around collapsed '
+                    'arches and brick stacks, past coal heaps nobody bothered to stack.',
             'exits': {'east': 'ek_vent',
                       'north': 'ek_iom_019',
                       'northwest': 'ek_drying',
@@ -153,22 +145,21 @@ AREA = {'id': 'ember_kiln',
             'mobs': ['kiln_elemental', 'cinder_newt']},
            {'id': 'ek_iom_017',
             'title': 'Clay Mould Stacks Walk',
-            'desc': 'Wooden clay moulds lie stacked beside a pit of wet grey mud. A '
-                    'wooden shovel stands upright in the clay.',
+            'desc': 'Wooden clay moulds lie stacked beside a pit of wet grey mud. A wooden shovel '
+                    'stands upright in the clay.',
             'exits': {'north': 'ek_iom_015', 'south': 'ek_iom_024'},
             'mobs': ['ash_beetle', 'ash_beetle']},
            {'id': 'ek_iom_034',
             'title': 'Glowing Firebox Walk',
-            'desc': 'The firebox floor is covered in glowing coals and grey ash. A '
-                    'coal shovel lies half buried in ash.',
+            'desc': 'The firebox floor is covered in glowing coals and grey ash. A coal shovel '
+                    'lies half buried in ash.',
             'exits': {'down': 'ek_iom_035', 'northeast': 'ek_iom_033'},
             'mobs': ['coal_wisp', 'brick_golem']},
            {'id': 'ek_vent',
             'title': 'Ventilation Court',
-            'desc': 'A small brick courtyard channels hot air between the kiln domes '
-                    'through grated vents set in the floor. The grates tick as they '
-                    'cool and warm, and soot imps like to sit on them for reasons of '
-                    'comfort.',
+            'desc': 'A small brick courtyard channels hot air between the kiln domes through '
+                    'grated vents set in the floor. The grates tick as they cool and warm, and '
+                    'soot imps like to sit on them for reasons of comfort.',
             'exits': {'west': 'ek_dome'},
             'mobs': ['soot_imp']},
            {'id': 'ek_iom_019',
@@ -181,9 +172,9 @@ AREA = {'id': 'ember_kiln',
             'mobs': ['kiln_elemental', 'soot_imp']},
            {'id': 'ek_drying',
             'title': 'Drying Yard',
-            'desc': 'East of the flue, finished bricks stand in tall herringbone '
-                    'stacks ready for carts that stopped coming. Weeds grow between '
-                    'the stacks, scorched brown at the tips.',
+            'desc': 'East of the flue, finished bricks stand in tall herringbone stacks ready for '
+                    'carts that stopped coming. Weeds grow between the stacks, scorched brown at '
+                    'the tips.',
             'exits': {'east': 'ek_iom_019',
                       'north': 'ek_chimney',
                       'northeast': 'ek_mould',
@@ -191,8 +182,8 @@ AREA = {'id': 'ember_kiln',
             'mobs': ['kiln_rat']},
            {'id': 'ek_iom_015',
             'title': 'Baked Clay Ground Walk',
-            'desc': 'The ground here is churned clay, baked hard in some places and '
-                    'sticky in others. A wooden shovel stands upright in the clay.',
+            'desc': 'The ground here is churned clay, baked hard in some places and sticky in '
+                    'others. A wooden shovel stands upright in the clay.',
             'exits': {'south': 'ek_iom_017'},
             'mobs': ['kiln_rat', 'kiln_rat']},
            {'id': 'ek_iom_035',
@@ -202,9 +193,9 @@ AREA = {'id': 'ember_kiln',
             'mobs': ['kiln_rat', 'cinder_newt']},
            {'id': 'ek_mould',
             'title': 'Moulding Bench',
-            'desc': 'A long bench holds wooden brick moulds, a wire cutter, and a '
-                    'bucket of sand gone hard as stone. Every mould is stamped with '
-                    'the same small flame, the mark of the brickyard.',
+            'desc': 'A long bench holds wooden brick moulds, a wire cutter, and a bucket of sand '
+                    'gone hard as stone. Every mould is stamped with the same small flame, the '
+                    'mark of the brickyard.',
             'exits': {'northeast': 'ek_iom_007',
                       'northwest': 'ek_stack',
                       'south': 'ek_iom_019',
@@ -213,17 +204,14 @@ AREA = {'id': 'ember_kiln',
             'mobs': ['ash_beetle', 'clinker_crab']},
            {'id': 'ek_iom_012',
             'title': 'Glowing Brick Hall',
-            'desc': 'Brick walls glow faintly with heat, and the air shimmers above '
-                    'the floor.',
-            'exits': {'east': 'ek_chimney',
-                      'northeast': 'ek_stack',
-                      'southeast': 'ek_iom_019'},
+            'desc': 'Brick walls glow faintly with heat, and the air shimmers above the floor.',
+            'exits': {'east': 'ek_chimney', 'northeast': 'ek_stack', 'southeast': 'ek_iom_019'},
             'mobs': ['brick_golem', 'cinder_newt']},
            {'id': 'ek_chimney',
             'title': 'Ash Chimney',
-            'desc': 'A brick chimney climbs above the ash heap, its inner walls furred '
-                    'with black soot thick as felt. Flue bats hang in the dark '
-                    'overhead, wrapped in their wings like small burnt umbrellas.',
+            'desc': 'A brick chimney climbs above the ash heap, its inner walls furred with black '
+                    'soot thick as felt. Flue bats hang in the dark overhead, wrapped in their '
+                    'wings like small burnt umbrellas.',
             'exits': {'east': 'ek_mould',
                       'north': 'ek_stack',
                       'south': 'ek_drying',
@@ -241,12 +229,9 @@ AREA = {'id': 'ember_kiln',
             'mobs': ['soot_imp', 'brick_golem']},
            {'id': 'ek_stack',
             'title': 'West Chimney Stack',
-            'desc': 'The western stack leans a little, cracked by years of uneven '
-                    'firing. Warm draughts whistle through the cracks, carrying sparks '
-                    'up into the grey sky.',
-            'exits': {'south': 'ek_chimney',
-                      'southeast': 'ek_mould',
-                      'southwest': 'ek_iom_012'},
+            'desc': 'The western stack leans a little, cracked by years of uneven firing. Warm '
+                    'draughts whistle through the cracks, carrying sparks up into the grey sky.',
+            'exits': {'south': 'ek_chimney', 'southeast': 'ek_mould', 'southwest': 'ek_iom_012'},
             'mobs': ['flue_bat']},
            {'id': 'ek_iom_037',
             'title': 'Clinker Heaps',
@@ -260,13 +245,11 @@ AREA = {'id': 'ember_kiln',
             'mobs': ['soot_imp', 'soot_imp']},
            {'id': 'ek_crown',
             'title': 'Kiln Crown',
-            'desc': 'The rounded crown of the main kiln is ringed with small vent '
-                    'holes, each one puffing smoke in turn. From here the whole '
-                    'brickyard spreads out below, red brick and grey ash in tidy '
-                    'squares.',
-            'exits': {'northeast': 'ek_iom_037',
-                      'southwest': 'ek_rook',
-                      'west': 'ek_iom_038'},
+            'desc': 'The crown of the kiln is open to the sky, a ring of scorched brick where the '
+                    'chimney once rose. The brickyard spreads out below in crooked yards and '
+                    'leaning stacks, paths bending between coal heaps and slag tunnels, and smoke '
+                    'drifting from cracks that nobody has sealed.',
+            'exits': {'northeast': 'ek_iom_037', 'southwest': 'ek_rook', 'west': 'ek_iom_038'},
             'mobs': ['ember_wasp', 'soot_imp']},
            {'id': 'ek_iom_020',
             'title': 'Smoky Flue',
@@ -275,9 +258,9 @@ AREA = {'id': 'ember_kiln',
             'mobs': ['soot_imp', 'flue_bat']},
            {'id': 'ek_rook',
             'title': 'Chimney Rookery',
-            'desc': 'The eastern chimney top has been claimed by soot-black birds that '
-                    'nest in the warm brickwork. They croak at anyone who climbs up, '
-                    'less from fear than from professional irritation.',
+            'desc': 'The eastern chimney top has been claimed by soot-black birds that nest in the '
+                    'warm brickwork. They croak at anyone who climbs up, less from fear than from '
+                    'professional irritation.',
             'exits': {'northeast': 'ek_crown',
                       'south': 'ek_iom_043',
                       'southwest': 'ek_stoke',
@@ -295,26 +278,26 @@ AREA = {'id': 'ember_kiln',
             'mobs': ['cinder_newt', 'kiln_rat']},
            {'id': 'ek_stoke',
             'title': 'Stoking Passage',
-            'desc': 'A low brick passage runs beneath the yard to the fire mouths, its '
-                    'floor black with spilled coal. Iron fire doors line the walls, '
-                    'most of them shut, one of them rattling.',
-            'exits': {'northeast': 'ek_rook',
-                      'south': 'ek_gallery',
-                      'southeast': 'ek_iom_047'},
+            'desc': 'A low brick passage runs beneath the yard to the fire mouths, its floor black '
+                    'with spilled coal. Iron fire doors line the walls, most of them shut, one of '
+                    'them rattling.',
+            'exits': {'northeast': 'ek_rook', 'south': 'ek_gallery', 'southeast': 'ek_iom_047'},
             'mobs': ['kiln_rat', 'ash_beetle']},
            {'id': 'ek_iom_040',
             'title': 'Cinder Path Walk',
-            'desc': 'Cinder paths wind between heaps of ash and broken brick. A '
-                    'scorched brick stamp lies in the cinders.',
+            'desc': 'Cinder paths wind between heaps of ash and broken brick. A scorched brick '
+                    'stamp lies in the cinders.',
             'exits': {'east': 'ek_rook'},
             'mobs': ['cinder_newt', 'ash_beetle']},
            {'id': 'ek_gallery',
             'title': 'Coal Gallery',
-            'desc': 'Bins of dusty coal line this gallery, and a coal shovel leans '
-                    'against the wall with its handle burned through. Clinker crabs '
-                    'scuttle over the heaps, their shells clicking like dropped '
-                    'crockery.',
-            'exits': {'north': 'ek_stoke', 'south': 'ek_iom_052', 'west': 'ek_arch'},
+            'desc': 'Bins of dusty coal line this gallery, and a coal shovel leans against the '
+                    'wall with its handle burned through. Clinker crabs scuttle over the heaps, '
+                    'their shells clicking like dropped crockery.',
+            'exits': {'north': 'ek_stoke',
+                      'south': 'ek_iom_052',
+                      'west': 'ek_arch',
+                      'southwest': 'ek_store'},
             'mobs': ['clinker_crab', 'clinker_crab']},
            {'id': 'ek_iom_047',
             'title': 'Ash Drift Yard',
@@ -324,30 +307,29 @@ AREA = {'id': 'ember_kiln',
            {'id': 'ek_iom_052',
             'title': 'Drying Brick Racks',
             'desc': 'Rows of drying bricks stand on wooden racks, dusted with ash.',
-            'exits': {'north': 'ek_gallery', 'south': 'ek_iom_058', 'west': 'ek_store'},
+            'exits': {'north': 'ek_gallery',
+                      'south': 'ek_iom_058',
+                      'northwest': 'ek_arch',
+                      'southwest': 'ek_slagw'},
             'mobs': ['coal_wisp', 'kiln_rat']},
            {'id': 'ek_arch',
             'title': 'Fire Arch',
-            'desc': 'A broad brick arch frames the mouth of the main firebox, its '
-                    'keystone cracked from decades of heat. The glow beyond paints '
-                    'everything in shades of orange and regret.',
-            'exits': {'east': 'ek_gallery', 'south': 'ek_store', 'west': 'ek_iom_044'},
+            'desc': 'A broad brick arch frames the mouth of the main firebox, its keystone cracked '
+                    'from decades of heat. The glow beyond paints everything in shades of orange '
+                    'and regret.',
+            'exits': {'east': 'ek_gallery', 'west': 'ek_iom_044', 'southeast': 'ek_iom_052'},
             'mobs': ['cinder_newt', 'kiln_elemental']},
            {'id': 'ek_iom_058',
             'title': 'Smoky Brickyard',
             'desc': 'The brickyard stretches out under a haze of smoke.',
-            'exits': {'north': 'ek_iom_052', 'south': 'ek_iom_065', 'west': 'ek_slagw'},
+            'exits': {'north': 'ek_iom_052', 'south': 'ek_iom_065', 'northwest': 'ek_store'},
             'mobs': ['ash_beetle', 'clinker_crab']},
            {'id': 'ek_store',
             'title': 'Brick Store',
-            'desc': "A cool underground store holds the brickyard's finest glazed "
-                    'bricks, wrapped in straw and stacked to the ceiling. Kiln rats '
-                    'have shredded the straw into bedding, which is the most use '
-                    'anyone has made of it lately.',
-            'exits': {'east': 'ek_iom_052',
-                      'north': 'ek_arch',
-                      'south': 'ek_slagw',
-                      'west': 'ek_iom_050'},
+            'desc': "A cool underground store holds the brickyard's finest glazed bricks, wrapped "
+                    'in straw and stacked to the ceiling. Kiln rats have shredded the straw into '
+                    'bedding, which is the most use anyone has made of it lately.',
+            'exits': {'west': 'ek_iom_050', 'northeast': 'ek_gallery', 'southeast': 'ek_iom_058'},
             'mobs': ['kiln_rat']},
            {'id': 'ek_iom_044',
             'title': 'Leaning Brick Stacks',
@@ -356,150 +338,152 @@ AREA = {'id': 'ember_kiln',
             'mobs': ['clinker_crab', 'coal_wisp']},
            {'id': 'ek_iom_065',
             'title': 'Broken Brick Cart',
-            'desc': 'A cart with broken wheels sits in the ash, loaded with bricks '
-                    'nobody collected.',
-            'exits': {'north': 'ek_iom_058',
-                      'southeast': 'ek_cinder',
-                      'west': 'ek_iom_064'},
+            'desc': 'A cart with broken wheels sits in the ash, loaded with bricks nobody '
+                    'collected.',
+            'exits': {'north': 'ek_iom_058', 'southeast': 'ek_cinder', 'west': 'ek_iom_064'},
             'mobs': ['kiln_rat']},
            {'id': 'ek_slagw',
             'title': 'Slag Tunnel',
-            'desc': 'A tunnel cut through hardened slag runs under the pug mill, its '
-                    'walls glossy and sharp-edged. Heat rises from below, and the air '
-                    'tastes faintly of iron.',
-            'exits': {'east': 'ek_iom_058', 'north': 'ek_store', 'south': 'ek_iom_064'},
+            'desc': 'A tunnel cut through hardened slag runs under the pug mill, its walls glossy '
+                    'and sharp-edged. Heat rises from below, and the air tastes faintly of iron.',
+            'exits': {'northeast': 'ek_iom_052',
+                      'northwest': 'ek_iom_050',
+                      'southwest': 'ek_iom_056'},
             'mobs': ['clinker_crab', 'ash_beetle']},
            {'id': 'ek_iom_050',
             'title': 'Warm Ash Yard',
             'desc': 'The ash here is warm, and faint embers glow beneath the surface.',
             'exits': {'east': 'ek_store',
                       'north': 'ek_iom_044',
-                      'south': 'ek_iom_056',
-                      'west': 'ek_firebox'},
+                      'west': 'ek_firebox',
+                      'southeast': 'ek_slagw'},
             'mobs': ['clinker_crab']},
            {'id': 'ek_cinder',
             'title': 'Cinder Pit',
-            'desc': 'Beneath the ash heap, a pit of hot cinders glows faintly red '
-                    'under a crust of grey. Cinder newts bask here in numbers, warming '
-                    'themselves like lizards on a summer wall.',
+            'desc': 'Beneath the ash heap, a pit of hot cinders glows faintly red under a crust of '
+                    'grey. Cinder newts bask here in numbers, warming themselves like lizards on a '
+                    'summer wall.',
             'exits': {'northwest': 'ek_iom_065', 'south': 'ek_iom_069'},
             'mobs': ['cinder_newt', 'cinder_newt', 'ash_beetle']},
            {'id': 'ek_iom_064',
             'title': 'Sooty Walled Yard',
             'desc': 'Soot-stained walls surround a yard of ash and cinders.',
-            'exits': {'east': 'ek_iom_065', 'north': 'ek_slagw', 'west': 'ek_coal'},
+            'exits': {'east': 'ek_iom_065', 'southwest': 'ek_coal'},
             'mobs': ['kiln_rat']},
            {'id': 'ek_iom_056',
             'title': 'Ash Drift Yard Walk',
-            'desc': 'Ash lies in drifts across the yard, soft and grey as dirty snow. '
-                    'A soot-black bucket sits beside a heap of ash.',
-            'exits': {'north': 'ek_iom_050', 'south': 'ek_coal', 'west': 'ek_iom_055'},
+            'desc': 'Ash lies in drifts across the yard, soft and grey as dirty snow. A soot-black '
+                    'bucket sits beside a heap of ash.',
+            'exits': {'west': 'ek_iom_055',
+                      'northwest': 'ek_firebox',
+                      'northeast': 'ek_slagw',
+                      'southwest': 'ek_tunnel'},
             'mobs': ['ash_beetle']},
            {'id': 'ek_firebox',
             'title': 'Firebox Floor',
-            'desc': 'The floor beneath the kiln heart is a bed of glowing coals raked '
-                    'into ridges by a long iron hoe. A brick golem stands beside the '
-                    'hoe, tending a fire nobody ordered.',
-            'exits': {'east': 'ek_iom_050',
-                      'south': 'ek_iom_055',
-                      'west': 'ek_iom_048'},
+            'desc': 'The floor beneath the kiln heart is a bed of glowing coals raked into ridges '
+                    'by a long iron hoe. A brick golem stands beside the hoe, tending a fire '
+                    'nobody ordered.',
+            'exits': {'east': 'ek_iom_050', 'west': 'ek_iom_048', 'southeast': 'ek_iom_056'},
             'mobs': ['brick_golem', 'cinder_newt']},
            {'id': 'ek_iom_069',
             'title': 'Drying Brick Racks Walk',
-            'desc': 'Rows of drying bricks stand on wooden racks, dusted with ash. A '
-                    'soot-black bucket sits beside a heap of ash.',
+            'desc': 'Rows of drying bricks stand on wooden racks, dusted with ash. A soot-black '
+                    'bucket sits beside a heap of ash.',
             'exits': {'north': 'ek_cinder', 'southeast': 'ek_cellar'},
             'mobs': ['coal_wisp']},
            {'id': 'ek_coal',
             'title': 'Coal Bunker',
-            'desc': "A deep bunker holds the last of the brickyard's coal, enough to "
-                    'fire the kilns for a season or two. Soot imps have drawn rude '
-                    'pictures on the walls with lumps of it.',
-            'exits': {'east': 'ek_iom_064',
-                      'north': 'ek_iom_056',
-                      'south': 'ek_iom_067',
-                      'west': 'ek_tunnel'},
+            'desc': "A deep bunker holds the last of the brickyard's coal, enough to fire the "
+                    'kilns for a season or two. Soot imps have drawn rude pictures on the walls '
+                    'with lumps of it.',
+            'exits': {'south': 'ek_iom_067', 'northeast': 'ek_iom_064', 'northwest': 'ek_iom_055'},
             'mobs': ['soot_imp', 'kiln_rat']},
            {'id': 'ek_iom_055',
             'title': 'Smoky Brickyard Walk',
-            'desc': 'The brickyard stretches out under a haze of smoke. A soot-black '
-                    'bucket sits beside a heap of ash.',
-            'exits': {'east': 'ek_iom_056',
-                      'north': 'ek_firebox',
-                      'south': 'ek_tunnel',
-                      'west': 'ek_iom_054'},
+            'desc': 'The brickyard stretches out under a haze of smoke. A soot-black bucket sits '
+                    'beside a heap of ash.',
+            'exits': {'east': 'ek_iom_056', 'west': 'ek_iom_054', 'southeast': 'ek_coal'},
             'mobs': ['kiln_rat']},
            {'id': 'ek_iom_048',
             'title': 'Leaning Brick Stacks Walk',
-            'desc': 'Broken brick stacks lean against each other like tired drunks. A '
-                    'soot-black bucket sits beside a heap of ash.',
+            'desc': 'Broken brick stacks lean against each other like tired drunks. A soot-black '
+                    'bucket sits beside a heap of ash.',
             'exits': {'east': 'ek_firebox', 'south': 'ek_iom_054'},
             'mobs': ['coal_wisp']},
            {'id': 'ek_cellar',
             'title': 'Ash Cellar',
-            'desc': 'Barrels of fine ash fill this cellar, saved for glazing and soap, '
-                    'though the labels have long since burned away. A coal wisp drifts '
-                    'between the barrels, lighting them from within.',
+            'desc': 'Barrels of fine ash fill this cellar, saved for glazing and soap, though the '
+                    'labels have long since burned away. A coal wisp drifts between the barrels, '
+                    'lighting them from within.',
             'exits': {'northwest': 'ek_iom_069'},
             'mobs': ['coal_wisp']},
            {'id': 'ek_iom_067',
             'title': 'Broken Brick Cart Walk',
-            'desc': 'A cart with broken wheels sits in the ash, loaded with bricks '
-                    'nobody collected. A soot-black bucket sits beside a heap of ash.',
-            'exits': {'north': 'ek_coal', 'west': 'ek_iom_066'},
+            'desc': 'A cart with broken wheels sits in the ash, loaded with bricks nobody '
+                    'collected. A soot-black bucket sits beside a heap of ash.',
+            'exits': {'north': 'ek_coal', 'west': 'ek_iom_066', 'northwest': 'ek_tunnel'},
             'mobs': ['clinker_crab']},
            {'id': 'ek_tunnel',
             'title': 'Flue Tunnel',
-            'desc': 'A soot-lined tunnel carries smoke from the lower fires toward the '
-                    'chimneys, and the ceiling is black as ink. Flue bats roost along '
-                    'the crown of the arch, squeaking softly.',
-            'exits': {'east': 'ek_coal',
-                      'north': 'ek_iom_055',
-                      'south': 'ek_iom_066',
-                      'west': 'ek_soot'},
+            'desc': 'A soot-lined tunnel carries smoke from the lower fires toward the chimneys, '
+                    'and the ceiling is black as ink. Flue bats roost along the crown of the arch, '
+                    'squeaking softly.',
+            'exits': {'south': 'ek_iom_066',
+                      'west': 'ek_soot',
+                      'northeast': 'ek_iom_056',
+                      'southeast': 'ek_iom_067'},
             'mobs': ['flue_bat', 'soot_imp']},
            {'id': 'ek_iom_054',
             'title': 'Warm Ash Yard Walk',
-            'desc': 'The ash here is warm, and faint embers glow beneath the surface. '
-                    'A soot-black bucket sits beside a heap of ash.',
-            'exits': {'east': 'ek_iom_055',
-                      'north': 'ek_iom_048',
-                      'south': 'ek_soot',
-                      'west': 'ek_iom_053'},
+            'desc': 'The ash here is warm, and faint embers glow beneath the surface. A soot-black '
+                    'bucket sits beside a heap of ash.',
+            'exits': {'east': 'ek_iom_055', 'north': 'ek_iom_048', 'west': 'ek_iom_053'},
             'mobs': ['ember_wasp']},
            {'id': 'ek_iom_066',
             'title': 'Sooty Walled Yard Walk',
-            'desc': 'Soot-stained walls surround a yard of ash and cinders. A '
-                    'soot-black bucket sits beside a heap of ash.',
-            'exits': {'east': 'ek_iom_067', 'north': 'ek_tunnel'},
+            'desc': 'Soot-stained walls surround a yard of ash and cinders. A soot-black bucket '
+                    'sits beside a heap of ash.',
+            'exits': {'east': 'ek_iom_067', 'north': 'ek_tunnel', 'northwest': 'ek_soot'},
             'mobs': ['ember_wasp']},
            {'id': 'ek_soot',
             'title': 'Soot Chamber',
-            'desc': 'A chamber beneath the domed kiln collects soot scraped from the '
-                    'flues, piled in soft black dunes. Footprints cross the dunes in '
-                    'every direction, none of them quite human.',
-            'exits': {'east': 'ek_tunnel', 'north': 'ek_iom_054', 'west': 'ek_ember'},
+            'desc': 'A chamber beneath the domed kiln collects soot scraped from the flues, piled '
+                    'in soft black dunes. Footprints cross the dunes in every direction, none of '
+                    'them quite human.',
+            'exits': {'east': 'ek_tunnel', 'west': 'ek_ember', 'southeast': 'ek_iom_066'},
             'mobs': ['soot_imp', 'coal_wisp']},
            {'id': 'ek_iom_053',
             'title': 'Ash Drift Yard Corner',
-            'desc': 'Ash lies in drifts across the yard, soft and grey as dirty snow. '
-                    'A trail of small clawed footprints crosses the ash.',
+            'desc': 'Ash lies in drifts across the yard, soft and grey as dirty snow. A trail of '
+                    'small clawed footprints crosses the ash.',
             'exits': {'east': 'ek_iom_054', 'south': 'ek_ember'},
             'mobs': ['kiln_rat']},
            {'id': 'ek_ember',
             'title': 'Ember Vault',
-            'desc': 'The eastern vault stores glowing embers banked in sand, kept '
-                    'alive so the kilns need never be lit from cold. Ember wasps '
-                    'circle the sand beds, drawn by the warmth.',
-            'exits': {'east': 'ek_soot', 'north': 'ek_iom_053', 'west': 'ek_iom_059'},
+            'desc': 'The eastern vault stores glowing embers banked in sand, kept alive so the '
+                    'kilns need never be lit from cold. Ember wasps circle the sand beds, drawn by '
+                    'the warmth.',
+            'exits': {'east': 'ek_soot',
+                      'north': 'ek_iom_053',
+                      'west': 'ek_iom_059',
+                      'south': 'ek_firebrick_vault'},
             'mobs': ['ember_wasp', 'brick_golem']},
            {'id': 'ek_iom_059',
             'title': 'Drying Brick Racks Corner',
-            'desc': 'Rows of drying bricks stand on wooden racks, dusted with ash. A '
-                    'trail of small clawed footprints crosses the ash.',
+            'desc': 'Rows of drying bricks stand on wooden racks, dusted with ash. A trail of '
+                    'small clawed footprints crosses the ash.',
             'exits': {'east': 'ek_ember'},
-            'mobs': ['kiln_rat']}]}
-
+            'mobs': ['kiln_rat']},
+           {'id': 'ek_firebrick_vault',
+            'title': 'Firebrick Vault',
+            'desc': 'A low vault behind the ember vault is lined with firebricks glazed blue by '
+                    'impossible heat. The kiln master stored his best work here: rows of tiles '
+                    'painted with flames, a set of crucibles, and a locked iron casket that has '
+                    "been baked shut. Someone has scratched KILN MASTER'S WAGES, DO NOT TOUCH on "
+                    'the lid, which has kept it safe from everyone except the curious.',
+            'exits': {'north': 'ek_ember'},
+            'mobs': ['ember_wasp']}]}
 MOBS = {'cinder_newt': {'key': 'cinder newt',
                  'short': 'cinder newt',
                  'aliases': ['newt', 'cinder', 'salamander'],

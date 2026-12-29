@@ -293,9 +293,9 @@ NEWBIE_QUESTS = {
         "story": (
             'Ahab leans close: "Thirty winters ago a spotted octopus pinched my brass compass right off the anchor. '
             'Take this Ring of Underwater Action. Wear it (|wwear ring|n) or the ocean will fill your lungs. '
-            'Dive off the north or east beach, |wsearch|n the Sunken Anchor, and bring my compass back!"'
+            'Go |wocean|n from the pier, |wsearch|n the Sunken Anchor, and bring my compass back!"'
         ),
-        "hint": 'Ahab taps his desk: "Wear my ring (|wwear ring|n), dive to Sunken Anchor, |wsearch|n for the compass, and |wgive compass to ahab|n."',
+        "hint": 'Ahab taps his desk: "Wear my ring (|wwear ring|n), go |wocean|n from the pier to Sunken Anchor, |wsearch|n for the compass, and |wgive compass to ahab|n."',
         "complete_text": 'Ahab grins: "My compass! Keep the ring, kid. The guppies will miss you."',
     },
     "strawberry_fields": {

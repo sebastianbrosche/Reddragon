@@ -151,10 +151,10 @@ class TestGnosis24AreasAndQuests(EvenniaTest):
         self.assertFalse(combat.is_attackable_mob(ahab))
 
         # Try diving WITHOUT Ahab's ring -> lungs burn, light choking damage, blocked!
-        nbeach = gnosis._find_by_tag("room_no_north_beach")
+        nbeach = gnosis._find_by_tag("room_no_pier")
         self.player.move_to(nbeach, quiet=True)
         self.player.db.hp = 30
-        dive_ex = self._find_exit(nbeach, "dive")
+        dive_ex = self._find_exit(nbeach, "ocean")
         self.assertIsNotNone(dive_ex)
         self.msgs.clear()
         dive_ex.at_traverse(self.player, dive_ex.destination)

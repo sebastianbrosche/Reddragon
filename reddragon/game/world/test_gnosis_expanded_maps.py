@@ -10,7 +10,7 @@ Checks:
 - live DB sync builds every room, exit, return portal and quest NPC, and is idempotent
 - stale exits from an older layout are pruned
 - Newbie Ocean: "ocean" enters the water from every beach without ambiguity,
-  "dive" still works on the north and east beaches, "beach" returns ashore
+  every room has at most one exit to each destination, "beach" returns ashore
 - zero em or en dashes in the map modules, gnosis.py and this test
 """
 
@@ -117,6 +117,11 @@ class TestGnosisExpandedMaps(EvenniaTest):
         for mid, spec in gnosis.NEWBIE_MOBS.items():
             self.assertIn(spec["anatomy"], ANATOMY_PROFILES, "%s anatomy %r" % (mid, spec["anatomy"]))
             self.assertIn(int(spec["level"]), (1, 2, 3, 4, 5), mid)
+            if mid == "scuttling_cockroach":
+                # Deliberate exception: harmless cockroaches are stomp-only.
+                self.assertTrue(spec.get("fixed_cockroach"), mid)
+                self.assertEqual((int(spec["xp"]), int(spec["hp"])), (50, 3), mid)
+                continue
             self.assertTrue(120 <= int(spec["xp"]) <= 540, "%s xp %s" % (mid, spec["xp"]))
 
     def test_mob_keys_not_shared_between_areas(self):
@@ -126,6 +131,8 @@ class TestGnosisExpandedMaps(EvenniaTest):
                 for m in r.get("mobs", []):
                     owner.setdefault(m, set()).add(area["id"])
         shared = {m: sorted(a) for m, a in owner.items() if len(a) > 1}
+        # Cockroaches are deliberately placed in several areas by design.
+        shared.pop("scuttling_cockroach", None)
         self.assertEqual(shared, {})
 
     def test_live_db_has_every_room_exit_portal_and_quest_npc(self):
@@ -193,7 +200,12 @@ class TestGnosisExpandedMaps(EvenniaTest):
     def test_newbie_ocean_beach_and_water_exits(self):
         ocean = gnosis.AREAS_BY_ID["newbie_ocean"]
         rooms = {r["id"]: r for r in ocean["rooms"]}
-        beaches = ["no_north_beach", "no_east_beach", "no_south_beach", "no_west_beach"]
+        # The original layout has one landing, beside Ahab's shack.
+        self.assertEqual(
+            {rid for rid, r in rooms.items() if not r.get("underwater")},
+            {"no_pier", "no_shack"},
+        )
+        beaches = ["no_pier"]
         for bid in beaches:
             self.assertIn("ocean", rooms[bid]["exits"], bid + " has no ocean exit")
             live = gnosis._find_by_tag("room_" + bid)
@@ -204,11 +216,15 @@ class TestGnosisExpandedMaps(EvenniaTest):
             back = _matching_exits(dest, "beach")
             self.assertEqual(len(back), 1, dest.db.room_id + " has no single beach exit")
             self.assertEqual(back[0].destination, live)
-        for bid in ("no_north_beach", "no_east_beach"):
-            live = gnosis._find_by_tag("room_" + bid)
-            dive = _matching_exits(live, "dive")
-            self.assertEqual(len(dive), 1)
-            self.assertTrue(dive[0].destination.db.is_underwater)
+        for rid, r in rooms.items():
+            dests = list(r["exits"].values())
+            self.assertEqual(len(dests), len(set(dests)), rid + " has duplicate exits to one room")
+            live = gnosis._find_by_tag("room_" + rid)
+            live_dests = [e.destination.id for e in live.exits if e.destination is not None]
+            self.assertEqual(len(live_dests), len(set(live_dests)), rid + " has duplicate live exits")
+            self.assertEqual(_matching_exits(live, "dive"), [], rid + " still has a separate dive exit")
+        slope = rooms["no_slope"]["exits"]
+        self.assertEqual(rooms[slope["down"]]["exits"].get("up"), "no_slope")
         # Every underwater room is flagged and names a surface room
         for r in ocean["rooms"]:
             if r.get("underwater"):

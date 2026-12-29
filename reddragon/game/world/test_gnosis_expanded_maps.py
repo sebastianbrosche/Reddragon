@@ -73,7 +73,7 @@ class TestGnosisExpandedMaps(EvenniaTest):
             n = len(area["rooms"])
             total += n
             self.assertGreaterEqual(n, 20, "%s has only %d rooms" % (area["id"], n))
-            self.assertLessEqual(n, 40, "%s has %d rooms" % (area["id"], n))
+            self.assertLessEqual(n, 120, "%s has %d rooms" % (area["id"], n))  # IoM-sized rebuilds (Newbie Valley 104)
         self.assertGreaterEqual(total, 650)
 
     def test_room_ids_unique_across_areas(self):

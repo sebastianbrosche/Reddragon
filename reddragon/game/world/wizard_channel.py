@@ -255,6 +255,7 @@ def deliver_outbox(directory=None):
         path.unlink(missing_ok=True)
         _reported_outbox_errors.discard(path.name)
         delivered += 1
+        logger.log_msg("Wizard channel delivered Builder reply %s." % path.name)
     return delivered
 
 
@@ -263,7 +264,9 @@ class WizardOutboxScript(DefaultScript):
         self.key = SCRIPT_KEY
         self.desc = "Delivers Builder replies to the private wizard channel."
         self.interval = 2
-        self.persistent = False
+        # Evennia stops non-persistent scripts after at_server_start,
+        # once the portal has finished syncing sessions.
+        self.persistent = True
         self.start_delay = True
 
     def at_repeat(self, **kwargs):
@@ -282,15 +285,19 @@ def start_wizard_bridge():
         if not script.is_typeclass("world.wizard_channel.WizardOutboxScript", exact=True):
             script.delete()
             script = None
-        elif int(script.interval or 0) != 2 or not script.is_active or not script.ndb._task:
-            script.start(interval=2, start_delay=True)
-        if script is not None:
+        else:
+            if not script.db_persistent:
+                script.db_persistent = True
+                script.save(update_fields=["db_persistent"])
+            task = script.ndb._task
+            if int(script.interval or 0) != 2 or not script.is_active or not task or not task.running:
+                script.start(interval=2, start_delay=True)
             return chan
     create_script(
         WizardOutboxScript,
         key=SCRIPT_KEY,
         interval=2,
-        persistent=False,
+        persistent=True,
         start_delay=True,
         autostart=True,
     )

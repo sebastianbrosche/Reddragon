@@ -167,6 +167,29 @@ class WizardChannelTests(EvenniaCommandTest):
         self.assertEqual(len(scripts), 1)
         self.assertEqual(scripts[0].interval, 2)
         self.assertTrue(scripts[0].is_active)
+        self.assertTrue(scripts[0].db_persistent)
+
+        # Simulate Evennia's later startup step, which stops non-persistent scripts.
+        from evennia.scripts.models import ScriptDB
+
+        script = scripts[0]
+        script.stop()
+        script.db_persistent = False
+        script.save(update_fields=["db_persistent"])
+        wiz.start_wizard_bridge()
+        script = ScriptDB.objects.get(pk=script.pk)
+        self.assertTrue(script.db_persistent)
+
+        for other in ScriptDB.objects.filter(db_is_active=True, db_persistent=False):
+            other._stop_task()
+        ScriptDB.objects.update_scripts_after_server_start()
+        script = ScriptDB.objects.get(pk=script.pk)
+        self.assertTrue(script.is_active)
+        self.assertTrue(script.ndb._task.running)
+
+        queued = wiz_reply.queue_reply("After portal sync.", self.outbox)
+        script.at_repeat()
+        self.assertFalse(queued.exists())
 
     def test_server_start_creates_missing_channel(self):
         self.chan.delete()

@@ -452,6 +452,23 @@ def crit_report_enabled(s):
     return True
 
 
+def _pct_max(target, dmg):
+    """Denominator for the (NN%%) column so a fight's hits add up to 100.
+
+    Sebastian 29 Dec 20:29: percentages are shares of the HP the monster had
+    when you started on it, and the killing blow only counts what was left.
+    Call after target.db.hp was already reduced by dmg.
+    """
+    dmg = max(1, int(dmg or 0))
+    pre = int(target.db.hp or 0) + dmg
+    base = getattr(target.ndb, "pct_base", None)
+    if not base or pre > int(base):
+        base = pre
+        target.ndb.pct_base = base
+    shown = max(1, min(dmg, pre))
+    return float(base) * dmg / shown
+
+
 def _prefix(amount, target_max, s, crit=False, base_color="", attacker=None, defender=None, own_hit=True):
     parts = []
     if s.get("number", True):
@@ -1428,7 +1445,7 @@ def _player_attacks(char, target, s, room_out=None):
         target.db.hp = int(target.db.hp) - dmg
         hits += 1
         line = _hit_line(
-            "You", short_name, verb, part, dmg, int(target.db.max_hp), s, crit,
+            "You", short_name, verb, part, dmg, _pct_max(target, dmg), s, crit,
             target=target, called_shot=called_shot, attacker=char, defender=target,
         )
         roach_stomp = combat_prose.is_stompable_roach(target)
@@ -1438,7 +1455,7 @@ def _player_attacks(char, target, s, room_out=None):
         if not roach_stomp and not crit and dmg in (1, 2):
             roll = random.random()
             if roll < 0.3:
-                line = _prefix(dmg, int(target.db.max_hp), s, attacker=char, defender=target) + combat_prose.format_affectionate_graze(target)
+                line = _prefix(dmg, _pct_max(target, dmg), s, attacker=char, defender=target) + combat_prose.format_affectionate_graze(target)
             elif roll < 0.7:
                 line = "%s\n%s" % (line, combat_prose.low_damage_reaction(short_name))
             else:
@@ -1452,7 +1469,7 @@ def _player_attacks(char, target, s, room_out=None):
             line += "\n" + hint
         if not roach_stomp and wound_weakened and not crit and (dmg <= 2 or dmg <= max(3, low)):
             if dmg not in (1, 2) or random.random() < 0.5:
-                wound_text = _prefix(dmg, int(target.db.max_hp), s, attacker=char, defender=target) + wound_weak_line(char)
+                wound_text = _prefix(dmg, _pct_max(target, dmg), s, attacker=char, defender=target) + wound_weak_line(char)
                 # Keep any vulnerability hint, replacing only the weak-hit prose.
                 if hint:
                     wound_text += "\n" + hint

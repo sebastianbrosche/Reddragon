@@ -198,47 +198,7 @@ def _broadcast_system(text):
 
 import random
 
-REALM_BACK_LINES = (
-    "We're back in action.",
-    "We are back. Sorry for the inconvenience.",
-    "We are back. Sorry, not sorry for the inconvenience.",
-    "We're back. Nothing to see here.",
-    "We're back. You may resume swinging.",
-    "We're back. The monsters were told to wait.",
-    "Back in action. Try to look busy.",
-    "We're back. Everything is where you left it.",
-    "Back online. The gods apologize, sort of.",
-    "We're back. Please continue your poor decisions.",
-    "And we're back. Nobody died. Probably.",
-    "We're back. The monsters noticed you froze.",
-    "Back in action. That was a planned miracle.",
-    "We're back. Gnosis says that was on purpose.",
-    "We're back. Consider it a free nap.",
-    "Back in action. Mind your step.",
-    "We're back. The realm kept your place warm.",
-    "We're back. Small hiccup, big world.",
-    "Back in action. Apologies are in the mail.",
-    "We're back. Sorry, not sorry. Carry on.",
-    "We're back. The world remembers everything.",
-    "Back in action. Please hold your applause.",
-    "Oof. All good now. That's better.",
-    "Oof, that hurt. We good now.",
-    "Cramp gone. Realm walking it off.",
-    "Ahh, that's better. Back in action.",
-    "Oof. Stretched it out. All good.",
-    "We good, fam. Realm back on its feet.",
-    "Phew. That hurt. Carry on.",
-    "Oof. Realm limps back. All good.",
-    "Cramp's out. Swing away.",
-    "That hurt. Realm is fine. Probably.",
-    "Oof, okay. Realm back, no cap.",
-    "All good now. Realm drank its water.",
-    "Ankle taped. Realm is back.",
-    "Oof. Walked off the sprain. All good.",
-    "Hamstring's fine. Back in action.",
-    "Lego removed from foot. We good.",
-    "Oof. Who leaves Lego there? Back now.",
-)
+from server.conf.realm_back_lines import REALM_BACK_LINES  # noqa: E402
 
 REALM_FREEZE_LINES = (
     "The world freezes for a moment. Hold on...",
@@ -316,7 +276,7 @@ def at_server_reload_start():
         from evennia.utils import logger
 
         logger.log_trace()
-    _broadcast_system("|G[Realm]|n %s" % random.choice(REALM_BACK_LINES))
+    # The comeback line now rides on Evennia's SERVER_RESTART_MSG (settings.py).
 
 
 def at_server_reload_stop():

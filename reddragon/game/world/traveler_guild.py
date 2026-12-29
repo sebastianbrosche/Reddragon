@@ -102,6 +102,9 @@ def wrap(text, width=38):
     """Wrap each line to the phone width, keeping existing breaks."""
     import textwrap
 
+    # No hard wrapping (Sebastian 29 Dec 20:28): the phone client wraps by
+    # itself, and our breaks left single words dangling on their own line.
+    return str(text)
     out = []
     for line in str(text).split("\n"):
         if len(line) <= width:
@@ -664,10 +667,12 @@ def advance_travelers(char):
              "Spent %d XP (left: %d)." % (need, int(char.db.xp))]
     for skill in fresh:
         GM.mark_learned(char, GUILD, [skill])
+        lines.append("|cYou learned a new skill: %s!|n" % skill)
         lines.append("Corin Vale taught you %s." % skill)
         lines.append(LESSONS[skill])
     if nxt == 10:
         GM.mark_learned(char, GUILD, ["autowalk"])
+        lines.append("|cYou learned a new skill: autowalk!|n")
         lines.append("Corin Vale taught you autowalk.")
         lines.append("Follow a simple route through an area. Use: autowalk <area>")
     return "\n".join(lines)

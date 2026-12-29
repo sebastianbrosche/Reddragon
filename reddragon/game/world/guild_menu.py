@@ -686,12 +686,8 @@ def format_advance_guild(guild, new_gl, spent, remaining, unlocked=None):
     ]
     if unlocked:
         lines.append("")
-        u_lines = textwrap.wrap("Unlocked: " + ", ".join(unlocked), 36)
-        for i, ul in enumerate(u_lines):
-            if i == 0 and ul.startswith("Unlocked: "):
-                lines.append("|gUnlocked:|n " + ul[len("Unlocked: "):])
-            else:
-                lines.append(ul)
+        for ab in unlocked:
+            lines.append("|cYou learned a new %s: %s!|n" % (ability_kind(ab), ab))
     lines.append(MOBILE_RULE)
     return "\n".join(lines)
 

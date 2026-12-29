@@ -72,3 +72,8 @@ DEFAULT_CHANNELS = [
         "locks": "control:perm(Admin);listen:all();send:all()",
     },
 ]
+
+# Sebastian 29 Dec 20:28: a snarky [Realm] comeback instead of 'Server restarted'.
+# The server process re-imports settings on every reload, so each reload rolls a new line.
+from server.conf.realm_back_lines import pick as _realm_back_pick
+SERVER_RESTART_MSG = _realm_back_pick()

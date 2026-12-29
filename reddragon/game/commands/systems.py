@@ -377,6 +377,12 @@ class CmdBuy(Command):
         if caller.location:
             caller.location.msg_contents("%s buys %s from %s." % (caller.key, obj.key, merchant.key), exclude=[caller])
         SE.maybe_passive_haggle(caller)
+        try:
+            from world import onboarding_quests
+
+            onboarding_quests.on_buy(caller, obj)
+        except Exception:
+            pass
 
 
 def _sell_one(caller, merchant, item):

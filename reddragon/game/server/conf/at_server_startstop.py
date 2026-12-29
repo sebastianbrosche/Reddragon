@@ -201,6 +201,23 @@ REALM_BACK_LINES = (
     "We're back. Sorry, not sorry. Carry on.",
     "We're back. The world remembers everything.",
     "Back in action. Please hold your applause.",
+    "Oof. All good now. That's better.",
+    "Oof, that hurt. We good now.",
+    "Cramp gone. Realm walking it off.",
+    "Ahh, that's better. Back in action.",
+    "Oof. Stretched it out. All good.",
+    "We good, fam. Realm back on its feet.",
+    "Phew. That hurt. Carry on.",
+    "Oof. Realm limps back. All good.",
+    "Cramp's out. Swing away.",
+    "That hurt. Realm is fine. Probably.",
+    "Oof, okay. Realm back, no cap.",
+    "All good now. Realm drank its water.",
+    "Ankle taped. Realm is back.",
+    "Oof. Walked off the sprain. All good.",
+    "Hamstring's fine. Back in action.",
+    "Lego removed from foot. We good.",
+    "Oof. Who leaves Lego there? Back now.",
 )
 
 REALM_FREEZE_LINES = (
@@ -226,6 +243,25 @@ REALM_FREEZE_LINES = (
     "A short freeze. The gods swear it is routine.",
     "Time hiccups. Hold on...",
     "The world freezes. Back before your ale warms.",
+    "HODL on. Some shit just happened.",
+    "HODL on. The realm has a calf cramp.",
+    "Time freezes. HODL on.",
+    "Calf cramp!! HODL on.",
+    "Ouch! Calf cramp. Nobody move.",
+    "HODL on, fam. Realm pulled sumtn.",
+    "Yo, HODL on. Realm tweakin rn.",
+    "Ouch! Realm stubbed its toe. HODL.",
+    "Realm got a cramp. Stretch it out.",
+    "HODL on. Sumtn went crunch.",
+    "Bruh. Realm froze. HODL on.",
+    "Ouch!! Calf cramp. Gimme a sec.",
+    "Time freezes. The realm sprained an ankle.",
+    "Ouch! Realm stepped on a Lego. HODL on.",
+    "AAAH. Lego. Barefoot. HODL on.",
+    "Realm stepped on a Lego. Give it a sec.",
+    "Time freezes. Realm pulled a hamstring.",
+    "Realm twisted its knee. Ice incoming.",
+    "Time stops. Realm stepped on a Lego.",
 )
 
 
@@ -237,6 +273,15 @@ def at_server_reload_start():
         from world.gnosis import ensure_gnosis_and_newbie_areas
 
         ensure_gnosis_and_newbie_areas()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    # Newbie onboarding: shops on Cloud Road, fountain, Travelers master, healer, lodestone.
+    try:
+        from world.build_onboarding import build_onboarding
+
+        build_onboarding()
     except Exception:
         from evennia.utils import logger
 

@@ -130,7 +130,15 @@ class Character(DefaultCharacter):
                     return last_res
                 finally:
                     self.ndb._alias_depth = 0
-        return super().execute_cmd(raw_string=raw_string, session=session, **kwargs)
+        result = super().execute_cmd(raw_string=raw_string, session=session, **kwargs)
+        try:
+            from world import onboarding_hints
+
+            onboarding_hints.note_command(self, raw_string, failed=bool(getattr(self.ndb, "cmd_failed", False)))
+            self.ndb.cmd_failed = False
+        except Exception:
+            pass
+        return result
 
     def announce_move_from(self, destination, msg=None, mapping=None, move_type="move", **kwargs):
         """Short classic MUD departure line: 'Kaelen leaves south.'"""
@@ -296,6 +304,23 @@ class Character(DefaultCharacter):
             from world import shop_tour
 
             shop_tour.check_visit(self)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+        try:
+            from world import onboarding_quests, onboarding_hints
+
+            onboarding_quests.on_room_enter(self)
+            onboarding_hints.on_enter(self)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+        try:
+            from world import sisong
+
+            sisong.greet_on_enter(self, self.location)
         except Exception:
             from evennia.utils import logger
 

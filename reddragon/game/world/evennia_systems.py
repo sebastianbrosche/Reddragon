@@ -65,7 +65,8 @@ FOLK = [
         "desc": "The shopkeeper of the Illium General Store is a brisk, cheerful person with a pencil tucked behind one ear and a ledger open on the counter. Every shelf in the crowded shop seems to be within easy reach. The shopkeeper knows every item by heart and buys spare goods from adventurers at a fair price.",
         "role": "merchant",
         "sells": [("moonleaf herbs", 3), ("empty vial", 4), ("flask of spring water", 2),
-                  ("leather strip", 4), ("iron ingot", 8), ("silver chain", 12), ("moonstone", 15)],
+                  ("leather strip", 4), ("iron ingot", 8), ("silver chain", 12), ("moonstone", 15),
+                  ("lodestone", 150)],
         "buys": True,
     },
     {

@@ -227,6 +227,7 @@ class CmdSpeedwalk(Command):
     """
 
     key = "speedwalk"
+    aliases = ["spw"]
     locks = "cmd:all()"
     help_category = "Movement"
 

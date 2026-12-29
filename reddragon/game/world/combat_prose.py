@@ -307,30 +307,42 @@ DISAPPOINTED_MISS_LINES = (
 
 # 24-line affectionate 1-2 damage graze pool (single-row).
 AFFECTIONATE_GRAZE_LINES = (
-    "You pet {D}. Be serious.",
-    "You stroke {D}. Be serious.",
-    "You gently pet {D}. Be serious.",
-    "You give {D} a polite pat. Be serious.",
-    "You stroke {D}. Are we fighting or dating?",
-    "You softly boop {D}. Be serious.",
-    "You give {D} a friendly tap. Be serious.",
-    "You lightly ruffle {D}. Be serious.",
-    "You affectionately nudge {D}. Be serious.",
-    "You pat {D} on the head. Be serious.",
-    "You brush past {D} tenderly. Be serious.",
-    "You offer {D} a gentle poke. Be serious.",
-    "You tickle {D} by mistake. Be serious.",
-    "You caress {D} with zero malice. Be serious.",
-    "You give {D} a timid high-five. Be serious.",
-    "You lightly dust off {D}. Be serious.",
-    "You tap {D} like checking ripe fruit. Be serious.",
-    "You give {D} a reassuring pat. Be serious.",
-    "You softly graze {D}. Be serious.",
-    "You give {D} a polite little shove. Be serious.",
-    "You gently prod {D}. Are you even mad?",
-    "You give {D} a tiny love tap. Be serious.",
-    "You barely tickle {D}. Be serious.",
-    "You pat {D} like a stray puppy. Be serious.",
+    "You pet {D}. Why tho?",
+    "You stroke {D}. Consider adopting it.",
+    "You pat {D}. It is not a dog.",
+    "You boop {D}. Bold strategy.",
+    "You caress {D}. Get a room.",
+    "You tickle {D}. It is now your friend.",
+    "You pet {D}. It purrs. Wrong outcome.",
+    "You stroke {D}. Have you named it yet?",
+    "You nudge {D}. Swipe right?",
+    "You pat {D}. Very supportive.",
+    "You stroke {D}. It expects treats now.",
+    "You pet {D}. Fetch the leash.",
+    "You give {D} a cuddle. Why tho?",
+    "You tap {D}. It asks if you are okay.",
+    "You pet {D}. Write it a poem next.",
+    "You stroke {D}. It is going on your fridge.",
+    "You pat {D}. Adoption papers pending.",
+    "You pet {D}. Your guild master weeps.",
+    "You boop {D} on the nose. Why tho?",
+    "You stroke {D}. Combat, not courtship.",
+    "You pet {D}. It will follow you home now.",
+    "You pat {D}. Ten out of ten good boy.",
+    "You hug {D} with a weapon. Odd.",
+    "You pet {D}. It sends you a friend request.",
+    "You punch {D} in the shoulder. How old are you? Twelve?",
+    "You give {D} a dead arm. Recess is over.",
+    "You flick {D} on the ear. Grow up.",
+    "You punch {D} in the shoulder. Tag, you're it?",
+    "You noogie {D}. Is this the playground?",
+    "You poke {D} in the ribs. Twelve. You are twelve.",
+    "You slap {D} on the arm. Did your mum see that?",
+    "You punch {D} lightly. Want a juice box?",
+    "You give {D} a wet willy. Seriously?",
+    "You shove {D}. Teacher is coming.",
+    "You punch {D} in the shoulder. Detention for you.",
+    "You flick {D}. Bedtime is at eight, champ.",
 )
 
 # 24-line underwater player dodge pool (ZERO dry-land verbs, names {attack}).
@@ -1090,6 +1102,8 @@ def format_affectionate_graze(target, rng=None):
     """Return a deadpan 1-2 damage affectionate graze line ('You pet octopus. Be serious.')."""
     rng = rng or random
     short = short_combat_name(target)
+    if short[:1].islower() and not short.lower().startswith(("the ", "a ", "an ")):
+        short = "the " + short
     return rng.choice(AFFECTIONATE_GRAZE_LINES).format(D=short)
 
 
@@ -1151,3 +1165,41 @@ def format_player_parry(attacker, defender_name="You", rng=None):
     attack = incoming_attack_noun(attacker, rng=rng)
     p_tmpl, r_tmpl = rng.choice(PLAYER_PARRY_LINES)
     return p_tmpl.format(attack=attack, D="You"), r_tmpl.format(attack=attack, D=defender_name)
+
+
+LOW_DAMAGE_REACTIONS = (
+    "{N} sniggers at you.",
+    "{N} laughs out loud.",
+    "{N} LOLs.",
+    "{N} rolls its eyes.",
+    "{N} yawns.",
+    "{N} snorts with contempt.",
+    "{N} giggles. Actually giggles.",
+    "{N} looks at you with pity.",
+    "{N} pats you on the head.",
+    "{N} checks if that was a hit.",
+    "{N} smirks.",
+    "{N} slow claps.",
+    "{N} shrugs it off. Literally.",
+    "{N} pretends to be hurt. Badly.",
+    "{N} snickers behind its paw.",
+    "{N} wheezes with laughter.",
+    "{N} looks around for the real attack.",
+    "{N} mouths 'that's it?'",
+    "{N} cackles.",
+    "{N} sighs, disappointed in you.",
+    "{N} chuckles politely.",
+    "{N} rolls on the floor laughing.",
+    "{N} winks at you.",
+    "{N} files a noise complaint.",
+)
+
+
+def low_damage_reaction(name, rng=None):
+    """Opponent reaction line for a 1-2 damage hit."""
+    rng = rng or random
+    n = str(name or "Your opponent").strip()
+    if n[:1].islower() and not n.lower().startswith(("the ", "a ", "an ")):
+        n = "the " + n
+    n = n[:1].upper() + n[1:]
+    return rng.choice(LOW_DAMAGE_REACTIONS).format(N=n)

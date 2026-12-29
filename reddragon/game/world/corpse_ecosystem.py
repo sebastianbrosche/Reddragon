@@ -821,7 +821,10 @@ def aggro_attack(mob, char):
         return False
     if int(getattr(mob.db, "hp", 0) or 0) <= 0:
         return False
-    char.msg("|rThe %s lurches at you!|n" % (mob.db.short_name or mob.key))
+    if getattr(mob.db, "is_reanimated", False):
+        char.msg("|rThe %s lurches at you!|n" % (mob.db.short_name or mob.key))
+    else:
+        char.msg(battle_cry(mob))
     if getattr(char.ndb, "combat_target", None) is not None:
         if hasattr(combat, "engage_additional_mob"):
             combat.engage_additional_mob(char, mob)
@@ -836,11 +839,56 @@ def check_aggro_on_enter(char, room):
         return False
     if getattr(char.db, "is_monster", False):
         return False
+    try:
+        from typeclasses.rooms import _is_aggro_monster
+    except Exception:
+        _is_aggro_monster = None
+    attacked = False
     for obj in list(room.contents):
-        if getattr(obj.db, "is_reanimated", False) and getattr(obj.db, "aggro", False):
+        if obj is char:
+            continue
+        undead = getattr(obj.db, "is_reanimated", False) and getattr(obj.db, "aggro", False)
+        generic = bool(_is_aggro_monster and _is_aggro_monster(obj))
+        if undead or generic:
             if aggro_attack(obj, char):
-                return True
-    return False
+                attacked = True
+    return attacked
+
+
+BATTLE_CRIES = (
+    "{N} yells: RAH!",
+    "{N} roars: RAH! and charges you.",
+    "{N} spots you. RAH!",
+    "{N} screams RAH! and attacks on sight.",
+    "RAH! {N} lunges at you.",
+    "{N} bellows RAH! No small talk.",
+    "{N} howls: RAAAH!",
+    "{N} shrieks and goes straight for you.",
+    "{N} sees you. RAH! Here it comes.",
+    "{N} snarls RAH! and attacks.",
+    "{N} hollers RAH! Manners optional.",
+    "RAH! {N} has decided you are lunch.",
+    "{N} roars RAH! and rushes in.",
+    "{N} yells RAH! like it means it.",
+    "{N} lets out a war cry. RAH!",
+    "{N} growls: RAH! Get over here.",
+    "RAH! {N} skips the introductions.",
+    "{N} bellows RAH! and swings first.",
+    "{N} spots you and loses it. RAH!",
+    "{N} screeches RAH! and comes at you.",
+    "{N} yells RAH! Nobody invited you.",
+    "{N} rolls toward you. RAH!",
+)
+
+
+def battle_cry(mob):
+    """Plain on-sight battle cry for an aggro monster."""
+    import random as _r
+    n = str(getattr(mob.db, "short_name", None) or mob.key or "Something").strip()
+    if n[:1].islower() and not n.lower().startswith(("the ", "a ", "an ")):
+        n = "the " + n
+    n = n[:1].upper() + n[1:]
+    return _r.choice(BATTLE_CRIES).format(N=n)
 
 
 def reanimation_tick(now=None):

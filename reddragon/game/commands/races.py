@@ -96,6 +96,9 @@ def route_gnosis_pick(caller, arg):
     return True
 
 
+FREE_RACE_SWAP_LEVEL = 10
+
+
 class CmdRace(Command):
     """
     Show your race, inspect a race qualitatively, or pick a race and roll its stats.
@@ -118,6 +121,11 @@ class CmdRace(Command):
         caller = self.caller
         args = (self.args or "").strip()
         cmd = (self.cmdstring or "").lower()
+        if cmd == "play" and args.lower() in ("", "slot", "slots", "machine", "slot machine"):
+            from world import slot_machine
+            if slot_machine.machine_here(caller) is not None:
+                slot_machine.pull(caller)
+                return
         shrine_pick = cmd in ("pick", "choose", "select") or (
             isinstance(self, CmdPickRace) and not cmd
         )
@@ -196,11 +204,17 @@ class CmdRace(Command):
             caller.msg("%s is a rare quest-locked race. %s" % (race["name"], race["unlock_hint"]))
             return
         current = R.current_race(caller)
-        if not R.is_unchosen_race(current) and current.lower() != race["name"].lower():
-            caller.msg("You are already %s %s. Reincarnate first to pick a new race." % (
-                "an" if current[0] in "AEIOU" else "a", current))
+        try:
+            lvl = int(caller.db.level or 1)
+        except Exception:
+            lvl = 1
+        # Sebastian 29 Dec: free race change through level 10.
+        free_swap = lvl <= FREE_RACE_SWAP_LEVEL
+        if not R.is_unchosen_race(current) and current.lower() != race["name"].lower() and not free_swap:
+            caller.msg("You are already %s %s. Past level %d only reincarnation changes your race." % (
+                "an" if current[0] in "AEIOU" else "a", current, FREE_RACE_SWAP_LEVEL))
             return
-        if current.lower() == race["name"].lower():
+        if current.lower() == race["name"].lower() and not free_swap:
             caller.msg("You are already %s %s. Reincarnate to roll again." % (
                 "an" if current[0] in "AEIOU" else "a", current))
             return

@@ -139,7 +139,7 @@ def format_combat_status(char):
     """Render the canonical IOM 'combat status' table with 28-char padded labels."""
     s = settings(char)
     lines = ["Combat settings:"]
-    lines.append("%-28s : %s" % ("Combat report", "On" if s.get("report", True) else "Off"))
+    lines.append("%-28s : %s" % ("Combat status", "On" if s.get("report", True) else "Off"))
     for label, key in COMBAT_STATUS_ROWS:
         state = "On" if s.get(key, False) else "Off"
         lines.append("%-28s : %s" % (label, state))

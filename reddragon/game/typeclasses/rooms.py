@@ -231,7 +231,7 @@ def _color_character_line(obj, looker, colored):
     if _is_monster(obj):
         if _is_aggro_monster(obj):
             return _c("|Y", name, True)
-        return _c("|r", name, True)
+        return _c("|g", name, True)
     return _c("|m", name, True)
 
 
@@ -266,7 +266,7 @@ def format_grouped_characters(objs, looker, colored):
             elif aggro:
                 lines.append(_c("|Y", name, True))
             else:
-                lines.append(_c("|r", name, True))
+                lines.append(_c("|g", name, True))
         else:
             word = NUMBER_WORDS.get(count, str(count))
             plural = _pluralize_noun(name)
@@ -276,7 +276,7 @@ def format_grouped_characters(objs, looker, colored):
                 # Bright yellow strictly on the monster name ONLY.
                 lines.append("%s %s" % (_c("|g", word, True), _c("|Y", plural, True)))
             else:
-                lines.append("%s %s" % (_c("|g", word, True), _c("|r", plural, True)))
+                lines.append("%s %s" % (_c("|g", word, True), _c("|g", plural, True)))
     return lines
 
 

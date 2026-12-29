@@ -508,6 +508,9 @@ def level_penalty(char, pct):
     Returns (planned, actual): planned is the full penalty, actual is what can
     be taken without dropping below 0 experience at the current level.
     """
+    if _level(char) <= 10:
+        # No death penalty through level 10.
+        return 0, 0
     planned = int(xp_to_next(_level(char)) * float(pct) / 100.0)
     actual = min(planned, _xp(char))
     return planned, actual

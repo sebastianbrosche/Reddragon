@@ -1477,6 +1477,12 @@ def greet_on_shrine_arrival(arriving_obj, room):
     if gnosis_in_room(room) is None:
         return False
     arriving_obj.msg('Gnosis says: "Hey, where do you want to go?"\n' + gnosis_menu_text())
+    try:
+        from world import gnosis_care
+
+        gnosis_care.on_meet_gnosis(arriving_obj)
+    except Exception:
+        pass
     _GREETING_INDEX += 1
     return True
 
@@ -1641,6 +1647,17 @@ def try_gnosis_talk(caller, target, topic=""):
     """Hook for CmdTalk / CmdAsk when speaking with Gnosis."""
     if not is_gnosis(target):
         return False
+    try:
+        from world import gnosis_care
+
+        gnosis_care.on_meet_gnosis(caller)
+        if gnosis_care.is_potion_request(topic):
+            gnosis_care.request_potion(caller)
+            return True
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Gnosis's Shop Tour: 2,000 gold for finding the five Illium shops.
     try:
         from world import shop_tour

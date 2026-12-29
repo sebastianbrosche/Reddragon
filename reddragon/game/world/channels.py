@@ -288,7 +288,7 @@ def broadcast_gnosis_tip(index=None):
     else:
         idx = int(index) % len(GNOSIS_NEWBIE_TIPS)
     tip = GNOSIS_NEWBIE_TIPS[idx]
-    body = "%s |cGnosis says:|n %s" % (colored_channel_tag(newbie), tip)
+    body = "Gnosis %s: %s" % (colored_channel_tag(newbie), tip)
     newbie.msg(body, emit=True, iom_formatted=True)
     return tip
 

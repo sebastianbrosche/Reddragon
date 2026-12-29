@@ -1,4 +1,29 @@
-[... earlier output omitted: 26 lines, 1310 characters dropped from the start ...]
+"""HOLM Gnosis newbie area map: Dusty Belfry (rebuilt from an Islands of Myth layout).
+
+This area had no Islands of Myth original, so its layout follows the
+similarly themed Blackavar Old Church from the offline Wildchild map mirror
+(reference/silvanthalas/maps/blackavar/old_church.html): 106 rooms,
+inside the church, its south wing and the churchyard and graveyard outside.
+Exports AREA and MOBS in the schema used by world.gnosis.
+All 28 previous room ids are kept, including the quest rooms.
+"""
+AREA = {'id': 'dusty_belfry',
+ 'name': 'Dusty Belfry',
+ 'short': 'Dusty Belfry',
+ 'aliases': ['belfry', 'dusty belfry', 'tower', '19'],
+ 'level_band': '2-3',
+ 'blurb': "Leaning bell tower, spiral stairs, owl rafters, bellfounder's crypt, bats, "
+          'owls, gremlins.',
+ 'entry': 'db_door',
+ 'rooms': [{'id': 'db_door',
+            'title': 'Belfry Threshold',
+            'desc': 'Cracked oak doors open onto spiral stairs dusted with pigeon '
+                    'feathers. A return portal hums by the arch (|wportal|n). A low '
+                    'passage south breathes cold, earthy air from the crypts.',
+            'exits': {'east': 'db_iom_068', 'north': 'db_porch', 'south': 'db_iom_078'},
+            'mobs': ['belfry_bat']},
+           {'id': 'db_iom_068',
+            'title': 'Dusty Nave',
             'desc': 'Long rows of pews fill the nave, grey with dust and carved all '
                     'over with the initials of bored worshippers.',
             'exits': {'east': 'db_iom_069',

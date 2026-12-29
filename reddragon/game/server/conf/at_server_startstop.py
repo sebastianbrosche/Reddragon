@@ -30,6 +30,22 @@ def at_server_start():
     This is called every time the server starts up, regardless of
     how it was shut down.
     """
+    try:
+        from world.potion_rename import safe_migrate_all as migrate_potion_names
+
+        migrate_potion_names()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    try:
+        from world.guild_rename import safe_migrate_all
+
+        safe_migrate_all()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Private wizard channel and Builder reply outbox.
     try:
         from world.wizard_channel import start_wizard_bridge

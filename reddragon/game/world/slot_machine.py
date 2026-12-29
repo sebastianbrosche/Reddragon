@@ -317,6 +317,8 @@ def display_symbol(char, symbol, plural=False):
         if family:
             from world.guild_weapons import WEAPONS
 
+            if family == "knuckles":
+                return WEAPONS[family][3].upper() if plural else "BRASS KNUCKLES"
             return WEAPONS[family][3].upper() if plural else family.upper()
     return PLURALS.get(symbol, symbol).upper() if plural else symbol
 
@@ -355,6 +357,8 @@ def _give(char, entry, tier):
             aliases = [family, "weapon"]
             if family == "bow":
                 aliases.append("shortbow")
+            elif family == "knuckles":
+                aliases.append("brass knuckles")
     name = names[tier]
     obj = create_object("typeclasses.items.GameItem", key=name, location=char)
     obj.db.slot_starter = entry
@@ -374,8 +378,16 @@ def _give(char, entry, tier):
             obj.db.length = length
             if family in ("staff", "bow"):
                 obj.db.material = "wood and leather"
+            elif family == "wand":
+                obj.db.material = "wood"
+                obj.db.weight = 0.15
+            elif family == "knuckles":
+                obj.db.material = "brass and leather"
+                obj.db.fist_weapon = True
         obj.db.two_handed = False
         obj.db.damage_bonus = (1, 2, 4)[tier]
+        if family == "wand":
+            obj.db.damage_bonus = (0, 1, 2)[tier]
         stats = "Stats: damage bonus %d." % obj.db.damage_bonus
     elif entry == "ring":
         obj.db.jewelry = True

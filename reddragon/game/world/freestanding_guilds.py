@@ -39,7 +39,7 @@ ALPHA_GUILD_ORDERS = {
     "Sylvan Warden": "Order of Steel",
     "Stormbinder": "Order of Matter",
     "Grovekeeper": "Order of Matter",
-    "Skinchanger": "Order of Matter",
+    "Shapeshifter": "Order of Matter",
     "Arcane Evoker": "Order of the Void",
     "Cosmologist": "Order of the Void",
     "Aegisweaver": "Order of the Protectors",

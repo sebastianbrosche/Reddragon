@@ -94,7 +94,9 @@ def global_ranking(players=None):
     players = all_players() if players is None else players
     rows = []
     for c in players:
-        guild = c.db.char_class or "Adventurer"
+        from world.guilds import guild_display_name
+
+        guild = guild_display_name(c.db.char_class or "Adventurer")
         rows.append((c.key, int(c.db.level or 1), guild, int(c.db.guild_level or 0), _lifetime_xp(c)))
     rows.sort(key=lambda r: (-r[1], -r[4], r[0].lower()))
     return rows
@@ -103,8 +105,11 @@ def global_ranking(players=None):
 def guild_ranking(guild, players=None):
     players = all_players() if players is None else players
     rows = []
+    from world.guilds import guild_display_name
+
+    guild = guild_display_name(guild)
     for c in players:
-        member = (c.db.char_class or "") == guild
+        member = guild_display_name(c.db.char_class or "") == guild
         if not member:
             try:
                 member = (c.db.freestanding_guild or "") == guild
@@ -143,6 +148,9 @@ def global_plaque_text():
 
 
 def guild_plaque_text(guild):
+    from world.guilds import guild_display_name
+
+    guild = guild_display_name(guild)
     rows = []
     for name, gl, level, xp in guild_ranking(guild):
         rows.append("%-18s Guild Level %3d  Level %4d  %12s XP" % (name[:18], gl, level, "{:,}".format(xp)))
@@ -194,7 +202,9 @@ def ensure_plaques():
         p.db.desc = global_plaque_text()
         placed += 1
     for hall in ObjectDB.objects.filter(db_tags__db_category="guild_hall"):
-        guild = hall.db.guild_hall_for
+        from world.guilds import guild_display_name
+
+        guild = guild_display_name(hall.db.guild_hall_for)
         if not guild or guild == "portal_room":
             continue
         p = _make_plaque(hall, "a huge white marble plaque",

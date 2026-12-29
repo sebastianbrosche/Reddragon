@@ -77,7 +77,7 @@ SP_PER_MIND = 2      # max SP change per point of average INT/WIS away from 10
 
 # Guild columns of the Islands of Myth race poster, mapped to HOLM guilds.
 POSTER_GUILDS = [
-    "Ironbound", "Ashen Fist", "Grovekeeper", "Sylvan Warden", "Skinchanger",
+    "Ironbound", "Ashen Fist", "Grovekeeper", "Sylvan Warden", "Shapeshifter",
     "Dawnweaver", "Inquisitor of Dusk", "Gilded Troupe", "Stormbinder",
     "Arcane Evoker", "Aegisweaver", "Coven of Mind", "Ossuary", "Nightblade",
 ]

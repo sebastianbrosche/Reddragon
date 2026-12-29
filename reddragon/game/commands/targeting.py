@@ -81,6 +81,8 @@ CATEGORIES = {
     "mace": lambda o: _name_has(o, ("mace",)),
     "club": lambda o: _name_has(o, ("club", "cudgel")),
     "staff": lambda o: _name_has(o, ("staff",)),
+    "wand": lambda o: _name_has(o, ("wand",)),
+    "knuckles": lambda o: _name_has(o, ("knuckle",)),
     "spear": lambda o: _name_has(o, ("spear", "lance", "pike")),
     "armor": _is_armor,
     "armour": _is_armor,

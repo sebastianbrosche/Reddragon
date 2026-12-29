@@ -337,7 +337,7 @@ def monster_damage_for_level(level: int, surge: str = "standard") -> Tuple[int, 
 
 
 MARTIAL_GUILDS = {
-    "Ironbound", "Ashen Fist", "Nightblade", "Skinchanger", "Sylvan Warden",
+    "Ironbound", "Ashen Fist", "Nightblade", "Shapeshifter", "Skinchanger", "Sylvan Warden",
     "Gilded Troupe", "Paladin", "warrior", "rogue",
 }
 

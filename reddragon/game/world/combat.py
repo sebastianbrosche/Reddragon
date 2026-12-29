@@ -338,7 +338,16 @@ def player_damage_range(char):
     low, high = _base_player_damage_range(char)
     from world import monster_grading
 
-    return monster_grading.graded_martial_range(char, low, high)
+    low, high = monster_grading.graded_martial_range(char, low, high)
+    wielded = [o for o in char.contents if getattr(o.db, "wielded", False)]
+    if wielded:
+        from world.guild_weapons import is_family
+
+        if is_family(wielded[0], "wand"):
+            # Wands channel spells; their melee blows are light.
+            low = max(1, int(round(low * 0.7)))
+            high = max(low, int(round(high * 0.7)))
+    return low, high
 
 
 def _base_player_damage_range(char):
@@ -961,6 +970,12 @@ def weapon_damage_type(char):
             explicit = getattr(obj.db, "damage_type", None)
             if explicit:
                 return str(explicit).lower()
+            from world.guild_weapons import is_family
+
+            if is_family(obj, "knuckles"):
+                return "blunt"
+            if is_family(obj, "wand"):
+                return "pierce"
             wtype = str(getattr(obj.db, "weapon_type", "") or "").lower()
             name = (obj.key or "").lower()
             combined = wtype + " " + name
@@ -1527,8 +1542,12 @@ def _player_attacks(char, target, s, room_out=None):
     if hits:
         if prestige.alpha_knows(char, "mace mastery"):
             prestige.practice(char, "mace mastery")
+        if prestige.alpha_knows(char, "staff mastery"):
+            prestige.practice(char, "staff mastery")
         passive = list(prestige.MELEE_PASSIVES)
-        if not any(getattr(o.db, "wielded", False) for o in char.contents):
+        from world.guild_weapons import counts_as_unarmed
+
+        if counts_as_unarmed(char):
             passive.append("unarmed strike")
         prestige.practice_passives(char, passive)
     return lines, hits

@@ -436,10 +436,10 @@ WILDCHILD_GUILDS: dict[str, dict[str, Any]] = {
     ),
 
     # ------------------------------------------------------------------
-    # 6. SHAPESHIFTER (HOLM: Skinchanger, Order of Matter)
+    # 6. SHAPESHIFTER (HOLM: Shapeshifter, Order of Matter)
     # ------------------------------------------------------------------
     "shapeshifter": _guild(
-        "Shapeshifter", 1, "shapeshifter", "Skinchanger", "Order of Matter",
+        "Shapeshifter", 1, "shapeshifter", "Shapeshifter", "Order of Matter",
         parent=None, prereq="None", max_level=20,
         skills=["shape_shift", "bite_attack", "claw_attack", "reverse_transformation", "avian_lore", "canine_lore", "feline_lore", "ursine_lore"],
         masteries=["avian_lore", "canine_lore", "feline_lore", "ursine_lore"],

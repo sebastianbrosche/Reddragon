@@ -49,7 +49,7 @@ GUILD_L15_AOE = {
     "Sylvan Warden": "briar storm",
     "Stormbinder": "maelstrom",
     "Grovekeeper": "earthshaker",
-    "Skinchanger": "primal roar",
+    "Shapeshifter": "primal roar",
     "Arcane Evoker": "arcane nova",
     "Cosmologist": "meteor shower",
     "Aegisweaver": "runic nova",
@@ -63,7 +63,32 @@ GUILD_L15_AOE = {
 }
 
 
-GUILDS = {
+class GuildRegistry(dict):
+    """Guild roster that still resolves the former name of a renamed guild."""
+
+    @staticmethod
+    def _name(key):
+        if isinstance(key, str) and key == "Skinchanger":
+            return "Shapeshifter"
+        return key
+
+    def __getitem__(self, key):
+        return super().__getitem__(self._name(key))
+
+    def get(self, key, default=None):
+        return super().get(self._name(key), default)
+
+    def __contains__(self, key):
+        return super().__contains__(self._name(key))
+
+
+def guild_display_name(name):
+    if isinstance(name, str) and name.strip().lower().replace("_", "") in ("skinchanger", "skin changer"):
+        return "Shapeshifter"
+    return name
+
+
+GUILDS = GuildRegistry({
     "Adventurer": {
         "order": "Unaligned",
         "aliases": ["adventurer", "adv", "none"],
@@ -203,9 +228,9 @@ GUILDS = {
         "aliases": ["dawnweaver", "cleric", "weaver", "priest", "healer"],
         "role": "Radiance-sworn healers, confessors, and templars who mend and ward.",
         "desc": "Servants of the dawn who knit torn flesh, raise sunlit shields, and call down radiant judgment.",
-        "skills": ["mace mastery", "minor heal", "sanctify", "arcane light", "sunlit mend", "radiant ward", "cleanse spirit", "dawn judgment", "radiant burst"],
+        "skills": ["staff mastery", "minor heal", "sanctify", "arcane light", "sunlit mend", "radiant ward", "cleanse spirit", "dawn judgment", "radiant burst"],
         "tree": [
-            {"tier": 1, "name": "Dawnweaver", "prereq": "None", "grants": ["mace mastery", "minor heal", "sanctify", "arcane light"]},
+            {"tier": 1, "name": "Dawnweaver", "prereq": "None", "grants": ["staff mastery", "minor heal", "sanctify", "arcane light"]},
             {"tier": 2, "name": "Oath Confessor", "prereq": "20 levels in Dawnweaver", "grants": ["cleanse spirit"]},
             {"tier": 2, "name": "Sun Mender", "prereq": "20 levels in Dawnweaver", "grants": ["sunlit mend"]},
             {"tier": 2, "name": "Vow Martyr", "prereq": "20 levels in Dawnweaver", "grants": ["radiant ward"]},
@@ -275,17 +300,17 @@ GUILDS = {
             {"tier": 4, "name": "Deep Earth Chanter", "prereq": "10 Stone Adept + 10 Soil Shaman", "grants": ["call tempest", "stone skin"]},
         ],
     },
-    "Skinchanger": {
+    "Shapeshifter": {
         "order": "Order of Matter",
         "aliases": ["skinchanger", "shapeshifter", "shifter"],
         "role": "Primal shapeshifters calling upon lupine, ursine, feline, avian, and wyrm forms.",
         "desc": "Fierce changelings who rend prey with feral claws, savage bites, and caustic wyrm breath.",
         "skills": ["attack", "dodge", "feral claw", "rending bite", "beast shift", "caustic gale", "predator instinct", "primal roar"],
         "tree": [
-            {"tier": 1, "name": "Skinchanger", "prereq": "None", "grants": ["attack", "dodge", "feral claw"]},
-            {"tier": 2, "name": "Beast Speaker", "prereq": "20 levels in Skinchanger", "grants": ["predator instinct"]},
-            {"tier": 2, "name": "Feral Aspect", "prereq": "20 levels in Skinchanger", "grants": ["beast shift"]},
-            {"tier": 2, "name": "Savage Fang", "prereq": "20 levels in Skinchanger", "grants": ["rending bite"]},
+            {"tier": 1, "name": "Shapeshifter", "prereq": "None", "grants": ["attack", "dodge", "feral claw"]},
+            {"tier": 2, "name": "Beast Speaker", "prereq": "20 levels in Shapeshifter", "grants": ["predator instinct"]},
+            {"tier": 2, "name": "Feral Aspect", "prereq": "20 levels in Shapeshifter", "grants": ["beast shift"]},
+            {"tier": 2, "name": "Savage Fang", "prereq": "20 levels in Shapeshifter", "grants": ["rending bite"]},
             {"tier": 3, "name": "Pack Mender, Pack Trainer, Alpha Beast", "prereq": "10 levels in two Tier 2 branches", "grants": ["beast shift", "rending bite"]},
             {"tier": 4, "name": "Wyrm Aspect", "prereq": "Mastery across Tier 3 forms", "grants": ["caustic gale"]},
         ],
@@ -323,12 +348,12 @@ GUILDS = {
             {"tier": 4, "name": "Triple Conjunction Master (all three moons, 30 levels)", "prereq": "10 levels in each of the three moon paths", "grants": ["starfall", "umbral eclipse"]},
         ],
     },
-}
+})
 
 GUILD_ORDER = [
     "Adventurer",
     "Ironbound", "Ashen Fist", "Sylvan Warden",
-    "Stormbinder", "Grovekeeper", "Skinchanger",
+    "Stormbinder", "Grovekeeper", "Shapeshifter",
     "Arcane Evoker", "Cosmologist",
     "Aegisweaver", "Paladin", "Dawnweaver",
     "Ossuary", "Inquisitor of Dusk", "Coven of Mind",
@@ -354,6 +379,8 @@ ABILITIES = {
               "desc": "Footwork and instinct. Gives you extra evasion against monster attacks."},
     "backstab": {"kind": "skill", "origin": "main", "style": "strike", "cost": 0, "power": 1.8, "ambush": True,
                  "desc": "A vicious opening strike from surprise, often a critical hit. Use: backstab <monster>."},
+    "staff mastery": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+                     "desc": "Staff mastery. Adds damage to every melee blow, more with a staff."},
     "mace mastery": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
                      "desc": "Blunt weapon mastery. Adds damage to every melee blow, more with a mace, hammer or staff."},
     "spellcraft": {"kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
@@ -553,7 +580,7 @@ ABILITIES = {
                        "chant": "umbra obscurat", "flourish": "A disc of perfect darkness swallows the light around your foe!",
                        "aliases": ["eclipse", "umbral"],
                        "desc": "Dark Umbral Moon path, phase-gated: void and silence, only under a New Umbral Moon or any eclipse. Far stronger during an eclipse."},
-    # --- Grovekeeper, Skinchanger, Sylvan Warden abilities
+    # --- Grovekeeper, Shapeshifter, Sylvan Warden abilities
     "earthen touch": {"kind": "spell", "origin": "main", "style": "heal", "cost": 8, "low": 14, "high": 22,
                       "chant": "terra tactus", "flourish": "Deep moss-cool vitality rises from the ground into your limbs.",
                       "desc": "Draws quiet restorative strength from soil and root."},
@@ -749,6 +776,7 @@ ALL_ABILITY_ORDER = list(ALL_ABILITIES.keys())
 
 ABILITY_ALIASES = {
     "mace": "mace mastery", "maces": "mace mastery", "macemastery": "mace mastery",
+    "staff": "staff mastery", "staves": "staff mastery", "staffmastery": "staff mastery",
     "firewave": "fire wave", "fire": "fire wave", "fw": "fire wave",
     "heal": "minor heal", "minorheal": "minor heal",
     "light": "arcane light", "arcanelight": "arcane light",

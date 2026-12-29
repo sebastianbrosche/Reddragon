@@ -168,7 +168,7 @@ GUILD_MASTER_NAMES = {
     "Inquisitor of Dusk": "Master Corvus",
     "Gilded Troupe": "Master Julian",
     "Grovekeeper": "Master Elowen",
-    "Skinchanger": "Master Fenris",
+    "Shapeshifter": "Master Fenris",
     "Paladin": "Ser Aldric Vance",
     "Cartographers' Guild": "Master Callen Mere",
     "Travelers' Guild": "Master Mira Wayfarer",

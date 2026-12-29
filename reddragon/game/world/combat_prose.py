@@ -806,6 +806,10 @@ def weapon_category(char):
         wielded = None
     if wielded is None:
         return "unarmed"
+    from world.guild_weapons import is_family
+
+    if is_family(wielded, "knuckles"):
+        return "unarmed"
     wtype = ""
     dtype = ""
     key = ""

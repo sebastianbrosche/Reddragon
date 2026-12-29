@@ -276,6 +276,14 @@ def find_path(start, goal_ids, limit=4000):
     return None
 
 
+def character_path(char, start, goal_ids):
+    """Path search, reaching 10 percent more rooms while wielding a traveler's staff."""
+    from world.guild_weapons import has_traveler_staff
+
+    limit = 4400 if has_traveler_staff(char) else 4000
+    return find_path(start, goal_ids, limit=limit)
+
+
 def saved_route(char, goals, label=""):
     """Return exits of a matching saved dir route, else any saved route ending at a goal."""
     try:
@@ -643,13 +651,13 @@ def _travel_tick(char, st):
     if path is None:
         path = saved_route(char, targets, label=aid.replace("_", "")[:16])
     if path is None and shrine is not None and _is_gnosis_area(aid):
-        if find_path(loc, targets) is None:
+        if character_path(char, loc, targets) is None:
             path = saved_route(char, {shrine.id}, label="gnosis")
     is_saved = bool(path)
     if path is None:
-        path = find_path(loc, targets)
+        path = character_path(char, loc, targets)
     if path is None and shrine is not None and _is_gnosis_area(aid):
-        path = find_path(loc, {shrine.id})
+        path = character_path(char, loc, {shrine.id})
     if path is None:
         stop(char, "nopath")
         return

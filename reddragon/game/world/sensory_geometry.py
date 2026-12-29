@@ -69,7 +69,7 @@ WIDE_ARC_WEAPONS = frozenset({
 })
 PIERCING_RANGED = frozenset({
     "bow", "shortbow", "short bow", "longbow", "long bow", "crossbow",
-    "dagger", "knife", "spear", "pike", "rapier", "estoc", "lance",
+    "wand", "dagger", "knife", "spear", "pike", "rapier", "estoc", "lance",
     "thrust", "stab", "javelin", "throwing knife", "bolt", "arrow",
 })
 EXPLOSIVE_SPELLS = frozenset({

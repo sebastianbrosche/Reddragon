@@ -35,7 +35,7 @@ GUILD_LEVEL_GATE = 1
 # The 6 Foundation Guild Trunks linked from the Portal Room (sw from Adventurer Guild Entrance).
 FOUNDATION_TRUNKS = (
     ("Order of Steel", ("Ironbound", "Ashen Fist", "Sylvan Warden")),
-    ("Order of Matter", ("Stormbinder", "Grovekeeper", "Skinchanger")),
+    ("Order of Matter", ("Stormbinder", "Grovekeeper", "Shapeshifter")),
     ("Order of the Void", ("Arcane Evoker", "Cosmologist")),
     ("Order of the Protectors", ("Aegisweaver", "Paladin", "Dawnweaver")),
     ("Order of Blood", ("Ossuary", "Inquisitor of Dusk", "Coven of Mind")),
@@ -54,7 +54,7 @@ PORTAL_EXITS = [
     ("woodsman", "Sylvan Warden"),
     ("elemental", "Stormbinder"),
     ("druid", "Grovekeeper"),
-    ("shifter", "Skinchanger"),
+    ("shifter", "Shapeshifter"),
     ("evoker", "Arcane Evoker"),
     ("cosmologist", "Cosmologist"),
     ("abjurer", "Aegisweaver"),
@@ -175,6 +175,7 @@ def guild_abilities(guild, kind=None):
     Remaining abilities unlock progressively across Guild Levels 2 through 10.
     """
     G = _G()
+    guild = G.guild_display_name(guild)
     data = G.GUILDS.get(guild) or {}
     raw_skills = list(data.get("skills") or [])
     skills = []
@@ -246,7 +247,7 @@ def unlock_level(guild, ability):
 def main_guilds_of(char):
     """Return ordered list of main guild trees sworn by char (up to 2 under Two-Tree Mastery)."""
     P = _P()
-    stored = list(getattr(char.db, "main_guilds", None) or [])
+    stored = [_G().guild_display_name(g) for g in list(getattr(char.db, "main_guilds", None) or [])]
     cur = P.char_class(char)
     if cur and cur != "Adventurer" and cur not in stored:
         stored.insert(0, cur)
@@ -1235,7 +1236,7 @@ def _hall_key(guild):
 def _find_hall(guild):
     from evennia.objects.models import ObjectDB
     for obj in ObjectDB.objects.filter(db_tags__db_category=HALL_TAG_CATEGORY).order_by("id"):
-        if obj.db.guild_hall_for == guild:
+        if _G().guild_display_name(obj.db.guild_hall_for) == _G().guild_display_name(guild):
             return obj
     return ObjectDB.objects.filter(db_key__iexact=_hall_key(guild), db_location__isnull=True).first()
 
@@ -1327,12 +1328,12 @@ def ensure_portal_room():
         # Move this guild's master from the Portal Room into its hall.
         master = None
         for obj in list(hall.contents):
-            if obj.db.guild_master_for == guild:
+            if _G().guild_display_name(obj.db.guild_master_for) == guild:
                 master = obj
                 break
         if master is None:
             for obj in list(portal.contents):
-                if obj.destination is None and obj.db.guild_master_for == guild:
+                if obj.destination is None and _G().guild_display_name(obj.db.guild_master_for) == guild:
                     obj.location = hall
                     master = obj
                     moved += 1
@@ -1347,7 +1348,7 @@ def ensure_portal_room():
         master.db.guild_master_for = guild
         # Any duplicate masters of this guild left in the portal are removed from sight.
         for obj in list(portal.contents):
-            if obj is not master and obj.destination is None and obj.db.guild_master_for == guild:
+            if obj is not master and obj.destination is None and _G().guild_display_name(obj.db.guild_master_for) == guild:
                 obj.location = hall
     try:
         from world import subguilds

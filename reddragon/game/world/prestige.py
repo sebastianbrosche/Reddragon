@@ -131,6 +131,7 @@ WILDCHILD_BASE_XP = {
     "parry": 32,
     "unarmed strike": 46,
     "mace mastery": 48,
+    "staff mastery": 48,
     "cleave": 52,
     "backstab": 54,
     "focus breath": 44,
@@ -315,6 +316,13 @@ def find_class(name):
 # ------------------------------------------------------------ state
 def ensure(char):
     cur = char.db.char_class
+    if G.guild_display_name(cur) != cur or (
+        cur in ("Dawnweaver", "cleric") and not char.db.dawnweaver_staff_migrated
+    ):
+        from world.guild_rename import migrate_character
+
+        migrate_character(char)
+        cur = char.db.char_class
     if cur and cur not in CLASSES:
         mapped = G.resolve_guild(cur)
         char.db.char_class = mapped if mapped else "Adventurer"
@@ -578,7 +586,7 @@ GOLD_TRAINING_THRESHOLD = 75
 _COMBAT_SKILL_KEYWORDS = (
     "attack", "dodge", "parry", "cleave", "riposte", "double hit", "multi hit",
     "dual wield", "unarmed", "martial", "sword", "axe", "mace", "dagger",
-    "spear", "bow", "staff", "shield", "bash", "kick", "backstab", "brawl",
+    "spear", "bow", "staff", "wand", "shield", "bash", "kick", "backstab", "brawl",
     "melee", "stance", "weapon", "limber grace", "troupe stance", "inner calm",
     "pathfinder", "strike", "blade", "bludgeon", "polearm",
     "flurry", "whirlwind",
@@ -753,6 +761,12 @@ def wields_blunt(char):
     return False
 
 
+def wields_staff(char):
+    from world.guild_weapons import is_family
+
+    return any(o.db.wielded and is_family(o, "staff") for o in char.contents)
+
+
 def melee_damage_mult(char):
     """Damage multiplier from attack, mace mastery, unarmed strike, and predator instinct.
 
@@ -765,6 +779,9 @@ def melee_damage_mult(char):
     mm = _m(char, "mace mastery")
     if mm:
         mult += ((0.30 if wields_blunt(char) else 0.20) * lvl_scale) * mm / 100.0
+    sm = _m(char, "staff mastery")
+    if sm:
+        mult += ((0.30 if wields_staff(char) else 0.20) * lvl_scale) * sm / 100.0
     mult += (0.28 * lvl_scale) * _m(char, "unarmed strike") / 100.0
     mult += (0.18 * lvl_scale) * _m(char, "predator instinct") / 100.0
     return mult

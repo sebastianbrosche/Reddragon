@@ -445,7 +445,7 @@ CENTRAL_SQUARE_GUILD_MASTERS: Dict[str, Dict[str, Any]] = {
                            ["necromancy", "familiar binding", "mastery of necromancy"]),
     "psychics": _master("psychics", "Psychics", "Coven of Mind", "Master Sylas Orne", "alpha",
                         ["psionics", "mastery of the mind"]),
-    "shapeshifter": _master("shapeshifter", "Shapeshifter", "Skinchanger", "Master Fenris Holt", "alpha",
+    "shapeshifter": _master("shapeshifter", "Shapeshifter", "Shapeshifter", "Master Fenris Holt", "alpha",
                             ["shapeshifting", "mastery of forms"]),
     "unraveller": _master("unraveller", "Unraveller", "Inquisitor of Dusk", "Master Corvus Dey", "alpha",
                           ["unravelling", "mastery of curses"]),

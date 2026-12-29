@@ -6,22 +6,22 @@ import re
 from django.db import transaction
 from evennia.utils.create import create_object
 
-# None means the guild fights unarmed and its master hands out no weapon.
+# Fist weapons count as unarmed combat for Ashen Fist.
 GUILD_WEAPONS = {
     "Ironbound": "sword",
-    "Ashen Fist": None,
+    "Ashen Fist": "knuckles",
     "Aegisweaver": "staff",
-    "Stormbinder": "staff",
-    "Arcane Evoker": "staff",
+    "Stormbinder": "wand",
+    "Arcane Evoker": "wand",
     "Ossuary": "staff",
     "Coven of Mind": "staff",
     "Paladin": "mace",
-    "Dawnweaver": "mace",
+    "Dawnweaver": "staff",
     "Inquisitor of Dusk": "mace",
     "Gilded Troupe": "dagger",
     "Nightblade": "dagger",
     "Grovekeeper": "mace",
-    "Skinchanger": "spear",
+    "Shapeshifter": "spear",
     "Sylvan Warden": "bow",
     "Cosmologist": "staff",
     "Cartographers' Guild": "dagger",
@@ -36,16 +36,18 @@ WEAPONS = {
     "sword": ("slash", "60 cm", ("Iron shortsword", "Iron longsword", "Glowing runesword"), "swords"),
     "dagger": ("pierce", "30 cm", ("Iron dagger", "Steel dagger", "Glowing runic dagger"), "daggers"),
     "staff": ("blunt", "120 cm", ("Ash staff", "Oak staff", "Glowing runic staff"), "staves"),
+    "wand": ("pierce", "30 cm", ("Ash wand", "Birch wand", "Glowing runic wand"), "wands"),
     "spear": ("pierce", "150 cm", ("Iron hunting spear", "Steel hunting spear", "Glowing runic spear"), "spears"),
     "bow": ("pierce", "100 cm", ("Ash shortbow", "Yew shortbow", "Glowing runic shortbow"), "bows"),
-    "knuckles": ("blunt", "12 cm", ("Iron knuckleduster", "Steel knuckleduster", "Glowing runic knuckleduster"), "knuckledusters"),
+    "knuckles": ("blunt", "12 cm", ("Brass knuckles", "Polished brass knuckles", "Glowing runic brass knuckles"), "pairs of brass knuckles"),
 }
 
 FAMILY_PATTERNS = {
     "mace": r"mace|hammer|club|cudgel|flail|morningstar|maul",
     "sword": r"sword|sabre|saber|cutlass|rapier|scimitar|claymore|katana|short blade",
     "dagger": r"dagger|knife|knives|dirk|stiletto|shiv",
-    "staff": r"staff|staves|quarterstaff|wand",
+    "staff": r"staff|staves|quarterstaff",
+    "wand": r"\bwands?\b",
     "spear": r"spear|lance|pike|javelin|halberd|trident|polearm",
     "bow": r"\b(?:short|long|hunting)?bows?\b|crossbow",
     "knuckles": r"knuckle|cestus",
@@ -189,10 +191,35 @@ def slot_weapon(char):
         guild = canonical(char.db.freestanding_guild)
     if not guild:
         return None
-    family = signature_weapon(guild)
-    if family is None and guild in GUILD_WEAPONS and GUILD_WEAPONS[guild] is None:
-        return "knuckles"
-    return family
+    return signature_weapon(guild)
+
+
+def is_family(item, family):
+    """Recognize typed guild weapons and older items by their names."""
+    if item is None:
+        return False
+    db = item.db
+    if db.weapon_family:
+        return db.weapon_family == family
+    category = str(db.category or "").lower()
+    if category and category != "weapon":
+        return False
+    name = str(item.key or "").lower() + " " + str(db.weapon_type or "").lower()
+    return bool(re.search(FAMILY_PATTERNS[family], name))
+
+
+def has_traveler_staff(char):
+    if char is None:
+        return False
+    try:
+        return any(o.db.wielded and o.db.traveler_staff for o in char.contents)
+    except Exception:
+        return False
+
+
+def counts_as_unarmed(char):
+    """Bare hands or fist weapons only."""
+    return all(is_family(o, "knuckles") for o in char.contents if getattr(o.db, "wielded", False))
 
 
 def fits(item, family):
@@ -277,11 +304,47 @@ def make_spare(char, family, guild):
         "guild_spare": guild,
         "desc": "A plain spare from the guild's weapon rack. It has been cleaned, which is more than most adventurers can say for their gear.",
     }
+    if family == "wand":
+        obj.key = "Spare ash wand"
+        attrs.update(
+            weight=0.15,
+            material="ash",
+            damage_bonus=0,
+            stats_text="Stats: damage bonus 0.",
+            desc="A light, slender wand for channeling spells. It is a poor choice for striking anyone, but better than arguing.",
+        )
+    elif family == "knuckles":
+        obj.key = "Brass knuckles"
+        attrs.update(
+            weight=0.5,
+            material="brass",
+            fist_weapon=True,
+            desc="A solid pair of brass knuckles from the guild's weapon rack. Your unarmed training works just as well with these on.",
+        )
+    elif guild == "Travelers' Guild":
+        obj.key = "Traveler's staff"
+        attrs.update(
+            traveler_staff=True,
+            desc="A well-worn walking staff, polished by many hands on long roads. Walking with it, you find your way a little more easily.",
+        )
     for key, value in attrs.items():
         setattr(obj.db, key, value)
     for alias in (family, "spare", "spare " + family, "guild " + family, "weapon"):
         obj.aliases.add(alias)
+    if family == "knuckles":
+        for alias in ("brass knuckles", "knuckle", "spare brass knuckles"):
+            obj.aliases.add(alias)
+    elif guild == "Travelers' Guild":
+        for alias in ("traveler's staff", "traveler staff", "travellers staff", "traveler's walking staff"):
+            obj.aliases.add(alias)
     return obj
+
+
+def dialogue(template, values, family):
+    if family == "knuckles":
+        template = template.replace("a {weapon}", "{weapon}").replace("Wield. A. {Weapon}.", "Wield. Your. {Weapon}.")
+        values = dict(values, weapon="brass knuckles")
+    return template.format(**values)
 
 
 def check(char, master):
@@ -305,23 +368,25 @@ def check(char, master):
     if any(fits(obj, family) for obj in weapons):
         return None
 
-    values = {"guild": plural(guild), "weapon": family, "Weapon": family.capitalize()}
+    word = "pair of brass knuckles" if family == "knuckles" else family
+    values = {"guild": plural(guild), "weapon": word, "Weapon": "brass knuckles" if family == "knuckles" else family.capitalize()}
     name = GM._master_name(master, guild)
     gift = None
     with transaction.atomic():
         if not char.db.guild_spare_weapon:
             gift = make_spare(char, family, guild)
             pool = WRONG_WEAPON if weapons else NO_WEAPON
-            line = random.choice(pool).format(**values) + " " + random.choice(GIFT_LINES)
+            line = dialogue(random.choice(pool), values, family) + " " + random.choice(GIFT_LINES)
             char.db.guild_spare_weapon = family
         else:
             if not char.cooldowns.ready(COOLDOWN):
                 return None
-            line = random.choice(REMINDERS).format(**values)
+            line = dialogue(random.choice(REMINDERS), values, family)
         char.cooldowns.add(COOLDOWN, REMINDER_SECONDS)
     char.msg('%s says: "%s"' % (name, line))
     if gift is not None:
-        char.msg("%s gives you %s. Type wield %s to use it." % (name, "a " + gift.key.lower(), family))
+        given = gift.key.lower() if family == "knuckles" else "a " + gift.key.lower()
+        char.msg("%s gives you %s. Type wield %s to use it." % (name, given, family))
     return line
 
 

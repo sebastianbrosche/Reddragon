@@ -151,7 +151,7 @@ INT_SPELLS = {
 HEAVY_WORDS = ("greatsword", "great sword", "greataxe", "great axe", "maul",
                "warhammer", "war hammer", "two-handed", "two handed", "halberd",
                "pike", "claymore", "greatclub", "great club", "heavy")
-FINESSE_WORDS = ("dagger", "knife", "rapier", "stiletto", "shortsword",
+FINESSE_WORDS = ("wand", "dagger", "knife", "rapier", "stiletto", "shortsword",
                  "short sword", "dirk", "sickle", "whip", "claw", "kris")
 LIGHT_WORDS = ("dagger", "knife", "dirk", "stiletto", "sickle", "handaxe",
                "hand axe", "club", "light")
@@ -559,6 +559,11 @@ def weapon_style(char):
     blob = _wielded_blob(char)
     if not blob:
         return "unarmed"
+    if "knuckle" in blob or "cestus" in blob:
+        from world.guild_weapons import counts_as_unarmed
+
+        if counts_as_unarmed(char):
+            return "unarmed"
     if any(w in blob for w in RANGED_WORDS):
         return "ranged"
     if any(w in blob for w in HEAVY_WORDS):

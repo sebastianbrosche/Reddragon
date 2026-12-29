@@ -254,7 +254,12 @@ def firewood_count(char):
 
 
 def _chance(char, skill, base):
-    return min(0.95, base + 0.35 * mastery(char, skill) / 100.0)
+    chance = min(0.95, base + 0.35 * mastery(char, skill) / 100.0)
+    from world.guild_weapons import has_traveler_staff
+
+    if has_traveler_staff(char):
+        chance = min(1.0, chance + 0.10)
+    return round(chance, 4)
 
 
 # ------------------------------------------------------------ skills

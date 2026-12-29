@@ -273,7 +273,7 @@ REALM_FREEZE_LINES = (
     "Ouch! Realm stubbed its toe. HODL.",
     "Realm got a cramp. Stretch it out.",
     "HODL on. Sumtn went crunch.",
-    "Bruh. Realm froze. HODL on.",
+    "Realm frozen. HODL on.",
     "Ouch!! Calf cramp. Gimme a sec.",
     "Time freezes. The realm sprained an ankle.",
     "Ouch! Realm stepped on a Lego. HODL on.",

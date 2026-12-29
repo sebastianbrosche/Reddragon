@@ -350,6 +350,8 @@ class Room(ObjectParent, DefaultRoom):
 
     def get_display_name(self, looker=None, **kwargs):
         name = super().get_display_name(looker, **kwargs)
+        if self.key == "Travelers' Guild":
+            name = "Traveler Guild"
         return _c("|C", name, _use_color(looker))
 
     def get_display_exits(self, looker, **kwargs):
@@ -487,7 +489,7 @@ def _hell_appearance(self, looker, **kwargs):
 def _standard_appearance(self, looker, **kwargs):
     """Clean, phone-friendly ANSI room view for standard rooms (halls, portals, interiors)."""
     colored = _use_color(looker)
-    title = _c("|C", self.key, colored)
+    title = _c("|C", "Traveler Guild" if self.key == "Travelers' Guild" else self.key, colored)
     parts = [format_inline_exits(title, _visible_exit_names(self, looker), colored)]
     brief = _is_brief(looker)
     has_desc = False

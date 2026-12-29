@@ -69,8 +69,8 @@ PLACES = (
     (("reincarnation", "reincarnate", "reincarnation portal", "reinc", "free reincarnation",
       "mirrored portal", "soft glow", "small room bathed in a soft glow"),
      "Small Room Bathed in a Soft Glow", ("onboarding", "reincarnation_portal_room")),
-    (("travelers", "travellers", "travelers guild", "travellers guild", "travelers' guild", "corin"),
-     "Master Corin Vale in the Travelers' Guild (warp, sw, travelers)", ("key", "Travelers' Guild")),
+    (("traveler", "travellers", "travelers", "traveller", "traveler guild", "travelers guild", "travellers guild", "travelers' guild", "corin"),
+     "Master Corin Vale in the Traveler Guild (warp, sw, traveler)", ("key", "Travelers' Guild")),
     (("healer", "scars", "scar", "aldith", "scar healer"), "Sister Aldith, Scar Healer, in the Newbie Guild Entrance", ("key", "Newbie Guild Entrance")),
     (("general", "general store", "store", "lodestone"), "Illium General Store", ("tag", "landmark_gen", "illium_id")),
     (("apothecary", "potions", "potion"), "Illium Apothecary", ("tag", "landmark_ap", "illium_id")),
@@ -86,7 +86,7 @@ PLACES = (
 )
 
 WHERE_LIST_ORDER = ("guild", "achman", "weapons", "armor", "gnosis", "sisong", "fountain",
-                    "travelers", "healer", "slot", "reincarnation", "general", "apothecary", "jeweler", "wand",
+                    "traveler", "healer", "slot", "reincarnation", "general", "apothecary", "jeweler", "wand",
                     "blacksmith", "bank", "portal room")
 
 

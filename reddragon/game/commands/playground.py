@@ -107,8 +107,7 @@ class CmdSave(Command):
 class CmdAdvance(Command):
     """
     Spend earned experience to gain a character level with Achman (east of the
-    Adventurers' Guild Entrance) or a guild level at the Hall of Guild Masters
-    (southwest of the Adventurers' Guild Entrance).
+    Adventurers' Guild Entrance) or a guild level in your guild hall.
 
     Usage:
       advance
@@ -126,11 +125,51 @@ class CmdAdvance(Command):
         P.ensure(caller)
         arg = self.args.strip().lower()
 
-        if arg in ("travelers", "traveller", "travellers", "traveler", "travelers guild", "travellers guild"):
-            from world import traveler_guild
+        from world import guild_menu as GM, traveler_guild
 
+        if arg in ("travelers", "traveller", "travellers", "traveler", "traveler guild",
+                   "travelers guild", "travellers guild", "travelers' guild"):
             caller.msg(traveler_guild.wrap(traveler_guild.advance_travelers(caller)))
             return
+
+        hall_guild = guild_of_hall(caller.location)
+        if hall_guild and arg in ("", "guild", "order", "rank", "class"):
+            if hall_guild == traveler_guild.GUILD:
+                caller.msg(traveler_guild.wrap(traveler_guild.advance_travelers(caller)))
+                return
+            if GM.is_freestanding(hall_guild):
+                if GM.member_of(caller, hall_guild) and P.freestanding_guild(caller) == hall_guild:
+                    caller.msg(traveler_guild.wrap(GM.advance_guild(caller, hall_guild)))
+                    return
+            elif GM.member_of(caller, hall_guild):
+                self._advance_guild(caller, guild=hall_guild)
+                return
+            cur = P.char_class(caller)
+            if cur and cur != "Adventurer":
+                caller.msg(traveler_guild.wrap(
+                    "You have not joined %s. Type join guild to join, or return to "
+                    "your own guild hall (%s) and type advance." % (hall_guild, cur)))
+                return
+            caller.msg(traveler_guild.wrap(
+                "You have not joined %s. Type join guild to join, then type advance "
+                "here to raise your guild level." % hall_guild))
+            return
+
+        loc = caller.location
+        if arg == "" and loc is not None:
+            sub = loc.db.subguild_key
+            from world import subguilds
+            if sub and sub in [spec["guild"] for spec in subguilds.SUB_GUILDS]:
+                cur = P.char_class(caller)
+                if cur and cur != "Adventurer":
+                    caller.msg(traveler_guild.wrap(
+                        "This hall teaches %s. Return to your own guild hall (%s) "
+                        "and type advance to raise your guild level." % (sub, cur)))
+                else:
+                    caller.msg(traveler_guild.wrap(
+                        "This hall teaches %s. Join a guild first, then type advance "
+                        "in that guild hall." % sub))
+                return
 
         wants_guild = arg in ("guild", "order", "rank", "class") or (
             arg == "" and PG.is_in_guild_masters_hall(caller) and P.char_class(caller) != "Adventurer"
@@ -142,6 +181,16 @@ class CmdAdvance(Command):
             self._advance_level(caller)
 
     def _advance_level(self, caller):
+        loc = caller.location
+        is_hall = bool(guild_of_hall(loc))
+        if not is_hall and loc is not None and PG.is_in_guild_masters_hall(caller):
+            is_hall = (loc.key or "").lower() not in ("portal room", "hall of guild masters")
+        if not is_hall and loc is not None:
+            is_hall = loc.tags.has(category="sub_guild_hall")
+        if is_hall:
+            from world import traveler_guild
+            caller.msg(traveler_guild.wrap("Type advance here to raise your guild level."))
+            return
         if not PG.is_in_achman_room(caller):
             caller.msg(
                 "Visit Achman the Judge, east of the Adventurers' Guild Entrance, to advance your level."
@@ -217,14 +266,14 @@ class CmdAdvance(Command):
                 % (int(caller.db.xp), combat.xp_to_next(new_level))
             )
 
-    def _advance_guild(self, caller):
+    def _advance_guild(self, caller, guild=None):
         from world import guild_menu as GM
 
         if not PG.is_in_guild_masters_hall(caller) and not GM.in_guild_halls(caller):
             caller.msg("Visit your Guild Hall to advance\nyour guild level.")
             return
 
-        cur_guild = P.char_class(caller)
+        cur_guild = guild or P.char_class(caller)
         level = int(caller.db.level or 1)
         loc = caller.location
         if loc is not None and (loc.key or "") == "Travelers' Guild":
@@ -241,7 +290,14 @@ class CmdAdvance(Command):
             caller.msg("Join a guild first with: join guild")
             return
 
-        gl = int(caller.db.guild_level or 1)
+        stored = caller.db.main_guild_levels
+        has_stored = stored is not None and hasattr(stored, "get") and cur_guild in stored
+        if cur_guild != P.char_class(caller):
+            gl = GM.guild_level_of(caller, cur_guild)
+        else:
+            gl = int(caller.db.guild_level or 1)
+            if has_stored:
+                gl = max(gl, int(stored.get(cur_guild, 1) or 1))
         if gl >= GM.MAX_GUILD_LEVEL:
             caller.msg("Already at max Guild Level (%d)." % gl)
             return
@@ -262,7 +318,12 @@ class CmdAdvance(Command):
             return
 
         caller.db.xp = xp - need
-        caller.db.guild_level = next_gl
+        if cur_guild == P.char_class(caller):
+            caller.db.guild_level = next_gl
+        if has_stored or cur_guild != P.char_class(caller):
+            levels = dict(stored or {})
+            levels[cur_guild] = next_gl
+            caller.db.main_guild_levels = levels
         try:
             from world import plaques
 
@@ -444,3 +505,22 @@ class CmdJoinGuild(Command):
 
 def playground_commands():
     return [CmdSave(), CmdAdvance(), CmdJoinGuild()]
+
+
+def guild_of_hall(loc):
+    """Return the guild taught in this dedicated hall, excluding the shared Portal Room."""
+    if loc is None:
+        return None
+    g = loc.db.guild_hall_for
+    if g:
+        return g
+    if (loc.key or "") == "Travelers' Guild":
+        from world import traveler_guild
+        return traveler_guild.GUILD
+    key = (loc.key or "").strip()
+    if key.lower().endswith(" guild hall"):
+        from world import guild_menu as GM
+        g = GM.canonical_guild(key[:-len(" guild hall")])
+        if g and g != "Adventurer":
+            return g
+    return None

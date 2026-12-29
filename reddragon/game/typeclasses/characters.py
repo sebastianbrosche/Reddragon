@@ -401,6 +401,15 @@ class Character(DefaultCharacter):
             newbie_quests.greet_quest_npcs_on_enter(self, self.location)
         except Exception:
             pass
+        try:
+            if self.location and self.location.key == "Travelers' Guild":
+                from world import traveler_guild
+
+                traveler_guild.greet_on_enter(self, source_location)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
 
     def at_post_unpuppet(self, account, session=None, **kwargs):
         from commands.autowalk import stop_autopilot

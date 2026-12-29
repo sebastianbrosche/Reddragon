@@ -2,7 +2,7 @@
 Travelers' Guild as a standalone guild (29 Dec 2026).
 
 Sebastian: the guild master must be reachable from the portal southwest of
-warp (warp -> Adventurers' Guild Entrance, sw -> Portal Room, travelers ->
+warp (warp -> Adventurers' Guild Entrance, sw -> Portal Room, traveler ->
 Travelers' Guild). Anyone may join at any level, beside their main guild.
 Every Travelers' Guild skill and spell works and gains from use.
 
@@ -29,7 +29,7 @@ from evennia.utils.create import create_object
 
 GUILD = "Travelers' Guild"
 MASTER_KEY = "Master Corin Vale, Travelers' Guild Master"
-HALL_KEY = "Travelers' Guild"
+HALL_KEY = "Travelers' Guild"  # Persistent key; players see "Traveler Guild".
 
 SKILL_LEVELS = {
     "light": 1,
@@ -169,8 +169,8 @@ def need_skill(char, skill):
     skill = canon(skill) or skill
     if not is_member(char):
         return ("Only members of the Travelers' Guild\n"
-                "know %s. Join with: join travelers\n"
-                "(warp, sw, travelers)" % skill)
+                "know %s. Join with: join traveler\n"
+                "(warp, sw, traveler)" % skill)
     lvl = SKILL_LEVELS.get(skill, 1)
     if guild_level(char) < lvl:
         return "%s opens at Travelers' guild level %d." % (skill, lvl)
@@ -579,7 +579,7 @@ def ensure_guild_master():
         "Master Corin Vale of the Travelers' Guild leans on a walking staff worn "
         "pale by a thousand roads. A rolled map sticks out of his pack, and his "
         "boots have outlived several owners. Anyone may join the Travelers, at "
-        "any level, beside their own guild. Type talk corin, or join travelers."
+        "any level, beside their own guild. Type talk corin, or join traveler."
     )
     for o in masters:
         if o.id != corin.id:
@@ -603,11 +603,11 @@ def master_text(char):
         lines.append("You walk with the Travelers (GL %d)." % gl)
         lines.append("List skills: list skills")
         if gl < 10:
-            lines.append("Advance here: advance travelers")
+            lines.append("Advance here: advance")
         else:
             lines.append("Guild level 10: autowalk <area>")
     else:
-        lines.append("Join with: join travelers")
+        lines.append("Join with: join traveler")
     lines.append("Skills:")
     for s in SKILL_ORDER:
         lines.append("  GL%-2d %s" % (SKILL_LEVELS[s], s))
@@ -615,33 +615,107 @@ def master_text(char):
     return wrap("\n".join(lines))
 
 
-def advance_travelers(char):
-    from world import guild_menu as GM
+def is_hall(room):
+    if room is None:
+        return False
+    g = room.db.guild_hall_for
+    return g == GUILD or (not g and (room.key or "") == HALL_KEY)
+
+
+def advancement_status(char):
+    """Return (can advance, next guild level, XP cost, reason)."""
     from world import playground as PG
 
-    if not is_member(char):
-        return "You are not a Traveler. Join with: join travelers"
-    loc = char.location
-    in_hall = bool(loc) and ((loc.key or "") == HALL_KEY or GM.in_guild_halls(char))
-    if not in_hall:
-        return "Advance with the Travelers in their hall:\nwarp, sw, travelers"
-    gl = guild_level(char)
-    if gl >= 10:
-        return "You are already Travelers' guild level 10.\nReward: autowalk <area>"
+    gl = max(1, guild_level(char))
     nxt = gl + 1
-    if int(char.db.level or 1) < nxt:
-        return "Reach Character Level %d before\nTravelers' guild level %d." % (nxt, nxt)
+    if gl >= 10:
+        return False, nxt, 0, ("No open Traveler guild level.\n"
+                               "You are already at the maximum, 10.\n"
+                               "Reward: autowalk <area>")
     need = PG.guild_xp_to_next(gl)
     xp = int(char.db.xp or 0)
+    level = int(char.db.level or 1)
+    needs = []
+    if level < nxt:
+        needs.append("Reach Character Level %d (you are %d)." % (nxt, level))
     if xp < need:
-        return ("Travelers' guild level %d costs %d XP.\n"
-                "You have %d XP (need %d more)." % (nxt, need, xp, need - xp))
-    char.db.xp = xp - need
+        needs.append("Guild level %d costs %d XP.\nYou have %d XP (need %d more)." % (nxt, need, xp, need - xp))
+    if needs:
+        return False, nxt, need, "No open Traveler guild level.\n" + "\n".join(needs)
+    return True, nxt, need, ""
+
+
+def advance_travelers(char):
+    from world import guild_menu as GM
+
+    if not is_member(char):
+        return "You are not a Traveler.\nJoin with: join guild"
+    loc = char.location
+    in_hall = bool(loc) and (is_hall(loc) or GM.in_guild_halls(char))
+    if not in_hall:
+        return "Advance with Corin Vale in his hall:\nwarp, sw, traveler"
+    ok, nxt, need, reason = advancement_status(char)
+    if not ok:
+        return reason
+    char.db.xp = int(char.db.xp or 0) - need
     GM.set_guild_level(char, GUILD, nxt)
     fresh = [s for s in SKILL_ORDER if SKILL_LEVELS[s] == nxt]
-    lines = ["You rise to Travelers' guild level %d." % nxt, "Spent %d XP." % need]
-    if fresh:
-        lines.append("New: %s" % ", ".join(fresh))
+    lines = ["You are now Traveler guild level %d." % nxt,
+             "Spent %d XP (left: %d)." % (need, int(char.db.xp))]
+    for skill in fresh:
+        GM.mark_learned(char, GUILD, [skill])
+        lines.append("Corin Vale taught you %s." % skill)
+        lines.append(LESSONS[skill])
     if nxt == 10:
-        lines.append("Reward: autowalk <area>")
+        GM.mark_learned(char, GUILD, ["autowalk"])
+        lines.append("Corin Vale taught you autowalk.")
+        lines.append("Follow a simple route through an area. Use: autowalk <area>")
     return "\n".join(lines)
+
+
+LESSONS = {
+    "herb gathering": "Find healing herbs outdoors. Use: herb gathering.",
+    "cook": "Cook foraged food over a campfire. Use: cook <food>.",
+    "trail rations": "Pack cooked food for the road. Use: trail rations.",
+    "track": "Read tracks left by passing creatures. Use: track [target].",
+    "camp lore": "Passive: your campfires burn longer and heal more.",
+    "forced march": "Recover energy on the road. Use: forced march.",
+    "weather endurance": "Passive: harsh weather troubles you less.",
+    "haggle": "Passive: shopkeepers give you better prices.",
+}
+
+
+def welcome_text(char):
+    return wrap(
+        'Corin Vale says: "Welcome to the Traveler Guild. Here you will learn to '
+        'light the dark, find firewood, build a campfire, forage, cook and track. '
+        'The road is a strict teacher, and it charges in blisters. '
+        'You already know light, find firewood, campfire and forage. '
+        'Type advance whenever you have an open guild level."'
+    )
+
+
+def greet_on_enter(char, source_location):
+    """Corin Vale greets a returning member once, after the room description."""
+    loc = char.location
+    if loc is None or loc == source_location:
+        return
+    if (loc.key or "") != HALL_KEY and loc.db.guild_hall_for != GUILD:
+        return
+    if not is_hall(loc):
+        return
+    if char.db.is_monster or char.is_typeclass("typeclasses.cityfolk.CityNPC"):
+        return
+    if not (char.db_account_id or char.has_account):
+        return
+    if not is_member(char):
+        return
+    if not any(o.db.guild_master_for == GUILD and "Corin" in (o.key or "") for o in loc.contents):
+        return
+    ok = advancement_status(char)[0]
+    if ok:
+        text = ('Corin Vale says: "Hey %s, welcome back. I see you have an open '
+                'guild level. Ready to advance and learn a new skill? Type advance."') % char.key
+    else:
+        text = 'Corin Vale says: "Hey %s, welcome back."' % char.key
+    char.msg(wrap(text))

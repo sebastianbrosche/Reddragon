@@ -66,7 +66,7 @@ PORTAL_EXITS = [
     ("acrobat", "Gilded Troupe"),
     ("lurker", "Nightblade"),
     ("cartographers", "Cartographers' Guild"),
-    ("travelers", "Travelers' Guild"),
+    ("traveler", "Travelers' Guild"),
     ("navigators", "Navigators' Guild"),
     ("trap_assassin", "Order of the Trap Assassin"),
 ]
@@ -774,6 +774,9 @@ def join_guild(char, guild, master=None):
         starters = [ab for ab, lvl in guild_abilities(guild) if lvl <= 1]
         mark_learned(char, guild, starters)
         spec = _G().GUILDS.get(guild) or {}
+        if guild == "Travelers' Guild":
+            from world import traveler_guild
+            return traveler_guild.welcome_text(char)
         return format_join_guild(guild, spec.get("order", "Freestanding"), spec.get("desc", ""), unlocked=starters)
     level = int(char.db.level or 1)
     if level < GUILD_LEVEL_GATE:
@@ -821,6 +824,9 @@ def join_guild(char, guild, master=None):
 
 
 def advance_guild(char, guild, master=None):
+    if guild == "Travelers' Guild":
+        from world import traveler_guild
+        return traveler_guild.wrap(traveler_guild.advance_travelers(char))
     name = _master_name(master, guild)
     if not member_of(char, guild):
         return ("You are not a member of %s.\nJoin the guild first." % guild)
@@ -1294,12 +1300,23 @@ def ensure_portal_room():
             "stone plaque by the door lists the guild's lessons. The Guild Master waits "
             "here to teach. Speak with them (|wtalk <guildmaster>|n) to open the guild "
             "menu. The doorway marked portal leads back to the Portal Room."
-            % (guild, gdata.get("order", "HOLM"), gdata.get("desc", ""))
+            % ("Traveler Guild" if guild == "Travelers' Guild" else guild,
+               gdata.get("order", "HOLM"), gdata.get("desc", ""))
         )
         aliases = [guild.lower(), guild.lower().replace(" ", "_")]
         for al in gdata.get("aliases") or []:
             if al.lower() not in aliases:
                 aliases.append(al.lower())
+        if guild == "Travelers' Guild":
+            # Rename the existing exit in place so its commands and destination survive.
+            for old in portal.exits:
+                if old.destination == hall and old.key.lower() in ("travelers", "travellers", "traveller"):
+                    old.key = "traveler"
+                    old.save()
+            aliases += ["travelers", "travellers", "traveller", "traveler guild"]
+            for ex in portal.exits:
+                if ex.key.lower() == "traveler" and "traveler" in ex.aliases.all():
+                    ex.aliases.remove("traveler")
         _ensure_exit(portal, exit_key, hall, aliases=[a for a in aliases if a != exit_key])
         _ensure_exit(hall, "portal", portal, aliases=("out", "leave"))
         halls += 1

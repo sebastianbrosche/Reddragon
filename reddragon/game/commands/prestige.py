@@ -55,12 +55,24 @@ def _join_guild_action(caller, name):
             current_freestanding=cur_fg,
         )
         if not ok:
+            from world import traveler_guild
+            if target == traveler_guild.GUILD and traveler_guild.is_member(caller):
+                caller.msg(traveler_guild.wrap(
+                    "You already walk with the Traveler Guild. "
+                    "Type advance in the Traveler Guild hall when you have an open guild level."))
+                return
             caller.msg(reason)
             return
         caller.db.freestanding_guild = target
         levels = dict(caller.db.freestanding_levels or {})
         levels.setdefault(target, 1)
         caller.db.freestanding_levels = levels
+        from world import traveler_guild, guild_menu as GM
+        if target == traveler_guild.GUILD:
+            starters = [s for s in traveler_guild.SKILL_ORDER if traveler_guild.SKILL_LEVELS[s] <= 1]
+            GM.mark_learned(caller, target, starters)
+            caller.msg(traveler_guild.welcome_text(caller))
+            return
         caller.msg(
             "|gYou are inscribed on the rolls of the %s (Freestanding Guild).|n\n"
             "Type |wskills|n to see your new abilities and |wtrain <ability>|n to practise them."

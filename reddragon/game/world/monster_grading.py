@@ -23,6 +23,7 @@ No em dashes or en dashes appear in this file.
 from __future__ import annotations
 
 import hashlib
+import random
 from typing import Dict, Optional, Tuple
 
 from evennia.contrib.game_systems.cooldowns import CooldownHandler
@@ -173,7 +174,57 @@ def mindflayer_baseline_cast(level: int) -> float:
 
 
 # Gentle starter HP and damage for Levels 1 to 5 (keeps Gnosis newbie areas welcoming).
-STARTER_HP = {1: 22, 2: 32, 3: 42, 4: 52, 5: 60}
+# Each spawn rolls independently. Ranges overlap between adjacent levels.
+STARTER_HP_RANGES = {1: (12, 20), 2: (20, 30), 3: (25, 35), 4: (32, 45), 5: (40, 58)}
+STARTER_HP = {1: 16, 2: 25, 3: 30, 4: 38, 5: 49}
+
+
+def roll_starter_hp(level: int, rng=None) -> int:
+    low, high = STARTER_HP_RANGES[int(level)]
+    return (rng or random).randint(low, high)
+
+
+def grade_starter_hp(mob, force: bool = False) -> bool:
+    # Change only HP. Existing monsters keep their current wound proportion.
+    if mob is None or not hasattr(mob, "db"):
+        return False
+    db = mob.db
+    try:
+        lvl = int(db.level or 1)
+    except (TypeError, ValueError):
+        return False
+    if lvl not in STARTER_HP_RANGES or db.city_guard:
+        return False
+    old_max = int(db.max_hp or 0)
+    old_hp = db.hp
+    if old_hp is not None and int(old_hp) <= 0:
+        return False
+    saved = db.starter_hp_grade
+    low, high = STARTER_HP_RANGES[lvl]
+    if not force and saved and list(saved) == [lvl, old_max] and low <= old_max <= high:
+        return False
+    hp = roll_starter_hp(lvl)
+    new_hp = hp
+    if old_hp is not None and old_max > 0 and int(old_hp) < old_max:
+        new_hp = max(1, min(hp, int(round(hp * int(old_hp) / float(old_max)))))
+    db.max_hp = hp
+    db.hp = new_hp
+    db.starter_hp_grade = [lvl, hp]
+    return True
+
+
+def regrade_live_starter_monsters() -> dict:
+    from django.db import transaction
+    from evennia.objects.models import ObjectDB
+
+    counts = {}
+    with transaction.atomic():
+        for mob in ObjectDB.objects.filter(db_typeclass_path="typeclasses.monsters.Monster"):
+            lvl = int(mob.db.level or 1)
+            if lvl in STARTER_HP_RANGES and not mob.db.city_guard:
+                grade_starter_hp(mob)
+                counts[lvl] = counts.get(lvl, 0) + 1
+    return counts
 STARTER_DMG = {1: (1, 3), 2: (2, 4), 3: (3, 6), 4: (4, 7), 5: (5, 9)}
 
 
@@ -494,6 +545,7 @@ def grade_monster(mob, area_id: Optional[str] = None, preserve_newbie_l1_5: bool
 
     # Keep Levels 1 to 5 Gnosis/starter mobs at their existing 125 to 540 XP and gentle stats.
     if preserve_newbie_l1_5 and lvl <= 5:
+        grade_starter_hp(mob)
         cur_xp = int(getattr(mob.db, "xp_reward", 0) or 0)
         if cur_xp <= 0:
             mob.db.xp_reward = monster_xp_for_level(lvl, surge)
@@ -507,6 +559,9 @@ def grade_monster(mob, area_id: Optional[str] = None, preserve_newbie_l1_5: bool
 
     xp = monster_xp_for_level(lvl, surge)
     hp = monster_hp_for_level(lvl, surge)
+    if lvl in STARTER_HP_RANGES and not mob.db.city_guard:
+        grade_starter_hp(mob)
+        hp = int(mob.db.max_hp)
     lo, hi = monster_damage_for_level(lvl, surge)
     # Heavy armor caster-favored foes hit slightly harder per blow.
     if tag == FAVOR_CASTER:
@@ -536,6 +591,10 @@ def ensure_transition_grade(mob) -> None:
     if mob is None or not hasattr(mob, "db"):
         return
     lvl = int(mob.db.level or 1)
+    if lvl in STARTER_HP_RANGES:
+        if mob.is_typeclass("typeclasses.monsters.Monster", exact=False):
+            grade_starter_hp(mob)
+        return
     if not 6 <= lvl <= 9 or mob.db.city_guard:
         return
     saved = mob.db.transition_graded_stats

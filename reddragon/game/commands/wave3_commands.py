@@ -666,6 +666,9 @@ def mastery_state(char):
 
 def record_visit(char):
     """Exploration hook called after a character moves."""
+    from world.character_creation import rewards_allowed
+    if not rewards_allowed(char):
+        return None
     room = char.location
     if room is None or not room.is_typeclass("typeclasses.rooms.Room", exact=False):
         return

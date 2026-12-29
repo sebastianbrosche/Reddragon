@@ -40,3 +40,21 @@ class CmdNewbieQuestAction(Command):
 
 def newbie_quest_commands():
     return [CmdNewbieQuestAction()]
+
+
+class CmdPull(CmdNewbieQuestAction):
+    """
+    Pull the lever. In the Lucky Lever Room, pull plays the slot machine.
+
+    Usage:
+      pull [object]
+    """
+
+    key = "pull"
+    aliases = []
+    locks = "cmd:all()"
+    help_category = "General"
+
+    def func(self):
+        self.cmdstring = "pull"
+        return super().func()

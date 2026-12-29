@@ -175,6 +175,9 @@ def talk_to_giver(char, topic=None):
 
 def check_stop(char, announce=True):
     """Record a quest stop if the character stands in one. Returns a message or None."""
+    from world.character_creation import rewards_allowed
+    if not rewards_allowed(char):
+        return None
     if status(char) != "active" or not char.location:
         return None
     rid = char.location.attributes.get("illium_id")

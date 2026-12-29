@@ -68,13 +68,8 @@ def get_wizard_channel():
 
 
 def wizard_access():
-    """Native permission locks plus account-specific locks for the two named accounts."""
-    parts = ["perm(Admin)", "perm(Developer)"]
-    for name in MEMBER_ACCOUNTS:
-        account = AccountDB.objects.filter(username__iexact=name).first()
-        if account is not None:
-            parts.append("pid(%d)" % account.id)
-    return " or ".join(parts)
+    """Open to every player (Sebastian 29 Dec 18:27): all players can use wiz."""
+    return "all()"
 
 
 def subscribe(obj, chan=None):
@@ -108,7 +103,7 @@ def ensure_wizard_channel():
         chan = create_channel(
             key="wizard",
             aliases=["wiz"],
-            desc="Private channel for talking to Builder.",
+            desc="Talk to Builder. Every player can use it.",
             locks=locks,
             typeclass=CHANNEL_TYPECLASS,
         )

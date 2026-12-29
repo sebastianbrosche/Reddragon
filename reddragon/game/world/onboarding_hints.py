@@ -231,6 +231,9 @@ def low_hp(char):
 
 
 def on_enter(char):
+    from world.character_creation import rewards_allowed
+    if not rewards_allowed(char):
+        return None
     room = getattr(char, "location", None)
     char.ndb.hint_room_id = getattr(room, "id", None)
     char.ndb.hint_room_since = time.time()

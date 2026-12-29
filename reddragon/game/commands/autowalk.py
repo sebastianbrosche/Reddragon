@@ -42,6 +42,9 @@ def visited_set(char):
 
 
 def mark_visited(char, room=None):
+    from world.character_creation import rewards_allowed
+    if not rewards_allowed(char):
+        return None
     room = room or char.location
     if not room:
         return

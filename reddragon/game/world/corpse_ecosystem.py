@@ -378,6 +378,9 @@ def bury_corpse(char, corpse):
     combat.ensure_player_stats(char)
 
     xp_gain = 5 + lvl * 2
+    from world.character_creation import rewards_allowed
+    if not rewards_allowed(char):
+        xp_gain = 0
     char.db.xp = int(char.db.xp or 0) + xp_gain
     char.db.piety = int(getattr(char.db, "piety", 0) or 0) + 1
     char.db.graves_dug = int(getattr(char.db, "graves_dug", 0) or 0) + 1
@@ -786,6 +789,8 @@ def reanimate_corpse(corpse):
     mob.db.level = 1
     mob.db.max_hp = hp
     mob.db.hp = hp
+    from world.monster_grading import grade_starter_hp
+    grade_starter_hp(mob)
     mob.db.dmg_min = 1
     mob.db.dmg_max = max(2, min(6, 1 + level))
     mob.db.xp_reward = xp

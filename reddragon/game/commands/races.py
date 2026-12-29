@@ -228,7 +228,11 @@ class CmdRace(Command):
         try:
             from world import achievements
 
-            achievements.on_roll(caller, rolled, pcts, race)
+            from world.character_creation import begin, rewards_allowed
+            if rewards_allowed(caller):
+                achievements.on_roll(caller, rolled, pcts, race)
+            else:
+                begin(caller)
         except Exception:
             pass
 
@@ -275,7 +279,11 @@ class CmdRoll(Command):
         try:
             from world import achievements
 
-            achievements.on_roll(caller, rolled, pcts, race)
+            from world.character_creation import begin, rewards_allowed
+            if rewards_allowed(caller):
+                achievements.on_roll(caller, rolled, pcts, race)
+            else:
+                begin(caller)
         except Exception:
             pass
 
@@ -306,6 +314,9 @@ class CmdAcceptRace(Command):
         if not R.can_pick(caller, race):
             caller.msg("%s is a rare quest-locked race. %s" % (race["name"], race["unlock_hint"]))
             return
+        from world.character_creation import begin, in_hall, rewards_allowed
+        if in_hall(caller.location) and not rewards_allowed(caller):
+            begin(caller)
         caller.db.race = race["name"]
         caller.db.stats = {s: int(rolled[s]) for s in R.STATS}
         pcts = dict(caller.db.pending_pcts or {})
@@ -326,7 +337,11 @@ class CmdAcceptRace(Command):
         try:
             from world import achievements
 
-            achievements.on_accept_race(caller, caller.db.stats, pcts, race)
+            from world.character_creation import rewards_allowed
+            if rewards_allowed(caller):
+                achievements.on_accept_race(caller, caller.db.stats, pcts, race)
+            else:
+                caller.db.creation_deferred_roll = dict(pcts)
         except Exception:
             pass
         if caller.location:

@@ -65,7 +65,8 @@ def report(receiver, stringtuple=None, cmdid=None):
     except Exception:
         pass
     line = random.choice(REPEAT_LINES)
-    if char is not None:
+    from world.character_creation import rewards_allowed
+    if char is not None and rewards_allowed(char):
         seen = list(char.db.bugs_found or [])
         if sig not in seen:
             seen.append(sig)

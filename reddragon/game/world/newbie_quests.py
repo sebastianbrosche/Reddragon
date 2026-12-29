@@ -91,6 +91,9 @@ def is_quest_done(char, area_id):
 
 
 def _grant_xp_and_coins(char, xp, coins=0, trinket=None):
+    from world.character_creation import rewards_allowed
+    if not rewards_allowed(char):
+        return None
     from world import combat
     combat.ensure_player_stats(char)
     char.db.xp = int(getattr(char.db, "xp", 0) or 0) + int(xp)

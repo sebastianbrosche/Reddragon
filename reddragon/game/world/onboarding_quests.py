@@ -1,7 +1,7 @@
 """
 Guided Gnosis quest chain and the newbie checklist (29 Dec 2026).
 
-Each step names the exact command and pays gold once when done.
+Each step names the exact command. The checklist records progress silently.
 The Shop Tour (2,000 gold) is one step of the chain.
 """
 
@@ -9,18 +9,18 @@ ATTR = "onboarding_steps"
 
 # id, checklist label, exact command hint, gold reward
 STEPS = (
-    ("gnosis", "Meet Gnosis", "warp, se, e, talk gnosis", 100),
+    ("gnosis", "Meet Gnosis", "warp, se, e, talk gnosis", 0),
     ("tour", "Finish the Shop Tour", "talk gnosis quest", 0),
-    ("weapon", "Buy a weapon", "n, n, list, buy <nr>", 150),
-    ("armor", "Buy armor", "n, nw, list, buy <nr>", 150),
-    ("wear", "Wield it and wear armor", "wield <weapon>, wear <armor>", 100),
-    ("hunt", "Kill a monster", "warp, n, kill <monster>", 100),
-    ("loot", "Loot the corpse", "loot", 100),
-    ("sisong", "Sell parts to Sisong", "warp, se, sell all", 150),
-    ("fountain", "Drink at the fountain", "warp, se, e, n, drink fountain", 100),
-    ("slot", "Try the slot machine", "warp, se, e, s, pull lever", 50),
-    ("level", "Reach level 2 with Achman", "warp, e, advance", 200),
-    ("lodestone", "Buy a lodestone", "where general, buy lodestone", 100),
+    ("weapon", "Buy a weapon", "n, n, list, buy <nr>", 0),
+    ("armor", "Buy armor", "n, nw, list, buy <nr>", 0),
+    ("wear", "Wield it and wear armor", "wield <weapon>, wear <armor>", 0),
+    ("hunt", "Kill a monster", "warp, n, kill <monster>", 0),
+    ("loot", "Loot the corpse", "loot", 0),
+    ("sisong", "Sell parts to Sisong", "warp, se, sell all", 0),
+    ("fountain", "Drink at the fountain", "warp, se, e, n, drink fountain", 0),
+    ("slot", "Try the slot machine", "warp, se, e, s, pull", 0),
+    ("level", "Reach level 2 with Achman", "warp, e, advance", 0),
+    ("lodestone", "Buy a lodestone", "where general, buy lodestone", 0),
 )
 STEP_IDS = tuple(s[0] for s in STEPS)
 STEP_INFO = {s[0]: s for s in STEPS}
@@ -38,6 +38,11 @@ def done_steps(char):
 
 
 def refresh(char):
+    from world.character_creation import rewards_allowed
+
+    char_ready = rewards_allowed(char)
+    if not char_ready:
+        return done_steps(char)
     """Mark steps that can be read from the character state."""
     done = set(done_steps(char))
     try:
@@ -67,32 +72,27 @@ def refresh(char):
 
 
 def mark_step(char, step):
-    """Complete a step once and pay its gold. Returns True if newly done."""
+    """Record a checklist step once, without announcements or gold."""
     if step not in STEP_INFO or not _is_player(char):
+        return False
+    from world.character_creation import rewards_allowed
+
+    if not rewards_allowed(char):
         return False
     done = done_steps(char)
     if step in done:
         return False
     done.append(step)
     char.db.onboarding_steps = [s for s in STEP_IDS if s in done]
-    _sid, label, _cmd, gold = STEP_INFO[step]
-    if gold > 0:
-        from world import shop_economy
-
-        shop_economy.add_purse(char, gold)
-        char.msg("[Newbie] Done: %s. Gnosis pays %d gold." % (label, gold))
-    else:
-        char.msg("[Newbie] Done: %s." % label)
     if len(done_steps(char)) >= len(STEP_IDS) and not getattr(char.db, "onboarding_complete", False):
         char.db.onboarding_complete = True
-        from world import shop_economy
-
-        shop_economy.add_purse(char, 1000)
-        char.msg("[Newbie] Every step done. Gnosis adds 1,000 gold.\nYou are ready for the wider world.")
     return True
 
 
 def on_room_enter(char):
+    from world.character_creation import rewards_allowed
+    if not rewards_allowed(char):
+        return None
     if not _is_player(char):
         return
     room = char.location
@@ -137,7 +137,7 @@ def checklist_text(char):
     lines = ["[Newbie] Your checklist (%d of %d)" % (len(done), len(STEPS))]
     for sid, label, cmd, gold in STEPS:
         mark = "x" if sid in done else " "
-        pay = " (%d gold)" % gold if gold else " (2,000 gold)"
+        pay = " (2,000 gold)" if sid == "tour" else ""
         lines.append("[%s] %s%s" % (mark, label, pay))
         if sid not in done:
             lines.append("    %s" % cmd)

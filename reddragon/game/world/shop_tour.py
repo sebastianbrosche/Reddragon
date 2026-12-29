@@ -73,6 +73,9 @@ def room_shop_id(room):
 
 def check_visit(char):
     """Mark the shop the character just entered. Returns a message or None."""
+    from world.character_creation import rewards_allowed
+    if not rewards_allowed(char):
+        return None
     if not _is_player(char) or is_done(char):
         return None
     sid = room_shop_id(char.location)

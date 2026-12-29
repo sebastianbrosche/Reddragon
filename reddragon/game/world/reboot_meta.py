@@ -236,13 +236,13 @@ def species_first_kill_bonus(char, monster):
     """
     try:
         from world import achievements
-        species = achievements.species_of(monster)
+        species = achievements.first_kill_species(monster)
         rid = reboot_id()
         data = char.db.reboot_species_kills
         if not hasattr(data, "get") or data.get("reboot_id") != rid:
             data = {"reboot_id": rid, "species": []}
         seen = list(data.get("species") or [])
-        if species in seen:
+        if achievements.first_kill_seen(species, seen):
             return 0.0
         seen.append(species)
         char.db.reboot_species_kills = {"reboot_id": rid, "species": seen}
@@ -257,13 +257,13 @@ def trailblazer_bonus(char, monster):
         return 0.0
     try:
         from world import achievements
-        species = achievements.species_of(monster)
+        species = achievements.first_kill_species(monster)
         data = char.db.ach_trail_species
         rid = reboot_id()
         if not hasattr(data, "get") or data.get("reboot_id") != rid:
             data = {"reboot_id": rid, "species": []}
         seen = list(data.get("species") or [])
-        if species in seen:
+        if achievements.first_kill_seen(species, seen):
             return 0.0
         seen.append(species)
         char.db.ach_trail_species = {"reboot_id": rid, "species": seen}

@@ -44,6 +44,15 @@ def tier_word(level):
     return ""
 
 
+def _grade_spawned_monster(pk):
+    from evennia.objects.models import ObjectDB
+    from world.monster_grading import grade_starter_hp
+
+    mob = ObjectDB.objects.filter(id=pk).first()
+    if mob is not None:
+        grade_starter_hp(mob)
+
+
 class Monster(Character):
     """A hostile town monster."""
 
@@ -51,6 +60,16 @@ class Monster(Character):
         self.locks.add("puppet:false()")
         self.locks.add("get:false()")
         self.db.is_monster = True
+        from evennia.utils.utils import delay
+        from django.db import transaction
+
+        pk = self.pk
+        transaction.on_commit(lambda: delay(0.05, _grade_spawned_monster, pk))
+
+    def at_post_move(self, source_location, move_type="move", **kwargs):
+        from world.monster_grading import grade_starter_hp
+        grade_starter_hp(self)
+        return super().at_post_move(source_location, move_type=move_type, **kwargs)
 
     def _short_move_name(self):
         from world import combat_prose

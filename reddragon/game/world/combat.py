@@ -1341,7 +1341,7 @@ def _player_attacks(char, target, s, room_out=None):
         if not crit and dmg in (1, 2):
             roll = random.random()
             if roll < 0.3:
-                line = "%s (%d)" % (combat_prose.format_affectionate_graze(target), dmg)
+                line = _prefix(dmg, int(target.db.max_hp), s, attacker=char, defender=target) + combat_prose.format_affectionate_graze(target)
             elif roll < 0.7:
                 line = "%s\n%s" % (line, combat_prose.low_damage_reaction(short_name))
             else:
@@ -1355,7 +1355,7 @@ def _player_attacks(char, target, s, room_out=None):
             line += "\n" + hint
         if wound_weakened and not crit and (dmg <= 2 or dmg <= max(3, low)):
             if dmg not in (1, 2) or random.random() < 0.5:
-                wound_text = "%s (%d)" % (wound_weak_line(char).rstrip("."), dmg)
+                wound_text = _prefix(dmg, int(target.db.max_hp), s, attacker=char, defender=target) + wound_weak_line(char)
                 # Keep any vulnerability hint, replacing only the weak-hit prose.
                 if hint:
                     wound_text += "\n" + hint
@@ -1802,7 +1802,10 @@ def monster_died(char, target, keep_engaged=False):
 
         logger.log_trace()
     ensure_player_stats(char)
-    char.db.kills = int(char.db.kills) + 1
+    from world.character_creation import rewards_allowed
+    creation_rewards = rewards_allowed(char)
+    if creation_rewards:
+        char.db.kills = int(char.db.kills) + 1
     try:
         from world import prestige
 
@@ -1811,66 +1814,82 @@ def monster_died(char, target, keep_engaged=False):
         from evennia.utils import logger
         logger.log_trace()
     unarmed = not any(getattr(o.db, "wielded", False) for o in char.contents)
-    try:
-        from world import achievements, reboot_meta
-
-        bonus = reboot_meta.species_first_kill_bonus(char, target)
-        if bonus:
-            extra = int(round(xp * bonus))
-            xp += extra
-            char.msg("|gNew species this boot! (+100% XP)|n")
-        xm = achievements.xp_mult(char)
+    if creation_rewards:
+        species_extra = 0
+        species_total = 0
         try:
-            from world import dm_persona
-            xm *= dm_persona.higher_level_xp_mult(char, target)
-            xm *= dm_persona.new_species_xp_mult(char, target)
+            from world import achievements, reboot_meta
+
+            bonus = reboot_meta.species_first_kill_bonus(char, target)
+            if bonus:
+                extra = int(round(xp * bonus))
+                xp += extra
+                species_extra = extra
+                species_total = xp
+            xm = achievements.xp_mult(char)
+            try:
+                from world import dm_persona
+                xm *= dm_persona.higher_level_xp_mult(char, target)
+                xm *= dm_persona.new_species_xp_mult(char, target)
+            except Exception:
+                pass
+            if xm > 1.0:
+                xp = int(round(xp * xm))
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
+        try:
+            from world import world_events
+            if world_events.blood_moon_active():
+                xp = int(round(xp * world_events.xp_mult()))
+                char.msg("|r[BLOOD MOON FRENZY]|n Double experience under the Crimson Moon!")
         except Exception:
             pass
-        if xm > 1.0:
-            xp = int(round(xp * xm))
-    except Exception:
-        from evennia.utils import logger
-        logger.log_trace()
-    try:
-        from world import world_events
-        if world_events.blood_moon_active():
-            xp = int(round(xp * world_events.xp_mult()))
-            char.msg("|r[BLOOD MOON FRENZY]|n Double experience under the Crimson Moon!")
-    except Exception:
-        pass
-    try:
-        from world import weakspots, kings_grace, bloodmancer
-        ws_xp_mult, _, _ = weakspots.record_weakspot_kill(char, target)
-        if ws_xp_mult > 1.0:
-            xp = int(round(xp * ws_xp_mult))
-        kings_grace.check_combat_kill_whims(char, target, unarmed=unarmed)
-        if room:
-            bloodmancer.accelerate_corpse_rite(room, seconds=60.0)
-    except Exception:
-        pass
-    try:
-        from world import races as _races
+        try:
+            from world import weakspots, kings_grace, bloodmancer
+            ws_xp_mult, _, _ = weakspots.record_weakspot_kill(char, target)
+            if ws_xp_mult > 1.0:
+                xp = int(round(xp * ws_xp_mult))
+            kings_grace.check_combat_kill_whims(char, target, unarmed=unarmed)
+            if room:
+                bloodmancer.accelerate_corpse_rite(room, seconds=60.0)
+        except Exception:
+            pass
+        try:
+            from world import races as _races
 
-        r_mult = _races.exp_multiplier(char)
-        if r_mult != 1.0:
-            xp = max(1, int(round(xp * r_mult)))
-    except Exception:
-        pass
-    try:
-        from world import traveler_autowalk
+            r_mult = _races.exp_multiplier(char)
+            if r_mult != 1.0:
+                xp = max(1, int(round(xp * r_mult)))
+        except Exception:
+            pass
+        try:
+            from world import traveler_autowalk
 
-        if traveler_autowalk.is_active(char):
-            xp = max(1, int(round(xp * traveler_autowalk.XP_MULT)))
-            traveler_autowalk.note_kill(char, xp)
-    except Exception:
-        pass
-    char.db.xp = int(char.db.xp) + xp
-    try:
-        from world import player_stats
-        player_stats.record_xp(char, xp)
-    except Exception:
-        pass
-    char.msg("You receive %d exp." % xp)
+            if traveler_autowalk.is_active(char):
+                xp = max(1, int(round(xp * traveler_autowalk.XP_MULT)))
+                traveler_autowalk.note_kill(char, xp)
+        except Exception:
+            pass
+        char.db.xp = int(char.db.xp) + xp
+        try:
+            from world import player_stats
+            player_stats.record_xp(char, xp)
+        except Exception:
+            pass
+        if species_extra:
+            from world import combat_prose
+            from world.formatting import wrap_plain
+
+            undead_kind = achievements.undead_species(target)
+            species_name = undead_kind or achievements.normalized_species(target)
+            if not undead_kind and target.attributes.get("proper_name"):
+                species_name = combat_prose.short_combat_name(target)
+            # Include the later kill multipliers in the reported bonus.
+            actual_bonus = int(round(xp * species_extra / float(species_total))) if species_total else species_extra
+            char.msg("\n".join(wrap_plain(
+                "You killed a new species: %s." % species_name + "\n" + "Bonus: %d XP." % actual_bonus, 38)))
+        char.msg("You receive %d exp." % xp)
     try:
         from world import blood_bar
         blood_bar.add_blood_on_kill(char, target)

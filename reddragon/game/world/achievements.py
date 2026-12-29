@@ -715,6 +715,92 @@ def normalized_species(monster):
     return raw or "creature"
 
 
+_UNDEAD_SPECIES = {
+    "zombie": "zombie", "zombies": "zombie", "zombified": "zombie",
+    "ghoul": "ghoul", "ghouls": "ghoul", "ghast": "ghast", "ghasts": "ghast",
+    "skeleton": "skeleton", "skeletons": "skeleton", "skeletal": "skeleton",
+    "wraith": "wraith", "wraiths": "wraith", "wraithlike": "wraith",
+    "ghost": "ghost", "ghosts": "ghost", "ghostly": "ghost",
+    "specter": "specter", "specters": "specter", "spectre": "specter", "spectres": "specter",
+    "spectral": "specter",
+    "revenant": "revenant", "revenants": "revenant",
+    "wight": "wight", "wights": "wight",
+    "mummy": "mummy", "mummies": "mummy", "mummified": "mummy",
+    "lich": "lich", "liches": "lich",
+    "vampire": "vampire", "vampires": "vampire", "vampiric": "vampire",
+    "banshee": "banshee", "banshees": "banshee",
+    "draugr": "draugr", "draugar": "draugr",
+}
+
+
+def undead_species_from_name(name):
+    """Return the canonical undead type named by a monster, if any."""
+    text=str(name or "").lower()
+    words=re.findall(r"[a-z]+", text)
+    # Ghost shrimp and ghost crabs are named after their pale appearance.
+    if "ghost shrimp" in " ".join(words) or "ghost crab" in " ".join(words):
+        return None
+    for word in words:
+        if word in _UNDEAD_SPECIES:
+            return _UNDEAD_SPECIES[word]
+    # Living animals such as bone beetles and bone pickers are not skeletons.
+    if len(words) >= 2 and words[0] == "bone" and words[1] in ("rat", "hound", "wolf", "dog"):
+        return "skeleton"
+    if "bone" in words and "guard" in words:
+        return "skeleton"
+    if "undead" in words:
+        return "undead"
+    return None
+
+
+def undead_species(monster):
+    db=getattr(monster,"db",None)
+    names=[]
+    if db is not None:
+        for attr in ("species","short_name"):
+            value=getattr(db,attr,None)
+            if value:
+                names.append(value)
+    names.append(getattr(monster,"key",""))
+    if db is not None:
+        value=getattr(db,"monster_id",None)
+        if value:
+            names.append(value)
+    for name in names:
+        kind=undead_species_from_name(name)
+        if kind:
+            # Prefer a specific type found later over a generic "undead".
+            if kind != "undead":
+                return kind
+    for name in names:
+        if undead_species_from_name(name)=="undead":
+            return "undead"
+    if db is not None and getattr(db,"is_undead",False):
+        for name in names:
+            words=re.findall(r"[a-z]+",str(name or "").lower())
+            if "shade" in words:
+                return "shade"
+            if "phantom" in words:
+                return "phantom"
+        return "undead"
+    return None
+
+
+def first_kill_species(monster):
+    return undead_species(monster) or species_of(monster)
+
+
+def first_kill_seen(species, seen):
+    for old in seen:
+        if old == species:
+            return True
+        # Compare old entries from before undead variants shared one species.
+        if species in set(_UNDEAD_SPECIES.values()) | {"undead"}:
+            if undead_species_from_name(old)==species:
+                return True
+    return False
+
+
 def _monster_identity_text(monster):
     parts = [
         getattr(monster.db, "monster_id", "") if getattr(monster, "db", None) else "",
@@ -804,6 +890,9 @@ def all_server_firsts():
 
 def claim_server_first(slug, char):
     """Atomically claim a global Server-First feat if unclaimed. Returns True if char won it."""
+    from world.character_creation import rewards_allowed
+    if not rewards_allowed(char):
+        return False
     if char is None or slug not in ACHIEVEMENTS:
         return False
     firsts = _get_server_firsts()
@@ -1093,6 +1182,9 @@ def read_decree_text(char, query):
 
 def award(char, slug, **ctx):
     """Grant an achievement if not already held for its lifespan. Returns True if new."""
+    from world.character_creation import rewards_allowed
+    if not rewards_allowed(char):
+        return False
     try:
         spec = ACHIEVEMENTS.get(slug)
         if not spec or char is None or has(char, slug):

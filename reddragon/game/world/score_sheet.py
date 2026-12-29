@@ -75,6 +75,9 @@ def _explored_ids(char):
 
 def record_room_explored(char, room=None):
     """Remember the room the character is standing in (unique room ids)."""
+    from world.character_creation import rewards_allowed
+    if not rewards_allowed(char):
+        return False
     room = room or getattr(char, "location", None)
     if not _is_room(room):
         return False

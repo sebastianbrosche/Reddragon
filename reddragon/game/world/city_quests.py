@@ -119,6 +119,9 @@ def role_of(obj):
 
 # ------------------------------------------------------------------ rewards
 def grant_xp(char, amount):
+    from world.character_creation import rewards_allowed
+    if not rewards_allowed(char):
+        return []
     from world import combat
 
     combat.ensure_player_stats(char)

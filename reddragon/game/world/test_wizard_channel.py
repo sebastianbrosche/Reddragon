@@ -1,4 +1,4 @@
-"""Offline tests for the private HOLM wizard channel."""
+"""Offline tests for the HOLM wizard channel, open to every player."""
 
 import hashlib
 import hmac
@@ -224,22 +224,22 @@ class WizardChannelTests(EvenniaCommandTest):
             self.assertTrue(self.chan.has_connection(acc))
 
         for obj in (self.player, self.playerchar):
-            self.assertFalse(self.chan.access(obj, "listen"))
-            self.assertFalse(self.chan.access(obj, "send"))
-            self.assertFalse(CmdWizard().access(obj, "cmd"))
+            self.assertTrue(self.chan.access(obj, "listen"))
+            self.assertTrue(self.chan.access(obj, "send"))
+            self.assertTrue(CmdWizard().access(obj, "cmd"))
 
         channels.subscribe_to_default_channels(self.playerchar)
-        self.assertFalse(self.chan.connect(self.player))
-        self.assertFalse(self.chan.has_connection(self.player))
+        self.assertTrue(self.chan.has_connection(self.player))
+        self.assertFalse(self.chan.access(self.player, "control"))
 
         listing = self.call(CmdChannels(), "", caller=self.playerchar)
-        self.assertNotIn("wizard", listing.lower())
+        self.assertIn("wizard", listing.lower())
         listing = self.call(CmdChannels(), "", caller=self.halvar)
         self.assertIn("wizard", listing.lower())
 
         self.call(CmdWizard(), " let me in", caller=self.playerchar)
-        self.assertFalse(self.chan.msg("let me in", senders=self.player))
-        self.assertEqual(self.requests, [])
+        payloads = [json.loads(r.data) for r, _, _ in self.requests]
+        self.assertEqual([p["text"] for p in payloads], ["let me in"])
 
     def test_both_commands_post_and_forward(self):
         from commands.default_cmdsets import AccountCmdSet, CharacterCmdSet
@@ -266,7 +266,7 @@ class WizardChannelTests(EvenniaCommandTest):
         self.assertEqual([p["text"] for p in payloads], ["build a |rbridge|n", "and a tower"])
         owner_lines = [m for who, m in self.delivered if who == "sebtroll"]
         self.assertEqual(owner_lines[0], "|nHalvar [|Mwizard|n]: build a bridge|n")
-        self.assertNotIn("regular", [who for who, _ in self.delivered])
+        self.assertIn("regular", [who for who, _ in self.delivered])
 
     def test_native_channel_command_is_forwarded(self):
         self.chan.msg("hello from account", senders=self.admin)
@@ -295,7 +295,7 @@ class WizardChannelTests(EvenniaCommandTest):
         self.assertEqual(len(owner_lines), 2)
         self.assertIn("Builder [|Mwizard|n]", owner_lines[1])
         self.assertNotIn("|g", owner_lines[1])
-        self.assertNotIn("regular", [who for who, _ in self.delivered])
+        self.assertIn("regular", [who for who, _ in self.delivered])
         self.assertEqual(self.requests, [])
         self.thread.assert_not_called()
         self.assertEqual(wiz.deliver_outbox(), 0)
@@ -349,9 +349,10 @@ class WizardChannelTests(EvenniaCommandTest):
         self.assertIn("FileNotFoundError", str(log.call_args_list))
         self.assertTrue(msg.called)
 
-    def test_stale_subscriber_does_not_receive_messages(self):
-        self.chan.subscriptions.add(self.player)
-        self.chan.msg("private reply", wizard_bridge=True)
+    def test_unsubscribed_player_can_disconnect(self):
+        self.chan.disconnect(self.player)
+        self.delivered.clear()
+        self.chan.msg("hello", wizard_bridge=True)
         self.assertNotIn("regular", [who for who, _ in self.delivered])
         self.assertFalse(self.chan.has_connection(self.player))
         self.assertEqual(self.requests, [])
@@ -389,6 +390,7 @@ class WizardChannelTests(EvenniaCommandTest):
                 ("Halvar", "add a fountain"),
                 ("Halvar", "add a lantern"),
                 ("BuilderBot", "hello from builder"),
+                ("sebtroll", "unauthorized message"),
             ],
         )
 

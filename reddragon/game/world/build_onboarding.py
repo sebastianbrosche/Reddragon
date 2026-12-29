@@ -246,11 +246,14 @@ def ensure_slot_room():
         room.tags.add("slot_machine_room", category=TAG_CAT)
     room.key = "Lucky Lever Room"
     room.db.desc = (
-        "A cramped side room lit by one stubborn lantern. In the middle stands a "
-        "brass slot machine with peeling paint and a lever polished by hopeful "
-        "hands. A small sign says: 10 gold a pull. The machine says nothing, "
-        "but it looks pleased with itself. North returns to Gnosis's Shrine."
+        "One lantern lights this small room.\n"
+        "A brass slot machine stands here,\n"
+        "its three wheels behind glass.\n"
+        "A pull costs 10 gold. Type pull.\n"
+        "North returns to Gnosis's Shrine."
     )
+    # The normal room view flattens desc; explicit short_desc preserves its lines.
+    room.db.short_desc = room.db.desc
     room.db.safe = True
     _ensure_exit("exit_shrine_south_slot", "south", shrine, room)
     _ensure_exit("exit_slot_north_shrine", "north", room, shrine)
@@ -264,11 +267,8 @@ def ensure_slot_room():
     for a in ("slot machine", "machine", "slot", "lever", "button"):
         machine.aliases.add(a)
     machine.db.slot_machine = True
-    machine.db.desc = (
-        "Three painted wheels sit behind cloudy glass: a sword, a boot and a "
-        "grinning skull. A dented button and a brass lever wait on the side. "
-        "Each pull costs 10 gold. Try press button, pull lever, play, spin or gamble."
-    )
+    from world.slot_machine import DESCRIPTION
+    machine.db.desc = DESCRIPTION
     return room
 
 

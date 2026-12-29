@@ -174,6 +174,9 @@ def record_xp(char, amount, now=None):
         amount = int(amount or 0)
         if char is None or amount <= 0:
             return
+        from world.character_creation import rewards_allowed
+        if not rewards_allowed(char):
+            return
         now = time.time() if now is None else now
         _bump(char, "exp_earned", amount)
         hist = _history(char)

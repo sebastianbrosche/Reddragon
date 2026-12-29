@@ -199,6 +199,9 @@ def _hand(char):
 
 
 def note_hand_visit(char, room=None):
+    from world.character_creation import rewards_allowed
+    if not rewards_allowed(char):
+        return None
     room = room or char.location
     if room is None or is_active(char):
         return

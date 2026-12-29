@@ -183,11 +183,7 @@ class CmdSlotPull(Command):
     Pull the slot machine south of Gnosis's Shrine. Costs 10 gold.
 
     Usage:
-      press button
-      pull lever
-      play
-      spin
-      gamble
+      pull
     """
 
     # Never use "play" here: it is an alias of the race-pick command, and

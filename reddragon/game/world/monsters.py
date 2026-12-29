@@ -438,6 +438,8 @@ def _apply_cloud_road_generation(mon, spec, gen):
     mon.db.dmg_min = stats["dmg_min"]
     mon.db.dmg_max = stats["dmg_max"]
     mon.db.xp_reward = stats["xp"]
+    from world.monster_grading import grade_starter_hp
+    grade_starter_hp(mon)
     return mon
 
 
@@ -616,6 +618,8 @@ def refresh_starter_monster(mon, spec, slot):
         mon.db.dmg_min = stats["dmg_min"]
         mon.db.dmg_max = stats["dmg_max"]
         mon.db.xp_reward = stats["xp"]
+    from world.monster_grading import grade_starter_hp
+    grade_starter_hp(mon)
     res = mon.db.darwin_resist
     if hasattr(res, "items") and res:
         mon.db.darwin_resist = {k: min(float(v), STARTER_MAX_RESIST) for k, v in dict(res).items()}

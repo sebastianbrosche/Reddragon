@@ -147,12 +147,18 @@ class TestChecklist(Base):
         self.assertIn("[ ] Buy a weapon", out)
         self.assertIn("n, n, list", out)
 
-    def test_mark_step_pays_once(self):
+    def test_mark_step_records_once_silently(self):
         shop_economy.add_purse(self.char, 0)
         before = shop_economy.purse(self.char)
+        self.msgs = []
         self.assertTrue(onboarding_quests.mark_step(self.char, "fountain"))
         self.assertFalse(onboarding_quests.mark_step(self.char, "fountain"))
-        self.assertEqual(shop_economy.purse(self.char), before + 100)
+        for step in onboarding_quests.STEP_IDS:
+            onboarding_quests.mark_step(self.char, step)
+        self.assertEqual(shop_economy.purse(self.char), before)
+        self.assertNotIn("[Newbie]", self.text())
+        self.assertEqual(onboarding_quests.done_steps(self.char), list(onboarding_quests.STEP_IDS))
+        self.assertTrue(self.char.db.onboarding_complete)
 
 
 class TestDeathAndScars(Base):
@@ -425,74 +431,13 @@ class TestCombatReportAndWounds(Base):
 
 
 class TestSlotMachine(Base):
-    def setUp(self):
-        super().setUp()
-        self.shrine = create_object("typeclasses.rooms.Room", key="Gnosis's Shrine")
-        self.fountain = build_onboarding.ensure_fountain()
-        self.slot = build_onboarding.ensure_slot_room()
-        shop_economy.add_purse(self.char, 1000)
-
-    def exits(self, room):
-        return {e.key: e.destination for e in room.exits}
-
-    def test_placement(self):
-        self.assertEqual(self.exits(self.shrine).get("north"), self.fountain)
-        self.assertEqual(self.exits(self.shrine).get("south"), self.slot)
-        self.assertEqual(self.exits(self.fountain).get("south"), self.shrine)
-        self.assertEqual(self.exits(self.slot).get("north"), self.shrine)
-        self.assertTrue(any(getattr(o.db, "slot_machine", False) for o in self.slot.contents))
+    def test_slot_room_and_placement(self):
+        shrine = create_object("typeclasses.rooms.Room", key="Gnosis's Shrine")
+        fountain = build_onboarding.ensure_fountain()
+        slot = build_onboarding.ensure_slot_room()
+        exits = {e.key: e.destination for e in shrine.exits}
+        self.assertEqual(exits.get("north"), fountain)
+        self.assertEqual(exits.get("south"), slot)
         self.assertIn("slot", onboarding_quests.STEP_IDS)
 
-    def test_verbs_pull(self):
-        from commands import newbie_quests as nq, races, hexing
-        self.char.location = self.slot
-        for cls, args, cs in ((cmd_onb.CmdSlotPull, "", "spin"), (cmd_onb.CmdSlotPull, "", "gamble"),
-                              (cmd_onb.CmdSlotPull, " button", "press"), (cmd_onb.CmdSlotPull, " lever", "pull"),
-                              (nq.CmdNewbieQuestAction, " lever", "pull"), (races.CmdPickRace, "", "play"),
-                              (hexing.CmdSmear, " button", "press")):
-            self.char.ndb.slot_last_pull = 0
-            before = shop_economy.purse(self.char)
-            out = self.run_cmd(cls, args, cs)
-            reward = 50 if "Gnosis pays 50" in out else 0
-            self.assertEqual(shop_economy.purse(self.char), before - 10 + self._refund(out) + reward, (cs, args, out))
-
-    def _refund(self, out):
-        import re
-        m = re.search(r"(\d+) gold rattles", out)
-        return int(m.group(1)) if m else 0
-
-    def test_outcomes(self):
-        from world import slot_machine
-        self.char.location = self.slot
-
-        class R:
-            def __init__(self, v):
-                self.v = v
-            def random(self):
-                return self.v
-            def choice(self, seq):
-                return seq[0]
-            def randint(self, a, b):
-                return a
-        for v, want in ((0.10, "junk"), (0.60, "gold"), (0.80, "gear"), (0.95, "better"), (0.995, "jackpot")):
-            self.char.ndb.slot_last_pull = 0
-            self.assertEqual(slot_machine.pull(self.char, R(v)), want)
-        inv = [o for o in self.char.contents]
-        self.assertGreaterEqual(len(inv), 3)
-        self.assertTrue(any(o.db.magic for o in inv))
-        self.assertIn("slot", self.char.db.onboarding_steps or [])
-        self.assertGreaterEqual(len(slot_machine.JUNK_LINES), 20)
-
-    def test_cost_rate_and_elsewhere(self):
-        from world import slot_machine
-        self.char.location = self.slot
-        self.char.ndb.slot_last_pull = 0
-        slot_machine.pull(self.char)
-        before = shop_economy.purse(self.char)
-        slot_machine.pull(self.char)
-        self.assertEqual(shop_economy.purse(self.char), before)
-        self.assertIn("still spinning", self.text())
-        self.char.location = self.shrine
-        self.char.ndb.slot_last_pull = 0
-        self.assertIsNone(slot_machine.pull(self.char))
-        self.assertEqual(shop_economy.purse(self.char), before)
+# Detailed staged interaction tests are in world/test_slot_rebuild.py.

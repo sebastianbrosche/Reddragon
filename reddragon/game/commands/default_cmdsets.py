@@ -175,6 +175,9 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         # Re-add the Trade channel after newbie quest aliases, which otherwise replace it.
         from commands.chat import CmdTrade as ChannelCmdTrade
         self.add(ChannelCmdTrade())
+        # The shared newbie action command can be displaced by overlapping aliases.
+        from commands.newbie_quests import CmdPull
+        self.add(CmdPull())
 
 
 class AccountCmdSet(default_cmds.AccountCmdSet):

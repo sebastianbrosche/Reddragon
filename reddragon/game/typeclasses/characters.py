@@ -213,6 +213,10 @@ class Character(DefaultCharacter):
                 hall = R.ensure_hall_of_races()
                 if hall and (not self.location or self.location.key == "Limbo" or self.location == adventurer_guild_start()):
                     self.location = hall
+                from world.character_creation import begin, in_hall
+                if in_hall(self.location) and not self.db.character_creation_finished:
+                    # Keep rewards working for legacy characters already playing elsewhere.
+                    begin(self)
         except Exception:
             pass
         room = adventurer_guild_start()
@@ -274,6 +278,9 @@ class Character(DefaultCharacter):
 
     def at_post_move(self, source_location, move_type="move", **kwargs):
         super().at_post_move(source_location, move_type=move_type, **kwargs)
+        from world.character_creation import on_move
+        if not on_move(self, source_location):
+            return
         try:
             if self.location and getattr(self.location.db, "is_still_room", False):
                 from world import puzzles_kol

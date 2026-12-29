@@ -1249,7 +1249,11 @@ def sync_newbie_mob_stats(mon, spec):
         changed = True
     new_max = int(spec["hp"])
     old_max = int(mon.db.max_hp or 0)
-    if old_max != new_max:
+    if 1 <= level <= 5:
+        from world.monster_grading import grade_starter_hp
+        changed = grade_starter_hp(mon) or changed
+        new_max = int(mon.db.max_hp or new_max)
+    if old_max != new_max and not 1 <= level <= 5:
         hp = int(mon.db.hp or 0)
         missing = max(0, old_max - hp)
         mon.db.max_hp = new_max
@@ -1297,8 +1301,13 @@ def _spawn_newbie_mob(area_id, room_id, mob_id, room, slot_id=None):
     mon.db.newbie_room_id = room_id
     mon.db.level = int(spec["level"])
     mon.db.base_level = int(spec["level"])
-    mon.db.max_hp = int(spec["hp"])
-    mon.db.hp = int(spec["hp"])
+    spawn_hp = int(spec["hp"])
+    if 1 <= int(spec["level"]) <= 5:
+        from world.monster_grading import roll_starter_hp
+        spawn_hp = roll_starter_hp(int(spec["level"]))
+        mon.db.starter_hp_grade = [int(spec["level"]), spawn_hp]
+    mon.db.max_hp = spawn_hp
+    mon.db.hp = spawn_hp
     mon.db.dmg_min = int(spec["dmg_min"])
     mon.db.dmg_max = int(spec["dmg_max"])
     mon.db.xp_reward = int(spec["xp"])
@@ -1570,7 +1579,9 @@ def gnosis_menu_text():
     lines.append(bar)
     lines.append("Type |wsay 1|n, |wgo jensid|n, or")
     lines.append("|wask gnosis <area>|n for zone info.")
-    lines.append("Back: |wportal|n at entry or |wwarp|n")
+    lines.append("To return to me, type |wportal|n")
+    lines.append("at a hunting area's entrance.")
+    lines.append("Type |wwarp|n for Adventurers' Guild.")
     return "\n".join(lines)
 
 

@@ -338,6 +338,16 @@ def player_damage_range(char):
     low, high = _base_player_damage_range(char)
     from world import monster_grading
 
+    try:
+        from world import guild_spike
+
+        spike = guild_spike.martial_mult(char)
+        if spike > 1.0:
+            low = max(1, int(round(low * spike)))
+            high = max(low, int(round(high * spike)))
+            low, high = guild_spike.lift_martial_range(char, low, high)
+    except Exception:
+        pass
     low, high = monster_grading.graded_martial_range(char, low, high)
     wielded = [o for o in char.contents if getattr(o.db, "wielded", False)]
     if wielded:
@@ -611,28 +621,28 @@ EXTRA_STRIKE_EP = 2     # EP per flurry or whirlwind extra strike
 EXHAUSTED_DAMAGE_MULT = 0.5
 
 EXHAUSTED_HINTS = (
-    "You are out of endurance. Rest, or drink an EP potion.",
-    "Your arms feel like wet rope. Rest or drink an EP potion.",
+    "You are out of endurance. Rest, or drink an endurance potion.",
+    "Your arms feel like wet rope. Rest or drink an endurance potion.",
     "No endurance left. Sit down before the floor does it for you.",
-    "You are spent. Rest a while, or drink an EP potion.",
-    "Your lungs file a formal complaint. Rest or drink an EP potion.",
-    "Nothing left in the tank. Rest, or find an EP potion.",
-    "You swing like a tired clerk. Rest or drink an EP potion.",
-    "Endurance gone. Rest, or drink an EP potion.",
-    "Your legs vote for a nap. Rest or drink an EP potion.",
-    "Out of breath and out of EP. Rest, or drink an EP potion.",
-    "You are running on spite alone. Rest or drink an EP potion.",
-    "Too tired to run. Rest, or drink an EP potion.",
-    "Your body asks for a chair. Rest or drink an EP potion.",
-    "Spent. Rest a moment, or drink an EP potion.",
-    "The well is dry. Rest, or drink an EP potion.",
-    "You wheeze like an old bellows. Rest or drink an EP potion.",
-    "No endurance left for heroics. Rest or drink an EP potion.",
-    "Even your shadow looks tired. Rest, or drink an EP potion.",
-    "Empty. Rest, or drink an EP potion.",
-    "You need a breather. Rest, or drink an EP potion.",
-    "Endurance: none. Rest, or drink an EP potion.",
-    "Your knees suggest surrender. Rest or drink an EP potion.",
+    "You are spent. Rest a while, or drink an endurance potion.",
+    "Your lungs file a formal complaint. Rest or drink an endurance potion.",
+    "Nothing left in the tank. Rest, or find an endurance potion.",
+    "You swing like a tired clerk. Rest or drink an endurance potion.",
+    "Endurance gone. Rest, or drink an endurance potion.",
+    "Your legs vote for a nap. Rest or drink an endurance potion.",
+    "Out of breath and out of steam. Rest, or drink an endurance potion.",
+    "You are running on spite alone. Rest or drink an endurance potion.",
+    "Too tired to run. Rest, or drink an endurance potion.",
+    "Your body asks for a chair. Rest or drink an endurance potion.",
+    "Spent. Rest a moment, or drink an endurance potion.",
+    "The well is dry. Rest, or drink an endurance potion.",
+    "You wheeze like an old bellows. Rest or drink an endurance potion.",
+    "No endurance left for heroics. Rest or drink an endurance potion.",
+    "Even your shadow looks tired. Rest, or drink an endurance potion.",
+    "Empty. Rest, or drink an endurance potion.",
+    "You need a breather. Rest, or drink an endurance potion.",
+    "Endurance: none. Rest, or drink an endurance potion.",
+    "Your knees suggest surrender. Rest or drink an endurance potion.",
 )
 
 
@@ -1448,6 +1458,9 @@ def _player_attacks(char, target, s, room_out=None):
                 wb = weapon_bonus(char)
                 crit_cap = 10 + char_lvl * 2 + min(wb, 6) + max(0, (high - low) // 2)
                 dmg = min(dmg, max(12, crit_cap))
+            # Sebastian 29 Dec: a critical hit never does more than double your level
+            # (Level 10 crits max 20); Level 1 crits max 5 and Level 2 crits max 6.
+            dmg = min(dmg, (4 + char_lvl) if char_lvl <= 2 else 2 * char_lvl)
         dmg = apply_exhaustion(char, dmg)
         _pre_wound = dmg
         dmg = wound_damage(char, dmg)
@@ -1727,6 +1740,12 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             lines.extend(throne.on_sovereign_round(char, target))
     except Exception:
         pass
+    try:
+        from world import gossamer_swamp
+        if gossamer_swamp.is_swamp_monster(target) and int(char.db.hp) > 0:
+            lines.extend(gossamer_swamp.on_swamp_monster_round(char, target, room_out=room_out, all_engaged=all_engaged))
+    except Exception:
+        pass
     return lines, hits
 
 
@@ -1974,6 +1993,10 @@ def monster_died(char, target, keep_engaged=False, swallowed=False):
     dungeon = is_dungeon_monster(target)
     xp = int(target.db.xp_reward or 0)
     level = int(target.db.level or 1)
+    # Sebastian 29 Dec: levelled-up monsters (seasoned, experienced, veteran and up) pay clearly more.
+    if not getattr(target.db, "fixed_xp_reward", False):
+        _rank_mult = {2: 1.5, 3: 1.75, 4: 2.0, 5: 2.25, 6: 2.25, 7: 2.5}.get(level, 2.75 if 8 <= level <= 11 else 1.0)
+        xp = int(round(xp * _rank_mult))
     try:
         from world import dog_companion
         dog_snapshot = dog_companion.fight_snapshot(char, target, room)
@@ -2005,6 +2028,17 @@ def monster_died(char, target, keep_engaged=False, swallowed=False):
         try:
             from world import newbie_quests
             newbie_quests.on_mob_killed(char, target)
+        except Exception:
+            pass
+        try:
+            from world import farmland_quests
+            farmland_quests.on_mob_killed(char, target)
+        except Exception:
+            pass
+        try:
+            from world import gossamer_swamp
+            if gossamer_swamp.is_swamp_monster(target):
+                gossamer_swamp.on_swamp_monster_death(char, target, room, corpse=corpse)
         except Exception:
             pass
         delay = monsters.on_monster_death(target, killing_damage_type=killing_dmg_type)
@@ -2089,6 +2123,13 @@ def monster_died(char, target, keep_engaged=False, swallowed=False):
                 traveler_autowalk.note_kill(char, xp)
         except Exception:
             pass
+        try:
+            from world import party_xp
+
+            xp = party_xp.share_kill_xp(char, target, xp)
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
         char.db.xp = int(char.db.xp) + xp
         try:
             from world import dog_companion

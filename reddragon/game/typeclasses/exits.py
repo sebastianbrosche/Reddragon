@@ -52,6 +52,14 @@ class Exit(DefaultExit):
                         "|cAhab's ring hums as you dive\n"
                         "beneath the waves.|n"
                     )
+        try:
+            from world import gossamer_swamp
+            if gossamer_swamp.is_dragged_under(traversing_object):
+                traversing_object.msg("|rYou are pinned in the mire and cannot break free yet!|n")
+                return
+            target_location = gossamer_swamp.maybe_wisp_mislead(traversing_object, self, target_location)
+        except Exception:
+            pass
         super().at_traverse(traversing_object, target_location, **kwargs)
 
 

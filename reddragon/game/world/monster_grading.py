@@ -252,6 +252,24 @@ def monster_hit_cap(level):
     return None
 
 
+# Player swing caps for character Levels 10 to 20 (Sebastian 29 Dec: the
+# second guild spike must let a trained guild member solo 100 to 200 HP
+# monsters). Below 10 and above 20 this is the old monster hit cap.
+PLAYER_SWING_CAPS = {10: 12, 11: 13, 12: 14, 13: 14, 14: 15, 15: 16,
+                    16: 16, 17: 17, 18: 18, 19: 18, 20: 19}
+
+
+def player_swing_cap(level):
+    """Most damage one normal player swing can do at this character level."""
+    try:
+        lvl = max(1, int(level or 1))
+    except (TypeError, ValueError):
+        lvl = 1
+    if lvl in PLAYER_SWING_CAPS:
+        return PLAYER_SWING_CAPS[lvl]
+    return monster_hit_cap(lvl)
+
+
 def monster_round_cap(level):
     cap = monster_hit_cap(level)
     if cap is None:
@@ -348,7 +366,7 @@ def graded_martial_range(char, low: int, high: int) -> Tuple[int, int]:
     # Sebastian 29 Dec: the HP-based scaling below made Level 6+ martial swings
     # hit for 38% of a monster's HP (a Level 7 Paladin hit for 22 to 31).
     # Player swings now keep their normal range, clamped to the level hit cap.
-    cap = monster_hit_cap(lvl)
+    cap = player_swing_cap(lvl)
     if cap is None:
         return low, high
     high = min(high, cap)
@@ -609,6 +627,10 @@ def grade_monster(mob, area_id: Optional[str] = None, preserve_newbie_l1_5: bool
     if mob.db.fixed_cockroach:
         return {"level": 1, "xp": int(mob.db.xp_reward or 50), "hp": int(mob.db.max_hp or 3),
                 "surge": "standard", "tag": area_favor_tag(area_id) if area_id else monster_area_tag(mob)}
+    if mob.db.fixed_custom_stats:
+        return {"level": int(mob.db.level or 1), "xp": int(mob.db.xp_reward or 0),
+                "hp": int(mob.db.max_hp or 1), "dmg": (int(mob.db.dmg_min or 1), int(mob.db.dmg_max or 2)),
+                "surge": "custom", "tag": area_favor_tag(area_id) if area_id else monster_area_tag(mob)}
     lvl = max(1, int(getattr(mob.db, "level", 1) or 1))
     surge = classify_surge_tier(mob)
     tag = area_favor_tag(area_id) if area_id else monster_area_tag(mob)
@@ -676,7 +698,7 @@ def ensure_transition_grade(mob) -> None:
     """Grade freshly spawned or evolved Level 6 to 9 monsters before they fight."""
     if mob is None or not hasattr(mob, "db"):
         return
-    if mob.db.companion_growth:
+    if mob.db.companion_growth or mob.db.fixed_custom_stats:
         return
     lvl = int(mob.db.level or 1)
     if lvl in STARTER_HP_RANGES:

@@ -568,8 +568,7 @@ def _practise(char, key):
     from world import prestige
 
     prestige.practice(char, key)
-    if prestige.knows(char, "spellcraft"):
-        prestige.practice(char, "spellcraft", chance=prestige.PRACTICE_CHANCE / 2)
+    prestige.practice_passives(char, ("spellcraft", "wild harmony"))
 
 
 def _sp_note(char):
@@ -842,7 +841,7 @@ def _cast_light(char, spec):
     from world import prestige
 
     _spend(char, spec)
-    _chant(char, spec["chant"], release_line(key, spec), key)
+    _chant(char, spec["chant"], release_line("arcane light", spec), "arcane light")
     _room_tell(char, "A pale mote of lantern-light gathers above %s." % char.key)
     secs = prestige.light_seconds(char, ARCANE_LIGHT_SECONDS)
     char.attributes.add("arcane_light_until", time.time() + secs)

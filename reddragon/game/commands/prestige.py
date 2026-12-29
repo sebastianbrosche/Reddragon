@@ -227,7 +227,7 @@ class CmdTrain(Command):
         cur = P.mastery(caller, key)
         cap = int(P.racial_mastery_cap(caller, key))
         if (
-            P.is_combat_skill(key)
+            (P.is_combat_skill(key) or P.is_use_trained(caller, key))
             and cur >= P.COMBAT_PASSIVE_CAP
             and P.char_class(caller) == "Adventurer"
             and not P.freestanding_guild(caller)
@@ -379,6 +379,8 @@ class CmdReincarnate(Command):
         m = {k: v for k, v in dict(caller.db.mastery).items() if k in legs}
         caller.db.mastery = m
         caller.db.mastery_spent = {}
+        caller.db.practice_uses = {}
+        caller.db.main_guilds = [target]
         caller.db.char_class = target
         try:
             from world import player_stats

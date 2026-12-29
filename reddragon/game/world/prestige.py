@@ -589,45 +589,104 @@ def practice_kill(char, key="attack"):
     return practice(char, key, counted=True)
 
 
-def practice(char, key, chance=PRACTICE_CHANCE, counted=False):
-    """Raise a used skill by +1%.
+def alpha_guild(char):
+    """The character's first main guild, even after joining a second one."""
+    cls = char_class(char)
+    if cls == "Adventurer":
+        return cls
+    stored = list(getattr(char.db, "main_guilds", None) or [])
+    if (
+        len(stored) >= 2 and cls in stored and stored[0] in CLASSES
+        and stored[0] != "Adventurer" and not G.is_freestanding(stored[0])
+    ):
+        return stored[0]
+    return cls
 
-    Combat skills use counted practice: the first +1% needs 10 uses, the next
-    +1% 20 uses, then 30, 40 and so on, capped at COMBAT_PASSIVE_CAP (50%).
-    Above that only trainer training raises them. Other skills keep the
-    small random chance.
+
+def is_use_trained(char, key):
+    """True for abilities usable before taking a secondary guild.
+
+    Secondary guild abilities (freestanding guilds, subguilds and later main
+    trees) only rise through trainer training, unless the first guild also
+    teaches the same ability.
+    """
+    if key == "attack":
+        return True
+    alpha = alpha_guild(char)
+    if key in list((CLASSES.get(alpha) or {}).get("skills") or []):
+        return True
+    spec = SKILLS.get(key) or {}
+    if spec.get("origin") in ("quest", "item", "unique"):
+        return True
+    return False
+
+
+def alpha_knows(char, key):
+    """Is the ability unlocked and use-trained for this character?"""
+    if key not in SKILLS:
+        return False
+    cls = char_class(char)
+    alpha = alpha_guild(char)
+    if alpha != cls and key in list((CLASSES.get(alpha) or {}).get("skills") or []):
+        try:
+            from world import guild_menu as GM
+
+            if dict(GM.guild_abilities(alpha)).get(key, 99) <= GM.guild_level_of(char, alpha):
+                return True
+        except Exception:
+            pass
+    return knows(char, key) and is_use_trained(char, key)
+
+
+def practice(char, key, chance=PRACTICE_CHANCE, counted=False):
+    """Raise a used ability by +1% on counted use.
+
+    The first +1% needs 10 uses, the next +1% 20 uses, then 30, 40 and so on,
+    capped at COMBAT_PASSIVE_CAP (50%). Above that only trainer training
+    raises it. Secondary guild abilities do not gain from use.
     """
     try:
-        if key not in SKILLS or not knows(char, key):
+        if not alpha_knows(char, key):
             return False
         cur = mastery(char, key)
         if key in legacies(char):
             return False
-        combat_skill = is_combat_skill(key)
-        cap = COMBAT_PASSIVE_CAP if combat_skill else 100
-        if cur >= cap:
+        if cur >= COMBAT_PASSIVE_CAP:
             return False
-        if combat_skill:
-            uses = dict(char.db.practice_uses or {})
-            n = int(uses.get(key, 0) or 0) + 1
-            if n < practice_uses_needed(cur):
-                uses[key] = n
-                char.db.practice_uses = uses
-                return False
-            uses[key] = 0
+        uses = dict(char.db.practice_uses or {})
+        n = int(uses.get(key, 0) or 0) + 1
+        if n < practice_uses_needed(cur):
+            uses[key] = n
             char.db.practice_uses = uses
-        elif random.random() >= chance:
             return False
+        uses[key] = 0
+        char.db.practice_uses = uses
         m = dict(char.db.mastery)
         m[key] = cur + 1
         char.db.mastery = m
-        char.msg("|gThrough practice, your %s mastery rises to %d%%.|n" % (key, cur + 1))
+        char.msg("Through practice, your %s mastery rises to %d%%." % (key, cur + 1))
         return True
     except Exception:
         from evennia.utils import logger
 
         logger.log_trace()
         return False
+
+
+MELEE_PASSIVES = ("honed eye", "predator instinct", "pathfinder")
+DEFENSE_PASSIVES = ("parry", "iron stance", "troupe stance", "limber grace", "inner calm")
+
+
+def practice_passives(char, candidates):
+    """Count one use for each unlocked first-guild passive among candidates."""
+    try:
+        alpha = alpha_guild(char)
+        owned = set((CLASSES.get(alpha) or {}).get("skills") or [])
+    except Exception:
+        return
+    for key in candidates:
+        if key in owned:
+            practice(char, key)
 
 
 # ------------------------------------------------------------ gameplay bonuses

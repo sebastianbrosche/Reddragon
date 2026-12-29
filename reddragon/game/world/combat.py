@@ -1131,8 +1131,12 @@ def _player_attacks(char, target, s, room_out=None):
         except Exception:
             pass
     if hits:
-        if prestige.knows(char, "mace mastery"):
+        if prestige.alpha_knows(char, "mace mastery"):
             prestige.practice(char, "mace mastery")
+        passive = list(prestige.MELEE_PASSIVES)
+        if not any(getattr(o.db, "wielded", False) for o in char.contents):
+            passive.append("unarmed strike")
+        prestige.practice_passives(char, passive)
     return lines, hits
 
 
@@ -1203,8 +1207,7 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
                 player_stats.record_dodge(char)
             except Exception:
                 pass
-            if extra_dodge and roll >= 0.28:
-                prestige.practice(char, "dodge")
+            prestige.practice(char, "dodge")
             continue
         has_trained_parry = _trained_skill_pct(char, "parry") > 0
         if has_trained_parry and parry and random.random() < parry:
@@ -1212,7 +1215,7 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             lines.append(p_parry)
             if room_out is not None:
                 room_out.append(r_parry)
-            prestige.practice(char, "parry")
+            # Parry is counted once per defended round with the other defensive passives.
             continue
         coag_bonus = 0
         try:
@@ -1319,6 +1322,12 @@ def _combat_round(char):
             break
         extra_used += 1
         xl, xh = _player_attacks(char, mob, s, room_out=room_lines)
+        if xh:
+            from world import prestige
+
+            multi_skill, _multi_pct = multi_strike_skill(char)
+            if multi_skill:
+                prestige.practice(char, multi_skill)
         p_lines.extend(xl)
         p_hits += xh
         if int(mob.db.hp or 0) <= 0:
@@ -1342,6 +1351,11 @@ def _combat_round(char):
         )
         m_lines.extend(ml)
         m_hits += mh
+
+    if alive_engaged and int(char.db.hp or 0) > 0 and s.get("defend", True):
+        from world import prestige
+
+        prestige.practice_passives(char, prestige.DEFENSE_PASSIVES)
 
     from world import combat_prose
     short_name = combat_prose.short_combat_name(target)

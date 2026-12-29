@@ -3,6 +3,7 @@ Commands for Hexing, Mechanical Blender, Dwarf & Troll Workshop, and Alchemy Jou
 """
 
 from evennia.commands.command import Command
+from evennia.commands.default.muxcommand import MuxCommand
 from world import hexing
 
 
@@ -39,21 +40,54 @@ class CmdBlend(Command):
         self.caller.msg(msg)
 
 
-class CmdPour(Command):
+class CmdPour(MuxCommand):
     """
-    Pour a potion or alchemical dud onto a target (e.g. grave, corpse, blood, ground).
+    Pour a healing potion, or an alchemical dud, onto a target.
 
     Usage:
-      pour <item> on <target>
+      pour <potion> on <target>
+      pour <potion> <target>
+
+    Examples:
+      pour potion on dog
+      pour potion dog
+      pour healing potion on me
+
+    Healing potions heal any living creature, including enemies. Pouring one
+    over an object only makes the object wet. Other items keep their usual
+    alchemical uses.
     """
 
     key = "pour"
     aliases = ["splash", "sprinkle"]
     locks = "cmd:all()"
     help_category = "Crafting"
+    rhs_split = (" on ", " onto ", " over ", " into ")
+
+    def parse(self):
+        # Match the delimiters regardless of capitalization.
+        text = self.args or ""
+        low = text.lower()
+        if len(low) == len(text):
+            for delimiter in self.rhs_split:
+                idx = low.find(delimiter)
+                if idx != -1:
+                    text = text[:idx] + delimiter + text[idx + len(delimiter):]
+                    low = text.lower()
+        self.args = text
+        super().parse()
 
     def func(self):
         raw = (self.args or "").strip()
+        self.parse()
+        from world import healing_pours
+
+        if self.rhs is None and (self.lhs or "").strip():
+            handled = healing_pours.handle_pour(self.caller, self.lhs, None)
+        else:
+            handled = healing_pours.handle_pour(self.caller, self.lhs, self.rhs)
+        if handled:
+            return
         item_q, target_q = _split_prep(raw, (" on ", " onto ", " over ", " into "))
         if not item_q:
             self.caller.msg("Usage: pour <item> on <target>")

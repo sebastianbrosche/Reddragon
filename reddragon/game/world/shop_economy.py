@@ -321,6 +321,8 @@ def can_randomly_stock(name_or_item):
 
 def base_value(item):
     """Base gold value of an item (before Charisma, Reputation and Haggle)."""
+    if item.attributes.get("dropped_healing_potion"):
+        return 5
     good = item.attributes.get("shop_good")
     if good and str(good) in CATALOG:
         return int(CATALOG[str(good)]["price"])

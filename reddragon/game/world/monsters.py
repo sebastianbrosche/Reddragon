@@ -1034,6 +1034,12 @@ def drop_corpse(monster):
     except Exception:
         from evennia.utils import logger
         logger.log_trace()
+    try:
+        from world import healing_pours
+        healing_pours.drop_potion_in_corpse(monster, corpse)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     return corpse
 
 

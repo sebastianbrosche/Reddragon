@@ -3,8 +3,8 @@ Illium City town monsters: spawning, neighborhood respawns, scaling and reset.
 
 Each entry in data/illium_monsters.json is one spawn slot. A slot remembers
 its kill_count (0 means the first, Level 1 incarnation). When a monster dies
-its kill_count grows by one and it comes back RESPAWN_DELAY seconds later in
-a random walkable street room 5 to 10 steps (graph distance) from its home.
+its kill_count grows by one and it comes back 1 to 6 minutes later in
+a different room of the same area, 1 to 5 steps (graph distance) from the kill.
 
 Scaling uses a smooth diminishing returns curve, so monsters get harder with
 every death but never grow without bound:
@@ -231,6 +231,8 @@ def scaled_stats(spec, kill_count):
     hp = max(1, int(round(spec["hp"] * power)))
     dmin = max(1, int(round(spec["dmg"][0] * power)))
     dmax = max(dmin, int(round(spec["dmg"][1] * power)))
+    from world.monster_grading import clamp_damage_range
+    dmin, dmax = clamp_damage_range(level, dmin, dmax)
     xp = max(1, int(round(spec["xp"] * power)))
     coin_value = int(round((4 + level * 2) * (1.0 + 0.30 * (level - 1)))) + max(0, level - 1) * 10 + (max(0, (level - 2) // 2) * 100 if level >= 4 else 0)
     return {
@@ -263,9 +265,8 @@ def scaling_table(monster_id=None, kills=(0, 1, 2, 3, 5, 10, 50, 100)):
 
 
 def respawn_delay():
-    if _respawn_delay_override is not None:
-        return _respawn_delay_override
-    return RESPAWN_DELAY
+    from world import monster_respawn
+    return monster_respawn.random_delay()
 
 
 def set_respawn_delay(seconds=None):
@@ -445,7 +446,7 @@ def _apply_cloud_road_generation(mon, spec, gen):
     return mon
 
 
-def spawn_fresh_cloud_road_starter(spec):
+def spawn_fresh_cloud_road_starter(spec, location=None):
     """Keep Cloud Road stocked with a starter mob of this species at its current Darwinism generation."""
     if not spec or spec.get("home") != CLOUD_ROAD_ID:
         return None
@@ -453,6 +454,10 @@ def spawn_fresh_cloud_road_starter(spec):
     cloud = rooms.get(CLOUD_ROAD_ID)
     if cloud is None:
         return None
+    if location is None:
+        from world import monster_respawn
+        if monster_respawn.pending("fresh:" + str(spec["id"])):
+            return None
     gen = cloud_road_generation(spec["id"])
     # Check worldwide if a fresh Cloud Road starter of this species is already alive.
     fresh_slot_id = "fresh_" + spec["id"]
@@ -472,6 +477,7 @@ def spawn_fresh_cloud_road_starter(spec):
         ):
             return obj
     stats = scaled_stats(spec, gen)
+    cloud = location if location is not None else cloud
     mon = create_object("typeclasses.monsters.Monster", key=spec["key"], location=cloud)
     mon.tags.add(MONSTER_TAG, category=MONSTER_TAG)
     for a in spec.get("aliases", []):
@@ -541,6 +547,10 @@ def seed_adjacent_evolved_mobs():
             continue
         target_lvl = level_for_kills(kc)
         tag_key = "seed_%s_%s" % (mid, room_id)
+        _, seed_slots = get_slots()
+        seed_slot = seed_slots.get("slot_evolved_" + tag_key)
+        if seed_slot and seed_slot.get("respawn_at"):
+            continue
         already = any(
             getattr(o.db, "is_monster", False) and getattr(o.db, "evolved_seed_key", None) == tag_key
             for o in living_monsters()
@@ -695,7 +705,8 @@ def spawn_slot(slot_id, room=None):
         return existing
     rooms = _illium_rooms()
     if spec.get("fixed_cockroach"):
-        room = _spec_home_room(spec, rooms)
+        if room is None:
+            room = _spec_home_room(spec, rooms)
     elif room is None:
         room = rooms.get(slot.get("current_room_key") or slot["home_room_key"]) or rooms.get(slot["home_room_key"])
     if not spec.get("fixed_cockroach") and (room is None or is_safe_room(room)):
@@ -830,41 +841,63 @@ def ensure_cloud_road_starters():
     return spawned
 
 
+def _cancel_call(call):
+    try:
+        if call is not None and hasattr(call, "active") and call.active():
+            call.cancel()
+    except Exception:
+        pass
+
+
 def _schedule(slot_id, delay):
-    from twisted.internet import reactor
+    from world import monster_respawn
 
     old = _pending_calls.pop(slot_id, None)
-    if old is not None:
-        try:
-            if old.active():
-                old.cancel()
-        except Exception:
-            pass
-    _pending_calls[slot_id] = reactor.callLater(max(0.0, delay), do_respawn, slot_id)
+    if not isinstance(old, (int, float)):
+        _cancel_call(old)
+    _, slots = get_slots()
+    slot = slots.get(slot_id) or {}
+    due = float(slot.get("respawn_at") or (time.time() + max(0.0, delay)))
+    _pending_calls[slot_id] = due
+    monster_respawn.schedule_callback(delay, monster_respawn.timed_town_respawn, str(slot_id), due)
 
 
 def on_monster_death(monster, killing_damage_type=None):
     """Record the kill, retire the monster and schedule its neighborhood respawn."""
+    from world import monster_respawn
+
+    if monster_respawn.temporary(monster):
+        monster.delete()
+        return 0
+    kill_room = monster.location
     if getattr(monster.db, "newbie_area_id", None):
         from world import gnosis
-        gnosis.schedule_newbie_respawn(monster)
+        gnosis.schedule_newbie_respawn(monster, delay=None)
+        pending = monster_respawn.pending("newbie:" + str(monster.db.spawn_slot_id or ""))
+        wait = pending["delay"] if pending else gnosis.NEWBIE_RESPAWN_SECONDS
         monster.delete()
-        return gnosis.NEWBIE_RESPAWN_SECONDS
+        return wait
     if getattr(monster.db, "cloud_road_fresh", False):
         mid = monster.db.monster_id
-        delay = respawn_delay()
+        delay = 0
         if mid:
             advance_cloud_road_generation(mid)
+            delay = monster_respawn.add(
+                "fresh:" + str(mid), "fresh", kill_room,
+                home_room=_illium_rooms().get(CLOUD_ROAD_ID), mob_id=str(mid))
         monster.delete()
-        if mid:
-            _schedule_fresh_starter(mid, delay)
         return delay
     slot_id = monster.db.spawn_slot_id
     scr, slots = get_slots()
     slot = slots.get(slot_id)
     delay = respawn_delay()
+    if slot is None:
+        extra = monster_respawn.schedule_unslotted(monster)
+        monster.delete()
+        return extra or 0
     if slot is not None:
         slot["kill_count"] = int(slot.get("kill_count") or 0) + 1
+        slot["kill_room_id"] = kill_room.id if kill_room is not None else None
         slot["respawn_at"] = time.time() + delay
         slot["pending_delay"] = delay
         slot["monster_id_dbref"] = None
@@ -913,21 +946,27 @@ def do_respawn(slot_id):
         return None
     if _monster_for_slot(slot_id) is not None:
         return _monster_for_slot(slot_id)
+    from world import monster_respawn
+
     roster = {s["id"]: s for s in load_roster()["monsters"]}
     spec = roster.get(slot["monster_id"], {})
     rooms = _illium_rooms()
-    home = rooms.get(slot["home_room_key"])
-    room, dist = (None, None)
-    if spec.get("fixed_cockroach"):
-        home = _spec_home_room(spec, rooms)
-        room, dist = home, 0
-    elif home is not None:
-        if spec.get("home") == CLOUD_ROAD_ID and int(slot.get("kill_count") or 0) >= 1:
-            room, dist = choose_adjacent_evolved_room(home)
-        elif spec.get("playground"):
-            room, dist = home, 0
-        else:
-            room, dist = choose_respawn_room(home)
+    home = _spec_home_room(spec, rooms) if spec.get("fixed_cockroach") else rooms.get(slot["home_room_key"])
+    kill_room = monster_respawn.room_by_id(slot.get("kill_room_id"))
+    if kill_room is None:
+        kill_room = rooms.get(slot.get("current_room_key")) or home
+    room, dist = monster_respawn.choose_room(
+        kill_room, home_room=home, cockroach=bool(spec.get("fixed_cockroach")))
+    if room is None:
+        wait = respawn_delay()
+        slot["respawn_at"] = time.time() + wait
+        slot["pending_delay"] = wait
+        slots[slot_id] = slot
+        _save_slots(scr, slots)
+        _schedule(slot_id, wait)
+        from evennia.utils import logger
+        logger.log_warn("No different room available for monster respawn %s; retrying later." % slot_id)
+        return None
     slot["respawn_at"] = None
     slot["last_respawn_distance"] = dist
     slot["last_respawn_room"] = room.db.illium_id if room is not None else None
@@ -998,12 +1037,13 @@ def reset_all_monsters():
     """Daily reboot hook: every slot back to kill_count 0 (Level 1), corpses
     cleared, and every town monster freshly spawned at its home room."""
     for slot_id, call in list(_pending_calls.items()):
-        try:
-            if call.active():
-                call.cancel()
-        except Exception:
-            pass
+        _cancel_call(call)
         _pending_calls.pop(slot_id, None)
+    from world import monster_respawn
+    monster_respawn.clear()
+    for mid, call in list(_pending_fresh_calls.items()):
+        _cancel_call(call)
+        _pending_fresh_calls.pop(mid, None)
     removed_corpses = 0
     for c in corpses():
         c.delete()
@@ -1109,6 +1149,8 @@ def wander_monster(mon, now=None, force=False, rng=None):
         return False
     if not mon.location or is_in_combat_with_anyone(mon):
         return False
+    if mon.db.scuffle_return or mon.db.scuffle_pending:
+        return False
     entered = getattr(mon.ndb, "entered_room_at", None)
     if entered is None:
         mon.ndb.entered_room_at = now
@@ -1194,6 +1236,12 @@ def maintenance_tick():
             if c.location:
                 c.location.msg_contents("The %s crumbles away into dust." % c.key)
             c.delete()
+    try:
+        from world import monster_respawn
+        monster_respawn.tick(now)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     scr, slots = get_slots()
     for slot_id, slot in list(slots.items()):
         if _monster_for_slot(slot_id) is not None:
@@ -1236,6 +1284,12 @@ def maintenance_tick():
         logger.log_trace()
     try:
         wander_tick(now)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    try:
+        from world import scuffles
+        scuffles.tick(now)
     except Exception:
         from evennia.utils import logger
         logger.log_trace()

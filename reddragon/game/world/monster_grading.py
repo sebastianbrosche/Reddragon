@@ -227,7 +227,73 @@ def regrade_live_starter_monsters() -> dict:
                 grade_starter_hp(mob)
                 counts[lvl] = counts.get(lvl, 0) + 1
     return counts
-STARTER_DMG = {1: (1, 3), 2: (2, 4), 3: (3, 6), 4: (4, 7), 5: (5, 9)}
+STARTER_DMG = {1: (1, 3), 2: (2, 4), 3: (2, 5), 4: (3, 6), 5: (3, 7)}
+
+# Hard maximum for one monster hit. 13 to 14 damage belongs to Levels 40 to 50.
+MONSTER_HIT_CAPS = {1: 3, 2: 4, 3: 5, 4: 6, 5: 7, 6: 8, 7: 10, 8: 10, 9: 10, 10: 12}
+GRADED_TRANSITION_DMG = {6: (4, 8), 7: (5, 9), 8: (5, 10), 9: (6, 10), 10: (6, 12)}
+
+
+def monster_hit_cap(level):
+    try:
+        lvl = max(1, int(level or 1))
+    except (TypeError, ValueError):
+        lvl = 1
+    if lvl in MONSTER_HIT_CAPS:
+        return MONSTER_HIT_CAPS[lvl]
+    if lvl < 40:
+        return 12
+    if lvl < 45:
+        return 13
+    if lvl < 60:
+        return 14
+    if lvl < 75:
+        return 15
+    return None
+
+
+def monster_round_cap(level):
+    cap = monster_hit_cap(level)
+    if cap is None:
+        return None
+    return int(cap * 3 // 2)
+
+
+def clamp_damage_range(level, low, high):
+    """Scale an oversized damage range down while keeping weaker foes weaker."""
+    low, high = int(low or 1), int(high or 2)
+    high = max(low, high)
+    cap = monster_hit_cap(level)
+    if cap is None or high <= cap:
+        return low, high
+    new_hi = cap
+    new_lo = max(1, min(cap, int(round(low * cap / float(high)))))
+    if new_lo == new_hi and cap > 1:
+        new_lo = cap - 1
+    return new_lo, new_hi
+
+
+def limit_monster_damage(mob):
+    """Bring stored monster damage within the cap without changing HP or XP."""
+    if mob is None or not hasattr(mob, "db"):
+        return False
+    db = mob.db
+    if db.city_guard or monster_hit_cap(db.level) is None:
+        return False
+    if db.dmg_min is None and db.dmg_max is None:
+        return False
+    old = (int(db.dmg_min or 1), int(db.dmg_max or 2))
+    lo, hi = clamp_damage_range(db.level, old[0], old[1])
+    changed = False
+    if old != (lo, hi):
+        db.dmg_min, db.dmg_max = lo, hi
+        changed = True
+    for field, val in (("damage_min", lo), ("damage_max", hi)):
+        current = getattr(db, field, None)
+        if current is not None and int(current) != val:
+            setattr(db, field, val)
+            changed = True
+    return changed
 
 
 def monster_hp_for_level(level: int, surge: str = "standard") -> int:
@@ -253,19 +319,20 @@ def monster_damage_for_level(level: int, surge: str = "standard") -> Tuple[int, 
     lvl = max(1, int(level or 1))
     if lvl in STARTER_DMG:
         lo, hi = STARTER_DMG[lvl]
-    elif 6 <= lvl <= 9:
-        # Climb gradually from the gentle Level 5 damage to the Level 10 damage.
-        start_lo, start_hi = STARTER_DMG[5]
-        end_lo, end_hi = _standard_damage(10)
-        # A gentler first step keeps Level 6 safe for fresh players with starter gear.
-        step = ((lvl - 5) / 5.0) ** 1.35
-        lo = int(round(start_lo + (end_lo - start_lo) * step))
-        hi = int(round(start_hi + (end_hi - start_hi) * step))
+    elif lvl in GRADED_TRANSITION_DMG:
+        lo, hi = GRADED_TRANSITION_DMG[lvl]
+    elif monster_hit_cap(lvl) is not None:
+        hi = monster_hit_cap(lvl)
+        lo = max(1, int(round(hi * 0.6)))
     else:
         lo, hi = _standard_damage(lvl)
     mult = float(SURGE_TIERS.get(surge, SURGE_TIERS["standard"])["dmg_mult"])
     lo = max(1, int(round(lo * mult)))
     hi = max(lo + 1, int(round(hi * mult)))
+    cap = monster_hit_cap(lvl)
+    if cap is not None:
+        hi = min(hi, cap)
+        lo = min(lo, hi)
     return lo, hi
 
 
@@ -551,6 +618,7 @@ def grade_monster(mob, area_id: Optional[str] = None, preserve_newbie_l1_5: bool
     # Keep Levels 1 to 5 Gnosis/starter mobs at their existing 125 to 540 XP and gentle stats.
     if preserve_newbie_l1_5 and lvl <= 5:
         grade_starter_hp(mob)
+        limit_monster_damage(mob)
         cur_xp = int(getattr(mob.db, "xp_reward", 0) or 0)
         if cur_xp <= 0:
             mob.db.xp_reward = monster_xp_for_level(lvl, surge)
@@ -572,6 +640,10 @@ def grade_monster(mob, area_id: Optional[str] = None, preserve_newbie_l1_5: bool
     if tag == FAVOR_CASTER:
         lo = max(1, int(round(lo * 1.10)))
         hi = max(lo + 1, int(round(hi * 1.10)))
+    cap = monster_hit_cap(lvl)
+    if cap is not None and not mob.db.city_guard:
+        hi = min(hi, cap)
+        lo = min(lo, hi)
     old_max = int(mob.db.max_hp or 0)
     old_hp = mob.db.hp
     new_hp = hp
@@ -599,8 +671,12 @@ def ensure_transition_grade(mob) -> None:
     if lvl in STARTER_HP_RANGES:
         if mob.is_typeclass("typeclasses.monsters.Monster", exact=False):
             grade_starter_hp(mob)
+        limit_monster_damage(mob)
         return
-    if not 6 <= lvl <= 9 or mob.db.city_guard:
+    if mob.db.city_guard:
+        return
+    if not 6 <= lvl <= 9:
+        limit_monster_damage(mob)
         return
     saved = mob.db.transition_graded_stats
     current = [lvl, int(mob.db.max_hp or 0), int(mob.db.dmg_min or 0), int(mob.db.dmg_max or 0)]

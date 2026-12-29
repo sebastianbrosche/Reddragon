@@ -802,7 +802,8 @@ def reanimate_corpse(corpse):
     from world.monster_grading import grade_starter_hp
     grade_starter_hp(mob)
     mob.db.dmg_min = 1
-    mob.db.dmg_max = max(2, min(6, 1 + level))
+    from world.monster_grading import clamp_damage_range
+    mob.db.dmg_min, mob.db.dmg_max = clamp_damage_range(mob.db.level, 1, max(2, min(6, 1 + level)))
     mob.db.xp_reward = xp
     mob.db.exp_value = xp
     mob.db.xp = xp

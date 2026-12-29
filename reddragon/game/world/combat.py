@@ -1443,6 +1443,8 @@ def _player_attacks(char, target, s, room_out=None):
         else:
             part = ""
         target.db.hp = int(target.db.hp) - dmg
+        from world import scuffles
+        scuffles.record_player_wound(char, target, dmg_type)
         hits += 1
         line = _hit_line(
             "You", short_name, verb, part, dmg, _pct_max(target, dmg), s, crit,
@@ -1508,6 +1510,8 @@ def _player_attacks(char, target, s, room_out=None):
             smite_dmg, smite_lines = pantheon.try_divine_smite(char, target)
             if smite_dmg > 0:
                 target.db.hp = int(target.db.hp) - smite_dmg
+                from world import scuffles
+                scuffles.record_player_wound(char, target, "holy")
                 if combat_prose.is_stompable_roach(target) and smite_lines:
                     lines.extend([combat_prose.format_roach_stomp_hit(target, smite_dmg, s)])
                 else:
@@ -1538,6 +1542,14 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
     parry = prestige.parry_chance(char)
     ward = prestige.sanctify_reduction(char)
     endgame_profile = endgame_multi_attack_profile(target)
+    hit_cap = monster_grading.monster_hit_cap(target.db.level)
+    if target.db.city_guard:
+        hit_cap = None
+    round_cap = int(hit_cap * 3 // 2) if hit_cap is not None else None
+    round_damage = 0
+    if hit_cap is not None:
+        endgame_profile = None
+        low, high = monster_grading.clamp_damage_range(target.db.level, low, high)
     if endgame_profile is not None:
         swings = random.randint(endgame_profile["min_swings"], endgame_profile["max_swings"])
         low, high = endgame_profile["dmg_min"], endgame_profile["dmg_max"]
@@ -1554,6 +1566,8 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
     for _ in range(swings):
         if int(char.db.hp) <= 0:
             break
+        if round_cap is not None and round_damage >= round_cap:
+            break
         roll = random.random()
         try:
             from world import stat_engine
@@ -1569,16 +1583,23 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
         crowding_pen = min(0.25, 0.10 + 0.05 * max(0, len(peers) - 1)) if clumsy_swarm else 0.0
         if roll < 0.15 + crowding_pen:
             if clumsy_swarm and random.random() < 0.22:
-                victim = random.choice(peers)
-                ff_dmg = max(1, random.randint(max(1, low), max(1, high)))
-                ff_dmg = wound_damage(target, ff_dmg)
-                victim.db.hp = max(0, int(victim.db.hp or 0) - ff_dmg)
-                ff_line = combat_prose.format_swarm_friendly_fire(target, victim, dmg=ff_dmg)
-                lines.append("|y%s|n" % ff_line)
+                from world import scuffles
+                peaceful_peers = [m for m in peers if not scuffles.fought(target, m)]
+                if peaceful_peers:
+                    victim = random.choice(peaceful_peers)
+                    ff_dmg = max(1, random.randint(max(1, low), max(1, high)))
+                    ff_dmg = wound_damage(target, ff_dmg)
+                    dealt = scuffles.swarm_friendly_fire(target, victim, ff_dmg)
+                    if dealt:
+                        ff_line = combat_prose.format_swarm_friendly_fire(target, victim, dmg=dealt)
+                        lines.append("|y%s|n" % ff_line)
+                        if room_out is not None:
+                            room_out.append(ff_line)
+                        continue
+                p_miss, r_miss = combat_prose.format_monster_miss(target, defender_name=char.key)
+                lines.append(p_miss)
                 if room_out is not None:
-                    room_out.append(ff_line)
-                if int(victim.db.hp or 0) <= 0 and ff_killed is not None and victim not in ff_killed:
-                    ff_killed.append(victim)
+                    room_out.append(r_miss)
                 continue
             p_miss, r_miss = combat_prose.format_monster_miss(target, defender_name=char.key)
             if wound_penalty(target) > 0 and random.random() < 0.35:
@@ -1656,12 +1677,17 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
         if is_gentle_starter(target) and int(char.db.level or 1) <= 1:
             # A starter foe never bursts a Level 1 player down: one blow takes at most a fifth of full health.
             dmg = min(dmg, max(1, int(char.db.max_hp or 60) // 5))
+        if hit_cap is not None:
+            dmg = min(dmg, hit_cap, round_cap - round_damage)
         verbs = list(MONSTER_HIT_VERBS)
         if verb_pref:
             verbs[1] = verb_pref
         verb = _verb_for(verbs, dmg, low, high * 2)
         part = random.choice(BODY_PARTS) if combat_prose.should_include_part(dmg, crit=crit) else ""
         dmg = wound_damage(target, dmg)
+        if hit_cap is not None:
+            dmg = min(dmg, hit_cap, round_cap - round_damage)
+            round_damage += max(0, int(dmg))
         char.db.hp = int(char.db.hp) - dmg
         hits += 1
         lines.append(_hit_line(name, "you", verb, part, dmg, int(char.db.max_hp), s, crit, attacker=target, defender=char))
@@ -2421,6 +2447,12 @@ def fight_estimate(char, target):
     mlow = int(target.db.dmg_min or 1)
     mhigh = int(target.db.dmg_max or 2)
     profile = endgame_multi_attack_profile(target)
+    hit_cap = monster_grading.monster_hit_cap(target.db.level)
+    if target.db.city_guard:
+        hit_cap = None
+    if hit_cap is not None:
+        profile = None
+        mlow, mhigh = monster_grading.clamp_damage_range(target.db.level, mlow, mhigh)
     gentle = is_gentle_starter(target)
     if profile is not None:
         mswings = (profile["min_swings"] + profile["max_swings"]) / 2.0
@@ -2457,8 +2489,11 @@ def fight_estimate(char, target):
         if gentle and int(char.db.level or 1) <= 1:
             cap = max(1, int(char.db.max_hp or 60) // 5)
             v, crit = min(v, cap), min(crit, cap)
-        values.append(0.94 * max(1, round(v * (1.0 - m_wound))) +
-                      0.06 * max(1, round(crit * (1.0 - m_wound))))
+        v_final = max(1, round(v * (1.0 - m_wound)))
+        c_final = max(1, round(crit * (1.0 - m_wound)))
+        if hit_cap is not None:
+            v_final, c_final = min(v_final, hit_cap), min(c_final, hit_cap)
+        values.append(0.94 * v_final + 0.06 * c_final)
     mavg = sum(values) / float(len(values))
     mavoid = 0.15
     if s.get("defend", True):
@@ -2469,6 +2504,8 @@ def fight_estimate(char, target):
     if _trained_skill_pct(char, "parry") > 0:
         mhit *= 1.0 - float(safe(lambda: prestige.parry_chance(char), 0.0))
     m_damage = mavg * mhit * mswings
+    if hit_cap is not None:
+        m_damage = min(m_damage, float(monster_grading.monster_round_cap(target.db.level)))
 
     player_hp = max(0, int(char.db.hp or 0))
     to_kill = target_hp / p_damage if p_damage > 0 else float("inf")

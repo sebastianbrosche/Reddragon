@@ -51,6 +51,8 @@ def _grade_spawned_monster(pk):
     mob = ObjectDB.objects.filter(id=pk).first()
     if mob is not None:
         grade_starter_hp(mob)
+        from world.monster_grading import limit_monster_damage
+        limit_monster_damage(mob)
 
 
 class Monster(Character):
@@ -162,6 +164,11 @@ class Monster(Character):
             lines.append("")
             lines.append(eq_box)
         lines.append(condition_line(int(self.db.hp or 0), int(self.db.max_hp or 1), pronoun=self.pronoun()))
+        from world.scuffles import injury_line
+        injury = injury_line(self)
+        if injury:
+            from world.formatting import wrap_plain
+            lines.extend(wrap_plain(injury, width=38))
         res = getattr(self.db, "darwin_resist", None)
         if hasattr(res, "items") and res:
             parts = ["%s (%d%%)" % (k, int(round(float(v) * 100))) for k, v in sorted(res.items()) if float(v) > 0]

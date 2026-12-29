@@ -1260,9 +1260,12 @@ def sync_newbie_mob_stats(mon, spec):
         mon.db.max_hp = new_max
         mon.db.hp = max(1, new_max - missing) if hp > 0 else hp
         changed = True
+    from world.monster_grading import clamp_damage_range
+    wanted_damage = dict(zip(("dmg_min", "dmg_max"),
+                             clamp_damage_range(level, spec["dmg_min"], spec["dmg_max"])))
     for field in ("dmg_min", "dmg_max"):
-        if int(getattr(mon.db, field, 0) or 0) != int(spec[field]):
-            setattr(mon.db, field, int(spec[field]))
+        if int(getattr(mon.db, field, 0) or 0) != int(wanted_damage[field]):
+            setattr(mon.db, field, int(wanted_damage[field]))
             changed = True
     if int(mon.db.xp_reward or 0) != int(spec["xp"]):
         mon.db.xp_reward = int(spec["xp"])
@@ -1283,6 +1286,9 @@ def _spawn_newbie_mob(area_id, room_id, mob_id, room, slot_id=None):
             existing.db.stationary = True
             existing.db.can_wander = False
             existing.db.wanders = False
+            if existing.db.relocated_respawn and existing.location.db.area_id == area_id:
+                sync_newbie_mob_stats(existing, spec)
+                return existing
             existing.db.home_room = room
             if existing.location != room:
                 existing.move_to(room, quiet=True)
@@ -1300,6 +1306,8 @@ def _spawn_newbie_mob(area_id, room_id, mob_id, room, slot_id=None):
     mon.db.spawn_slot_id = slot_id
     mon.db.newbie_area_id = area_id
     mon.db.newbie_room_id = room_id
+    if str(room.db.room_id or "") != str(room_id):
+        mon.db.relocated_respawn = True
     mon.db.level = int(spec["level"])
     mon.db.base_level = int(spec["level"])
     spawn_hp = int(spec["hp"])
@@ -1312,8 +1320,8 @@ def _spawn_newbie_mob(area_id, room_id, mob_id, room, slot_id=None):
         mon.db.starter_hp_grade = [int(spec["level"]), spawn_hp]
     mon.db.max_hp = spawn_hp
     mon.db.hp = spawn_hp
-    mon.db.dmg_min = int(spec["dmg_min"])
-    mon.db.dmg_max = int(spec["dmg_max"])
+    from world.monster_grading import clamp_damage_range
+    mon.db.dmg_min, mon.db.dmg_max = clamp_damage_range(spec["level"], spec["dmg_min"], spec["dmg_max"])
     mon.db.xp_reward = int(spec["xp"])
     mon.db.attack_verb = spec["attack"]
     mon.db.weight_kg = float(spec["weight_kg"])
@@ -1333,35 +1341,27 @@ def _spawn_newbie_mob(area_id, room_id, mob_id, room, slot_id=None):
     return mon
 
 
-def schedule_newbie_respawn(monster, delay=NEWBIE_RESPAWN_SECONDS):
-    """Schedule a single 60s same-room respawn for a slain newbie area mob."""
+def schedule_newbie_respawn(monster, delay=None):
+    """Schedule a delayed replacement in another room of the same newbie area."""
+    from world import monster_respawn
+
     if monster is None:
         return False
     area_id = getattr(monster.db, "newbie_area_id", None)
     room_id = getattr(monster.db, "newbie_room_id", None)
     mob_id = getattr(monster.db, "monster_id", None)
     slot_id = getattr(monster.db, "spawn_slot_id", None)
-    home_room = getattr(monster.db, "home_room", None)
+    home_room = _find_by_tag("room_" + str(room_id)) if room_id else None
+    if home_room is None:
+        home_room = getattr(monster.db, "home_room", None)
     if not (area_id and room_id and mob_id and slot_id and mob_id in NEWBIE_MOBS):
         return False
-    if slot_id in _NEWBIE_RESPAWN_CALLS:
-        return True
-    wait = max(1.0, float(delay))
-    _NEWBIE_RESPAWN_DUE[slot_id] = time.time() + wait
-    try:
-        from twisted.internet import reactor
-
-        def _do():
-            _NEWBIE_RESPAWN_CALLS.pop(slot_id, None)
-            _NEWBIE_RESPAWN_DUE.pop(slot_id, None)
-            room = home_room if (home_room is not None and home_room.pk) else _find_by_tag("room_" + room_id)
-            if room is not None:
-                _spawn_newbie_mob(area_id, room_id, mob_id, room, slot_id=slot_id)
-
-        _NEWBIE_RESPAWN_CALLS[slot_id] = reactor.callLater(wait, _do)
-        return True
-    except Exception:
-        return False
+    monster_respawn.add(
+        "newbie:" + str(slot_id), "newbie", monster.location or home_room,
+        home_room=home_room, area_id=str(area_id), room_id=str(room_id),
+        mob_id=str(mob_id), slot_id=str(slot_id),
+        cockroach=bool(monster.db.fixed_cockroach))
+    return True
 
 
 def format_idle_emote(mon, rng=None):
@@ -1878,29 +1878,47 @@ def ensure_gnosis_and_newbie_areas():
         entry_room = room_map[area["entry"]]
         _upsert_exit("ex_%s_portal" % area["entry"], "portal", entry_room, shrine)
 
-        # Remove stale newbie mobs that no longer belong to a room (e.g. old ocean layout)
+        # Remove stale newbie mobs that no longer belong to a slot (e.g. old ocean layout).
+        # Replacements may live in a different room of the same area.
+        from world import monster_respawn
+
+        pending_respawns = monster_respawn.all_pending()
+        area_slots = {}
+        specs_slots = {}
         for rspec in area["rooms"]:
-            room = room_map[rspec["id"]]
-            wanted = set(rspec.get("mobs", []))
-            for obj in list(room.contents):
-                if getattr(obj.db, "is_monster", False) and getattr(obj.db, "newbie_area_id", None) == area["id"]:
-                    if getattr(obj.db, "monster_id", None) not in wanted:
-                        obj.delete()
             slot_counts = {}
-            keep_slots = set()
+            slots_here = []
             for mob_id in rspec.get("mobs", []):
                 n = slot_counts.get(mob_id, 0)
                 slot_counts[mob_id] = n + 1
                 base = "newbie_%s_%s_%s" % (area["id"], rspec["id"], mob_id)
                 slot = base if n == 0 else "%s_%d" % (base, n + 1)
-                keep_slots.add(slot)
-                _spawn_newbie_mob(area["id"], rspec["id"], mob_id, room, slot_id=slot)
-                stats["mobs"] += 1
-            # Drop surplus copies (e.g. a room that used to hold more of a mob)
+                slots_here.append((mob_id, slot))
+                area_slots[slot] = mob_id
+            specs_slots[rspec["id"]] = slots_here
+
+        for key, rec in pending_respawns.items():
+            if rec.get("kind") == "newbie" and rec.get("area_id") == area["id"]:
+                if area_slots.get(rec.get("slot_id")) != rec.get("mob_id"):
+                    monster_respawn.remove(key)
+
+        for rspec in area["rooms"]:
+            room = room_map[rspec["id"]]
             for obj in list(room.contents):
                 if getattr(obj.db, "is_monster", False) and getattr(obj.db, "newbie_area_id", None) == area["id"]:
-                    if getattr(obj.db, "monster_id", None) in wanted and getattr(obj.db, "spawn_slot_id", None) not in keep_slots:
+                    obj_slot = str(getattr(obj.db, "spawn_slot_id", None) or "")
+                    if area_slots.get(obj_slot) != getattr(obj.db, "monster_id", None):
                         obj.delete()
+
+        for rspec in area["rooms"]:
+            room = room_map[rspec["id"]]
+            for mob_id, slot in specs_slots[rspec["id"]]:
+                rec = pending_respawns.get("newbie:" + slot)
+                if rec and area_slots.get(slot) == mob_id:
+                    stats["mobs"] += 1
+                    continue
+                _spawn_newbie_mob(area["id"], rspec["id"], mob_id, room, slot_id=slot)
+                stats["mobs"] += 1
 
     # Seed all 24 newbie-area quests (including Ahab in Newbie Ocean)
     try:

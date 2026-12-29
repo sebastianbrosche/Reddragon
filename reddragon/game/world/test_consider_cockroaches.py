@@ -147,10 +147,13 @@ class ConsiderCockroachTest(EvenniaTest):
         m.db.hp = 2
         monsters.spawn_slot("slot_" + mid)
         self.assertEqual(m.db.hp, 2)
+        nearby = create_object("typeclasses.rooms.Room", key="Nearby cellar")
+        rooms[mid].db.area_id = nearby.db.area_id = "test_cockroach_area"
+        create_object("typeclasses.exits.Exit", key="east", location=rooms[mid], destination=nearby)
         with patch.object(monsters, "_schedule"):
             monsters.on_monster_death(m)
         again = monsters.do_respawn("slot_" + mid)
-        self.assertEqual(again.location, rooms[mid])
+        self.assertEqual(again.location, nearby)
         self.assertEqual((again.db.hp, again.db.level, again.db.xp_reward), (3, 1, 50))
 
         found = 0

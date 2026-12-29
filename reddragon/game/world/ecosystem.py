@@ -319,11 +319,14 @@ def _find_room(room_id):
     return found[0] if found else None
 
 
-def _spawn_eco_mob(spec, species):
+def _spawn_eco_mob(spec, species, location=None):
     existing = search_object_by_tag(key=spec["eco_id"], category=ECO_MOB_TAG)
     if existing:
         return existing[0]
-    room = _find_room(spec["room_id"])
+    from world import monster_respawn
+    if location is None and monster_respawn.pending("ecosystem:" + str(spec["eco_id"])):
+        return None
+    room = location if location is not None else _find_room(spec["room_id"])
     if room is None:
         return None
     mon = create_object("typeclasses.monsters.Monster", key=spec["key"], location=room)

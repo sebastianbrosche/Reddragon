@@ -120,12 +120,15 @@ def _monster_for(mid):
     return None
 
 
-def spawn_monster(spec, room_map=None):
+def spawn_monster(spec, room_map=None, location=None):
     existing = _monster_for(spec["id"])
     if existing is not None:
         return existing
+    from world import monster_respawn
+    if location is None and monster_respawn.pending("undercroft:" + str(spec["id"])):
+        return None
     room_map = room_map or rooms()
-    room = room_map.get(spec["room"])
+    room = location if location is not None else room_map.get(spec["room"])
     if room is None:
         return None
     mon = create_object("typeclasses.monsters.Monster", key=spec["key"], location=room)
@@ -190,7 +193,7 @@ def _make_loot(kind, location):
 
 
 def on_dungeon_death(monster, killer=None):
-    """Drop boss loot, retire the monster and schedule its respawn at home."""
+    """Drop boss loot, retire the monster and schedule its respawn in a nearby room."""
     from world import monsters as town
 
     room = monster.location
@@ -203,8 +206,12 @@ def on_dungeon_death(monster, killer=None):
     if monster.db.undercroft_boss and room is not None:
         drops.append(_make_loot("signet", room))
         drops.append(_make_loot("glaive", room))
+    from world import monster_respawn
+    spec = next((s for s in load_data()["monsters"] if s["id"] == mid), None)
+    home = rooms().get(spec["room"]) if spec else None
     monster.delete()
-    _schedule(mid, RESPAWN_DELAY)
+    monster_respawn.add("undercroft:" + str(mid), "undercroft", room,
+                        home_room=home, mob_id=str(mid))
     return drops
 
 
@@ -295,6 +302,8 @@ def reset_undercroft():
         except Exception:
             pass
         _pending.pop(mid, None)
+    from world import monster_respawn
+    monster_respawn.clear("undercroft:")
     room_map = rooms()
     room_ids = {r.id for r in room_map.values()}
     clutter = 0

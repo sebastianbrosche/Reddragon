@@ -563,7 +563,7 @@ def _upsert_area_exit(eid, tag_cat, direction, aliases, source, dest):
     return ex, created
 
 
-def spawn_area_module(mod):
+def spawn_area_module(mod, only_monster=None, location=None):
     """Idempotently spawn or update all rooms, exits, entrances, and monsters from a Wave 1 area module."""
     from evennia.utils.create import create_object
 
@@ -572,6 +572,8 @@ def spawn_area_module(mod):
     exit_aliases = getattr(mod, "EXIT_ALIASES", {})
     stats = {"rooms_created": 0, "rooms_updated": 0, "exits_created": 0, "monsters_created": 0}
     room_map = {}
+
+    from world import monster_respawn
 
     rooms = []
     for raw in mod.ROOMS:
@@ -641,14 +643,31 @@ def spawn_area_module(mod):
         if created:
             stats["exits_created"] += 1
 
+    pending = monster_respawn.all_pending()
     for mspec in getattr(mod, "MONSTERS", []):
         mid = mspec["id"]
+        if only_monster is not None and str(mid) != str(only_monster):
+            continue
         room = room_map.get(mspec["room"])
         if room is None:
             continue
+        home_room = room
+        spawn_info = {
+            "area_id": str(mod.AREA_ID),
+            "module": mod.__name__,
+            "mob_id": str(mid),
+            "category": str(mon_cat),
+            "home_room": home_room.id,
+        }
         existing = _find_by_tag(mid, mon_cat)
         if existing is not None:
+            if "npc" not in (mspec.get("flags") or []) and not existing.db.area_spawn:
+                existing.db.area_spawn = spawn_info
             continue
+        if "area:%s:%s" % (mon_cat, mid) in pending:
+            continue
+        if location is not None:
+            room = location
         if "npc" in (mspec.get("flags") or []):
             mon = create_object("typeclasses.objects.Object", key=mspec["key"], location=room)
             mon.locks.add("get:false()")
@@ -669,6 +688,7 @@ def spawn_area_module(mod):
         mon.db.xp_reward = int(mspec.get("xp", 15))
         mon.db.attack_verb = mspec.get("attack", "hits")
         if "npc" not in (mspec.get("flags") or []):
+            mon.db.area_spawn = spawn_info
             try:
                 from world import monster_grading as MG
                 MG.grade_monster(mon, area_id=mod.AREA_ID, preserve_newbie_l1_5=True)

@@ -137,7 +137,7 @@ def checklist_text(char):
     lines = ["[Newbie] Your checklist (%d of %d)" % (len(done), len(STEPS))]
     for sid, label, cmd, gold in STEPS:
         mark = "x" if sid in done else " "
-        pay = " (2,000 gold)" if sid == "tour" else ""
+        pay = " (2,000 gold)" if sid == "tour" and not char.db.shop_tour_reward_paid else ""
         lines.append("[%s] %s%s" % (mark, label, pay))
         if sid not in done:
             lines.append("    %s" % cmd)

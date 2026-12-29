@@ -87,7 +87,11 @@ def check_visit(char):
     seen.append(sid)
     char.db.shop_tour_visited = [s for s in SHOP_IDS if s in seen]
     count = len(seen)
-    if count >= len(SHOP_IDS):
+    if count >= len(SHOP_IDS) and char.db.shop_tour_reward_paid:
+        msg = ("[Shop Tour] %s. Every stop found.\n"
+               "Return to Gnosis and talk to Gnosis."
+               % SHOP_NAMES[sid])
+    elif count >= len(SHOP_IDS):
         msg = ("[Shop Tour] %s. That is every stop on the tour.\n"
                "Return to Gnosis in Gnosis's Shrine and talk to Gnosis for your 2,000 gold."
                % SHOP_NAMES[sid])
@@ -99,6 +103,11 @@ def check_visit(char):
 
 
 def offer_text(char):
+    if char.db.shop_tour_reward_paid:
+        left = ", ".join(missing(char))
+        if not left:
+            return 'Gnosis says: "Every stop again. Come talk to me."'
+        return "Gnosis says: \"Welcome back to the tour. Still to find: %s.\"" % left
     seen = visited(char)
     if len(seen) >= len(SHOP_IDS):
         return ('Gnosis says: "Every stop. Shocking.\n'
@@ -125,6 +134,11 @@ def report_back(char):
     from world import shop_economy
 
     char.db.shop_tour_done = True
+    if char.db.shop_tour_reward_paid:
+        return ("[Quest Complete: Gnosis's Shop Tour]\n"
+                "Gnosis says: \"You found every shop\n"
+                "again. Some habits survive\n"
+                "reincarnation.\"")
     shop_economy.add_purse(char, REWARD_GOLD)
     return ('|g[Quest Complete: %s]|n\n'
             'Gnosis counts out 2,000 gold, looking\n'
@@ -142,7 +156,11 @@ def quest_log_lines(char):
     for sid, name in SHOPS:
         lines.append("  [%s] %s" % ("x" if sid in seen else " ", name))
     if len(seen) >= len(SHOP_IDS):
-        lines.append("Return to Gnosis in Gnosis's Shrine and talk to Gnosis for 2,000 gold.")
+        if char.db.shop_tour_reward_paid:
+            lines.append("Return to Gnosis and talk to Gnosis.")
+        else:
+            lines.append("Return to Gnosis in Gnosis's Shrine and talk to Gnosis for 2,000 gold.")
     else:
-        lines.append("Reward: 2,000 gold from Gnosis, the Noob Helper.")
+        if not char.db.shop_tour_reward_paid:
+            lines.append("Reward: 2,000 gold from Gnosis, the Noob Helper.")
     return lines

@@ -183,6 +183,14 @@ class CmdEnterPortal(Command):
     def func(self):
         caller = self.caller
         loc = caller.location
+        from world import reincarnation_portal
+        if loc and reincarnation_portal.here(caller):
+            verb = (self.cmdstring or "").lower()
+            arg = (self.args or "").strip()
+            if not arg and verb in ("ep", "enter portal", "enterportal"):
+                arg = "portal"
+            if reincarnation_portal.enter(caller, arg):
+                return
         if not loc:
             caller.msg("There is no portal here.")
             return

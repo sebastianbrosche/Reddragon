@@ -66,6 +66,9 @@ PLACES = (
     (("sisong", "newbie guild", "parts", "buyer"), "Sisong in the Newbie Guild Entrance", ("key", "Newbie Guild Entrance")),
     (("fountain", "healing fountain", "fountain of healing", "heal"), "Fountain of Healing", ("onboarding", "fountain_of_healing")),
     (("slot", "slot machine", "slots", "gamble", "lucky lever"), "Lucky Lever Room (slot machine)", ("onboarding", "slot_machine_room")),
+    (("reincarnation", "reincarnate", "reincarnation portal", "reinc", "free reincarnation",
+      "mirrored portal", "soft glow", "small room bathed in a soft glow"),
+     "Small Room Bathed in a Soft Glow", ("onboarding", "reincarnation_portal_room")),
     (("travelers", "travellers", "travelers guild", "travellers guild", "travelers' guild", "corin"),
      "the Travelers' Guild master in the Newbie Guild Entrance", ("key", "Newbie Guild Entrance")),
     (("healer", "scars", "scar", "aldith", "scar healer"), "Sister Aldith, Scar Healer, in the Newbie Guild Entrance", ("key", "Newbie Guild Entrance")),
@@ -83,7 +86,7 @@ PLACES = (
 )
 
 WHERE_LIST_ORDER = ("guild", "achman", "weapons", "armor", "gnosis", "sisong", "fountain",
-                    "travelers", "healer", "slot", "general", "apothecary", "jeweler", "wand",
+                    "travelers", "healer", "slot", "reincarnation", "general", "apothecary", "jeweler", "wand",
                     "blacksmith", "bank", "portal room")
 
 

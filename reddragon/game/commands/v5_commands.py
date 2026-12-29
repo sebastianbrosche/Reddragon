@@ -1269,6 +1269,10 @@ class CmdReadScroll(Command):
 
     def func(self):
         raw = self.args.strip()
+        from world import reincarnation_portal
+        if reincarnation_portal.here(self.caller) and raw.lower() in ("sign", "the sign"):
+            self.caller.msg(reincarnation_portal.SIGN_TEXT)
+            return
         if not raw:
             self.caller.msg("Read what? Specify a scroll or tome you are carrying.")
             return

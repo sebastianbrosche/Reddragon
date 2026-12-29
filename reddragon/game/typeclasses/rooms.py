@@ -332,7 +332,12 @@ def ground_lines(room, looker):
             lines.append(_c("|w", raw, colored))
         else:
             raw = obj.get_display_name(looker)
-            lines.append(_c("|w", raw, colored))
+            if obj.tags.has("reincarnation_portal_sign", category="onboarding"):
+                import textwrap
+                for part in textwrap.wrap(str(raw), width=38):
+                    lines.append(_c("|w", part, colored))
+            else:
+                lines.append(_c("|w", raw, colored))
     return lines
 
 

@@ -378,6 +378,9 @@ def build_onboarding():
     stats["shops"] = move_shops()
     stats["fountain"] = bool(ensure_fountain())
     stats["slot"] = bool(ensure_slot_room())
+    from world.reincarnation_portal import ensure_room as ensure_reincarnation_portal
+
+    stats["reincarnation_portal"] = bool(ensure_reincarnation_portal())
     master, healer = ensure_travel_master_and_healer()
     stats["travel_master"] = bool(master)
     stats["healer"] = bool(healer)

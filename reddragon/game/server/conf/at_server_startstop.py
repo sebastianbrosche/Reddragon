@@ -160,6 +160,17 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    global _cold_start_pending
+    if _cold_start_pending:
+        _cold_start_pending = False
+        try:
+            from world.build_onboarding import build_onboarding
+
+            build_onboarding()
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
 
 
 def at_server_stop():
@@ -315,12 +326,16 @@ def at_server_reload_stop():
     _broadcast_system("|Y[Realm]|n %s" % random.choice(REALM_FREEZE_LINES))
 
 
+_cold_start_pending = False
+
+
 def at_server_cold_start():
     """
     This is called only when the server starts "cold", i.e. after a
     shutdown or a reset.
     """
-    pass
+    global _cold_start_pending
+    _cold_start_pending = True
 
 
 def at_server_cold_stop():

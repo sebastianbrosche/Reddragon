@@ -262,6 +262,7 @@ NEWBIE_CLUSTER_POS = {
     "Gnosis's Shrine": [26, 11],
     "Fountain of Healing": [28, 11],
     "Lucky Lever Room": [28, 15],
+    "Small Room Bathed in a Soft Glow": [30, 15],
 }
 
 

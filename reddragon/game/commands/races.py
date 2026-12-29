@@ -355,6 +355,8 @@ class CmdAcceptRace(Command):
                 caller.home = dest
                 caller.msg("A silver portal carries you into Valenholm.")
                 caller.move_to(dest, quiet=False)
+        from world.reincarnation_portal import restart_tour_notice
+        restart_tour_notice(caller)
 
 
 class CmdStats(Command):

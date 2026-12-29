@@ -32,6 +32,10 @@ class CmdPlaques(Command):
         args = (self.args or "").strip()
         if verb == "read":
             low = args.lower()
+            from world import reincarnation_portal
+            if reincarnation_portal.here(caller) and low in ("sign", "the sign"):
+                caller.msg(reincarnation_portal.SIGN_TEXT)
+                return
             if "plaque" in low:
                 text = plaques.read_plaque(caller, low.replace("the ", ""))
                 if text is None:
@@ -79,6 +83,9 @@ class CmdEnterPortal(Command):
         arg = (self.args or "").strip()
         if (self.cmdstring or "").lower() == "enter portal" and not arg:
             arg = "portal"
+        from world import reincarnation_portal
+        if reincarnation_portal.enter(caller, arg):
+            return
         if subguilds.enter_portal(caller, arg):
             return
         from world import gnosis

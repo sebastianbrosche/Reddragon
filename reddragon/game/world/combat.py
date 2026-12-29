@@ -1949,6 +1949,13 @@ def monster_died(char, target, keep_engaged=False, swallowed=False):
     dungeon = is_dungeon_monster(target)
     xp = int(target.db.xp_reward or 0)
     level = int(target.db.level or 1)
+    try:
+        from world import dog_companion
+        dog_snapshot = dog_companion.fight_snapshot(char, target, room)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+        dog_snapshot = None
     if target.attributes.get("undercroft_boss") and char.attributes.get("quest_cisterns_status") == "active":
         char.db.quest_cisterns_boss = True
     no_corpse = bool(getattr(target.db, "no_corpse", False) or getattr(target.db, "is_reanimated", False))
@@ -2058,6 +2065,12 @@ def monster_died(char, target, keep_engaged=False, swallowed=False):
         except Exception:
             pass
         char.db.xp = int(char.db.xp) + xp
+        try:
+            from world import dog_companion
+            dog_companion.award_fight_xp(char, dog_snapshot)
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
         try:
             from world import player_stats
             player_stats.record_xp(char, xp)

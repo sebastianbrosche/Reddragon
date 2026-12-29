@@ -188,10 +188,17 @@ def is_swallowable(target):
 
 
 def bite_damage(dog, rng=None):
+    from world.monster_grading import monster_damage_for_level, monster_hit_cap
+
     rng = rng or random
-    lvl = max(1, int(dog.db.level or 1))
-    low = 1 + (lvl - 1) // 2
-    high = 2 + (lvl - 1) // 2
+    lvl = dog_level(dog)
+    if lvl <= 1:
+        low, high = 1, 2
+    else:
+        low, high = monster_damage_for_level(lvl)
+    cap = monster_hit_cap(lvl)
+    high = min(high, cap)
+    low = max(1, min(low, high))
     return rng.randint(low, high)
 
 
@@ -234,9 +241,13 @@ def combat_assist(char, rng=None):
     if not dogs:
         return None
 
+    next_dog = dogs[int(char.ndb.dog_assist_turn or 0) % len(dogs)]
+    interval = assist_rounds(next_dog)
     left = char.ndb.dog_assist_rounds
     if left is None:
-        left = rng.randint(3, 8)
+        left = rng.randint(*interval)
+    elif int(left) > interval[1]:
+        left = rng.randint(*interval)
     left = int(left) - 1
     if left > 0:
         char.ndb.dog_assist_rounds = left
@@ -245,16 +256,17 @@ def combat_assist(char, rng=None):
     target = char.ndb.combat_target
     if target is None or not combat._alive_foe(char, target):
         # The player already won this round. Start a fresh interval.
-        char.ndb.dog_assist_rounds = rng.randint(3, 8)
+        char.ndb.dog_assist_rounds = rng.randint(*interval)
         return None
 
     index = int(char.ndb.dog_assist_turn or 0) % len(dogs)
     dog = dogs[index]
     char.ndb.dog_assist_turn = index + 1
-    char.ndb.dog_assist_rounds = rng.randint(3, 8)
+    char.ndb.dog_assist_rounds = rng.randint(*assist_rounds(dogs[(index + 1) % len(dogs)]))
 
     if not eligible_target(char, dog, target):
         return None
+    mark_participant(dog, target, char)
 
     d = _dog_name(dog)
     t = _target_name(target)
@@ -298,6 +310,234 @@ def combat_assist(char, rng=None):
         combat.monster_died(char, target)
     return "bite"
 
+
+MAX_LEVEL = 10
+
+# Rounds between companion attacks, by dog level.
+ASSIST_ROUNDS = {
+    1: (3, 8), 2: (3, 7), 3: (3, 7), 4: (2, 6), 5: (2, 6),
+    6: (2, 5), 7: (2, 5), 8: (1, 4), 9: (1, 4), 10: (1, 3),
+}
+
+CORPSE_LINES = (
+    "{d} tears into the {c}.",
+    "{d} wolfs down the {c}.",
+    "{d} munches happily on the {c}.",
+    "{d} starts on the {c} with great enthusiasm.",
+    "{d} devours the {c} and licks its nose.",
+    "{d} gobbles up the {c}.",
+    "{d} tugs a chunk from the {c}, then finishes the rest.",
+    "{d} settles down to eat the {c}.",
+    "{d} makes short work of the {c}.",
+    "{d} sniffs the {c} and digs in.",
+    "{d} gnaws on the {c} until nothing is left.",
+    "{d} eats the {c}. It does not offer to share.",
+    "{d} chews through the {c} with loud crunching.",
+    "{d} helps itself to the {c}.",
+    "{d} gulps down the {c} like it never saw food before.",
+    "{d} finishes off the {c} and wipes its muzzle on the ground.",
+    "{d} takes its time with the {c}. Barely a moment, really.",
+    "{d} eats the {c} without asking if it was seasoned.",
+    "{d} chomps away at the {c}.",
+    "{d} pins the {c} with a paw and eats it.",
+    "{d} polishes off the {c} and looks around for more.",
+    "{d} drags the {c} aside and eats the whole thing.",
+)
+
+
+def dog_level(dog):
+    try:
+        return max(1, min(MAX_LEVEL, int(dog.db.level or 1)))
+    except (TypeError, ValueError):
+        return 1
+
+
+def assist_rounds(dog):
+    return ASSIST_ROUNDS[dog_level(dog)]
+
+
+def xp_needed(level):
+    """XP needed to go from this companion level to the next."""
+    return 20 + 20 * max(1, int(level))
+
+
+def owner_of(dog):
+    from evennia.objects.models import ObjectDB
+
+    cid = dog.db.following_char_id or dog.db.loyal_to
+    if cid is None or not str(cid).isdigit():
+        return None
+    return ObjectDB.objects.filter(id=int(cid)).first()
+
+
+def companion_busy(dog):
+    """True while the dog, or its owner in the same room, is fighting."""
+    from world import combat
+
+    room = dog.location
+    if room is None:
+        return True
+    target = dog.ndb.combat_target
+    if target is not None and getattr(target, "pk", None) and target.location == room and int(target.db.hp or 0) > 0:
+        return True
+    owner = owner_of(dog)
+    if owner is not None and owner.location == room:
+        if combat.in_combat(owner):
+            return True
+        for foe in list(owner.ndb.engaged_mobs or []):
+            if foe is not None and getattr(foe, "pk", None) and foe.location == room and int(foe.db.hp or 0) > 0 and foe.ndb.combat_target == owner:
+                return True
+    for obj in room.contents:
+        if obj == dog:
+            continue
+        if obj.ndb.combat_target == dog:
+            return True
+    return False
+
+
+def heal(dog, amount):
+    hp = int(dog.db.hp or 0)
+    mx = int(dog.db.max_hp or 0)
+    if hp <= 0 or mx <= 0:
+        return 0
+    new = min(mx, hp + max(0, int(amount)))
+    if new != hp:
+        dog.db.hp = new
+    if new >= mx and dog.db.wound:
+        dog.db.wound = None
+    return new - hp
+
+
+def companion_regen_tick():
+    """Passive healing, run by the existing five second monster maintenance tick."""
+    from evennia.objects.models import ObjectDB
+    from evennia.utils import logger
+    from world import campfire
+
+    healed = 0
+    candidates = ObjectDB.objects.filter(
+        db_attributes__db_key__in=["following_char_id", "loyal_to"],
+        db_location__isnull=False,
+    ).distinct()
+    for dog in list(candidates):
+        try:
+            if not is_companion(dog):
+                continue
+            hp = int(dog.db.hp or 0)
+            mx = int(dog.db.max_hp or 0)
+            if hp <= 0 or mx <= 0 or hp >= mx:
+                continue
+            if companion_busy(dog):
+                continue
+            rate = 0.06 if campfire.has_campfire(dog.location) else 0.02
+            # Keep fractions so small dogs heal at the stated rate too.
+            total = float(dog.db.companion_regen_frac or 0) + mx * rate
+            whole = int(total + 1e-9)
+            frac = max(0.0, total - whole)
+            if whole:
+                heal(dog, whole)
+                healed += 1
+            if int(dog.db.hp or 0) >= mx:
+                frac = 0.0
+            dog.db.companion_regen_frac = frac
+        except Exception:
+            logger.log_trace()
+    return healed
+
+
+def corpse_line(dog, corpse_name, gained):
+    from world.formatting import wrap_plain
+
+    line = random.choice(CORPSE_LINES).format(d=_dog_name(dog), c=str(corpse_name).replace("|", ""))
+    if gained > 0:
+        line += " It regains %d HP." % gained
+    return "\n".join(wrap_plain(line, 38))
+
+
+def mark_participant(dog, target, char):
+    parts = dict(target.ndb.dog_participants or {})
+    parts[int(dog.id)] = int(char.id)
+    target.ndb.dog_participants = parts
+
+
+def fight_snapshot(char, target, room):
+    """Record which dogs took part before the defeated monster is deleted."""
+    from evennia.objects.models import ObjectDB
+
+    if char is None or target is None or char.db.is_monster:
+        return None
+    if is_companion(target) or target.db.eco_species == "dog":
+        return None
+    if target.ndb.dog_xp_awarded:
+        return None
+    target.ndb.dog_xp_awarded = True
+
+    dogs = []
+    if room is not None and char.location == room:
+        dogs = [o for o in room.contents if o != target and is_loyal(o, char)]
+    # A dog that already bit this foe still earns XP if it is elsewhere now.
+    for dog_id, owner_id in dict(target.ndb.dog_participants or {}).items():
+        if int(owner_id) != int(char.id):
+            continue
+        dog = ObjectDB.objects.filter(id=int(dog_id)).first()
+        if dog is not None and dog not in dogs and dog != target and is_loyal(dog, char):
+            dogs.append(dog)
+    return dogs, max(1, int(target.db.level or 1))
+
+
+def award_fight_xp(char, snapshot):
+    """Give companion XP for a monster defeated by its owner."""
+    from world.formatting import wrap_plain
+
+    if not snapshot:
+        return []
+    dogs, foe_level = snapshot
+    dogs = [dog for dog in dogs if dog.pk and is_loyal(dog, char)]
+    gained = min(40, 20 + 2 * (foe_level - 1))
+    for dog in dogs:
+        level = dog_level(dog)
+        if level >= MAX_LEVEL:
+            dog.db.level = MAX_LEVEL
+            dog.db.companion_xp = 0
+            continue
+        xp = int(dog.db.companion_xp or 0) + gained
+        start = level
+        while level < MAX_LEVEL and xp >= xp_needed(level):
+            xp -= xp_needed(level)
+            level += 1
+            old_max = max(1, int(dog.db.max_hp or 20))
+            if not dog.db.companion_base_hp:
+                dog.db.companion_base_hp = old_max
+            growth = max(6, int(round(int(dog.db.companion_base_hp) * 0.25)))
+            dog.db.max_hp = old_max + growth
+            dog.db.hp = min(old_max + growth, int(dog.db.hp or 0) + growth)
+        if level >= MAX_LEVEL:
+            xp = 0
+        dog.db.level = level
+        dog.db.companion_xp = xp
+        dog.db.companion_growth = True
+        if level > start:
+            label = _dog_name(dog)[4:]
+            line = "Your %s looks tougher. It is now level %d." % (label, level)
+            char.msg("\n".join(wrap_plain(line, 38)))
+    return dogs
+
+
+def condition_word(dog):
+    hp = int(dog.db.hp or 0)
+    mx = max(1, int(dog.db.max_hp or 1))
+    if hp <= 0:
+        return "dead"
+    pct = 100.0 * hp / mx
+    if pct >= 100:
+        return "healthy"
+    if pct >= 75:
+        return "scratched"
+    if pct >= 50:
+        return "hurt"
+    if pct >= 25:
+        return "wounded"
+    return "critical"
 
 def companion_tag(obj):
     # Loyal dog shows (companion of Name) in room lists, Sebastian 29 Dec.

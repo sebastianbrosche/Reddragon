@@ -579,6 +579,7 @@ def scavenger_feed_tick(now=None, force=False):
     now = time.time() if now is None else float(now)
     fed_count = 0
 
+    from world import dog_companion
     from world.dog_companion import is_companion
     for corpse in list(monsters.corpses()):
         room = getattr(corpse, "location", None)
@@ -597,8 +598,16 @@ def scavenger_feed_tick(now=None, force=False):
 
         scavengers = []
         for obj in list(room.contents):
-            if not is_scavenger(obj) or is_companion(obj):
+            companion = is_companion(obj)
+            if not is_scavenger(obj) and not companion:
                 continue
+            if companion:
+                if not corpse.pk or corpse.db.eaten or corpse.db.buried or corpse.db.is_buried:
+                    continue
+                if room.location is not None:
+                    continue
+                if dog_companion.companion_busy(obj):
+                    continue
             if int(getattr(obj.db, "hp", 0) or 0) <= 0:
                 continue
             if combat.in_combat(obj):
@@ -629,9 +638,14 @@ def scavenger_feed_tick(now=None, force=False):
         if mon_label:
             mon_label = mon_label[0].upper() + mon_label[1:]
 
-        room.msg_contents(
-            "%s tears into the %s, bolstering its strength." % (mon_label, corpse_name)
-        )
+        if is_companion(mon):
+            room.msg_contents(dog_companion.corpse_line(mon, corpse_name, int(mon.db.hp or 0) - hp))
+            if int(mon.db.hp or 0) >= max_hp and mon.db.wound:
+                mon.db.wound = None
+        else:
+            room.msg_contents(
+                "%s tears into the %s, bolstering its strength." % (mon_label, corpse_name)
+            )
         corpse.db.eaten = True
         corpse.delete()
         fed_count += 1

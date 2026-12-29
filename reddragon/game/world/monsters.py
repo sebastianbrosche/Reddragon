@@ -430,6 +430,8 @@ def respawn_arrival_line(mon):
 
 def _apply_cloud_road_generation(mon, spec, gen):
     """Bring a living Cloud Road starter up to its species generation."""
+    if mon.db.companion_growth:
+        return mon
     stats = scaled_stats(spec, gen)
     if int(mon.db.level or 1) == stats["level"] and int(mon.db.kill_count or 0) == gen:
         return mon
@@ -620,6 +622,8 @@ def _monster_for_slot(slot_id):
 
 def refresh_starter_monster(mon, spec, slot):
     """Bring a live starter-street monster back within the newbie caps."""
+    if mon.db.companion_growth:
+        return mon
     stats = scaled_stats(spec, slot.get("kill_count"))
     mon.db.starter_ward = True
     mon.db.base_level = 1
@@ -1299,6 +1303,12 @@ def maintenance_tick():
     try:
         from world import gnosis
         gnosis.newbie_idle_emote_tick(now)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    try:
+        from world import dog_companion
+        dog_companion.companion_regen_tick()
     except Exception:
         from evennia.utils import logger
         logger.log_trace()

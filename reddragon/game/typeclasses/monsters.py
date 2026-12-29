@@ -163,7 +163,11 @@ class Monster(Character):
         lines = [self.db.desc or "You see nothing special."]
         level = int(self.db.level or 1)
         word = tier_word(level)
-        if word:
+        from world import dog_companion
+        companion = dog_companion.is_companion(self)
+        if companion:
+            lines.append("Level %d. Condition: %s." % (dog_companion.dog_level(self), dog_companion.condition_word(self)))
+        elif word:
             lines.append("It is a %s foe, level %d." % (word, level))
         else:
             lines.append("It is level %d." % level)
@@ -171,7 +175,8 @@ class Monster(Character):
         if eq_box:
             lines.append("")
             lines.append(eq_box)
-        lines.append(condition_line(int(self.db.hp or 0), int(self.db.max_hp or 1), pronoun=self.pronoun()))
+        if not companion:
+            lines.append(condition_line(int(self.db.hp or 0), int(self.db.max_hp or 1), pronoun=self.pronoun()))
         from world.scuffles import injury_line
         injury = injury_line(self)
         if injury:

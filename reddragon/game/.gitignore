@@ -54,3 +54,7 @@ nosetests.xml
 
 # VSCode config
 .vscode
+
+# Private wizard channel data.
+server/wiz_outbox/
+.secrets/

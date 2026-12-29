@@ -139,3 +139,37 @@ class Channel(DefaultChannel):
         '[Channel]' tag in front of the sender name.
         """
         return ""
+
+
+class WizardChannel(Channel):
+    """Private native channel connecting wizard players to Builder."""
+
+    def msg(self, message, senders=None, bypass_mute=False, **kwargs):
+        from evennia.utils import utils
+        from world import wizard_channel as wiz
+
+        bridge = bool(kwargs.pop("wizard_bridge", False))
+        sender = kwargs.pop("wizard_sender", None)
+        sender_list = list(utils.make_iter(senders)) if senders else []
+        if sender is None and sender_list:
+            sender = sender_list[0]
+
+        for sub in list(self.subscriptions.all()):
+            if not self.access(sub, "listen"):
+                self.disconnect(sub)
+
+        if bridge:
+            name = "Builder"
+        elif sender is not None:
+            if not self.access(sender, "send"):
+                return False
+            name = wiz.sender_name(sender)
+        else:
+            name = ""
+
+        text = str(message)
+        line = wiz.format_line(name, text)
+        super().msg(line, senders=None, bypass_mute=bypass_mute, no_prefix=True, **kwargs)
+        if not bridge and sender is not None:
+            wiz.forward(sender, name, text)
+        return True

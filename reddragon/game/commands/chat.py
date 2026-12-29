@@ -126,6 +126,59 @@ class CmdPlaqueChannel(_BaseChannelSpeak):
     channel_key = "Plaque"
 
 
+class CmdWizard(Command):
+    """
+    Send a private message to Builder on the wizard channel.
+
+    Usage:
+      wizard <message>
+      wiz <message>
+    """
+
+    key = "wizard"
+    aliases = ["wiz"]
+    locks = "cmd:false()"
+    help_category = "Communication"
+    priority = 20
+    account_caller = False
+    arg_regex = r"\s|$"
+
+    def access(self, srcobj, access_type="cmd", default=False, session=None):
+        from world.wizard_channel import get_wizard_channel
+
+        chan = get_wizard_channel()
+        if chan is None:
+            return False
+        return bool(chan.access(srcobj, "listen" if access_type == "view" else "send"))
+
+    def func(self):
+        from world import wizard_channel as wiz
+
+        caller = self.caller
+        chan = wiz.get_wizard_channel() or wiz.ensure_wizard_channel()
+        if not chan.access(caller, "send"):
+            from commands.nomatch import UNKNOWN_MSG
+
+            caller.msg(UNKNOWN_MSG)
+            return
+        # Keep the player's text as typed, removing only surrounding whitespace.
+        raw = getattr(self, "raw_string", None)
+        text = (self.args or "").strip()
+        if isinstance(raw, str):
+            parts = raw.strip().split(None, 1)
+            if parts and parts[0].lstrip("@").lower() in ("wizard", "wiz"):
+                text = parts[1].strip() if len(parts) > 1 else ""
+        if not text:
+            caller.msg("Usage: wizard <message>, or wiz <message>.")
+            return
+        wiz.sync_subscriptions(chan)
+        target = wiz.subscriber(caller)
+        for sub in (caller, target):
+            if sub is not None and sub in chan.mutelist:
+                chan.unmute(sub)
+        chan.msg(text, wizard_sender=caller)
+
+
 class CmdChannels(Command):
     """
     List all native Evennia channels and your listening status.
@@ -145,6 +198,8 @@ class CmdChannels(Command):
         chans = list(ChannelDB.objects.all().order_by("db_key"))
         lines = ["|w=== Realm Channels ===|n"]
         for chan in chans:
+            if chan.key.lower() == "wizard" and not chan.access(caller, "listen"):
+                continue
             connected = chan.has_connection(caller)
             muted = ch_mod.is_muted(chan, caller)
             status = "|gON|n" if (connected and not muted) else ("|yMUTED|n" if muted else "|xOFF|n")
@@ -164,6 +219,13 @@ class CmdHolmChannel(EvenniaCmdChannel):
     locks = "cmd:all()"
     help_category = "Communication"
 
+    def list_channels(self, *args, **kwargs):
+        subscribed, available = super().list_channels(*args, **kwargs)
+        visible = lambda chan: (
+            chan.key.lower() != "wizard" or chan.access(self.caller, "listen")
+        )
+        return [c for c in subscribed if visible(c)], [c for c in available if visible(c)]
+
 
 def chat_commands():
     return [
@@ -173,6 +235,7 @@ def chat_commands():
         CmdTrade(),
         CmdChat(),
         CmdPlaqueChannel(),
+        CmdWizard(),
         CmdChannels(),
         CmdHolmChannel(),
     ]

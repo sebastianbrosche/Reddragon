@@ -141,6 +141,14 @@ class Account(DefaultAccount):
 
     def at_post_login(self, session=None, **kwargs):
         super().at_post_login(session=session, **kwargs)
+        try:
+            from world.wizard_channel import subscribe
+
+            subscribe(self)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
         # Islands of Myth style {login} broadcast (entered / reconnected).
         try:
             from world import login_channel

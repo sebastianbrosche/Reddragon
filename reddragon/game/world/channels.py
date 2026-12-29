@@ -197,6 +197,12 @@ def subscribe_to_default_channels(subscriber):
         except Exception:
             pass
         connected.append(chan)
+    try:
+        from world.wizard_channel import subscribe
+
+        subscribe(target)
+    except Exception:
+        pass
     return connected
 
 

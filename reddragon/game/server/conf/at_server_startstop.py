@@ -30,6 +30,15 @@ def at_server_start():
     This is called every time the server starts up, regardless of
     how it was shut down.
     """
+    # Private wizard channel and Builder reply outbox.
+    try:
+        from world.wizard_channel import start_wizard_bridge
+
+        start_wizard_bridge()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Friendly bug reports with an XP bounty instead of raw tracebacks.
     try:
         from world import bug_bounty

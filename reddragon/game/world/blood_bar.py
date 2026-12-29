@@ -32,14 +32,34 @@ def blood_label(char):
     return "%d%%" % pct
 
 
+def even_kills_to_fill(player_level):
+    """Even-level kills to fill the bar (Sebastian 29 Dec 20:37).
+
+    About 5 kills from level 1 to 10, then half a kill more per level:
+    10 at level 20, 15 at level 30, 25 at level 50.
+    """
+    lvl = max(1, int(player_level or 1))
+    return 5.0 if lvl <= 10 else 5.0 + 0.5 * (lvl - 10)
+
+
+def blood_gain(char, target=None):
+    """Blood for one kill: bigger monsters fill more, small ones barely move it."""
+    plvl = max(1, int(getattr(char.db, "level", 1) or 1))
+    base = 100.0 / even_kills_to_fill(plvl)
+    if target is None:
+        return max(1, int(round(base)))
+    mlvl = max(1, int(getattr(target.db, "level", 1) or 1))
+    rel = max(0.15, min(3.0, float(mlvl) / plvl))
+    gain = base * rel
+    if getattr(target.db, "is_sovereign_boss", False) or getattr(target.db, "is_divine_avatar", False):
+        gain *= 2
+    return max(1, int(round(gain)))
+
+
 def add_blood_on_kill(char, target=None):
     """Charge the character's Blood Bar on a kill."""
     cur = blood_pct(char)
-    gain = BLOOD_PER_KILL
-    if target is not None:
-        lvl = int(getattr(target.db, "level", 1) or 1)
-        if lvl >= 10 or getattr(target.db, "is_sovereign_boss", False) or getattr(target.db, "is_divine_avatar", False):
-            gain = BLOOD_BOSS_KILL
+    gain = blood_gain(char, target)
     try:
         from world import throne
         if throne.active_backlash() == "blood_famine":

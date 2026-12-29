@@ -283,7 +283,9 @@ def at_server_reload_stop():
     """
     This is called only time the server stops before a reload.
     """
-    _broadcast_system("|Y[Realm]|n %s" % random.choice(REALM_FREEZE_LINES))
+    from server.conf.realm_back_lines import pick_freeze
+
+    _broadcast_system(pick_freeze())
 
 
 _cold_start_pending = False

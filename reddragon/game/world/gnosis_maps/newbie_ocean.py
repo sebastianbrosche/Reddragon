@@ -11,8 +11,8 @@ Original rooms kept with their IDs and titles:
   no_east_beach, no_south_beach, no_reef, no_kelp, no_coral,
   no_anchor (search for the sunken brass compass).
 Original exits kept, including the "dive" exits the ocean quest test uses.
-Beach rooms that enter the water also carry an "ocean" exit, and the
-matching underwater rooms carry "beach" back.
+Beach rooms without a "dive" exit carry an "ocean" exit, and the
+matching underwater rooms carry "beach" back. One exit per destination.
 
 Every submerged room has "underwater": True and a "surface_room".
 Beach mobs never appear underwater, and fish never appear on the beach.
@@ -70,7 +70,6 @@ AREA = {
                 "west": "no_west_beach",
                 "north": "no_headland",
                 "dive": "no_reef",
-                "ocean": "no_reef",
             },
             "mobs": ["shore_crab", "plump_seagull", "sandpiper"],
         },
@@ -88,7 +87,6 @@ AREA = {
                 "south": "no_south_beach",
                 "east": "no_jetty",
                 "dive": "no_kelp",
-                "ocean": "no_kelp",
             },
             "mobs": ["hermit_crab", "sand_crab", "seagull"],
         },
@@ -235,7 +233,6 @@ AREA = {
             ),
             "exits": {
                 "up": "no_north_beach",
-                "beach": "no_north_beach",
                 "east": "no_kelp",
                 "south": "no_coral",
                 "west": "no_anemone",
@@ -254,7 +251,6 @@ AREA = {
             ),
             "exits": {
                 "up": "no_east_beach",
-                "beach": "no_east_beach",
                 "west": "no_reef",
                 "south": "no_anchor",
                 "east": "no_sandbar",
@@ -374,7 +370,6 @@ AREA = {
                 "west": "no_kelp",
                 "north": "no_kelpforest",
                 "south": "no_rowboat",
-                "beach": "no_jetty",
                 "up": "no_jetty",
             },
             "mobs": ["stingray", "ghost_shrimp"],
@@ -429,7 +424,6 @@ AREA = {
                 "north": "no_coral",
                 "east": "no_pillar",
                 "west": "no_starfish",
-                "beach": "no_south_beach",
                 "up": "no_south_beach",
             },
             "mobs": ["sea_cucumber", "seahorse", "starfish"],

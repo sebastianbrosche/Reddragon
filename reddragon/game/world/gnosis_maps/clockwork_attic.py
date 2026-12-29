@@ -1,7 +1,11 @@
-"""Expanded map for the Clockwork Attic newbie area (HOLM).
+"""HOLM Gnosis newbie area map: Clockwork Attic (rebuilt on an Islands of Myth layout).
 
-Isolated data module. AREA mirrors the EXTRA_NEWBIE_AREAS schema and MOBS
-mirrors EXTRA_NEWBIE_MOBS, keeping every original room id and mob key.
+Layout traced from the offline map mirror
+Blackavar Draejar's Tower (reference/silvanthalas/maps/blackavar/draejars_tower.html): 41 rooms.
+This HOLM area has no Islands of Myth original of its own; Sebastian chose
+(29 Dec 2026) to base it on a similarly themed IoM area for size and shape.
+Exports AREA and MOBS in the schema used by world.gnosis.
+All 28 previous room ids are kept, including the quest rooms.
 """
 
 AREA = {'id': 'clockwork_attic',
@@ -11,228 +15,290 @@ AREA = {'id': 'clockwork_attic',
  'level_band': '1-2',
  'blurb': 'Escaped brass toys, moths, gear lofts, and the stalled great clock.',
  'entry': 'ca_landing',
- 'rooms': [{'id': 'ca_landing',
-            'title': 'Dusty Attic Landing',
-            'desc': 'Clogged gears and cedar trunks crowd the loft beneath pitched '
-                    'rafters. A return portal ticks softly here (|wportal|n).',
-            'exits': {'north': 'ca_bench',
-                      'east': 'ca_rafters',
-                      'west': 'ca_trunks',
-                      'up': 'ca_beam',
-                      'down': 'ca_weights'},
-            'mobs': ['tin_mouse']},
-           {'id': 'ca_bench',
-            'title': "Watchmaker's Bench",
-            'desc': 'A 3 m oak workbench overflows with coiled springs, lenses, and '
-                    'unruly brass scarabs.',
-            'exits': {'north': 'ca_dolls',
-                      'south': 'ca_landing',
-                      'east': 'ca_clock',
-                      'west': 'ca_wardrobe',
-                      'up': 'ca_catwalk'},
-            'mobs': ['brass_beetle', 'tin_mouse']},
-           {'id': 'ca_rafters',
-            'title': 'Moth-Eaten Rafters',
-            'desc': 'Old winter coats dangle from iron hooks while dusty moths circle '
-                    'a cracked dormer window.',
-            'exits': {'north': 'ca_clock',
-                      'east': 'ca_dormer',
-                      'west': 'ca_landing',
-                      'up': 'ca_cupola',
-                      'down': 'ca_pendulum'},
-            'mobs': ['velvet_moth']},
-           {'id': 'ca_clock',
-            'title': 'Great Gear Alcove',
-            'desc': 'A stalled 2 m brass clock face leans against the chimney, guarded '
-                    'by marching tin soldiers.',
-            'exits': {'north': 'ca_music',
-                      'south': 'ca_rafters',
-                      'east': 'ca_parts',
-                      'west': 'ca_bench',
-                      'up': 'ca_gearloft'},
-            'mobs': ['windup_soldier', 'brass_beetle']},
-           {'id': 'ca_trunks',
-            'title': 'Trunk Maze',
-            'desc': 'Leather trunks are stacked 2 m high in crooked rows, their lids '
-                    'ajar like yawning mouths. Labels from distant ports peel away, '
-                    'and something inside one of them is winding itself up.',
-            'exits': {'north': 'ca_wardrobe', 'east': 'ca_landing', 'down': 'ca_oil'},
-            'mobs': ['tin_mouse', 'clockwork_spider']},
-           {'id': 'ca_wardrobe',
-            'title': 'Mothball Wardrobe',
-            'desc': 'A walnut wardrobe stands open, packed with fur stoles that moths '
-                    'have turned into lace. The smell of mothballs is heroic and '
-                    'entirely unsuccessful.',
-            'exits': {'north': 'ca_nursery', 'south': 'ca_trunks', 'east': 'ca_bench'},
-            'mobs': ['velvet_moth', 'moth_eaten_stole']},
-           {'id': 'ca_nursery',
-            'title': 'Forgotten Nursery',
-            'desc': "A child's rocking horse stands in the corner, missing one eye and "
-                    'most of its mane. Wooden blocks spell out a word nobody has '
-                    'finished reading.',
-            'exits': {'north': 'ca_paint', 'south': 'ca_wardrobe', 'east': 'ca_dolls'},
-            'mobs': ['rocking_horse', 'tin_mouse']},
-           {'id': 'ca_dolls',
-            'title': 'Porcelain Doll Shelf',
-            'desc': 'Shelves of porcelain dolls stare with painted eyes, their dresses '
-                    'yellowed and neat. Every one of them faces the door, which is '
-                    'probably a coincidence.',
-            'exits': {'north': 'ca_eaves',
-                      'south': 'ca_bench',
-                      'east': 'ca_music',
-                      'west': 'ca_nursery'},
-            'mobs': ['porcelain_doll']},
-           {'id': 'ca_music',
+ 'rooms': [{'id': 'ca_music',
             'title': 'Music Box Gallery',
             'desc': 'Dozens of music boxes sit on tiered shelves, a few still turning '
                     'out thin, stubborn tunes. Together they make a melody that sounds '
                     'like an argument.',
-            'exits': {'north': 'ca_chimney',
-                      'south': 'ca_clock',
-                      'east': 'ca_marionette',
-                      'west': 'ca_dolls',
-                      'up': 'ca_escapement'},
+            'exits': {'southeast': 'ca_marionette', 'southwest': 'ca_beam'},
             'mobs': ['music_box_ballerina', 'brass_beetle']},
-           {'id': 'ca_parts',
-            'title': 'Spare Parts Bins',
-            'desc': 'Wooden bins overflow with cogs, pins, and springs sorted by a '
-                    'system long since abandoned. Brass filings glitter on the '
-                    'floorboards like spilled sugar.',
-            'exits': {'north': 'ca_marionette',
-                      'south': 'ca_dormer',
-                      'west': 'ca_clock',
-                      'up': 'ca_bell'},
-            'mobs': ['brass_beetle', 'clockwork_spider', 'tin_mouse']},
-           {'id': 'ca_dormer',
-            'title': 'East Dormer',
-            'desc': 'Rain streaks the dormer glass, and pigeons have nested in the '
-                    'eaves outside. A brass telescope points at the sky, its lens '
-                    'cracked clean across.',
-            'exits': {'north': 'ca_parts', 'west': 'ca_rafters', 'up': 'ca_nest'},
-            'mobs': ['clockwork_pigeon', 'velvet_moth']},
-           {'id': 'ca_marionette',
-            'title': 'Marionette Rack',
-            'desc': 'Marionettes hang from a beam by tangled strings, knights and '
-                    "jesters slumped together. One jester's head turns slowly to "
-                    'follow the draught.',
-            'exits': {'north': 'ca_spring', 'south': 'ca_parts', 'west': 'ca_music'},
-            'mobs': ['marionette_jester']},
-           {'id': 'ca_chimney',
-            'title': 'Chimney Breast',
-            'desc': 'A warm brick chimney rises through the attic, soot streaking the '
-                    'plaster around it. Toy soldiers have built a small fort of '
-                    'matchboxes at its base.',
-            'exits': {'south': 'ca_music', 'east': 'ca_spring', 'west': 'ca_eaves'},
-            'mobs': ['windup_soldier', 'soot_jack']},
-           {'id': 'ca_eaves',
-            'title': 'North Eaves',
-            'desc': 'The roof slopes down until it meets the floor, and old bird nests '
-                    'fill the angle. Cobwebs tremble whenever the great clock below '
-                    'tries, and fails, to tick.',
-            'exits': {'south': 'ca_dolls', 'east': 'ca_chimney', 'west': 'ca_paint'},
-            'mobs': ['velvet_moth', 'clockwork_spider']},
-           {'id': 'ca_paint',
-            'title': "Toy Painter's Corner",
-            'desc': 'Jars of dried paint and tiny brushes crowd a stool beside a row '
-                    'of unpainted tin horses. Splashes of red and blue cover the '
-                    'boards like a cheerful accident.',
-            'exits': {'south': 'ca_nursery', 'east': 'ca_eaves'},
-            'mobs': ['painted_tin_horse']},
-           {'id': 'ca_spring',
-            'title': 'Spring Store',
-            'desc': 'Coils of mainspring steel hang on pegs, each tagged with a number '
-                    'in faded ink. One coil has unwound itself across the floor and '
-                    'seems pleased about it.',
-            'exits': {'south': 'ca_marionette', 'west': 'ca_chimney'},
-            'mobs': ['spring_serpent', 'brass_beetle']},
-           {'id': 'ca_gearloft',
-            'title': 'Gear Loft',
-            'desc': 'A raised platform holds the upper works of the great clock, '
-                    'wheels taller than a grown man. Everything is still, except a '
-                    'small gear that spins whenever it thinks nobody is looking.',
-            'exits': {'north': 'ca_escapement',
-                      'east': 'ca_bell',
-                      'west': 'ca_catwalk',
-                      'down': 'ca_clock'},
-            'mobs': ['windup_soldier', 'gear_golem']},
-           {'id': 'ca_catwalk',
-            'title': 'Rafter Catwalk',
-            'desc': 'A plank catwalk runs between the rafters, 5 m above the attic '
-                    'floor. The handrail is missing in places, replaced by optimism.',
-            'exits': {'south': 'ca_beam', 'east': 'ca_gearloft', 'down': 'ca_bench'},
-            'mobs': ['tin_mouse']},
            {'id': 'ca_beam',
             'title': 'Ridge Beam',
             'desc': 'The ridge beam runs the length of the roof, broad enough to walk '
                     'if you trust it. Dust lies thick here, printed with tiny '
                     'mechanical footprints.',
-            'exits': {'north': 'ca_catwalk', 'east': 'ca_cupola', 'down': 'ca_landing'},
+            'exits': {'northeast': 'ca_music', 'southeast': 'ca_iom_003'},
             'mobs': ['clockwork_spider']},
-           {'id': 'ca_cupola',
-            'title': 'Cupola',
-            'desc': 'A small octagonal cupola crowns the roof, its windows fogged with '
-                    'age. A weather vane shaped like a rooster squeaks somewhere '
-                    'overhead.',
-            'exits': {'east': 'ca_nest', 'west': 'ca_beam', 'down': 'ca_rafters'},
-            'mobs': ['clockwork_pigeon', 'brass_owl']},
-           {'id': 'ca_bell',
-            'title': 'Clock Bell Housing',
-            'desc': 'A bronze bell hangs in a timber frame, its hammer frozen '
-                    'mid-swing. Dust coats the bell so thickly that it looks furry.',
-            'exits': {'south': 'ca_nest', 'west': 'ca_gearloft', 'down': 'ca_parts'},
-            'mobs': ['brass_owl']},
-           {'id': 'ca_nest',
-            'title': 'Pigeon Loft',
-            'desc': 'Gaps in the tiles let pigeons in to roost among the beams. '
-                    'Feathers and droppings cover the floor, and the cooing sounds '
-                    'faintly judgmental.',
-            'exits': {'north': 'ca_bell', 'west': 'ca_cupola', 'down': 'ca_dormer'},
-            'mobs': ['clockwork_pigeon', 'velvet_moth']},
+           {'id': 'ca_marionette',
+            'title': 'Marionette Rack',
+            'desc': 'Marionettes hang from a beam by tangled strings, knights and '
+                    "jesters slumped together. One jester's head turns slowly to "
+                    'follow the draught.',
+            'exits': {'northwest': 'ca_music', 'southwest': 'ca_iom_003'},
+            'mobs': ['marionette_jester']},
+           {'id': 'ca_iom_003',
+            'title': 'Tower Roof Walk',
+            'desc': 'An open walk on the tower roof, where the wind rattles loose '
+                    'tiles.',
+            'exits': {'down': 'ca_trunks',
+                      'northeast': 'ca_marionette',
+                      'northwest': 'ca_beam'},
+            'mobs': ['velvet_moth', 'clockwork_pigeon']},
+           {'id': 'ca_paint',
+            'title': "Toy Painter's Corner",
+            'desc': 'Jars of dried paint and tiny brushes crowd a stool beside a row '
+                    'of unpainted tin horses. Splashes of red and blue cover the '
+                    'boards like a cheerful accident.',
+            'exits': {'east': 'ca_dolls', 'south': 'ca_wardrobe'},
+            'mobs': ['painted_tin_horse']},
+           {'id': 'ca_dolls',
+            'title': 'Porcelain Doll Shelf',
+            'desc': 'Shelves of porcelain dolls stare with painted eyes, their dresses '
+                    'yellowed and neat. Every one of them faces the door, which is '
+                    'probably a coincidence.',
+            'exits': {'east': 'ca_nursery', 'south': 'ca_trunks', 'west': 'ca_paint'},
+            'mobs': ['porcelain_doll']},
+           {'id': 'ca_nursery',
+            'title': 'Forgotten Nursery',
+            'desc': "A child's rocking horse stands in the corner, missing one eye and "
+                    'most of its mane. Wooden blocks spell out a word nobody has '
+                    'finished reading.',
+            'exits': {'south': 'ca_clock', 'west': 'ca_dolls'},
+            'mobs': ['rocking_horse', 'tin_mouse']},
+           {'id': 'ca_iom_007',
+            'title': 'Upper Gear Floor',
+            'desc': 'An upper floor of the tower, where the works of many clocks were '
+                    'once assembled.',
+            'exits': {'east': 'ca_eaves', 'south': 'ca_escapement'},
+            'mobs': ['tin_mouse']},
+           {'id': 'ca_eaves',
+            'title': 'North Eaves',
+            'desc': 'The roof slopes down until it meets the floor, and old bird nests '
+                    'fill the angle. Cobwebs tremble whenever the great clock below '
+                    'tries, and fails, to tick.',
+            'exits': {'east': 'ca_chimney', 'south': 'ca_hatch', 'west': 'ca_iom_007'},
+            'mobs': ['velvet_moth', 'clockwork_spider']},
+           {'id': 'ca_chimney',
+            'title': 'Chimney Breast',
+            'desc': 'A warm brick chimney rises through the attic, soot streaking the '
+                    'plaster around it. Toy soldiers have built a small fort of '
+                    'matchboxes at its base.',
+            'exits': {'east': 'ca_iom_010', 'south': 'ca_catwalk', 'west': 'ca_eaves'},
+            'mobs': ['windup_soldier', 'soot_jack']},
+           {'id': 'ca_iom_010',
+            'title': 'Gear Wheel Wall',
+            'desc': 'Gear wheels hang on the walls in rows, from tiny to enormous, all '
+                    'dulled with dust.',
+            'exits': {'east': 'ca_iom_011', 'south': 'ca_parts', 'west': 'ca_chimney'},
+            'mobs': ['windup_soldier']},
+           {'id': 'ca_iom_011',
+            'title': 'Open Plank Floor',
+            'desc': 'The floor is open in places to the rooms below, crossed by narrow '
+                    'planks.',
+            'exits': {'south': 'ca_iom_019', 'west': 'ca_iom_010'},
+            'mobs': ['brass_beetle', 'tin_mouse']},
+           {'id': 'ca_wardrobe',
+            'title': 'Mothball Wardrobe',
+            'desc': 'A walnut wardrobe stands open, packed with fur stoles that moths '
+                    'have turned into lace. The smell of mothballs is heroic and '
+                    'entirely unsuccessful.',
+            'exits': {'east': 'ca_trunks', 'north': 'ca_paint', 'south': 'ca_rafters'},
+            'mobs': ['velvet_moth', 'moth_eaten_stole']},
+           {'id': 'ca_trunks',
+            'title': 'Trunk Maze',
+            'desc': 'Leather trunks are stacked 2 m high in crooked rows, their lids '
+                    'ajar like yawning mouths. Labels from distant ports peel away, '
+                    'and something inside one of them is winding itself up.',
+            'exits': {'east': 'ca_clock',
+                      'north': 'ca_dolls',
+                      'south': 'ca_landing',
+                      'up': 'ca_iom_003',
+                      'west': 'ca_wardrobe'},
+            'mobs': ['tin_mouse', 'clockwork_spider']},
+           {'id': 'ca_clock',
+            'title': 'Great Gear Alcove',
+            'desc': 'A stalled 2 m brass clock face leans against the chimney, guarded '
+                    'by marching tin soldiers.',
+            'exits': {'north': 'ca_nursery',
+                      'south': 'ca_bench',
+                      'up': 'ca_hatch',
+                      'west': 'ca_trunks'},
+            'mobs': ['windup_soldier', 'brass_beetle']},
            {'id': 'ca_escapement',
             'title': 'Escapement Platform',
             'desc': 'The escapement wheel sits here, its teeth worn smooth by a '
                     'century of patience. A pendulum rod drops through the platform '
                     'toward the floor below.',
-            'exits': {'south': 'ca_gearloft', 'down': 'ca_music'},
+            'exits': {'north': 'ca_iom_007', 'south': 'ca_gearloft'},
             'mobs': ['gear_golem', 'spring_serpent']},
-           {'id': 'ca_weights',
-            'title': 'Weight Shaft',
-            'desc': 'A narrow shaft drops below the attic floor where the clock '
-                    'weights once hung. One iron weight rests at the bottom, furred '
-                    'with dust and regret.',
-            'exits': {'south': 'ca_hatch',
-                      'east': 'ca_pendulum',
-                      'west': 'ca_oil',
-                      'up': 'ca_landing'},
-            'mobs': ['tin_mouse', 'soot_jack']},
+           {'id': 'ca_hatch',
+            'title': 'Service Hatch',
+            'desc': 'A hatch in the boards above once let the clockmaker down to oil '
+                    'the weights. It is nailed shut now, with a note that simply says '
+                    "'later'.",
+            'exits': {'down': 'ca_clock',
+                      'east': 'ca_catwalk',
+                      'north': 'ca_eaves',
+                      'south': 'ca_dormer'},
+            'mobs': []},
+           {'id': 'ca_catwalk',
+            'title': 'Rafter Catwalk',
+            'desc': 'A plank catwalk runs between the rafters, 5 m above the attic '
+                    'floor. The handrail is missing in places, replaced by optimism.',
+            'exits': {'east': 'ca_parts',
+                      'north': 'ca_chimney',
+                      'south': 'ca_spring',
+                      'west': 'ca_hatch'},
+            'mobs': ['tin_mouse']},
+           {'id': 'ca_parts',
+            'title': 'Spare Parts Bins',
+            'desc': 'Wooden bins overflow with cogs, pins, and springs sorted by a '
+                    'system long since abandoned. Brass filings glitter on the '
+                    'floorboards like spilled sugar.',
+            'exits': {'north': 'ca_iom_010',
+                      'south': 'ca_iom_031',
+                      'west': 'ca_catwalk'},
+            'mobs': ['brass_beetle', 'clockwork_spider', 'tin_mouse']},
+           {'id': 'ca_iom_019',
+            'title': 'Pendulum Rod Rack',
+            'desc': 'Pendulum rods lean in a rack like fishing poles, their brass bobs '
+                    'wrapped in cloth.',
+            'exits': {'north': 'ca_iom_011', 'south': 'ca_cupola'},
+            'mobs': ['spring_serpent', 'spring_serpent', 'windup_soldier']},
+           {'id': 'ca_iom_020',
+            'title': 'Eastern Tower Room',
+            'desc': 'An eastern room of the tower, its windows facing the rooftops.',
+            'exits': {'south': 'ca_iom_033'},
+            'mobs': ['clockwork_pigeon', 'velvet_moth', 'clockwork_pigeon']},
+           {'id': 'ca_nest',
+            'title': 'Pigeon Loft',
+            'desc': 'Gaps in the tiles let pigeons in to roost among the beams. '
+                    'Feathers and droppings cover the floor, and the cooing sounds '
+                    'faintly judgmental.',
+            'exits': {'east': 'ca_iom_022', 'south': 'ca_iom_035'},
+            'mobs': ['clockwork_pigeon', 'velvet_moth']},
+           {'id': 'ca_iom_022',
+            'title': 'Far Tower Chamber',
+            'desc': 'A chamber at the far end of the tower, quiet and dim.',
+            'exits': {'east': 'ca_iom_023', 'south': 'ca_iom_036', 'west': 'ca_nest'},
+            'mobs': ['marionette_jester', 'velvet_moth']},
+           {'id': 'ca_iom_023',
+            'title': 'Porcelain Figure Shelves',
+            'desc': 'Shelves of porcelain figures line the walls, dancers and '
+                    'shepherds frozen mid-step.',
+            'exits': {'east': 'ca_iom_024', 'west': 'ca_iom_022'},
+            'mobs': ['music_box_ballerina']},
+           {'id': 'ca_iom_024',
+            'title': 'Brass Telescope',
+            'desc': 'An old telescope on a brass stand points at the ceiling.',
+            'exits': {'west': 'ca_iom_023'},
+            'mobs': ['music_box_ballerina']},
+           {'id': 'ca_rafters',
+            'title': 'Moth-Eaten Rafters',
+            'desc': 'Old winter coats dangle from iron hooks while dusty moths circle '
+                    'a cracked dormer window.',
+            'exits': {'east': 'ca_landing', 'north': 'ca_wardrobe'},
+            'mobs': ['velvet_moth']},
+           {'id': 'ca_landing',
+            'title': 'Dusty Attic Landing',
+            'desc': 'Clogged gears and cedar trunks crowd the loft beneath pitched '
+                    'rafters. A return portal ticks softly here (|wportal|n).',
+            'exits': {'east': 'ca_bench', 'north': 'ca_trunks', 'west': 'ca_rafters'},
+            'mobs': ['tin_mouse']},
+           {'id': 'ca_bench',
+            'title': "Watchmaker's Bench",
+            'desc': 'A 3 m oak workbench overflows with coiled springs, lenses, and '
+                    'unruly brass scarabs.',
+            'exits': {'north': 'ca_clock', 'west': 'ca_landing'},
+            'mobs': ['brass_beetle', 'tin_mouse']},
+           {'id': 'ca_gearloft',
+            'title': 'Gear Loft',
+            'desc': 'A raised platform holds the upper works of the great clock, '
+                    'wheels taller than a grown man. Everything is still, except a '
+                    'small gear that spins whenever it thinks nobody is looking.',
+            'exits': {'down': 'ca_pendulum', 'north': 'ca_escapement'},
+            'mobs': ['windup_soldier', 'gear_golem']},
+           {'id': 'ca_dormer',
+            'title': 'East Dormer',
+            'desc': 'Rain streaks the dormer glass, and pigeons have nested in the '
+                    'eaves outside. A brass telescope points at the sky, its lens '
+                    'cracked clean across.',
+            'exits': {'east': 'ca_spring', 'north': 'ca_hatch'},
+            'mobs': ['clockwork_pigeon', 'velvet_moth']},
+           {'id': 'ca_spring',
+            'title': 'Spring Store',
+            'desc': 'Coils of mainspring steel hang on pegs, each tagged with a number '
+                    'in faded ink. One coil has unwound itself across the floor and '
+                    'seems pleased about it.',
+            'exits': {'east': 'ca_iom_031', 'north': 'ca_catwalk', 'west': 'ca_dormer'},
+            'mobs': ['spring_serpent', 'brass_beetle']},
+           {'id': 'ca_iom_031',
+            'title': 'Escapement Trays',
+            'desc': 'A long bench holds trays of escapements and springs, each tray '
+                    'labeled in a careful hand.',
+            'exits': {'north': 'ca_parts', 'west': 'ca_spring'},
+            'mobs': ['windup_soldier']},
+           {'id': 'ca_cupola',
+            'title': 'Cupola',
+            'desc': 'A small octagonal cupola crowns the roof, its windows fogged with '
+                    'age. A weather vane shaped like a rooster squeaks somewhere '
+                    'overhead.',
+            'exits': {'down': 'ca_oil', 'north': 'ca_iom_019'},
+            'mobs': ['clockwork_pigeon', 'brass_owl']},
+           {'id': 'ca_iom_033',
+            'title': 'Tin Soldier Shelf',
+            'desc': 'Toy soldiers stand in ranks on a shelf, their paint chipped and '
+                    'their muskets bent.',
+            'exits': {'east': 'ca_bell', 'north': 'ca_iom_020', 'south': 'ca_pendulum'},
+            'mobs': ['tin_mouse']},
+           {'id': 'ca_bell',
+            'title': 'Clock Bell Housing',
+            'desc': 'A bronze bell hangs in a timber frame, its hammer frozen '
+                    'mid-swing. Dust coats the bell so thickly that it looks furry.',
+            'exits': {'east': 'ca_iom_035',
+                      'south': 'ca_weights',
+                      'west': 'ca_iom_033'},
+            'mobs': ['brass_owl']},
+           {'id': 'ca_iom_035',
+            'title': 'Clock Part Cradle',
+            'desc': 'A rocking cradle sits in the corner, full of clock parts instead '
+                    'of blankets.',
+            'exits': {'north': 'ca_nest', 'south': 'ca_oil', 'west': 'ca_bell'},
+            'mobs': ['velvet_moth', 'tin_mouse']},
+           {'id': 'ca_iom_036',
+            'title': 'Ticking Dust Sheets',
+            'desc': 'Dust sheets cover furniture in lumpy shapes, and something under '
+                    'one of them ticks.',
+            'exits': {'north': 'ca_iom_022', 'south': 'ca_crawl'},
+            'mobs': ['marionette_jester']},
            {'id': 'ca_pendulum',
             'title': 'Pendulum Chamber',
             'desc': 'The great pendulum hangs motionless, a brass disc 1 m wide at the '
                     'end of a long rod. The chamber is quiet enough to hear your own '
                     'heartbeat keeping better time.',
-            'exits': {'south': 'ca_crawl', 'west': 'ca_weights', 'up': 'ca_rafters'},
+            'exits': {'north': 'ca_iom_033', 'up': 'ca_gearloft'},
             'mobs': ['windup_soldier']},
+           {'id': 'ca_weights',
+            'title': 'Weight Shaft',
+            'desc': 'A narrow shaft drops below the attic floor where the clock '
+                    'weights once hung. One iron weight rests at the bottom, furred '
+                    'with dust and regret.',
+            'exits': {'north': 'ca_bell'},
+            'mobs': ['tin_mouse', 'soot_jack']},
            {'id': 'ca_oil',
             'title': 'Oil and Rag Store',
             'desc': 'Cans of clock oil and heaps of oily rags fill a low storeroom '
                     'under the boards. The smell is sharp, and the rags shift in a way '
                     'that rags should not.',
-            'exits': {'east': 'ca_weights', 'up': 'ca_trunks'},
+            'exits': {'north': 'ca_iom_035', 'up': 'ca_cupola'},
             'mobs': ['oil_rag_creeper']},
            {'id': 'ca_crawl',
             'title': 'Underfloor Crawlway',
             'desc': 'Floor joists run overhead, and the crawlway between them is '
                     'floored with old plaster dust. Lost screws and a single glass eye '
                     'glint in the gloom.',
-            'exits': {'north': 'ca_pendulum', 'west': 'ca_hatch'},
-            'mobs': ['clockwork_spider', 'tin_mouse']},
-           {'id': 'ca_hatch',
-            'title': 'Service Hatch',
-            'desc': 'A hatch in the boards above once let the clockmaker down to oil '
-                    'the weights. It is nailed shut now, with a note that simply says '
-                    "'later'.",
-            'exits': {'north': 'ca_weights', 'east': 'ca_crawl'},
-            'mobs': []}]}
+            'exits': {'north': 'ca_iom_036'},
+            'mobs': ['clockwork_spider', 'tin_mouse']}]}
 
 MOBS = {'tin_mouse': {'key': 'tin mouse',
                'short': 'tin mouse',
@@ -361,19 +427,19 @@ MOBS = {'tin_mouse': {'key': 'tin mouse',
                          'desc': 'A tiny brass ballerina spinning off her music box, '
                                  'sharp on the toes.'},
  'clockwork_pigeon': {'key': 'clockwork pigeon',
-                  'short': 'clockwork pigeon',
-                  'aliases': ['pigeon', 'bird', 'clockwork'],
-                  'level': 1,
-                  'hp': 18,
-                  'dmg_min': 1,
-                  'dmg_max': 3,
-                  'xp': 122,
-                  'attack': 'pecks',
-                  'weight_kg': 0.5,
-                  'sentient': False,
-                  'anatomy': 'construct',
-                  'desc': 'A tin pigeon with clicking wings and a brass key '
-                          'in its back, strutting like a real bird.'},
+                      'short': 'clockwork pigeon',
+                      'aliases': ['pigeon', 'bird', 'clockwork'],
+                      'level': 1,
+                      'hp': 18,
+                      'dmg_min': 1,
+                      'dmg_max': 3,
+                      'xp': 122,
+                      'attack': 'pecks',
+                      'weight_kg': 0.5,
+                      'sentient': False,
+                      'anatomy': 'construct',
+                      'desc': 'A tin pigeon with clicking wings and a brass key in its '
+                              'back, strutting like a real bird.'},
  'marionette_jester': {'key': 'marionette jester',
                        'short': 'marionette jester',
                        'aliases': ['jester', 'marionette', 'puppet'],

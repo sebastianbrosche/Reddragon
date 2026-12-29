@@ -1,7 +1,11 @@
-"""Expanded map for the Fungal Cellar newbie area (HOLM).
+"""HOLM Gnosis newbie area map: Fungal Cellar (rebuilt on an Islands of Myth layout).
 
-Isolated data module. AREA mirrors the EXTRA_NEWBIE_AREAS schema and MOBS
-mirrors EXTRA_NEWBIE_MOBS, keeping every original room id and mob key.
+Layout traced from the offline map mirror
+Gossamer Undercity (reference/silvanthalas/maps/gossamer/undercity.html): 79 rooms.
+This HOLM area has no Islands of Myth original of its own; Sebastian chose
+(29 Dec 2026) to base it on a similarly themed IoM area for size and shape.
+Exports AREA and MOBS in the schema used by world.gnosis.
+All 28 previous room ids are kept, including the quest rooms.
 """
 
 AREA = {'id': 'fungal_cellar',
@@ -11,232 +15,555 @@ AREA = {'id': 'fungal_cellar',
  'level_band': '1-2',
  'blurb': 'Damp monastery casks, spore grottos, vaulted cellars, and rafter lofts.',
  'entry': 'fc_steps',
- 'rooms': [{'id': 'fc_steps',
-            'title': 'Cellar Steps',
-            'desc': 'Slick stone stairs descend into cool air smelling of wet oak and '
-                    'elderberry wine. A return portal glows here (|wportal|n).',
-            'exits': {'north': 'fc_racks',
-                      'east': 'fc_vats',
-                      'west': 'fc_press',
-                      'down': 'fc_sump'},
+ 'rooms': [{'id': 'fc_dormer',
+            'title': 'Dormer Window Loft',
+            'desc': 'A small dormer lets in a slant of grey daylight, the only '
+                    'daylight in the cellar. Dust motes turn in it like tiny, bored '
+                    'monks.',
+            'exits': {'down': 'fc_iom_002'},
+            'mobs': []},
+           {'id': 'fc_iom_001',
+            'title': 'Northern Storage Vault',
+            'desc': 'A storage vault under the north wing, stacked with crates of '
+                    'empty bottles wrapped in straw.',
+            'exits': {'southeast': 'fc_iom_005', 'southwest': 'fc_iom_004'},
+            'mobs': ['silverfish_swarm', 'root_weevil']},
+           {'id': 'fc_iom_002',
+            'title': 'West Cellar Gallery',
+            'desc': 'A narrow gallery runs along the western foundations, lined with '
+                    'shelves of dusty jars.',
+            'exits': {'south': 'fc_iom_008', 'up': 'fc_dormer'},
             'mobs': ['cellar_slug']},
-           {'id': 'fc_racks',
-            'title': 'Dusty Bottle Racks',
-            'desc': 'Sagging pine racks hold cobwebbed bottles while spotted mushrooms '
-                    'sprout straight out of the mortar.',
-            'exits': {'north': 'fc_tasting',
-                      'south': 'fc_steps',
-                      'east': 'fc_vault',
-                      'west': 'fc_bottling',
-                      'up': 'fc_loft'},
-            'mobs': ['cap_shroomling', 'cork_beetle']},
-           {'id': 'fc_vats',
-            'title': 'Leaking Cask Row',
-            'desc': 'Three enormous oak casks drip purple puddles across the flagstone '
-                    'floor, drawing tipsy beetles.',
-            'exits': {'north': 'fc_vault', 'east': 'fc_yeast', 'west': 'fc_steps'},
-            'mobs': ['cork_beetle', 'cellar_slug']},
-           {'id': 'fc_vault',
-            'title': 'Spore Vault',
-            'desc': 'Velvety green mold blankets the brick ceiling, drifting lazily '
-                    'down around forgotten vintage barrels.',
-            'exits': {'north': 'fc_archive',
-                      'south': 'fc_vats',
-                      'east': 'fc_coopers',
-                      'west': 'fc_racks',
-                      'up': 'fc_beams'},
-            'mobs': ['mold_puff', 'cap_shroomling']},
-           {'id': 'fc_press',
-            'title': 'Old Wine Press',
-            'desc': 'A squat oak screw press, 2 m tall, still stains the floor a '
-                    'stubborn plum. Dried grape skins crunch underfoot like old '
-                    'parchment, and something small is chewing them.',
-            'exits': {'north': 'fc_bottling', 'east': 'fc_steps'},
-            'mobs': ['cellar_slug', 'cellar_woodlouse']},
-           {'id': 'fc_bottling',
-            'title': 'Bottling Alcove',
-            'desc': 'A low stone bench holds rows of green bottles, half of them '
-                    'stoppered with corks that beetles have hollowed into tiny flutes. '
-                    'The alcove smells of vinegar and ambition.',
-            'exits': {'north': 'fc_vinegar', 'south': 'fc_press', 'east': 'fc_racks'},
-            'mobs': ['cork_beetle', 'cellar_woodlouse']},
-           {'id': 'fc_vinegar',
-            'title': 'Vinegar Store',
-            'desc': 'Clay jars of failed vintages line the shelves, each labeled in a '
-                    "monk's patient hand with the word 'penance'. A sour fog hangs 1 m "
-                    'above the floor and stings the eyes.',
-            'exits': {'south': 'fc_bottling', 'east': 'fc_tasting'},
-            'mobs': ['vinegar_eel', 'cellar_slug']},
-           {'id': 'fc_tasting',
-            'title': 'Tasting Chamber',
-            'desc': 'A round table of blackened oak bears a ring of pewter cups and a '
-                    "ledger of tasting notes. The last entry reads 'surprisingly "
-                    "alive', which is either praise or a warning.",
-            'exits': {'north': 'fc_shelf',
-                      'south': 'fc_racks',
-                      'east': 'fc_archive',
-                      'west': 'fc_vinegar',
-                      'up': 'fc_granary'},
+           {'id': 'fc_iom_003',
+            'title': 'Dry Northern Vault',
+            'desc': 'The northern vault is dry compared to the rest of the cellar, and '
+                    'dust lies thick on the shelves.',
+            'exits': {'east': 'fc_iom_004', 'south': 'fc_iom_009'},
+            'mobs': ['silverfish_swarm', 'root_weevil', 'cellar_woodlouse']},
+           {'id': 'fc_iom_004',
+            'title': 'Sealed Crate Vault',
+            'desc': "Wooden crates stamped with a monastery's seal are piled to the "
+                    'ceiling, most of them empty.',
+            'exits': {'northeast': 'fc_iom_001', 'west': 'fc_iom_003'},
+            'mobs': ['root_weevil', 'cellar_rat']},
+           {'id': 'fc_iom_005',
+            'title': 'Cracked Ladder Vault',
+            'desc': 'A ladder leans against the wall, its rungs cracked. Nobody has '
+                    'climbed it in a long while.',
+            'exits': {'east': 'fc_iom_006',
+                      'northwest': 'fc_iom_001',
+                      'southeast': 'fc_iom_011'},
+            'mobs': ['root_weevil', 'silverfish_swarm']},
+           {'id': 'fc_iom_006',
+            'title': 'Far Eastern Vaults',
+            'desc': 'The far eastern vaults lie beyond a long passage, quiet and cold.',
+            'exits': {'east': 'fc_iom_007', 'west': 'fc_iom_005'},
+            'mobs': ['blind_cave_newt', 'cap_shroomling']},
+           {'id': 'fc_iom_007',
+            'title': 'Sidelaid Bottle Shelves',
+            'desc': 'Stone shelves hold rows of bottles laid on their sides, their '
+                    'labels eaten away.',
+            'exits': {'south': 'fc_iom_015', 'west': 'fc_iom_006'},
+            'mobs': ['blind_cave_newt']},
+           {'id': 'fc_iom_008',
+            'title': 'Blocked Arch Gallery',
+            'desc': 'The gallery turns past a blocked archway. Roots have crept '
+                    'through the stones and hang down like thin ropes.',
+            'exits': {'north': 'fc_iom_002', 'south': 'fc_iom_016'},
+            'mobs': ['cork_beetle', 'silverfish_swarm']},
+           {'id': 'fc_iom_009',
+            'title': 'Cork Sack Corner',
+            'desc': 'Sacks of corks fill a corner, spilling across the floor. Beetles '
+                    'have made homes in most of them.',
+            'exits': {'north': 'fc_iom_003', 'south': 'fc_iom_017'},
+            'mobs': ['root_weevil']},
+           {'id': 'fc_iom_010',
+            'title': 'Flour Bin Vault',
+            'desc': 'The vault holds a row of stone bins once used for flour. Weevils '
+                    'still patrol them out of habit.',
+            'exits': {'southeast': 'fc_iom_019', 'southwest': 'fc_iom_018'},
+            'mobs': ['root_weevil', 'cellar_rat']},
+           {'id': 'fc_iom_011',
+            'title': 'Oil Jar Vault',
+            'desc': 'Shelves of clay oil jars stand against the north wall, their '
+                    'stoppers sealed with old wax.',
+            'exits': {'northwest': 'fc_iom_005', 'southeast': 'fc_iom_020'},
             'mobs': ['cellar_rat']},
-           {'id': 'fc_archive',
-            'title': 'Cask Ledger Archive',
-            'desc': 'Shelves of wax tablets and damp ledgers record four centuries of '
-                    "vintages, harvests, and complaints about the abbot's taste. Mold "
-                    'has annotated most of them.',
-            'exits': {'north': 'fc_grotto',
-                      'south': 'fc_vault',
-                      'east': 'fc_chapel',
-                      'west': 'fc_tasting',
-                      'up': 'fc_drying'},
-            'mobs': ['cellar_rat', 'silverfish_swarm']},
+           {'id': 'fc_iom_012',
+            'title': 'Ham Hook Beam',
+            'desc': 'A heavy beam crosses the ceiling, hung with hooks where hams once '
+                    'dried.',
+            'exits': {'east': 'fc_loft', 'south': 'fc_granary'},
+            'mobs': ['cellar_woodlouse']},
+           {'id': 'fc_loft',
+            'title': 'Cask Hoist Loft',
+            'desc': 'A timber loft where barrels were once winched up through a '
+                    'trapdoor, now jammed shut. The hoist rope swings gently, though '
+                    'no wind reaches this far down.',
+            'exits': {'south': 'fc_beams', 'west': 'fc_iom_012'},
+            'mobs': ['cellar_rat']},
+           {'id': 'fc_iom_014',
+            'title': 'Low Wide Vault',
+            'desc': 'The vault is low and wide, its ceiling black with age. Drips fall '
+                    'into shallow puddles.',
+            'exits': {'east': 'fc_iom_015'},
+            'mobs': ['cellar_bat', 'cap_shroomling']},
+           {'id': 'fc_iom_015',
+            'title': 'Sealed Burial Niches',
+            'desc': 'Old burial niches line the wall, some sealed, some open and '
+                    'empty.',
+            'exits': {'north': 'fc_iom_007',
+                      'south': 'fc_iom_023',
+                      'west': 'fc_iom_014'},
+            'mobs': ['mold_puff', 'cellar_bat']},
+           {'id': 'fc_iom_016',
+            'title': 'Pickling Gallery',
+            'desc': 'Shelves of pickled vegetables line the gallery, the brine long '
+                    'evaporated and the jars cloudy.',
+            'exits': {'north': 'fc_iom_008', 'south': 'fc_iom_025'},
+            'mobs': ['shelf_fungus_mite', 'silverfish_swarm']},
+           {'id': 'fc_iom_017',
+            'title': 'Central Cellar Hall',
+            'desc': 'A broad hall at the heart of the cellars, its pillars thick and '
+                    'square. The floor is swept clean in patches and filthy everywhere '
+                    'else.',
+            'exits': {'east': 'fc_iom_018',
+                      'north': 'fc_iom_009',
+                      'south': 'fc_iom_026'},
+            'mobs': ['cork_beetle', 'mold_puff']},
+           {'id': 'fc_iom_018',
+            'title': 'Trestle Table Hall',
+            'desc': 'Old trestle tables stand in the hall, stained with wine and wax. '
+                    'A ledger lies open on one, its pages stuck together.',
+            'exits': {'northeast': 'fc_iom_010', 'west': 'fc_iom_017'},
+            'mobs': ['mold_puff', 'cork_beetle']},
+           {'id': 'fc_iom_019',
+            'title': 'Oak-Scented Hall',
+            'desc': 'The hall smells of oak and damp stone. Barrels once lined these '
+                    'walls, and the marks of their hoops remain.',
+            'exits': {'northwest': 'fc_iom_010', 'southeast': 'fc_iom_027'},
+            'mobs': ['cellar_slug']},
+           {'id': 'fc_iom_020',
+            'title': 'Eastern Cellar Wing',
+            'desc': 'The eastern wing of the cellars is cooler, and the walls are wet '
+                    'to the touch.',
+            'exits': {'northwest': 'fc_iom_011',
+                      'southeast': 'fc_iom_028',
+                      'southwest': 'fc_iom_027'},
+            'mobs': []},
+           {'id': 'fc_granary',
+            'title': 'Old Granary Loft',
+            'desc': 'Empty grain bins line the loft, their corners packed with husks '
+                    'and droppings. A single sack still leans against the wall, lumpy '
+                    'in a way sacks should not be.',
+            'exits': {'east': 'fc_beams', 'north': 'fc_iom_012'},
+            'mobs': ['cellar_rat', 'root_weevil', 'silverfish_swarm']},
+           {'id': 'fc_beams',
+            'title': 'Rafter Walk',
+            'desc': 'Narrow planks run along the beams above the vault, 4 m over the '
+                    'floor. Cobwebs hang in sheets, and dust falls in small, accusing '
+                    'puffs.',
+            'exits': {'north': 'fc_loft', 'south': 'fc_drying', 'west': 'fc_granary'},
+            'mobs': ['cellar_bat', 'silverfish_swarm']},
+           {'id': 'fc_iom_023',
+            'title': 'Sarcophagus Lid',
+            'desc': 'A stone sarcophagus lid leans against the wall, carved with a cup '
+                    'and a vine.',
+            'exits': {'east': 'fc_iom_024',
+                      'north': 'fc_iom_015',
+                      'south': 'fc_iom_031'},
+            'mobs': ['cellar_bonepicker', 'mold_puff', 'blind_cave_newt']},
+           {'id': 'fc_iom_024',
+            'title': 'Candle Smoke Vault',
+            'desc': 'The air smells of earth and candle smoke. Mushrooms grow from the '
+                    'cracks between stones.',
+            'exits': {'west': 'fc_iom_023'},
+            'mobs': ['cellar_bonepicker', 'cap_shroomling']},
+           {'id': 'fc_iom_025',
+            'title': 'Initialed Stone Bench',
+            'desc': 'A stone bench is built into the wall, worn smooth. Someone carved '
+                    'initials into it, then crossed them out.',
+            'exits': {'north': 'fc_iom_016', 'south': 'fc_iom_032'},
+            'mobs': ['silverfish_swarm']},
+           {'id': 'fc_iom_026',
+            'title': 'Rainwater Basin Hall',
+            'desc': 'A stone basin sits in the middle of the hall, half full of '
+                    'rainwater that seeped down from above.',
+            'exits': {'north': 'fc_iom_017', 'southwest': 'fc_iom_034'},
+            'mobs': ['mold_puff']},
+           {'id': 'fc_iom_027',
+            'title': 'Stacked Stools',
+            'desc': 'Broken stools are stacked in a corner, legs tangled. Someone '
+                    'meant to mend them.',
+            'exits': {'northeast': 'fc_iom_020',
+                      'northwest': 'fc_iom_019',
+                      'south': 'fc_iom_036'},
+            'mobs': ['mold_puff', 'cap_shroomling', 'mold_puff']},
+           {'id': 'fc_iom_028',
+            'title': 'Bottle Alcoves',
+            'desc': 'A row of stone alcoves lines the eastern wing, each holding a '
+                    'single forgotten bottle.',
+            'exits': {'northwest': 'fc_iom_020', 'southeast': 'fc_iom_037'},
+            'mobs': ['cap_shroomling', 'spore_stalker', 'shelf_fungus_mite']},
+           {'id': 'fc_drying',
+            'title': 'Herb Drying Loft',
+            'desc': 'Bundles of sage, thyme, and something unidentifiable hang from '
+                    'the rafters, crisp and fragrant. Mice have clearly held opinions '
+                    'about the unidentifiable one.',
+            'exits': {'north': 'fc_beams', 'southwest': 'fc_bell'},
+            'mobs': ['cellar_bat', 'cellar_rat']},
+           {'id': 'fc_iom_030',
+            'title': 'Rotting Tapestry Vault',
+            'desc': 'Dusty tapestries hang rotting on the wall, showing monks at '
+                    'harvest.',
+            'exits': {'south': 'fc_iom_040'},
+            'mobs': ['cellar_bonepicker', 'cap_shroomling']},
+           {'id': 'fc_iom_031',
+            'title': 'Pine Coffin Vault',
+            'desc': 'A narrow vault holds stacked coffins of plain pine, furred with '
+                    'mold.',
+            'exits': {'north': 'fc_iom_023'},
+            'mobs': ['cellar_bat', 'cap_shroomling', 'cellar_bat']},
+           {'id': 'fc_iom_032',
+            'title': 'Mushroom Gallery',
+            'desc': 'The western gallery smells of wet sacking and mushrooms. Pale '
+                    'caps cluster in the corners.',
+            'exits': {'east': 'fc_coopers',
+                      'north': 'fc_iom_025',
+                      'south': 'fc_iom_042'},
+            'mobs': ['shelf_fungus_mite', 'shelf_fungus_mite', 'shelf_fungus_mite']},
            {'id': 'fc_coopers',
             'title': "Cooper's Workshop",
             'desc': 'Curved staves lean in bundles beside iron hoops, and a half-built '
                     'barrel sits on a cradle like a ship that gave up on the sea. Wood '
                     'shavings drift in the draught.',
-            'exits': {'north': 'fc_chapel',
-                      'south': 'fc_yeast',
-                      'east': 'fc_well',
-                      'west': 'fc_vault',
-                      'up': 'fc_bell'},
+            'exits': {'east': 'fc_iom_034', 'west': 'fc_iom_032'},
             'mobs': ['cork_beetle', 'cellar_woodlouse']},
-           {'id': 'fc_yeast',
-            'title': 'Yeast Cellar',
-            'desc': 'Warm stone troughs bubble with starter cultures the monks fed for '
-                    'generations. The air is yeasty and sweet, and the foam climbs the '
-                    'trough walls with quiet determination.',
-            'exits': {'north': 'fc_coopers', 'west': 'fc_vats'},
-            'mobs': ['yeast_bloom', 'cellar_slug']},
+           {'id': 'fc_iom_034',
+            'title': 'High Beam Hall',
+            'desc': 'The ceiling here is high and dark, crossed by beams where bats '
+                    'sometimes hang.',
+            'exits': {'northeast': 'fc_iom_026',
+                      'southeast': 'fc_chapel',
+                      'west': 'fc_coopers'},
+            'mobs': ['cap_shroomling', 'cellar_slug']},
+           {'id': 'fc_iom_035',
+            'title': 'Mushroom Audience',
+            'desc': 'Mushroom clusters grow along the base of the walls, pale and '
+                    'crowded like a small audience.',
+            'exits': {'south': 'fc_crypt'},
+            'mobs': ['mold_puff', 'mold_puff']},
+           {'id': 'fc_iom_036',
+            'title': 'Wine Funnel Hall',
+            'desc': 'An old wine funnel and a coil of hose lie abandoned beside a '
+                    'barrel stand.',
+            'exits': {'north': 'fc_iom_027', 'southwest': 'fc_crypt'},
+            'mobs': ['yeast_bloom', 'cap_shroomling']},
+           {'id': 'fc_iom_037',
+            'title': 'Trickling Channel',
+            'desc': 'Water trickles along a channel cut into the floor, heading '
+                    'somewhere lower.',
+            'exits': {'east': 'fc_bell',
+                      'northwest': 'fc_iom_028',
+                      'southwest': 'fc_iom_045'},
+            'mobs': ['mold_puff', 'toadstool_hopper']},
+           {'id': 'fc_bell',
+            'title': 'Bell Rope Loft',
+            'desc': 'A thick bell rope drops through a hole in the floor, frayed and '
+                    'green with age. Pulling it would be unwise, which has never '
+                    'stopped anyone.',
+            'exits': {'east': 'fc_iom_039',
+                      'northeast': 'fc_drying',
+                      'southeast': 'fc_iom_047',
+                      'southwest': 'fc_iom_046',
+                      'west': 'fc_iom_037'},
+            'mobs': ['cellar_bat']},
+           {'id': 'fc_iom_039',
+            'title': 'Root-Lifted Flagstones',
+            'desc': 'The floor is uneven here, flagstones lifted by roots from above.',
+            'exits': {'east': 'fc_iom_040', 'west': 'fc_bell'},
+            'mobs': ['mold_puff', 'cellar_bat', 'mold_puff']},
+           {'id': 'fc_iom_040',
+            'title': 'Cobweb Vault',
+            'desc': 'Cobwebs fill the corners in thick grey sheets, trembling in a '
+                    'draught.',
+            'exits': {'east': 'fc_iom_041',
+                      'north': 'fc_iom_030',
+                      'west': 'fc_iom_039'},
+            'mobs': ['cellar_bonepicker', 'cap_shroomling']},
+           {'id': 'fc_iom_041',
+            'title': 'Rusted Iron Gate',
+            'desc': 'An iron gate stands open in an archway, its hinges frozen with '
+                    'rust.',
+            'exits': {'west': 'fc_iom_040'},
+            'mobs': ['cap_shroomling', 'mold_puff', 'mold_puff']},
+           {'id': 'fc_iom_042',
+            'title': 'Candle Stub Ledge',
+            'desc': 'Old candle stubs sit in a row along a ledge, each burned down to '
+                    'a puddle of wax.',
+            'exits': {'north': 'fc_iom_032', 'south': 'fc_iom_049'},
+            'mobs': ['silverfish_swarm', 'silverfish_swarm']},
            {'id': 'fc_chapel',
             'title': 'Undercroft Chapel',
             'desc': 'A small chapel carved beneath the monastery nave, its altar now a '
                     'shelf for dusty bottles. Faded saints on the walls appear to be '
                     'raising their cups, perhaps in sympathy.',
-            'exits': {'north': 'fc_ring',
-                      'south': 'fc_coopers',
-                      'east': 'fc_crypt',
-                      'west': 'fc_archive',
-                      'up': 'fc_dormer'},
+            'exits': {'northwest': 'fc_iom_034', 'south': 'fc_racks'},
             'mobs': ['cap_shroomling']},
            {'id': 'fc_crypt',
             'title': "Monks' Crypt",
             'desc': 'Stone niches hold the bones of cellarers past, each buried with a '
                     'cup and a corkscrew. Someone has left fresh mushrooms as '
                     'offerings, and they are not entirely still.',
-            'exits': {'south': 'fc_well', 'west': 'fc_chapel'},
+            'exits': {'north': 'fc_iom_035',
+                      'northeast': 'fc_iom_036',
+                      'south': 'fc_iom_053'},
             'mobs': ['cellar_bonepicker', 'cap_shroomling']},
-           {'id': 'fc_well',
-            'title': 'Cellar Well',
-            'desc': 'A circular well drops 7 m into black water that reflects nothing '
-                    'at all. The bucket rope is furred with pale fungus, soft as a '
-                    "monk's sleeve.",
-            'exits': {'north': 'fc_crypt', 'west': 'fc_coopers'},
-            'mobs': ['blind_cave_newt']},
-           {'id': 'fc_grotto',
-            'title': 'Spore Grotto',
-            'desc': 'The brickwork gives way to natural rock hung with curtains of '
-                    'mycelium. Spores drift through the gloom like slow snow, and the '
-                    'floor squelches politely.',
-            'exits': {'south': 'fc_archive', 'east': 'fc_ring', 'west': 'fc_shelf'},
-            'mobs': ['spore_stalker', 'mold_puff', 'cap_shroomling']},
-           {'id': 'fc_ring',
-            'title': 'Fairy Ring Hollow',
-            'desc': 'A perfect ring of pale toadstools, 3 m across, circles a flat '
-                    'stone worn smooth by something that dances when nobody sensible '
-                    'is watching.',
-            'exits': {'south': 'fc_chapel', 'west': 'fc_grotto'},
-            'mobs': ['spore_stalker', 'toadstool_hopper']},
+           {'id': 'fc_iom_045',
+            'title': 'Shelf Fungus Wing',
+            'desc': 'The wing smells of mushrooms and old cork. Shelf fungus climbs '
+                    'the walls in brown tiers.',
+            'exits': {'northeast': 'fc_iom_037', 'southwest': 'fc_shelf'},
+            'mobs': ['toadstool_hopper']},
+           {'id': 'fc_iom_046',
+            'title': 'Moldy Stave Alcove',
+            'desc': 'An alcove holds a stack of broken barrel staves, furred with '
+                    'white mold.',
+            'exits': {'northeast': 'fc_bell', 'south': 'fc_iom_056'},
+            'mobs': ['cap_shroomling', 'cap_shroomling']},
+           {'id': 'fc_iom_047',
+            'title': 'Mycelium Pillar',
+            'desc': 'The eastern passage bends around a pillar wrapped in pale '
+                    'mycelium.',
+            'exits': {'east': 'fc_iom_048', 'northwest': 'fc_bell'},
+            'mobs': ['toadstool_hopper']},
+           {'id': 'fc_iom_048',
+            'title': 'Incense Vault',
+            'desc': 'The vault smells faintly of incense, though no one has burned any '
+                    'in years.',
+            'exits': {'west': 'fc_iom_047'},
+            'mobs': ['mold_puff']},
+           {'id': 'fc_iom_049',
+            'title': 'Vaulted Undercroft',
+            'desc': 'A vaulted undercroft stretches out under squat pillars. The '
+                    'vaulting is stained with damp, and mushrooms crowd the pillar '
+                    'bases.',
+            'exits': {'north': 'fc_iom_042', 'southwest': 'fc_vats'},
+            'mobs': ['cellar_rat', 'cork_beetle']},
+           {'id': 'fc_racks',
+            'title': 'Dusty Bottle Racks',
+            'desc': 'Sagging pine racks hold cobwebbed bottles while spotted mushrooms '
+                    'sprout straight out of the mortar.',
+            'exits': {'east': 'fc_iom_051', 'north': 'fc_chapel', 'south': 'fc_vault'},
+            'mobs': ['cap_shroomling', 'cork_beetle']},
+           {'id': 'fc_iom_051',
+            'title': 'Bottle Bin Undercroft',
+            'desc': 'Rows of empty bottle bins line the walls, their wooden dividers '
+                    'soft with rot. Glass glints in the gloom.',
+            'exits': {'east': 'fc_iom_052', 'west': 'fc_racks'},
+            'mobs': ['cork_beetle']},
+           {'id': 'fc_iom_052',
+            'title': 'Grated Drain Undercroft',
+            'desc': 'The floor slopes gently toward a grated drain, and the smell of '
+                    'old vinegar rises from it.',
+            'exits': {'east': 'fc_iom_053', 'west': 'fc_iom_051'},
+            'mobs': ['cellar_slug', 'cellar_rat', 'cap_shroomling']},
+           {'id': 'fc_iom_053',
+            'title': 'Cheese Shelf Undercroft',
+            'desc': 'Stacked cheese shelves stand bare against the wall, scored with '
+                    'knife marks and mouse tracks.',
+            'exits': {'east': 'fc_archive', 'north': 'fc_crypt', 'west': 'fc_iom_052'},
+            'mobs': ['cellar_slug']},
+           {'id': 'fc_archive',
+            'title': 'Cask Ledger Archive',
+            'desc': 'Shelves of wax tablets and damp ledgers record four centuries of '
+                    "vintages, harvests, and complaints about the abbot's taste. Mold "
+                    'has annotated most of them.',
+            'exits': {'east': 'fc_shelf', 'west': 'fc_iom_053'},
+            'mobs': ['cellar_rat', 'silverfish_swarm']},
            {'id': 'fc_shelf',
             'title': 'Shelf Fungus Gallery',
             'desc': 'Broad shelf fungi jut from the walls in tiers, brown and orange '
                     'like stacked plates left by a careless giant. Water ticks from '
                     'their edges into shallow pools.',
-            'exits': {'south': 'fc_tasting', 'east': 'fc_grotto'},
+            'exits': {'northeast': 'fc_iom_045',
+                      'south': 'fc_iom_059',
+                      'west': 'fc_archive'},
             'mobs': ['shelf_fungus_mite', 'cellar_slug']},
-           {'id': 'fc_sump',
-            'title': 'Flooded Sump',
-            'desc': 'The stairs end in ankle-deep water the color of weak tea. Broken '
-                    'bottles glitter beneath the surface, and the cold climbs straight '
-                    'through boot leather.',
-            'exits': {'east': 'fc_drain', 'up': 'fc_steps'},
-            'mobs': ['vinegar_eel', 'blind_cave_newt']},
-           {'id': 'fc_drain',
-            'title': 'Old Drain Channel',
-            'desc': 'A brick channel carries runoff from the vats above, leaving '
-                    'purple streaks on the walls. The current is lazy, but it has '
-                    'opinions about where loose corks should go.',
-            'exits': {'south': 'fc_cistern', 'east': 'fc_roots', 'west': 'fc_sump'},
-            'mobs': ['cellar_slug', 'vinegar_eel', 'scuttling_cockroach']},
+           {'id': 'fc_iom_056',
+            'title': 'Dry Stone Trough',
+            'desc': 'A stone trough runs along one wall, dry now, with a crust of '
+                    'something that was once meant to be drunk.',
+            'exits': {'north': 'fc_iom_046'},
+            'mobs': ['cellar_woodlouse', 'cellar_rat']},
+           {'id': 'fc_vats',
+            'title': 'Leaking Cask Row',
+            'desc': 'Three enormous oak casks drip purple puddles across the flagstone '
+                    'floor, drawing tipsy beetles.',
+            'exits': {'northeast': 'fc_iom_049', 'southwest': 'fc_press'},
+            'mobs': ['cork_beetle', 'cellar_slug']},
+           {'id': 'fc_vault',
+            'title': 'Spore Vault',
+            'desc': 'Velvety green mold blankets the brick ceiling, drifting lazily '
+                    'down around forgotten vintage barrels.',
+            'exits': {'north': 'fc_racks', 'south': 'fc_yeast'},
+            'mobs': ['mold_puff', 'cap_shroomling']},
+           {'id': 'fc_iom_059',
+            'title': 'Barrel Hoop Wall',
+            'desc': 'Barrel hoops hang from pegs in rusting rows. One has rolled into '
+                    'the corner and stayed there.',
+            'exits': {'north': 'fc_shelf', 'southwest': 'fc_ring'},
+            'mobs': ['cork_beetle', 'cork_beetle']},
+           {'id': 'fc_press',
+            'title': 'Old Wine Press',
+            'desc': 'A squat oak screw press, 2 m tall, still stains the floor a '
+                    'stubborn plum. Dried grape skins crunch underfoot like old '
+                    'parchment, and something small is chewing them.',
+            'exits': {'northeast': 'fc_vats', 'south': 'fc_cistern'},
+            'mobs': ['cellar_slug', 'cellar_woodlouse']},
+           {'id': 'fc_iom_061',
+            'title': 'Square Vaulted Chamber',
+            'desc': 'The undercroft opens into a square chamber with a vaulted roof. '
+                    'Pale fungus traces the mortar lines like chalk.',
+            'exits': {'east': 'fc_bottling'},
+            'mobs': ['cellar_slug', 'cap_shroomling', 'cap_shroomling']},
+           {'id': 'fc_bottling',
+            'title': 'Bottling Alcove',
+            'desc': 'A low stone bench holds rows of green bottles, half of them '
+                    'stoppered with corks that beetles have hollowed into tiny flutes. '
+                    'The alcove smells of vinegar and ambition.',
+            'exits': {'east': 'fc_yeast', 'west': 'fc_iom_061'},
+            'mobs': ['cork_beetle', 'cellar_woodlouse']},
+           {'id': 'fc_yeast',
+            'title': 'Yeast Cellar',
+            'desc': 'Warm stone troughs bubble with starter cultures the monks fed for '
+                    'generations. The air is yeasty and sweet, and the foam climbs the '
+                    'trough walls with quiet determination.',
+            'exits': {'east': 'fc_grotto', 'north': 'fc_vault', 'west': 'fc_bottling'},
+            'mobs': ['yeast_bloom', 'cellar_slug']},
+           {'id': 'fc_grotto',
+            'title': 'Spore Grotto',
+            'desc': 'The brickwork gives way to natural rock hung with curtains of '
+                    'mycelium. Spores drift through the gloom like slow snow, and the '
+                    'floor squelches politely.',
+            'exits': {'east': 'fc_tasting', 'west': 'fc_yeast'},
+            'mobs': ['spore_stalker', 'mold_puff', 'cap_shroomling']},
+           {'id': 'fc_tasting',
+            'title': 'Tasting Chamber',
+            'desc': 'A round table of blackened oak bears a ring of pewter cups and a '
+                    "ledger of tasting notes. The last entry reads 'surprisingly "
+                    "alive', which is either praise or a warning.",
+            'exits': {'east': 'fc_vinegar', 'west': 'fc_grotto'},
+            'mobs': ['cellar_rat']},
+           {'id': 'fc_vinegar',
+            'title': 'Vinegar Store',
+            'desc': 'Clay jars of failed vintages line the shelves, each labeled in a '
+                    "monk's patient hand with the word 'penance'. A sour fog hangs 1 m "
+                    'above the floor and stings the eyes.',
+            'exits': {'east': 'fc_ring', 'west': 'fc_tasting'},
+            'mobs': ['vinegar_eel', 'cellar_slug']},
+           {'id': 'fc_ring',
+            'title': 'Fairy Ring Hollow',
+            'desc': 'A perfect ring of pale toadstools, 3 m across, circles a flat '
+                    'stone worn smooth by something that dances when nobody sensible '
+                    'is watching.',
+            'exits': {'northeast': 'fc_iom_059',
+                      'south': 'fc_deep',
+                      'west': 'fc_vinegar'},
+            'mobs': ['spore_stalker', 'toadstool_hopper']},
            {'id': 'fc_cistern',
             'title': 'Forgotten Cistern',
             'desc': 'A vaulted cistern holds still water under arches furred with '
                     'white mold. Every drip echoes twice, as if the room is checking '
                     'that you heard it.',
-            'exits': {'north': 'fc_drain', 'east': 'fc_deep'},
+            'exits': {'north': 'fc_press', 'south': 'fc_drain'},
             'mobs': ['blind_cave_newt', 'mold_puff']},
-           {'id': 'fc_roots',
-            'title': 'Root-Choked Passage',
-            'desc': 'Pale roots from the monastery garden above have pushed through '
-                    'the ceiling and hang like a beard. They drip steadily onto a '
-                    'carpet of black leaf mold.',
-            'exits': {'south': 'fc_deep', 'west': 'fc_drain'},
-            'mobs': ['cellar_rat', 'root_weevil']},
            {'id': 'fc_deep',
             'title': 'Deep Mycelium Hollow',
             'desc': 'The walls here are woven entirely from white fungal threads, warm '
                     'to the touch and faintly pulsing. It feels less like a room and '
                     'more like being politely swallowed.',
-            'exits': {'north': 'fc_roots', 'west': 'fc_cistern'},
+            'exits': {'north': 'fc_ring', 'south': 'fc_iom_073'},
             'mobs': ['mycelium_horror', 'spore_stalker']},
-           {'id': 'fc_loft',
-            'title': 'Cask Hoist Loft',
-            'desc': 'A timber loft where barrels were once winched up through a '
-                    'trapdoor, now jammed shut. The hoist rope swings gently, though '
-                    'no wind reaches this far down.',
-            'exits': {'north': 'fc_granary', 'east': 'fc_beams', 'down': 'fc_racks'},
-            'mobs': ['cellar_rat']},
-           {'id': 'fc_beams',
-            'title': 'Rafter Walk',
-            'desc': 'Narrow planks run along the beams above the vault, 4 m over the '
-                    'floor. Cobwebs hang in sheets, and dust falls in small, accusing '
-                    'puffs.',
-            'exits': {'north': 'fc_drying',
-                      'east': 'fc_bell',
-                      'west': 'fc_loft',
-                      'down': 'fc_vault'},
-            'mobs': ['cellar_bat', 'silverfish_swarm']},
-           {'id': 'fc_drying',
-            'title': 'Herb Drying Loft',
-            'desc': 'Bundles of sage, thyme, and something unidentifiable hang from '
-                    'the rafters, crisp and fragrant. Mice have clearly held opinions '
-                    'about the unidentifiable one.',
-            'exits': {'south': 'fc_beams', 'east': 'fc_dormer', 'down': 'fc_archive'},
-            'mobs': ['cellar_bat', 'cellar_rat']},
-           {'id': 'fc_bell',
-            'title': 'Bell Rope Loft',
-            'desc': 'A thick bell rope drops through a hole in the floor, frayed and '
-                    'green with age. Pulling it would be unwise, which has never '
-                    'stopped anyone.',
-            'exits': {'north': 'fc_dormer', 'west': 'fc_beams', 'down': 'fc_coopers'},
-            'mobs': ['cellar_bat']},
-           {'id': 'fc_granary',
-            'title': 'Old Granary Loft',
-            'desc': 'Empty grain bins line the loft, their corners packed with husks '
-                    'and droppings. A single sack still leans against the wall, lumpy '
-                    'in a way sacks should not be.',
-            'exits': {'south': 'fc_loft', 'down': 'fc_tasting'},
-            'mobs': ['cellar_rat', 'root_weevil', 'silverfish_swarm']},
-           {'id': 'fc_dormer',
-            'title': 'Dormer Window Loft',
-            'desc': 'A small dormer lets in a slant of grey daylight, the only '
-                    'daylight in the cellar. Dust motes turn in it like tiny, bored '
-                    'monks.',
-            'exits': {'south': 'fc_bell', 'west': 'fc_drying', 'down': 'fc_chapel'},
-            'mobs': []}]}
+           {'id': 'fc_iom_070',
+            'title': 'Lower Cellar Passage',
+            'desc': 'A long stone passage runs beneath the monastery, its floor worn '
+                    'into a shallow groove by centuries of sandals. The air is cool '
+                    'and smells of damp mortar.',
+            'exits': {'south': 'fc_iom_074'},
+            'mobs': ['cellar_rat', 'cellar_woodlouse']},
+           {'id': 'fc_drain',
+            'title': 'Old Drain Channel',
+            'desc': 'A brick channel carries runoff from the vats above, leaving '
+                    'purple streaks on the walls. The current is lazy, but it has '
+                    'opinions about where loose corks should go.',
+            'exits': {'north': 'fc_cistern', 'south': 'fc_sump'},
+            'mobs': ['cellar_slug', 'vinegar_eel', 'scuttling_cockroach']},
+           {'id': 'fc_roots',
+            'title': 'Root-Choked Passage',
+            'desc': 'Pale roots from the monastery garden above have pushed through '
+                    'the ceiling and hang like a beard. They drip steadily onto a '
+                    'carpet of black leaf mold.',
+            'exits': {'east': 'fc_iom_073'},
+            'mobs': ['cellar_rat', 'root_weevil']},
+           {'id': 'fc_iom_073',
+            'title': 'Moldy Brick Arches',
+            'desc': 'Brick arches repeat down the passage, each one furred with a thin '
+                    'grey mold. Water drips somewhere ahead, keeping slow time.',
+            'exits': {'east': 'fc_iom_074', 'north': 'fc_deep', 'west': 'fc_roots'},
+            'mobs': ['cellar_woodlouse']},
+           {'id': 'fc_iom_074',
+            'title': 'Wine-Stained Passage',
+            'desc': 'Old wine stains darken the flagstones here, purple fading to '
+                    'brown. A dropped cork lies in the corner, nibbled into a lace.',
+            'exits': {'north': 'fc_iom_070',
+                      'south': 'fc_iom_076',
+                      'west': 'fc_iom_073'},
+            'mobs': ['cellar_slug', 'cellar_rat']},
+           {'id': 'fc_sump',
+            'title': 'Flooded Sump',
+            'desc': 'The stairs end in ankle-deep water the color of weak tea. Broken '
+                    'bottles glitter beneath the surface, and the cold climbs straight '
+                    'through boot leather.',
+            'exits': {'north': 'fc_drain', 'south': 'fc_steps'},
+            'mobs': ['vinegar_eel', 'blind_cave_newt']},
+           {'id': 'fc_iom_076',
+            'title': 'Crate Landing',
+            'desc': 'The passage widens into a landing where crates were once stacked. '
+                    'Pale rings on the floor mark where the barrels stood.',
+            'exits': {'north': 'fc_iom_074'},
+            'mobs': ['silverfish_swarm']},
+           {'id': 'fc_steps',
+            'title': 'Cellar Steps',
+            'desc': 'Slick stone stairs descend into cool air smelling of wet oak and '
+                    'elderberry wine. A return portal glows here (|wportal|n).',
+            'exits': {'north': 'fc_sump', 'south': 'fc_well'},
+            'mobs': ['cellar_slug']},
+           {'id': 'fc_well',
+            'title': 'Cellar Well',
+            'desc': 'A circular well drops 7 m into black water that reflects nothing '
+                    'at all. The bucket rope is furred with pale fungus, soft as a '
+                    "monk's sleeve.",
+            'exits': {'north': 'fc_steps'},
+            'mobs': ['blind_cave_newt']}]}
 
-MOBS = {
-    'scuttling_cockroach': {'key': 'a scuttling cockroach', 'short': 'scuttling cockroach', 'aliases': ['cockroach', 'roach'], 'level': 1, 'hp': 3, 'dmg_min': 1, 'dmg_max': 2, 'xp': 50, 'attack': 'nibbles', 'weight_kg': 0.002, 'sentient': False, 'anatomy': 'arachnid', 'fixed_cockroach': True, 'desc': 'A small brown cockroach hurries along as if late for a very dull appointment. It regards your boots as a temporary inconvenience.'},
-    'cap_shroomling': {'key': 'cap shroomling',
+MOBS = {'scuttling_cockroach': {'key': 'a scuttling cockroach',
+                         'short': 'scuttling cockroach',
+                         'aliases': ['cockroach', 'roach'],
+                         'level': 1,
+                         'hp': 3,
+                         'dmg_min': 1,
+                         'dmg_max': 2,
+                         'xp': 50,
+                         'attack': 'nibbles',
+                         'weight_kg': 0.002,
+                         'sentient': False,
+                         'anatomy': 'arachnid',
+                         'fixed_cockroach': True,
+                         'desc': 'A small brown cockroach hurries along as if late for '
+                                 'a very dull appointment. It regards your boots as a '
+                                 'temporary inconvenience.'},
+ 'cap_shroomling': {'key': 'cap shroomling',
                     'short': 'cap shroomling',
                     'aliases': ['shroomling', 'mushroom', 'shroom'],
                     'level': 1,

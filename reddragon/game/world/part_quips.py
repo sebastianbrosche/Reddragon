@@ -130,4 +130,9 @@ def on_pickup(obj, getter, source=None):
         return  # handed over by another player, no quip
     line = quip_for(getattr(obj.db, "beast_part_id", ""))
     if line:
-        getter.msg(line)
+        # During loot the quip waits until after the loot line (one per loot).
+        held = getattr(getter.ndb, "loot_quips", None)
+        if isinstance(held, list):
+            held.append(line)
+        else:
+            getter.msg(line)

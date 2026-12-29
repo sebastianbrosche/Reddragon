@@ -638,6 +638,19 @@ class CmdCombat(Command):
         caller.msg("Unknown combat argument '%s'. Type 'combat help' for options." % raw)
 
 
+def _group_names(names):
+    """'a blob of slime jelly, a blob of slime jelly' becomes 'a blob of slime jelly x2'."""
+    counts = []
+    for n in names:
+        for row in counts:
+            if row[0] == n:
+                row[1] += 1
+                break
+        else:
+            counts.append([n, 1])
+    return ", ".join(n if k == 1 else "%s x%d" % (n, k) for n, k in counts)
+
+
 class CmdLoot(Command):
     """
     Take coins and loose loot from corpses in the room.
@@ -684,6 +697,17 @@ class CmdLoot(Command):
         return gold, silver, bronze
 
     def func(self):
+        caller = self.caller
+        caller.ndb.loot_quips = []
+        try:
+            self._loot_func()
+        finally:
+            quips = caller.ndb.loot_quips or []
+            caller.ndb.loot_quips = None
+            if quips:
+                caller.msg(quips[0])
+
+    def _loot_func(self):
         caller = self.caller
         room = caller.location
         if not room:
@@ -741,11 +765,11 @@ class CmdLoot(Command):
             if tot_g or tot_s or tot_b:
                 parts.append("%d gold" % (tot_g + tot_s + tot_b))
             if taken_names:
-                parts.append(", ".join(taken_names))
+                parts.append(_group_names(taken_names))
             src = (
                 "the %s" % unlooted[0].key
                 if len(unlooted) == 1
-                else ("%d corpses" % len(unlooted) if unlooted else "the ground")
+                else ("%d corpses" % len(unlooted) if unlooted else ("the remains" if any(getattr(i.db, "from_corpse", False) for i in loose_items) else "the ground"))
             )
             if parts:
                 caller.msg("You loot %s from %s." % (" and ".join(parts), src))
@@ -766,11 +790,11 @@ class CmdLoot(Command):
         total = gold + silver + bronze
         taken = list(self._taken_items)
         if total > 0 and taken:
-            caller.msg("You loot %d gold and %s from the %s." % (total, ", ".join(taken), obj.key))
+            caller.msg("You loot %d gold and %s from the %s." % (total, _group_names(taken), obj.key))
         elif total > 0:
             caller.msg("You loot %d gold from the %s." % (total, obj.key))
         elif taken:
-            caller.msg("You loot %s from the %s." % (", ".join(taken), obj.key))
+            caller.msg("You loot %s from the %s." % (_group_names(taken), obj.key))
         else:
             caller.msg("You search the %s and find no gold." % obj.key)
 

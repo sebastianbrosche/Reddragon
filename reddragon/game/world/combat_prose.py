@@ -341,7 +341,7 @@ AFFECTIONATE_GRAZE_LINES = (
     "You punch {D} lightly. Want a juice box?",
     "You give {D} a wet willy. Seriously?",
     "You shove {D}. Teacher is coming.",
-    "You punch {D} in the shoulder. Detention for you.",
+    "You punch {D} in the shoulder. Go stand in the corner.",
     "You flick {D}. Bedtime is at eight, champ.",
 )
 

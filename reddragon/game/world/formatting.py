@@ -65,7 +65,7 @@ def wrap_plain(text, width=DEFAULT_WIDTH):
     return out
 
 
-def apply_mud_green(text):
+def _apply_mud_green(text):
     """
     Wrap default body prose in classic MUD green (|g) without overriding explicit color codes.
 
@@ -83,3 +83,33 @@ def apply_mud_green(text):
     if not inner.endswith("|n"):
         inner = inner + "|n"
     return inner
+
+
+_REPORT_RESOURCE_RE = re.compile(r"^HP: \d+\|\|\d+ SP: \d+\|\|\d+ EP: \d+\|\|\d+$")
+_REPORT_CONDITION_RE = re.compile(
+    r"^\[[^\[\]\n]+\]: \|[bgrym](?:is in |is somewhat hurt|is not in good shape|has some minor cuts and bruises)[a-z ]*\.\|n$"
+)
+
+
+def apply_mud_green(text):
+    """Default prose is green; combat reporter names and resources stay plain."""
+    result = _apply_mud_green(text)
+    if not text or not isinstance(text, str):
+        return result
+    source = text.split("\n")
+    marked = [
+        bool(_REPORT_RESOURCE_RE.match(line) or _REPORT_CONDITION_RE.match(line))
+        for line in source
+    ]
+    if not any(marked):
+        return result
+    rendered = result.split("\n")
+    if len(rendered) != len(source):
+        return result
+    for i, yes in enumerate(marked):
+        if yes:
+            line = "\x1b[0m" + source[i].replace("|n", "\x1b[0m")
+            if i + 1 < len(source) and not marked[i + 1]:
+                line += "|g"
+            rendered[i] = line
+    return "\n".join(rendered)

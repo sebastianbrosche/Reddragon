@@ -58,6 +58,18 @@ def strip_ansi_markup(text):
         return text
     if not isinstance(text, str):
         return text
+    # Protect literal resource separators from being parsed twice.
+    import re
+
+    protected, count = re.subn(
+        r"(HP: \d+)\|\|(\d+ SP: \d+)\|\|(\d+ EP: \d+)\|\|(\d+)",
+        lambda m: "/placeholder/".join(m.groups()),
+        text,
+    )
+    if count:
+        protected = protected.replace("/placeholder/", "")
+        cleaned = ansi.parse_ansi(protected, strip_ansi=True)
+        return ansi.strip_ansi(cleaned).replace("", "|")
     cleaned = ansi.parse_ansi(text, strip_ansi=True)
     return ansi.strip_ansi(cleaned)
 

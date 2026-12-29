@@ -203,6 +203,11 @@ class Character(DefaultCharacter):
             text = "|m%s|n arrives." % self.key
         destination.msg_contents((text, {"type": move_type}), exclude=(self,), from_obj=self)
 
+    def at_pre_puppet(self, account, session=None, **kwargs):
+        # Sebastian 29 Dec: a real login (back from logout) starts in the Adventurers Guild.
+        self.ndb.fresh_login = self.location is None
+        super().at_pre_puppet(account, session=session, **kwargs)
+
     def at_post_puppet(self, **kwargs):
         # Fresh Unchosen characters begin in the Hall of Races instead of Limbo.
         try:
@@ -223,6 +228,13 @@ class Character(DefaultCharacter):
         if room and self.location and self.location.key == "Limbo":
             self.location = room
             self.home = room
+        try:
+            from world import races as R2
+            if room and self.ndb.fresh_login and not R2.is_unchosen(self) and self.location != room:
+                self.location = room
+        except Exception:
+            pass
+        self.ndb.fresh_login = False
         super().at_post_puppet(**kwargs)
         from commands.autowalk import mark_visited
 

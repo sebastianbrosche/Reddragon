@@ -75,7 +75,7 @@ class TestCombatReportWounds(EvenniaTest):
         self.assertIn("Combat status", self.command())
 
     def test_all_command_aliases_toggle_same_report(self):
-        for word in ("report", "reporting", "status", "hp", "blocks", "percentage"):
+        for word in ("report", "reporting", "reporter", "status", "hp", "percentage"):
             for value in ("off", "on"):
                 out = self.command(" %s %s" % (word, value))
                 self.assertEqual(combat.settings(self.char)["report"], value == "on", (word, value, out))
@@ -98,27 +98,33 @@ class TestCombatReportWounds(EvenniaTest):
         frog, goose = self.mob("frog"), self.mob("goose")
         self.set_hp(self.char, 54, 80)
         frog.db.hp = 20
-        self.assertEqual(combat.combat_report_line(self.char, [frog]), "You: |g54/80 HP|n. Frog: bad shape.")
+        lines = combat.combat_report_line(self.char, [frog]).splitlines()
+        self.assertTrue(lines[0].startswith("HP: 54||80 SP: "), lines)
+        self.assertEqual(lines[1:], [
+            "[%s]: |bhas some minor cuts and bruises.|n" % self.char.key,
+            "[Frog]: |mis in bad shape.|n",
+        ])
         goose.db.hp = 100
-        self.assertEqual(
-            combat.combat_report_line(self.char, [frog, goose]),
-            "You: |g54/80 HP|n. Frog: bad shape, Goose: excellent shape.",
-        )
+        lines = combat.combat_report_line(self.char, [frog, goose]).splitlines()
+        self.assertEqual(lines[2:], [
+            "[Frog]: |mis in bad shape.|n",
+            "[Goose]: |gis in excellent condition.|n",
+        ])
         goose.db.hp = 3
-        self.assertIn("Goose: awful shape.", combat.combat_report_line(self.char, [goose]))
+        self.assertIn("[Goose]: |ris in awful condition.|n", combat.combat_report_line(self.char, [goose]))
         goose.db.hp = 0
         self.assertNotIn("Goose", combat.combat_report_line(self.char, [frog, goose]))
 
     def test_report_follows_round_and_can_be_disabled(self):
         foes = [self.mob("frog"), self.mob("goose")]
         out = self.play_round(foes)
-        self.assertEqual(out.count("You: "), 1, out)
-        self.assertLess(out.index("Player swing."), out.index("You: |g100/100 HP|n."))
-        self.assertLess(out.index("Monster swing."), out.index("Frog: excellent shape"))
-        self.assertIn("Frog: excellent shape, Goose: excellent shape.", out)
+        self.assertEqual(out.count("HP: "), 1, out)
+        self.assertLess(out.index("Player swing."), out.index("HP: 100||100"))
+        self.assertLess(out.index("Monster swing."), out.index("[Frog]:"))
+        self.assertIn("[Frog]: |gis in excellent condition.|n\n[Goose]: |gis in excellent condition.|n", out)
         self.command(" report off")
         out = self.play_round(foes)
-        self.assertNotIn("Frog: excellent shape", out)
+        self.assertNotIn("[Frog]:", out)
 
     def test_heal_nudge_and_critical_warning(self):
         frog = self.mob()
@@ -134,7 +140,7 @@ class TestCombatReportWounds(EvenniaTest):
             for _ in range(2):
                 out = self.play_round([frog])
                 self.assertEqual(out.count("|WDIE|n"), 1, out)
-                self.assertEqual("Frog: excellent shape" in out, enabled == "on", out)
+                self.assertEqual("[Frog]:" in out, enabled == "on", out)
 
     def test_penalty_curve_for_players_and_monsters(self):
         for obj in (self.char, self.mob()):

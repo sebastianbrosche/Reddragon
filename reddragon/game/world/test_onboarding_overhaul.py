@@ -413,7 +413,7 @@ class TestCombatReportAndWounds(Base):
         frog = self.mob("frog", hp=20)
         frog.db.max_hp = 100
         line = combat.combat_report_line(self.char, [frog])
-        self.assertIn("You: |g54/80 HP|n.", line)
+        self.assertIn("HP: 54||80 SP: ", line)
         self.assertIn("bad shape.", line)
         self.assertNotIn("|Y", line)
         self.assertNotIn("|r", line)

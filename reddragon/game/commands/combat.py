@@ -442,18 +442,20 @@ def _onoff(word):
 
 
 COMBAT_HELP_TEXT = """USAGE: combat <arg>
-combat status on|off: show your HP and
-each foe's condition after every round.
-Also works with report, hp, blocks or
-percentage. On by default.
+combat blocks on|off: show A/D and
+both fighters' conditions on your hits.
+combat reporter on|off: show your HP,
+SP, EP and each fighter's condition
+after every round.
+Also works with reporting, report,
+status, hp or percentage.
+Both are on by default.
 
 Possible arguments are:
   'status'                    - Current settings.
   'percent'                   - How effective did the hit appear to be.
-  'blocks'                    - Shows 2 color blocks. The first block is
-                                how damaged the attacker appears to be.
-                                The latter shows how damaged the target
-                                appears to be.
+  'blocks'                    - A shows your condition and D your target's
+                                condition on your own hits.
   'number'                    - Numerical indexing of hit strength. The larger
                                 value, the harder the hit was.
   'reporter'                  - Report the conditions of you and your target.
@@ -478,7 +480,6 @@ _SIMPLE_COMBAT_TOGGLES = {
     "percent": ("percent", "Percent"),
     "blocks": ("blocks", "Blocks"),
     "number": ("number", "Number"),
-    "reporter": ("reporter", "Reporter"),
     "attack": ("attack", "Attacking"),
     "defend": ("defend", "Defending"),
     "tank": ("tank", "Tanking"),
@@ -507,7 +508,7 @@ class CmdCombat(Command):
       combat
       combat help
       combat status
-      combat <report|reporting|status|hp|blocks|percentage> <on|off>
+      combat <reporter|report|reporting|status|hp|percentage> <on|off>
       combat <percent|blocks|number|reporter|attack|defend|tank> [on|off]
       combat silent <on|off|generic|start use|finish use|words|skill action|round> [other]
     """
@@ -520,19 +521,19 @@ class CmdCombat(Command):
         caller = self.caller
         s = combat.settings(caller)
         raw = " ".join((self.args or "").strip().lower().split())
-        report_words = ("report", "reporting", "status", "hp", "blocks", "percentage")
+        report_words = ("reporter", "report", "reporting", "status", "hp", "percentage")
         rp = raw.split()
         if len(rp) == 2 and rp[0] in report_words and rp[1] in ("on", "off"):
             val = rp[1] == "on"
-            s["report"] = val
+            s["report"] = s["reporter"] = val
             caller.db.combat_settings = s
-            caller.msg("Combat status is now %s." % ("On" if val else "Off"))
+            caller.msg("Combat reporter is now %s." % ("On" if val else "Off"))
             return
-        if raw in ("report", "reporting", "hp"):
+        if raw in ("reporter", "report", "reporting", "hp"):
             val = not s.get("report", True)
-            s["report"] = val
+            s["report"] = s["reporter"] = val
             caller.db.combat_settings = s
-            caller.msg("Combat status is now %s." % ("On" if val else "Off"))
+            caller.msg("Combat reporter is now %s." % ("On" if val else "Off"))
             return
         if not raw or raw == "status":
             caller.msg(combat.format_combat_status(caller))

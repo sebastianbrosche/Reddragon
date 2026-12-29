@@ -217,9 +217,7 @@ def _soul_pingpong_gate(char, delta):
             char.db.soul_scar_until = now + SOUL_SCAR_SECONDS
             char.db.soul_flip_times = []
             char.msg(
-                "|r[SOUL PING-PONG]|n Your Soul has lurched from light to dark and back too often. "
-                "It stiffens for 15 minutes, and the merchants of Illium will remember the smell "
-                "of opportunism for an hour."
+                "[Soul] You swung light, dark and back\ntoo fast. For 15 minutes your Soul\nwill not turn the other way."
             )
     char.db.soul_last_dir = direction
     return True
@@ -677,7 +675,7 @@ def ecosystem_text(char):
     if soul_cooldown_left(char) > 0:
         lines.append("Soul Cooldown:     |yopposite swings refused for about %d min|n" % max(1, int(round(soul_cooldown_left(char) / 60.0))))
     if soul_scar_active(char):
-        lines.append("Reputation Scar:   |rmerchants remember your soul ping-pong|n")
+        pass
     lines.append("")
     lines.append("Live City Populations:")
     lines.append("  Sewer Rats       : %d" % counts["rats"])

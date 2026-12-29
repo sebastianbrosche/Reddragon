@@ -86,7 +86,7 @@ def subscribe(obj, chan=None):
 
 def sync_subscriptions(chan):
     for sub in list(chan.subscriptions.all()):
-        if not chan.access(sub, "listen"):
+        if not chan.access(sub, "listen") or not isinstance(sub, AccountDB):
             chan.disconnect(sub)
     for account in AccountDB.objects.filter(is_active=True):
         subscribe(account, chan)

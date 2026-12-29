@@ -191,8 +191,8 @@ class TestCanonicalCombatAndCommand(EvenniaTest):
         self.assertIn("Defending                    : On", out)
         self.assertIn("Tanking                      : On", out)
         self.assertIn("Percent                      : On", out)
-        self.assertIn("Blocks                       : Off", out)
-        self.assertIn("Reporter                     : Off", out)
+        self.assertIn("Blocks                       : On", out)
+        self.assertIn("Reporter                     : On", out)
         self.assertIn("Number                       : On", out)
         self.assertIn("Silent (generic)             : Off", out)
         self.assertIn("Silent (round)               : Off", out)
@@ -204,6 +204,8 @@ class TestCanonicalCombatAndCommand(EvenniaTest):
         self.assertIn("'silent round'", help_out)
 
         # Toggle individual flags & silent on/off
+        run_cmd(self.char1, CmdCombat, "blocks")
+        self.assertFalse(combat.settings(self.char1)["blocks"])
         run_cmd(self.char1, CmdCombat, "blocks")
         self.assertTrue(combat.settings(self.char1)["blocks"])
         run_cmd(self.char1, CmdCombat, "silent on")
@@ -242,7 +244,7 @@ class TestCanonicalCombatAndCommand(EvenniaTest):
         s_blocks = dict(combat.DEFAULT_COMBAT_SETTINGS)
         s_blocks["blocks"] = True
         pref = plain(combat._prefix(15, 300, s_blocks, attacker=dragon, defender=self.char1))
-        self.assertIn("[##]", pref)
+        self.assertEqual(pref, "[15] A/D (  5%) ")
         self.assertIn("[15]", pref)
         self.assertIn("(  5%)", pref)
 

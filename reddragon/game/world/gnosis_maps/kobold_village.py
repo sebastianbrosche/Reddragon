@@ -1,337 +1,742 @@
-"""Expanded Kobold Village map (HOLM newbie area 7).
+"""HOLM Gnosis newbie area map: Kobold Village (rebuilt from the Islands of Myth layout).
 
-Isolated data module. Exports AREA and MOBS in the same schema as
-world.gnosis.NEWBIE_AREAS / NEWBIE_MOBS. Not wired in yet.
+Layout traced from the offline map mirrors
+(reference/silvanthalas/maps/gossamer/kobold_village.html and the
+Daran Madrox guide): 58 rooms.
+Exports AREA and MOBS in the schema used by world.gnosis.
+All 28 previous room ids, quest rooms and mob ids are kept.
 """
+AREA = {'id': 'kobold_village',
+ 'name': 'Kobold Village',
+ 'short': 'Kobold Village',
+ 'aliases': ['kobold', 'kobolds', 'kobold village', 'village', '7'],
+ 'level_band': '2-3',
+ 'blurb': 'Mud huts, yapping kobolds, stray curs.',
+ 'entry': 'kv_hedge',
+ 'rooms': [{'id': 'kv_iom_000',
+            'title': 'Northwest Watch Post',
+            'desc': 'A bundle of sharpened sticks forms a watch post at the northwest '
+                    'corner. A horn made from a kettle hangs on a hook. The kettle has '
+                    'been dented by previous emergencies.',
+            'exits': {'southwest': 'kv_banner',
+                      'south': 'kv_iom_007',
+                      'east': 'kv_palisade'},
+            'mobs': ['kobold_slinger', 'kobold_trapmaker']},
+           {'id': 'kv_palisade',
+            'title': 'North Palisade Walk',
+            'desc': 'Sharpened stakes form the north wall, with a walkway of planks '
+                    'behind them. Gaps between the stakes look out over bramble fields '
+                    'and a very distant, very unimpressed cow.',
+            'exits': {'south': 'kv_iom_008',
+                      'west': 'kv_iom_000',
+                      'east': 'kv_iom_002'},
+            'mobs': ['kobold_slinger', 'kobold_trapmaker']},
+           {'id': 'kv_iom_002',
+            'title': 'Sling Practice Ground',
+            'desc': 'Straw targets stand along the northern wall, each painted with an '
+                    'angry human face. Pebbles lie everywhere, mostly behind the '
+                    'targets. Accuracy is considered optional.',
+            'exits': {'south': 'kv_iom_009',
+                      'west': 'kv_palisade',
+                      'east': 'kv_iom_003'},
+            'mobs': ['kobold_slinger']},
+           {'id': 'kv_iom_003',
+            'title': 'Spear Drying Racks',
+            'desc': 'Rows of short spears rest on drying racks, their tips hardened in '
+                    'fire. One rack holds only a broom. A label beneath it says '
+                    "CAPTAIN'S SPEAR.",
+            'exits': {'south': 'kv_fire', 'west': 'kv_iom_002', 'east': 'kv_iom_004'},
+            'mobs': ['kobold_runt', 'kobold_pit_champion']},
+           {'id': 'kv_iom_004',
+            'title': 'Night Watch Fire',
+            'desc': 'Cold ashes mark a fire pit where the night watch gathers. A '
+                    'collection of mismatched blankets lies around it, and a bone '
+                    'whistle sits on a log beside a note reading WAKE ME IF DRAGON.',
+            'exits': {'south': 'kv_iom_011',
+                      'west': 'kv_iom_003',
+                      'east': 'kv_iom_005'},
+            'mobs': ['thatch_bat']},
+           {'id': 'kv_iom_005',
+            'title': 'Northeast Watch Post',
+            'desc': 'The northeastern corner holds a heap of stones ready for '
+                    'throwing. Most are labelled, in kobold scratches, as personal '
+                    'property. A crow watches from the top of the palisade.',
+            'exits': {'south': 'kv_larder',
+                      'southeast': 'kv_midden',
+                      'west': 'kv_iom_004'},
+            'mobs': ['kobold_slinger']},
+           {'id': 'kv_banner',
+            'title': 'Banner Pole Clearing',
+            'desc': 'A tall pole flies a patched banner showing a kobold standing on a '
+                    'much larger kobold. Wind snaps the cloth, and the painted kobold '
+                    'looks smug about it.',
+            'exits': {'northeast': 'kv_iom_000',
+                      'south': 'kv_mudpit',
+                      'east': 'kv_iom_007'},
+            'mobs': ['kobold_slinger']},
+           {'id': 'kv_iom_007',
+            'title': "Trapmaker's Yard",
+            'desc': 'Half-built snares and spiked boards cover this yard. The kobolds '
+                    'have marked the dangerous spots with red pebbles. Some of the red '
+                    'pebbles are also dangerous.',
+            'exits': {'north': 'kv_iom_000',
+                      'south': 'kv_rope',
+                      'west': 'kv_banner',
+                      'east': 'kv_iom_008'},
+            'mobs': ['kobold_trapmaker', 'kobold_trapmaker']},
+           {'id': 'kv_iom_008',
+            'title': 'Training Ring',
+            'desc': 'A ring of chalk marks a yard where young kobolds learn to fight. '
+                    "Wooden swords are scattered about. The instructor's rules are "
+                    'scratched on a board: BITE HARDER.',
+            'exits': {'north': 'kv_palisade',
+                      'south': 'kv_iom_016',
+                      'west': 'kv_iom_007',
+                      'east': 'kv_iom_009'},
+            'mobs': ['kobold_runt', 'kobold_pit_champion']},
+           {'id': 'kv_iom_009',
+            'title': 'Council Stones',
+            'desc': 'Flat stones form a circle for the village council. Each stone '
+                    'bears a different claw mark. Arguments are settled here by '
+                    'whoever shouts longest, a system the crows have twice exploited.',
+            'exits': {'north': 'kv_iom_002',
+                      'south': 'kv_iom_017',
+                      'west': 'kv_iom_008',
+                      'east': 'kv_fire'},
+            'mobs': ['kobold_runt', 'goblin_scavenger']},
+           {'id': 'kv_fire',
+            'title': 'Village Fire Ring',
+            'desc': 'A smoky central hearth crackles beneath a crooked iron spit where '
+                    'kobold runts argue over who is chief.',
+            'exits': {'north': 'kv_iom_003',
+                      'south': 'kv_iom_018',
+                      'west': 'kv_iom_009',
+                      'east': 'kv_iom_011'},
+            'mobs': ['kobold_runt', 'goblin_scavenger']},
+           {'id': 'kv_iom_011',
+            'title': 'Mushroom Beds',
+            'desc': 'Pale mushrooms grow in shaded beds beneath sheets of bark. Some '
+                    'have tiny faces painted on their caps. Nobody will say whether '
+                    'the faces were painted.',
+            'exits': {'north': 'kv_iom_004',
+                      'south': 'kv_collapsed',
+                      'west': 'kv_fire',
+                      'east': 'kv_larder'},
+            'mobs': ['burrow_grub', 'root_cellar_spider']},
+           {'id': 'kv_larder',
+            'title': 'Root Larder',
+            'desc': 'Shelves dug into an earth hut hold clay jars of pickled roots, '
+                    'dried fish, and one jar labelled DO NOT OPEN in three languages. '
+                    'The lid is slightly ajar.',
+            'exits': {'north': 'kv_iom_005',
+                      'south': 'kv_den',
+                      'west': 'kv_iom_011',
+                      'east': 'kv_midden'},
+            'mobs': ['kobold_bone_picker', 'root_cellar_spider']},
+           {'id': 'kv_midden',
+            'title': 'Village Midden',
+            'desc': 'Kitchen waste, broken crockery and fish heads pile into a '
+                    'steaming mound. Flies circle in a slow, contented cloud. A burrow '
+                    'entrance has been dug into the side of the heap.',
+            'exits': {'northwest': 'kv_iom_005',
+                      'south': 'kv_burrow2',
+                      'west': 'kv_larder'},
+            'mobs': ['midden_boar', 'scrap_heap_crow']},
+           {'id': 'kv_mudpit',
+            'title': 'Wrestling Mud Pit',
+            'desc': 'A ring of logs surrounds a churned pit of brown mud. Cheering '
+                    'sticks and a broken drum lie around the edge, left over from the '
+                    'last championship, which nobody admits losing.',
+            'exits': {'north': 'kv_banner',
+                      'southeast': 'kv_iom_022',
+                      'east': 'kv_rope'},
+            'mobs': ['kobold_pit_champion', 'kobold_runt']},
+           {'id': 'kv_rope',
+            'title': 'Rope Bridge Over the Pit',
+            'desc': 'A sagging rope bridge crosses above the mud pit, 3 m up. Every '
+                    'plank is a different length, and the ropes creak in a tone that '
+                    'suggests complaint rather than danger.',
+            'exits': {'north': 'kv_iom_007',
+                      'south': 'kv_iom_022',
+                      'west': 'kv_mudpit',
+                      'east': 'kv_iom_016'},
+            'mobs': ['kobold_slinger', 'thatch_bat']},
+           {'id': 'kv_iom_016',
+            'title': 'Grinding Stone',
+            'desc': 'A heavy grinding stone turns on a wooden axle, used for '
+                    'sharpening knives and, judging by the scraps, chewing bones. A '
+                    "bored kobold's doodles cover the frame.",
+            'exits': {'north': 'kv_iom_008',
+                      'south': 'kv_iom_023',
+                      'west': 'kv_rope',
+                      'east': 'kv_iom_017'},
+            'mobs': ['kobold_bone_picker']},
+           {'id': 'kv_iom_017',
+            'title': 'Central Drill Yard',
+            'desc': 'The middle of the northern grounds is trampled flat by many small '
+                    'feet. Wooden posts show where the kobolds practise marching. The '
+                    'footprints suggest they practise in circles.',
+            'exits': {'north': 'kv_iom_009',
+                      'south': 'kv_iom_024',
+                      'west': 'kv_iom_016',
+                      'east': 'kv_iom_018'},
+            'mobs': ['kobold_runt', 'kobold_slinger']},
+           {'id': 'kv_iom_018',
+            'title': 'Bone Charm Stall',
+            'desc': 'A rickety stall displays charms made of teeth, claws and buttons. '
+                    'A price list offers protection from curses, rain and '
+                    'mothers-in-law. There are no refunds.',
+            'exits': {'north': 'kv_fire',
+                      'south': 'kv_iom_025',
+                      'west': 'kv_iom_017',
+                      'east': 'kv_collapsed'},
+            'mobs': ['kobold_bone_picker', 'kobold_hex_drummer']},
+           {'id': 'kv_collapsed',
+            'title': 'Collapsed Burrow',
+            'desc': 'Part of this covered burrow has fallen in, leaving a pile of '
+                    'earth and snapped roots, though a path still runs past it. '
+                    'Someone has filled an alcove with stolen spoons, arranged by '
+                    'shininess.',
+            'exits': {'north': 'kv_iom_011',
+                      'south': 'kv_rootcellar',
+                      'west': 'kv_iom_018',
+                      'east': 'kv_den'},
+            'mobs': ['burrow_grub']},
+           {'id': 'kv_den',
+            'title': "Hex Drummer's Den",
+            'desc': 'A round earth den is lit by a single tallow candle. Painted '
+                    'skulls ring the walls, and a drum of stretched hide sits in the '
+                    'middle beside a bowl of ash and a very small throne.',
+            'exits': {'north': 'kv_larder',
+                      'south': 'kv_burrow1',
+                      'west': 'kv_collapsed',
+                      'east': 'kv_burrow2'},
+            'mobs': ['kobold_hex_drummer']},
+           {'id': 'kv_burrow2',
+            'title': 'Burrow Junction',
+            'desc': 'Roofed earth passages meet here at ground level. Claw marks score '
+                    'the walls at kobold height, and a painted arrow points in every '
+                    'direction at once.',
+            'exits': {'north': 'kv_midden',
+                      'southwest': 'kv_burrow1',
+                      'west': 'kv_den'},
+            'mobs': ['kobold_trapmaker', 'burrow_grub']},
+           {'id': 'kv_iom_022',
+            'title': 'Southwest Drill Corner',
+            'desc': 'Diagonal tracks lead across this corner toward the western '
+                    'grounds. Old shields made from barrel lids lean against a stump, '
+                    'each decorated with a different angry eye.',
+            'exits': {'northwest': 'kv_mudpit',
+                      'north': 'kv_rope',
+                      'east': 'kv_iom_023'},
+            'mobs': ['kobold_pit_champion']},
+           {'id': 'kv_iom_023',
+            'title': 'Pebble Store',
+            'desc': 'Baskets of smooth pebbles are stacked here, sorted into small, '
+                    'smaller and surprisingly sharp. A kobold tally stick records '
+                    'several hundred thefts.',
+            'exits': {'north': 'kv_iom_016',
+                      'west': 'kv_iom_022',
+                      'east': 'kv_iom_024'},
+            'mobs': ['kobold_slinger']},
+           {'id': 'kv_iom_024',
+            'title': 'Northern Grounds Gate',
+            'desc': 'Two leaning posts mark the way between the northern grounds and '
+                    'the hut rows to the south. A string of tin cans hangs between '
+                    'them as an alarm. The wind sets it off constantly.',
+            'exits': {'north': 'kv_iom_017',
+                      'south': 'kv_iom_029',
+                      'west': 'kv_iom_023',
+                      'east': 'kv_iom_025'},
+            'mobs': ['kobold_runt']},
+           {'id': 'kv_iom_025',
+            'title': 'Ash Heap',
+            'desc': 'Grey ash from the village fires is dumped here, mixed with '
+                    'charred sticks. Kobolds use the ash to paint their faces before '
+                    'raids. Footprints of varying confidence lead away.',
+            'exits': {'north': 'kv_iom_018',
+                      'west': 'kv_iom_024',
+                      'east': 'kv_rootcellar'},
+            'mobs': ['goblin_scavenger']},
+           {'id': 'kv_rootcellar',
+            'title': 'Root Store',
+            'desc': 'Sacks of turnips and knotted roots fill a cool, earth-roofed '
+                    'store. Cobwebs hang between the sacks like old curtains, and the '
+                    'dust suggests the turnips have outlived their owners.',
+            'exits': {'north': 'kv_collapsed',
+                      'west': 'kv_iom_025',
+                      'east': 'kv_burrow1'},
+            'mobs': ['root_cellar_spider']},
+           {'id': 'kv_burrow1',
+            'title': 'Burrow Mouth',
+            'desc': 'An open earth cutting leads into the kobold burrows, its walls '
+                    'packed hard and braced with crooked sticks. Roots hang from woven '
+                    'branches overhead and brush your hair like curious fingers.',
+            'exits': {'north': 'kv_den',
+                      'northeast': 'kv_burrow2',
+                      'west': 'kv_rootcellar'},
+            'mobs': ['burrow_grub']},
+           {'id': 'kv_trophy',
+            'title': 'Trophy Alcove',
+            'desc': 'Shelves of bark display the village treasures: a bent horseshoe, '
+                    "a soldier's boot with no pair, and a dented tin crown on a "
+                    'cushion of moss. Guards are posted. The guards are asleep.',
+            'exits': {'south': 'kv_hutrow'},
+            'mobs': ['kobold_pit_champion']},
+           {'id': 'kv_iom_029',
+            'title': "Elder Weaver's Hut",
+            'desc': 'Bundles of reeds and lengths of twine hang inside this hut. A '
+                    'half-finished basket sits by the door. It has been half-finished '
+                    'for so long that a bird has nested in it.',
+            'exits': {'north': 'kv_iom_024', 'south': 'kv_well'},
+            'mobs': ['kobold_runt']},
+           {'id': 'kv_runt_hut',
+            'title': 'Runt Sleeping Hut',
+            'desc': 'Inside, reed mats lie in a heap around a cold clay stove. Someone '
+                    'has hidden a shiny button under the largest mat and then hidden '
+                    'the mat under two smaller mats.',
+            'exits': {'south': 'kv_iom_037'},
+            'mobs': ['kobold_runt', 'thatch_bat']},
+           {'id': 'kv_smoke',
+            'title': 'Smokehouse',
+            'desc': 'A low hut breathes grey smoke through its thatch. Strips of '
+                    'something unidentifiable hang from the rafters, curing slowly and '
+                    'smelling strongly of having opinions.',
+            'exits': {'south': 'kv_iom_038'},
+            'mobs': ['kobold_bone_picker']},
+           {'id': 'kv_iom_032',
+            'title': "Candle Maker's Hut",
+            'desc': 'Tallow candles hang in pairs from the rafters of this hut. The '
+                    'smell is thick and fatty. A wall chart ranks candles by how long '
+                    'they burn, and most entries have been changed in pencil.',
+            'exits': {'south': 'kv_iom_039'},
+            'mobs': ['kobold_trapmaker', 'root_cellar_spider']},
+           {'id': 'kv_chief',
+            'title': "Chief's Long Hut",
+            'desc': 'The largest hut in the village stands at the western end of the '
+                    'main street. Inside is a throne built from a broken cart seat. '
+                    'Three kobolds have carved their names into the armrest, and a '
+                    'fourth has crossed them all out.',
+            'exits': {'east': 'kv_hutrow'},
+            'mobs': ['kobold_pit_champion', 'kobold_runt']},
+           {'id': 'kv_hutrow',
+            'title': 'West Hut Row',
+            'desc': 'A row of squat mud huts leans together for support. Strings of '
+                    'dried mushrooms hang under the eaves, and small clawed footprints '
+                    'circle every doorway twice.',
+            'exits': {'north': 'kv_trophy',
+                      'south': 'kv_iom_041',
+                      'west': 'kv_chief',
+                      'east': 'kv_iom_035'},
+            'mobs': ['kobold_runt', 'stray_pup']},
+           {'id': 'kv_iom_035',
+            'title': 'West Village Street',
+            'desc': 'The main street runs east to west between rows of mud huts. '
+                    'Laundry made from patches hangs overhead. A wooden sign points '
+                    'west to the chief, and someone has added a rude drawing.',
+            'exits': {'west': 'kv_hutrow', 'east': 'kv_well'},
+            'mobs': ['kobold_runt']},
+           {'id': 'kv_well',
+            'title': 'Village Well',
+            'desc': 'A stone well with a frayed rope stands where the lanes meet. The '
+                    'bucket is missing. A note tied to the rope says the bucket is on '
+                    'loan to the chief, indefinitely.',
+            'exits': {'north': 'kv_iom_029',
+                      'south': 'kv_iom_042',
+                      'west': 'kv_iom_035',
+                      'east': 'kv_iom_037'},
+            'mobs': ['kobold_runt']},
+           {'id': 'kv_iom_037',
+            'title': 'Market Stalls',
+            'desc': 'Small market stalls crowd the street, selling beetles, bent nails '
+                    'and grilled mushrooms. The merchants consider shouting a '
+                    'substitute for quality.',
+            'exits': {'north': 'kv_runt_hut',
+                      'south': 'kv_chicken',
+                      'west': 'kv_well',
+                      'east': 'kv_iom_038'},
+            'mobs': ['goblin_scavenger', 'kobold_runt']},
+           {'id': 'kv_iom_038',
+            'title': 'East Village Street',
+            'desc': 'Ruts and puddles line the eastern stretch of the main street. A '
+                    'cart without wheels has been turned into a bench. Its former '
+                    'wheels hang above a doorway as decorations.',
+            'exits': {'north': 'kv_smoke',
+                      'south': 'kv_tannery',
+                      'west': 'kv_iom_037',
+                      'east': 'kv_iom_039'},
+            'mobs': ['kobold_runt']},
+           {'id': 'kv_iom_039',
+            'title': 'Pot Street Corner',
+            'desc': "Clay pots dry outside a potter's hut at this corner. Most are "
+                    'lopsided. The potter calls them artistic, and the customers call '
+                    'them lopsided.',
+            'exits': {'north': 'kv_iom_032',
+                      'south': 'kv_bonepit',
+                      'west': 'kv_iom_038',
+                      'east': 'kv_kennel'},
+            'mobs': ['goblin_scavenger']},
+           {'id': 'kv_kennel',
+            'title': 'Cur Kennel',
+            'desc': 'Wicker cages and gnawed posts crowd a yard that smells of wet dog '
+                    'and old stew. A sign scratched on bark reads: DO NOT FEED THE '
+                    'HOUNDS, THEY ARE ALREADY FED, THEY ARE LYING.',
+            'exits': {'west': 'kv_iom_039'},
+            'mobs': ['mangy_kennel_hound', 'stray_pup']},
+           {'id': 'kv_iom_041',
+            'title': 'Guard Hut',
+            'desc': "This hut houses the chief's personal guards, or at least their "
+                    'sleeping mats. Wooden helmets hang on pegs. A dice game has been '
+                    'abandoned mid-throw, which may or may not involve cheating.',
+            'exits': {'north': 'kv_hutrow'},
+            'mobs': ['kobold_pit_champion']},
+           {'id': 'kv_iom_042',
+            'title': 'Southern Street Crossing',
+            'desc': 'The southern path meets the main street beside a rain barrel. A '
+                    'ladder leans against the barrel so smaller kobolds can drink. '
+                    'Someone has stolen the bottom rung and used it as a cup.',
+            'exits': {'north': 'kv_well', 'south': 'kv_iom_046'},
+            'mobs': ['kobold_runt']},
+           {'id': 'kv_chicken',
+            'title': 'Chicken Yard',
+            'desc': 'A fence of woven sticks surrounds bare earth and a scatter of '
+                    'feathers. The chickens are gone. The feathers suggest they left '
+                    'in a hurry and not by choice.',
+            'exits': {'north': 'kv_iom_037'},
+            'mobs': ['briar_weasel', 'kobold_trapmaker']},
+           {'id': 'kv_tannery',
+            'title': 'Hide Tanning Frames',
+            'desc': 'Wooden frames stretch small hides in the sun, scraped thin and '
+                    'pegged tight. The smell is memorable. A pile of bark beside them '
+                    'hides a tub of something best left unnamed.',
+            'exits': {'north': 'kv_iom_038'},
+            'mobs': ['goblin_scavenger']},
+           {'id': 'kv_bonepit',
+            'title': 'Bone Pit',
+            'desc': 'A round pit holds generations of picked bones, sorted into '
+                    'skulls, ribs, and everything else. A kobold tally board beside it '
+                    'claims the village has eaten 4,000 rabbits. The rabbits disagree.',
+            'exits': {'north': 'kv_iom_039'},
+            'mobs': ['kobold_bone_picker', 'scrap_heap_crow']},
+           {'id': 'kv_iom_046',
+            'title': 'Wash Line',
+            'desc': 'Lines of washing stretch between poles here, hung with tiny '
+                    'trousers and patched cloaks. A tub of grey water stands nearby. '
+                    'The water looks as though it would lose a fight with dirt.',
+            'exits': {'north': 'kv_iom_042', 'south': 'kv_iom_048'},
+            'mobs': ['stray_pup']},
+           {'id': 'kv_lookout',
+            'title': 'Thorn Hedge Lookout',
+            'desc': 'A rickety platform of lashed branches rises above the hedge. A '
+                    'kobold-sized stool faces outward, and a tally of passing '
+                    'adventurers is scratched into the rail. Most marks are crossed '
+                    'out.',
+            'exits': {'southwest': 'kv_iom_051',
+                      'south': 'kv_iom_052',
+                      'southeast': 'kv_iom_053'},
+            'mobs': ['kobold_slinger']},
+           {'id': 'kv_iom_048',
+            'title': 'Southern Lane Bend',
+            'desc': 'The lane turns here around a squat hut with a roof of overlapping '
+                    'shields. Moss grows on the northern side. A kobold has stacked '
+                    "stones by the door to mark a pet beetle's grave.",
+            'exits': {'north': 'kv_iom_046', 'east': 'kv_ditch'},
+            'mobs': ['kobold_runt', 'ditch_adder']},
+           {'id': 'kv_ditch',
+            'title': 'Drainage Ditch',
+            'desc': 'A shallow ditch carries grey runoff across the southern village. '
+                    'Flat stones serve as stepping places, and each one wobbles in a '
+                    'slightly different way.',
+            'exits': {'west': 'kv_iom_048', 'east': 'kv_iom_050'},
+            'mobs': ['ditch_adder']},
+           {'id': 'kv_iom_050',
+            'title': 'Southern Crossroads',
+            'desc': 'Paths from the hedge meet the southern village road here. A '
+                    'milestone made from a broken chimney pot gives no distances, only '
+                    'the word VILLAGE.',
+            'exits': {'south': 'kv_scrap', 'west': 'kv_ditch', 'east': 'kv_iom_051'},
+            'mobs': ['goblin_scavenger', 'kobold_slinger']},
+           {'id': 'kv_iom_051',
+            'title': "Fisher's Drying Yard",
+            'desc': 'Small fish hang drying on a frame of branches. The smell attracts '
+                    'flies, crows and ambitious dogs. Several fish have clearly been '
+                    'stolen and replaced with painted leaves.',
+            'exits': {'northeast': 'kv_lookout',
+                      'southeast': 'kv_briar',
+                      'west': 'kv_iom_050',
+                      'east': 'kv_iom_052'},
+            'mobs': ['scrap_heap_crow', 'mangy_kennel_hound']},
+           {'id': 'kv_iom_052',
+            'title': 'Outbound Trail Crossing',
+            'desc': 'Several trails converge here around an old stump covered in '
+                    'claw-carved initials. The kobolds use it to record who has left '
+                    'on raids. The return column is mostly empty.',
+            'exits': {'north': 'kv_lookout',
+                      'south': 'kv_briar',
+                      'west': 'kv_iom_051',
+                      'east': 'kv_iom_053'},
+            'mobs': ['kobold_trapmaker']},
+           {'id': 'kv_iom_053',
+            'title': 'Eastern Berry Thicket',
+            'desc': 'Elder and blackberry bushes crowd the eastern edge of the '
+                    'village. A basket of berries has been left on the ground, and '
+                    'tiny tracks surround it. The berries are still there, which is '
+                    'suspicious.',
+            'exits': {'northwest': 'kv_lookout',
+                      'southwest': 'kv_briar',
+                      'west': 'kv_iom_052'},
+            'mobs': ['briar_weasel', 'midden_boar']},
+           {'id': 'kv_scrap',
+            'title': 'Tin-Scrap Heap',
+            'desc': 'Bent ladles, cracked pots, and scavenged nails sit sorted into '
+                    'proud little piles.',
+            'exits': {'north': 'kv_iom_050', 'south': 'kv_lane'},
+            'mobs': ['goblin_scavenger']},
+           {'id': 'kv_briar',
+            'title': 'Briar Patch Path',
+            'desc': 'The path threads between waist-high briars heavy with sour black '
+                    'berries. Something small rustles ahead and stops whenever you '
+                    'stop.',
+            'exits': {'northwest': 'kv_iom_051',
+                      'north': 'kv_iom_052',
+                      'northeast': 'kv_iom_053'},
+            'mobs': ['briar_weasel']},
+           {'id': 'kv_lane',
+            'title': 'Mud-Hut Lane',
+            'desc': 'Low thatched doors line a trampled dirt lane echoing with '
+                    'indignant yapping. The mud here has dried, reflooded and dried '
+                    'again, preserving the footprints of several very small arguments.',
+            'exits': {'north': 'kv_scrap', 'south': 'kv_hedge'},
+            'mobs': ['kobold_runt']},
+           {'id': 'kv_hedge',
+            'title': 'Kobold Village Hedge',
+            'desc': 'An opening in the thorn hedge leads north into the village, where '
+                    'crooked daub-and-wattle huts crowd together. A return portal '
+                    'glows beside the hedge (type |wportal|n to return to Gnosis).',
+            'exits': {'north': 'kv_lane'},
+            'mobs': ['stray_pup']}]}
 
-MOBS = {
-    # Original species
-    "kobold_runt": {
-        "key": "kobold runt",
-        "short": "kobold runt",
-        "aliases": ["kobold", "runt"],
-        "level": 2, "hp": 38, "dmg_min": 2, "dmg_max": 5, "xp": 185,
-        "attack": "jabs", "weight_kg": 24.0,
-        "sentient": True, "anatomy": "humanoid",
-        "desc": "A yapping 1.0 m kobold waving a sharpened roasting skewer with nervous bravado.",
-    },
-    "goblin_scavenger": {
-        "key": "goblin scavenger",
-        "short": "goblin scavenger",
-        "aliases": ["goblin", "scavenger"],
-        "level": 2, "hp": 42, "dmg_min": 2, "dmg_max": 5, "xp": 185,
-        "attack": "slashes", "weight_kg": 32.0,
-        "sentient": True, "anatomy": "humanoid",
-        "desc": "A hunched goblin wearing a dented saucepan as a helmet and looting kobold scraps.",
-    },
-    "stray_pup": {
-        "key": "village cur",
-        "short": "village cur",
-        "aliases": ["cur", "pup", "dog"],
-        "level": 2, "hp": 34, "dmg_min": 2, "dmg_max": 4, "xp": 185,
-        "attack": "bites", "weight_kg": 9.0,
-        "sentient": False, "anatomy": "quadruped",
-        "desc": "A scruffy village mutt guarding a pile of gnawed bones outside the mud huts.",
-    },
-    # New species
-    "kobold_slinger": {
-        "key": "kobold slinger",
-        "short": "kobold slinger",
-        "aliases": ["kobold", "slinger"],
-        "level": 2, "hp": 36, "dmg_min": 2, "dmg_max": 5, "xp": 185,
-        "attack": "pelts", "weight_kg": 22.0,
-        "sentient": True, "anatomy": "humanoid",
-        "desc": "A wiry 1.0 m kobold spinning a leather sling loaded with river pebbles it calls ammunition.",
-    },
-    "kobold_trapmaker": {
-        "key": "kobold trapmaker",
-        "short": "kobold trapmaker",
-        "aliases": ["kobold", "trapmaker", "trapper"],
-        "level": 3, "hp": 46, "dmg_min": 3, "dmg_max": 6, "xp": 303,
-        "attack": "snaps a trap at", "weight_kg": 27.0,
-        "sentient": True, "anatomy": "humanoid",
-        "desc": "A squinting kobold hung with snares, bent nails, and one trap that has clearly caught its own tail.",
-    },
-    "kobold_hex_drummer": {
-        "key": "kobold hex drummer",
-        "short": "hex drummer",
-        "aliases": ["kobold", "drummer", "hexer"],
-        "level": 3, "hp": 44, "dmg_min": 3, "dmg_max": 5, "xp": 303,
-        "attack": "drums a curse at", "weight_kg": 25.0,
-        "sentient": True, "anatomy": "humanoid",
-        "desc": "A kobold in a feathered gourd mask beating a hollow log drum and muttering small, spiteful hexes.",
-    },
-    "kobold_pit_champion": {
-        "key": "kobold pit champion",
-        "short": "pit champion",
-        "aliases": ["kobold", "champion", "pit champion"],
-        "level": 3, "hp": 56, "dmg_min": 3, "dmg_max": 6, "xp": 303,
-        "attack": "clubs", "weight_kg": 34.0,
-        "sentient": True, "anatomy": "humanoid",
-        "desc": "A broad 1.2 m kobold with a club of knotted root and a belt of trophies, mostly spoons.",
-    },
-    "kobold_bone_picker": {
-        "key": "kobold bone picker",
-        "short": "bone picker",
-        "aliases": ["kobold", "picker", "bone picker"],
-        "level": 2, "hp": 35, "dmg_min": 2, "dmg_max": 4, "xp": 185,
-        "attack": "whacks", "weight_kg": 21.0,
-        "sentient": True, "anatomy": "humanoid",
-        "desc": "A muddy kobold sorting bones by size and hissing at anyone who touches the good ones.",
-    },
-    "mangy_kennel_hound": {
-        "key": "mangy kennel hound",
-        "short": "kennel hound",
-        "aliases": ["hound", "dog", "kennel hound"],
-        "level": 3, "hp": 48, "dmg_min": 3, "dmg_max": 5, "xp": 303,
-        "attack": "savages", "weight_kg": 28.0,
-        "sentient": False, "anatomy": "quadruped",
-        "desc": "A lean 70 cm hound with patchy fur and a rope collar, loyal to whoever last fed it.",
-    },
-    "thatch_bat": {
-        "key": "thatch bat",
-        "short": "thatch bat",
-        "aliases": ["bat"],
-        "level": 2, "hp": 30, "dmg_min": 2, "dmg_max": 4, "xp": 185,
-        "attack": "swoops at", "weight_kg": 0.9,
-        "sentient": False, "anatomy": "avian",
-        "desc": "A dusty 35 cm bat that roosts upside down in the hut thatch and resents being looked at.",
-    },
-    "midden_boar": {
-        "key": "midden boar",
-        "short": "midden boar",
-        "aliases": ["boar", "pig"],
-        "level": 3, "hp": 54, "dmg_min": 3, "dmg_max": 6, "xp": 303,
-        "attack": "gores", "weight_kg": 95.0,
-        "sentient": False, "anatomy": "quadruped",
-        "desc": "A bristled 1.4 m boar rooting through kitchen scraps with the confidence of a village elder.",
-    },
-    "scrap_heap_crow": {
-        "key": "scrap heap crow",
-        "short": "scrap crow",
-        "aliases": ["crow", "scrap crow"],
-        "level": 2, "hp": 28, "dmg_min": 2, "dmg_max": 4, "xp": 185,
-        "attack": "pecks", "weight_kg": 1.1,
-        "sentient": False, "anatomy": "avian",
-        "desc": "A glossy crow with a bent nail in its beak, convinced the nail is treasure.",
-    },
-    "ditch_adder": {
-        "key": "ditch adder",
-        "short": "ditch adder",
-        "aliases": ["adder", "snake"],
-        "level": 2, "hp": 32, "dmg_min": 2, "dmg_max": 5, "xp": 185,
-        "attack": "strikes", "weight_kg": 1.8,
-        "sentient": False, "anatomy": "serpent",
-        "desc": "A 1.1 m brown adder coiled in the drainage ditch, zigzag stripe dark with mud.",
-    },
-    "burrow_grub": {
-        "key": "giant burrow grub",
-        "short": "burrow grub",
-        "aliases": ["grub"],
-        "level": 2, "hp": 40, "dmg_min": 2, "dmg_max": 4, "xp": 185,
-        "attack": "gnaws", "weight_kg": 12.0,
-        "sentient": False, "anatomy": "serpent",
-        "desc": "A pale 80 cm grub as thick as a forearm, chewing roots and drooling with enthusiasm.",
-    },
-    "root_cellar_spider": {
-        "key": "root cellar spider",
-        "short": "cellar spider",
-        "aliases": ["spider", "cellar spider"],
-        "level": 3, "hp": 46, "dmg_min": 3, "dmg_max": 5, "xp": 303,
-        "attack": "bites", "weight_kg": 3.6,
-        "sentient": False, "anatomy": "arachnid",
-        "desc": "A 50 cm brown spider that has strung silk between hanging turnips like a shopkeeper's awning.",
-    },
-    "briar_weasel": {
-        "key": "briar weasel",
-        "short": "briar weasel",
-        "aliases": ["weasel"],
-        "level": 2, "hp": 30, "dmg_min": 2, "dmg_max": 4, "xp": 185,
-        "attack": "nips", "weight_kg": 1.4,
-        "sentient": False, "anatomy": "quadruped",
-        "desc": "A russet 40 cm weasel slipping between thorn stems, quick and entirely unrepentant.",
-    },
-}
-
-
-def _r(rid, title, desc, exits, mobs):
-    return {"id": rid, "title": title, "desc": desc, "exits": exits, "mobs": mobs}
-
-
-AREA = {
-    "id": "kobold_village",
-    "name": "Kobold Village",
-    "short": "Kobold Village",
-    "aliases": ["kobold", "kobolds", "kobold village", "village", "7"],
-    "level_band": "2-3",
-    "blurb": "Mud huts, yapping kobolds, stray curs.",
-    "entry": "kv_hedge",
-    "rooms": [
-        _r("kv_hedge", "Kobold Village Hedge",
-           "A gap in a 2 m thorn hedge opens onto a crooked cluster of "
-           "daub-and-wattle huts. A return portal glows beside the gap "
-           "(type |wportal|n to return to Gnosis).",
-           {"north": "kv_lane", "east": "kv_scrap", "south": "kv_briar",
-            "west": "kv_ditch", "up": "kv_lookout"},
-           ["stray_pup"]),
-        _r("kv_lane", "Mud-Hut Lane",
-           "Low thatched doors barely 1.2 m high line a trampled dirt "
-           "lane echoing with indignant yapping.",
-           {"south": "kv_hedge", "east": "kv_fire", "north": "kv_well", "west": "kv_hutrow"},
-           ["kobold_runt"]),
-        _r("kv_scrap", "Tin-Scrap Heap",
-           "Bent ladles, cracked pots, and scavenged nails sit sorted into "
-           "proud little piles.",
-           {"west": "kv_hedge", "north": "kv_fire", "east": "kv_midden", "south": "kv_tannery"},
-           ["goblin_scavenger"]),
-        _r("kv_fire", "Village Fire Ring",
-           "A smoky central hearth crackles beneath a crooked iron spit "
-           "where kobold runts argue over who is chief.",
-           {"west": "kv_lane", "south": "kv_scrap", "north": "kv_chief", "east": "kv_smoke"},
-           ["kobold_runt", "goblin_scavenger"]),
-        _r("kv_lookout", "Thorn Hedge Lookout",
-           "A rickety platform of lashed branches rises above the hedge. "
-           "A kobold-sized stool faces outward, and a tally of passing "
-           "adventurers is scratched into the rail. Most marks are crossed out.",
-           {"down": "kv_hedge"},
-           ["kobold_slinger"]),
-        _r("kv_briar", "Briar Patch Path",
-           "The path south of the hedge threads between waist-high briars "
-           "heavy with sour black berries. Something small rustles ahead "
-           "and stops whenever you stop.",
-           {"north": "kv_hedge", "east": "kv_tannery"},
-           ["briar_weasel"]),
-        _r("kv_ditch", "Drainage Ditch",
-           "A shallow ditch carries grey runoff around the west side of "
-           "the village. Flat stones serve as stepping places, and each "
-           "one wobbles in a slightly different way.",
-           {"east": "kv_hedge", "north": "kv_kennel"},
-           ["ditch_adder"]),
-        _r("kv_kennel", "Cur Kennel",
-           "Wicker cages and gnawed posts crowd a yard that smells of wet "
-           "dog and old stew. A sign scratched on bark reads: DO NOT FEED "
-           "THE HOUNDS, THEY ARE ALREADY FED, THEY ARE LYING.",
-           {"south": "kv_ditch", "north": "kv_hutrow"},
-           ["mangy_kennel_hound", "stray_pup"]),
-        _r("kv_hutrow", "West Hut Row",
-           "A row of squat mud huts leans together for support. Strings of "
-           "dried mushrooms hang under the eaves, and small clawed footprints "
-           "circle every doorway twice.",
-           {"east": "kv_lane", "south": "kv_kennel", "west": "kv_runt_hut", "north": "kv_chicken"},
-           ["kobold_runt", "stray_pup"]),
-        _r("kv_runt_hut", "Runt Sleeping Hut",
-           "Inside, reed mats lie in a heap around a cold clay stove. "
-           "Someone has hidden a shiny button under the largest mat and "
-           "then hidden the mat under two smaller mats.",
-           {"east": "kv_hutrow"},
-           ["kobold_runt", "thatch_bat"]),
-        _r("kv_chicken", "Chicken Yard",
-           "A fence of woven sticks surrounds bare earth and a scatter of "
-           "feathers. The chickens are gone. The feathers suggest they left "
-           "in a hurry and not by choice.",
-           {"south": "kv_hutrow", "east": "kv_well"},
-           ["briar_weasel", "kobold_trapmaker"]),
-        _r("kv_well", "Village Well",
-           "A stone well with a frayed rope stands where the lanes meet. "
-           "The bucket is missing. A note tied to the rope says the bucket "
-           "is on loan to the chief, indefinitely.",
-           {"south": "kv_lane", "west": "kv_chicken", "north": "kv_banner", "east": "kv_chief"},
-           ["kobold_runt"]),
-        _r("kv_banner", "Banner Pole Clearing",
-           "A tall pole flies a patched banner showing a kobold standing "
-           "on a much larger kobold. Wind snaps the cloth, and the painted "
-           "kobold looks smug about it.",
-           {"south": "kv_well", "east": "kv_palisade"},
-           ["kobold_slinger"]),
-        _r("kv_palisade", "North Palisade Walk",
-           "Sharpened stakes form the north wall, with a narrow walkway of "
-           "planks behind them. Gaps between the stakes look out over "
-           "bramble fields and a very distant, very unimpressed cow.",
-           {"south": "kv_chief", "west": "kv_banner"},
-           ["kobold_slinger", "kobold_trapmaker"]),
-        _r("kv_chief", "Chief's Long Hut",
-           "The largest hut in the village holds a throne built from a "
-           "broken cart seat. Three kobolds have carved their names into "
-           "the armrest, and a fourth has crossed them all out.",
-           {"south": "kv_fire", "west": "kv_well", "east": "kv_trophy", "north": "kv_palisade"},
-           ["kobold_pit_champion", "kobold_runt"]),
-        _r("kv_trophy", "Trophy Alcove",
-           "Shelves of bark display the village treasures: a bent horseshoe, "
-           "a soldier's boot with no pair, and a dented tin crown on a "
-           "cushion of moss. Guards are posted. The guards are asleep.",
-           {"west": "kv_chief", "south": "kv_smoke", "east": "kv_rope"},
-           ["kobold_pit_champion"]),
-        _r("kv_smoke", "Smokehouse",
-           "A low hut breathes grey smoke through its thatch. Strips of "
-           "something unidentifiable hang from the rafters, curing slowly "
-           "and smelling strongly of having opinions.",
-           {"west": "kv_fire", "south": "kv_midden", "north": "kv_trophy", "east": "kv_mudpit"},
-           ["kobold_bone_picker"]),
-        _r("kv_mudpit", "Wrestling Mud Pit",
-           "A ring of logs surrounds a churned pit of brown mud. Cheering "
-           "sticks and a broken drum lie around the edge, left over from "
-           "the last championship, which nobody admits losing.",
-           {"west": "kv_smoke", "north": "kv_rope"},
-           ["kobold_pit_champion", "kobold_runt"]),
-        _r("kv_rope", "Rope Bridge Over the Pit",
-           "A sagging rope bridge crosses above the mud pit, 3 m up. Every "
-           "plank is a different length, and the ropes creak in a tone "
-           "that suggests complaint rather than danger.",
-           {"south": "kv_mudpit", "west": "kv_trophy"},
-           ["kobold_slinger", "thatch_bat"]),
-        _r("kv_midden", "Village Midden",
-           "Kitchen waste, broken crockery, and fish heads pile into a "
-           "steaming mound. Flies circle in a slow, contented cloud. A "
-           "burrow mouth gapes at the base of the heap.",
-           {"west": "kv_scrap", "north": "kv_smoke", "south": "kv_bonepit", "down": "kv_burrow1"},
-           ["midden_boar", "scrap_heap_crow"]),
-        _r("kv_bonepit", "Bone Pit",
-           "A round pit holds generations of picked bones, sorted into "
-           "skulls, ribs, and everything else. A kobold tally board beside "
-           "it claims the village has eaten 4,000 rabbits. The rabbits disagree.",
-           {"north": "kv_midden", "west": "kv_tannery"},
-           ["kobold_bone_picker", "scrap_heap_crow"]),
-        _r("kv_tannery", "Hide Tanning Frames",
-           "Wooden frames stretch small hides in the sun, scraped thin and "
-           "pegged tight. The smell is memorable. A trapdoor of planks sits "
-           "half covered by a pile of bark.",
-           {"north": "kv_scrap", "west": "kv_briar", "east": "kv_bonepit", "down": "kv_rootcellar"},
-           ["goblin_scavenger"]),
-        _r("kv_burrow1", "Burrow Mouth Tunnel",
-           "The tunnel slopes down beneath the midden, its walls packed "
-           "earth braced with crooked sticks. Roots dangle from the ceiling "
-           "and brush your hair like curious fingers.",
-           {"up": "kv_midden", "north": "kv_burrow2"},
-           ["burrow_grub"]),
-        _r("kv_burrow2", "Burrow Junction",
-           "The tunnel widens where three passages meet. Claw marks score "
-           "the walls at kobold height, and a painted arrow points in every "
-           "direction at once.",
-           {"south": "kv_burrow1", "east": "kv_larder", "down": "kv_den"},
-           ["kobold_trapmaker", "burrow_grub"]),
-        _r("kv_larder", "Underground Larder",
-           "Shelves dug into the earth hold clay jars of pickled roots, "
-           "dried fish, and one jar labelled DO NOT OPEN in three languages. "
-           "The lid is slightly ajar.",
-           {"west": "kv_burrow2", "south": "kv_rootcellar"},
-           ["kobold_bone_picker", "root_cellar_spider"]),
-        _r("kv_rootcellar", "Root Cellar",
-           "Sacks of turnips and knotted roots fill a cool, earthy chamber "
-           "under the tannery. A ladder of pegs climbs to a trapdoor above, "
-           "and cobwebs hang between the sacks like old curtains.",
-           {"north": "kv_larder", "up": "kv_tannery"},
-           ["root_cellar_spider"]),
-        _r("kv_den", "Hex Drummer's Den",
-           "A round chamber lit by a single tallow candle. Painted skulls "
-           "ring the walls, and a drum of stretched hide sits in the middle "
-           "beside a bowl of ash and a very small throne.",
-           {"up": "kv_burrow2", "east": "kv_collapsed"},
-           ["kobold_hex_drummer"]),
-        _r("kv_collapsed", "Collapsed Burrow End",
-           "The passage ends in a fall of earth and snapped roots. Someone "
-           "has dug a small alcove into the collapse and filled it with "
-           "stolen spoons, arranged by shininess.",
-           {"west": "kv_den"},
-           ["burrow_grub"]),
-    ],
-}
+MOBS = {'kobold_runt': {'key': 'kobold runt',
+                 'short': 'kobold runt',
+                 'aliases': ['kobold', 'runt'],
+                 'level': 2,
+                 'hp': 38,
+                 'dmg_min': 2,
+                 'dmg_max': 5,
+                 'xp': 185,
+                 'attack': 'jabs',
+                 'weight_kg': 24.0,
+                 'sentient': True,
+                 'anatomy': 'humanoid',
+                 'desc': 'A yapping 1.0 m kobold waving a sharpened roasting skewer '
+                         'with nervous bravado.'},
+ 'goblin_scavenger': {'key': 'goblin scavenger',
+                      'short': 'goblin scavenger',
+                      'aliases': ['goblin', 'scavenger'],
+                      'level': 2,
+                      'hp': 42,
+                      'dmg_min': 2,
+                      'dmg_max': 5,
+                      'xp': 185,
+                      'attack': 'slashes',
+                      'weight_kg': 32.0,
+                      'sentient': True,
+                      'anatomy': 'humanoid',
+                      'desc': 'A hunched goblin wearing a dented saucepan as a helmet '
+                              'and looting kobold scraps.'},
+ 'stray_pup': {'key': 'village cur',
+               'short': 'village cur',
+               'aliases': ['cur', 'pup', 'dog'],
+               'level': 2,
+               'hp': 34,
+               'dmg_min': 2,
+               'dmg_max': 4,
+               'xp': 185,
+               'attack': 'bites',
+               'weight_kg': 9.0,
+               'sentient': False,
+               'anatomy': 'quadruped',
+               'desc': 'A scruffy village mutt guarding a pile of gnawed bones outside '
+                       'the mud huts.'},
+ 'kobold_slinger': {'key': 'kobold slinger',
+                    'short': 'kobold slinger',
+                    'aliases': ['kobold', 'slinger'],
+                    'level': 2,
+                    'hp': 36,
+                    'dmg_min': 2,
+                    'dmg_max': 5,
+                    'xp': 185,
+                    'attack': 'pelts',
+                    'weight_kg': 22.0,
+                    'sentient': True,
+                    'anatomy': 'humanoid',
+                    'desc': 'A wiry 1.0 m kobold spinning a leather sling loaded with '
+                            'river pebbles it calls ammunition.'},
+ 'kobold_trapmaker': {'key': 'kobold trapmaker',
+                      'short': 'kobold trapmaker',
+                      'aliases': ['kobold', 'trapmaker', 'trapper'],
+                      'level': 3,
+                      'hp': 46,
+                      'dmg_min': 3,
+                      'dmg_max': 6,
+                      'xp': 303,
+                      'attack': 'snaps a trap at',
+                      'weight_kg': 27.0,
+                      'sentient': True,
+                      'anatomy': 'humanoid',
+                      'desc': 'A squinting kobold hung with snares, bent nails, and '
+                              'one trap that has clearly caught its own tail.'},
+ 'kobold_hex_drummer': {'key': 'kobold hex drummer',
+                        'short': 'hex drummer',
+                        'aliases': ['kobold', 'drummer', 'hexer'],
+                        'level': 3,
+                        'hp': 44,
+                        'dmg_min': 3,
+                        'dmg_max': 5,
+                        'xp': 303,
+                        'attack': 'drums a curse at',
+                        'weight_kg': 25.0,
+                        'sentient': True,
+                        'anatomy': 'humanoid',
+                        'desc': 'A kobold in a feathered gourd mask beating a hollow '
+                                'log drum and muttering small, spiteful hexes.'},
+ 'kobold_pit_champion': {'key': 'kobold pit champion',
+                         'short': 'pit champion',
+                         'aliases': ['kobold', 'champion', 'pit champion'],
+                         'level': 3,
+                         'hp': 56,
+                         'dmg_min': 3,
+                         'dmg_max': 6,
+                         'xp': 303,
+                         'attack': 'clubs',
+                         'weight_kg': 34.0,
+                         'sentient': True,
+                         'anatomy': 'humanoid',
+                         'desc': 'A broad 1.2 m kobold with a club of knotted root and '
+                                 'a belt of trophies, mostly spoons.'},
+ 'kobold_bone_picker': {'key': 'kobold bone picker',
+                        'short': 'bone picker',
+                        'aliases': ['kobold', 'picker', 'bone picker'],
+                        'level': 2,
+                        'hp': 35,
+                        'dmg_min': 2,
+                        'dmg_max': 4,
+                        'xp': 185,
+                        'attack': 'whacks',
+                        'weight_kg': 21.0,
+                        'sentient': True,
+                        'anatomy': 'humanoid',
+                        'desc': 'A muddy kobold sorting bones by size and hissing at '
+                                'anyone who touches the good ones.'},
+ 'mangy_kennel_hound': {'key': 'mangy kennel hound',
+                        'short': 'kennel hound',
+                        'aliases': ['hound', 'dog', 'kennel hound'],
+                        'level': 3,
+                        'hp': 48,
+                        'dmg_min': 3,
+                        'dmg_max': 5,
+                        'xp': 303,
+                        'attack': 'savages',
+                        'weight_kg': 28.0,
+                        'sentient': False,
+                        'anatomy': 'quadruped',
+                        'desc': 'A lean 70 cm hound with patchy fur and a rope collar, '
+                                'loyal to whoever last fed it.'},
+ 'thatch_bat': {'key': 'thatch bat',
+                'short': 'thatch bat',
+                'aliases': ['bat'],
+                'level': 2,
+                'hp': 30,
+                'dmg_min': 2,
+                'dmg_max': 4,
+                'xp': 185,
+                'attack': 'swoops at',
+                'weight_kg': 0.9,
+                'sentient': False,
+                'anatomy': 'avian',
+                'desc': 'A dusty 35 cm bat that roosts upside down in the hut thatch '
+                        'and resents being looked at.'},
+ 'midden_boar': {'key': 'midden boar',
+                 'short': 'midden boar',
+                 'aliases': ['boar', 'pig'],
+                 'level': 3,
+                 'hp': 54,
+                 'dmg_min': 3,
+                 'dmg_max': 6,
+                 'xp': 303,
+                 'attack': 'gores',
+                 'weight_kg': 95.0,
+                 'sentient': False,
+                 'anatomy': 'quadruped',
+                 'desc': 'A bristled 1.4 m boar rooting through kitchen scraps with '
+                         'the confidence of a village elder.'},
+ 'scrap_heap_crow': {'key': 'scrap heap crow',
+                     'short': 'scrap crow',
+                     'aliases': ['crow', 'scrap crow'],
+                     'level': 2,
+                     'hp': 28,
+                     'dmg_min': 2,
+                     'dmg_max': 4,
+                     'xp': 185,
+                     'attack': 'pecks',
+                     'weight_kg': 1.1,
+                     'sentient': False,
+                     'anatomy': 'avian',
+                     'desc': 'A glossy crow with a bent nail in its beak, convinced '
+                             'the nail is treasure.'},
+ 'ditch_adder': {'key': 'ditch adder',
+                 'short': 'ditch adder',
+                 'aliases': ['adder', 'snake'],
+                 'level': 2,
+                 'hp': 32,
+                 'dmg_min': 2,
+                 'dmg_max': 5,
+                 'xp': 185,
+                 'attack': 'strikes',
+                 'weight_kg': 1.8,
+                 'sentient': False,
+                 'anatomy': 'serpent',
+                 'desc': 'A 1.1 m brown adder coiled in the drainage ditch, zigzag '
+                         'stripe dark with mud.'},
+ 'burrow_grub': {'key': 'giant burrow grub',
+                 'short': 'burrow grub',
+                 'aliases': ['grub'],
+                 'level': 2,
+                 'hp': 40,
+                 'dmg_min': 2,
+                 'dmg_max': 4,
+                 'xp': 185,
+                 'attack': 'gnaws',
+                 'weight_kg': 12.0,
+                 'sentient': False,
+                 'anatomy': 'serpent',
+                 'desc': 'A pale 80 cm grub as thick as a forearm, chewing roots and '
+                         'drooling with enthusiasm.'},
+ 'root_cellar_spider': {'key': 'root cellar spider',
+                        'short': 'cellar spider',
+                        'aliases': ['spider', 'cellar spider'],
+                        'level': 3,
+                        'hp': 46,
+                        'dmg_min': 3,
+                        'dmg_max': 5,
+                        'xp': 303,
+                        'attack': 'bites',
+                        'weight_kg': 3.6,
+                        'sentient': False,
+                        'anatomy': 'arachnid',
+                        'desc': 'A 50 cm brown spider that has strung silk between '
+                                "hanging turnips like a shopkeeper's awning."},
+ 'briar_weasel': {'key': 'briar weasel',
+                  'short': 'briar weasel',
+                  'aliases': ['weasel'],
+                  'level': 2,
+                  'hp': 30,
+                  'dmg_min': 2,
+                  'dmg_max': 4,
+                  'xp': 185,
+                  'attack': 'nips',
+                  'weight_kg': 1.4,
+                  'sentient': False,
+                  'anatomy': 'quadruped',
+                  'desc': 'A russet 40 cm weasel slipping between thorn stems, quick '
+                          'and entirely unrepentant.'}}

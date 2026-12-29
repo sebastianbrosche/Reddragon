@@ -77,3 +77,7 @@ DEFAULT_CHANNELS = [
 # The server process re-imports settings on every reload, so each reload rolls a new line.
 from server.conf.realm_back_lines import pick as _realm_back_pick
 SERVER_RESTART_MSG = _realm_back_pick()
+
+# Sebastian 29 Dec 2026: wait for the SQLite write lock instead of erroring
+# mid-combat when a background world build writes at the same time.
+DATABASES["default"].setdefault("OPTIONS", {})["timeout"] = 30

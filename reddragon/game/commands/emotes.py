@@ -153,6 +153,47 @@ def _join_prep(prep, target):
     return (prep + " " + target) if prep else target
 
 
+DOG_LOVE_VERBS = ("pet", "pat", "stroke", "scratch", "hug", "cuddle", "snuggle", "tickle", "ruffle")
+
+DOG_PET_LINES = (
+    '{d} wags its tail and licks your hand.',
+    '{d} thumps its tail on the ground and licks your fingers.',
+    '{d} leans into your hand and wags so hard its whole back end wiggles.',
+    '{d} licks your hand, then your sleeve, then your hand again.',
+    '{d} rolls onto its back and demands belly rubs.',
+    '{d} wags its tail and gives your palm a sloppy lick.',
+    '{d} closes its eyes and leans against your leg, tail going.',
+    '{d} licks your hand. It tastes faintly of corpse. Yours or its, unclear.',
+    '{d} wags its tail like you just invented food.',
+    '{d} gives a happy little whine and licks your hand.',
+    '{d} sneezes with joy and licks your wrist.',
+    '{d} wags its tail and nudges your hand for more.',
+    '{d} licks your hand and looks at you like you hung the moon.',
+    '{d} does a full body wag and licks your knuckles.',
+    '{d} pants happily and licks your hand twice for good measure.',
+    '{d} presses its head into your palm, tail wagging.',
+    '{d} licks your hand. Then it licks the air, just in case.',
+    '{d} wags so hard it nearly falls over, then licks your hand.',
+    '{d} licks your hand and sighs contentedly.',
+    '{d} wags its tail and grins the way only dogs can.',
+    '{d} licks your hand and immediately forgives you for everything.',
+)
+
+
+def _dog_reacts(caller, target):
+    try:
+        from world.dog_companion import is_companion, _dog_name
+    except Exception:
+        return
+    if not is_companion(target):
+        return
+    import random
+    from evennia.utils import delay
+    name = _dog_name(target)
+    name = name[:1].upper() + name[1:]
+    delay(0.3, caller.msg, random.choice(DOG_PET_LINES).format(d=name))
+
+
 def _soul(text):
     """Prefix a soul emote line with '*' (once)."""
     if text is None:
@@ -175,13 +216,13 @@ def _hi(caller, rest):
             caller.msg("There is no %s here." % " ".join(words))
             return True
     caller_line = "*You wave Hi!"
-    others_line = "*%s waves Hi!" % actor
+    others_line = "%s waves Hi!" % actor
     target_line = None
     if target is not None and target != caller:
         tname = target.key
         caller_line += " to %s" % tname
         others_line += " to %s" % tname
-        target_line = "*%s waves Hi! to you." % actor
+        target_line = "%s waves Hi! to you." % actor
     elif target == caller:
         caller_line += " to yourself"
         others_line += " to themselves"
@@ -224,10 +265,10 @@ def try_emote(caller, raw_string):
     verb3 = third_person(name)
 
     def emit(self_msg, others_msg, target=None, target_msg=None):
-        # Islands of Myth soul emotes start with a leading asterisk.
-        caller.msg(_soul(self_msg))
-        others_msg = _soul(others_msg)
-        target_msg = _soul(target_msg) if target_msg else target_msg
+        # Sebastian 29 Dec: no asterisk in the same room; * is only for emotes at a distance.
+        caller.msg(self_msg)
+        if target is not None and verb1 in DOG_LOVE_VERBS:
+            _dog_reacts(caller, target)
         location = caller.location
         if not location:
             return

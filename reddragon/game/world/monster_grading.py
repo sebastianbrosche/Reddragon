@@ -345,8 +345,14 @@ MARTIAL_GUILDS = {
 def graded_martial_range(char, low: int, high: int) -> Tuple[int, int]:
     """Scale martial guild swings from Level 6 to match the graded monster HP."""
     lvl = max(1, int(char.db.level or 1))
-    if lvl < 6:
+    # Sebastian 29 Dec: the HP-based scaling below made Level 6+ martial swings
+    # hit for 38% of a monster's HP (a Level 7 Paladin hit for 22 to 31).
+    # Player swings now keep their normal range, clamped to the level hit cap.
+    cap = monster_hit_cap(lvl)
+    if cap is None:
         return low, high
+    high = min(high, cap)
+    return min(low, high), high
     guild = str(char.db.char_class or "Adventurer")
     if guild not in MARTIAL_GUILDS:
         return low, high

@@ -127,15 +127,16 @@ class TestSoulEmotes(EvenniaCommandTest):
             try_emote(self.char1, "hi %s" % self.char2.key)
         finally:
             self.char2.msg = orig
-        self.assertIn("*%s waves Hi! to you." % self.char1.key, msgs)
+        self.assertIn("%s waves Hi! to you." % self.char1.key, msgs)
 
-    def test_smile_has_asterisk(self):
+    def test_smile_has_no_asterisk(self):
         msgs, orig = _capture(self.char1)
         try:
             self.assertTrue(try_emote(self.char1, "smile"))
         finally:
             self.char1.msg = orig
-        self.assertTrue(msgs and msgs[0].startswith("*"), msgs)
+        # Same-room emotes have no asterisk (Sebastian 29 Dec).
+        self.assertTrue(msgs and not msgs[0].startswith("*"), msgs)
 
     def test_missing_target_has_no_asterisk(self):
         msgs, orig = _capture(self.char1)

@@ -2133,9 +2133,19 @@ def monster_died(char, target, keep_engaged=False, swallowed=False):
     cur_level = int(char.db.level)
     need = xp_to_next(cur_level)
     import time as _t
-    _nag = char.db.lvl_nag or (0, 0)
-    if int(char.db.xp) >= need and (_nag[0] != cur_level or _t.time() - _nag[1] >= 600):
-        char.db.lvl_nag = (cur_level, _t.time())
+    # Sebastian 29 Dec: once when ready (Levels 1 to 5 only), then every 20 kills.
+    _ready = int(char.db.xp) >= need
+    if _ready:
+        if char.db.lvl_nag_level != cur_level:
+            char.db.lvl_nag_level = cur_level
+            char.db.lvl_nag_kills = 0
+            _show = cur_level <= 5
+        else:
+            char.db.lvl_nag_kills = int(char.db.lvl_nag_kills or 0) + 1
+            _show = char.db.lvl_nag_kills % 20 == 0
+    else:
+        _show = False
+    if _show:
         char.msg(
             "|gYou have enough experience (%d / %d) to reach Level %d! "
             "Visit Achman east of the Adventurers' Guild Entrance and type: |wadvance|n"

@@ -58,6 +58,9 @@ def _join_guild_action(caller, name):
             caller.msg(reason)
             return
         caller.db.freestanding_guild = target
+        levels = dict(caller.db.freestanding_levels or {})
+        levels.setdefault(target, 1)
+        caller.db.freestanding_levels = levels
         caller.msg(
             "|gYou are inscribed on the rolls of the %s (Freestanding Guild).|n\n"
             "Type |wskills|n to see your new abilities and |wtrain <ability>|n to practise them."
@@ -615,6 +618,9 @@ def _special_strike(caller, target, skill, mult, crit_chance, opening):
         int(target.db.max_hp or 1),
         s,
         crit,
+        target=target,
+        attacker=caller,
+        defender=target,
     )
     if skill == "backstab":
         caller.msg("You slip behind %s and drive your strike home!" % target.tier_name())
@@ -712,7 +718,13 @@ class CmdUse(Command):
                 pres = monster_grading.area_physical_resist(foe)
                 dmg = max(1, int(round(random.randint(low, high) * power * spike * (1.0 - pres))))
                 foe.db.hp = int(foe.db.hp or 0) - dmg
-                caller.msg("[%2d] Your %s hits %s." % (dmg, key, foe.tier_name()))
+                display = combat.settings(caller)
+                if display.get("blocks", True):
+                    prefix = combat._prefix(dmg, int(foe.db.max_hp or 1), {"number": True, "percent": False, "blocks": True},
+                                            attacker=caller, defender=foe)
+                    caller.msg("%sYour %s hits %s." % (prefix, key, foe.tier_name()))
+                else:
+                    caller.msg("[%2d] Your %s hits %s." % (dmg, key, foe.tier_name()))
                 if int(foe.db.hp) <= 0:
                     combat.monster_died(caller, foe, keep_engaged=True)
                 elif not (caller.ndb.combat_target is foe and combat.in_combat(caller)):

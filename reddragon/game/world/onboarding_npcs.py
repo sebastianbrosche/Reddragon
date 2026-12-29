@@ -5,7 +5,9 @@ in the Newbie Guild Entrance (29 Dec 2026).
 
 
 def is_travel_master(obj):
-    return bool(getattr(obj.db, "travelers_master_newbie", False))
+    if bool(getattr(obj.db, "travelers_master_newbie", False)):
+        return True
+    return getattr(obj.db, "guild_master_for", None) == "Travelers' Guild"
 
 
 def is_healer(obj):
@@ -13,34 +15,9 @@ def is_healer(obj):
 
 
 def travel_master_text(char):
-    from world import freestanding_guilds as FG
-    from world import prestige as P
+    from world import traveler_guild
 
-    P.ensure(char)
-    current = P.char_class(char)
-    fg = P.freestanding_guild(char)
-    ok, reason = FG.can_join(
-        "Travelers' Guild",
-        None if current == "Adventurer" else current,
-        alpha_level=int(getattr(char.db, "level", 1) or 1),
-        current_freestanding=fg,
-    )
-    lines = [
-        'Corin Vale says: "The Travelers walk every road.',
-        'We pitch campfires that heal a whole party,',
-        'forage, cook and read the trail."',
-        "The Travelers' Guild is a freestanding guild.",
-        "It sits beside your main guild.",
-    ]
-    if fg == "Travelers' Guild":
-        lines.append("You already walk with the Travelers.")
-    elif ok:
-        lines.append("Join with: join travelers")
-    else:
-        lines.append(reason)
-        lines.append("Come back when you qualify.")
-    lines.append("Guided walking while away is coming later.")
-    return "\n".join(lines)
+    return traveler_guild.master_text(char)
 
 
 def healer_text(char):

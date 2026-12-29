@@ -63,6 +63,7 @@ from commands.bloodmancer import bloodmancer_commands
 from commands.hexing import hexing_commands
 from commands.puzzles_kol import puzzle_commands
 from commands.campfire import campfire_commands
+from commands.traveler_guild import traveler_guild_commands
 from commands.gnosis import gnosis_commands
 from commands.newbie_quests import newbie_quest_commands
 from commands.onboarding import onboarding_commands
@@ -167,6 +168,8 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in gnosis_commands():
             self.add(cmd)
         for cmd in newbie_quest_commands():
+            self.add(cmd)
+        for cmd in traveler_guild_commands():
             self.add(cmd)
         for cmd in onboarding_commands():
             self.add(cmd)

@@ -347,6 +347,9 @@ def _damage_line(char, target, amount, spell):
     if s.get("percent", True):
         pct = " (%d%%)" % int(round(100.0 * amount / max(1, int(target.db.max_hp or 1))))
     num = ("[%2d] " % amount) if s.get("number", True) else ""
+    if s.get("blocks", True):
+        prefix = combat._prefix(amount, int(target.db.max_hp or 1), s, attacker=char, defender=target)
+        return "%sYou hit %s with your %s." % (prefix, target.tier_name(), spell)
     return "%sYou hit %s with your %s.%s" % (num, target.tier_name(), spell, pct)
 
 
@@ -559,6 +562,15 @@ def cast(char, args):
         char.msg("The spell '%s' does not exist." % " ".join(words))
         return
     spec = SPELLS[key]
+    if key == "arcane light" and not prestige.knows(char, key):
+        try:
+            from world import traveler_guild
+
+            if traveler_guild.knows_skill(char, "light"):
+                char.msg(traveler_guild.wrap(traveler_guild.do_light(char)))
+                return
+        except Exception:
+            pass
     if not prestige.knows(char, key):
         cls = prestige.char_class(char)
         char.msg("As %s %s you do not know %s. Type spells to see the spells you know." % (

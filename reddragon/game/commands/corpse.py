@@ -123,6 +123,17 @@ class CmdEatCorpse(Command):
         else:
             target_text = raw or "corpse"
 
+        if raw and low not in ("corpse", "body"):
+            try:
+                from world import traveler_guild
+
+                eaten = traveler_guild.eat_traveler_item(caller, raw)
+            except Exception:
+                eaten = None
+            if eaten:
+                caller.msg(traveler_guild.wrap(eaten))
+                return
+
         corpse = _find_corpse(caller, target_text)
         if corpse is None:
             # Check if player tried to eat a carried consumable item.

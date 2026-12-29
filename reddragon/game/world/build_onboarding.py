@@ -282,7 +282,7 @@ def ensure_travel_master_and_healer():
         "pale by a thousand roads. A rolled map sticks out of his pack, and his "
         "boots have outlived several owners. He knows every road out of Illium "
         "and most of the shortcuts. Type talk corin to hear about the guild, "
-        "or join travelers to sign on once you are ready.",
+        "or join travelers to sign on. Anyone may join at any level.",
         ["corin", "vale", "master corin", "travelers master", "travel master",
          "traveler master", "wayfarer master", "travelers' guild master"],
         travelers_master_newbie=True,
@@ -381,7 +381,17 @@ def build_onboarding():
     from world.reincarnation_portal import ensure_room as ensure_reincarnation_portal
 
     stats["reincarnation_portal"] = bool(ensure_reincarnation_portal())
+
     master, healer = ensure_travel_master_and_healer()
+
+    try:
+        from world import traveler_guild
+
+        traveler_guild.ensure_guild_master()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     stats["travel_master"] = bool(master)
     stats["healer"] = bool(healer)
     stats["lodestone"] = stock_lodestone()

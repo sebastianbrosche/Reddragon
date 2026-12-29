@@ -502,6 +502,15 @@ def ensure_playground():
     ensure_guild_entrance_signpost()
     ensure_achman_room()
     masters = ensure_guild_masters_hall()
+    # Guild halls are rebuilt above, so seat the Travelers' master after that.
+    try:
+        from world import traveler_guild
+
+        traveler_guild.ensure_guild_master()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     cleaned_cs = cleanup_central_square()
     removed_floor = remove_loose_floor_weapons()
     try:

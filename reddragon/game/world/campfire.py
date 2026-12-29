@@ -81,8 +81,19 @@ def has_campfire(room):
     """True if room contains a crackling campfire."""
     if room is None:
         return False
-    for obj in getattr(room, "contents", []) or []:
+    import time
+
+    for obj in list(getattr(room, "contents", []) or []):
         if getattr(obj.db, "is_campfire", False) or obj.tags.has(CAMPFIRE_TAG, category="holm_id"):
+            until = getattr(obj.db, "traveler_fire_until", None)
+            if until and time.time() >= float(until):
+                try:
+                    if obj.location:
+                        obj.location.msg_contents("The campfire burns down to grey ash.")
+                    obj.delete()
+                except Exception:
+                    pass
+                continue
             return True
     return False
 

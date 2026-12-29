@@ -84,8 +84,9 @@ DEFAULT_COMBAT_SETTINGS = {
     "defend": True,
     "tank": True,
     "percent": True,
-    "blocks": False,
-    "reporter": False,
+    "blocks": True,
+    "reporter": True,
+    "iom_display_version": 1,
     "number": True,
     "silent": False,
     "silent_generic": False,
@@ -130,6 +131,15 @@ def settings(char):
     s = dict(DEFAULT_COMBAT_SETTINGS)
     raw = dict(char.db.combat_settings or {})
     s.update(raw)
+    if raw.get("iom_display_version") != 1:
+        # Enable the new displays once for everyone, preserving later choices.
+        s["blocks"] = True
+        s["report"] = True
+        s["reporter"] = True
+        s["iom_display_version"] = 1
+        char.db.combat_settings = dict(s)
+    else:
+        s["reporter"] = bool(s.get("report", True))
     rc = getattr(char.db, "report_crit", None)
     s["crit_report"] = True if rc is None else bool(rc)
     return s
@@ -146,17 +156,44 @@ def format_combat_status(char):
     return "\n".join(lines)
 
 
-def _condition_block(obj):
-    if obj is None or not hasattr(obj, "db"):
-        return "|g#|n"
-    hp = int(getattr(obj.db, "hp", 1) or 0)
-    mx = max(1, int(getattr(obj.db, "max_hp", 1) or 1))
-    ratio = hp / float(mx)
-    if ratio >= 0.75:
-        return "|g#|n"
-    if ratio >= 0.40:
-        return "|y#|n"
-    return "|r#|n"
+CONDITION_COLORS = {
+    "in excellent shape": "|g",
+    "in good shape": "|g",
+    "suffering from minor cuts and bruises": "|b",
+    "somewhat hurt": "|y",
+    "not in good shape": "|y",
+    "in bad shape": "|m",
+    "in very bad shape": "|r",
+    "in awful shape": "|r",
+}
+
+CONDITION_REPORTS = {
+    "in excellent shape": "is in excellent condition",
+    "in good shape": "is in good condition",
+    "suffering from minor cuts and bruises": "has some minor cuts and bruises",
+    "somewhat hurt": "is somewhat hurt",
+    "not in good shape": "is not in good shape",
+    "in bad shape": "is in bad shape",
+    "in very bad shape": "is in very bad shape",
+    "in awful shape": "is in awful condition",
+}
+
+
+def _combat_condition(obj):
+    from world import player_stats
+
+    hp = max(0, int(getattr(obj.db, "hp", 0) or 0))
+    mx = int(getattr(obj.db, "max_hp", 0) or 0)
+    pct = (100.0 * hp / mx) if mx > 0 else 100.0
+    condition = player_stats.health_condition_for_pct(pct)
+    return condition, CONDITION_COLORS[condition]
+
+
+def _condition_block(obj, letter="A", restore=""):
+    color = "|g"
+    if obj is not None and hasattr(obj, "db"):
+        _, color = _combat_condition(obj)
+    return "%s%s|n%s" % (color, letter, restore)
 
 
 def endgame_multi_attack_profile(target):
@@ -415,16 +452,19 @@ def crit_report_enabled(s):
     return True
 
 
-def _prefix(amount, target_max, s, crit=False, base_color="", attacker=None, defender=None):
+def _prefix(amount, target_max, s, crit=False, base_color="", attacker=None, defender=None, own_hit=True):
     parts = []
-    if s.get("blocks", False):
-        parts.append("[%s%s%s]" % (_condition_block(attacker), _condition_block(defender), base_color))
     if s.get("number", True):
         if crit:
             # Crit damage number in cyan so it pops; never yellow or red.
             parts.append("[|c%2d|n%s]" % (amount, base_color))
         else:
             parts.append("[%2d]" % amount)
+    if own_hit and s.get("blocks", True):
+        parts.append("%s/%s" % (
+            _condition_block(attacker, "A", base_color),
+            _condition_block(defender, "D", base_color),
+        ))
     if s.get("percent", True):
         pct = int(round(100.0 * amount / max(1, target_max)))
         parts.append("(%3d%%)" % pct)
@@ -450,7 +490,10 @@ def _hit_line(attacker_name, defender_name, verb, part, amount, target_max, s, c
         base = ""
     from world import combat_prose
 
-    pref = _prefix(amount, target_max, s, crit=crit, base_color=base, attacker=attacker, defender=defender)
+    if defender is None:
+        defender = target
+    pref = _prefix(amount, target_max, s, crit=crit, base_color=base, attacker=attacker, defender=defender,
+                   own_hit=(attacker_name == "You"))
     dmg = int(amount or 0)
     max_cols = 72 if (dmg >= 7 or crit or called_shot) else 36
     short_amorph = dmg < 7 and not crit and not called_shot
@@ -1336,7 +1379,7 @@ def _player_attacks(char, target, s, room_out=None):
         hits += 1
         line = _hit_line(
             "You", short_name, verb, part, dmg, int(target.db.max_hp), s, crit,
-            target=target, called_shot=called_shot,
+            target=target, called_shot=called_shot, attacker=char, defender=target,
         )
         if not crit and dmg in (1, 2):
             roll = random.random()
@@ -1577,29 +1620,46 @@ DYING_WARNINGS = (
 
 
 def combat_report_line(char, foes):
-    """Short status line: your HP and each opponent's condition in words."""
-    from world import player_stats, combat_prose
+    """Resources and one condition line per combatant after each round."""
+    from world import spells, combat_prose
 
+    # Display current values; only initialize resources that are missing.
+    for key in ("sp", "ep"):
+        if getattr(char.db, "max_" + key) is None or getattr(char.db, key) is None:
+            maximum = getattr(char.db, "max_" + key)
+            if maximum is None:
+                maximum = (spells.max_sp_for_level(int(char.db.level or 1)) if key == "sp" else 60)
+                setattr(char.db, "max_" + key, int(maximum))
+            if getattr(char.db, key) is None:
+                setattr(char.db, key, int(maximum))
     hp = max(0, int(char.db.hp or 0))
-    parts = ["You: |g%d/%d HP|n." % (hp, int(char.db.max_hp or 0))]
-    conditions = []
+    resources = []
+    for label, key in (("HP", "hp"), ("SP", "sp"), ("EP", "ep")):
+        current = max(0, int(getattr(char.db, key) or 0))
+        maximum = max(0, int(getattr(char.db, "max_" + key) or 0))
+        # Evennia uses doubled pipes for a literal pipe.
+        resources.append("%s: %d||%d" % (label, current, maximum))
+    lines = [" ".join(resources)]
+
+    def add(obj, name):
+        condition, color = _combat_condition(obj)
+        name = str(name).replace("|", "")
+        name = name[:1].upper() + name[1:]
+        phrase = CONDITION_REPORTS[condition]
+        lines.append("[%s]: %s%s.|n" % (name, color, phrase))
+
+    add(char, char.key)
+    seen = {getattr(char, "pk", None)}
     for m in foes or []:
         if m is None or getattr(m, "pk", None) is None or int(getattr(m.db, "hp", 0) or 0) <= 0:
             continue
-        mx = max(1, int(getattr(m.db, "max_hp", 1) or 1))
-        phrase = player_stats.health_condition_for_pct(int(m.db.hp) * 100.0 / mx)
-        if phrase.startswith("in "):
-            phrase = phrase[3:]
-        if phrase.startswith("suffering from "):
-            phrase = phrase[len("suffering from "):]
-        name = str(combat_prose.short_combat_name(m))
-        name = name[:1].upper() + name[1:]
-        conditions.append("%s: %s" % (name, phrase))
-    if conditions:
-        parts.append(", ".join(conditions) + ".")
+        if m.pk in seen:
+            continue
+        seen.add(m.pk)
+        add(m, combat_prose.short_combat_name(m))
     if hp > 0 and _hp_pct(char) < 40:
-        parts.append(random.choice(HEAL_NUDGES))
-    return " ".join(parts)
+        lines.append(random.choice(HEAL_NUDGES))
+    return "\n".join(lines)
 
 
 def _combat_round(char):
@@ -1698,17 +1758,6 @@ def _combat_round(char):
             logger.log_trace()
     if 0 < _hp_pct(char) < 10 and int(char.db.hp or 0) > 0:
         out.append(random.choice(DYING_WARNINGS))
-    if s.get("reporter", False) and not s.get("report", True) and not dead:
-        try:
-            from world import player_stats
-
-            out.append("You: %s | %s: %s" % (
-                player_stats.health_phrase(char, "You"),
-                short_name.capitalize(),
-                player_stats.health_phrase(target, "It"),
-            ))
-        except Exception:
-            pass
     if out:
         char.msg("\n".join(out))
     if room_lines and char.location:
@@ -2172,6 +2221,12 @@ def _regen_one(obj, now):
 
         if campfire.has_campfire(getattr(obj, "location", None)):
             amount += int(campfire.campfire_heal_amount())
+            try:
+                from world import traveler_guild
+
+                amount += int(traveler_guild.camp_lore_bonus(obj.location))
+            except Exception:
+                pass
     except Exception:
         pass
     obj.db.hp = min(mx, hp + amount)

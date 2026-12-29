@@ -126,6 +126,12 @@ class CmdAdvance(Command):
         P.ensure(caller)
         arg = self.args.strip().lower()
 
+        if arg in ("travelers", "traveller", "travellers", "traveler", "travelers guild", "travellers guild"):
+            from world import traveler_guild
+
+            caller.msg(traveler_guild.wrap(traveler_guild.advance_travelers(caller)))
+            return
+
         wants_guild = arg in ("guild", "order", "rank", "class") or (
             arg == "" and PG.is_in_guild_masters_hall(caller) and P.char_class(caller) != "Adventurer"
         )
@@ -220,7 +226,18 @@ class CmdAdvance(Command):
 
         cur_guild = P.char_class(caller)
         level = int(caller.db.level or 1)
+        loc = caller.location
+        if loc is not None and (loc.key or "") == "Travelers' Guild":
+            from world import traveler_guild
+
+            caller.msg(traveler_guild.wrap(traveler_guild.advance_travelers(caller)))
+            return
         if cur_guild == "Adventurer":
+            from world import traveler_guild
+
+            if traveler_guild.is_member(caller):
+                caller.msg(traveler_guild.wrap(traveler_guild.advance_travelers(caller)))
+                return
             caller.msg("Join a guild first with: join guild")
             return
 

@@ -1,0 +1,647 @@
+"""
+Travelers' Guild as a standalone guild (29 Dec 2026).
+
+Sebastian: the guild master must be reachable from the portal southwest of
+warp (warp -> Adventurers' Guild Entrance, sw -> Portal Room, travelers ->
+Travelers' Guild). Anyone may join at any level, beside their main guild.
+Every Travelers' Guild skill and spell works and gains from use.
+
+Skills and spells (offline Islands of Myth archives and HOLM bible):
+  light           spell, a mote of light that lasts a while
+  find firewood   scavenge dry wood for a campfire (IoM 'scavenge wood')
+  campfire        build a campfire; its healing adds to normal regen
+  forage          find wild food outdoors
+  herb gathering  find one of four healing herbs outdoors
+  cook            cook foraged food over a campfire
+  trail rations   pack a meal into rations that keep
+  track           read tracks of creatures that passed here
+  camp lore       passive, campfires burn longer and heal more
+  forced march    push on, recovering energy
+  weather endurance passive, shrug off harsh weather
+  haggle          passive, better shop prices
+  autowalk        guild level 10 reward (world.traveler_autowalk)
+"""
+
+import random
+import time
+
+from evennia.utils.create import create_object
+
+GUILD = "Travelers' Guild"
+MASTER_KEY = "Master Corin Vale, Travelers' Guild Master"
+HALL_KEY = "Travelers' Guild"
+
+SKILL_LEVELS = {
+    "light": 1,
+    "find firewood": 1,
+    "campfire": 1,
+    "forage": 1,
+    "herb gathering": 2,
+    "cook": 3,
+    "trail rations": 4,
+    "track": 5,
+    "camp lore": 6,
+    "forced march": 7,
+    "weather endurance": 8,
+    "haggle": 9,
+}
+
+SKILL_ORDER = list(SKILL_LEVELS)
+
+ALIASES = {
+    "scavenge wood": "find firewood",
+    "scavenge": "find firewood",
+    "gather wood": "find firewood",
+    "firewood": "find firewood",
+    "find wood": "find firewood",
+    "build campfire": "campfire",
+    "fire building": "campfire",
+    "make camp": "campfire",
+    "gather herbs": "herb gathering",
+    "herbs": "herb gathering",
+    "rations": "trail rations",
+    "tracking": "track",
+}
+
+LIGHT_COST = 3
+FIRE_SECONDS = 600
+FIRE_TAG = "traveler_campfire"
+
+HERBS = {
+    "silverleaf": ("a silverleaf sprig", "hp", 12),
+    "bitterroot": ("a bitterroot", "sp", 10),
+    "sunmoss": ("a tuft of sunmoss", "hp", 8),
+    "feverfew": ("a feverfew bloom", "sp", 6),
+}
+
+FOODS = {
+    "berries": ("a handful of wild berries", 5, 2),
+    "mushrooms": ("a clutch of mushrooms", 4, 5),
+    "roots": ("a bundle of edible roots", 6, 1),
+    "fish": ("a fresh fish", 7, 2),
+    "game": ("a dressed hare", 9, 2),
+}
+
+COOKED = {
+    "berries": "berry mash",
+    "mushrooms": "pan mushrooms",
+    "roots": "ash-roasted roots",
+    "fish": "salt-grilled fish",
+    "game": "spit-roast game",
+}
+
+INDOOR_WORDS = (
+    "guild", "shop", "store", "hall", "bank", "entrance", "shrine", "inn",
+    "tavern", "smith", "armorer", "armourer", "apothecary", "jeweler",
+    "pawnshop", "auction", "museum", "cathedral", "portal room", "level room",
+    "plaque", "cellar", "chamber", "crypt", "vault", "tower",
+)
+
+
+def wrap(text, width=38):
+    """Wrap each line to the phone width, keeping existing breaks."""
+    import textwrap
+
+    out = []
+    for line in str(text).split("\n"):
+        if len(line) <= width:
+            out.append(line)
+        else:
+            out.extend(textwrap.wrap(line, width=width, break_long_words=False) or [""])
+    return "\n".join(out)
+
+
+# ------------------------------------------------------------ membership
+
+
+def is_member(char):
+    try:
+        from world import guild_menu as GM
+
+        return bool(GM.member_of(char, GUILD))
+    except Exception:
+        return getattr(char.db, "freestanding_guild", None) == GUILD
+
+
+def guild_level(char):
+    try:
+        from world import guild_menu as GM
+
+        return int(GM.guild_level_of(char, GUILD) or 0)
+    except Exception:
+        return 0
+
+
+def canon(name):
+    text = " ".join((name or "").strip().lower().replace("_", " ").split())
+    if text in SKILL_LEVELS:
+        return text
+    return ALIASES.get(text)
+
+
+def knows_skill(char, skill):
+    skill = canon(skill) or skill
+    if not is_member(char):
+        return False
+    return guild_level(char) >= SKILL_LEVELS.get(skill, 99)
+
+
+def mastery(char, skill):
+    try:
+        from world import prestige as P
+
+        return int(P.mastery(char, canon(skill) or skill))
+    except Exception:
+        return 0
+
+
+def practice(char, skill):
+    try:
+        from world import prestige as P
+
+        P.practice(char, canon(skill) or skill)
+    except Exception:
+        pass
+
+
+def need_skill(char, skill):
+    """Return an error line if the character cannot use the skill, else None."""
+    skill = canon(skill) or skill
+    if not is_member(char):
+        return ("Only members of the Travelers' Guild\n"
+                "know %s. Join with: join travelers\n"
+                "(warp, sw, travelers)" % skill)
+    lvl = SKILL_LEVELS.get(skill, 1)
+    if guild_level(char) < lvl:
+        return "%s opens at Travelers' guild level %d." % (skill, lvl)
+    return None
+
+
+# ------------------------------------------------------------ rooms
+
+
+def is_outdoors(room):
+    if room is None:
+        return False
+    if getattr(room.db, "indoors", False):
+        return False
+    if getattr(room.db, "guild_hall_for", None):
+        return False
+    try:
+        from world import environment
+
+        if environment.is_dark_cave(room):
+            return False
+    except Exception:
+        pass
+    enc = str(getattr(room.db, "enclosure", "") or "").lower()
+    if enc == "open":
+        return True
+    if enc in ("confined", "tunnel", "enclosed", "hall", "covered", "cavernous", "low"):
+        return False
+    key = (room.key or "").lower()
+    if any(w in key for w in INDOOR_WORDS):
+        return False
+    if getattr(room.db, "illium_id", None):
+        return True
+    if getattr(room.db, "is_underwater", False):
+        return False
+    return True
+
+
+def _is_fire(obj):
+    if not (getattr(obj.db, "is_campfire", False)):
+        return False
+    exp = getattr(obj.db, "traveler_fire_until", None)
+    if exp and time.time() >= float(exp):
+        try:
+            obj.delete()
+        except Exception:
+            pass
+        return False
+    return True
+
+
+def fire_here(room):
+    if room is None:
+        return None
+    for obj in list(room.contents):
+        if obj.destination is None and _is_fire(obj):
+            return obj
+    return None
+
+
+# ------------------------------------------------------------ items
+
+
+def _make_item(char, key, **attrs):
+    item = create_object("typeclasses.items.GameItem", key=key, location=char)
+    for k, v in attrs.items():
+        item.attributes.add(k, v)
+    item.locks.add("get:all()")
+    return item
+
+
+def _carried(char, pred):
+    return [o for o in char.contents if o.destination is None and pred(o)]
+
+
+def firewood_count(char):
+    return len(_carried(char, lambda o: getattr(o.db, "traveler_firewood", False)))
+
+
+def _chance(char, skill, base):
+    return min(0.95, base + 0.35 * mastery(char, skill) / 100.0)
+
+
+# ------------------------------------------------------------ skills
+
+
+def do_light(char):
+    err = need_skill(char, "light")
+    if err:
+        return err
+    sp = int(char.db.sp or 0)
+    if sp < LIGHT_COST:
+        return "You need %d SP to cast light." % LIGHT_COST
+    char.db.sp = sp - LIGHT_COST
+    m = mastery(char, "light")
+    secs = 600 + int(1200 * m / 100.0)
+    char.attributes.add("arcane_light_until", time.time() + secs)
+    practice(char, "light")
+    if char.location:
+        char.location.msg_contents("A warm mote of light gathers above %s." % char.key, exclude=[char])
+    return ("You cup your hands and whisper, and a\n"
+            "warm mote of light settles above you.\n"
+            "It lasts about %d minutes. (%d SP)" % (secs // 60, LIGHT_COST))
+
+
+def do_find_firewood(char):
+    err = need_skill(char, "find firewood")
+    if err:
+        return err
+    if not is_outdoors(char.location):
+        return "You need to be outside to find firewood."
+    if firewood_count(char) >= 10:
+        return "Your arms are full of firewood already."
+    practice(char, "find firewood")
+    if random.random() > _chance(char, "find firewood", 0.7):
+        return "You poke about but find no dry wood here."
+    n = 1 + (1 if random.random() < mastery(char, "find firewood") / 150.0 else 0)
+    for _ in range(n):
+        item = _make_item(char, "a bundle of firewood", traveler_firewood=True)
+        item.aliases.add("firewood")
+        item.aliases.add("wood")
+        item.db.desc = "Dry sticks and split branches, ready for a campfire."
+    return "You find some firewood." if n == 1 else "You find some firewood (%d bundles)." % n
+
+
+def do_campfire(char):
+    err = need_skill(char, "campfire")
+    if err:
+        return err
+    room = char.location
+    if fire_here(room):
+        return "A campfire already crackles here."
+    if not is_outdoors(room):
+        return "A campfire needs open sky. Go outside."
+    wood = _carried(char, lambda o: getattr(o.db, "traveler_firewood", False))
+    if not wood:
+        return "You need firewood. Try: find firewood"
+    wood[0].delete()
+    lore = mastery(char, "camp lore") if knows_skill(char, "camp lore") else 0
+    m = mastery(char, "campfire")
+    secs = int(FIRE_SECONDS * (1 + 0.5 * m / 100.0 + 0.5 * lore / 100.0))
+    fire = create_object("typeclasses.objects.Object", key="a crackling campfire", location=room)
+    fire.db.is_campfire = True
+    fire.db.traveler_fire_until = time.time() + secs
+    fire.db.traveler_fire_owner = char.key
+    fire.db.traveler_fire_lore = lore
+    fire.locks.add("get:false()")
+    fire.aliases.add("campfire")
+    fire.aliases.add("fire")
+    fire.db.desc = ("A neat ring of stones holds a steady fire.\n"
+                    "Resting here heals faster than normal.")
+    practice(char, "campfire")
+    if lore:
+        practice(char, "camp lore")
+    room.msg_contents("%s lays stones, stacks wood and lights a campfire." % char.key, exclude=[char])
+    return ("You lay stones, stack the wood and\n"
+            "strike a spark. A campfire crackles.\n"
+            "It burns for about %d minutes." % max(1, secs // 60))
+
+
+def do_forage(char):
+    err = need_skill(char, "forage")
+    if err:
+        return err
+    if not is_outdoors(char.location):
+        return "You need to be outside to forage."
+    practice(char, "forage")
+    if random.random() > _chance(char, "forage", 0.65):
+        return "You forage about but find nothing edible."
+    kind = random.choice(list(FOODS))
+    name, hp, sp = FOODS[kind]
+    item = _make_item(char, name, traveler_food=kind, food_hp=hp, food_sp=sp)
+    item.aliases.add(kind)
+    item.db.desc = "Raw food from the wild. Better cooked over a campfire."
+    return "You forage and find %s." % name
+
+
+def do_herb_gathering(char):
+    err = need_skill(char, "herb gathering")
+    if err:
+        return err
+    if not is_outdoors(char.location):
+        return "You need to be outside to gather herbs."
+    practice(char, "herb gathering")
+    if random.random() > _chance(char, "herb gathering", 0.6):
+        return "You search around but fail to find any useful herb."
+    kind = random.choice(list(HERBS))
+    name, stat, amount = HERBS[kind]
+    item = _make_item(char, name, traveler_herb=kind, herb_stat=stat, herb_amount=amount)
+    item.aliases.add(kind)
+    item.aliases.add("herb")
+    item.db.desc = "A healing herb. Eat it to restore %s." % ("hit points" if stat == "hp" else "spell points")
+    return "You spend some time examining the floor and finally pick up %s." % name
+
+
+def _raw_food(char, query):
+    q = (query or "").strip().lower()
+    foods = _carried(char, lambda o: getattr(o.db, "traveler_food", None) and not getattr(o.db, "traveler_cooked", False))
+    if not q:
+        return foods[0] if foods else None
+    for o in foods:
+        if q in (o.key or "").lower() or q == o.db.traveler_food or any(q == a.lower() for a in o.aliases.all()):
+            return o
+    return None
+
+
+def do_cook(char, query=""):
+    err = need_skill(char, "cook")
+    if err:
+        return err
+    if not fire_here(char.location):
+        return "You need a campfire to cook."
+    item = _raw_food(char, query)
+    if item is None:
+        return "You have nothing raw to cook. Try: forage"
+    kind = item.db.traveler_food
+    m = mastery(char, "cook")
+    meal = COOKED.get(kind, "camp meal")
+    hp = int(round(int(item.db.food_hp or 4) * (2.0 + m / 100.0)))
+    sp = int(round(int(item.db.food_sp or 2) * (2.0 + m / 100.0)))
+    item.key = "a plate of %s" % meal
+    item.db.traveler_cooked = True
+    item.db.food_hp = hp
+    item.db.food_sp = sp
+    item.db.desc = "A hot meal. Eat it to recover %d HP and %d SP." % (hp, sp)
+    item.aliases.add(meal)
+    practice(char, "cook")
+    return "You cook %s over the campfire." % item.key
+
+
+def do_trail_rations(char):
+    err = need_skill(char, "trail rations")
+    if err:
+        return err
+    meals = _carried(char, lambda o: getattr(o.db, "traveler_cooked", False) and not getattr(o.db, "traveler_rations", False))
+    if not meals:
+        return "Cook a meal first, then pack it."
+    meal = meals[0]
+    m = mastery(char, "trail rations")
+    portions = 2 + (1 if m >= 50 else 0)
+    meal.key = "trail rations"
+    meal.db.traveler_rations = True
+    meal.db.ration_portions = portions
+    meal.db.food_hp = max(1, int(round(int(meal.db.food_hp or 4) * 0.7)))
+    meal.db.food_sp = max(0, int(round(int(meal.db.food_sp or 0) * 0.7)))
+    meal.aliases.add("rations")
+    meal.db.desc = "Dried rations that keep for days. %d portions left." % portions
+    practice(char, "trail rations")
+    return "You pack the meal into trail rations (%d portions)." % portions
+
+
+def do_track(char, query=""):
+    err = need_skill(char, "track")
+    if err:
+        return err
+    room = char.location
+    practice(char, "track")
+    found = []
+    for ex in (room.exits if room else []):
+        dest = ex.destination
+        if dest is None:
+            continue
+        names = [o.key for o in dest.contents if getattr(o.db, "is_monster", False)]
+        if names:
+            found.append((ex.key, names))
+    here = [o.key for o in (room.contents if room else []) if getattr(o.db, "is_monster", False)]
+    lines = []
+    if here:
+        lines.append("Tracks circle here: %s." % ", ".join(sorted(set(here))[:3]))
+    for direction, names in found[:5]:
+        lines.append("%s: tracks of %s" % (direction, ", ".join(sorted(set(names))[:2])))
+    if not lines:
+        return "You study the ground but find no fresh tracks."
+    return "\n".join(lines)
+
+
+def do_forced_march(char):
+    err = need_skill(char, "forced march")
+    if err:
+        return err
+    until = float(getattr(char.db, "forced_march_until", 0) or 0)
+    if time.time() < until:
+        return "You are already marching hard. Rest a moment."
+    m = mastery(char, "forced march")
+    gained = 0
+    if char.db.max_ep is not None and char.db.ep is not None:
+        mx = int(char.db.max_ep)
+        gain = int(round(mx * (0.15 + 0.15 * m / 100.0)))
+        before = int(char.db.ep)
+        char.db.ep = min(mx, before + gain)
+        gained = int(char.db.ep) - before
+    char.db.forced_march_until = time.time() + 300
+    practice(char, "forced march")
+    if gained:
+        return "You settle into a forced march and recover %d energy." % gained
+    return "You settle into a forced march. Your legs remember the road."
+
+
+def do_weather(char):
+    err = need_skill(char, "weather endurance")
+    if err:
+        return err
+    m = mastery(char, "weather endurance")
+    return ("Weather endurance is passive.\n"
+            "You shrug off harsh weather.\n"
+            "Mastery: %d%%." % m)
+
+
+def do_camp_lore(char):
+    err = need_skill(char, "camp lore")
+    if err:
+        return err
+    return ("Camp lore is passive.\n"
+            "Your campfires burn longer and heal more.\n"
+            "Mastery: %d%%." % mastery(char, "camp lore"))
+
+
+def eat_traveler_item(char, query):
+    """Eat a carried herb, food or ration. Returns message or None if not ours."""
+    q = (query or "").strip().lower()
+    if not q:
+        return None
+    for o in list(char.contents):
+        if o.destination is not None:
+            continue
+        names = [(o.key or "").lower()] + [a.lower() for a in o.aliases.all()]
+        if not any(q == n or q in n for n in names):
+            continue
+        if getattr(o.db, "traveler_herb", None):
+            stat = o.db.herb_stat
+            amount = int(o.db.herb_amount or 5)
+            name = o.key
+            if stat == "hp":
+                mx = int(char.db.max_hp or 1)
+                char.db.hp = min(mx, int(char.db.hp or 0) + amount)
+                msg = "You eat %s and recover %d HP." % (name, amount)
+            else:
+                mx = int(char.db.max_sp or 0)
+                char.db.sp = min(mx, int(char.db.sp or 0) + amount)
+                msg = "You eat %s and recover %d SP." % (name, amount)
+            o.delete()
+            return msg
+        if getattr(o.db, "traveler_food", None):
+            hp = int(o.db.food_hp or 3)
+            sp = int(o.db.food_sp or 0)
+            name = o.key
+            char.db.hp = min(int(char.db.max_hp or 1), int(char.db.hp or 0) + hp)
+            if char.db.max_sp is not None:
+                char.db.sp = min(int(char.db.max_sp), int(char.db.sp or 0) + sp)
+            if getattr(o.db, "traveler_rations", False):
+                left = int(o.db.ration_portions or 1) - 1
+                if left > 0:
+                    o.db.ration_portions = left
+                    o.db.desc = "Dried rations that keep for days. %d portions left." % left
+                else:
+                    o.delete()
+            else:
+                o.delete()
+            return "You eat %s: +%d HP, +%d SP." % (name, hp, sp)
+    return None
+
+
+def camp_lore_bonus(room):
+    """Extra HP per regen tick from the camp lore of the fire's builder."""
+    fire = fire_here(room)
+    if fire is None:
+        return 0
+    lore = int(getattr(fire.db, "traveler_fire_lore", 0) or 0)
+    return int(round(4 * lore / 100.0))
+
+
+# ------------------------------------------------------------ guild hall and master
+
+
+def hall():
+    from evennia.objects.models import ObjectDB
+
+    return ObjectDB.objects.filter(db_key__iexact=HALL_KEY, db_location__isnull=True).first()
+
+
+def ensure_guild_master():
+    """Put Master Corin Vale in the Travelers' Guild hall and remove duplicates."""
+    from evennia.objects.models import ObjectDB
+
+    room = hall()
+    if room is None:
+        return None
+    masters = [o for o in ObjectDB.objects.filter(db_key__icontains="Travelers' Guild Master") if o.destination is None]
+    corin = None
+    for o in masters:
+        if "Corin" in (o.key or ""):
+            corin = o
+            break
+    if corin is None:
+        corin = create_object("typeclasses.cityfolk.CityNPC", key=MASTER_KEY, location=room)
+    if corin.location != room:
+        corin.location = room
+    corin.key = MASTER_KEY
+    corin.db.guild_master_for = GUILD
+    corin.db.travelers_master_newbie = True
+    corin.tags.add("guild_master", category="playground_npc")
+    for a in ("corin", "vale", "master corin", "travelers master", "traveler master",
+              "travellers master", "guild master", "master", "wayfarer master"):
+        corin.aliases.add(a)
+    corin.db.desc = (
+        "Master Corin Vale of the Travelers' Guild leans on a walking staff worn "
+        "pale by a thousand roads. A rolled map sticks out of his pack, and his "
+        "boots have outlived several owners. Anyone may join the Travelers, at "
+        "any level, beside their own guild. Type talk corin, or join travelers."
+    )
+    for o in masters:
+        if o.id != corin.id:
+            o.delete()
+    room.db.guild_hall_for = GUILD
+    return corin
+
+
+def master_text(char):
+    from world import guild_menu as GM
+
+    lines = [
+        'Corin Vale says: "The Travelers walk',
+        'every road. Light, firewood,',
+        'campfires, herbs and a hot meal.',
+        'Anyone may join, at any level,',
+        'and keep their own guild."',
+    ]
+    if is_member(char):
+        gl = guild_level(char)
+        lines.append("You walk with the Travelers (GL %d)." % gl)
+        lines.append("List skills: list skills")
+        if gl < 10:
+            lines.append("Advance here: advance travelers")
+        else:
+            lines.append("Guild level 10: autowalk <area>")
+    else:
+        lines.append("Join with: join travelers")
+    lines.append("Skills:")
+    for s in SKILL_ORDER:
+        lines.append("  GL%-2d %s" % (SKILL_LEVELS[s], s))
+    lines.append("  GL10 autowalk")
+    return wrap("\n".join(lines))
+
+
+def advance_travelers(char):
+    from world import guild_menu as GM
+    from world import playground as PG
+
+    if not is_member(char):
+        return "You are not a Traveler. Join with: join travelers"
+    loc = char.location
+    in_hall = bool(loc) and ((loc.key or "") == HALL_KEY or GM.in_guild_halls(char))
+    if not in_hall:
+        return "Advance with the Travelers in their hall:\nwarp, sw, travelers"
+    gl = guild_level(char)
+    if gl >= 10:
+        return "You are already Travelers' guild level 10.\nReward: autowalk <area>"
+    nxt = gl + 1
+    if int(char.db.level or 1) < nxt:
+        return "Reach Character Level %d before\nTravelers' guild level %d." % (nxt, nxt)
+    need = PG.guild_xp_to_next(gl)
+    xp = int(char.db.xp or 0)
+    if xp < need:
+        return ("Travelers' guild level %d costs %d XP.\n"
+                "You have %d XP (need %d more)." % (nxt, need, xp, need - xp))
+    char.db.xp = xp - need
+    GM.set_guild_level(char, GUILD, nxt)
+    fresh = [s for s in SKILL_ORDER if SKILL_LEVELS[s] == nxt]
+    lines = ["You rise to Travelers' guild level %d." % nxt, "Spent %d XP." % need]
+    if fresh:
+        lines.append("New: %s" % ", ".join(fresh))
+    if nxt == 10:
+        lines.append("Reward: autowalk <area>")
+    return "\n".join(lines)

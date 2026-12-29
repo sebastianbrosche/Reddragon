@@ -141,26 +141,26 @@ FREESTANDING_GUILDS = {
         "compatible_orders": "any",
         "compatible_guilds": list(ANY_ALPHA),
         "requirements": {
-            "min_alpha_guild_level": 20,
+            "min_alpha_guild_level": 0,
             "alpha_guilds": list(ANY_ALPHA),
-            "text": "20 levels in any Alpha Order guild (as in Islands of Myth).",
+            "text": "None. Anyone may join at any level, beside their own guild.",
         },
         "max_levels": 10,
         "skills": [
-            "campfire", "haggle", "scavenge wood", "forage", "herb gathering", "cook",
-            "trail rations", "track", "weather endurance",
+            "light", "find firewood", "campfire", "forage", "herb gathering", "cook",
+            "trail rations", "track", "camp lore", "forced march", "weather endurance", "haggle",
         ],
         "tree": [
-            {"tier": 1, "name": "Traveler", "prereq": "20 levels in any Alpha Order guild",
-             "grants": ["campfire", "scavenge wood", "forage", "haggle"]},
+            {"tier": 1, "name": "Traveler", "prereq": "None. Anyone may join at any level.",
+             "grants": ["light", "find firewood", "campfire", "forage"]},
             {"tier": 2, "name": "Field Cook", "prereq": "3 levels in Travelers' Guild",
              "grants": ["cook", "herb gathering"]},
-            {"tier": 2, "name": "Trail Reader", "prereq": "3 levels in Travelers' Guild",
-             "grants": ["track"]},
-            {"tier": 2, "name": "Storm Walker", "prereq": "3 levels in Travelers' Guild",
-             "grants": ["weather endurance", "trail rations"]},
+            {"tier": 2, "name": "Trail Reader", "prereq": "5 levels in Travelers' Guild",
+             "grants": ["track", "trail rations"]},
+            {"tier": 2, "name": "Storm Walker", "prereq": "7 levels in Travelers' Guild",
+             "grants": ["forced march", "weather endurance", "camp lore"]},
             {"tier": 3, "name": "Master Traveler", "prereq": "10 levels in Travelers' Guild",
-             "grants": ["campfire", "trail rations"]},
+             "grants": ["autowalk"]},
         ],
     },
     "Navigators' Guild": {
@@ -310,30 +310,40 @@ FREESTANDING_ABILITIES = {
     "campfire": _skill(
         "Lay stones, stack gathered wood, and light a soothing campfire. Everyone in your party resting nearby recovers hit points and spell points faster while it burns. Use: campfire.",
         {"guild": "Travelers' Guild", "level": 1}, aliases=["pitch campfire", "light campfire", "make camp"]),
-    "scavenge wood": _skill(
-        "Gather dry driftwood and fallen branches for a campfire. Use: scavenge wood.",
-        {"guild": "Travelers' Guild", "level": 1}, aliases=["gather wood", "firewood"]),
+    "find firewood": _skill(
+        "Gather dry driftwood and fallen branches for a campfire. Use: find firewood.",
+        {"guild": "Travelers' Guild", "level": 1}, aliases=["scavenge wood", "gather wood", "firewood", "find wood"]),
+    "light": _spell(
+        "A warm mote of light that follows you and brightens dark places. Use: light.",
+        {"guild": "Travelers' Guild", "level": 1}, cost=3, style="light", chant="lux viae",
+        flourish="A warm mote of light settles above you."),
+    "camp lore": _skill(
+        "Know how to lay a fire that burns longer and warms better. Passive.",
+        {"guild": "Travelers' Guild", "level": 6}, style="passive"),
+    "forced march": _skill(
+        "Settle into a steady march and recover energy on the road. Use: forced march.",
+        {"guild": "Travelers' Guild", "level": 7}),
     "forage": _skill(
         "Search the outdoors for roots, berries, mushrooms, and small game that can be cooked into a meal. Use: forage.",
         {"guild": "Travelers' Guild", "level": 1}, aliases=["hunt food"]),
     "haggle": _skill(
         "Bargain with shopkeepers for better prices. Haggle works on its own whenever you buy or sell: higher Haggle lowers what you pay and raises what shops pay you, together with your Charisma and Reputation. Trading now and then raises Haggle slowly up to 50 percent. Train it higher at the guild, up to 100 percent. Passive.",
-        {"guild": "Travelers' Guild", "level": 1}, style="passive", aliases=["bargain", "negotiate", "haggling"]),
+        {"guild": "Travelers' Guild", "level": 9}, style="passive", aliases=["bargain", "negotiate", "haggling"]),
     "herb gathering": _skill(
         "Find one of the healing herbs of the holms outdoors. Each herb treats a different hurt when brewed or eaten. Use: herb gathering.",
-        {"guild": "Travelers' Guild", "level": 3}, aliases=["gather herbs", "herbs"]),
+        {"guild": "Travelers' Guild", "level": 2}, aliases=["gather herbs", "herbs"]),
     "cook": _skill(
         "Cook foraged food over a campfire into a hot meal that restores more than raw food and keeps the party warm. Use: cook <ingredient>.",
         {"guild": "Travelers' Guild", "level": 3}, aliases=["cook meal", "field cook"]),
     "trail rations": _skill(
         "Pack cooked food into dried trail rations that keep for days and can be eaten on the move. Use: trail rations.",
-        {"guild": "Travelers' Guild", "level": 3}, aliases=["rations", "pack rations"]),
+        {"guild": "Travelers' Guild", "level": 4}, aliases=["rations", "pack rations"]),
     "track": _skill(
         "Follow prints, broken stems, and blood trails left by creatures or fleeing quarry, including a crowned Nemesis on the run. Use: track [target].",
-        {"guild": "Travelers' Guild", "level": 3}, aliases=["tracking", "follow tracks"]),
+        {"guild": "Travelers' Guild", "level": 5}, aliases=["tracking", "follow tracks"]),
     "weather endurance": _skill(
         "Harden yourself to cold rain, sea wind, and heat, reducing the fatigue and movement penalties of harsh weather. Use: weather endurance.",
-        {"guild": "Travelers' Guild", "level": 3}, style="passive", aliases=["endure weather"]),
+        {"guild": "Travelers' Guild", "level": 8}, style="passive", aliases=["endure weather"]),
 
     # ------------------------------------------------ Navigators' Guild
     "call beacon": _spell(
@@ -465,6 +475,15 @@ def can_join(guild_name, alpha_guild, alpha_level=0, current_freestanding=None):
     spec = FREESTANDING_GUILDS[g]
     if not spec["freestanding"]:
         return True, "The %s is a full guild under %s. Join it as your main guild." % (g, spec["order"])
+    if g == "Travelers' Guild":
+        # Standalone guild: anyone may join at any level, beside their main guild.
+        if current_freestanding:
+            cur = resolve_freestanding_guild(current_freestanding)
+            if cur == g:
+                return False, "You already walk with the Travelers' Guild."
+            if cur:
+                return False, "You already study with the %s. Leave it before joining the Travelers' Guild." % cur
+        return True, "You may join the Travelers' Guild."
     alpha = _canon_alpha(alpha_guild)
     if not alpha or alpha == "Adventurer":
         return False, "Join an Alpha Order guild before studying with the %s." % g

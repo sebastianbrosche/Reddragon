@@ -139,6 +139,11 @@ def ability_kind(key):
 # Guilds with pinned unlock levels (levels as they were before flurry and
 # whirlwind were added, 29 Dec 2026).
 GUILD_LEVEL_OVERRIDES = {
+    "Travelers' Guild": {
+        "light": 1, "find firewood": 1, "campfire": 1, "forage": 1,
+        "herb gathering": 2, "cook": 3, "trail rations": 4, "track": 5,
+        "camp lore": 6, "forced march": 7, "weather endurance": 8, "haggle": 9,
+    },
     "Nightblade": {
         "attack": 1, "dodge": 2, "backstab": 4, "shadowstep": 5,
         "flurry": 6, "venom coat": 7, "honed eye": 8, "throat strike": 10,

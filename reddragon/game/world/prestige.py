@@ -646,6 +646,14 @@ def is_use_trained(char, key):
     spec = SKILLS.get(key) or {}
     if spec.get("origin") in ("quest", "item", "unique"):
         return True
+    # Travelers' Guild skills gain from use like alpha guild skills.
+    try:
+        from world import traveler_guild as TG
+
+        if key in TG.SKILL_LEVELS and TG.is_member(char):
+            return True
+    except Exception:
+        pass
     return False
 
 

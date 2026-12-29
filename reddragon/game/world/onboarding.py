@@ -70,7 +70,7 @@ PLACES = (
       "mirrored portal", "soft glow", "small room bathed in a soft glow"),
      "Small Room Bathed in a Soft Glow", ("onboarding", "reincarnation_portal_room")),
     (("travelers", "travellers", "travelers guild", "travellers guild", "travelers' guild", "corin"),
-     "the Travelers' Guild master in the Newbie Guild Entrance", ("key", "Newbie Guild Entrance")),
+     "Master Corin Vale in the Travelers' Guild (warp, sw, travelers)", ("key", "Travelers' Guild")),
     (("healer", "scars", "scar", "aldith", "scar healer"), "Sister Aldith, Scar Healer, in the Newbie Guild Entrance", ("key", "Newbie Guild Entrance")),
     (("general", "general store", "store", "lodestone"), "Illium General Store", ("tag", "landmark_gen", "illium_id")),
     (("apothecary", "potions", "potion"), "Illium Apothecary", ("tag", "landmark_ap", "illium_id")),

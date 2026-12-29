@@ -14,392 +14,247 @@ AREA = {'id': 'strawberry_fields',
  'entry': 'sf_path',
  'rooms': [{'id': 'sf_orchard',
             'title': 'Old Plum Orchard',
-            'desc': 'Gnarled plum trees stand in uneven\n'
-                    'rows among the outer berry plots,\n'
-                    'their fallen fruit buzzing with wasps.',
-            'exits': {'south': 'sf_ditch',
-                      'east': 'sf_trellis',
-                      'southeast': 'sf_greenhouse'},
+            'desc': 'Gnarled plum trees stand in uneven rows among the outer berry plots, their '
+                    'fallen fruit buzzing with wasps.',
+            'exits': {'south': 'sf_ditch', 'east': 'sf_trellis', 'southeast': 'sf_greenhouse'},
             'mobs': ['orchard_wasp', 'plum_weevil']},
            {'id': 'sf_trellis',
             'title': 'Bean Trellis',
-            'desc': 'Tall poles strung with twine hold\n'
-                    'climbing beans beside the orchard,\n'
-                    'their leaves rustling with hidden\n'
-                    'insects.',
-            'exits': {'south': 'sf_greenhouse',
-                      'east': 'sf_hill',
-                      'west': 'sf_orchard',
-                      'southeast': 'sf_mint',
-                      'southwest': 'sf_ditch'},
+            'desc': 'Tall poles strung with twine hold climbing beans beside the orchard, their '
+                    'leaves rustling with hidden insects.',
+            'exits': {'east': 'sf_hill', 'west': 'sf_orchard'},
             'mobs': ['plum_weevil', 'berry_weevil']},
            {'id': 'sf_hill',
             'title': 'Picnic Hill',
-            'desc': 'A grassy hill overlooks the whole\n'
-                    'farm, scattered with old picnic\n'
-                    'blankets and forgotten jam jars. A\n'
-                    'broad oak grows on top.',
+            'desc': 'A grassy hill overlooks the whole farm, scattered with old picnic blankets '
+                    'and forgotten jam jars. A broad oak grows on top. Paths wander between the '
+                    'plots, bend around the pond and the barn, and vanish behind the hedges, and '
+                    'the berry rows follow them in lazy curves.',
             'exits': {'south': 'sf_mint',
                       'east': 'sf_oak',
                       'west': 'sf_trellis',
-                      'southeast': 'sf_beehives',
-                      'southwest': 'sf_greenhouse'},
+                      'southeast': 'sf_beehives'},
             'mobs': ['field_rabbit']},
            {'id': 'sf_oak',
             'title': 'Climbing Oak Branches',
-            'desc': 'Thick oak branches make a natural seat\n'
-                    '5 m above the hill. From here the\n'
-                    'berry rows look like stripes on a red\n'
-                    'quilt.',
-            'exits': {'south': 'sf_beehives',
-                      'east': 'sf_hollow',
-                      'west': 'sf_hill',
-                      'southeast': 'sf_rows',
-                      'southwest': 'sf_mint'},
+            'desc': 'Thick oak branches make a natural seat 5 m above the hill. From here the '
+                    'berry rows look like stripes on a red quilt.',
+            'exits': {'east': 'sf_hollow', 'west': 'sf_hill'},
             'mobs': ['field_crow']},
            {'id': 'sf_hollow',
             'title': 'Wild Strawberry Hollow',
-            'desc': 'Tiny wild strawberries hide under\n'
-                    'leaves in a shaded hollow, sweeter\n'
-                    'than any of the farmed fruit.',
-            'exits': {'south': 'sf_rows', 'west': 'sf_oak', 'southwest': 'sf_beehives'},
+            'desc': 'Tiny wild strawberries hide under leaves in a shaded hollow, sweeter than any '
+                    'of the farmed fruit.',
+            'exits': {'south': 'sf_rows', 'west': 'sf_oak'},
             'mobs': ['field_vole', 'garden_snake']},
            {'id': 'sf_ditch',
             'title': 'Irrigation Ditch',
-            'desc': 'A shallow ditch carries water along\n'
-                    'the field edge, crossed by a single\n'
-                    'plank slick with mud.',
-            'exits': {'north': 'sf_orchard',
-                      'south': 'sf_pond',
-                      'east': 'sf_greenhouse',
-                      'northeast': 'sf_trellis',
-                      'southeast': 'sf_barn'},
+            'desc': 'A shallow ditch carries water along the field edge, crossed by a single plank '
+                    'slick with mud.',
+            'exits': {'north': 'sf_orchard', 'south': 'sf_pond', 'southeast': 'sf_barn'},
             'mobs': ['pond_frog', 'garden_snail_sf']},
            {'id': 'sf_greenhouse',
             'title': 'Glass Greenhouse',
-            'desc': 'Warm, damp air fills a glass\n'
-                    'greenhouse where mint and strawberries\n'
-                    'grow side by side in clay pots.',
-            'exits': {'north': 'sf_trellis',
-                      'south': 'sf_barn',
-                      'east': 'sf_mint',
-                      'west': 'sf_ditch',
-                      'northeast': 'sf_hill',
-                      'northwest': 'sf_orchard',
-                      'southeast': 'sf_kitchen',
-                      'southwest': 'sf_pond'},
+            'desc': 'Warm, damp air fills a glass greenhouse where mint and strawberries grow side '
+                    'by side in clay pots.',
+            'exits': {'east': 'sf_mint', 'northwest': 'sf_orchard'},
             'mobs': ['berry_weevil', 'garden_snake']},
            {'id': 'sf_mint',
             'title': 'Mint Garden',
-            'desc': 'Spearmint and peppermint grow in wild\n'
-                    'green beds, and every step releases a\n'
+            'desc': 'Spearmint and peppermint grow in wild green beds, and every step releases a '
                     'cool, sharp scent.',
             'exits': {'north': 'sf_hill',
                       'south': 'sf_kitchen',
-                      'east': 'sf_beehives',
                       'west': 'sf_greenhouse',
-                      'northeast': 'sf_oak',
-                      'northwest': 'sf_trellis',
-                      'southeast': 'sf_loft',
                       'southwest': 'sf_barn'},
             'mobs': ['garden_snail_sf', 'bumblebee']},
            {'id': 'sf_beehives',
             'title': 'Straw Bee Skeps',
-            'desc': 'Domed straw hives sit on a wooden\n'
-                    'bench among the berry beds. The air\n'
-                    'hums, and the smell of honey mixes\n'
-                    'with ripe berries.',
-            'exits': {'north': 'sf_oak',
-                      'south': 'sf_loft',
-                      'east': 'sf_rows',
-                      'west': 'sf_mint',
-                      'northeast': 'sf_hollow',
-                      'northwest': 'sf_hill',
-                      'southeast': 'sf_netting',
-                      'southwest': 'sf_kitchen'},
+            'desc': 'Domed straw hives sit on a wooden bench among the berry beds. The air hums, '
+                    'and the smell of honey mixes with ripe berries.',
+            'exits': {'east': 'sf_rows', 'northwest': 'sf_hill', 'north': 'sf_jam_shrine'},
             'mobs': ['bumblebee', 'orchard_wasp']},
            {'id': 'sf_rows',
             'title': 'Long Berry Rows',
-            'desc': 'Straight rows of strawberry plants\n'
-                    'fill the field, each plant heavy with\n'
-                    'fruit under a net meant to stop birds.\n'
-                    'The largest berries, near a battered\n'
-                    'fence post, have grown suspiciously\n'
-                    'large and appear to be wearing a\n'
-                    'scarf.',
+            'desc': 'Straight rows of strawberry plants fill the field, each plant heavy with '
+                    'fruit under a net meant to stop birds. The largest berries, near a battered '
+                    'fence post, have grown suspiciously large and appear to be wearing a scarf.',
             'exits': {'north': 'sf_hollow',
                       'south': 'sf_netting',
                       'west': 'sf_beehives',
-                      'northwest': 'sf_oak',
                       'southwest': 'sf_loft'},
             'mobs': ['orchard_wasp', 'field_vole']},
            {'id': 'sf_pond',
             'title': 'Duck Pond',
-            'desc': 'A small pond among the fields reflects\n'
-                    'the sky, fringed with reeds and loud\n'
+            'desc': 'A small pond among the fields reflects the sky, fringed with reeds and loud '
                     'with frogs.',
-            'exits': {'north': 'sf_ditch',
-                      'south': 'sf_reeds',
-                      'east': 'sf_barn',
-                      'northeast': 'sf_greenhouse',
-                      'southeast': 'sf_hayloft'},
+            'exits': {'north': 'sf_ditch', 'south': 'sf_reeds', 'southeast': 'sf_hayloft'},
             'mobs': ['pond_frog', 'barn_goose']},
            {'id': 'sf_barn',
             'title': "Red Picker's Barn",
-            'desc': 'A red barn smells of hay, dust, and\n'
-                    'dried fruit. Ladders and picking\n'
-                    'crates lean against the walls.',
-            'exits': {'north': 'sf_greenhouse',
-                      'south': 'sf_hayloft',
-                      'east': 'sf_kitchen',
-                      'west': 'sf_pond',
-                      'northeast': 'sf_mint',
-                      'northwest': 'sf_ditch',
-                      'southeast': 'sf_pantry',
-                      'southwest': 'sf_reeds'},
+            'desc': 'A red barn smells of hay, dust, and dried fruit. Ladders and picking crates '
+                    'lean against the walls.',
+            'exits': {'east': 'sf_kitchen', 'northwest': 'sf_ditch', 'northeast': 'sf_mint'},
             'mobs': ['barn_goose', 'pantry_mouse']},
            {'id': 'sf_kitchen',
             'title': 'Jam Kitchen',
-            'desc': 'Copper pans hang over a long stove,\n'
-                    'and shelves of empty jars line the\n'
-                    'walls. Red splatters cover every\n'
-                    'surface.',
+            'desc': 'Copper pans hang over a long stove, and shelves of empty jars line the walls. '
+                    'Red splatters cover every surface.',
             'exits': {'north': 'sf_mint',
                       'south': 'sf_pantry',
-                      'east': 'sf_loft',
                       'west': 'sf_barn',
-                      'northeast': 'sf_beehives',
-                      'northwest': 'sf_greenhouse',
-                      'southeast': 'sf_compost',
-                      'southwest': 'sf_hayloft'},
+                      'southeast': 'sf_compost'},
             'mobs': ['strawberry_slime', 'sugar_ant', 'scuttling_cockroach']},
            {'id': 'sf_loft',
             'title': 'Jam Jar Loft',
-            'desc': 'A dusty loft above the kitchen stores\n'
-                    'crates of jars, some still sealed,\n'
-                    'some burst and furred with mould.',
-            'exits': {'north': 'sf_beehives',
-                      'south': 'sf_compost',
-                      'east': 'sf_netting',
-                      'west': 'sf_kitchen',
-                      'northeast': 'sf_rows',
-                      'northwest': 'sf_mint',
-                      'southeast': 'sf_fence',
-                      'southwest': 'sf_pantry'},
+            'desc': 'A dusty loft above the kitchen stores crates of jars, some still sealed, some '
+                    'burst and furred with mould.',
+            'exits': {'east': 'sf_netting', 'northeast': 'sf_rows'},
             'mobs': ['sugar_ant', 'pantry_mouse']},
            {'id': 'sf_netting',
             'title': 'Tangled Bird Netting',
-            'desc': 'The protective netting has collapsed\n'
-                    'into a sticky tangle over the end of\n'
-                    'the rows, and something buzzes angrily\n'
-                    'inside it.',
-            'exits': {'north': 'sf_rows',
-                      'south': 'sf_fence',
-                      'west': 'sf_loft',
-                      'northwest': 'sf_beehives',
-                      'southwest': 'sf_compost'},
+            'desc': 'The protective netting has collapsed into a sticky tangle over the end of the '
+                    'rows, and something buzzes angrily inside it.',
+            'exits': {'north': 'sf_rows', 'south': 'sf_fence', 'west': 'sf_loft'},
             'mobs': ['orchard_wasp', 'field_crow']},
            {'id': 'sf_reeds',
             'title': 'Reed Bank',
-            'desc': 'Tall reeds rustle beside the duck\n'
-                    'pond, hiding nests and the occasional\n'
+            'desc': 'Tall reeds rustle beside the duck pond, hiding nests and the occasional '
                     'startled splash.',
             'exits': {'north': 'sf_pond',
                       'south': 'sf_meadow',
-                      'east': 'sf_hayloft',
-                      'northeast': 'sf_barn',
-                      'southeast': 'sf_cellar'},
+                      'southeast': 'sf_cellar',
+                      'west': 'sf_goose_nest'},
             'mobs': ['pond_frog', 'barn_goose']},
            {'id': 'sf_hayloft',
             'title': 'Barn Hayloft',
-            'desc': 'Bales of hay fill the loft under the\n'
-                    'barn roof, warm and golden in the\n'
-                    'light from a small round window.',
-            'exits': {'north': 'sf_barn',
-                      'south': 'sf_cellar',
-                      'east': 'sf_pantry',
-                      'west': 'sf_reeds',
-                      'northeast': 'sf_kitchen',
-                      'northwest': 'sf_pond',
-                      'southeast': 'sf_press',
-                      'southwest': 'sf_meadow'},
+            'desc': 'Bales of hay fill the loft under the barn roof, warm and golden in the light '
+                    'from a small round window.',
+            'exits': {'east': 'sf_pantry', 'northwest': 'sf_pond'},
             'mobs': ['pantry_mouse', 'field_crow']},
            {'id': 'sf_pantry',
             'title': 'Sugar Pantry',
-            'desc': 'Sacks of sugar lean against the pantry\n'
-                    'wall, several chewed open at the\n'
-                    'bottom. A trail of white grains leads\n'
-                    'into a corner.',
+            'desc': 'Sacks of sugar lean against the pantry wall, several chewed open at the '
+                    'bottom. A trail of white grains leads into a corner.',
             'exits': {'north': 'sf_kitchen',
                       'south': 'sf_press',
-                      'east': 'sf_compost',
                       'west': 'sf_hayloft',
-                      'northeast': 'sf_loft',
-                      'northwest': 'sf_barn',
-                      'southeast': 'sf_scarecrow',
                       'southwest': 'sf_cellar'},
             'mobs': ['sugar_ant', 'pantry_mouse']},
            {'id': 'sf_compost',
             'title': 'Compost Heap',
-            'desc': 'A steaming heap of rotten berries,\n'
-                    'straw, and kitchen scraps draws flies,\n'
+            'desc': 'A steaming heap of rotten berries, straw, and kitchen scraps draws flies, '
                     'beetles, and worse.',
-            'exits': {'north': 'sf_loft',
-                      'south': 'sf_scarecrow',
-                      'east': 'sf_fence',
-                      'west': 'sf_pantry',
-                      'northeast': 'sf_netting',
-                      'northwest': 'sf_kitchen',
-                      'southeast': 'sf_gate',
-                      'southwest': 'sf_press'},
+            'exits': {'east': 'sf_fence', 'northwest': 'sf_kitchen'},
             'mobs': ['dung_beetle', 'strawberry_slime']},
            {'id': 'sf_fence',
             'title': 'Broken Fence Line',
-            'desc': 'A split-rail fence runs between the\n'
-                    'berry plots, with several rails\n'
-                    'knocked loose by something large.',
+            'desc': 'A split-rail fence runs between the berry plots, with several rails knocked '
+                    'loose by something large.',
             'exits': {'north': 'sf_netting',
                       'south': 'sf_gate',
                       'west': 'sf_compost',
-                      'northwest': 'sf_loft',
                       'southwest': 'sf_scarecrow'},
             'mobs': ['field_rabbit', 'garden_snake']},
            {'id': 'sf_meadow',
             'title': 'Clover Margin',
-            'desc': 'A strip of clover meadow lies between\n'
-                    'the berry plots, thick with bees and\n'
+            'desc': 'A strip of clover meadow lies between the berry plots, thick with bees and '
                     'the smell of warm grass.',
-            'exits': {'north': 'sf_reeds',
-                      'south': 'sf_cellar_deep',
-                      'east': 'sf_cellar',
-                      'northeast': 'sf_hayloft',
-                      'southeast': 'sf_shed'},
+            'exits': {'north': 'sf_reeds', 'south': 'sf_cellar_deep', 'southeast': 'sf_shed'},
             'mobs': ['bumblebee', 'field_rabbit']},
            {'id': 'sf_cellar',
             'title': 'Cool Storage Cellar',
-            'desc': 'Stone steps descend into a cool cellar\n'
-                    'beneath the basket shed, where\n'
-                    'preserves sit in rows on slate\n'
-                    'shelves.',
-            'exits': {'north': 'sf_hayloft',
-                      'south': 'sf_shed',
-                      'east': 'sf_press',
-                      'west': 'sf_meadow',
-                      'northeast': 'sf_pantry',
+            'desc': 'Stone steps descend into a cool cellar beneath the basket shed, where '
+                    'preserves sit in rows on slate shelves.',
+            'exits': {'east': 'sf_press',
                       'northwest': 'sf_reeds',
-                      'southeast': 'sf_patch',
+                      'northeast': 'sf_pantry',
                       'southwest': 'sf_cellar_deep'},
             'mobs': ['strawberry_slime']},
            {'id': 'sf_press',
             'title': 'Overturned Jam Press',
-            'desc': 'A cracked oak press leaks thick red\n'
-                    'syrup onto the grass, and some of the\n'
+            'desc': 'A cracked oak press leaks thick red syrup onto the grass, and some of the '
                     'syrup has started moving back.',
             'exits': {'north': 'sf_pantry',
                       'south': 'sf_patch',
-                      'east': 'sf_scarecrow',
                       'west': 'sf_cellar',
-                      'northeast': 'sf_compost',
-                      'northwest': 'sf_hayloft',
-                      'southeast': 'sf_lane',
-                      'southwest': 'sf_shed'},
+                      'southeast': 'sf_lane'},
             'mobs': ['strawberry_slime']},
            {'id': 'sf_scarecrow',
             'title': 'Scarecrow Crossroads',
-            'desc': 'A straw scarecrow in a patched coat\n'
-                    'stands where several paths cross.\n'
-                    'Crows sit on its arms as if it were a\n'
-                    'friend.',
-            'exits': {'north': 'sf_compost',
-                      'south': 'sf_lane',
-                      'east': 'sf_gate',
-                      'west': 'sf_press',
-                      'northeast': 'sf_fence',
-                      'northwest': 'sf_pantry',
-                      'southeast': 'sf_well',
-                      'southwest': 'sf_patch'},
+            'desc': 'A straw scarecrow in a patched coat stands where several paths cross. Crows '
+                    'sit on its arms as if it were a friend. Someone has pinned a hand-drawn map '
+                    'to its chest, showing the farm as a tangle of lanes, and marked one spot near '
+                    'the beehives with a spoon.',
+            'exits': {'south': 'sf_lane', 'east': 'sf_gate', 'northeast': 'sf_fence'},
             'mobs': ['field_crow', 'field_vole']},
            {'id': 'sf_gate',
             'title': 'Strawberry Field Gate',
-            'desc': 'A white wooden gate hangs crooked\n'
-                    'between two posts painted with faded\n'
-                    'strawberries. Bees drift lazily\n'
-                    'through the gap.',
-            'exits': {'north': 'sf_fence',
-                      'south': 'sf_well',
-                      'west': 'sf_scarecrow',
-                      'northwest': 'sf_compost',
-                      'southwest': 'sf_lane'},
+            'desc': 'A white wooden gate hangs crooked between two posts painted with faded '
+                    'strawberries. Bees drift lazily through the gap.',
+            'exits': {'north': 'sf_fence', 'south': 'sf_well', 'west': 'sf_scarecrow'},
             'mobs': ['bumblebee']},
            {'id': 'sf_cellar_deep',
             'title': 'Forgotten Preserve Vault',
-            'desc': 'The cellar continues into an older\n'
-                    'vault where jars from forgotten\n'
-                    'summers glow faintly red in the dark.',
-            'exits': {'north': 'sf_meadow',
-                      'east': 'sf_shed',
-                      'northeast': 'sf_cellar'},
+            'desc': 'The cellar continues into an older vault where jars from forgotten summers '
+                    'glow faintly red in the dark.',
+            'exits': {'north': 'sf_meadow', 'east': 'sf_shed', 'northeast': 'sf_cellar'},
             'mobs': ['strawberry_slime', 'pantry_mouse']},
            {'id': 'sf_shed',
             'title': "Pickers' Basket Shed",
-            'desc': 'Stacked wicker baskets sit stained\n'
-                    'bright red beneath a corrugated tin\n'
-                    'roof.',
-            'exits': {'north': 'sf_cellar',
-                      'east': 'sf_patch',
-                      'west': 'sf_cellar_deep',
-                      'northeast': 'sf_press',
-                      'northwest': 'sf_meadow',
-                      'southeast': 'sf_path'},
+            'desc': 'Stacked wicker baskets sit stained bright red beneath a corrugated tin roof.',
+            'exits': {'west': 'sf_cellar_deep', 'northwest': 'sf_meadow', 'southeast': 'sf_path'},
             'mobs': ['berry_weevil']},
            {'id': 'sf_patch',
             'title': 'Ripe Berry Patch',
-            'desc': 'Sun-warmed fruit perfumes the air\n'
-                    'while buzzing wasps patrol the split\n'
+            'desc': 'Sun-warmed fruit perfumes the air while buzzing wasps patrol the split '
                     'berries.',
-            'exits': {'north': 'sf_press',
-                      'south': 'sf_path',
-                      'east': 'sf_lane',
-                      'west': 'sf_shed',
-                      'northeast': 'sf_scarecrow',
-                      'northwest': 'sf_cellar'},
+            'exits': {'north': 'sf_press', 'south': 'sf_path', 'east': 'sf_lane'},
             'mobs': ['orchard_wasp', 'berry_weevil']},
            {'id': 'sf_lane',
             'title': 'Cart Lane',
-            'desc': 'Two wheel ruts cross the southern\n'
-                    'fields, sticky with dropped fruit\n'
-                    'squashed flat by cart wheels.',
+            'desc': 'Two wheel ruts cross the southern fields, sticky with dropped fruit squashed '
+                    'flat by cart wheels.',
             'exits': {'north': 'sf_scarecrow',
-                      'east': 'sf_well',
                       'west': 'sf_patch',
-                      'northeast': 'sf_gate',
                       'northwest': 'sf_press',
                       'southwest': 'sf_path'},
             'mobs': ['field_vole', 'berry_weevil']},
            {'id': 'sf_well',
             'title': 'Stone Well',
-            'desc': 'A round stone well with a wooden roof\n'
-                    'stands beside the cart lane, its\n'
-                    'bucket rope frayed and green with\n'
-                    'moss.',
-            'exits': {'north': 'sf_gate',
-                      'west': 'sf_lane',
-                      'northwest': 'sf_scarecrow'},
+            'desc': 'A round stone well with a wooden roof stands beside the cart lane, its bucket '
+                    'rope frayed and green with moss. The lane curls away past the gate, leaving '
+                    'the well in its own quiet corner. Wedged between the well stones is a corked '
+                    'bottle of strawberry cordial, left cooling in the shade by a picker who never '
+                    'came back for it, and a tin cup on a string.',
+            'exits': {'north': 'sf_gate'},
             'mobs': ['field_vole']},
            {'id': 'sf_path',
             'title': 'Strawberry Field Path',
-            'desc': 'Trampled straw marks the southern\n'
-                    'entrance to the berry farm, where\n'
-                    'three paths fan northwest, north, and\n'
-                    'northeast into the fields. A pale\n'
-                    'return portal shimmers beside a wooden\n'
-                    'crate (type |wportal|n to return to\n'
-                    'Gnosis).',
-            'exits': {'north': 'sf_patch',
-                      'northeast': 'sf_lane',
-                      'northwest': 'sf_shed'},
-            'mobs': ['field_vole']}]}
-
+            'desc': 'Trampled straw marks the southern entrance to the berry farm, where three '
+                    'paths fan northwest, north, and northeast into the fields. A pale return '
+                    'portal shimmers beside a wooden crate (type |wportal|n to return to Gnosis).',
+            'exits': {'north': 'sf_patch', 'northwest': 'sf_shed', 'northeast': 'sf_lane'},
+            'mobs': ['field_vole']},
+           {'id': 'sf_goose_nest',
+            'title': 'Goose Nest Hollow',
+            'desc': "A hollow in the reeds holds the nest of the farm's largest goose, a fortress "
+                    'of straw, stolen ribbons and one gardening glove. Tucked under the feathers '
+                    'is a clutch of eggs and, inexplicably, a silver jam spoon engraved with the '
+                    "farm's crest. The owner is elsewhere, which is the only reason this hollow is "
+                    'survivable.',
+            'exits': {'east': 'sf_reeds'},
+            'mobs': ['barn_goose']},
+           {'id': 'sf_jam_shrine',
+            'title': 'Jam Tasting Shrine',
+            'desc': 'A little wooden shrine stands at the end of a path behind the beehives, '
+                    'roofed with a jam jar cut in half. Inside, rows of tiny tasting spoons lie '
+                    'beside a pot of prize jam sealed with red wax and a card that reads FIRST '
+                    'PRIZE, COUNTY FAIR, and then, in smaller letters, DO NOT EAT, THE JUDGE IS '
+                    'STILL IN THERE. The bees circle the shrine with the solemnity of a '
+                    'congregation.',
+            'exits': {'south': 'sf_beehives'},
+            'mobs': ['bumblebee']}]}
 MOBS = {'scuttling_cockroach': {'key': 'a scuttling cockroach',
                          'short': 'scuttling cockroach',
                          'aliases': ['cockroach', 'roach'],

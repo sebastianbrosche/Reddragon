@@ -12,320 +12,278 @@ AREA = {'id': 'dusty_belfry',
  'short': 'Dusty Belfry',
  'aliases': ['belfry', 'dusty belfry', 'tower', '19'],
  'level_band': '2-3',
- 'blurb': "Leaning bell tower, spiral stairs, owl rafters, bellfounder's crypt, bats, "
-          'owls, gremlins.',
+ 'blurb': "Leaning bell tower, spiral stairs, owl rafters, bellfounder's crypt, bats, owls, "
+          'gremlins.',
  'entry': 'db_door',
  'rooms': [{'id': 'db_door',
             'title': 'Belfry Threshold',
-            'desc': 'Cracked oak doors open onto spiral stairs dusted with pigeon '
-                    'feathers. A return portal hums by the arch (|wportal|n). A low '
-                    'passage south breathes cold, earthy air from the crypts.',
+            'desc': 'Cracked oak doors open onto spiral stairs dusted with pigeon feathers. A '
+                    'return portal hums by the arch (|wportal|n). A low passage south breathes '
+                    'cold, earthy air from the crypts.',
             'exits': {'east': 'db_iom_068', 'north': 'db_porch', 'south': 'db_iom_078'},
             'mobs': ['belfry_bat']},
            {'id': 'db_iom_068',
             'title': 'Dusty Nave',
-            'desc': 'Long rows of pews fill the nave, grey with dust and carved all '
-                    'over with the initials of bored worshippers.',
-            'exits': {'east': 'db_iom_069',
-                      'north': 'db_iom_060',
-                      'south': 'db_cloister',
-                      'west': 'db_door'},
+            'desc': 'Long rows of pews fill the nave, grey with dust and carved all over with the '
+                    'initials of bored worshippers.',
+            'exits': {'east': 'db_iom_069', 'north': 'db_iom_060', 'west': 'db_door'},
             'mobs': ['soot_owl', 'soot_owl']},
            {'id': 'db_porch',
             'title': 'Leaning Porch',
-            'desc': 'The tower leans a full degree to the west, and rainwater has '
-                    'pooled in the sag of the flagstones. Ivy has pried the mortar '
-                    'apart with the patience of a tax collector.',
+            'desc': 'The tower leans a full degree to the west, and rainwater has pooled in the '
+                    'sag of the flagstones. Ivy has pried the mortar apart with the patience of a '
+                    'tax collector.',
             'exits': {'east': 'db_iom_060', 'north': 'db_iom_045', 'south': 'db_door'},
             'mobs': ['belfry_pigeon']},
            {'id': 'db_iom_078',
             'title': 'Pillared Nave',
-            'desc': 'Tall pillars rise to a vaulted ceiling where plaster saints look '
-                    'down with mild disappointment.',
+            'desc': 'Tall pillars rise to a vaulted ceiling where plaster saints look down with '
+                    'mild disappointment.',
             'exits': {'east': 'db_cloister', 'north': 'db_door'},
             'mobs': ['tower_rat', 'belfry_bat']},
            {'id': 'db_iom_069',
             'title': 'Side Aisle',
-            'desc': 'Coloured light falls through a cracked window and paints the '
-                    'dusty floor in faded reds and blues.',
-            'exits': {'east': 'db_iom_070',
-                      'north': 'db_iom_061',
-                      'south': 'db_vestry',
-                      'west': 'db_iom_068'},
+            'desc': 'Coloured light falls through a cracked window and paints the dusty floor in '
+                    'faded reds and blues.',
+            'exits': {'south': 'db_vestry',
+                      'west': 'db_iom_068',
+                      'northwest': 'db_iom_060',
+                      'northeast': 'db_font',
+                      'southeast': 'db_iom_081'},
             'mobs': ['tower_rat', 'soot_owl']},
            {'id': 'db_iom_060',
             'title': 'Old Pulpit',
-            'desc': 'A side aisle runs between heavy pillars. Candle stubs sit in iron '
-                    'holders, burned out long ago.',
-            'exits': {'east': 'db_iom_061',
-                      'north': 'db_iom_046',
+            'desc': 'A side aisle runs between heavy pillars. Candle stubs sit in iron holders, '
+                    'burned out long ago.',
+            'exits': {'north': 'db_iom_046',
                       'south': 'db_iom_068',
-                      'west': 'db_porch'},
+                      'west': 'db_porch',
+                      'southeast': 'db_iom_069'},
             'mobs': ['soot_owl', 'soot_owl']},
            {'id': 'db_cloister',
             'title': 'Ruined Cloister Walk',
-            'desc': "A covered walk of broken arches runs along the tower's west "
-                    'flank. Fallen roof slates lie in neat rows, as if someone once '
-                    'tried to catalogue the disaster and gave up halfway.',
-            'exits': {'east': 'db_vestry', 'north': 'db_iom_068', 'west': 'db_iom_078'},
+            'desc': "A covered walk of broken arches runs along the tower's west flank. Fallen "
+                    'roof slates lie in neat rows, as if someone once tried to catalogue the '
+                    'disaster and gave up halfway.',
+            'exits': {'east': 'db_vestry', 'west': 'db_iom_078'},
             'mobs': ['belfry_pigeon', 'tower_rat']},
            {'id': 'db_iom_045',
             'title': 'Cloister Walk',
-            'desc': 'Broken arches of the old cloister lean over a walk of cracked '
-                    'flagstones. Pigeons have claimed every ledge worth sitting on.',
-            'exits': {'east': 'db_iom_046', 'north': 'db_iom_031', 'south': 'db_porch'},
+            'desc': 'Broken arches of the old cloister lean over a walk of cracked flagstones. '
+                    'Pigeons have claimed every ledge worth sitting on.',
+            'exits': {'north': 'db_iom_031', 'south': 'db_porch', 'northeast': 'db_iom_046'},
             'mobs': ['belfry_pigeon', 'belfry_bat']},
            {'id': 'db_iom_070',
             'title': 'Pew Rows',
-            'desc': 'The nave smells of damp stone, old wax and pigeon. Somewhere '
-                    'above, a loose board creaks in the wind.',
-            'exits': {'east': 'db_iom_071',
-                      'north': 'db_font',
-                      'south': 'db_iom_081',
-                      'west': 'db_iom_069'},
+            'desc': 'The nave smells of damp stone, old wax and pigeon. Somewhere above, a loose '
+                    'board creaks in the wind.',
+            'exits': {'north': 'db_font', 'southwest': 'db_vestry', 'southeast': 'db_iom_082'},
             'mobs': ['soot_owl', 'belfry_pigeon']},
            {'id': 'db_iom_061',
             'title': 'Grave Slab Aisle',
-            'desc': 'Stone slabs in the floor mark the graves of people important '
-                    'enough to be walked on.',
-            'exits': {'east': 'db_font',
-                      'north': 'db_iom_047',
-                      'south': 'db_iom_069',
-                      'west': 'db_iom_060'},
+            'desc': 'Stone slabs in the floor mark the graves of people important enough to be '
+                    'walked on.',
+            'exits': {'east': 'db_font', 'north': 'db_iom_047', 'northwest': 'db_iom_046'},
             'mobs': ['soot_owl', 'belfry_pigeon']},
            {'id': 'db_vestry',
             'title': "Sexton's Vestry",
-            'desc': 'Cassocks hang on pegs beside a ledger of bell repairs that stops '
-                    'abruptly in the year the tower began to lean. A bucket of lye '
-                    'soap sits under the bench, recently used and still damp.',
-            'exits': {'east': 'db_iom_081',
-                      'north': 'db_iom_069',
-                      'west': 'db_cloister'},
+            'desc': 'Cassocks hang on pegs beside a ledger of bell repairs that stops abruptly in '
+                    'the year the tower began to lean. A bucket of lye soap sits under the bench, '
+                    'recently used and still damp.',
+            'exits': {'north': 'db_iom_069', 'west': 'db_cloister', 'northeast': 'db_iom_070'},
             'mobs': []},
            {'id': 'db_iom_046',
             'title': 'Cloister Garden',
-            'desc': 'Rain drips through gaps in the cloister roof and collects in worn '
-                    'hollows in the stone. The air smells of wet moss and old dust.',
-            'exits': {'east': 'db_iom_047',
-                      'north': 'db_iom_032',
-                      'south': 'db_iom_060',
-                      'west': 'db_iom_045'},
+            'desc': 'Rain drips through gaps in the cloister roof and collects in worn hollows in '
+                    'the stone. The air smells of wet moss and old dust.',
+            'exits': {'south': 'db_iom_060', 'southeast': 'db_iom_061', 'southwest': 'db_iom_045'},
             'mobs': ['tower_rat', 'tower_rat']},
            {'id': 'db_iom_031',
             'title': 'Cloister Well',
-            'desc': 'A row of stone columns lines the cloister, each carved with a '
-                    'saint whose face has weathered into a vague frown.',
-            'exits': {'east': 'db_iom_032',
-                      'north': 'db_scriptorium',
-                      'south': 'db_iom_045'},
+            'desc': 'A row of stone columns lines the cloister, each carved with a saint whose '
+                    'face has weathered into a vague frown.',
+            'exits': {'north': 'db_scriptorium', 'south': 'db_iom_045', 'southeast': 'db_iom_032'},
             'mobs': ['tower_rat', 'belfry_pigeon']},
            {'id': 'db_iom_071',
             'title': 'Nave Crossing',
-            'desc': 'A carved pulpit stands at the end of a row of pews, its steps '
-                    'worn into curves by generations of sermons.',
+            'desc': 'A carved pulpit stands at the end of a row of pews, its steps worn into '
+                    'curves by generations of sermons.',
             'exits': {'east': 'db_iom_072',
                       'north': 'db_iom_063',
-                      'south': 'db_iom_082',
-                      'west': 'db_iom_070'},
+                      'northwest': 'db_font',
+                      'northeast': 'db_nave',
+                      'southeast': 'db_iom_083'},
             'mobs': ['tower_rat', 'belfry_bat']},
            {'id': 'db_font',
             'title': 'Dry Font Chapel',
-            'desc': 'A stone font stands bone dry beneath a cracked lancet window. '
-                    'Someone has left a single copper coin at the bottom, either as an '
-                    'offering or as a very small complaint.',
+            'desc': 'A stone font stands bone dry beneath a cracked lancet window. Someone has '
+                    'left a single copper coin at the bottom, either as an offering or as a very '
+                    'small complaint.',
             'exits': {'east': 'db_iom_063',
                       'south': 'db_iom_070',
-                      'west': 'db_iom_061'},
+                      'west': 'db_iom_061',
+                      'southwest': 'db_iom_069',
+                      'southeast': 'db_iom_071'},
             'mobs': ['dust_wight']},
            {'id': 'db_iom_081',
             'title': 'West Aisle',
-            'desc': 'Dust drifts in the light from high windows. Hymn books lie '
-                    'scattered across the pews, swollen with damp.',
-            'exits': {'east': 'db_iom_082', 'north': 'db_iom_070', 'west': 'db_vestry'},
+            'desc': 'Dust drifts in the light from high windows. Hymn books lie scattered across '
+                    'the pews, swollen with damp.',
+            'exits': {'east': 'db_iom_082', 'northwest': 'db_iom_069'},
             'mobs': ['soot_owl', 'belfry_bat']},
            {'id': 'db_iom_047',
             'title': 'Ivy Cloister',
-            'desc': 'Ivy crawls along the cloister wall, pulling small stones loose '
-                    'one by one with enormous patience.',
-            'exits': {'north': 'db_choir', 'south': 'db_iom_061', 'west': 'db_iom_046'},
+            'desc': 'Ivy crawls along the cloister wall, pulling small stones loose one by one '
+                    'with enormous patience.',
+            'exits': {'south': 'db_iom_061', 'northwest': 'db_iom_032', 'northeast': 'db_choir'},
             'mobs': ['belfry_bat', 'tower_rat']},
            {'id': 'db_iom_032',
             'title': 'Broken Cloister Arch',
-            'desc': 'The cloister opens onto a square of weeds that was once a garden. '
-                    'A stone bench sits in the middle, split neatly in two.',
-            'exits': {'east': 'db_choir',
-                      'north': 'db_iom_013',
-                      'south': 'db_iom_046',
-                      'west': 'db_iom_031'},
+            'desc': 'The cloister opens onto a square of weeds that was once a garden. A stone '
+                    'bench sits in the middle, split neatly in two.',
+            'exits': {'northwest': 'db_iom_031', 'southeast': 'db_iom_047'},
             'mobs': ['belfry_pigeon', 'belfry_pigeon']},
            {'id': 'db_scriptorium',
             'title': 'Scriptorium of Hymnals',
-            'desc': 'Shelves of warped hymnals sag under a century of damp. Mice have '
-                    'eaten the margins of every page that mentioned patience, which '
-                    'suggests a certain critical taste.',
-            'exits': {'east': 'db_iom_013',
-                      'north': 'db_iom_000',
-                      'south': 'db_iom_031'},
+            'desc': 'Shelves of warped hymnals sag under a century of damp. Mice have eaten the '
+                    'margins of every page that mentioned patience, which suggests a certain '
+                    'critical taste.',
+            'exits': {'east': 'db_iom_013', 'north': 'db_iom_000', 'south': 'db_iom_031'},
             'mobs': ['tower_rat']},
            {'id': 'db_iom_072',
             'title': 'Dusty Nave Walk',
-            'desc': 'Long rows of pews fill the nave, grey with dust and carved all '
-                    'over with the initials of bored worshippers. A bell rope dangles '
-                    'from a hole in the ceiling.',
-            'exits': {'east': 'db_iom_073',
-                      'north': 'db_nave',
-                      'south': 'db_iom_083',
-                      'west': 'db_iom_071'},
+            'desc': 'Long rows of pews fill the nave, grey with dust and carved all over with the '
+                    'initials of bored worshippers. A bell rope dangles from a hole in the '
+                    'ceiling.',
+            'exits': {'west': 'db_iom_071', 'southwest': 'db_iom_083', 'southeast': 'db_iom_085'},
             'mobs': ['tower_rat', 'soot_owl']},
            {'id': 'db_iom_063',
             'title': 'Pillared Nave Walk',
-            'desc': 'Tall pillars rise to a vaulted ceiling where plaster saints look '
-                    'down with mild disappointment. A bell rope dangles from a hole in '
-                    'the ceiling.',
+            'desc': 'Tall pillars rise to a vaulted ceiling where plaster saints look down with '
+                    'mild disappointment. A bell rope dangles from a hole in the ceiling.',
             'exits': {'east': 'db_nave', 'south': 'db_iom_071', 'west': 'db_font'},
             'mobs': ['belfry_pigeon', 'belfry_bat']},
            {'id': 'db_iom_082',
             'title': 'Side Aisle Walk',
-            'desc': 'Coloured light falls through a cracked window and paints the '
-                    'dusty floor in faded reds and blues. A bell rope dangles from a '
-                    'hole in the ceiling.',
-            'exits': {'east': 'db_iom_083',
-                      'north': 'db_iom_071',
-                      'south': 'db_iom_088',
-                      'west': 'db_iom_081'},
+            'desc': 'Coloured light falls through a cracked window and paints the dusty floor in '
+                    'faded reds and blues. A bell rope dangles from a hole in the ceiling.',
+            'exits': {'south': 'db_iom_088',
+                      'west': 'db_iom_081',
+                      'northwest': 'db_iom_070',
+                      'southeast': 'db_iom_089'},
             'mobs': ['belfry_bat', 'belfry_bat']},
            {'id': 'db_choir',
             'title': 'Collapsed Choir Loft',
-            'desc': 'Half the choir loft has dropped into the nave below, leaving a '
-                    'row of pews tilted like a queue of bored petitioners. Dust hangs '
-                    'in the light from a high round window.',
-            'exits': {'north': 'db_iom_014',
-                      'south': 'db_iom_047',
-                      'west': 'db_iom_032'},
+            'desc': 'Half the choir loft has dropped into the nave below, leaving a row of pews '
+                    'tilted like a queue of bored petitioners. Dust hangs in the light from a high '
+                    'round window. The loft now ends here, cut off by the collapse, and in the gap '
+                    "behind the organ pipes someone has stacked the choir's music: hymn sheets "
+                    'tied with ribbon, a tuning fork, and a small purse of choir fees that the '
+                    'choirmaster never paid out.',
+            'exits': {'southwest': 'db_iom_047'},
             'mobs': ['soot_owl']},
            {'id': 'db_iom_013',
             'title': 'Cloister Corner',
-            'desc': 'Dust lies thick on the cloister floor, printed with bird tracks '
-                    'and the occasional boot.',
-            'exits': {'east': 'db_iom_014',
-                      'north': 'db_cryptstair',
-                      'south': 'db_iom_032',
-                      'west': 'db_scriptorium'},
+            'desc': 'Dust lies thick on the cloister floor, printed with bird tracks and the '
+                    'occasional boot.',
+            'exits': {'west': 'db_scriptorium', 'southeast': 'db_iom_014'},
             'mobs': ['belfry_bat', 'belfry_bat']},
            {'id': 'db_iom_000',
             'title': 'Cloister Walk Walk',
-            'desc': 'An old well stands in the cloister corner, boarded over and '
-                    'marked with a warning nobody can read anymore.',
+            'desc': 'An old well stands in the cloister corner, boarded over and marked with a '
+                    'warning nobody can read anymore.',
             'exits': {'east': 'db_cryptstair', 'south': 'db_scriptorium'},
             'mobs': ['tower_rat', 'belfry_bat']},
            {'id': 'db_iom_073',
             'title': 'Old Pulpit Walk',
-            'desc': 'A side aisle runs between heavy pillars. Candle stubs sit in iron '
-                    'holders, burned out long ago. A bell rope dangles from a hole in '
-                    'the ceiling.',
-            'exits': {'east': 'db_iom_074',
-                      'south': 'db_iom_084',
-                      'west': 'db_iom_072'},
+            'desc': 'A side aisle runs between heavy pillars. Candle stubs sit in iron holders, '
+                    'burned out long ago. A bell rope dangles from a hole in the ceiling.',
+            'exits': {'south': 'db_iom_084', 'northeast': 'db_iom_074'},
             'mobs': ['belfry_pigeon', 'soot_owl']},
            {'id': 'db_nave',
             'title': 'Rope Loft',
-            'desc': 'Frayed bell ropes dangle from the dark ceiling while soot owls '
-                    'glare down from the crossbeams. A coil of spare rope lies by a '
-                    'boarded arch, and an old trapdoor in the boards is nailed shut.',
-            'exits': {'south': 'db_iom_072', 'west': 'db_iom_063'},
+            'desc': 'Frayed bell ropes dangle from the dark ceiling while soot owls glare down '
+                    'from the crossbeams. A coil of spare rope lies by a boarded arch, and an old '
+                    'trapdoor in the boards is nailed shut.',
+            'exits': {'west': 'db_iom_063', 'southwest': 'db_iom_071'},
             'mobs': ['soot_owl', 'belfry_bat']},
            {'id': 'db_iom_083',
             'title': 'Pew Rows Walk',
-            'desc': 'The nave smells of damp stone, old wax and pigeon. Somewhere '
-                    'above, a loose board creaks in the wind. A bell rope dangles from '
-                    'a hole in the ceiling.',
-            'exits': {'east': 'db_iom_084',
-                      'north': 'db_iom_072',
-                      'south': 'db_iom_089',
-                      'west': 'db_iom_082'},
+            'desc': 'The nave smells of damp stone, old wax and pigeon. Somewhere above, a loose '
+                    'board creaks in the wind. A bell rope dangles from a hole in the ceiling.',
+            'exits': {'south': 'db_iom_089', 'northwest': 'db_iom_071', 'northeast': 'db_iom_072'},
             'mobs': ['tower_rat', 'tower_rat']},
            {'id': 'db_iom_088',
             'title': 'South Wing Store',
-            'desc': 'The south wing of the church is stacked with old pews, broken '
-                    'ladders and crates of candle ends.',
-            'exits': {'east': 'db_iom_089', 'north': 'db_iom_082', 'south': 'db_crypt'},
+            'desc': 'The south wing of the church is stacked with old pews, broken ladders and '
+                    'crates of candle ends.',
+            'exits': {'east': 'db_iom_089', 'north': 'db_iom_082', 'southeast': 'db_iom_095'},
             'mobs': ['soot_owl', 'bell_gremlin']},
            {'id': 'db_iom_014',
             'title': 'Cloister Garden Walk',
-            'desc': 'Broken arches of the old cloister lean over a walk of cracked '
-                    'flagstones. Pigeons have claimed every ledge worth sitting on. A '
-                    'cracked bell lies half buried in the weeds.',
-            'exits': {'east': 'db_iom_015',
-                      'north': 'db_iom_002',
-                      'south': 'db_choir',
-                      'west': 'db_iom_013'},
+            'desc': 'Broken arches of the old cloister lean over a walk of cracked flagstones. '
+                    'Pigeons have claimed every ledge worth sitting on. A cracked bell lies half '
+                    'buried in the weeds.',
+            'exits': {'east': 'db_iom_015', 'northwest': 'db_iom_013'},
             'mobs': ['belfry_pigeon', 'belfry_pigeon']},
            {'id': 'db_cryptstair',
             'title': 'Crypt Stair',
-            'desc': 'Worn stone steps spiral down into a chill that smells of old '
-                    'tallow and older stone. Names are scratched into the wall at knee '
-                    'height, most of them belonging to bell ringers.',
-            'exits': {'east': 'db_iom_002',
-                      'south': 'db_iom_013',
-                      'west': 'db_iom_000'},
+            'desc': 'Worn stone steps spiral down into a chill that smells of old tallow and older '
+                    'stone. Names are scratched into the wall at knee height, most of them '
+                    'belonging to bell ringers.',
+            'exits': {'east': 'db_iom_002', 'west': 'db_iom_000'},
             'mobs': ['belfry_bat']},
            {'id': 'db_iom_074',
             'title': 'Grave Slab Aisle Walk',
-            'desc': 'Stone slabs in the floor mark the graves of people important '
-                    'enough to be walked on. A bell rope dangles from a hole in the '
-                    'ceiling.',
-            'exits': {'east': 'db_ossuary',
-                      'south': 'db_iom_085',
-                      'west': 'db_iom_073'},
+            'desc': 'Stone slabs in the floor mark the graves of people important enough to be '
+                    'walked on. A bell rope dangles from a hole in the ceiling.',
+            'exits': {'east': 'db_ossuary', 'southwest': 'db_iom_073'},
             'mobs': ['soot_owl', 'belfry_bat']},
            {'id': 'db_iom_084',
             'title': 'Nave Crossing Walk',
-            'desc': 'A carved pulpit stands at the end of a row of pews, its steps '
-                    'worn into curves by generations of sermons. A bell rope dangles '
-                    'from a hole in the ceiling.',
-            'exits': {'east': 'db_iom_085',
-                      'north': 'db_iom_073',
-                      'south': 'db_iom_090',
-                      'west': 'db_iom_083'},
+            'desc': 'A carved pulpit stands at the end of a row of pews, its steps worn into '
+                    'curves by generations of sermons. A bell rope dangles from a hole in the '
+                    'ceiling.',
+            'exits': {'north': 'db_iom_073', 'south': 'db_iom_090', 'southeast': 'db_sump'},
             'mobs': ['soot_owl', 'soot_owl']},
            {'id': 'db_iom_089',
             'title': 'Statue Store',
-            'desc': 'A dusty storeroom holds statues waiting for repairs that never '
-                    'came.',
-            'exits': {'east': 'db_iom_090',
-                      'north': 'db_iom_083',
+            'desc': 'A dusty storeroom holds statues waiting for repairs that never came.',
+            'exits': {'north': 'db_iom_083',
                       'south': 'db_iom_095',
-                      'west': 'db_iom_088'},
+                      'west': 'db_iom_088',
+                      'northwest': 'db_iom_082',
+                      'southeast': 'db_iom_096'},
             'mobs': ['tower_rat', 'belfry_bat']},
            {'id': 'db_crypt',
             'title': "Bellfounder's Crypt",
-            'desc': "The tomb of the master who cast the tower's bells rests under a "
-                    'bronze effigy holding a tiny bell in each hand. The plaque boasts '
-                    'that he never cast a bell that cracked. The bells upstairs '
-                    'disagree.',
-            'exits': {'east': 'db_iom_095', 'north': 'db_iom_088', 'south': 'db_niche'},
+            'desc': "The tomb of the master who cast the tower's bells rests under a bronze effigy "
+                    'holding a tiny bell in each hand. The plaque boasts that he never cast a bell '
+                    'that cracked. The bells upstairs disagree. The passage ends at the tomb, and '
+                    "at the effigy's feet lies a bronze casting mould, cracked but beautiful, with "
+                    "a single silver coin fused into its lip as a founder's luck charm.",
+            'exits': {'east': 'db_iom_095'},
             'mobs': ['dust_wight']},
            {'id': 'db_iom_015',
             'title': 'West Aisle Walk',
-            'desc': 'Dust drifts in the light from high windows. Hymn books lie '
-                    'scattered across the pews, swollen with damp. A bell rope dangles '
-                    'from a hole in the ceiling.',
+            'desc': 'Dust drifts in the light from high windows. Hymn books lie scattered across '
+                    'the pews, swollen with damp. A bell rope dangles from a hole in the ceiling.',
             'exits': {'north': 'db_iom_003', 'west': 'db_iom_014'},
             'mobs': ['tower_rat', 'belfry_pigeon']},
            {'id': 'db_iom_002',
             'title': 'Cloister Well Walk',
-            'desc': 'Rain drips through gaps in the cloister roof and collects in worn '
-                    'hollows in the stone. The air smells of wet moss and old dust. A '
-                    'cracked bell lies half buried in the weeds.',
-            'exits': {'east': 'db_iom_003',
-                      'south': 'db_iom_014',
-                      'west': 'db_cryptstair'},
+            'desc': 'Rain drips through gaps in the cloister roof and collects in worn hollows in '
+                    'the stone. The air smells of wet moss and old dust. A cracked bell lies half '
+                    'buried in the weeds.',
+            'exits': {'east': 'db_iom_003', 'west': 'db_cryptstair'},
             'mobs': ['belfry_bat', 'tower_rat']},
            {'id': 'db_ossuary',
             'title': 'Ossuary of Cracked Clappers',
-            'desc': 'Niches of stacked bones share the walls with broken bronze '
-                    'clappers, laid out like relics. A bone beetle picks its way along '
-                    'a shelf with the air of a curator on inspection.',
+            'desc': 'Niches of stacked bones share the walls with broken bronze clappers, laid out '
+                    'like relics. A bone beetle picks its way along a shelf with the air of a '
+                    'curator on inspection. Passages leave the ossuary at odd angles, one climbing '
+                    'toward the east wall and another dropping toward the flooded bell pit, past '
+                    'shelves the builders clearly stopped caring about.',
             'exits': {'east': 'db_iom_076',
                       'northeast': 'db_iom_065',
                       'south': 'db_sump',
@@ -333,542 +291,475 @@ AREA = {'id': 'dusty_belfry',
             'mobs': ['crypt_bone_beetle', 'crypt_bone_beetle']},
            {'id': 'db_iom_085',
             'title': 'Dusty Nave Corner',
-            'desc': 'Long rows of pews fill the nave, grey with dust and carved all '
-                    'over with the initials of bored worshippers. An owl pellet lies '
-                    'on the pew, left as a small insult.',
+            'desc': 'Long rows of pews fill the nave, grey with dust and carved all over with the '
+                    'initials of bored worshippers. An owl pellet lies on the pew, left as a small '
+                    'insult.',
             'exits': {'east': 'db_sump',
-                      'north': 'db_iom_074',
                       'south': 'db_iom_091',
-                      'west': 'db_iom_084'},
+                      'northwest': 'db_iom_072',
+                      'southwest': 'db_iom_092'},
             'mobs': ['belfry_bat', 'belfry_pigeon']},
            {'id': 'db_iom_090',
             'title': 'Cobwebbed South Wing',
             'desc': 'Cobwebs hang from the beams of the south wing like grey curtains.',
-            'exits': {'east': 'db_iom_091',
-                      'north': 'db_iom_084',
-                      'south': 'db_iom_096',
-                      'west': 'db_iom_089'},
+            'exits': {'north': 'db_iom_084', 'southwest': 'db_iom_095'},
             'mobs': ['belfry_bat', 'belfry_bat']},
            {'id': 'db_iom_095',
             'title': 'Rope Store',
-            'desc': 'Old bell ropes lie coiled in a corner, stiff with age and nibbled '
-                    'by mice.',
-            'exits': {'east': 'db_iom_096',
-                      'north': 'db_iom_089',
+            'desc': 'Old bell ropes lie coiled in a corner, stiff with age and nibbled by mice.',
+            'exits': {'north': 'db_iom_089',
                       'south': 'db_iom_101',
-                      'west': 'db_crypt'},
+                      'west': 'db_crypt',
+                      'northwest': 'db_iom_088',
+                      'northeast': 'db_iom_090'},
             'mobs': ['belfry_bat', 'tower_rat']},
            {'id': 'db_niche',
             'title': 'Mourning Niche',
-            'desc': 'A narrow chapel alcove holds a stone bench and a candle stub '
-                    'burned down to a black coin of wax. The silence here is so '
-                    'complete that your own breathing sounds rude.',
-            'exits': {'east': 'db_iom_101', 'north': 'db_crypt'},
+            'desc': 'A narrow chapel alcove holds a stone bench and a candle stub burned down to a '
+                    'black coin of wax. The silence here is so complete that your own breathing '
+                    'sounds rude.',
+            'exits': {'east': 'db_iom_101'},
             'mobs': ['dust_wight']},
            {'id': 'db_iom_003',
             'title': 'Pillared Nave Corner',
-            'desc': 'Tall pillars rise to a vaulted ceiling where plaster saints look '
-                    'down with mild disappointment. An owl pellet lies on the pew, '
-                    'left as a small insult.',
+            'desc': 'Tall pillars rise to a vaulted ceiling where plaster saints look down with '
+                    'mild disappointment. An owl pellet lies on the pew, left as a small insult.',
             'exits': {'east': 'db_vault', 'south': 'db_iom_015', 'west': 'db_iom_002'},
             'mobs': ['belfry_bat', 'belfry_bat']},
            {'id': 'db_iom_076',
             'title': 'Memorial Wall',
-            'desc': 'The east wall of the church is lined with memorial plaques, most '
-                    'of them green with age.',
+            'desc': 'The east wall of the church is lined with memorial plaques, most of them '
+                    'green with age.',
             'exits': {'west': 'db_ossuary'},
             'mobs': ['tower_rat', 'tower_rat']},
            {'id': 'db_iom_065',
             'title': 'East Wall Passage',
-            'desc': 'A narrow passage runs along the east wall beneath windows patched '
-                    'with sacking.',
+            'desc': 'A narrow passage runs along the east wall beneath windows patched with '
+                    'sacking.',
             'exits': {'north': 'db_iom_048', 'southwest': 'db_ossuary'},
             'mobs': ['tower_rat', 'belfry_bat']},
            {'id': 'db_sump',
             'title': 'Flooded Bell Pit',
-            'desc': 'Black water fills a round casting pit where a bell mould once '
-                    'stood. Something pale drifts just below the surface, and the '
-                    'smell suggests it has been there since the last flood.',
+            'desc': 'Black water fills a round casting pit where a bell mould once stood. '
+                    'Something pale drifts just below the surface, and the smell suggests it has '
+                    'been there since the last flood.',
             'exits': {'east': 'db_iom_087',
                       'north': 'db_ossuary',
                       'south': 'db_iom_092',
-                      'west': 'db_iom_085'},
+                      'west': 'db_iom_085',
+                      'northwest': 'db_iom_084'},
             'mobs': ['bell_pit_slime']},
            {'id': 'db_iom_091',
             'title': 'South Wing Stair',
-            'desc': 'The floor of the south wing is littered with fallen plaster and '
-                    'feathers.',
-            'exits': {'east': 'db_iom_092',
-                      'north': 'db_iom_085',
-                      'south': 'db_stairs',
-                      'west': 'db_iom_090'},
+            'desc': 'The floor of the south wing is littered with fallen plaster and feathers.',
+            'exits': {'north': 'db_iom_085', 'south': 'db_stairs', 'southeast': 'db_iom_098'},
             'mobs': ['soot_owl', 'tower_rat']},
            {'id': 'db_iom_096',
             'title': 'South Wing Passage',
-            'desc': 'A narrow stair climbs along the wall here, its steps sagging in '
-                    'the middle.',
-            'exits': {'east': 'db_stairs',
-                      'north': 'db_iom_090',
-                      'south': 'db_iom_102',
-                      'west': 'db_iom_095'},
+            'desc': 'A narrow stair climbs along the wall here, its steps sagging in the middle.',
+            'exits': {'east': 'db_stairs', 'northwest': 'db_iom_089', 'southwest': 'db_iom_101'},
             'mobs': ['belfry_bat', 'tower_rat']},
            {'id': 'db_iom_101',
             'title': 'South Wing Store Walk',
-            'desc': 'The south wing of the church is stacked with old pews, broken '
-                    'ladders and crates of candle ends. A stack of cracked roof slates '
-                    'leans against the wall.',
-            'exits': {'east': 'db_iom_102', 'north': 'db_iom_095', 'west': 'db_niche'},
+            'desc': 'The south wing of the church is stacked with old pews, broken ladders and '
+                    'crates of candle ends. A stack of cracked roof slates leans against the wall.',
+            'exits': {'east': 'db_iom_102',
+                      'north': 'db_iom_095',
+                      'west': 'db_niche',
+                      'northeast': 'db_iom_096'},
             'mobs': ['bell_gremlin', 'soot_owl']},
            {'id': 'db_vault',
             'title': 'Rope Vault',
-            'desc': "Coils of bell rope, some thick as a man's wrist, hang from iron "
-                    'hooks along the vaulted ceiling. Rats have nested in the oldest '
-                    'coils and resent visitors with small, sharp opinions.',
-            'exits': {'east': 'db_iom_005', 'west': 'db_iom_003'},
+            'desc': "Coils of bell rope, some thick as a man's wrist, hang from iron hooks along "
+                    'the vaulted ceiling. Rats have nested in the oldest coils and resent visitors '
+                    'with small, sharp opinions.',
+            'exits': {'east': 'db_iom_005', 'west': 'db_iom_003', 'southeast': 'db_iom_016'},
             'mobs': ['tower_rat', 'tower_rat']},
            {'id': 'db_iom_048',
             'title': 'Stone Angel Niches',
-            'desc': 'Stone angels stand in niches along the wall, several of them '
-                    'missing noses and one missing its head entirely.',
-            'exits': {'east': 'db_iom_049',
-                      'north': 'db_spiral',
-                      'south': 'db_iom_065'},
+            'desc': 'Stone angels stand in niches along the wall, several of them missing noses '
+                    'and one missing its head entirely.',
+            'exits': {'east': 'db_iom_049', 'north': 'db_spiral', 'south': 'db_iom_065'},
             'mobs': ['dust_wight']},
            {'id': 'db_iom_087',
             'title': 'Old Confessional',
-            'desc': 'An old confessional booth stands against the wall, its curtain '
-                    'moth-eaten and its secrets long gone.',
-            'exits': {'south': 'db_iom_093', 'west': 'db_sump'},
+            'desc': 'An old confessional booth stands against the wall, its curtain moth-eaten and '
+                    "its secrets long gone. The aisle ends here. Behind the priest's seat a panel "
+                    'slides aside on a box of old offerings: a silver coin, a string of wooden '
+                    'beads, and a list of sins so dull it reads like a shopping list.',
+            'exits': {'west': 'db_sump'},
             'mobs': ['belfry_bat']},
            {'id': 'db_iom_092',
             'title': 'Statue Store Walk',
-            'desc': 'A dusty storeroom holds statues waiting for repairs that never '
-                    'came. A stack of cracked roof slates leans against the wall.',
+            'desc': 'A dusty storeroom holds statues waiting for repairs that never came. A stack '
+                    'of cracked roof slates leans against the wall.',
             'exits': {'east': 'db_iom_093',
                       'north': 'db_sump',
-                      'south': 'db_iom_098',
-                      'west': 'db_iom_091'},
+                      'northeast': 'db_iom_085',
+                      'southwest': 'db_stairs'},
             'mobs': ['soot_owl']},
            {'id': 'db_stairs',
             'title': 'Chalk Gargoyle Ledge',
-            'desc': 'Narrow arrow slits let cold wind whistle past a graffiti-scrawled '
-                    'stone plaque and irritable chalk gargoyles. The spiral stair '
-                    "continues west around the tower's inner wall.",
-            'exits': {'east': 'db_iom_098',
-                      'north': 'db_iom_091',
+            'desc': 'Narrow arrow slits let cold wind whistle past a graffiti-scrawled stone '
+                    'plaque and irritable chalk gargoyles. The spiral stair continues west around '
+                    "the tower's inner wall.",
+            'exits': {'north': 'db_iom_091',
                       'south': 'db_iom_103',
-                      'west': 'db_iom_096'},
+                      'west': 'db_iom_096',
+                      'northeast': 'db_iom_092',
+                      'southeast': 'db_iom_104'},
             'mobs': ['chalk_gargoyle']},
            {'id': 'db_iom_102',
             'title': 'Cobwebbed South Wing Walk',
-            'desc': 'Cobwebs hang from the beams of the south wing like grey curtains. '
-                    'A stack of cracked roof slates leans against the wall.',
-            'exits': {'east': 'db_iom_103',
-                      'north': 'db_iom_096',
-                      'west': 'db_iom_101'},
+            'desc': 'Cobwebs hang from the beams of the south wing like grey curtains. A stack of '
+                    'cracked roof slates leans against the wall.',
+            'exits': {'west': 'db_iom_101'},
             'mobs': ['belfry_bat']},
            {'id': 'db_iom_005',
             'title': 'Side Aisle Corner',
-            'desc': 'Coloured light falls through a cracked window and paints the '
-                    'dusty floor in faded reds and blues. An owl pellet lies on the '
-                    'pew, left as a small insult.',
-            'exits': {'east': 'db_turn', 'south': 'db_iom_016', 'west': 'db_vault'},
+            'desc': 'Coloured light falls through a cracked window and paints the dusty floor in '
+                    'faded reds and blues. An owl pellet lies on the pew, left as a small insult.',
+            'exits': {'south': 'db_iom_016', 'west': 'db_vault', 'southeast': 'db_landing'},
             'mobs': ['belfry_bat']},
            {'id': 'db_iom_049',
             'title': 'Old Graveyard',
-            'desc': 'Rows of weathered headstones march across the graveyard, leaning '
-                    'like tired soldiers.',
-            'exits': {'east': 'db_iom_050',
-                      'north': 'db_iom_035',
-                      'west': 'db_iom_048'},
+            'desc': 'Rows of weathered headstones march across the graveyard, leaning like tired '
+                    'soldiers.',
+            'exits': {'east': 'db_iom_050', 'west': 'db_iom_048', 'northeast': 'db_iom_035'},
             'mobs': ['dust_wight']},
            {'id': 'db_spiral',
             'title': 'Lower Spiral Stair',
-            'desc': 'The stair winds around a central stone pillar worn smooth by '
-                    "generations of bell ringers' shoulders. Each step is a slightly "
-                    'different height, a small cruelty of old masons.',
+            'desc': 'The stair winds around a central stone pillar worn smooth by generations of '
+                    "bell ringers' shoulders. Each step is a slightly different height, a small "
+                    'cruelty of old masons.',
             'exits': {'north': 'db_alcove', 'south': 'db_iom_048'},
             'mobs': ['belfry_bat', 'belfry_pigeon']},
            {'id': 'db_iom_093',
             'title': 'Rope Store Walk',
-            'desc': 'Old bell ropes lie coiled in a corner, stiff with age and nibbled '
-                    'by mice. A stack of cracked roof slates leans against the wall.',
-            'exits': {'north': 'db_iom_087',
-                      'south': 'db_iom_099',
-                      'west': 'db_iom_092'},
+            'desc': 'Old bell ropes lie coiled in a corner, stiff with age and nibbled by mice. A '
+                    'stack of cracked roof slates leans against the wall.',
+            'exits': {'south': 'db_iom_099', 'west': 'db_iom_092'},
             'mobs': ['tower_rat']},
            {'id': 'db_iom_098',
             'title': 'South Wing Stair Walk',
-            'desc': 'The floor of the south wing is littered with fallen plaster and '
-                    'feathers. A stack of cracked roof slates leans against the wall.',
-            'exits': {'east': 'db_iom_099',
-                      'north': 'db_iom_092',
-                      'south': 'db_iom_104',
-                      'west': 'db_stairs'},
+            'desc': 'The floor of the south wing is littered with fallen plaster and feathers. A '
+                    'stack of cracked roof slates leans against the wall.',
+            'exits': {'east': 'db_iom_099', 'northwest': 'db_iom_091'},
             'mobs': ['soot_owl']},
            {'id': 'db_iom_103',
             'title': 'South Wing Passage Walk',
-            'desc': 'A narrow stair climbs along the wall here, its steps sagging in '
-                    'the middle. A stack of cracked roof slates leans against the '
-                    'wall.',
-            'exits': {'east': 'db_iom_104', 'north': 'db_stairs', 'west': 'db_iom_102'},
+            'desc': 'A narrow stair climbs along the wall here, its steps sagging in the middle. A '
+                    'stack of cracked roof slates leans against the wall.',
+            'exits': {'north': 'db_stairs', 'southwest': 'db_iom_104'},
             'mobs': ['soot_owl']},
            {'id': 'db_turn',
             'title': 'Mid Spiral Turn',
-            'desc': 'The stair pauses at a half landing where a slit window frames the '
-                    'rooftops below. A chalk arrow on the wall points up, and a '
-                    'second, ruder arrow points at whoever drew the first.',
-            'exits': {'east': 'db_iom_007',
-                      'south': 'db_landing',
-                      'west': 'db_iom_005'},
+            'desc': 'The stair pauses at a half landing where a slit window frames the rooftops '
+                    'below. A chalk arrow on the wall points up, and a second, ruder arrow points '
+                    'at whoever drew the first.',
+            'exits': {'east': 'db_iom_007', 'southeast': 'db_iom_018', 'southwest': 'db_iom_016'},
             'mobs': ['belfry_bat']},
            {'id': 'db_iom_016',
             'title': 'Old Pulpit Corner',
-            'desc': 'A side aisle runs between heavy pillars. Candle stubs sit in iron '
-                    'holders, burned out long ago. An owl pellet lies on the pew, left '
-                    'as a small insult.',
-            'exits': {'east': 'db_landing', 'north': 'db_iom_005'},
+            'desc': 'A side aisle runs between heavy pillars. Candle stubs sit in iron holders, '
+                    'burned out long ago. An owl pellet lies on the pew, left as a small insult.',
+            'exits': {'north': 'db_iom_005', 'northwest': 'db_vault', 'northeast': 'db_turn'},
             'mobs': ['tower_rat']},
            {'id': 'db_iom_050',
             'title': 'Crow Graveyard',
-            'desc': 'Long grass hides the smaller graves. Crows watch from the '
-                    'churchyard wall.',
-            'exits': {'east': 'db_iom_051',
-                      'north': 'db_iom_036',
-                      'west': 'db_iom_049'},
+            'desc': 'Long grass hides the smaller graves. Crows watch from the churchyard wall.',
+            'exits': {'north': 'db_iom_036', 'west': 'db_iom_049'},
             'mobs': ['storm_jackdaw']},
            {'id': 'db_iom_035',
             'title': 'Churchyard Path',
-            'desc': 'Tilted gravestones lean at odd angles in the long grass of the '
-                    'churchyard.',
-            'exits': {'north': 'db_bells', 'south': 'db_iom_049'},
+            'desc': 'Tilted gravestones lean at odd angles in the long grass of the churchyard.',
+            'exits': {'north': 'db_bells', 'southwest': 'db_iom_049'},
             'mobs': ['belfry_pigeon']},
            {'id': 'db_alcove',
             'title': 'Gargoyle Alcove',
-            'desc': 'Three stone gargoyles crouch in a recess above the stair, their '
-                    'mouths open as rain spouts. One of them has a pigeon nest in its '
-                    'jaws and looks thoroughly humiliated.',
-            'exits': {'north': 'db_iom_009',
-                      'south': 'db_spiral',
-                      'west': 'db_iom_019'},
+            'desc': 'Three stone gargoyles crouch in a recess above the stair, their mouths open '
+                    'as rain spouts. One of them has a pigeon nest in its jaws and looks '
+                    'thoroughly humiliated.',
+            'exits': {'south': 'db_spiral', 'west': 'db_iom_019'},
             'mobs': ['chalk_gargoyle', 'belfry_pigeon']},
            {'id': 'db_iom_099',
             'title': 'South Wing Store Corner',
-            'desc': 'The south wing of the church is stacked with old pews, broken '
-                    "ladders and crates of candle ends. A bell ringer's glove lies on "
-                    'a crate, stiff with age.',
-            'exits': {'north': 'db_iom_093',
-                      'south': 'db_iom_105',
-                      'west': 'db_iom_098'},
+            'desc': 'The south wing of the church is stacked with old pews, broken ladders and '
+                    "crates of candle ends. A bell ringer's glove lies on a crate, stiff with age.",
+            'exits': {'north': 'db_iom_093', 'south': 'db_iom_105', 'west': 'db_iom_098'},
             'mobs': ['bell_gremlin']},
            {'id': 'db_iom_104',
             'title': 'Statue Store Corner',
-            'desc': 'A dusty storeroom holds statues waiting for repairs that never '
-                    "came. A bell ringer's glove lies on a crate, stiff with age.",
-            'exits': {'east': 'db_iom_105',
-                      'north': 'db_iom_098',
-                      'west': 'db_iom_103'},
+            'desc': 'A dusty storeroom holds statues waiting for repairs that never came. A bell '
+                    "ringer's glove lies on a crate, stiff with age.",
+            'exits': {'east': 'db_iom_105', 'northwest': 'db_stairs', 'northeast': 'db_iom_103'},
             'mobs': ['belfry_bat']},
            {'id': 'db_iom_007',
             'title': 'Pew Rows Corner',
-            'desc': 'The nave smells of damp stone, old wax and pigeon. Somewhere '
-                    'above, a loose board creaks in the wind. An owl pellet lies on '
-                    'the pew, left as a small insult.',
-            'exits': {'east': 'db_gallery', 'south': 'db_iom_018', 'west': 'db_turn'},
+            'desc': 'The nave smells of damp stone, old wax and pigeon. Somewhere above, a loose '
+                    'board creaks in the wind. An owl pellet lies on the pew, left as a small '
+                    'insult.',
+            'exits': {'west': 'db_turn', 'southwest': 'db_landing', 'southeast': 'db_iom_019'},
             'mobs': ['belfry_bat']},
            {'id': 'db_landing',
             'title': "Bellringer's Landing",
-            'desc': 'A wooden landing creaks underfoot, hung with a duty roster '
-                    'listing ringers who have not reported for work in eighty years. A '
-                    'ladder climbs north toward the crown of the tower.',
-            'exits': {'east': 'db_iom_018', 'north': 'db_turn', 'west': 'db_iom_016'},
+            'desc': 'A wooden landing creaks underfoot, hung with a duty roster listing ringers '
+                    'who have not reported for work in eighty years. A ladder climbs toward the '
+                    'crown of the tower.',
+            'exits': {'east': 'db_iom_018', 'northwest': 'db_iom_005', 'northeast': 'db_iom_007'},
             'mobs': ['bell_gremlin']},
            {'id': 'db_iom_051',
             'title': 'Stone Angel Tomb',
-            'desc': 'A stone angel with folded wings stands over a family plot, '
-                    'streaked black with rain.',
-            'exits': {'east': 'db_iom_052',
-                      'north': 'db_iom_037',
-                      'west': 'db_iom_050'},
+            'desc': 'A stone angel with folded wings stands over a family plot, streaked black '
+                    "with rain. The path through the graves ends at its feet, where a mourner's "
+                    'locket has slipped into the grass, still closed, still polished by whoever '
+                    'last held it.',
+            'exits': {'east': 'db_iom_052'},
             'mobs': ['dust_wight']},
            {'id': 'db_iom_036',
             'title': 'Yew Shade',
-            'desc': 'A gravel path winds between old graves, weeds pushing up through '
-                    'the stones.',
-            'exits': {'east': 'db_iom_037',
-                      'north': 'db_rafters',
-                      'south': 'db_iom_050'},
+            'desc': 'A gravel path winds between old graves, weeds pushing up through the stones.',
+            'exits': {'north': 'db_rafters', 'south': 'db_iom_050', 'northwest': 'db_bells'},
             'mobs': ['storm_jackdaw']},
            {'id': 'db_bells',
             'title': 'Cracked Bell Chamber',
-            'desc': 'Three green-patina bronze bells hang overhead, ringing off-key '
-                    'whenever a bell gremlin kicks them. Open arches lead off onto '
-                    'galleries and dusty rafters.',
-            'exits': {'south': 'db_iom_035'},
+            'desc': 'Three green-patina bronze bells hang overhead, ringing off-key whenever a '
+                    'bell gremlin kicks them. Open arches lead off onto galleries and dusty '
+                    'rafters.',
+            'exits': {'south': 'db_iom_035', 'southeast': 'db_iom_036'},
             'mobs': ['bell_gremlin', 'soot_owl']},
            {'id': 'db_iom_009',
             'title': 'Propped East Wall',
-            'desc': 'The wall here leans outward a little, and wooden props have been '
-                    'wedged against it by someone hopeful.',
-            'exits': {'south': 'db_alcove', 'west': 'db_gallery'},
+            'desc': 'The wall here leans outward a little, and wooden props have been wedged '
+                    'against it by someone hopeful. The walk ends against the props. One of them '
+                    'has a hollow core, and inside it a mason hid a purse of silver and a folded '
+                    'drawing of the tower, with a crack circled in charcoal and the word SOON '
+                    'written beside it.',
+            'exits': {'west': 'db_gallery'},
             'mobs': ['belfry_bat']},
            {'id': 'db_iom_019',
             'title': 'Memorial Wall Walk',
-            'desc': 'The east wall of the church is lined with memorial plaques, most '
-                    'of them green with age. A dusty banner hangs from the wall, its '
-                    'colours faded to brown.',
-            'exits': {'east': 'db_alcove', 'north': 'db_gallery', 'west': 'db_iom_018'},
+            'desc': 'The east wall of the church is lined with memorial plaques, most of them '
+                    'green with age. A dusty banner hangs from the wall, its colours faded to '
+                    'brown.',
+            'exits': {'east': 'db_alcove', 'north': 'db_gallery', 'northwest': 'db_iom_007'},
             'mobs': ['belfry_bat']},
            {'id': 'db_iom_105',
             'title': 'Cobwebbed South Wing Corner',
-            'desc': 'Cobwebs hang from the beams of the south wing like grey curtains. '
-                    "A bell ringer's glove lies on a crate, stiff with age.",
+            'desc': 'Cobwebs hang from the beams of the south wing like grey curtains. A bell '
+                    "ringer's glove lies on a crate, stiff with age.",
             'exits': {'north': 'db_iom_099', 'west': 'db_iom_104'},
             'mobs': ['bell_gremlin']},
            {'id': 'db_gallery',
             'title': 'Bell Gallery',
-            'desc': 'A stone gallery circles the outside of the bell chamber behind a '
-                    'waist-high parapet. Wind tugs at your cloak, and the view '
-                    'stretches over fields that look much smaller than they should.',
-            'exits': {'east': 'db_iom_009',
-                      'south': 'db_iom_019',
-                      'west': 'db_iom_007'},
+            'desc': 'A stone gallery circles the outside of the bell chamber behind a waist-high '
+                    'parapet. Wind tugs at your cloak, and the view stretches over fields that '
+                    'look much smaller than they should.',
+            'exits': {'east': 'db_iom_009', 'south': 'db_iom_019', 'southwest': 'db_iom_018'},
             'mobs': ['belfry_pigeon', 'belfry_pigeon']},
            {'id': 'db_iom_018',
             'title': 'Grave Slab Aisle Corner',
-            'desc': 'Stone slabs in the floor mark the graves of people important '
-                    'enough to be walked on. An owl pellet lies on the pew, left as a '
-                    'small insult.',
-            'exits': {'east': 'db_iom_019',
-                      'north': 'db_iom_007',
-                      'west': 'db_landing'},
+            'desc': 'Stone slabs in the floor mark the graves of people important enough to be '
+                    'walked on. An owl pellet lies on the pew, left as a small insult.',
+            'exits': {'west': 'db_landing', 'northwest': 'db_turn', 'northeast': 'db_gallery'},
             'mobs': ['belfry_bat']},
            {'id': 'db_iom_052',
             'title': 'Sunken Graves',
             'desc': 'The ground dips between old graves, soft and uneven underfoot.',
-            'exits': {'east': 'db_iom_053',
-                      'north': 'db_iom_038',
-                      'west': 'db_iom_051'},
+            'exits': {'north': 'db_iom_038', 'west': 'db_iom_051', 'northeast': 'db_iom_039'},
             'mobs': ['storm_jackdaw']},
            {'id': 'db_iom_037',
             'title': 'Tilted Gravestones',
-            'desc': 'Yew trees shade the churchyard, their roots lifting the edges of '
-                    'old slabs.',
-            'exits': {'east': 'db_iom_038',
-                      'north': 'db_iom_023',
-                      'south': 'db_iom_051',
-                      'west': 'db_iom_036'},
+            'desc': 'Yew trees shade the churchyard, their roots lifting the edges of old slabs.',
+            'exits': {'northwest': 'db_rafters', 'northeast': 'db_iom_024'},
             'mobs': ['tower_rat']},
            {'id': 'db_rafters',
             'title': 'Lower Rafters',
-            'desc': 'Heavy oak beams cross above the bell chamber, furred with cobwebs '
-                    'and owl pellets. The planks are grey with droppings, and every '
-                    'step raises a small, indignant cloud of dust.',
-            'exits': {'east': 'db_iom_023', 'south': 'db_iom_036'},
+            'desc': 'Heavy oak beams cross above the bell chamber, furred with cobwebs and owl '
+                    'pellets. The planks are grey with droppings, and every step raises a small, '
+                    'indignant cloud of dust.',
+            'exits': {'east': 'db_iom_023',
+                      'south': 'db_iom_036',
+                      'southeast': 'db_iom_037',
+                      'northeast': 'db_iom_010'},
             'mobs': ['soot_owl', 'tower_rat']},
            {'id': 'db_iom_053',
             'title': 'Bent Tree Tomb',
             'desc': 'An old tomb with a cracked lid sits beneath a bent tree.',
-            'exits': {'east': 'db_crossbeam',
-                      'north': 'db_iom_039',
-                      'west': 'db_iom_052'},
+            'exits': {'east': 'db_crossbeam', 'northwest': 'db_iom_038'},
             'mobs': ['crypt_bone_beetle']},
            {'id': 'db_iom_038',
             'title': 'Churchyard Wall',
-            'desc': 'The churchyard wall has crumbled in places, and sheep have '
-                    'clearly been visiting.',
+            'desc': 'The churchyard wall has crumbled in places, and sheep have clearly been '
+                    'visiting.',
             'exits': {'east': 'db_iom_039',
                       'north': 'db_iom_024',
                       'south': 'db_iom_052',
-                      'west': 'db_iom_037'},
+                      'northwest': 'db_iom_023',
+                      'southeast': 'db_iom_053'},
             'mobs': ['storm_jackdaw']},
            {'id': 'db_iom_023',
             'title': 'Mossy Churchyard',
-            'desc': 'Moss covers the names on the older stones until they are only '
-                    'bumps under your fingers.',
-            'exits': {'east': 'db_iom_024',
-                      'north': 'db_iom_010',
-                      'south': 'db_iom_037',
-                      'west': 'db_rafters'},
+            'desc': 'Moss covers the names on the older stones until they are only bumps under '
+                    'your fingers.',
+            'exits': {'north': 'db_iom_010', 'west': 'db_rafters', 'southeast': 'db_iom_038'},
             'mobs': ['tower_rat']},
            {'id': 'db_crossbeam',
             'title': 'Owl Crossbeam',
-            'desc': 'A single broad beam spans the tower, polished by owl talons along '
-                    'its upper edge. Below, the bells hang like sleeping bronze fruit, '
-                    'and the floor is a long way down.',
+            'desc': 'A single broad beam spans the tower, polished by owl talons along its upper '
+                    'edge. Below, the bells hang like sleeping bronze fruit, and the floor is a '
+                    'long way down.',
             'exits': {'east': 'db_nest', 'north': 'db_iom_040', 'west': 'db_iom_053'},
             'mobs': ['soot_owl', 'soot_owl']},
            {'id': 'db_iom_039',
             'title': 'Crooked Gate',
-            'desc': 'An iron gate hangs crooked on its hinges at the edge of the '
-                    'churchyard.',
-            'exits': {'east': 'db_iom_040',
-                      'north': 'db_iom_025',
-                      'south': 'db_iom_053',
-                      'west': 'db_iom_038'},
+            'desc': 'An iron gate hangs crooked on its hinges at the edge of the churchyard.',
+            'exits': {'west': 'db_iom_038', 'southwest': 'db_iom_052'},
             'mobs': ['belfry_pigeon']},
            {'id': 'db_iom_024',
             'title': 'Churchyard Path Walk',
-            'desc': 'Tilted gravestones lean at odd angles in the long grass of the '
-                    'churchyard. A jackdaw hops between the stones, inspecting you for '
-                    'valuables.',
+            'desc': 'Tilted gravestones lean at odd angles in the long grass of the churchyard. A '
+                    'jackdaw hops between the stones, inspecting you for valuables.',
             'exits': {'east': 'db_iom_025',
                       'north': 'db_iom_011',
                       'south': 'db_iom_038',
-                      'west': 'db_iom_023'},
+                      'southwest': 'db_iom_037'},
             'mobs': ['belfry_pigeon']},
            {'id': 'db_iom_010',
             'title': 'Yew Shade Walk',
-            'desc': 'A gravel path winds between old graves, weeds pushing up through '
-                    'the stones. A jackdaw hops between the stones, inspecting you for '
-                    'valuables.',
-            'exits': {'south': 'db_iom_023'},
+            'desc': 'A gravel path winds between old graves, weeds pushing up through the stones. '
+                    'A jackdaw hops between the stones, inspecting you for valuables.',
+            'exits': {'south': 'db_iom_023', 'southwest': 'db_rafters'},
             'mobs': ['tower_rat']},
            {'id': 'db_nest',
             'title': 'Soot Nest',
-            'desc': 'A sprawling nest of twigs, rope ends, and stolen ribbons fills '
-                    'the corner where two beams meet. Shiny buttons and a brass '
-                    'thimble are tucked into the lining like treasure.',
-            'exits': {'east': 'db_louvre',
-                      'north': 'db_iom_041',
-                      'west': 'db_crossbeam'},
+            'desc': 'A sprawling nest of twigs, rope ends, and stolen ribbons fills the corner '
+                    'where two beams meet. Shiny buttons and a brass thimble are tucked into the '
+                    'lining like treasure.',
+            'exits': {'west': 'db_crossbeam', 'northwest': 'db_iom_040', 'northeast': 'db_crown'},
             'mobs': ['soot_owl', 'belfry_bat']},
            {'id': 'db_iom_040',
             'title': 'Tilted Gravestones Walk',
-            'desc': 'Yew trees shade the churchyard, their roots lifting the edges of '
-                    'old slabs. A jackdaw hops between the stones, inspecting you for '
-                    'valuables.',
-            'exits': {'east': 'db_iom_041',
-                      'north': 'db_iom_026',
+            'desc': 'Yew trees shade the churchyard, their roots lifting the edges of old slabs. A '
+                    'jackdaw hops between the stones, inspecting you for valuables.',
+            'exits': {'north': 'db_iom_026',
                       'south': 'db_crossbeam',
-                      'west': 'db_iom_039'},
+                      'northwest': 'db_iom_025',
+                      'southeast': 'db_nest'},
             'mobs': ['belfry_pigeon']},
            {'id': 'db_iom_025',
             'title': 'Churchyard Wall Walk',
-            'desc': 'The churchyard wall has crumbled in places, and sheep have '
-                    'clearly been visiting. A jackdaw hops between the stones, '
-                    'inspecting you for valuables.',
-            'exits': {'east': 'db_iom_026',
-                      'south': 'db_iom_039',
-                      'west': 'db_iom_024'},
+            'desc': 'The churchyard wall has crumbled in places, and sheep have clearly been '
+                    'visiting. A jackdaw hops between the stones, inspecting you for valuables.',
+            'exits': {'west': 'db_iom_024', 'southeast': 'db_iom_040'},
             'mobs': ['belfry_pigeon']},
            {'id': 'db_iom_011',
             'title': 'Mossy Churchyard Walk',
-            'desc': 'Moss covers the names on the older stones until they are only '
-                    'bumps under your fingers. A jackdaw hops between the stones, '
-                    'inspecting you for valuables.',
+            'desc': 'Moss covers the names on the older stones until they are only bumps under '
+                    'your fingers. A jackdaw hops between the stones, inspecting you for '
+                    'valuables.',
             'exits': {'south': 'db_iom_024'},
             'mobs': ['tower_rat']},
            {'id': 'db_louvre',
             'title': 'Slatted Louvre',
-            'desc': "Angled wooden slats cover the tower's sound windows, letting the "
-                    'bells be heard for miles while keeping out most of the rain. '
-                    'Pigeons squeeze through anyway, out of spite.',
-            'exits': {'east': 'db_iom_057', 'north': 'db_crown', 'west': 'db_nest'},
+            'desc': "Angled wooden slats cover the tower's sound windows, letting the bells be "
+                    'heard for miles while keeping out most of the rain. Pigeons squeeze through '
+                    'anyway, out of spite.',
+            'exits': {'east': 'db_iom_057', 'northwest': 'db_iom_041', 'northeast': 'db_iom_043'},
             'mobs': ['belfry_pigeon']},
            {'id': 'db_iom_041',
             'title': 'Crooked Gate Walk',
-            'desc': 'An iron gate hangs crooked on its hinges at the edge of the '
-                    'churchyard. A jackdaw hops between the stones, inspecting you for '
-                    'valuables.',
-            'exits': {'east': 'db_crown',
-                      'north': 'db_iom_027',
-                      'south': 'db_nest',
-                      'west': 'db_iom_040'},
+            'desc': 'An iron gate hangs crooked on its hinges at the edge of the churchyard. A '
+                    'jackdaw hops between the stones, inspecting you for valuables.',
+            'exits': {'east': 'db_crown', 'north': 'db_iom_027', 'southeast': 'db_louvre'},
             'mobs': ['tower_rat']},
            {'id': 'db_iom_026',
             'title': 'Churchyard Path Corner',
-            'desc': 'Tilted gravestones lean at odd angles in the long grass of the '
-                    'churchyard. An old wreath of dried flowers hangs on a leaning '
-                    'cross.',
-            'exits': {'east': 'db_iom_027',
-                      'south': 'db_iom_040',
-                      'west': 'db_iom_025'},
+            'desc': 'Tilted gravestones lean at odd angles in the long grass of the churchyard. An '
+                    'old wreath of dried flowers hangs on a leaning cross.',
+            'exits': {'south': 'db_iom_040'},
             'mobs': ['belfry_pigeon']},
            {'id': 'db_iom_057',
             'title': 'Nettle Graves',
-            'desc': 'Nettles grow thick around a forgotten grave, guarding it better '
-                    'than any fence.',
-            'exits': {'east': 'db_iom_058', 'north': 'db_iom_043', 'west': 'db_louvre'},
+            'desc': 'Nettles grow thick around a forgotten grave, guarding it better than any '
+                    'fence.',
+            'exits': {'west': 'db_louvre', 'northeast': 'db_iom_058'},
             'mobs': ['storm_jackdaw']},
            {'id': 'db_crown',
             'title': 'Open Belfry Crown',
-            'desc': 'The top of the tower opens to the sky through a ring of stone '
-                    'arches. The wind is loud enough to steal words from your mouth, '
-                    'and the bells below hum faintly even when nothing touches them.',
+            'desc': 'The top of the tower opens to the sky through a ring of stone arches. The '
+                    'wind is loud enough to steal words from your mouth, and the bells below hum '
+                    'faintly even when nothing touches them. Below, the church spreads out in '
+                    'crooked pieces: cloister walks bending around fallen arches, graveyard paths '
+                    'winding between leaning stones, and the south wing sagging under its patched '
+                    'roof.',
             'exits': {'east': 'db_iom_043',
-                      'north': 'db_vane',
-                      'south': 'db_louvre',
-                      'west': 'db_iom_041'},
+                      'west': 'db_iom_041',
+                      'southwest': 'db_nest',
+                      'northwest': 'db_iom_027'},
             'mobs': ['bell_gremlin', 'storm_jackdaw']},
            {'id': 'db_iom_027',
             'title': 'Yew Shade Corner',
-            'desc': 'A gravel path winds between old graves, weeds pushing up through '
-                    'the stones. An old wreath of dried flowers hangs on a leaning '
-                    'cross.',
-            'exits': {'east': 'db_vane', 'south': 'db_iom_041', 'west': 'db_iom_026'},
+            'desc': 'A gravel path winds between old graves, weeds pushing up through the stones. '
+                    'An old wreath of dried flowers hangs on a leaning cross.',
+            'exits': {'east': 'db_vane', 'south': 'db_iom_041', 'southeast': 'db_crown'},
             'mobs': ['belfry_pigeon']},
            {'id': 'db_iom_058',
             'title': 'Graveyard Path',
             'desc': 'A gravel path crosses the graveyard toward the leaning tower.',
             'exits': {'north': 'db_iom_044',
                       'south': 'db_iom_066',
-                      'west': 'db_iom_057'},
+                      'northwest': 'db_iom_043',
+                      'southwest': 'db_iom_057'},
             'mobs': ['storm_jackdaw']},
            {'id': 'db_iom_043',
             'title': 'Tilted Gravestones Corner',
-            'desc': 'Yew trees shade the churchyard, their roots lifting the edges of '
-                    'old slabs. An old wreath of dried flowers hangs on a leaning '
-                    'cross.',
+            'desc': 'Yew trees shade the churchyard, their roots lifting the edges of old slabs. '
+                    'An old wreath of dried flowers hangs on a leaning cross.',
             'exits': {'east': 'db_iom_044',
-                      'north': 'db_iom_029',
-                      'south': 'db_iom_057',
-                      'west': 'db_crown'},
+                      'west': 'db_crown',
+                      'northwest': 'db_vane',
+                      'southwest': 'db_louvre',
+                      'southeast': 'db_iom_058'},
             'mobs': ['storm_jackdaw']},
            {'id': 'db_vane',
             'title': 'Weathervane Walk',
-            'desc': "A narrow stone walk rings the tower's peak beneath a rusted iron "
-                    'rooster that has pointed firmly east for as long as anyone '
-                    'remembers. Jackdaws argue over the best perch.',
-            'exits': {'east': 'db_iom_029', 'south': 'db_crown', 'west': 'db_iom_027'},
+            'desc': "A narrow stone walk rings the tower's peak beneath a rusted iron rooster that "
+                    'has pointed firmly east for as long as anyone remembers. Jackdaws argue over '
+                    'the best perch.',
+            'exits': {'west': 'db_iom_027', 'southeast': 'db_iom_043'},
             'mobs': ['storm_jackdaw', 'storm_jackdaw']},
            {'id': 'db_iom_044',
             'title': 'Churchyard Wall Corner',
-            'desc': 'The churchyard wall has crumbled in places, and sheep have '
-                    'clearly been visiting. An old wreath of dried flowers hangs on a '
-                    'leaning cross.',
+            'desc': 'The churchyard wall has crumbled in places, and sheep have clearly been '
+                    'visiting. An old wreath of dried flowers hangs on a leaning cross.',
             'exits': {'north': 'db_clock', 'south': 'db_iom_058', 'west': 'db_iom_043'},
             'mobs': ['storm_jackdaw']},
            {'id': 'db_iom_066',
             'title': 'Old Graveyard Walk',
-            'desc': 'Rows of weathered headstones march across the graveyard, leaning '
-                    'like tired soldiers. A lantern with broken glass hangs from an '
-                    'iron hook.',
+            'desc': 'Rows of weathered headstones march across the graveyard, leaning like tired '
+                    'soldiers. A lantern with broken glass hangs from an iron hook.',
             'exits': {'north': 'db_iom_058', 'south': 'db_iom_077'},
             'mobs': ['dust_wight']},
            {'id': 'db_iom_029',
             'title': 'Mossy Churchyard Corner',
-            'desc': 'Moss covers the names on the older stones until they are only '
-                    'bumps under your fingers. An old wreath of dried flowers hangs on '
-                    'a leaning cross.',
-            'exits': {'east': 'db_clock', 'south': 'db_iom_043', 'west': 'db_vane'},
+            'desc': 'Moss covers the names on the older stones until they are only bumps under '
+                    'your fingers. An old wreath of dried flowers hangs on a leaning cross.',
+            'exits': {'east': 'db_clock'},
             'mobs': ['storm_jackdaw']},
            {'id': 'db_clock',
             'title': 'Stopped Clock Alcove',
-            'desc': 'A clock face stares out over the town with both hands frozen at a '
-                    'quarter past three. Behind it, gears the size of cartwheels sit '
-                    'locked with rust, and gremlins have chalked rude sums on the '
-                    'casing.',
+            'desc': 'A clock face stares out over the town with both hands frozen at a quarter '
+                    'past three. Behind it, gears the size of cartwheels sit locked with rust, and '
+                    'gremlins have chalked rude sums on the casing.',
             'exits': {'south': 'db_iom_044', 'west': 'db_iom_029'},
             'mobs': ['bell_gremlin', 'clockwork_bell_sprite']},
            {'id': 'db_iom_077',
             'title': 'Crow Graveyard Walk',
-            'desc': 'Long grass hides the smaller graves. Crows watch from the '
-                    'churchyard wall. A lantern with broken glass hangs from an iron '
-                    'hook.',
+            'desc': 'Long grass hides the smaller graves. Crows watch from the churchyard wall. A '
+                    'lantern with broken glass hangs from an iron hook.',
             'exits': {'north': 'db_iom_066'},
             'mobs': ['crypt_bone_beetle']}]}
-
 MOBS = {'belfry_bat': {'key': 'belfry bat',
                 'short': 'belfry bat',
                 'aliases': ['bat', 'belfry'],

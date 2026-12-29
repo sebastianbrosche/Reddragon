@@ -12,129 +12,118 @@ AREA = {'id': 'abandoned_bakery',
  'short': 'Abandoned Bakery',
  'aliases': ['bakery', 'abandoned bakery', 'bread', '21'],
  'level_band': '2-3',
- 'blurb': 'Flour clouds, brick oven halls, flour cellars, sack lofts, dough lumps, '
-          'yeast imps.',
+ 'blurb': 'Flour clouds, brick oven halls, flour cellars, sack lofts, dough lumps, yeast imps.',
  'entry': 'ab_shop',
  'rooms': [{'id': 'ab_shop',
             'title': 'Dusty Counter Front',
-            'desc': 'A thick snow of rye flour coats the bread shelves and brass '
-                    'scales. A return portal glows by the door (|wportal|n). A floury '
-                    'office door stands west, and the shop window faces the street.',
+            'desc': 'A thick snow of rye flour coats the bread shelves and brass scales. A return '
+                    'portal glows by the door (|wportal|n). A floury office door stands west, and '
+                    'the shop window faces the street.',
             'exits': {'north': 'ab_window', 'west': 'ab_iom_047'},
             'mobs': ['flour_pigeon']},
            {'id': 'ab_window',
             'title': 'Shop Window Alcove',
-            'desc': 'A wide bow window looks out onto the street through glass fogged '
-                    'with flour dust. A display stand holds three loaves hard enough '
-                    'to be used as doorstops, and probably have been.',
-            'exits': {'north': 'ab_display', 'south': 'ab_shop', 'west': 'ab_iom_040'},
+            'desc': 'A wide bow window looks out onto the street through glass fogged with flour '
+                    'dust. A display stand holds three loaves hard enough to be used as doorstops, '
+                    'and probably have been.',
+            'exits': {'north': 'ab_display',
+                      'south': 'ab_shop',
+                      'west': 'ab_iom_040',
+                      'southwest': 'ab_iom_047'},
             'mobs': ['flour_pigeon']},
            {'id': 'ab_iom_047',
             'title': 'Floury Shop Counter',
-            'desc': 'Flour dust coats the shop counter and the empty bread shelves '
-                    'behind it.',
-            'exits': {'east': 'ab_shop', 'north': 'ab_iom_040', 'west': 'ab_office'},
+            'desc': 'Flour dust coats the shop counter and the empty bread shelves behind it.',
+            'exits': {'east': 'ab_shop', 'west': 'ab_office', 'northeast': 'ab_window'},
             'mobs': ['pastry_moth', 'flour_pigeon']},
            {'id': 'ab_display',
             'title': 'Display Alcove',
-            'desc': 'Glass cases line this corner alcove, each labelled for cakes that '
-                    'vanished years ago. A single petrified bun sits under a dome, '
-                    'displayed like a crown jewel of stubbornness.',
+            'desc': 'Glass cases line this corner alcove, each labelled for cakes that vanished '
+                    'years ago. A single petrified bun sits under a dome, displayed like a crown '
+                    'jewel of stubbornness.',
             'exits': {'north': 'ab_iom_027', 'south': 'ab_window', 'west': 'ab_well'},
             'mobs': ['pastry_moth']},
            {'id': 'ab_iom_040',
             'title': 'Shop Door Bell',
-            'desc': 'A brass bell hangs over the shop door, silent and furred with '
-                    'flour.',
-            'exits': {'east': 'ab_window',
-                      'north': 'ab_well',
-                      'south': 'ab_iom_047',
-                      'west': 'ab_iom_039'},
+            'desc': 'A brass bell hangs over the shop door, silent and furred with flour.',
+            'exits': {'east': 'ab_window', 'northwest': 'ab_pantry'},
             'mobs': ['flour_mouse', 'pastry_moth']},
            {'id': 'ab_office',
             'title': "Baker's Office",
-            'desc': 'A roll-top desk sags under account books and unpaid flour bills. '
-                    'The last entry reads, in a shaky hand, that the dough has begun '
-                    'to rise on its own and shows no sign of stopping.',
-            'exits': {'east': 'ab_iom_047', 'north': 'ab_iom_039', 'west': 'ab_mill'},
+            'desc': 'A roll-top desk sags under account books and unpaid flour bills. The last '
+                    'entry reads, in a shaky hand, that the dough has begun to rise on its own and '
+                    'shows no sign of stopping.',
+            'exits': {'east': 'ab_iom_047', 'west': 'ab_mill'},
             'mobs': []},
            {'id': 'ab_iom_027',
             'title': 'Brick Oven Row',
-            'desc': 'Brick ovens line the wall, their iron doors hanging open on rusty '
-                    'hinges.',
-            'exits': {'north': 'ab_stable',
-                      'south': 'ab_display',
-                      'west': 'ab_iom_026'},
+            'desc': 'Brick ovens line the wall, their iron doors hanging open on rusty hinges. '
+                    'This is the far end of the oven row, where the last baker stopped mid-shift: '
+                    'a wooden peel still leans against the bricks, and behind the loosest one, '
+                    'wrapped in waxed cloth, sits a tin of saffron and a purse of silver the baker '
+                    'clearly meant to come back for. The dough has been guarding it ever since.',
+            'exits': {'south': 'ab_display'},
             'mobs': ['dough_lump', 'oven_brick_golem']},
            {'id': 'ab_well',
             'title': 'Bakery Well',
-            'desc': 'A stone well stands in a small yard behind the office, its bucket '
-                    'rope frayed but whole. The water below smells faintly of yeast, '
-                    'which is either convenient or deeply alarming.',
+            'desc': 'A stone well stands in a small yard behind the office, its bucket rope frayed '
+                    'but whole. The water below smells faintly of yeast, which is either '
+                    'convenient or deeply alarming.',
             'exits': {'east': 'ab_display',
                       'north': 'ab_iom_026',
-                      'south': 'ab_iom_040',
-                      'west': 'ab_pantry'},
+                      'west': 'ab_pantry',
+                      'northwest': 'ab_iom_025'},
             'mobs': ['flour_mouse']},
            {'id': 'ab_iom_039',
             'title': 'Bakery Front Room',
-            'desc': 'The front of the bakery smells of old yeast and mouse droppings.',
-            'exits': {'east': 'ab_iom_040',
-                      'north': 'ab_pantry',
-                      'south': 'ab_office',
-                      'west': 'ab_iom_038'},
+            'desc': 'The front of the bakery smells of old yeast and mouse droppings. A collapsed '
+                    'shelf has sealed the far side of the room, turning it into a quiet nook where '
+                    "the shop's lost property ended up: umbrellas, a child's wooden horse, and a "
+                    'ledger of unpaid bread tabs whose debtors have all, wisely, moved away.',
+            'exits': {'southwest': 'ab_mill'},
             'mobs': ['pastry_moth', 'flour_mouse']},
            {'id': 'ab_mill',
             'title': 'Hand Mill Room',
-            'desc': 'Two round millstones sit one atop the other, the upper stone '
-                    'fitted with a worn wooden handle. Flour dust coats the floor so '
-                    'thickly that every footstep leaves a perfect print.',
-            'exits': {'east': 'ab_office',
-                      'north': 'ab_iom_038',
-                      'west': 'ab_flourstair'},
+            'desc': 'Two round millstones sit one atop the other, the upper stone fitted with a '
+                    'worn wooden handle. Flour dust coats the floor so thickly that every footstep '
+                    'leaves a perfect print.',
+            'exits': {'east': 'ab_office', 'west': 'ab_flourstair', 'northeast': 'ab_iom_039'},
             'mobs': ['flour_weevil', 'flour_mouse']},
            {'id': 'ab_stable',
             'title': 'Cart Stable',
-            'desc': 'A delivery cart with one missing wheel leans in a stable that '
-                    'smells of old hay and horse. Bread baskets are stacked in the '
-                    'corner, chewed through at every seam.',
-            'exits': {'north': 'ab_iom_013',
-                      'south': 'ab_iom_027',
-                      'west': 'ab_flourcellar'},
+            'desc': 'A delivery cart with one missing wheel leans in a stable that smells of old '
+                    'hay and horse. Bread baskets are stacked in the corner, chewed through at '
+                    'every seam.',
+            'exits': {'north': 'ab_iom_013', 'west': 'ab_flourcellar', 'southwest': 'ab_iom_026'},
             'mobs': ['flour_mouse', 'crust_beetle']},
            {'id': 'ab_iom_026',
             'title': 'Bread Peel Wall',
             'desc': 'Long wooden bread peels lean against the wall beside cold ovens.',
-            'exits': {'east': 'ab_iom_027',
-                      'north': 'ab_flourcellar',
-                      'south': 'ab_well',
-                      'west': 'ab_iom_025'},
+            'exits': {'south': 'ab_well', 'northeast': 'ab_stable'},
             'mobs': ['crust_beetle', 'oven_brick_golem']},
            {'id': 'ab_pantry',
             'title': 'Sack Pantry',
-            'desc': 'Chewed burlap sacks leak oats and hardtack crumbs across the '
-                    'boards while crust beetles scatter. Stone steps lead down into '
-                    'the flour cellars.',
+            'desc': 'Chewed burlap sacks leak oats and hardtack crumbs across the boards while '
+                    'crust beetles scatter. Stone steps lead down into the flour cellars.',
             'exits': {'east': 'ab_well',
                       'north': 'ab_iom_025',
-                      'south': 'ab_iom_039',
-                      'west': 'ab_bin'},
+                      'west': 'ab_bin',
+                      'southeast': 'ab_iom_040'},
             'mobs': ['crust_beetle', 'flour_pigeon', 'scuttling_cockroach']},
            {'id': 'ab_iom_038',
             'title': 'Stacked Bread Trays',
-            'desc': 'Wooden trays lie stacked by the wall, each with a crust of '
-                    'ancient dough stuck to it.',
-            'exits': {'east': 'ab_iom_039',
-                      'north': 'ab_bin',
-                      'south': 'ab_mill',
-                      'west': 'ab_iom_037'},
+            'desc': 'Wooden trays lie stacked by the wall, each with a crust of ancient dough '
+                    'stuck to it. The passage ends here at a toppled rack, and beneath the bottom '
+                    'tray someone has hidden a small hoard of sugared almonds in a biscuit tin, '
+                    'labelled FOR THE WEDDING in hopeful capitals.',
+            'exits': {'north': 'ab_bin'},
             'mobs': ['flour_pigeon', 'flour_pigeon']},
            {'id': 'ab_flourstair',
             'title': 'Flour Cellar Stair',
-            'desc': 'Steep steps descend into cool darkness, each tread softened by a '
-                    'drift of flour. The air grows drier and dustier with every step, '
-                    'and sneezes echo back from below.',
-            'exits': {'east': 'ab_mill', 'north': 'ab_iom_037', 'west': 'ab_rye'},
+            'desc': 'Steep steps descend into cool darkness, each tread softened by a drift of '
+                    'flour. The air grows drier and dustier with every step, and sneezes echo back '
+                    'from below.',
+            'exits': {'east': 'ab_mill', 'west': 'ab_rye', 'northwest': 'ab_iom_036'},
             'mobs': ['flour_weevil']},
            {'id': 'ab_iom_013',
             'title': 'Ash-Strewn Ovens',
@@ -143,291 +132,259 @@ AREA = {'id': 'abandoned_bakery',
             'mobs': ['dough_lump', 'oven_brick_golem']},
            {'id': 'ab_flourcellar',
             'title': 'Flour Cellar',
-            'desc': 'A vaulted cellar holds flour in bins and barrels stacked to the '
-                    'ceiling. The dust hangs so thick that the lamplight turns it into '
-                    'a pale fog, and something large has rolled through it.',
-            'exits': {'east': 'ab_stable',
-                      'north': 'ab_iom_012',
-                      'south': 'ab_iom_026',
-                      'west': 'ab_larder'},
+            'desc': 'A vaulted cellar holds flour in bins and barrels stacked to the ceiling. The '
+                    'dust hangs so thick that the lamplight turns it into a pale fog, and '
+                    'something large has rolled through it. High on the far wall, a tally of sacks '
+                    'has been scratched into the plaster and then crossed out, sack by sack, by '
+                    'someone who clearly lost the argument with the rats.',
+            'exits': {'east': 'ab_stable', 'west': 'ab_larder'},
             'mobs': ['dough_lump', 'flour_weevil', 'scuttling_cockroach']},
            {'id': 'ab_iom_025',
             'title': 'Kneading Tables',
-            'desc': 'Long wooden tables fill the room, dusted with flour and scarred '
-                    'by years of kneading.',
-            'exits': {'east': 'ab_iom_026',
-                      'north': 'ab_larder',
-                      'south': 'ab_pantry',
-                      'west': 'ab_iom_024'},
+            'desc': 'Long wooden tables fill the room, dusted with flour and scarred by years of '
+                    'kneading.',
+            'exits': {'south': 'ab_pantry', 'southeast': 'ab_well'},
             'mobs': ['sourdough_slime', 'sourdough_slime']},
            {'id': 'ab_bin',
             'title': 'Grain Bin',
-            'desc': 'A deep wooden bin of wheat grain fills most of this room, its '
-                    'surface rippled where small things have burrowed. A scoop stands '
-                    'upright in the grain like a flag of surrender.',
+            'desc': 'A deep wooden bin of wheat grain fills most of this room, its surface rippled '
+                    'where small things have burrowed. A scoop stands upright in the grain like a '
+                    'flag of surrender.',
             'exits': {'east': 'ab_pantry',
                       'north': 'ab_iom_024',
                       'south': 'ab_iom_038',
-                      'west': 'ab_yeast'},
+                      'west': 'ab_yeast',
+                      'northwest': 'ab_iom_023',
+                      'southwest': 'ab_iom_037'},
             'mobs': ['flour_weevil', 'flour_weevil', 'flour_mouse']},
            {'id': 'ab_iom_037',
             'title': 'Old Chalkboard Menu',
-            'desc': 'A chalkboard menu still lists prices for bread nobody has baked '
-                    'in years.',
-            'exits': {'east': 'ab_iom_038',
-                      'north': 'ab_yeast',
-                      'south': 'ab_flourstair',
-                      'west': 'ab_iom_036'},
+            'desc': 'A chalkboard menu still lists prices for bread nobody has baked in years. At '
+                    'the bottom, in a different hand, someone has added a final line: GONE TO FIND '
+                    'BETTER YEAST. BACK NEVER. A chalk stub and a jar of copper coins sit on the '
+                    "ledge below, the day's takings from a day that never closed.",
+            'exits': {'northeast': 'ab_bin'},
             'mobs': ['flour_pigeon', 'flour_mouse']},
            {'id': 'ab_rye',
             'title': 'Rye Store',
-            'desc': 'Sacks of dark rye flour are stacked against the walls, each '
-                    "stamped with a miller's mark of three wheat stalks. The air "
-                    'smells sour and earthy, like bread that has opinions.',
-            'exits': {'east': 'ab_flourstair',
-                      'north': 'ab_iom_036',
-                      'west': 'ab_cellar'},
+            'desc': 'Sacks of dark rye flour are stacked against the walls, each stamped with a '
+                    "miller's mark of three wheat stalks. The air smells sour and earthy, like "
+                    'bread that has opinions.',
+            'exits': {'east': 'ab_flourstair', 'west': 'ab_cellar'},
             'mobs': ['rye_rat']},
            {'id': 'ab_sack',
             'title': 'Sack Corridor',
-            'desc': 'A corridor barely wide enough for a loaded handcart runs between '
-                    'walls of flour sacks. Several sacks have split, and their '
-                    'contents spill across the floor in pale dunes.',
+            'desc': 'A corridor barely wide enough for a loaded handcart runs between walls of '
+                    'flour sacks. Several sacks have split, and their contents spill across the '
+                    'floor in pale dunes.',
             'exits': {'south': 'ab_iom_013', 'west': 'ab_iom_005'},
             'mobs': ['crust_beetle', 'rye_rat']},
            {'id': 'ab_iom_012',
             'title': 'Warm Oven Room',
             'desc': 'The air here is still warm, as if the ovens remember their work.',
-            'exits': {'east': 'ab_iom_013',
-                      'north': 'ab_iom_005',
-                      'south': 'ab_flourcellar',
-                      'west': 'ab_knead'},
+            'exits': {'east': 'ab_iom_013', 'northeast': 'ab_iom_005'},
             'mobs': ['crust_beetle', 'oven_brick_golem']},
            {'id': 'ab_larder',
             'title': 'Honey Larder',
-            'desc': 'Shelves of honey jars, butter crocks, and dried fruit line this '
-                    'cool larder. Most jars are empty, licked clean by visitors who '
-                    'left sticky prints on every shelf.',
+            'desc': 'Shelves of honey jars, butter crocks, and dried fruit line this cool larder. '
+                    'Most jars are empty, licked clean by visitors who left sticky prints on every '
+                    'shelf.',
             'exits': {'east': 'ab_flourcellar',
                       'north': 'ab_knead',
-                      'south': 'ab_iom_025',
-                      'west': 'ab_ovens'},
+                      'west': 'ab_ovens',
+                      'southwest': 'ab_iom_024'},
             'mobs': ['pastry_moth', 'rye_rat']},
            {'id': 'ab_iom_024',
             'title': 'Rolling Pin Wall',
             'desc': 'Rolling pins and dough scrapers hang from hooks above the tables.',
-            'exits': {'east': 'ab_iom_025',
-                      'north': 'ab_ovens',
+            'exits': {'north': 'ab_ovens',
                       'south': 'ab_bin',
-                      'west': 'ab_iom_023'},
+                      'west': 'ab_iom_023',
+                      'northeast': 'ab_larder'},
             'mobs': ['sourdough_slime', 'dough_lump']},
            {'id': 'ab_yeast',
             'title': 'Yeast Vat Room',
-            'desc': 'Wooden vats of starter dough bubble slowly in the gloom, '
-                    'releasing sighs of warm, sour air. The starter has been fed by '
-                    'nobody for years and yet seems healthier than ever.',
-            'exits': {'east': 'ab_bin',
-                      'north': 'ab_iom_023',
-                      'south': 'ab_iom_037',
-                      'west': 'ab_ovenhall'},
+            'desc': 'Wooden vats of starter dough bubble slowly in the gloom, releasing sighs of '
+                    'warm, sour air. The starter has been fed by nobody for years and yet seems '
+                    'healthier than ever.',
+            'exits': {'east': 'ab_bin', 'north': 'ab_iom_023', 'west': 'ab_ovenhall'},
             'mobs': ['yeast_imp', 'sourdough_slime']},
            {'id': 'ab_iom_036',
             'title': 'Floury Shop Counter Corner',
-            'desc': 'Flour dust coats the shop counter and the empty bread shelves '
-                    'behind it. A mouse hole gapes in the skirting board, neatly '
-                    'gnawed.',
-            'exits': {'east': 'ab_iom_037',
-                      'north': 'ab_ovenhall',
-                      'south': 'ab_rye',
-                      'west': 'ab_iom_035'},
+            'desc': 'Flour dust coats the shop counter and the empty bread shelves behind it. A '
+                    'mouse hole gapes in the skirting board, neatly gnawed.',
+            'exits': {'west': 'ab_iom_035', 'southeast': 'ab_flourstair'},
             'mobs': ['flour_pigeon', 'pastry_moth']},
            {'id': 'ab_cellar',
             'title': 'Proofing Room',
-            'desc': 'Warm yeasty air lingers around stacked proofing trays where oven '
-                    'imps duel with rolling pins. A ladder in the east wall of the '
-                    'kneading hall climbs to the flour lofts.',
+            'desc': 'Warm yeasty air lingers around stacked proofing trays where oven imps duel '
+                    'with rolling pins. A ladder in the east wall of the kneading hall climbs to '
+                    'the flour lofts.',
             'exits': {'east': 'ab_rye', 'north': 'ab_iom_035', 'south': 'ab_ash'},
             'mobs': ['yeast_imp', 'dough_lump']},
            {'id': 'ab_iom_005',
             'title': 'Empty Cooling Racks',
             'desc': 'Cooling racks stand in rows, empty except for crumbs and cobwebs.',
-            'exits': {'east': 'ab_sack', 'south': 'ab_iom_012', 'west': 'ab_iom_004'},
+            'exits': {'east': 'ab_sack', 'west': 'ab_iom_004', 'southwest': 'ab_iom_012'},
             'mobs': ['crust_beetle', 'oven_brick_golem']},
            {'id': 'ab_knead',
             'title': 'Kneading Hall',
-            'desc': 'Long flour-dusted tables run down the hall, scarred by years of '
-                    'kneading and the occasional rolling pin duel. Dough clings to the '
-                    'undersides of the tables in pale stalactites.',
-            'exits': {'east': 'ab_iom_012',
-                      'north': 'ab_iom_004',
-                      'south': 'ab_larder',
-                      'west': 'ab_peel'},
+            'desc': 'Long flour-dusted tables run down the hall, scarred by years of kneading and '
+                    'the occasional rolling pin duel. Dough clings to the undersides of the tables '
+                    'in pale stalactites.',
+            'exits': {'south': 'ab_larder', 'northwest': 'ab_chimney'},
             'mobs': ['dough_lump', 'yeast_imp']},
            {'id': 'ab_ovens',
             'title': 'Cold Brick Ovens',
-            'desc': 'Three soot-stained baking hearths yawn open beside wooden peels '
-                    'and wobbling mounds of runaway dough. An archway east opens into '
-                    'a longer hall of brick ovens.',
+            'desc': 'Three soot-stained baking hearths yawn open beside wooden peels and wobbling '
+                    'mounds of runaway dough. An archway east opens into a longer hall of brick '
+                    'ovens.',
             'exits': {'east': 'ab_larder',
                       'north': 'ab_peel',
                       'south': 'ab_iom_024',
-                      'west': 'ab_iom_016'},
+                      'west': 'ab_iom_016',
+                      'northwest': 'ab_cooling'},
             'mobs': ['dough_lump']},
            {'id': 'ab_iom_023',
             'title': 'Mixing Trough Room',
-            'desc': 'A huge mixing trough stands in the middle of the room, crusted '
-                    'with old dough.',
-            'exits': {'east': 'ab_iom_024',
-                      'north': 'ab_iom_016',
-                      'south': 'ab_yeast',
-                      'west': 'ab_hearth'},
+            'desc': 'A huge mixing trough stands in the middle of the room, crusted with old '
+                    'dough.',
+            'exits': {'east': 'ab_iom_024', 'south': 'ab_yeast', 'southeast': 'ab_bin'},
             'mobs': ['yeast_imp', 'yeast_imp']},
            {'id': 'ab_ovenhall',
             'title': 'Brick Oven Hall',
-            'desc': 'A vaulted hall lined with domed brick ovens, their mouths black '
-                    'with soot. The bricks still hold a faint warmth, as if the last '
-                    'fire went out only yesterday and resents the fact.',
+            'desc': 'A vaulted hall lined with domed brick ovens, their mouths black with soot. '
+                    'The bricks still hold a faint warmth, as if the last fire went out only '
+                    'yesterday and resents the fact.',
             'exits': {'east': 'ab_yeast',
                       'north': 'ab_hearth',
-                      'south': 'ab_iom_036',
-                      'west': 'ab_iom_028'},
+                      'west': 'ab_iom_028',
+                      'northeast': 'ab_iom_016',
+                      'southwest': 'ab_iom_035'},
             'mobs': ['oven_brick_golem', 'dough_lump']},
            {'id': 'ab_iom_035',
             'title': 'Shop Door Bell Corner',
-            'desc': 'A brass bell hangs over the shop door, silent and furred with '
-                    'flour. A mouse hole gapes in the skirting board, neatly gnawed.',
-            'exits': {'east': 'ab_iom_036',
-                      'north': 'ab_iom_028',
-                      'south': 'ab_cellar'},
+            'desc': 'A brass bell hangs over the shop door, silent and furred with flour. A mouse '
+                    'hole gapes in the skirting board, neatly gnawed.',
+            'exits': {'east': 'ab_iom_036', 'south': 'ab_cellar', 'northeast': 'ab_ovenhall'},
             'mobs': ['pastry_moth', 'pastry_moth']},
            {'id': 'ab_ash',
             'title': 'Ash Pit',
-            'desc': 'A sunken pit collects the ash raked from the ovens, grey and fine '
-                    'as flour. Footprints cross it in every direction, none of them '
-                    'quite the shape of a boot.',
+            'desc': 'A sunken pit collects the ash raked from the ovens, grey and fine as flour. '
+                    'Footprints cross it in every direction, none of them quite the shape of a '
+                    'boot. In the deepest corner the ash has been scraped away from a small iron '
+                    "box, still warm, with a baker's guild seal pressed into the lid.",
             'exits': {'north': 'ab_cellar'},
             'mobs': ['ash_sprite']},
            {'id': 'ab_iom_004',
             'title': 'Sack Loft',
             'desc': 'The loft is stacked with empty flour sacks and broken crates.',
-            'exits': {'east': 'ab_iom_005', 'south': 'ab_knead', 'west': 'ab_chimney'},
+            'exits': {'east': 'ab_iom_005', 'west': 'ab_chimney'},
             'mobs': ['pastry_moth', 'rye_rat']},
            {'id': 'ab_peel',
             'title': 'Peel Rack',
-            'desc': 'Long wooden bread peels hang in a rack along the wall, their '
-                    'blades scorched at the edges. One peel has been snapped in half, '
-                    'apparently in a disagreement with something doughy.',
-            'exits': {'east': 'ab_knead',
-                      'north': 'ab_chimney',
+            'desc': 'Long wooden bread peels hang in a rack along the wall, their blades scorched '
+                    'at the edges. One peel has been snapped in half, apparently in a disagreement '
+                    'with something doughy.',
+            'exits': {'north': 'ab_chimney',
                       'south': 'ab_ovens',
-                      'west': 'ab_cooling'},
+                      'west': 'ab_cooling',
+                      'northwest': 'ab_iom_002'},
             'mobs': ['yeast_imp']},
            {'id': 'ab_iom_016',
             'title': 'Flour Dust Hall',
             'desc': 'Flour hangs in the air here, stirred up by every step.',
-            'exits': {'east': 'ab_ovens',
-                      'north': 'ab_cooling',
-                      'south': 'ab_iom_023',
-                      'west': 'ab_iom_015'},
+            'exits': {'east': 'ab_ovens', 'west': 'ab_iom_015', 'southwest': 'ab_ovenhall'},
             'mobs': ['sourdough_slime']},
            {'id': 'ab_hearth',
             'title': 'Great Hearth',
-            'desc': 'The largest oven in the bakery dominates this room, a brick dome '
-                    'wide enough to bake forty loaves at once. Its iron door hangs '
-                    'open, and a warm draft sighs out of the dark inside.',
-            'exits': {'east': 'ab_iom_023',
-                      'north': 'ab_iom_015',
-                      'south': 'ab_ovenhall',
-                      'west': 'ab_icing'},
+            'desc': 'The largest oven in the bakery dominates this room, a brick dome wide enough '
+                    'to bake forty loaves at once and, judging by the claw marks on the door, '
+                    'something rather larger than bread. Its iron door hangs open, and a warm '
+                    'draft sighs out of the dark inside, carrying the smell of crust and old '
+                    'ambition. Bent aisles lead away between cold ovens, and every one of them '
+                    'seems to circle back here eventually.',
+            'exits': {'south': 'ab_ovenhall', 'west': 'ab_icing', 'northwest': 'ab_iom_014'},
             'mobs': ['oven_brick_golem', 'ash_sprite']},
            {'id': 'ab_iom_028',
             'title': 'Split Flour Sacks',
-            'desc': 'Sacks of flour lean against the pantry wall, split open and '
-                    'spilling grey powder.',
-            'exits': {'east': 'ab_ovenhall',
-                      'north': 'ab_icing',
-                      'south': 'ab_iom_035'},
+            'desc': 'Sacks of flour lean against the pantry wall, split open and spilling grey '
+                    'powder.',
+            'exits': {'east': 'ab_ovenhall', 'north': 'ab_icing'},
             'mobs': ['crust_beetle']},
            {'id': 'ab_chimney',
             'title': 'Chimney Nook',
-            'desc': 'A nook at the base of the great chimney, where soot has drifted '
-                    'into soft black piles. Daylight falls down the flue in a thin '
-                    'grey column, full of floating ash.',
-            'exits': {'east': 'ab_iom_004', 'south': 'ab_peel', 'west': 'ab_iom_002'},
+            'desc': 'A nook at the base of the great chimney, where soot has drifted into soft '
+                    'black piles. Daylight falls down the flue in a thin grey column, full of '
+                    'floating ash.',
+            'exits': {'east': 'ab_iom_004',
+                      'south': 'ab_peel',
+                      'west': 'ab_iom_002',
+                      'southeast': 'ab_knead'},
             'mobs': ['ash_sprite', 'flour_pigeon']},
            {'id': 'ab_cooling',
             'title': 'Cooling Racks',
-            'desc': 'Tall wooden racks of wire shelves stand in rows, built to cool '
-                    'fresh bread. A few loaves remain, hard as bricks and furred with '
-                    'grey mould in delicate patterns.',
-            'exits': {'east': 'ab_peel',
-                      'north': 'ab_iom_002',
-                      'south': 'ab_iom_016',
-                      'west': 'ab_stair'},
+            'desc': 'Tall wooden racks of wire shelves stand in rows, built to cool fresh bread. A '
+                    'few loaves remain, hard as bricks and furred with grey mould in delicate '
+                    'patterns.',
+            'exits': {'east': 'ab_peel', 'southeast': 'ab_ovens'},
             'mobs': ['crust_beetle', 'pastry_moth']},
            {'id': 'ab_iom_015',
             'title': 'Pantry Jar Shelves',
-            'desc': 'Shelves of jars line the pantry, most of them empty except for '
-                    'weevils.',
-            'exits': {'east': 'ab_iom_016',
-                      'north': 'ab_stair',
-                      'south': 'ab_hearth',
-                      'west': 'ab_iom_014'},
+            'desc': 'Shelves of jars line the pantry, most of them empty except for weevils.',
+            'exits': {'east': 'ab_iom_016', 'north': 'ab_stair', 'west': 'ab_iom_014'},
             'mobs': ['rye_rat']},
            {'id': 'ab_icing',
             'title': 'Icing Room',
-            'desc': 'Marble slabs for rolling pastry sit beneath shelves of sugar jars '
-                    'and piping bags gone stiff with age. An old ladder hatch in the '
-                    'ceiling is jammed shut with dried dough.',
-            'exits': {'east': 'ab_hearth',
-                      'north': 'ab_iom_014',
-                      'south': 'ab_iom_028'},
+            'desc': 'Marble slabs for rolling pastry sit beneath shelves of sugar jars and piping '
+                    'bags gone stiff with age. An old ladder hatch in the ceiling is jammed shut '
+                    'with dried dough.',
+            'exits': {'east': 'ab_hearth', 'north': 'ab_iom_014', 'south': 'ab_iom_028'},
             'mobs': ['sourdough_slime', 'pastry_moth']},
            {'id': 'ab_iom_002',
             'title': 'Cobwebbed Loft Beams',
-            'desc': 'Dusty beams cross the loft, hung with cobwebs and dried dough '
-                    'scraps.',
-            'exits': {'east': 'ab_chimney', 'south': 'ab_cooling', 'west': 'ab_loft'},
+            'desc': 'Dusty beams cross the loft, hung with cobwebs and dried dough scraps.',
+            'exits': {'east': 'ab_chimney',
+                      'west': 'ab_loft',
+                      'southwest': 'ab_stair',
+                      'southeast': 'ab_peel'},
             'mobs': ['flour_pigeon']},
            {'id': 'ab_stair',
             'title': 'Back Stair',
-            'desc': 'A narrow wooden stair climbs from the kneading hall to the lofts, '
-                    'each step groaning a different note. Flour sifts down from the '
-                    'boards above whenever anyone moves upstairs.',
-            'exits': {'east': 'ab_cooling',
-                      'north': 'ab_loft',
-                      'south': 'ab_iom_015',
-                      'west': 'ab_iom_007'},
+            'desc': 'A narrow wooden stair climbs from the kneading hall to the lofts, each step '
+                    'groaning a different note. Flour sifts down from the boards above whenever '
+                    'anyone moves upstairs.',
+            'exits': {'south': 'ab_iom_015', 'northeast': 'ab_iom_002'},
             'mobs': ['flour_mouse']},
            {'id': 'ab_iom_014',
             'title': 'Tracked Pantry Floor',
-            'desc': 'The pantry floor is dusted with flour, printed with tiny tracks '
-                    'going everywhere.',
-            'exits': {'east': 'ab_iom_015', 'north': 'ab_iom_007', 'south': 'ab_icing'},
+            'desc': 'The pantry floor is dusted with flour, printed with tiny tracks going '
+                    'everywhere.',
+            'exits': {'east': 'ab_iom_015',
+                      'north': 'ab_iom_007',
+                      'south': 'ab_icing',
+                      'southeast': 'ab_hearth'},
             'mobs': ['flour_mouse']},
            {'id': 'ab_loft',
             'title': 'Flour Loft',
-            'desc': 'A dusty loft under the rafters, stacked with empty flour sacks '
-                    'and broken bread baskets. Gaps in the roof tiles let in thin '
-                    'blades of light and the occasional pigeon.',
-            'exits': {'east': 'ab_iom_002', 'south': 'ab_stair', 'west': 'ab_sackloft'},
+            'desc': 'A dusty loft under the rafters, stacked with empty flour sacks and broken '
+                    'bread baskets. Gaps in the roof tiles let in thin blades of light and the '
+                    'occasional pigeon.',
+            'exits': {'east': 'ab_iom_002', 'west': 'ab_sackloft'},
             'mobs': ['flour_pigeon', 'flour_pigeon', 'rye_rat']},
            {'id': 'ab_iom_007',
             'title': 'Chewed Grain Barrels',
-            'desc': 'Barrels of grain stand in rows, their lids chewed through by '
-                    'determined teeth.',
-            'exits': {'east': 'ab_stair',
-                      'north': 'ab_sackloft',
-                      'south': 'ab_iom_014'},
+            'desc': 'Barrels of grain stand in rows, their lids chewed through by determined '
+                    'teeth.',
+            'exits': {'south': 'ab_iom_014', 'north': 'ab_sackloft'},
             'mobs': ['flour_mouse']},
            {'id': 'ab_sackloft',
             'title': 'Hanging Sack Loft',
-            'desc': 'Flour sacks hang from the rafters on ropes, hoisted up to keep '
-                    'them from the rats below. The sacks sway gently, and one of them '
-                    'is swaying in a rhythm all its own.',
+            'desc': 'Flour sacks hang from the rafters on ropes, hoisted up to keep them from the '
+                    'rats below. The sacks sway gently, and one of them is swaying in a rhythm all '
+                    'its own.',
             'exits': {'east': 'ab_loft', 'south': 'ab_iom_007'},
             'mobs': ['dough_lump', 'yeast_imp']}]}
-
 MOBS = {'scuttling_cockroach': {'key': 'a scuttling cockroach',
                          'short': 'scuttling cockroach',
                          'aliases': ['cockroach', 'roach'],

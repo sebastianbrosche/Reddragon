@@ -1723,6 +1723,12 @@ def combat_round(char):
             except Exception:
                 from evennia.utils import logger
                 logger.log_trace()
+            try:
+                from world import weapon_proc
+                weapon_proc.proc_tick(char)
+            except Exception:
+                from evennia.utils import logger
+                logger.log_trace()
     except Exception:
         from evennia.utils import logger
         logger.log_trace()

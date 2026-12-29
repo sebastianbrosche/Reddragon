@@ -135,4 +135,6 @@ def on_pickup(obj, getter, source=None):
         if isinstance(held, list):
             held.append(line)
         else:
-            getter.msg(line)
+            # Sebastian 29 Dec: the pickup line always comes first, the quip after.
+            from evennia.utils import delay
+            delay(0.3, getter.msg, line)

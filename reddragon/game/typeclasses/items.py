@@ -186,6 +186,8 @@ class GameItem(ObjectParent, DefaultObject):
             lines.append("It is empty.")
         if self.db.condition:
             lines.append(self.db.condition)
+        if category == "weapon" and (self.db.magic or self.db.weapon_proc):
+            lines.append("Now and then its magic lashes out for extra damage.")
         if self.db.slot_starter and looker is not None:
             # Sebastian 29 Dec: set pieces say they match on look, only if you own another.
             try:

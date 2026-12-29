@@ -329,11 +329,11 @@ def _give(char, entry, tier):
     if tier == 2:
         obj.db.magic = True
         obj.db.slot_upgraded = True
-        obj.db.desc = "A faint shimmer runs over this well made piece of traveling gear. " + stats
+        obj.db.desc = "A faint shimmer runs over this well made piece of traveling gear."
     elif tier == 1:
-        obj.db.desc = "Sturdy, finely made traveling gear. " + stats
+        obj.db.desc = "Sturdy, finely made traveling gear."
     else:
-        obj.db.desc = "Simple, serviceable gear for a new adventurer. " + stats
+        obj.db.desc = "Simple, serviceable gear for a new adventurer."
     return obj
 
 
@@ -546,6 +546,13 @@ def pull(char, rng=None):
 
     wheels, entry, tier = spin_wheels(char, rng)
     shop_economy.add_purse(char, -COST)
+    char.db.slot_pulls = int(char.db.slot_pulls or 0) + 1
+    if char.db.slot_pulls >= 100:
+        try:
+            from world.achievements import award
+            award(char, "penny_slot_grandma")
+        except Exception:
+            pass
     token = "%s-%s" % (time.time_ns(), char.pk)
     char.db.slot_spin = {
         "token": token,

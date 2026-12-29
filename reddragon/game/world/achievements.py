@@ -148,6 +148,19 @@ ACHIEVEMENTS = {
         ],
     },
     # ---------------------------------------------------------- incarnation (temporary)
+    "penny_slot_grandma": {
+        "name": "Penny Slot Grandma",
+        "lifespan": "incarnation",
+        "tier": "Incarnation",
+        "issuer": "The Lucky Lever Room",
+        "how": "Pull the slot machine one hundred times.",
+        "boon": "A sore arm and the respect of the machine",
+        "lines": [
+            "One hundred pulls, {name}. Somewhere a grandmother with a cup of coins",
+            "and a cigarette nods at you across the smoke. You are one of them now.",
+            "The machine has started calling you sweetie.",
+        ],
+    },
     "rising_blade": {
         "name": "Rising Blade of Valenholm",
         "lifespan": "incarnation",

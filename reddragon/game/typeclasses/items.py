@@ -162,11 +162,22 @@ class GameItem(ObjectParent, DefaultObject):
             lines.append("Marked as 'Kept'")
         weight = self.db.weight
         if weight is not None:
-            weight_text = ("%g" % weight) if isinstance(weight, (int, float)) else str(weight)
-            if category == "weapon":
-                lines.append("It seems to weigh around %s kg." % weight_text)
-            else:
-                lines.append("It weighs about %s kg." % weight_text)
+            try:
+                kg = float(weight)
+            except (TypeError, ValueError):
+                kg = None
+            if kg is not None:
+                # Sebastian 29 Dec: describe weight in words, not exact kg.
+                if kg < 0.5:
+                    lines.append("It is very light.")
+                elif kg <= 1.5:
+                    lines.append("It is lightweight.")
+                elif kg <= 4:
+                    lines.append("It has a decent heft.")
+                elif kg <= 10:
+                    lines.append("It is heavy.")
+                else:
+                    lines.append("It is very heavy.")
         if self.db.craft:
             lines.append(self.db.craft)
         if category == "weapon" and self.db.two_handed:

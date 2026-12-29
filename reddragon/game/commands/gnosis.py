@@ -157,7 +157,36 @@ class CmdGnosisSay(Command):
         if newbie_quests.try_newbie_quest_say(caller, speech):
             return
         caller.at_say(speech, msg_self=True)
+        try:
+            from world import sisong
+            if sisong.wants_heal(speech):
+                sisong.request_heal(caller)
+        except Exception:
+            pass
+
+
+class CmdHealRequest(Command):
+    """
+    Ask a healer in the room to heal you.
+
+    Usage:
+      heal
+      heal please
+      heal me
+    """
+
+    key = "heal"
+    aliases = ["heal me", "heal please"]
+    locks = "cmd:all()"
+    help_category = "General"
+
+    def func(self):
+        from world import sisong
+
+        if sisong.request_heal(self.caller):
+            return
+        self.caller.msg("Nobody here offers healing. Sisong does, or drink a potion.")
 
 
 def gnosis_commands():
-    return [CmdGnosisList(), CmdGnosisTeleport(), CmdGnosisReturn(), CmdGnosisSay()]
+    return [CmdGnosisList(), CmdGnosisTeleport(), CmdGnosisReturn(), CmdGnosisSay(), CmdHealRequest()]

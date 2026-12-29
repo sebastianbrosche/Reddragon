@@ -283,3 +283,35 @@ def talk_reply(char):
     return ('Sisong says: "I buy beast parts. Type list to see what\n'
             'yours are worth, then sell all.\n'
             'I can heal you if you need it."')
+
+
+HEAL_FULL_LINES = (
+    'Sisong squints at you. "You look fine. Annoyingly fine."',
+    'Sisong says: "Nothing to heal. Go get hurt first."',
+    'Sisong pokes your arm. "Healthy. Next."',
+    'Sisong says: "You are whole. I do not do cosmetic work."',
+    'Sisong sighs. "Not a scratch. Why are you wasting my salve?"',
+)
+
+
+def wants_heal(text):
+    return "heal" in (text or "").lower()
+
+
+def request_heal(char, rng=None):
+    """Heal on request when Sisong is here. Returns True if Sisong answered."""
+    rng = rng or random
+    if char is None or sisong_here(char) is None:
+        return False
+    try:
+        hp = int(char.db.hp or 0)
+        mx = int(char.db.max_hp or 0)
+    except Exception:
+        hp, mx = 0, 0
+    if mx <= 0 or hp >= mx:
+        char.msg(rng.choice(HEAL_FULL_LINES))
+        return True
+    char.db.hp = mx
+    char.msg(rng.choice(HEAL_LINES))
+    char.msg("Sisong heals you to %d/%d HP." % (mx, mx))
+    return True

@@ -60,6 +60,13 @@ class CmdTalk(Command):
             caller.msg("%s to whom?" % verb.capitalize())
             return
 
+        try:
+            from world import sisong as _sis
+            if _sis.wants_heal(args) and _sis.request_heal(caller):
+                return
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
         words = args.split()
         # drop a leading preposition: "talk to maren"
         if len(words) > 1 and words[0].lower() in ("to", "with", "at"):

@@ -186,6 +186,15 @@ class GameItem(ObjectParent, DefaultObject):
             lines.append("It is empty.")
         if self.db.condition:
             lines.append(self.db.condition)
+        if self.db.slot_starter and looker is not None:
+            # Sebastian 29 Dec: set pieces say they match on look, only if you own another.
+            try:
+                from world.slot_machine import owned_items
+                others = [o for objs in owned_items(looker).values() for o in objs if o.pk != self.pk and o.db.slot_starter]
+                if others:
+                    lines.append("It looks like it is from the same batch as your other equipment. Same smell, too.")
+            except Exception:
+                pass
         if self.db.stats_text:
             lines.append(self.db.stats_text)
         return "\n".join(lines)

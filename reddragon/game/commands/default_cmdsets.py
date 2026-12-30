@@ -181,6 +181,10 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         # The shared newbie action command can be displaced by overlapping aliases.
         from commands.newbie_quests import CmdPull
         self.add(CmdPull())
+        # Retention features: Explorer Rank, LFG, session summary, prompt, screenreader.
+        from commands.retention_cmds import retention_commands
+        for cmd in retention_commands():
+            self.add(cmd)
 
 
 class AccountCmdSet(default_cmds.AccountCmdSet):
@@ -194,6 +198,8 @@ class AccountCmdSet(default_cmds.AccountCmdSet):
 
         self.add(CmdWizard())
         self.add(CmdLast())
+        from commands.retention_cmds import CmdWho as RetentionWho
+        self.add(RetentionWho())
 
 
 class UnloggedinCmdSet(default_cmds.UnloggedinCmdSet):

@@ -596,7 +596,8 @@ def help_card(char, guild, ability):
     lines.append("Type             : %s, %s" % (kind, style))
     lines.append("Damage type      : %s" % STYLE_DAMAGE.get(style, style))
     if kind == "spell":
-        lines.append("SP Cost          : %s" % spec.get("cost", 0))
+        cost_shown = int(round(int(spec.get("cost", 0) or 0) * _P().offensive_cost_mult(ability, char)))
+        lines.append("SP Cost          : %s" % cost_shown)
         if spec.get("instant"):
             lines.append("Casting time     : instant")
         else:

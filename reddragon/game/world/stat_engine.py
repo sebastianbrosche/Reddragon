@@ -640,7 +640,9 @@ def sp_regen_amount(char):
         mx = int(char.db.max_sp or 40)
     except Exception:
         mx = 40
-    base = max(1, int(round(mx * 0.05)))
+    from world import spells
+
+    base = max(1, int(round(mx * spells.SP_STAND_REGEN_FRACTION)))
     return max(1, base + mod(char, "WIS"))
 
 

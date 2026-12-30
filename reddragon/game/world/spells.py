@@ -18,6 +18,9 @@ BASE_MAX_SP = 40
 SP_PER_LEVEL = 6
 SP_REGEN_FRACTION = 0.10
 SP_REGEN_MIN = 2
+# Standing out of combat: about 12% of the SP pool per 25 s tick, so a full
+# bar takes roughly 3 to 4 minutes. Resting or meditating is 4x this (about 75 s).
+SP_STAND_REGEN_FRACTION = 0.12
 ARCANE_LIGHT_SECONDS = 10 * 60
 ARCANE_LIGHT_BONUS = 1
 SANCTIFY_SECONDS = 5 * 60
@@ -53,8 +56,18 @@ SPELLS, SPELL_ORDER = _build_spells()
 
 
 # ------------------------------------------------------------ spell points
+SP_DEEP_POOL_FROM = 12   # party zones (Gossamer Swamp) start around level 15 to 18
+SP_DEEP_POOL_PER_LEVEL = 8
+
+
 def max_sp_for_level(level):
-    return BASE_MAX_SP + SP_PER_LEVEL * (int(level) - 1)
+    lvl = int(level)
+    pool = BASE_MAX_SP + SP_PER_LEVEL * (lvl - 1)
+    # Sebastian 30 Dec: party-zone mobs take 4 to 5 nukes, so casters get a
+    # deeper pool from level 13 on and can still burst about 2 of them.
+    if lvl > SP_DEEP_POOL_FROM:
+        pool += SP_DEEP_POOL_PER_LEVEL * (lvl - SP_DEEP_POOL_FROM)
+    return pool
 
 
 def ensure_sp(char):
@@ -143,8 +156,25 @@ def regen_sp_one(obj, now=None):
             amount = max(1, int(round(amount * mult)))
     except Exception:
         pass
+    amount = max(1, int(round(amount * sp_posture_mult(obj))))
     obj.db.sp = min(mx, sp + amount)
     return int(obj.db.sp) - sp
+
+
+# Sebastian 30 Dec: resting or meditating refills a caster's spell points in
+# roughly a minute. Standing still is slower, and combat gives no SP back.
+SP_REST_REGEN_MULT = 4.0
+SP_REST_POSTURES = ("sitting", "resting", "meditating")
+
+
+def is_sp_resting(obj):
+    posture = str(getattr(getattr(obj, "db", None), "posture", "") or "").strip().lower()
+    return posture in SP_REST_POSTURES
+
+
+def sp_posture_mult(obj):
+    """SP regen multiplier from posture: resting, sitting or meditating."""
+    return SP_REST_REGEN_MULT if is_sp_resting(obj) else 1.0
 
 
 # ------------------------------------------------------------ arcane light
@@ -376,6 +406,25 @@ def _spell_damage(char, low, high):
     return random.randint(low + level, high + 2 * level) + light_bonus(char)
 
 
+# Sebastian 30 Dec caster balance.
+AOE_DAMAGE_FRACTION = 0.70      # AoE hits each foe for 70% of a single-target nuke
+SINGLE_SAFETY_CAP_MULT = 6.0    # loose ceiling, times the fighter crit cap
+AOE_SAFETY_CAP_MULT = 4.0
+SAFETY_CAP_FLOOR = 250          # low levels never hit the ceiling on normal casts
+BURST_FULL_LEVEL = 10           # burst bonus grows in from level 6 to level 10
+BURST_START_LEVEL = 5
+BURST_BONUS = 0.15              # +15% offensive spell damage from level 10 on
+
+
+def caster_burst_mult(level):
+    """Offensive spell burst bonus. 1.0 up to level 5, full +15% from level 10."""
+    lvl = max(1, int(level or 1))
+    if lvl <= BURST_START_LEVEL:
+        return 1.0
+    frac = min(1.0, (lvl - BURST_START_LEVEL) / float(BURST_FULL_LEVEL - BURST_START_LEVEL))
+    return 1.0 + BURST_BONUS * frac
+
+
 def _scaled(char, amount, key):
     from world import prestige
 
@@ -407,8 +456,16 @@ def _scaled(char, amount, key):
         spec = SPELLS.get(key) or {}
         skind = spec.get("kind")
         if skind in ("attack", "drain", "aoe"):
-            mult = 1.25 if skind == "aoe" else 1.65
-            cap = max(8, int(round(guild_spike.crit_cap(getattr(char.db, "level", 1)) * mult)))
+            # Sebastian 30 Dec: casters hit much, much harder and kill much
+            # faster than fighters. The tight 1.65x / 1.25x crit cap is gone.
+            # Spell points are the limiter instead (see SP regen below).
+            if skind == "aoe":
+                amount = amount * AOE_DAMAGE_FRACTION
+            amount = amount * caster_burst_mult(getattr(char.db, "level", 1))
+            # Loose safety ceiling only, so a fully buffed top spell cannot
+            # one-shot a boss. Normal casts stay well under it.
+            mult = AOE_SAFETY_CAP_MULT if skind == "aoe" else SINGLE_SAFETY_CAP_MULT
+            cap = max(SAFETY_CAP_FLOOR, int(round(guild_spike.crit_cap(getattr(char.db, "level", 1)) * mult)))
             amount = min(amount, cap)
     except Exception:
         pass

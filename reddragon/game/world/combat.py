@@ -968,7 +968,7 @@ def start_combat(char, target, announce=True):
         engage_foes(char, [target], announce=announce)
         return
     stop_combat(char)
-    if getattr(char.db, "posture", None) in ("sitting", "resting"):
+    if getattr(char.db, "posture", None) in ("sitting", "resting", "meditating"):
         char.db.posture = "standing"
     char.ndb.combat_target = target
     char.ndb.engaged_mobs = [target]

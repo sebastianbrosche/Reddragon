@@ -290,6 +290,8 @@ class Character(DefaultCharacter):
 
     def at_post_move(self, source_location, move_type="move", **kwargs):
         super().at_post_move(source_location, move_type=move_type, **kwargs)
+        if getattr(self.db, "posture", None) in ("sitting", "resting", "meditating"):
+            self.db.posture = "standing"
         from world import spell_chant
 
         if spell_chant.ACTIVE:

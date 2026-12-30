@@ -452,6 +452,10 @@ def render_mastery_help(char, topic):
         usage = ("cast %s [target]" if kind == "Spell" else "use %s [target]") % canon
         pct = get_character_mastery(char, canon)
         cost = int(ab.get("cost", 0) or 0)
+        if ab.get("kind") == "spell":
+            from world import prestige as _prest
+
+            cost = int(round(cost * _prest.offensive_cost_mult(canon, char)))
         low = int(ab.get("low", 0) or 0)
         high = int(ab.get("high", 0) or 0)
         style = ab.get("style", "combat")

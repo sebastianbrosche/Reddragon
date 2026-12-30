@@ -855,10 +855,42 @@ def spell_power_mult(char, key):
     return (1.0 + 0.50 * _m(char, key) / 100.0) * spellcraft_damage_mult(char)
 
 
+# Sebastian 30 Dec: offensive spells hit much harder, so they cost more SP.
+# SP management becomes the caster limiter: a few fast kills, then a rest.
+OFFENSIVE_SPELL_STYLES = ("attack", "drain", "aoe")
+# Offensive spells cost about this share of the caster's SP pool per cast,
+# so a full bar is worth about 8 nukes at every level: 3 to 5 farm kills
+# (2 casts each) or about 2 swamp kills (4 to 5 casts each).
+OFFENSIVE_COST_POOL_SHARE = 0.10
+OFFENSIVE_COST_MIN_MULT = 0.8
+OFFENSIVE_COST_MAX_MULT = 1.8
+
+
+def offensive_cost_mult(key, char=None):
+    try:
+        from world import spells
+
+        spec = spells.SPELLS.get(key) or {}
+        if spec.get("kind") not in OFFENSIVE_SPELL_STYLES:
+            return 1.0
+        if char is None:
+            return 1.0
+        base = max(1, int(spec.get("cost", 6) or 6))
+        level = int(getattr(char.db, "level", 1) or 1)
+        # Cost follows the base pool curve, not the deeper party-zone pool,
+        # so the extra SP from level 13 on buys more casts.
+        pool = spells.BASE_MAX_SP + spells.SP_PER_LEVEL * (level - 1)
+        want = pool * OFFENSIVE_COST_POOL_SHARE * (base / 10.0) ** 0.5
+        mult = want / base
+        return max(OFFENSIVE_COST_MIN_MULT, min(OFFENSIVE_COST_MAX_MULT, mult))
+    except Exception:
+        return 1.0
+
+
 def spell_cost(char, key, base):
     """Spell point cost after spellcraft efficiency (up to 30% cheaper), minimum 1."""
     discount = 0.30 * _m(char, "spellcraft") / 100.0
-    cost = max(1, int(round(int(base) * (1.0 - discount))))
+    cost = max(1, int(round(int(base) * offensive_cost_mult(key, char) * (1.0 - discount))))
     try:
         from world import reboot_meta
 

@@ -239,10 +239,20 @@ class TestAllGuildsKit(base._Base):
                 for ab in unlocked:
                     GM.set_mastery(self.char, ab, 75)
 
+                from world import celestial
+
+                def _castable(ab):
+                    # Skip phase-gated spells the current sky does not allow
+                    # (Cosmologist umbral eclipse is closed most of the time).
+                    if ab in celestial.PHASE_GATES:
+                        return bool(celestial.gate_check(ab)[0])
+                    return True
+
                 best_spell = next(
                     (ab for ab in reversed(unlocked)
                      if G.ALL_ABILITIES[ab]["kind"] == "spell"
-                     and G.ALL_ABILITIES[ab].get("style") in ("attack", "drain")),
+                     and G.ALL_ABILITIES[ab].get("style") in ("attack", "drain")
+                     and _castable(ab)),
                     None,
                 )
                 best_strike = next(
@@ -276,8 +286,11 @@ class TestAllGuildsKit(base._Base):
                 if best_spell is None:
                     self.assertLessEqual(max_hit, cap, f"{guild} {label} martial hit {max_hit} > cap {cap}")
                 else:
-                    spell_cap = int(round(cap * 1.65))
+                    # Sebastian 30 Dec: the tight 1.65x spell cap is gone. Only the
+                    # loose safety ceiling remains, and spells must beat fighter crits.
+                    spell_cap = int(round(cap * S.SINGLE_SAFETY_CAP_MULT))
                     self.assertLessEqual(max_hit, spell_cap, f"{guild} {label} spell hit {max_hit} > cap {spell_cap}")
+                    self.assertGreater(max_hit, cap, f"{guild} {label} spell hit {max_hit} should beat fighter crit cap {cap}")
                 print(f"BENCH {guild:<20} {label:<5} rds={rounds:>2} max_hit={max_hit:>2} sp_used={self.char.db.max_sp - int(self.char.db.sp or 0):>3} kit={best_spell or best_strike}")
                 try:
                     if mob.pk:

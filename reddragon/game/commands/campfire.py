@@ -45,7 +45,7 @@ def _extract_wood_arg(raw):
 
 
 class CmdSit(Command):
-    """Sit down to rest and recover faster near a campfire."""
+    """Sit down to rest. Sitting makes spell points return four times as fast."""
 
     key = "sit"
     locks = "cmd:all()"
@@ -63,7 +63,7 @@ class CmdSit(Command):
 
 
 class CmdRest(Command):
-    """Rest to recover faster near a campfire."""
+    """Rest to recover faster. Resting makes spell points return four times as fast."""
 
     key = "rest"
     locks = "cmd:all()"
@@ -78,6 +78,34 @@ class CmdRest(Command):
             caller.msg("You settle down to rest.")
         if caller.location:
             caller.location.msg_contents("%s settles down to rest." % caller.key, exclude=[caller])
+
+
+class CmdMeditate(Command):
+    """Meditate to recover spell points faster.
+
+    Usage:
+      meditate
+
+    Resting, sitting or meditating makes spell points return four times as fast.
+    Moving, standing or fighting ends it.
+    """
+
+    key = "meditate"
+    aliases = ["med"]
+    locks = "cmd:all()"
+    help_category = "General"
+
+    def func(self):
+        caller = self.caller
+        from world import combat
+
+        if combat.in_combat(caller):
+            caller.msg("You cannot meditate while fighting.")
+            return
+        caller.db.posture = "meditating"
+        caller.msg("You sit down and meditate. Your spell points return faster.")
+        if caller.location:
+            caller.location.msg_contents("%s sits down to meditate." % caller.key, exclude=[caller])
 
 
 class CmdStand(Command):
@@ -139,7 +167,7 @@ class CmdStokeFire(Command):
 
 
 def campfire_commands():
-    return [CmdSit(), CmdRest(), CmdStand(), CmdStokeFire()]
+    return [CmdSit(), CmdRest(), CmdMeditate(), CmdStand(), CmdStokeFire()]
 
 
 def try_stoke_from_args(caller, raw):

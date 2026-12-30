@@ -412,7 +412,7 @@ NEW_ABILITIES = {
                             "ruptura mortis", "A grim shockwave of bone-chill force tears through the room!", "necrotic", ["cexp"]),
     "mind surge": _sp("Flood your nerves with cold necromantic focus.", 9, "buff", 0, 0,
                       "undae mentis", "Cold clarity snaps through your veins!", "necrotic", ["msurge"]),
-    "soul harvest": _sp("Reap a deep draught of vitality from a living foe.", 21, "drain", 19, 27,
+    "soul harvest": _sp("Reap a deep draught of vitality from a living foe.", 21, "drain", 18, 26,
                         "messis animae", "Pale mist spirals from your target into your palm!", "necrotic", ["sharvest"]),
     "death rites": _sp("Bind grave-ward sigils over your chest to blunt incoming blows.", 13, "ward", 0, 0,
                        "ritus mortis", "Cold ash-gray runes settle across your shoulders!", "necrotic", ["drites"]),

@@ -31,6 +31,7 @@ MARTIAL_GUILDS = {
 }
 
 PURE_FIGHTER_GUILDS = frozenset(("Ironbound", "Ashen Fist", "Nightblade"))
+AGILE_FIGHTER_GUILDS = frozenset(("Ashen Fist", "Nightblade"))
 PURE_FIGHTER_STRIKE_START_LEVEL = 12
 IRONBOUND_MITIGATION_START_LEVEL = 12
 
@@ -160,7 +161,16 @@ def pure_fighter_strike_mult(char):
     except Exception:
         w_bonus = 0
     weapon_scale = min(0.35, max(0, w_bonus - 4) * 0.03)
-    return 1.0 + lvl_bonus + weapon_scale
+    dex_scale = 0.0
+    if main_guild_of(char) in AGILE_FIGHTER_GUILDS:
+        try:
+            from world import stat_engine as _se
+
+            dex_delta = int(_se.stat(char, "DEX")) - 10
+            dex_scale = max(-0.20, min(0.16, 0.04 * dex_delta))
+        except Exception:
+            dex_scale = 0.0
+    return max(0.75, 1.0 + lvl_bonus + weapon_scale + dex_scale)
 
 
 def strike_cap(char, crit=False):
@@ -180,7 +190,12 @@ def strike_cap(char, crit=False):
     try:
         from world import stat_engine as _se
 
-        stat_bonus = int(round(_se.melee_damage_bonus(char) * (0.25 * extra_lvl)))
+        dmg_mod = _se.melee_damage_bonus(char)
+        if main_guild_of(char) in AGILE_FIGHTER_GUILDS:
+            dex_val = int(_se.stat(char, "DEX"))
+            if dex_val < 10:
+                dmg_mod = min(dmg_mod, (dex_val - 10) // 2)
+        stat_bonus = int(round(dmg_mod * (0.25 * extra_lvl)))
     except Exception:
         stat_bonus = 0
     normal_cap = max(base_cap - 2, (base_cap - 2) + int(round(3.6 * extra_lvl)) + stat_bonus)

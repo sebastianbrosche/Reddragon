@@ -276,6 +276,13 @@ def stat(char, key):
             val += wands.potion_stat_bonus(char, key)
         except Exception:
             pass
+    if key in ("INT", "WIS") and not isinstance(char, str) and char is not None:
+        try:
+            from world import gear_sets_bis
+
+            val += int(gear_sets_bis.equipped_stat_bonus(char, key) or 0)
+        except Exception:
+            pass
     if key == "CON" and not isinstance(char, str) and char is not None:
         val += con_growth_bonus(char)
     return val
@@ -652,7 +659,14 @@ def hp_regen_amount(char):
         extra = int(jeweler.jewelry_bonuses(char).get("regen", 0) or 0)
     except Exception:
         extra = 0
-    return max(1, base + mod(char, "CON") + extra)
+    gear_hp = 0
+    try:
+        from world import gear_sets_bis
+
+        gear_hp = int(gear_sets_bis.equipped_hp_regen_bonus(char) or 0)
+    except Exception:
+        gear_hp = 0
+    return max(1, base + mod(char, "CON") + extra + gear_hp)
 
 
 def sp_pool_multiplier(char):
@@ -670,9 +684,16 @@ def sp_pool_multiplier(char):
 
 
 def max_sp(char, base_sp):
-    """Scale a level-based SP pool by the character's WIS and INT."""
+    """Scale a level-based SP pool by the character's WIS, INT, and equipped caster gear."""
     base = max(1, int(base_sp or 1))
-    return max(5, int(round(base * sp_pool_multiplier(char))))
+    gear_sp = 0
+    try:
+        from world import gear_sets_bis
+
+        gear_sp = int(gear_sets_bis.equipped_sp_pool_bonus(char) or 0)
+    except Exception:
+        gear_sp = 0
+    return max(5, int(round(base * sp_pool_multiplier(char))) + gear_sp)
 
 
 def sp_regen_multiplier(char):
@@ -690,7 +711,7 @@ def sp_regen_multiplier(char):
 
 
 def sp_regen_amount(char):
-    """SP regained per passive tick, scaled by WIS and INT relative to baseline 10."""
+    """SP regained per passive tick, scaled by WIS, INT, and equipped SP-regen gear."""
     try:
         mx = int(char.db.max_sp or 40)
     except Exception:
@@ -698,7 +719,14 @@ def sp_regen_amount(char):
     from world import spells
 
     base = max(1, int(round(mx * spells.SP_STAND_REGEN_FRACTION)))
-    return max(1, int(round(base * sp_regen_multiplier(char))))
+    gear_sp = 0
+    try:
+        from world import gear_sets_bis
+
+        gear_sp = int(gear_sets_bis.equipped_sp_regen_bonus(char) or 0)
+    except Exception:
+        gear_sp = 0
+    return max(1, int(round(base * sp_regen_multiplier(char))) + gear_sp)
 
 
 def regen_line(hp_gain, sp_gain, hp, max_hp, sp, max_sp, campfire_warmth=False):

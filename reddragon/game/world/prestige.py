@@ -892,6 +892,12 @@ def spell_cost(char, key, base):
     discount = 0.30 * _m(char, "spellcraft") / 100.0
     cost = max(1, int(round(int(base) * offensive_cost_mult(key, char) * (1.0 - discount))))
     try:
+        from world import caster_niches
+
+        cost = max(1, int(round(cost * caster_niches.spell_cost_mult(char, key))))
+    except Exception:
+        pass
+    try:
         from world import reboot_meta
 
         cost = max(1, int(round(cost * reboot_meta.spell_cost_mult())))

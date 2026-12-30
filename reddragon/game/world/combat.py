@@ -1570,6 +1570,17 @@ def _player_attacks(char, target, s, room_out=None):
             prestige.practice(char, "cleave")
         if ws_notice and not roach_stomp:
             lines.append(ws_notice)
+        if int(target.db.hp) > 0:
+            try:
+                from world import combat_control
+
+                _st = combat_control.check_stun_on_hit(char, target, is_crit=crit)
+                if _st.get("line"):
+                    line += "\n" + _st["line"]
+                if room_out is not None and _st.get("room_line"):
+                    room_out.append(_st["room_line"])
+            except Exception:
+                pass
         lines.append(line)
         if room_out is not None and roach_stomp:
             room_out.append("%s stomps on the cockroach." % char.key)
@@ -1948,6 +1959,16 @@ def _combat_round(char):
 
     room_lines = []
     p_lines, p_hits = _player_attacks(char, target, s, room_out=room_lines)
+    if int(target.db.hp or 0) > 0:
+        try:
+            from world import combat_control
+
+            _bb = combat_control.trigger_tuned_blood_burn(char, target, auto=True)
+            if _bb.get("fired"):
+                p_lines.extend(_bb.get("lines") or [])
+                room_lines.extend(_bb.get("room_lines") or [])
+        except Exception:
+            pass
     dead = int(target.db.hp) <= 0
 
     alive_engaged = engaged_foes(char)
@@ -1990,6 +2011,16 @@ def _combat_round(char):
             break
         if int(mob.db.hp or 0) <= 0:
             continue
+        try:
+            from world import combat_control
+
+            _ctrl = combat_control.consume_control_turn(mob, attacker=char)
+            if _ctrl.get("blocked"):
+                m_lines.extend(_ctrl.get("lines") or [])
+                room_lines.extend(_ctrl.get("room_lines") or [])
+                continue
+        except Exception:
+            pass
         victim, skip_swing = char, False
         try:
             from world import party as _party

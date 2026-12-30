@@ -1000,6 +1000,18 @@ def _cast_single_target(char, key, spec, target_text, drain=False):
     _practise(char, key)
     _celestial_note(char, key)
     died = _hit(char, target, dmg, spec["name"])
+    if not died:
+        try:
+            from world import combat_control
+
+            if combat_control.is_paralyze_ability(key):
+                pres = combat_control.try_apply_paralyze(char, target, key)
+                if pres.get("line"):
+                    char.msg(pres["line"])
+                if pres.get("room_line"):
+                    _room_tell(char, pres["room_line"])
+        except Exception:
+            pass
     if extra_arc:
         other_targets = [m for m in _room_monsters(char) if m is not target and int(m.db.hp or 0) > 0]
         if other_targets:

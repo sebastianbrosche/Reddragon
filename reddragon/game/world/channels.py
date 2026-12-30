@@ -201,6 +201,12 @@ def subscribe_to_default_channels(subscriber):
         subscribe(target)
     except Exception:
         pass
+    try:
+        from world import death_channel
+
+        death_channel.subscribe(target, death_channel.get_death_channel() or death_channel.ensure_death_channel())
+    except Exception:
+        pass
     return connected
 
 

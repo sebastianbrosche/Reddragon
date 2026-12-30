@@ -185,6 +185,23 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Native read-only [Death] channel, and prune orphaned ghost parties.
+    try:
+        from world.death_channel import ensure_death_channel
+
+        ensure_death_channel()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    try:
+        from world.party_system import prune_stale_parties
+
+        prune_stale_parties()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Ensure timed global events and Grand Ticket Lottery scheduler script is active.
     try:
         from world.global_events import ensure_global_event_script

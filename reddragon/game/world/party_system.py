@@ -410,6 +410,59 @@ def on_character_leave(char):
         pass
 
 
+def prune_stale_parties():
+    """Remove orphaned parties left behind by deleted characters.
+
+    A party is stale when none of its members exist any more (the raid
+    sims deleted their temporary characters and left 'Leader: ?' rows).
+    If the leader is gone but members remain, the first living member
+    takes over as leader. Returns the list of removed party names.
+    """
+    parties = _all_raw()
+    removed = []
+    changed = False
+    for pid, party in list(parties.items()):
+        if not isinstance(party, dict):
+            parties.pop(pid, None)
+            removed.append(str(pid))
+            changed = True
+            continue
+        member_ids = []
+        for m in list(party.get("members", []) or []):
+            try:
+                member_ids.append(int(m))
+            except Exception:
+                pass
+        live = [oid for oid in member_ids if _obj(oid) is not None]
+        if not live:
+            parties.pop(pid, None)
+            removed.append(str(party.get("name", pid)))
+            changed = True
+            continue
+        if live != member_ids:
+            party["members"] = live
+            positions = dict(party.get("positions") or {})
+            party["positions"] = {k: v for k, v in positions.items() if str(k) in [str(i) for i in live]}
+            changed = True
+        try:
+            leader_id = int(party.get("leader"))
+        except Exception:
+            leader_id = None
+        if leader_id not in live:
+            party["leader"] = live[0]
+            changed = True
+        for oid in live:
+            obj = _obj(oid)
+            if obj is not None and str(getattr(obj.db, "holm_party_id", None)) != str(pid):
+                try:
+                    obj.db.holm_party_id = party.get("id", pid)
+                except Exception:
+                    pass
+    if changed:
+        _save_all(parties)
+    return removed
+
+
 # ------------------------------------------------------------------ display
 def _bar(cur, mx, width=8):
     mx = max(1, int(mx or 1))
@@ -419,6 +472,12 @@ def _bar(cur, mx, width=8):
 
 
 def list_parties_text():
+    try:
+        prune_stale_parties()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     parties = sorted(_all_raw().values(), key=lambda p: int(p.get("id", 0)))
     if not parties:
         return "No parties are formed right now.\nStart one with: party create [name]"

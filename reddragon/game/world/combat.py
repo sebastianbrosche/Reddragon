@@ -2499,7 +2499,7 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
     return delay, level
 
 
-def player_died(char, target):
+def player_died(char, target, cause=None):
     from world.monsters import guild_entrance
     from world import spell_chant
 
@@ -2522,7 +2522,15 @@ def player_died(char, target):
         from evennia.utils import logger
         logger.log_trace()
     char.msg("You fall to the ground DEAD!")
-    hell_overhaul.broadcast_death(char, target)
+    try:
+        from world import death_channel
+
+        death_channel.announce_player_death(char, killer=target, cause=cause)
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+        hell_overhaul.broadcast_death(char, target)
     if char.location:
         char.location.msg_contents("%s collapses to the ground." % char.key, exclude=[char])
     ensure_player_stats(char)

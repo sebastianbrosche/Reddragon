@@ -139,6 +139,13 @@ def death_broadcast_line(char, killer):
 
 
 def broadcast_death(char, killer):
+    """Kept for callers; deaths now go to the native [Death] channel."""
+    try:
+        from world import death_channel
+
+        return death_channel.announce_player_death(char, killer=killer)
+    except Exception:
+        pass
     line = death_broadcast_line(char, killer)
     try:
         from evennia.objects.models import ObjectDB

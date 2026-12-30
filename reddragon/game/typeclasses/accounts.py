@@ -149,6 +149,15 @@ class Account(DefaultAccount):
             from evennia.utils import logger
 
             logger.log_trace()
+        # Native read-only [Death] channel: every player hears who fell.
+        try:
+            from world import death_channel
+
+            death_channel.subscribe(self, death_channel.get_death_channel() or death_channel.ensure_death_channel())
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
         # Islands of Myth style {login} broadcast (entered / reconnected).
         try:
             from world import login_channel

@@ -146,7 +146,7 @@ class TestDeathBroadcast(EvenniaTest, HellWorldMixin):
             self.char1.msg = orig
         text = "\n".join(msgs)
         self.assertIn("You fall to the ground DEAD!", text)
-        self.assertIn("[death]: %s died" % self.char1.key, text)
+        self.assertIn("|r[Death]|n %s " % self.char1.key, text)
         self.assertIn("You drop to the ground with an audible Thump.", text)
         self.assertIn("Your corpse is sucked away.", text)
         self.assertIn("You land in HELL.", text)

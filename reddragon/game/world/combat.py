@@ -446,7 +446,13 @@ def _trained_skill_pct(char, *names):
                         best = val
     except Exception:
         pass
-    return best
+    try:
+        from world import global_events
+
+        skill_key = names[0] if names else ""
+        return int(global_events.effective_skill_mastery(char, skill_key, best))
+    except Exception:
+        return best
 
 
 def player_swing_count(char, rng=None):

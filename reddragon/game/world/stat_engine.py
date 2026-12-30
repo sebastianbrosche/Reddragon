@@ -285,6 +285,14 @@ def stat(char, key):
             pass
     if key == "CON" and not isinstance(char, str) and char is not None:
         val += con_growth_bonus(char)
+    try:
+        from world import global_events
+
+        mult = global_events.stat_multiplier(char)
+        if mult != 1:
+            val = int(round(val * mult))
+    except Exception:
+        pass
     return val
 
 

@@ -258,11 +258,23 @@ def _skill_pct(char, skill_name):
                 if k in skills:
                     val = skills[k]
                     if isinstance(val, dict):
-                        return float(val.get("pct", val.get("level", 0)) or 0)
-                    return float(val or 0)
+                        raw = float(val.get("pct", val.get("level", 0)) or 0)
+                    else:
+                        raw = float(val or 0)
+                    try:
+                        from world import global_events
+
+                        return float(global_events.effective_skill_mastery(char, skill_name, raw))
+                    except Exception:
+                        return raw
     except Exception:
         pass
-    return 0.0
+    try:
+        from world import global_events
+
+        return float(global_events.effective_skill_mastery(char, skill_name, 0.0))
+    except Exception:
+        return 0.0
 
 
 def classify_stun_guild(char):

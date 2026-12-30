@@ -185,6 +185,15 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Ensure timed global events and Grand Ticket Lottery scheduler script is active.
+    try:
+        from world.global_events import ensure_global_event_script
+
+        ensure_global_event_script()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Ensure Gnosis's Shrine (warp -> se -> e) and all 12 classic Wildchild newbie areas.
     try:
         from world.gnosis import ensure_gnosis_and_newbie_areas

@@ -401,15 +401,23 @@ def mastery(char, key):
     if key in legacies(char):
         if key == "quick chant":
             try:
-                return max(100, min(G.QUICK_CHANT_MAX, int(char.db.mastery.get(key, 100) or 100)))
+                raw = max(100, min(G.QUICK_CHANT_MAX, int(char.db.mastery.get(key, 100) or 100)))
             except Exception:
-                return 100
-        return 100
+                raw = 100
+        else:
+            raw = 100
+    else:
+        try:
+            limit = G.QUICK_CHANT_MAX if key == "quick chant" else 100
+            raw = max(0, min(limit, int(char.db.mastery.get(key, 0))))
+        except Exception:
+            raw = 0
     try:
-        limit = G.QUICK_CHANT_MAX if key == "quick chant" else 100
-        return max(0, min(limit, int(char.db.mastery.get(key, 0))))
+        from world import global_events
+
+        return int(global_events.effective_skill_mastery(char, key, raw))
     except Exception:
-        return 0
+        return raw
 
 
 def freestanding_guild(char):

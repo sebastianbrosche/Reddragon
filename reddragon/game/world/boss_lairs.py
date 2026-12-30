@@ -11,7 +11,7 @@ and tough guard gauntlets outside Gnosis:
      The Molten Forge of Surtur -> Ignis the World-Forger
   4. Tier 4 (6,000,000 XP, L35-40, 5 players):
      The Astral Spire of the Mind-Eater -> Xylaroth, Sovereign of Echoes
-  5. Tier 5 (20,000,000 XP, L45+, 5-6 players):
+  5. Tier 5 (20,000,000 XP, L50+, 15+ maxed players or 10 Dragons):
      The Five-Fold Sanctum of Tiamat -> Tiamat, Queen of Chromatic Chaos
 
 Built on Evennia native DefaultExit, DefaultScript, and prototypes.spawner.
@@ -1047,9 +1047,9 @@ MONSTER_SPECS: dict[str, dict[str, Any]] = {
         "raid_kit_id": "tiamat_wyrm_queen",
         "proper_name": True,
         "level": 50,
-        "max_hp": 185000,
-        "dmg_min": 240,
-        "dmg_max": 340,
+        "max_hp": 1450000,
+        "dmg_min": 540,
+        "dmg_max": 780,
         "xp_reward": 20000000,
         "gold_min": 250000,
         "gold_max": 400000,
@@ -1556,8 +1556,8 @@ LAIRS: dict[str, dict[str, Any]] = {
     "lair_tiamat_sanctum": {
         "name": "The Five-Fold Sanctum of Tiamat",
         "tier": 5,
-        "level_range": "45+",
-        "party_size": "5-6",
+        "level_range": "50+",
+        "party_size": "15+ (or 10 Dragons)",
         "boss_mob_id": "tiamat_wyrm_queen",
         "boss_xp": 20000000,
         "guard_mob_ids": [

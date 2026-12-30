@@ -292,6 +292,13 @@ def is_attackable_mob(obj):
 
 def weapon_bonus(char):
     """Damage bonus from the wielded weapon(s), scaled gently for Level 1 starters."""
+    try:
+        from world import extreme_classes
+
+        if extreme_classes.gear_bonuses_blocked(char):
+            return 0
+    except Exception:
+        pass
     bonus = 0
     for obj in char.contents:
         if not getattr(obj.db, "wielded", False):
@@ -313,6 +320,13 @@ def weapon_bonus(char):
 
 def armor_reduction(char):
     """Mitigation from worn armor: 1 per piece, plus 1 for physical resistance."""
+    try:
+        from world import extreme_classes
+
+        if extreme_classes.gear_bonuses_blocked(char):
+            return 0
+    except Exception:
+        pass
     reduction = 0
     for obj in char.contents:
         if not getattr(obj.db, "worn_slot", None):
@@ -1440,7 +1454,14 @@ def _player_attacks(char, target, s, room_out=None):
             phys_res = monster_grading.area_physical_resist(target)
         except Exception:
             pass
-        dmg = max(1, int(round(random.randint(low, high) * dmg_mult * _ach_damage(char, target) * apostasy_mult * spike_mult * (1.0 - phys_res))))
+        dragon_boss_mult = 1.0
+        try:
+            from world import extreme_classes
+
+            dragon_boss_mult = extreme_classes.dragon_boss_damage_mult(char, target)
+        except Exception:
+            pass
+        dmg = max(1, int(round(random.randint(low, high) * dmg_mult * _ach_damage(char, target) * apostasy_mult * spike_mult * dragon_boss_mult * (1.0 - phys_res))))
         ws_crit_bonus = 0.0
         ws_notice = ""
         try:
@@ -1610,6 +1631,12 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
 
     reduction = armor_reduction(char)
     extra_dodge = prestige.dodge_bonus(char)
+    try:
+        from world import extreme_classes
+
+        extra_dodge += extreme_classes.mist_evasion_bonus(char)
+    except Exception:
+        pass
     parry = prestige.parry_chance(char)
     ward = prestige.sanctify_reduction(char)
     endgame_profile = endgame_multi_attack_profile(target)
@@ -2284,6 +2311,14 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
             r_mult = _races.exp_multiplier(char)
             if r_mult != 1.0:
                 xp = max(1, int(round(xp * r_mult)))
+        except Exception:
+            pass
+        try:
+            from world import extreme_classes as _extreme
+
+            d_mult = _extreme.dragon_xp_multiplier(char)
+            if d_mult != 1.0:
+                xp = max(1, int(round(xp * d_mult)))
         except Exception:
             pass
         try:

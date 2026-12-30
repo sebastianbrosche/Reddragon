@@ -158,6 +158,12 @@ def regen_sp_one(obj, now=None):
             amount = max(1, int(round(amount * mult)))
     except Exception:
         pass
+    try:
+        from world import extreme_classes
+
+        amount += int(extreme_classes.mist_innate_sp_regen_tick(obj) or 0)
+    except Exception:
+        pass
     amount = max(1, int(round(amount * sp_posture_mult(obj))))
     obj.db.sp = min(mx, sp + amount)
     return int(obj.db.sp) - sp
@@ -189,9 +195,14 @@ def regen_combat_gear_sp(obj):
     if obj is None or not hasattr(obj, "db") or obj.db.max_hp is None:
         return 0
     try:
-        from world import gear_sets_bis
+        from world import extreme_classes
 
-        gain = int(gear_sets_bis.equipped_combat_sp_regen_per_round(obj) or 0)
+        if extreme_classes.gear_bonuses_blocked(obj):
+            gain = int(extreme_classes.mist_innate_sp_regen_per_round(obj) or 0)
+        else:
+            from world import gear_sets_bis
+
+            gain = int(gear_sets_bis.equipped_combat_sp_regen_per_round(obj) or 0)
     except Exception:
         gain = 0
     if gain <= 0:

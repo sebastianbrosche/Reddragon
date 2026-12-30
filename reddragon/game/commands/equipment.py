@@ -438,6 +438,15 @@ def free_slot_for(caller, item):
 
 
 def do_wear(caller, item, quiet_if_worn=False):
+    try:
+        from world import extreme_classes
+
+        allowed, reason = extreme_classes.can_equip_item(caller, item)
+        if not allowed:
+            caller.msg(reason)
+            return False
+    except Exception:
+        pass
     if item.is_worn:
         if not quiet_if_worn:
             caller.msg("You are already wearing %s." % item.key)
@@ -474,6 +483,15 @@ def hands_used(caller):
 
 
 def do_wield(caller, item, quiet_if_wielded=False):
+    try:
+        from world import extreme_classes
+
+        allowed, reason = extreme_classes.can_equip_item(caller, item)
+        if not allowed:
+            caller.msg(reason)
+            return False
+    except Exception:
+        pass
     if item.is_wielded:
         if not quiet_if_wielded:
             caller.msg("You are already wielding %s." % item.key)

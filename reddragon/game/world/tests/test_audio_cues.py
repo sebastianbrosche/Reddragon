@@ -298,11 +298,16 @@ class WebClientPluginTests(unittest.TestCase):
         src = _read(JS_PATH)
         for needle in (
             'Evennia.emitter.on("audio_cue"', "AudioContext", "synth_profile",
-            "crossfade", "HEAD", "holm-audio-mute", "holm-audio-music",
-            "holm-audio-sfx", "holm-audio-badge", "pointerdown", "keydown",
+            "crossfade", "HEAD", "pointerdown", "keydown",
             "localStorage", ".ogg",
         ):
             self.assertIn(needle, src, needle)
+
+    def test_js_has_no_audio_bar(self):
+        src = _read(JS_PATH)
+        self.assertNotIn("holm-audio-bar", src)
+        self.assertNotIn("buildBar", src)
+        self.assertNotIn("createElement", src)
 
     def test_hard_locks_all_files(self):
         for path in (MODULE_PATH, TEST_PATH, JS_PATH):

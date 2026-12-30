@@ -236,6 +236,19 @@ class Character(DefaultCharacter):
             pass
         self.ndb.fresh_login = False
         super().at_post_puppet(**kwargs)
+        try:
+            if self.db.v5_audio_prefs:
+                from commands.v5_commands import audio_settings_payload
+
+                session = kwargs.get("session")
+                if session:
+                    self.msg(audio_cue=audio_settings_payload(self), session=[session])
+                else:
+                    self.msg(audio_cue=audio_settings_payload(self))
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
         from commands.autowalk import mark_visited
 
         mark_visited(self)

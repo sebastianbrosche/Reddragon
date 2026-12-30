@@ -284,7 +284,12 @@ class UplinkDaemon:
             while not uplink.closed and not self.stop_event.is_set():
                 await asyncio.sleep(20)
                 if not uplink.closed:
-                    await uplink.send_text(json.dumps({"t": "ping"}))
+                    try:
+                        await asyncio.wait_for(uplink.send_text(json.dumps({"t": "ping"})), timeout=10.0)
+                    except Exception as exc:
+                        log.warning("Keepalive ping failed: %s; closing uplink", exc)
+                        await uplink.close()
+                        break
 
         async def handle_http(msg: dict):
             req_id = msg["id"]
@@ -344,7 +349,11 @@ class UplinkDaemon:
         ka_task = asyncio.create_task(keepalive())
         try:
             while not self.stop_event.is_set():
-                raw = await uplink.recv_text()
+                try:
+                    raw = await asyncio.wait_for(uplink.recv_text(), timeout=45.0)
+                except asyncio.TimeoutError:
+                    log.warning("Uplink read timeout (45s with no pong/traffic); reconnecting...")
+                    break
                 if raw is None:
                     break
                 try:

@@ -1,4 +1,14 @@
 /*
+ * Django caches the webclient template until the next server reload.
+ * Load the reconnection plugin from this updated file in that case.
+ */
+(function () {
+    if (!window.__holmReconnectMarker && document.readyState === "loading") {
+        document.write("<script src=\"/static/webclient/js/plugins/holm_reconnect.js?v=20261230-reconnect1\"><\/script>");
+    }
+}());
+
+/*
  * HOLM audio plugin for the Evennia web client.
  *
  * Listens for out-of-band "audio_cue" messages sent by the server, for example
@@ -6,15 +16,14 @@
  *
  * Music: plays /static/audio/music/<track>.mp3 (or .ogg) when the file exists
  * on disk (HTTP 200), with a smooth crossfade between zone tracks. When no
- * music file has been dropped in yet, music stays silent and the badge says so.
+ * music file has been dropped in yet, music stays silent.
  *
  * Sound effects: plays /static/audio/sfx/<cue>.mp3 (or .ogg) when present, and
  * otherwise falls back to restrained Web Audio synthesis built from the
  * cue's synth_profile (pings, chimes, steel impacts, crystal crackle, a brief
  * tinnitus ring).
  *
- * Draws a compact audio bar: mute toggle, music slider, SFX slider, and a
- * badge showing the current track. Browsers block sound until the player
+ * Audio is controlled with the music, sound and audio commands. Browsers block sound until the player
  * clicks or presses a key, so the first gesture unlocks audio.
  *
  * To load it, add this line to the webclient template scripts block:
@@ -30,7 +39,9 @@
         muted: false,
         music_volume: 0.7,
         sfx_volume: 0.8,
-        master_volume: 0.8
+        master_volume: 0.8,
+        music_enabled: true,
+        sfx_enabled: true
     };
 
     var state = {
@@ -62,6 +73,8 @@
                 prefs.music_volume = clamp(saved.music_volume, 0.7);
                 prefs.sfx_volume = clamp(saved.sfx_volume, 0.8);
                 prefs.master_volume = clamp(saved.master_volume, 0.8);
+                prefs.music_enabled = saved.music_enabled !== false;
+                prefs.sfx_enabled = saved.sfx_enabled !== false;
             }
         } catch (e) { /* storage unavailable, keep defaults */ }
     }
@@ -100,7 +113,6 @@
             state.pendingMusic = null;
             playMusic(p);
         }
-        updateBar();
     }
 
     function installUnlockListeners() {
@@ -108,6 +120,19 @@
         ["pointerdown", "mousedown", "keydown", "touchstart"].forEach(function (evt) {
             document.addEventListener(evt, handler, { passive: true });
         });
+    }
+
+    var sfxPlayers = new Set();
+
+    function applyChannelState() {
+        refreshMusicVolume();
+        if (state.sfxGain) { state.sfxGain.gain.value = prefs.muted || !prefs.sfx_enabled ? 0 : 1; }
+        if (prefs.muted || !prefs.sfx_enabled) {
+            sfxPlayers.forEach(function (a) {
+                try { a.pause(); } catch (e) { /* ignore */ }
+            });
+            sfxPlayers.clear();
+        }
     }
 
     // ---------------------------------------------------------------- file probing
@@ -158,7 +183,15 @@
         }
         var timer = setInterval(function () {
             var t = Math.min(1, (Date.now() - start) / ms);
-            audio.volume = clamp(from + (to - from) * t, 0);
+            var level = from + (to - from) * t;
+            var cur = state.currentMusic;
+            if (cur && cur.audio === audio) {
+                // Follow volume changes made by commands during a fade-in.
+                level = musicLevel(cur.serverVolume) * t;
+            } else if (prefs.muted || !prefs.music_enabled) {
+                level = 0;
+            }
+            audio.volume = clamp(level, 0);
             if (t >= 1) {
                 clearInterval(timer);
                 if (onDone) { onDone(); }
@@ -177,6 +210,7 @@
     }
 
     function playMusic(payload) {
+        state.lastMusic = payload;
         var zone = payload.zone_id || payload.track_id || "";
         var label = payload.label || zone;
         var crossfade = payload.crossfade_ms || 3000;
@@ -186,7 +220,6 @@
         if (!state.unlocked) {
             state.pendingMusic = payload;
             state.currentLabel = label + " (click to start sound)";
-            updateBar();
             return;
         }
 
@@ -197,7 +230,6 @@
             if (!url) {
                 stopCurrentMusic(crossfade);
                 state.currentLabel = label + " (track not added yet)";
-                updateBar();
                 return;
             }
             var audio = new window.Audio(url);
@@ -212,20 +244,18 @@
                 playPromise.catch(function () {
                     state.pendingMusic = payload;
                     state.unlocked = false;
-                    updateBar();
                 });
             }
             stopCurrentMusic(crossfade);
             state.currentMusic = { audio: audio, zone_id: zone, label: label, base: target, serverVolume: payload.volume };
             fadeAudio(audio, 0, target, crossfade);
             state.currentLabel = label;
-            updateBar();
         });
     }
 
     function musicLevel(serverVolume) {
         var base = serverVolume !== undefined ? clamp(serverVolume, 0.55) : 0.3;
-        return clamp(base * (prefs.music_volume / 0.7) * (prefs.master_volume / 0.8) * (prefs.muted ? 0 : 1), 0);
+        return clamp(base * (prefs.music_volume / 0.7) * (prefs.master_volume / 0.8) * (prefs.muted || !prefs.music_enabled ? 0 : 1), 0);
     }
 
     function refreshMusicVolume() {
@@ -400,7 +430,7 @@
     // ---------------------------------------------------------------- sfx
 
     function playSfx(payload) {
-        if (prefs.muted || !state.unlocked) { return; }
+        if (prefs.muted || !prefs.sfx_enabled || !state.unlocked) { return; }
         var cue = payload.cue_id || "";
         var now = Date.now();
         var cooldownMs = (payload.cooldown_s || 0) * 1000;
@@ -416,11 +446,17 @@
         var mp3 = payload.file_path;
         var ogg = payload.ogg_path || oggFor(mp3);
         findAudioFile(mp3, ogg).then(function (url) {
+            if (prefs.muted || !prefs.sfx_enabled) { return; }
             if (url) {
                 var a = new window.Audio(url);
                 a.volume = volume;
+                sfxPlayers.add(a);
+                a.onended = function () { sfxPlayers.delete(a); };
                 var p = a.play();
-                if (p && p.catch) { p.catch(function () { synthesize(payload.synth_profile, volume); }); }
+                if (p && p.catch) { p.catch(function () {
+                    sfxPlayers.delete(a);
+                    if (!prefs.muted && prefs.sfx_enabled) { synthesize(payload.synth_profile, volume); }
+                }); }
             } else {
                 synthesize(payload.synth_profile, volume);
             }
@@ -430,12 +466,12 @@
     // ---------------------------------------------------------------- payload handling
 
     function extractPayload(args, kwargs) {
-        if (kwargs && kwargs.type === "audio_cue") { return kwargs; }
+        if (kwargs && (kwargs.type === "audio_cue" || kwargs.event === "audio_prefs")) { return kwargs; }
         if (kwargs && kwargs.payload && kwargs.payload.type === "audio_cue") { return kwargs.payload; }
         if (args && args.length) {
             for (var i = 0; i < args.length; i++) {
                 var a = args[i];
-                if (a && typeof a === "object" && !Array.isArray(a) && (a.type === "audio_cue" || a.kind)) { return a; }
+                if (a && typeof a === "object" && !Array.isArray(a) && (a.type === "audio_cue" || a.kind || a.event === "audio_prefs")) { return a; }
             }
         }
         if (kwargs && kwargs.kind) { return kwargs; }
@@ -454,122 +490,204 @@
                 state.currentZone = null;
                 state.currentLabel = "";
                 state.pendingMusic = null;
-                updateBar();
             } else {
                 playMusic(payload);
             }
         } else if (kind === "settings" && payload.prefs) {
-            var p = payload.prefs;
-            if (p.muted !== undefined || p.enabled !== undefined) {
-                prefs.muted = !!p.muted || p.enabled === false;
+            applySettings(payload.prefs, payload.music);
+        } else if (payload.event === "audio_prefs") {
+            // Compatibility with the server command until the next scheduled reload.
+            if (Date.now() > legacyUntil) { pendingLegacy = false; }
+            var legacy = {
+                muted: payload.muted,
+                enabled: payload.enabled,
+                music_volume: payload.music_volume,
+                sfx_volume: payload.sfx_volume
+            };
+            if (pendingLegacy) {
+                legacy = null;
             }
-            if (p.music_volume !== undefined) { prefs.music_volume = clamp(p.music_volume, 0.7); }
-            if (p.sfx_volume !== undefined) { prefs.sfx_volume = clamp(p.sfx_volume, 0.8); }
-            if (p.master_volume !== undefined) { prefs.master_volume = clamp(p.master_volume, 0.8); }
-            savePrefs();
-            refreshMusicVolume();
-            updateBar();
+            var music = zoneTrack(payload.zone_track);
+            if (legacy) {
+                applySettings(legacy, music);
+            } else {
+                pendingLegacy = false;
+                if (music && (!state.lastMusic || state.lastMusic.zone_id !== music.zone_id)) {
+                    playMusic(music);
+                }
+            }
         }
     }
 
-    // ---------------------------------------------------------------- audio bar UI
-
-    var bar = null;
-
-    function buildBar() {
-        if (bar || !document.body) { return; }
-        bar = document.createElement("div");
-        bar.id = "holm-audio-bar";
-        bar.setAttribute("aria-label", "HOLM audio controls");
-        bar.style.cssText = [
-            "position:fixed", "right:8px", "bottom:8px", "z-index:9000",
-            "display:flex", "align-items:center", "gap:6px",
-            "padding:3px 8px", "border-radius:6px",
-            "background:rgba(12,12,16,0.78)", "color:#d8c9a3",
-            "font:11px/1.2 sans-serif", "border:1px solid rgba(216,201,163,0.35)",
-            "user-select:none", "max-width:92vw"
-        ].join(";");
-
-        var mute = document.createElement("button");
-        mute.id = "holm-audio-mute";
-        mute.type = "button";
-        mute.style.cssText = "background:transparent;border:1px solid rgba(216,201,163,0.4);color:#d8c9a3;border-radius:4px;cursor:pointer;padding:1px 6px;font-size:11px;";
-        mute.addEventListener("click", function (ev) {
-            ev.stopPropagation();
-            unlock();
-            prefs.muted = !prefs.muted;
-            savePrefs();
-            refreshMusicVolume();
-            updateBar();
-        });
-
-        function slider(id, labelText, key) {
-            var wrap = document.createElement("label");
-            wrap.style.cssText = "display:flex;align-items:center;gap:3px;margin:0;";
-            var span = document.createElement("span");
-            span.textContent = labelText;
-            var input = document.createElement("input");
-            input.type = "range";
-            input.id = id;
-            input.min = "0";
-            input.max = "100";
-            input.step = "1";
-            input.value = String(Math.round(prefs[key] * 100));
-            input.style.cssText = "width:60px;height:12px;margin:0;";
-            input.addEventListener("input", function () {
-                unlock();
-                prefs[key] = clamp(parseInt(input.value, 10) / 100, 0.7);
-                savePrefs();
-                refreshMusicVolume();
-            });
-            wrap.appendChild(span);
-            wrap.appendChild(input);
-            return wrap;
-        }
-
-        var badge = document.createElement("span");
-        badge.id = "holm-audio-badge";
-        badge.style.cssText = "max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:0.85;";
-
-        bar.appendChild(mute);
-        bar.appendChild(slider("holm-audio-music", "Music", "music_volume"));
-        bar.appendChild(slider("holm-audio-sfx", "SFX", "sfx_volume"));
-        bar.appendChild(badge);
-        document.body.appendChild(bar);
-        updateBar();
+    // The server dispatcher normally supplies the full track. These defaults
+    // let the browser respond to audio commands before the server reloads.
+    function zoneTrack(zone) {
+        if (!zone) { return null; }
+        if (state.lastMusic && state.lastMusic.zone_id === zone) { return state.lastMusic; }
+        return {
+            kind: "music",
+            action: "play",
+            zone_id: zone,
+            track_id: zone,
+            label: zone,
+            file_path: "/static/audio/music/" + zone + ".mp3",
+            ogg_path: "/static/audio/music/" + zone + ".ogg",
+            loop: true,
+            volume: 0.3
+        };
     }
 
-    function updateBar() {
-        if (!bar) { return; }
-        var mute = bar.querySelector("#holm-audio-mute");
-        if (mute) {
-            mute.textContent = prefs.muted ? "Unmute" : "Mute";
-            mute.title = prefs.muted ? "Turn sound on" : "Turn sound off";
+    function applySettings(p, music) {
+        if (p.muted !== undefined || p.enabled !== undefined) {
+            prefs.muted = !!p.muted || p.enabled === false;
         }
-        var m = bar.querySelector("#holm-audio-music");
-        if (m) { m.value = String(Math.round(prefs.music_volume * 100)); }
-        var s = bar.querySelector("#holm-audio-sfx");
-        if (s) { s.value = String(Math.round(prefs.sfx_volume * 100)); }
-        var badge = bar.querySelector("#holm-audio-badge");
-        if (badge) {
-            var text = state.currentLabel || "No music";
-            if (!state.unlocked && !state.currentLabel) { text = "Click to enable sound"; }
-            badge.textContent = prefs.muted ? "Muted" : text;
-            badge.title = badge.textContent;
+        if (p.music_volume !== undefined) { prefs.music_volume = clamp(p.music_volume, 0.7); }
+        if (p.sfx_volume !== undefined) { prefs.sfx_volume = clamp(p.sfx_volume, 0.8); }
+        if (p.master_volume !== undefined) { prefs.master_volume = clamp(p.master_volume, 0.8); }
+        if (p.music_enabled !== undefined) { prefs.music_enabled = !!p.music_enabled; }
+        if (p.sfx_enabled !== undefined) { prefs.sfx_enabled = !!p.sfx_enabled; }
+        savePrefs();
+        applyChannelState();
+
+        if (music) {
+            var same = state.lastMusic && state.lastMusic.zone_id === music.zone_id;
+            if (same) {
+                // New server payloads already contain the adjusted server mix.
+                if (music.volume !== undefined && p.music_enabled !== undefined) {
+                    state.lastMusic = music;
+                    if (state.currentMusic) {
+                        state.currentMusic.serverVolume = music.volume;
+                        refreshMusicVolume();
+                    } else if (state.pendingMusic) {
+                        state.pendingMusic = music;
+                    }
+                }
+            } else if (!prefs.muted && prefs.music_enabled) {
+                playMusic(music);
+            } else {
+                state.lastMusic = music;
+            }
         }
+        if (state.lastMusic && !prefs.muted && prefs.music_enabled &&
+            !state.currentMusic && !state.pendingMusic && state.currentZone === null) {
+            playMusic(state.lastMusic);
+        }
+    }
+
+    var pendingLegacy = false;
+    var legacyUntil = 0;
+
+    // Apply typed audio commands in the browser as well, so they work on a
+    // refreshed page before the server's next scheduled reload.
+    function localCommand(line) {
+        var parts = String(line || "").trim().toLowerCase().split(/\s+/);
+        if (parts.length < 2 || parts.length > 3) { return; }
+        var target = parts[0];
+        var action = parts[1];
+        if (["audio", "sound", "music", "sfx"].indexOf(target) === -1) { return; }
+        if (parts.length === 3) {
+            if (["audio", "sound"].indexOf(target) === -1 ||
+                ["music", "sfx", "sound", "audio"].indexOf(parts[1]) === -1) { return; }
+            target = parts[1];
+            action = parts[2];
+        }
+        if (action === "status") { return; }
+        unlock();
+        var volume = null;
+        if (["on", "off", "mute", "unmute"].indexOf(action) === -1) {
+            var raw = action.charAt(action.length - 1) === "%" ? action.slice(0, -1) : action;
+            if (!raw || !isFinite(Number(raw))) { return; }
+            volume = Math.max(0, Math.min(100, Number(raw))) / 100;
+        }
+
+        function enable(channel) {
+            var other = channel === "music" ? "sfx" : "music";
+            if (prefs.muted) { prefs[other + "_enabled"] = false; }
+            prefs.muted = false;
+            prefs[channel + "_enabled"] = true;
+            if (prefs.master_volume <= 0) { prefs.master_volume = 0.8; }
+        }
+        function all(on) {
+            prefs.muted = !on;
+            if (on) {
+                prefs.music_enabled = true;
+                prefs.sfx_enabled = true;
+                if (prefs.master_volume <= 0) { prefs.master_volume = 0.8; }
+            }
+        }
+        var channel = target === "music" || target === "sfx";
+        if (volume !== null) {
+            prefs[channel ? target + "_volume" : "master_volume"] = volume;
+            if (volume > 0) {
+                if (channel) { enable(target); } else { all(true); }
+            }
+        } else if (action === "on" || action === "unmute") {
+            if (channel) {
+                enable(target);
+                if (prefs[target + "_volume"] <= 0) {
+                    prefs[target + "_volume"] = target === "music" ? 0.7 : 0.8;
+                }
+            } else {
+                all(true);
+            }
+        } else if (channel && action === "off") {
+            prefs[target + "_enabled"] = false;
+        } else {
+            all(false);
+        }
+        applySettings({}, null);
+        pendingLegacy = true;
+        legacyUntil = Date.now() + 10000;
+    }
+
+    function installCommandHook() {
+        var ev = window.Evennia || (typeof Evennia !== "undefined" ? Evennia : null);
+        if (!ev || !ev.msg || ev.__holmAudioHook) { return; }
+        ev.__holmAudioHook = true;
+        var original = ev.msg;
+        ev.msg = function (cmdname, args, kwargs, callback) {
+            var result = original.apply(this, arguments);
+            try {
+                if (cmdname === "text" && args && typeof args[0] === "string") {
+                    localCommand(args[0]);
+                }
+            } catch (e) { /* audio must not block commands */ }
+            return result;
+        };
     }
 
     // ---------------------------------------------------------------- init
 
+    function registerAudio() {
+        var ev = window.Evennia || (typeof Evennia !== "undefined" ? Evennia : null);
+        if (ev && ev.emitter && ev.emitter.on) {
+            ev.emitter.on("audio_cue", onAudioCue);
+            installCommandHook();
+            return true;
+        }
+        return false;
+    }
+
     function init() {
         loadPrefs();
         installUnlockListeners();
-        buildBar();
-        if (typeof Evennia !== "undefined" && Evennia.emitter && Evennia.emitter.on) {
-            Evennia.emitter.on("audio_cue", onAudioCue);
-        } else if (window.Evennia && window.Evennia.emitter && window.Evennia.emitter.on) {
-            window.Evennia.emitter.on("audio_cue", onAudioCue);
-        }
+        installCommandHook();
+        registerAudio();
+    }
+
+    // Evennia creates its emitter when the webclient initializes, which can
+    // happen after DOMContentLoaded. Native plugins are initialized after that.
+    if (typeof plugin_handler !== "undefined" && plugin_handler.add) {
+        plugin_handler.add("holm_audio", {
+            init: function () { registerAudio(); }
+        });
+    } else {
+        var attempts = 0;
+        var registerTimer = setInterval(function () {
+            attempts++;
+            if (registerAudio() || attempts > 100) { clearInterval(registerTimer); }
+        }, 100);
+        setTimeout(registerAudio, 0);
     }
 
     if (document.readyState === "loading") {

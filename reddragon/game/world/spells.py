@@ -26,8 +26,8 @@ SANCTIFY_SECONDS = 5 * 60
 def _build_spells():
     out = {}
     order = []
-    for key in G.ABILITY_ORDER:
-        ab = G.ABILITIES[key]
+    for key in G.ALL_ABILITY_ORDER:
+        ab = G.ALL_ABILITIES[key]
         if ab["kind"] != "spell":
             continue
         out[key] = {
@@ -43,6 +43,7 @@ def _build_spells():
             "element": ab.get("element", ""),
             "desc": ab["desc"],
             "instant": bool(ab.get("instant", False)),
+            "outdoors_only": bool(ab.get("outdoors_only", False)),
         }
         order.append(key)
     return out, order
@@ -403,6 +404,12 @@ def _scaled(char, amount, key):
         from world import guild_spike
 
         amount = amount * guild_spike.caster_mult(char)
+        spec = SPELLS.get(key) or {}
+        skind = spec.get("kind")
+        if skind in ("attack", "drain", "aoe"):
+            mult = 1.25 if skind == "aoe" else 1.65
+            cap = max(8, int(round(guild_spike.crit_cap(getattr(char.db, "level", 1)) * mult)))
+            amount = min(amount, cap)
     except Exception:
         pass
     return max(1, int(round(amount)))
@@ -648,6 +655,10 @@ def cast(char, args):
     if target_text.lower().startswith(("at ", "on ")):
         target_text = target_text.split(None, 1)[1] if len(target_text.split(None, 1)) > 1 else ""
 
+    if spec.get("outdoors_only") and not _is_outdoors(char.location):
+        char.msg("You need open sky overhead to cast %s. There is a roof in the way." % spec["name"])
+        return
+
     cost = prestige.spell_cost(char, key, spec["cost"])
     if int(char.db.sp) < cost:
         char.msg("You do not have enough spell points to cast %s. It needs %d SP and you have %d. Rest a while out of combat." % (
@@ -734,8 +745,10 @@ def _dispatch(char, key, spec, target_text):
         from world import druid_clouds
         _, cloud_msg = druid_clouds.summon_cloud(char, key)
         char.msg(cloud_msg)
+    elif kind == "utility":
+        _cast_utility(char, key, spec, target_text)
     else:
-        _cast_light(char, spec)
+        _cast_light(char, key, spec)
 
 
 def _spend(char, spec):
@@ -1032,14 +1045,78 @@ def _cast_buff(char, key, spec):
         spec["name"], int(char.db.hp), mx, _sp_note(char)))
 
 
-def _cast_light(char, spec):
+_INDOOR_WORDS = (
+    "hall", "cave", "cavern", "cellar", "crypt", "dungeon", "inn", "tavern",
+    "shop", "room", "vault", "temple", "chamber", "barn", "house", "hut",
+    "tower", "tunnel", "sewer", "crypt", "barrow", "attic", "office",
+)
+
+
+def _is_outdoors(room):
+    if room is None:
+        return True
+    ind = getattr(room.db, "indoors", None)
+    if ind is not None:
+        return not bool(ind)
+    out = getattr(room.db, "outdoors", None)
+    if out is not None:
+        return bool(out)
+    name = (getattr(room, "key", "") or "").lower()
+    return not any(w in name for w in _INDOOR_WORDS)
+
+
+def _cast_utility(char, key, spec, target_text):
+    from world import combat, guild_kit_expansion as GKE
+
+    _spend(char, spec)
+    _chant(char, spec["chant"], release_line(key, spec), key)
+    _room_tell(char, "%s weaves %s." % (char.key, spec["name"]))
+    _practise(char, key)
+    loc = char.location
+    if key == "call beacon":
+        if loc is not None:
+            char.db.nav_beacon_room = loc.id
+            char.db.nav_beacon_name = loc.key
+        char.msg("A pale compass-mote anchors itself to %s. %s" % (
+            loc.key if loc else "this spot", _sp_note(char)))
+        return
+    if key == "navigation stone":
+        if loc is not None:
+            char.db.nav_stone_room = loc.id
+            char.db.nav_stone_name = loc.key
+        char.msg("You bind a navigation stone to %s. %s" % (
+            loc.key if loc else "this spot", _sp_note(char)))
+        return
+    if key in ("guild portal", "word of recall", "teleport", "shimmering portal"):
+        if combat.in_combat(char):
+            char.msg("The spatial weave snaps back; you cannot step through %s while locked in combat. %s" % (
+                spec["name"], _sp_note(char)))
+            return
+        dest_name = char.db.nav_beacon_name or char.db.nav_stone_name or "your guild hall"
+        char.msg("A shimmering compass-arch steadies toward %s. %s %s" % (
+            dest_name, GKE.pick_flavor(GKE.UTILITY_FLAVOR_LINES), _sp_note(char)))
+        return
+    if key in ("summon", "party summon"):
+        who = target_text or "your party"
+        char.msg("You send a summoning pulse toward %s. %s %s" % (
+            who, GKE.pick_flavor(GKE.UTILITY_FLAVOR_LINES), _sp_note(char)))
+        return
+    if key == "read tidal rift":
+        zone = loc.key if loc else "unknown ground"
+        char.msg("The planar currents around %s read steady and passable. %s" % (
+            zone, _sp_note(char)))
+        return
+    char.msg("%s %s" % (GKE.pick_flavor(GKE.UTILITY_FLAVOR_LINES), _sp_note(char)))
+
+
+def _cast_light(char, key, spec):
     from world import prestige
 
     _spend(char, spec)
-    _chant(char, spec["chant"], release_line("arcane light", spec), "arcane light")
+    _chant(char, spec["chant"], release_line(key, spec), key)
     _room_tell(char, "A pale mote of lantern-light gathers above %s." % char.key)
     secs = prestige.light_seconds(char, ARCANE_LIGHT_SECONDS)
     char.attributes.add("arcane_light_until", time.time() + secs)
-    _practise(char, "arcane light")
-    char.msg("Your arcane light will burn for about %d minutes. %s" % (
-        max(1, int(round(secs / 60.0))), _sp_note(char)))
+    _practise(char, key)
+    char.msg("Your %s will burn for about %d minutes. %s" % (
+        spec["name"], max(1, int(round(secs / 60.0))), _sp_note(char)))

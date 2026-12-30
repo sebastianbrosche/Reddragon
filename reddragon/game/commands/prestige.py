@@ -13,6 +13,7 @@ Guild, class, mastery, Reincarnation, and True Prestige commands for HOLM.
   backstab <monster>                   Nightblade opening strike from surprise
 """
 
+import random
 import time
 from evennia import Command
 
@@ -615,18 +616,19 @@ def _special_strike(caller, target, skill, mult, crit_chance, opening):
     if crit:
         dmg *= 2
         try:
-            from world import guild_spike
-
-            # Strike skills may beat a normal swing, but never the crit cap (2x level).
-            dmg = min(dmg, guild_spike.crit_cap(caller.db.level))
-        except Exception:
-            pass
-        try:
             from world import player_stats
 
             player_stats.record_crit(caller, target)
         except Exception:
             pass
+    try:
+        from world import guild_spike
+
+        # Strike skills may beat a normal swing, but never the crit cap (2x level).
+        cap = guild_spike.crit_cap(caller.db.level)
+        dmg = min(dmg, cap if crit else max(1, cap - 2))
+    except Exception:
+        pass
     target.db.hp = int(target.db.hp or 0) - dmg
     line = combat._hit_line(
         "You",
@@ -769,12 +771,43 @@ class CmdUse(Command):
                     combat.engage_additional_mob(caller, foe)
             return
         if style == "buff":
+            from world import guild_kit_expansion as GKE
             combat.ensure_player_stats(caller)
             hp, mx = int(caller.db.hp), int(caller.db.max_hp)
             gain = max(4, int(round((8 + 2 * int(caller.db.level or 1)) * (1.0 + 0.5 * P.mastery(caller, key) / 100.0))))
             caller.db.hp = min(mx, hp + gain)
             P.practice(caller, key)
-            caller.msg("You draw on %s, recovering %d HP (%d/%d)." % (key, int(caller.db.hp) - hp, int(caller.db.hp), mx))
+            caller.msg("You draw on %s, recovering %d HP (%d/%d). %s" % (
+                key, int(caller.db.hp) - hp, int(caller.db.hp), mx, GKE.pick_flavor(GKE.BUFF_FLAVOR_LINES)))
+            return
+        if style == "trap":
+            from world import freestanding_guilds as FG, guild_kit_expansion as GKE, guild_spike
+            loc = caller.location
+            m = P.mastery(caller, key)
+            P.practice(caller, key)
+            foes = [o for o in (loc.contents if loc else []) if combat.is_monster(o) and int(getattr(o.db, "hp", 0) or 0) > 0]
+            if foes:
+                target = foes[0]
+                dmg = max(2, int(round(FG.trap_damage(key, room=loc, mastery_pct=m) * (0.6 + 0.04 * int(caller.db.level or 1)))))
+                dmg = min(dmg, guild_spike.crit_cap(caller.db.level))
+                target.db.hp = int(target.db.hp or 0) - dmg
+                caller.msg("Your %s snaps on %s for %d damage! %s" % (
+                    key, target.tier_name(), dmg, GKE.pick_flavor(GKE.TRAP_FLAVOR_LINES)))
+                if int(target.db.hp) <= 0:
+                    combat.monster_died(caller, target, keep_engaged=True)
+                elif not combat.in_combat(caller):
+                    combat.engage(caller, target)
+            else:
+                traps = list(getattr(loc.db, "active_traps", None) or []) if loc else []
+                if loc is not None and FG.can_place_trap(loc, traps):
+                    traps.append({"trap": key, "owner": caller.id, "mastery": m})
+                    loc.db.active_traps = traps
+                caller.msg("You arm %s here. %s" % (key, GKE.pick_flavor(GKE.TRAP_FLAVOR_LINES)))
+            return
+        if style == "utility":
+            from world import guild_kit_expansion as GKE
+            P.practice(caller, key)
+            caller.msg("You use %s. %s" % (key, GKE.pick_flavor(GKE.UTILITY_FLAVOR_LINES)))
             return
         # strike
         if spec.get("ambush") and combat.in_combat(caller):

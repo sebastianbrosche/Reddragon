@@ -153,9 +153,17 @@ def quick_chance(char):
     return min(quick_mastery(char), 100) / 100.0
 
 
+_ELVEN_INSTANT_RACES = frozenset({"elf", "drow", "halfelf", "half-elf"})
+
+
 def instant_chance(char):
-    """Mastery above 100% gives that many percent chance to cast instantly."""
-    return max(0, quick_mastery(char) - 100) / 100.0
+    """Mastery above 100% gives that many percent chance to cast instantly.
+    Elves, Drow, and Halfelves also carry a 5% innate instant-cast chance."""
+    base = max(0, quick_mastery(char) - 100) / 100.0
+    race = str(getattr(getattr(char, "db", None), "race", "") or "").strip().lower()
+    if race in _ELVEN_INSTANT_RACES:
+        base = min(1.0, base + 0.05)
+    return base
 
 
 def _dead(obj):

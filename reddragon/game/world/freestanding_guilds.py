@@ -692,14 +692,26 @@ TRAP_BASE_DAMAGE = {
 
 def room_geometry(room):
     """Normalize room geometry tags. Defaults describe an ordinary open room."""
-    room = room or {}
-    width = room.get("width_m", 6.0)
-    enclosure = (room.get("enclosure") or "open").lower()
+    if not room:
+        room = {}
+    if isinstance(room, dict):
+        width = room.get("width_m", 6.0)
+        ceiling = room.get("ceiling_m", 4.0)
+        enclosure = (room.get("enclosure") or "open").lower()
+    else:
+        db = getattr(room, "db", None)
+        width = getattr(db, "width_m", None) if db is not None else None
+        ceiling = getattr(db, "ceiling_m", None) if db is not None else None
+        enclosure = (getattr(db, "enclosure", None) or "open").lower() if db is not None else "open"
+        if width is None:
+            width = 6.0
+        if ceiling is None:
+            ceiling = 4.0
     try:
         width = float(width)
     except Exception:
         width = 6.0
-    return {"width_m": width, "ceiling_m": room.get("ceiling_m", 4.0), "enclosure": enclosure}
+    return {"width_m": width, "ceiling_m": ceiling, "enclosure": enclosure}
 
 
 def trap_geometry_multiplier(room):

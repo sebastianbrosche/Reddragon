@@ -201,7 +201,12 @@ def _distributed_guild_abilities(guild, kind=None):
         elif n >= 10:
             starters.append(skills[1])
 
-    fixed = GUILD_LEVEL_OVERRIDES.get(guild)
+    try:
+        from world import guild_kit_expansion as _gke
+        plan = _gke.GUILD_LEVEL_PLANS.get(guild)
+    except Exception:
+        plan = None
+    fixed = plan or GUILD_LEVEL_OVERRIDES.get(guild)
     if fixed:
         # Fixed unlock levels, so adding a skill never shifts the others.
         out = [(ab, int(fixed.get(ab, 1))) for ab in skills]
@@ -1365,10 +1370,10 @@ def ensure_portal_room():
             master.key = clean_key
         master.tags.add(PG.GUILD_MASTER_TAG, category="playground_npc")
         master.db.guild_master_for = guild
-        # Any duplicate masters of this guild left in the portal are removed from sight.
-        for obj in list(portal.contents):
+        # Delete any duplicate masters of this guild in the portal or hall.
+        for obj in list(portal.contents) + list(hall.contents):
             if obj is not master and obj.destination is None and _G().guild_display_name(obj.db.guild_master_for) == guild:
-                obj.location = hall
+                obj.delete()
     try:
         from world import subguilds
         subguilds.ensure_ether()

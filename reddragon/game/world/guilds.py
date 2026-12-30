@@ -1033,3 +1033,10 @@ def _register_quick_chant():
 
 
 QUICK_CHANT_GUILDS = _register_quick_chant()
+
+try:
+    import sys as _sys
+    from world import guild_kit_expansion as _gke
+    _gke.register_into(_sys.modules[__name__])
+except Exception:
+    pass

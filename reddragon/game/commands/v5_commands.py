@@ -502,8 +502,8 @@ class CmdCast(Command):
             from world import druid_clouds
             cloud_key = druid_clouds.normalize_cloud_type(raw) or druid_clouds.normalize_cloud_type(name)
             if cloud_key is not None:
-                _, cloud_msg = druid_clouds.summon_cloud(self.caller, cloud_key)
-                self.caller.msg(cloud_msg)
+                from world import spells as cloud_spells
+                cloud_spells.cloud_cast(self.caller, cloud_key)
                 return
         except Exception:
             pass

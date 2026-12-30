@@ -324,6 +324,24 @@ class TestSpellChant(base._Base):
         self.assertTrue(druid_clouds.get_active_cloud(self.room1))
         self.assertLess(int(self.char.db.sp), 500)
 
+    def test_primary_cast_command_delays_clouds(self):
+        self.char.db.char_class = "Grovekeeper"
+        self.char.db.main_guilds = ["Grovekeeper"]
+        from commands import v5_commands
+        from world import druid_clouds
+
+        cmd = v5_commands.CmdCast()
+        cmd.caller = self.char
+        cmd.args = "squall"
+        cmd.func()
+        self.assertFalse(druid_clouds.get_active_cloud(self.room1))
+        self.assertEqual(int(self.char.db.sp), 500)
+        self.advance_timer()
+        self.assertFalse(druid_clouds.get_active_cloud(self.room1))
+        self.advance_timer()
+        self.assertTrue(druid_clouds.get_active_cloud(self.room1))
+        self.assertLess(int(self.char.db.sp), 500)
+
     def test_bloodmancer_spell_is_delayed(self):
         from commands import bloodmancer as cmd_blood
         from world import bloodmancer

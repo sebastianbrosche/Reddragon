@@ -3,6 +3,7 @@ from evennia.commands.default.syscommands import SystemMultimatch
 
 from commands.aliases import CmdCommandAlias, CmdUncommand
 from commands.autowalk import CmdAutopilot, CmdPausePilot
+from commands.traveler_autowalk import CmdTravelerAutowalk
 from commands.equipment import (
     CmdDrop,
     CmdEquipment,
@@ -11,6 +12,8 @@ from commands.equipment import (
     CmdKeep,
     CmdRemove,
     CmdSyncEq,
+    CmdGive,
+    CmdFeed,
     CmdUnkeep,
     CmdUnwield,
     CmdWear,
@@ -22,10 +25,13 @@ from commands.look import CmdReddragonLook
 from commands.mapcmd import CmdMap
 from commands.syncillium import CmdSyncIllium
 from commands.movement import CmdWarp, movement_commands
+from commands.travel_canon import travel_canon_commands
+from commands.speedwalk import CmdSpeedwalk
 from commands.nomatch import CmdReddragonNoMatch
 from commands.syncworld import CmdSyncWorld
 from commands.quests import quest_commands
 from commands.combat import combat_commands
+from commands.corpse import corpse_commands
 from commands.spells import spell_commands
 from commands.prestige import prestige_commands, CmdSkills
 from commands.playground import playground_commands
@@ -41,6 +47,27 @@ from commands.ascendancy import ascendancy_commands
 from commands.wishes import wish_commands
 from commands.wave3_commands import wave3_commands
 from commands.v4_commands import v4_commands
+from commands.v5_commands import v5_commands
+from commands.hell_commands import hell_overhaul_commands
+from commands.stats_commands import stats_commands
+from commands.plaque_commands import plaque_commands
+from commands.preferences import preference_commands
+from commands.chat import chat_commands
+from commands.smart_help import smart_help_commands
+from commands.druid_clouds import druid_cloud_commands
+from commands.vision import vision_commands
+from commands.kings_grace import kings_grace_commands
+from commands.weakspots import weakspot_commands
+from commands.secret_entrances import secret_entrance_commands
+from commands.bloodmancer import bloodmancer_commands
+from commands.hexing import hexing_commands
+from commands.puzzles_kol import puzzle_commands
+from commands.campfire import campfire_commands
+from commands.traveler_guild import traveler_guild_commands
+from commands.gnosis import gnosis_commands
+from commands.newbie_quests import newbie_quest_commands
+from commands.onboarding import onboarding_commands
+from commands.party import party_commands
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -53,23 +80,28 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in movement_commands():
             self.add(cmd)
         self.add(CmdWarp())
+        self.add(CmdSpeedwalk())
         self.add(CmdEmoteApropos())
         self.add(CmdShowEmote())
         self.add(CmdCommandAlias())
         self.add(CmdUncommand())
         self.add(CmdAutopilot())
         self.add(CmdPausePilot())
+        self.add(CmdTravelerAutowalk())
         self.add(CmdMap())
         self.add(CmdSyncIllium())
         self.add(CmdReddragonNoMatch())
         for cmd in (CmdGet(), CmdDrop(), CmdKeep(), CmdUnkeep(), CmdWear(), CmdRemove(),
-                    CmdWield(), CmdUnwield(), CmdEquipment(), CmdInventory(), CmdSyncEq()):
+                    CmdWield(), CmdUnwield(), CmdEquipment(), CmdInventory(), CmdSyncEq(),
+                    CmdGive(), CmdFeed()):
             self.add(cmd)
         for cmd in consumable_commands():
             self.add(cmd)
         for cmd in quest_commands():
             self.add(cmd)
         for cmd in combat_commands():
+            self.add(cmd)
+        for cmd in corpse_commands():
             self.add(cmd)
         for cmd in spell_commands():
             self.add(cmd)
@@ -102,6 +134,72 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
             self.add(cmd)
         for cmd in v4_commands():
             self.add(cmd)
+        for cmd in v5_commands():
+            self.add(cmd)
+        for cmd in stats_commands():
+            self.add(cmd)
+        for cmd in plaque_commands():
+            self.add(cmd)
+        for cmd in hell_overhaul_commands():
+            self.add(cmd)
+        for cmd in preference_commands():
+            self.add(cmd)
+        for cmd in chat_commands():
+            self.add(cmd)
+        for cmd in smart_help_commands():
+            self.add(cmd)
+        for cmd in druid_cloud_commands():
+            self.add(cmd)
+        for cmd in vision_commands():
+            self.add(cmd)
+        for cmd in kings_grace_commands():
+            self.add(cmd)
+        for cmd in weakspot_commands():
+            self.add(cmd)
+        for cmd in secret_entrance_commands():
+            self.add(cmd)
+        for cmd in bloodmancer_commands():
+            self.add(cmd)
+        for cmd in hexing_commands():
+            self.add(cmd)
+        for cmd in puzzle_commands():
+            self.add(cmd)
+        for cmd in campfire_commands():
+            self.add(cmd)
+        for cmd in gnosis_commands():
+            self.add(cmd)
+        for cmd in newbie_quest_commands():
+            self.add(cmd)
+        for cmd in traveler_guild_commands():
+            self.add(cmd)
+        for cmd in onboarding_commands():
+            self.add(cmd)
+        # Party system goes last so the real 'party' command replaces the old v5 stub.
+        for cmd in party_commands():
+            self.add(cmd)
+        for cmd in travel_canon_commands():
+            self.add(cmd)
+        # Re-add the Trade channel after newbie quest aliases, which otherwise replace it.
+        from commands.chat import CmdTrade as ChannelCmdTrade
+        self.add(ChannelCmdTrade())
+        # The shared newbie action command can be displaced by overlapping aliases.
+        from commands.newbie_quests import CmdPull
+        self.add(CmdPull())
+        # Retention features: Explorer Rank, LFG, session summary, prompt, screenreader.
+        from commands.retention_cmds import retention_commands
+        for cmd in retention_commands():
+            self.add(cmd)
+        # Timed global events and Grand Ticket Lottery commands.
+        from commands.events_cmd import events_commands
+        for cmd in events_commands():
+            self.add(cmd)
+        # Nemesis bounty board and hidden world discoveries.
+        from commands.nemesis import nemesis_commands
+        for cmd in nemesis_commands():
+            self.add(cmd)
+        from commands.discoveries import discovery_commands
+        for cmd in discovery_commands():
+            self.add(cmd)
 
 
 class AccountCmdSet(default_cmds.AccountCmdSet):
@@ -111,6 +209,12 @@ class AccountCmdSet(default_cmds.AccountCmdSet):
         super().at_cmdset_creation()
         self.add(CmdSyncWorld())
         self.add(CmdReddragonNoMatch())
+        from commands.chat import CmdWizard, CmdLast
+
+        self.add(CmdWizard())
+        self.add(CmdLast())
+        from commands.retention_cmds import CmdWho as RetentionWho
+        self.add(RetentionWho())
 
 
 class UnloggedinCmdSet(default_cmds.UnloggedinCmdSet):

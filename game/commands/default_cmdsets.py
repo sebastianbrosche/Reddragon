@@ -200,6 +200,9 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         from commands.discoveries import discovery_commands
         for cmd in discovery_commands():
             self.add(cmd)
+        from commands.pet_bounty import pet_bounty_commands
+        for cmd in pet_bounty_commands():
+            self.add(cmd)
 
 
 class AccountCmdSet(default_cmds.AccountCmdSet):

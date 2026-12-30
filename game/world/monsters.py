@@ -1284,6 +1284,12 @@ def wander_monster(mon, now=None, force=False, rng=None):
         dest = ex.destination
         if dest is None or dest.location is not None or not is_street_room(dest):
             continue
+        try:
+            from world import pet_bounty
+            if pet_bounty.is_collared_pet(mon) and not pet_bounty.is_town_room(dest):
+                continue
+        except Exception:
+            pass
         if is_fresh and "cloud road" not in (dest.key or "").lower():
             continue
         if mon_mid:
@@ -1468,6 +1474,13 @@ def maintenance_tick():
             logger.log_trace()
         try:
             ensure_cloud_road_starters()
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
+        try:
+            from world import pet_bounty
+            pet_bounty.tick_pet_decay(now)
+            pet_bounty.guard_hunt_tick()
         except Exception:
             from evennia.utils import logger
             logger.log_trace()

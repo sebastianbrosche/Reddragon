@@ -562,9 +562,16 @@ def _clear_room_corpses(room) -> None:
 
 
 def average_weapon_bonus_for_level(level: int) -> int:
-    """Average baseline weapon damage bonus for a given character level."""
+    """Average baseline weapon damage bonus for a given character level.
+
+    L1 to L11 stay unchanged; from L12 upward weapons scale faster so mid-to-high
+    level martial kits benefit meaningfully from upgraded gear.
+    """
     lvl = max(1, int(level or 1))
-    return max(1, 1 + lvl // 4)
+    base = max(1, 1 + lvl // 4)
+    if lvl >= 12:
+        base += (lvl - 11) // 2
+    return base
 
 
 def spawn_arena_bot(guild: str, level: int, location, race: str = "Human", pool=None):

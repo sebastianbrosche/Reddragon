@@ -611,7 +611,14 @@ def _special_strike(caller, target, skill, mult, crit_chance, opening):
         pass
     s = combat.settings(caller)
     low, high = combat.player_damage_range(caller)
-    dmg = int(round(random.randint(low, high) * mult * P.melee_damage_mult(caller)))
+    pf_mult = 1.0
+    try:
+        from world import guild_spike as _gs
+
+        pf_mult = _gs.pure_fighter_strike_mult(caller)
+    except Exception:
+        pf_mult = 1.0
+    dmg = int(round(random.randint(low, high) * mult * P.melee_damage_mult(caller) * pf_mult))
     crit = random.random() < crit_chance
     if crit:
         dmg *= 2
@@ -624,9 +631,9 @@ def _special_strike(caller, target, skill, mult, crit_chance, opening):
     try:
         from world import guild_spike
 
-        # Strike skills may beat a normal swing, but never the crit cap (2x level).
-        cap = guild_spike.crit_cap(caller.db.level)
-        dmg = min(dmg, cap if crit else max(1, cap - 2))
+        # Strike skills respect the level strike cap (L1 to L11 classic 2x level;
+        # L12+ pure fighters scale smoothly with level, weapon quality, and STR/DEX).
+        dmg = min(dmg, guild_spike.strike_cap(caller, crit=crit))
     except Exception:
         pass
     target.db.hp = int(target.db.hp or 0) - dmg

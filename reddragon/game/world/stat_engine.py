@@ -119,18 +119,24 @@ WIS_SPELLS = {
     "minor heal", "sanctify", "sunlit mend", "radiant ward", "cleanse spirit",
     "dawn judgment", "sunfire lance", "oathbreaker ward", "silver ward",
     "moon scrying", "starlight bolt", "starfall", "umbral eclipse",
+    "arrow of light", "solar flare", "hand of balance", "dawn reckoning",
+    "judgment of the sun", "cure light wounds", "prayer for mankind",
     # nature and druid
     "earthen touch", "hurl boulder", "call tempest", "stone skin",
     "caustic gale", "willow roots", "ember infusion", "storm infusion",
     "squall", "earthbind", "mist shroud",
+    "gem blast", "call bear", "call wolf", "caustic cyclone",
+    "worldroot quake", "spirit wind", "rock rain", "gaian touch",
     # bardic spirit and song
     "warsong", "hymn of clarity", "glory ballad",
-    # protection
+    "allegory of athol", "epic of aurvex", "glory of kreativ", "grand finale",
+    # protection and abjuration
     "warding veil", "mirror barrier", "runic shield", "aetheric shield",
+    "spellbreaker", "nullify bolt", "disrupt arcana",
 }
 INT_SPELLS = {
     # arcane and evocation
-    "spark", "fire wave", "arcane light", "disrupt arcana", "frost lance",
+    "spark", "fire wave", "arcane light", "frost lance",
     "magma boulder", "chain tempest", "prismatic bolt", "force lance",
     "aether surge", "diffuse magic", "blink step", "crown of the red dragon",
     "eye of the eclipsed sun", "cinder armor",
@@ -573,11 +579,22 @@ def weapon_style(char):
     return "melee"
 
 
+def _smooth_dex_damage_mod(dex_val):
+    """Smooth DEX damage modifier so DEX 11+ finesse/ranged users gain an immediate +1 edge."""
+    try:
+        dex_val = int(dex_val)
+    except (TypeError, ValueError):
+        dex_val = 10
+    if dex_val > 10:
+        return (dex_val - 9) // 2
+    return (dex_val - 10) // 2
+
+
 def melee_damage_bonus(char):
-    """Flat damage added to each swing from STR, or DEX for finesse and ranged weapons."""
+    """Flat damage added to each swing from STR, or smooth DEX for finesse and ranged weapons."""
     style = weapon_style(char)
     s_mod = mod(char, "STR")
-    d_mod = mod(char, "DEX")
+    d_mod = _smooth_dex_damage_mod(stat(char, "DEX"))
     if style == "ranged":
         return d_mod
     if style == "finesse":
@@ -589,22 +606,26 @@ def melee_damage_bonus(char):
 
 
 def accuracy_bonus(char):
-    """Chance (0..1) subtracted from the player miss and monster dodge thresholds."""
+    """Chance (0..1) subtracted from the player miss and monster dodge thresholds.
+
+    Uses smooth per-point DEX scaling for finesse and ranged weapons so DEX 11
+    races (Elf, Dwarf) gain a real accuracy edge over baseline DEX 10.
+    """
     style = weapon_style(char)
     if style in ("ranged", "finesse"):
-        m = mod(char, "DEX")
+        bonus = 0.0075 * (stat(char, "DEX") - 10) - encumbrance_penalty(char)
     elif style == "heavy":
-        m = mod(char, "STR")
+        bonus = 0.015 * mod(char, "STR") - encumbrance_penalty(char)
     else:
-        best = max(mod(char, "STR"), mod(char, "DEX"))
-        m = best // 2 if best > 0 else best
-    bonus = 0.015 * m - encumbrance_penalty(char)
+        best_delta = max(stat(char, "STR") - 10, stat(char, "DEX") - 10)
+        bonus = 0.004 * best_delta - encumbrance_penalty(char)
     return max(-0.06, min(0.08, bonus))
 
 
 def dodge_chance(char, base=0.28, floor=0.15):
-    """Chance the player dodges a monster blow. Base window is floor..base."""
-    chance = base + 0.02 * mod(char, "DEX") - encumbrance_penalty(char)
+    """Chance the player dodges a monster blow. Smooth per-point DEX scaling from baseline 10."""
+    dex_delta = stat(char, "DEX") - 10
+    chance = base + 0.01 * dex_delta - encumbrance_penalty(char)
     return max(floor + 0.03, min(0.45, chance))
 
 

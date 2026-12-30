@@ -30,6 +30,9 @@ MARTIAL_GUILDS = {
     "Gilded Troupe", "Nightblade",
 }
 
+PURE_FIGHTER_GUILDS = frozenset(("Ironbound", "Ashen Fist", "Nightblade"))
+PURE_FIGHTER_STRIKE_START_LEVEL = 12
+
 
 def _level(char):
     try:
@@ -128,3 +131,58 @@ def lift_martial_range(char, low, high):
     high = max(high, int(round(high + frac * (cap - high))))
     high = min(high, cap)
     return min(low, high), high
+
+
+def is_pure_fighter(char):
+    """True when the character's main guild is a zero-SP pure fighter."""
+    return main_guild_of(char) in PURE_FIGHTER_GUILDS
+
+
+def pure_fighter_strike_mult(char):
+    """L12+ strike scaling for pure fighters based on level and wielded weapon bonus.
+
+    Levels 1 to 11 stay at exact 1.00x so Gnosis and early combat are untouched.
+    From Level 12 upward, pure fighters scale with level and weapon quality so
+    their zero-SP strikes push past L28 into L30+ while casters keep burst speed.
+    """
+    if not is_pure_fighter(char):
+        return 1.0
+    lvl = _level(char)
+    if lvl < PURE_FIGHTER_STRIKE_START_LEVEL:
+        return 1.0
+    lvl_bonus = min(1.20, 0.04 * (lvl - 11))
+    w_bonus = 0
+    try:
+        from world import combat as _combat
+
+        w_bonus = int(_combat.weapon_bonus(char) or 0)
+    except Exception:
+        w_bonus = 0
+    weapon_scale = min(0.35, max(0, w_bonus - 4) * 0.03)
+    return 1.0 + lvl_bonus + weapon_scale
+
+
+def strike_cap(char, crit=False):
+    """Damage ceiling for an active strike skill.
+
+    Below Level 12 (or for non-pure-fighters), preserves the classic 2x level
+    crit cap (normal strikes cap at crit_cap - 2). From Level 12 upward, pure
+    fighters gain a smooth level and stat-scaled strike ceiling so L15 to L20+
+    weapons and racial STR/DEX actually shine instead of clipping at 38 to 40.
+    """
+    lvl = _level(char)
+    base_cap = crit_cap(lvl)
+    if not is_pure_fighter(char) or lvl < PURE_FIGHTER_STRIKE_START_LEVEL:
+        return base_cap if crit else max(1, base_cap - 2)
+    extra_lvl = lvl - 11
+    stat_bonus = 0
+    try:
+        from world import stat_engine as _se
+
+        stat_bonus = int(round(_se.melee_damage_bonus(char) * (0.25 * extra_lvl)))
+    except Exception:
+        stat_bonus = 0
+    normal_cap = max(base_cap - 2, (base_cap - 2) + int(round(3.6 * extra_lvl)) + stat_bonus)
+    if crit:
+        return max(base_cap, int(round(normal_cap * 1.32)))
+    return normal_cap

@@ -284,7 +284,8 @@ class TestAllGuildsKit(base._Base):
                 self.assertLessEqual(int(mob.db.hp or 0), 0, f"{guild} failed to kill {label} mob in {max_rounds} rounds")
                 cap = guild_spike.crit_cap(lvl)
                 if best_spell is None:
-                    self.assertLessEqual(max_hit, cap, f"{guild} {label} martial hit {max_hit} > cap {cap}")
+                    s_cap = guild_spike.strike_cap(self.char, crit=True)
+                    self.assertLessEqual(max_hit, s_cap, f"{guild} {label} martial hit {max_hit} > cap {s_cap}")
                 else:
                     # Sebastian 30 Dec: the tight 1.65x spell cap is gone. Only the
                     # loose safety ceiling remains, and spells must beat fighter crits.

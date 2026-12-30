@@ -949,6 +949,7 @@ def run_guild_checkpoint(
         visibility.enter_context(_arena_attribute_visibility())
     try:
         bot = spawn_arena_bot(guild, checkpoint_level, arena["entry"], race=race, pool=pool)
+        race_exp_mult = round(float(races.exp_multiplier(bot)), 4)
         kit = select_bot_kit(guild, checkpoint_level)
     except Exception:
         if pool is not None:
@@ -1134,7 +1135,9 @@ def run_guild_checkpoint(
         "highest_tier_cleared": highest_cleared,
         "avg_rounds_per_kill": round(avg_rounds, 2),
         "kills_per_minute": round(kpm, 2),
+        "race_exp_multiplier": race_exp_mult,
         "xp_per_minute": round(xp_per_min, 1),
+        "effective_xp_per_minute": round(xp_per_min * race_exp_mult, 1),
         "sp_downtime_pct": round(sp_downtime_pct if fast else downtime_pct, 1),
         "rest_downtime_pct": round(downtime_pct, 1),
         "start_tier": first_tier,
@@ -1144,6 +1147,7 @@ def run_guild_checkpoint(
         "total_sp_rest_secs": total_sp_rest,
         "overall_kills_per_minute": round(60.0 * total_kills / total_elapsed, 2),
         "overall_xp_per_minute": round(60.0 * total_xp / total_elapsed, 1),
+        "overall_effective_xp_per_minute": round((60.0 * total_xp / total_elapsed) * race_exp_mult, 1),
         "overall_sp_downtime_pct": round(100.0 * total_sp_rest / total_elapsed, 1),
         "metrics_tier": checkpoint_level if same_lvl_metrics is not None and not fast else None,
         "same_level_metrics": same_lvl_metrics,
@@ -1232,12 +1236,13 @@ def format_checkpoint_table(rows: Sequence[Dict[str, object]], checkpoint: int) 
     lines = [
         "### Level %d Checkpoint" % checkpoint,
         "",
-        "| Guild | Role | Primary Kit | Max Tier | Avg Rds/Kill | KPM (incl. regen) | XP/min | SP Downtime % | Deaths | Wall |",
-        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
+        "| Guild | Role | Primary Kit | Max Tier | Avg Rds/Kill | KPM (incl. regen) | XP/min | Eff. XP/min | SP Downtime % | Deaths | Wall |",
+        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
     for r in sub:
+        eff_xpm = r.get("effective_xp_per_minute", r["xp_per_minute"])
         lines.append(
-            "| %s | %s | %s | L%d | %.2f | %.2f | %s | %.1f%% | %d | %s |"
+            "| %s | %s | %s | L%d | %.2f | %.2f | %s | %s | %.1f%% | %d | %s |"
             % (
                 r["guild"],
                 r["role"],
@@ -1246,6 +1251,7 @@ def format_checkpoint_table(rows: Sequence[Dict[str, object]], checkpoint: int) 
                 r["avg_rounds_per_kill"],
                 r["kills_per_minute"],
                 r["xp_per_minute"],
+                eff_xpm,
                 r["sp_downtime_pct"],
                 r["deaths"],
                 r["wall_reason"],

@@ -301,10 +301,9 @@ def start(char, key, spec, callback, target=None, group=None, pinned=False):
         return False
     mastery = quick_mastery(char)
     chance = min(mastery, 100) / 100.0
-    instant = max(0, mastery - 100) / 100.0
-    is_instant = False
-    if instant > 0:
-        is_instant = random.random() < instant
+    instant = instant_chance(char)
+    is_instant = instant > 0 and random.random() < instant
+    if is_instant or mastery > 100:
         quick = True
     else:
         quick = chance > 0 and random.random() < chance

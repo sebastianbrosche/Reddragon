@@ -75,12 +75,13 @@ def ensure_sp(char):
 
     ensure_player_stats(char)
     level = int(char.db.level or 1)
-    expected = max_sp_for_level(level)
+    base_sp = max_sp_for_level(level)
     try:
-        # Race stat bonus (negative for low INT/WIS races) shifts the floor.
-        expected = max(5, expected + int(char.attributes.get("race_sp_bonus") or 0))
+        from world import stat_engine
+
+        expected = stat_engine.max_sp(char, base_sp)
     except Exception:
-        pass
+        expected = base_sp
     if char.db.max_sp is None or int(char.db.max_sp) < expected:
         char.db.max_sp = expected
     _sync_wis_sp(char)
@@ -91,14 +92,15 @@ def ensure_sp(char):
 
 
 def _sync_wis_sp(char):
-    """Move an existing race SP bonus onto the WIS based formula, once per change."""
+    """Move an existing race SP bonus onto the WIS/INT stat_engine formula, once per change."""
     try:
-        from world import races
+        from world import races, stat_engine
 
         stored = char.attributes.get("race_sp_bonus")
         if stored is None or races.is_unchosen(char):
             return
-        want = races.sp_bonus(races.current_stats(char))
+        base_sp = max_sp_for_level(int(char.db.level or 1))
+        want = stat_engine.max_sp(char, base_sp) - base_sp
         stored = int(stored)
         if want == stored:
             return

@@ -634,8 +634,42 @@ def hp_regen_amount(char):
     return max(1, base + mod(char, "CON") + extra)
 
 
+def sp_pool_multiplier(char):
+    """Max SP multiplier from WIS (primary) and INT (secondary) relative to baseline 10.
+
+    Human baseline (WIS 10, INT 10) is exact 1.00x.
+    Troll (WIS 6, INT 6) is 0.68x; Elf (WIS 13, INT 10) is 1.15x.
+    """
+    try:
+        wis_d = stat(char, "WIS") - 10
+        int_d = stat(char, "INT") - 10
+    except Exception:
+        return 1.0
+    return max(0.55, min(1.75, 1.0 + 0.05 * wis_d + 0.03 * int_d))
+
+
+def max_sp(char, base_sp):
+    """Scale a level-based SP pool by the character's WIS and INT."""
+    base = max(1, int(base_sp or 1))
+    return max(5, int(round(base * sp_pool_multiplier(char))))
+
+
+def sp_regen_multiplier(char):
+    """SP regen rate multiplier from WIS (primary) and INT (secondary) relative to baseline 10.
+
+    Human baseline (WIS 10, INT 10) is exact 1.00x.
+    Troll (WIS 6, INT 6) is 0.66x; Elf (WIS 13, INT 10) is 1.18x.
+    """
+    try:
+        wis_d = stat(char, "WIS") - 10
+        int_d = stat(char, "INT") - 10
+    except Exception:
+        return 1.0
+    return max(0.45, min(1.80, 1.0 + 0.06 * wis_d + 0.025 * int_d))
+
+
 def sp_regen_amount(char):
-    """SP regained per passive tick, scaled by WIS."""
+    """SP regained per passive tick, scaled by WIS and INT relative to baseline 10."""
     try:
         mx = int(char.db.max_sp or 40)
     except Exception:
@@ -643,7 +677,7 @@ def sp_regen_amount(char):
     from world import spells
 
     base = max(1, int(round(mx * spells.SP_STAND_REGEN_FRACTION)))
-    return max(1, base + mod(char, "WIS"))
+    return max(1, int(round(base * sp_regen_multiplier(char))))
 
 
 def regen_line(hp_gain, sp_gain, hp, max_hp, sp, max_sp, campfire_warmth=False):
@@ -688,12 +722,16 @@ def spell_school_stat(key, style=None):
 
 
 def spell_multiplier(char, key, style=None):
-    """Spell potency multiplier from WIS or INT: 4 percent per modifier point."""
+    """Spell potency multiplier from WIS or INT: 7 percent per stat point from baseline 10.
+
+    Human baseline (10) is exact 1.00x.
+    Troll (INT 6 / WIS 6) is 0.72x; Elf (WIS 13 / INT 10) is 1.21x on WIS spells, 1.00x on INT spells.
+    """
     try:
-        m = mod(char, spell_school_stat(key, style))
+        delta = stat(char, spell_school_stat(key, style)) - 10
     except Exception:
         return 1.0
-    return max(0.75, min(1.5, 1.0 + 0.04 * m))
+    return max(0.55, min(1.80, 1.0 + 0.07 * delta))
 
 
 def training_cost(char, xp_cost):

@@ -287,3 +287,58 @@ class TestBenchmarkArena(EvenniaTest):
         sys.stderr.write(f"PASS1 TOTAL: {len(rows)} rows in {time.time() - t0:.1f}s -> {out_path}\n")
         sys.stderr.flush()
         self.assertEqual(len(rows), len(guilds) * len(cps))
+
+    def test_pass3_int_wis_scaling_elf_instant_and_effective_xp(self):
+        from unittest.mock import patch
+        from world import races, spell_chant as SC, spells as S, stat_engine as SE
+
+        arena = BA.build_arena_corridor(max_level=3, prefix="Pass3Check")
+        try:
+            human = BA.spawn_arena_bot("Arcane Evoker", 20, arena["entry"], race="Human")
+            troll = BA.spawn_arena_bot("Arcane Evoker", 20, arena["entry"], race="Troll")
+            elf = BA.spawn_arena_bot("Grovekeeper", 20, arena["entry"], race="Elf")
+
+            # Human 10/10 stays exact 1.00x baseline
+            self.assertAlmostEqual(SE.spell_multiplier(human, "fire wave"), 1.00)
+            self.assertAlmostEqual(SE.sp_pool_multiplier(human), 1.00)
+            self.assertAlmostEqual(SE.sp_regen_multiplier(human), 1.00)
+            self.assertEqual(int(human.db.max_sp), S.max_sp_for_level(20))
+
+            # Troll 6/6 gets steep caster penalty
+            self.assertAlmostEqual(SE.spell_multiplier(troll, "fire wave"), 0.72)
+            self.assertAlmostEqual(SE.sp_pool_multiplier(troll), 0.68)
+            self.assertAlmostEqual(SE.sp_regen_multiplier(troll), 0.66)
+            self.assertLess(int(troll.db.max_sp), int(human.db.max_sp))
+            self.assertLess(SE.sp_regen_amount(troll), SE.sp_regen_amount(human))
+
+            # Elf (WIS 13, INT 10) gets WIS spell boost, larger SP pool, faster SP regen
+            self.assertAlmostEqual(SE.spell_multiplier(elf, "hurl boulder"), 1.21)
+            self.assertAlmostEqual(SE.spell_multiplier(elf, "fire wave"), 1.00)
+            self.assertAlmostEqual(SE.sp_pool_multiplier(elf), 1.15)
+            self.assertAlmostEqual(SE.sp_regen_multiplier(elf), 1.18)
+            self.assertGreater(int(elf.db.max_sp), int(human.db.max_sp))
+            self.assertGreater(SE.sp_regen_amount(elf), SE.sp_regen_amount(human))
+
+            # Elf +5% innate instant-cast fires in spell_chant.start() even with 0 quick chant
+            elf.db.mastery = {}
+            fired = []
+            with patch("world.spell_chant.random.random", return_value=0.01):
+                ok = SC.start(elf, "hurl boulder", {"chant": "terra"}, lambda: fired.append("hit"))
+            self.assertTrue(ok)
+            self.assertEqual(fired, ["hit"])
+            self.assertIsNone(SC.pending(elf))
+
+            # Effective XP/min applies racial XP multiplier
+            row = BA.run_guild_checkpoint(
+                arena, "Grovekeeper", 5, race="Elf", max_tier=2, kills_per_tier=1, fast=True
+            )
+            self.assertAlmostEqual(row["race_exp_multiplier"], races.exp_multiplier(elf))
+            self.assertAlmostEqual(
+                row["effective_xp_per_minute"],
+                round(row["xp_per_minute"] * row["race_exp_multiplier"], 1),
+                places=1,
+            )
+            table = BA.format_checkpoint_table([row], 5)
+            self.assertIn("Eff. XP/min", table)
+        finally:
+            BA.cleanup_arena(arena)

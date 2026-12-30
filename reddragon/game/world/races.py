@@ -743,13 +743,21 @@ def apply_pools(char):
     spells.ensure_sp(char)
     stats = current_stats(char)
     ghost = is_unchosen_race(current_race(char))
-    new_hp_bonus = 0 if ghost else hp_bonus(stats)
-    new_sp_bonus = 0 if ghost else sp_bonus(stats)
-    old_hp_bonus = int(char.db.race_hp_bonus or 0)
-    old_sp_bonus = int(char.db.race_sp_bonus or 0)
     level = int(char.db.level or 1)
     base_hp = combat.BASE_MAX_HP + combat.HP_PER_LEVEL * (level - 1)
     base_sp = spells.max_sp_for_level(level)
+    new_hp_bonus = 0 if ghost else hp_bonus(stats)
+    if ghost:
+        new_sp_bonus = 0
+    else:
+        try:
+            from world import stat_engine
+
+            new_sp_bonus = stat_engine.max_sp(char, base_sp) - base_sp
+        except Exception:
+            new_sp_bonus = sp_bonus(stats)
+    old_hp_bonus = int(char.db.race_hp_bonus or 0)
+    old_sp_bonus = int(char.db.race_sp_bonus or 0)
     if old_hp_bonus and int(char.db.max_hp) == base_hp:
         old_hp_bonus = 0
     if old_sp_bonus and int(char.db.max_sp) == base_sp:

@@ -215,6 +215,28 @@ class TestMindAndRegen(StatBase):
             combat.ObjectDB_players = orig
 
 
+    def test_pass3_int_wis_baseline_troll_and_elf(self):
+        self.set_stats("Human", INT=10, WIS=10)
+        self.assertAlmostEqual(SE.spell_multiplier(self.hero, "fire wave"), 1.00)
+        self.assertAlmostEqual(SE.spell_multiplier(self.hero, "sunlit mend"), 1.00)
+        self.assertAlmostEqual(SE.sp_pool_multiplier(self.hero), 1.00)
+        self.assertAlmostEqual(SE.sp_regen_multiplier(self.hero), 1.00)
+        self.assertEqual(SE.max_sp(self.hero, 218), 218)
+
+        self.set_stats("Troll", INT=6, WIS=6)
+        self.assertAlmostEqual(SE.spell_multiplier(self.hero, "fire wave"), 0.72)
+        self.assertAlmostEqual(SE.sp_pool_multiplier(self.hero), 0.68)
+        self.assertAlmostEqual(SE.sp_regen_multiplier(self.hero), 0.66)
+        self.assertEqual(SE.max_sp(self.hero, 218), 148)
+
+        self.set_stats("Elf", INT=10, WIS=13)
+        self.assertAlmostEqual(SE.spell_multiplier(self.hero, "sunlit mend"), 1.21)
+        self.assertAlmostEqual(SE.spell_multiplier(self.hero, "fire wave"), 1.00)
+        self.assertAlmostEqual(SE.sp_pool_multiplier(self.hero), 1.15)
+        self.assertAlmostEqual(SE.sp_regen_multiplier(self.hero), 1.18)
+        self.assertEqual(SE.max_sp(self.hero, 218), 251)
+
+
 class TestEatCorpseNerf(StatBase):
     def _corpse(self, level=1, key="goblin corpse"):
         mon = create_object("typeclasses.monsters.Monster", key=key.replace(" corpse", ""), location=self.room2)

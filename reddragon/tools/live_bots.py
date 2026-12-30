@@ -467,6 +467,8 @@ class LiveBot:
         self.current_mobs: list[str] = []
         self.gold_on_ground = False
         self.in_combat = False
+        self.combat_started_ts = 0.0
+        self.last_combat_ts = 0.0
         self.hp = 100
         self.max_hp = 100
         self.sp = 80
@@ -586,11 +588,29 @@ class LiveBot:
                 pass
 
         # 6. Combat state detection
-        if any(tok in low for tok in ("you attack", "you swing", "strikes you", "hits you", "you slash", "you strike")):
+        if any(tok in low for tok in (
+            "you attack", "you swing", "strikes you", "hits you",
+            "you slash", "you strike", "you hit", "you kick", "you punch",
+            "misses you", "you miss", "dmg,", "dmg)", "bites you", "claws you",
+        )):
+            now_mono = time.monotonic()
+            if not self.in_combat:
+                self.combat_started_ts = now_mono
             self.in_combat = True
+            self.last_combat_ts = now_mono
             self.resting = False
-        if any(tok in low for tok in ("is dead!", "collapses, dead", "you flee", "you are no longer in combat", "you wake up")):
+        if any(tok in low for tok in (
+            "is dead!", "is dead.", "collapses, dead", "falls dead",
+            "has been slain", "slain!", "dies!", "dies.", "corpse of",
+            "you receive ", "experience points", "you flee",
+            "you are no longer in combat", "you wake up", "you died",
+            "you see no", "no such target", "cannot attack", "can't attack",
+            "not here", "already dead", "peaceful", "safe room",
+            "kill what", "attack whom", "nothing here",
+        )):
             self.in_combat = False
+            self.combat_started_ts = 0.0
+            self.last_combat_ts = 0.0
 
         # 7. Party invite & status detection
         m_inv = re.search(r"(playbot_[a-z0-9_]+)\s+invites?\s+you\s+to\s+join", low)
@@ -738,15 +758,27 @@ class LiveBot:
             hp_pct = self.hp / max(1, self.max_hp)
             sp_pct = self.sp / max(1, self.max_sp)
             if self.in_combat:
-                if hp_pct < 0.25:
+                idle_combat = now - max(self.last_combat_ts, self.combat_started_ts)
+                if idle_combat > 30.0 or (self.combat_started_ts > 0 and (now - self.combat_started_ts) > 45.0 and idle_combat > 15.0):
+                    self.in_combat = False
+                    self.combat_started_ts = 0.0
+                    self.last_combat_ts = 0.0
+                    self._audit("COMBAT_WATCHDOG", f"Cleared stale in_combat after {idle_combat:.1f}s idle")
+                    await self.send("look")
+                    await asyncio.sleep(1.5)
+                elif hp_pct < 0.25:
                     await self.send("flee")
                     self.in_combat = False
+                    self.combat_started_ts = 0.0
+                    self.last_combat_ts = 0.0
+                    await asyncio.sleep(random.uniform(4.0, 7.0))
+                    continue
                 else:
                     # Wait for combat rounds to resolve, periodically check score
                     if tick % 3 == 0:
                         await self.send("score")
-                await asyncio.sleep(random.uniform(4.0, 7.0))
-                continue
+                    await asyncio.sleep(random.uniform(4.0, 7.0))
+                    continue
 
             if self.resting:
                 if hp_pct >= 0.85 and sp_pct >= 0.70:
@@ -786,11 +818,15 @@ class LiveBot:
                 if random.random() < 0.75:
                     await self.send(f"kill {target}")
                     self.in_combat = True
+                    self.combat_started_ts = time.monotonic()
+                    self.last_combat_ts = self.combat_started_ts
             elif self.role == "party_member" and self.current_mobs and roll < 0.25:
                 # Party member assists on mobs in room
                 target = random.choice(self.current_mobs)
                 await self.send(f"kill {target}")
                 self.in_combat = True
+                self.combat_started_ts = time.monotonic()
+                self.last_combat_ts = self.combat_started_ts
             elif roll < 0.78 and self.role != "party_member":
                 ex = self._pick_exit()
                 if ex:
@@ -818,6 +854,8 @@ class LiveBot:
                 self.connected = True
                 self.in_party = False
                 self.in_combat = False
+                self.combat_started_ts = 0.0
+                self.last_combat_ts = 0.0
                 self.resting = False
                 backoff = 5.0
 

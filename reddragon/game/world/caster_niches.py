@@ -90,7 +90,7 @@ MAIN_CASTER_NICHES = {
         "tree": "druid",
         "primary_stat": "WIS",
         "sp_cost_mult": 0.88,
-        "damage_mult": 1.00,
+        "damage_mult": 0.96,
         "best_mode": "solo_sustain",
         "role": "Low-drain WIS nature caster; smooth BiS sustain, excels vs beasts, constructs, and outdoor swarms.",
         "favored_tags": ("beast", "construct"),

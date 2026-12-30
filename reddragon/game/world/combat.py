@@ -1878,11 +1878,19 @@ def combat_round(char):
                 from evennia.utils import logger
                 logger.log_trace()
             try:
-                from world import weapon_proc
-                weapon_proc.proc_tick(char)
+                from world import weapon_procs
+                typed_res = weapon_procs.proc_combat_hit(char)
             except Exception:
+                typed_res = None
                 from evennia.utils import logger
                 logger.log_trace()
+            if typed_res is None:
+                try:
+                    from world import weapon_proc
+                    weapon_proc.proc_tick(char)
+                except Exception:
+                    from evennia.utils import logger
+                    logger.log_trace()
     except Exception:
         from evennia.utils import logger
         logger.log_trace()

@@ -337,6 +337,16 @@ def apply_weapon_proc_effects(
             target["chill_slow_rounds"] = proc_result["slow_rounds"]
     elif hasattr(target, "db") and getattr(target.db, "hp", None) is not None:
         target.db.hp = max(0, int(target.db.hp) - dmg)
+        ndb = getattr(target, "ndb", None)
+        if ndb is not None:
+            if proc_result.get("ac_shred", 0) > 0:
+                ndb.ac_shred_active = proc_result["ac_shred"]
+                ndb.ac_shred_rounds = proc_result["ac_shred_rounds"]
+            if proc_result.get("dot_damage", 0) > 0:
+                ndb.poison_dot_damage = proc_result["dot_damage"]
+                ndb.poison_dot_rounds = proc_result["dot_rounds"]
+            if proc_result.get("slow_rounds", 0) > 0:
+                ndb.chill_slow_rounds = proc_result["slow_rounds"]
 
     # Apply heal to attacker
     if heal > 0 and attacker is not None:
@@ -357,3 +367,60 @@ def apply_weapon_proc_effects(
         "healed": healed,
         "proc_type": proc_result["proc_type"],
     }
+
+
+def wielded_proc_weapon(char: Any) -> Any:
+    """Return the first wielded weapon on char with a typed proc_type, or None."""
+    if char is None:
+        return None
+    for obj in getattr(char, "contents", None) or []:
+        db = getattr(obj, "db", None)
+        if db is None:
+            continue
+        if not getattr(db, "wielded", False):
+            continue
+        proc_type = getattr(db, "proc_type", None)
+        if proc_type and str(proc_type).strip().lower() in WEAPON_PROC_TYPES:
+            return obj
+    return None
+
+
+def proc_combat_hit(char: Any, target: Any = None, rng: Optional[random.Random] = None) -> Optional[Dict[str, Any]]:
+    """Roll and apply typed starter/mid weapon procs during live combat.
+
+    Returns the proc result dict if a typed proc weapon was wielded, or None if
+    char is not wielding a typed proc weapon (allowing generic weapon_proc fallback).
+    """
+    from world import combat
+
+    if char is None or getattr(char, "location", None) is None or getattr(char.db, "is_monster", False):
+        return None
+    if int(getattr(char.db, "hp", 0) or 0) <= 0:
+        return None
+    weapon = wielded_proc_weapon(char)
+    if weapon is None:
+        return None
+    foe = target if target is not None else getattr(char.ndb, "combat_target", None)
+    if foe is None or not combat._alive_foe(char, foe):
+        return None
+
+    res = roll_weapon_proc(char, foe, weapon, rng=rng)
+    if not res or not res.get("triggered"):
+        return {"triggered": False}
+
+    apply_weapon_proc_effects(char, foe, res)
+    try:
+        char.msg(res["message"])
+    except Exception:
+        pass
+    try:
+        if char.location is not None:
+            char.location.msg_contents(res["room_message"], exclude=[char])
+    except Exception:
+        pass
+    if int(getattr(foe.db, "hp", 0) or 0) <= 0:
+        try:
+            combat.monster_died(char, foe)
+        except Exception:
+            pass
+    return res

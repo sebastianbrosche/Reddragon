@@ -29,6 +29,52 @@ SLOT_CHOICES = {
     "foot": ["left foot", "right foot"],
 }
 
+# Paired generic vs split left/right body slot conflicts.
+# Wearing a paired piece blocks both split slots, and wearing either split
+# slot blocks the paired piece so players cannot stack 3 pieces on one limb pair.
+PAIRED_SLOT_CONFLICTS = {
+    "feet": ("left foot", "right foot"),
+    "left foot": ("feet",),
+    "right foot": ("feet",),
+    "legs": ("left leg", "right leg"),
+    "left leg": ("legs",),
+    "right leg": ("legs",),
+    "arms": ("left arm", "right arm"),
+    "left arm": ("arms",),
+    "right arm": ("arms",),
+    "hands": ("left hand", "right hand"),
+    "left hand": ("hands",),
+    "right hand": ("hands",),
+}
+
+SLOT_NAME_ALIASES = {
+    "lfoot": "left foot",
+    "rfoot": "right foot",
+    "left boot": "left foot",
+    "right boot": "right foot",
+    "boots": "feet",
+    "lleg": "left leg",
+    "rleg": "right leg",
+    "left legging": "left leg",
+    "right legging": "right leg",
+    "larm": "left arm",
+    "rarm": "right arm",
+    "lhand": "left hand",
+    "rhand": "right hand",
+    "lfinger": "left finger",
+    "rfinger": "right finger",
+    "ring": "finger",
+    "rings": "finger",
+}
+
+
+def normalize_slot_name(slot_name):
+    """Normalize slot names across underscore/space forms and common aliases."""
+    if not slot_name:
+        return ""
+    key = " ".join(str(slot_name).strip().lower().replace("_", " ").split())
+    return SLOT_NAME_ALIASES.get(key, key)
+
 
 def is_game_item(obj):
     return bool(obj) and obj.is_typeclass("typeclasses.items.GameItem", exact=False)
@@ -44,6 +90,16 @@ class GameItem(ObjectParent, DefaultObject):
                 from world import part_quips
 
                 part_quips.on_pickup(self, self.location, source=source_location)
+            except Exception:
+                pass
+        if self.location is not None and (
+            getattr(self.location, "has_account", False)
+            or str(getattr(self.location, "db_typeclass_path", "") or "").endswith("characters.Character")
+        ):
+            try:
+                from world import item_history
+
+                item_history.record_owner(self, self.location)
             except Exception:
                 pass
 
@@ -198,6 +254,13 @@ class GameItem(ObjectParent, DefaultObject):
                     lines.append("It looks like it is from the same batch as your other equipment. Same smell, too.")
             except Exception:
                 pass
+        try:
+            from world import item_history
+            prov = item_history.format_provenance(self)
+            if prov:
+                lines.append(prov)
+        except Exception:
+            pass
         if self.db.stats_text:
             lines.append(self.db.stats_text)
         return "\n".join(lines)

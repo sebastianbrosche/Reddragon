@@ -17,13 +17,16 @@ All weights are metric (kg), all weapon lengths metric (m).
 from evennia import Command
 
 from commands.targeting import parse_query, resolve, visible_candidates, match_candidates
-from typeclasses.items import SLOT_ORDER, is_game_item
+from typeclasses.items import PAIRED_SLOT_CONFLICTS, SLOT_ORDER, is_game_item, normalize_slot_name
 from commands.targeting import is_food
 
 BODY_WEIGHT_KG = 49
 MAX_TOTAL_KG = 178  # about 393 lbs, keeps the old 43% capacity feel
 
-WEAR_SLOTS_MULTI = {"finger": ["left finger", "right finger"]}
+WEAR_SLOTS_MULTI = {
+    "finger": ["left finger", "right finger"],
+    "foot": ["left foot", "right foot"],
+}
 
 CONSUMABLE_VERBS = {
     "potion": ["drink", "quaff", "sip"],
@@ -415,26 +418,80 @@ class CmdUnkeep(CmdKeep):
 
 
 # ---------------------------------------------------------------- wear
+def _item_covered_slots(item, primary_slot=None):
+    """Return normalized tuple of all slots occupied by an item."""
+    slots = []
+    raw_covers = getattr(getattr(item, "db", None), "covers_slots", None)
+    if isinstance(raw_covers, (list, tuple, set)):
+        for s in raw_covers:
+            ns = normalize_slot_name(s)
+            if ns and ns not in slots:
+                slots.append(ns)
+    if primary_slot:
+        ps = normalize_slot_name(primary_slot)
+        if ps and ps not in slots:
+            slots.insert(0, ps)
+    return tuple(slots)
+
+
 def worn_map(caller):
     result = {}
     for obj in carried(caller):
-        if obj.db.worn_slot:
-            result.setdefault(obj.db.worn_slot, obj)
+        raw = getattr(obj.db, "worn_slot", None)
+        if raw:
+            norm = normalize_slot_name(raw)
+            if norm:
+                result.setdefault(norm, obj)
     return result
+
+
+def _occupied_slot_map(caller):
+    """Map every occupied canonical slot (including multislot coverage) to its item."""
+    occupied = {}
+    for obj in carried(caller):
+        raw = getattr(obj.db, "worn_slot", None)
+        if not raw:
+            continue
+        norm = normalize_slot_name(raw)
+        if not norm:
+            continue
+        for s in _item_covered_slots(obj, primary_slot=norm):
+            occupied.setdefault(s, obj)
+    return occupied
 
 
 def wielded_items(caller):
     return [o for o in carried(caller) if o.db.wielded]
 
 
+def _slot_blocker(candidate_slots, occupied):
+    """Return the first worn item conflicting with candidate_slots, or None."""
+    for s in candidate_slots:
+        if s in occupied:
+            return occupied[s]
+        for conflict in PAIRED_SLOT_CONFLICTS.get(s, ()):
+            if conflict in occupied:
+                return occupied[conflict]
+    return None
+
+
 def free_slot_for(caller, item):
-    slot = (item.db.slot or "").lower()
-    worn = worn_map(caller)
+    slot = normalize_slot_name(getattr(item.db, "slot", None))
+    if not slot:
+        return None, None
+    occupied = _occupied_slot_map(caller)
     choices = WEAR_SLOTS_MULTI.get(slot, [slot])
+    first_blocker = None
     for choice in choices:
-        if choice and choice not in worn:
+        if not choice:
+            continue
+        needed = _item_covered_slots(item, primary_slot=choice)
+        blocker = _slot_blocker(needed, occupied)
+        if blocker is None:
             return choice, None
-    return None, worn.get(choices[0])
+        if first_blocker is None:
+            first_blocker = blocker
+    return None, first_blocker
 
 
 def do_wear(caller, item, quiet_if_worn=False):
@@ -453,8 +510,12 @@ def do_wear(caller, item, quiet_if_worn=False):
         return False
     slot, occupant = free_slot_for(caller, item)
     if not slot:
-        caller.msg("You are already wearing %s on your %s. Use 'remove %s' first."
-                   % (occupant.key, occupant.db.worn_slot, occupant.key))
+        if occupant is None:
+            caller.msg("You cannot wear %s." % item.key)
+        else:
+            occ_slot = normalize_slot_name(getattr(occupant.db, "worn_slot", None)) or "that slot"
+            caller.msg("You are already wearing %s on your %s. Use 'remove %s' first."
+                       % (occupant.key, occ_slot, occupant.key))
         return False
     if slot == "shield" and hands_used(caller) >= 2:
         caller.msg("Your hands are full for a shield.")

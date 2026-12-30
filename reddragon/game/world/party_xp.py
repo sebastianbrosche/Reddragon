@@ -82,6 +82,22 @@ def share_kill_xp(killer, target, xp):
             if not rewards_allowed(mate):
                 continue
             gain = max(1, int(round(xp * PARTY_SHARE * mult)))
+            try:
+                from world import races as _races
+
+                r_mult = _races.exp_multiplier(mate)
+                if r_mult != 1.0:
+                    gain = max(1, int(round(gain * r_mult)))
+            except Exception:
+                pass
+            try:
+                from world import extreme_classes as _extreme
+
+                d_mult = _extreme.dragon_xp_multiplier(mate)
+                if d_mult != 1.0:
+                    gain = max(1, int(round(gain * d_mult)))
+            except Exception:
+                pass
             mate.db.xp = int(mate.db.xp or 0) + gain
             record_party_xp(mate, gain)
             mate.msg("Your party brings down %s. You receive %d exp." % (

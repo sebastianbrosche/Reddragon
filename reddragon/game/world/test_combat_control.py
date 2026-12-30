@@ -52,6 +52,8 @@ class TestCombatControl(EvenniaTest):
         for _ in range(25):
             self.mob.ndb.stunned_rounds = 0
             self.mob.ndb.stunned = False
+            self.mob.ndb.stun_immune_rounds = 0
+            self.mob.ndb.stun_dr_count = 0
             res = combat_control.check_stun_on_hit(self.player, self.mob, is_crit=True, rng=rng)
             self.assertTrue(res["applied"])
             self.assertGreaterEqual(int(self.mob.ndb.stunned_rounds), 1)
@@ -88,6 +90,8 @@ class TestCombatControl(EvenniaTest):
         for _ in range(trials):
             self.mob.ndb.stunned_rounds = 0
             self.mob.ndb.stunned = False
+            self.mob.ndb.stun_immune_rounds = 0
+            self.mob.ndb.stun_dr_count = 0
             res = combat_control.check_stun_on_hit(self.player, self.mob, is_crit=False, rng=rng)
             if res["applied"]:
                 stuns += 1
@@ -120,19 +124,86 @@ class TestCombatControl(EvenniaTest):
         ma_chance = combat_control.compute_stun_chance(self.player, self.mob, is_crit=False)
 
         self.assertAlmostEqual(std_chance, 0.04, places=3)
-        self.assertGreater(war_chance, std_chance + 0.10)
+        self.assertGreater(war_chance, std_chance + 0.08)
         self.assertGreater(zerk_chance, war_chance)
-        self.assertGreater(ma_chance, zerk_chance + 0.20)
+        self.assertGreater(ma_chance, zerk_chance + 0.10)
+        self.assertLessEqual(ma_chance, combat_control.GUILD_STUN_CAP["ashen_fist"])
+        self.assertLessEqual(combat_control.GUILD_STUN_CAP["ashen_fist"], 0.50)
 
-        # Verify simulated non-crit stun uptime over seeded trials.
+        # Verify simulated non-crit stun uptime over seeded trials (independent hits).
         rng = random.Random(2026)
         trials = 1000
         ma_hits = 0
         for _ in range(trials):
             self.mob.ndb.stunned_rounds = 0
+            self.mob.ndb.stun_immune_rounds = 0
+            self.mob.ndb.stun_dr_count = 0
             if combat_control.check_stun_on_hit(self.player, self.mob, is_crit=False, rng=rng)["applied"]:
                 ma_hits += 1
-        self.assertGreater(ma_hits / float(trials), 0.45)
+        rate = ma_hits / float(trials)
+        self.assertGreater(rate, 0.35)
+        self.assertLess(rate, 0.55)
+
+    def test_no_perma_stun_on_any_monster_tier(self):
+        """Anti-perma-stun DR ensures no monster (normal, eq boss, raid boss) can be locked 100% of rounds."""
+        self.player.db.level = 50
+        self.player.db.char_class = "Ashen Fist"
+        self.player.db.dex = 30
+        self.player.db.skills = {"stun": 100}
+
+        eq_boss = create_object("typeclasses.objects.Object", key="Iron Warden", location=self.room)
+        eq_boss.db.is_monster = True
+        eq_boss.db.level = 45
+        eq_boss.db.hp = 80000
+        eq_boss.db.max_hp = 80000
+        eq_boss.db.xp_value = 250_000
+        eq_boss.db.room_lock = "engaged"
+
+        for mob, max_locked_ratio in ((self.mob, 0.70), (eq_boss, 0.45), (self.raid_boss, 0.35)):
+            mob.ndb.stunned_rounds = 0
+            mob.ndb.stunned = False
+            mob.ndb.stun_immune_rounds = 0
+            mob.ndb.hard_cc_immune_rounds = 0
+            mob.ndb.stun_dr_count = 0
+            blocked_turns = 0
+            total_turns = 12
+            for _ in range(total_turns):
+                # Even worst-case 100% crit spam cannot perma-stun.
+                combat_control.check_stun_on_hit(self.player, mob, is_crit=True)
+                ctrl = combat_control.consume_control_turn(mob, attacker=self.player)
+                if ctrl["blocked"]:
+                    blocked_turns += 1
+            self.assertLess(blocked_turns, total_turns, f"{mob.key} was perma-stunned")
+            self.assertLessEqual(
+                blocked_turns / float(total_turns),
+                max_locked_ratio,
+                f"{mob.key} locked ratio too high: {blocked_turns}/{total_turns}",
+            )
+
+    def test_raid_boss_shared_hard_cc_blocks_paralyze_stun_chaining(self):
+        """Paralyze + Stun cannot chain 3+ straight locked rounds on a raid boss."""
+        res_p = combat_control.try_apply_paralyze(
+            self.player, self.raid_boss, "paralyze", rng=random.Random(1), force=True
+        )
+        self.assertTrue(res_p["applied"])
+        self.assertLessEqual(res_p["rounds"], 2)
+
+        # Cannot stack stun while paralyzed.
+        res_s1 = combat_control.check_stun_on_hit(self.player, self.raid_boss, is_crit=True)
+        self.assertFalse(res_s1["applied"])
+        self.assertTrue(res_s1["resisted_dr"])
+
+        # Consume the paralyze rounds; boss enters shared hard-CC immunity.
+        for _ in range(res_p["rounds"]):
+            ctrl = combat_control.consume_control_turn(self.raid_boss, attacker=self.player)
+            self.assertTrue(ctrl["blocked"])
+
+        # Immediately after paralyze ends, stun is still resisted by shared hard-CC immunity.
+        res_s2 = combat_control.check_stun_on_hit(self.player, self.raid_boss, is_crit=True)
+        self.assertFalse(res_s2["applied"])
+        self.assertTrue(res_s2["resisted_dr"])
+        ctrl_free = combat_control.consume_control_turn(self.raid_boss, attacker=self.player)
+        self.assertFalse(ctrl_free["blocked"])
 
     def test_paralyze_applies_1_to_4_rounds_and_blocks_turns(self):
         rng = random.Random(77)

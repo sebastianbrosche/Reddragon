@@ -33,21 +33,23 @@ import time
 # ---------------------------------------------------------------------------
 
 INNATE_STUN_CHANCE = 0.04
+EQ_BOSS_XP_THRESHOLD = 50_000
 RAID_BOSS_XP_THRESHOLD = 500_000
 MAX_STUN_ROUNDS = 2
 
 # (min_bonus_at_L1, max_bonus_at_L50+)
 GUILD_STUN_BONUS = {
-    "ironbound": (0.08, 0.16),
-    "berserker": (0.10, 0.18),
-    "ashen_fist": (0.16, 0.30),
+    "ironbound": (0.06, 0.12),
+    "berserker": (0.08, 0.15),
+    "ashen_fist": (0.14, 0.24),
 }
 
+# Sensible percentage caps (Ashen Fist leads fighters without nonstop perma-stun).
 GUILD_STUN_CAP = {
-    "ashen_fist": 0.65,
-    "berserker": 0.45,
-    "ironbound": 0.45,
-    "default": 0.30,
+    "ashen_fist": 0.45,
+    "berserker": 0.32,
+    "ironbound": 0.28,
+    "default": 0.18,
 }
 
 # ---------------------------------------------------------------------------
@@ -328,7 +330,12 @@ def is_raid_boss(target):
     if target is None:
         return False
     try:
-        xp = int(getattr(target.db, "xp_value", 0) or getattr(target.db, "xp", 0) or 0)
+        xp = int(
+            getattr(target.db, "xp_value", 0)
+            or getattr(target.db, "xp_reward", 0)
+            or getattr(target.db, "xp", 0)
+            or 0
+        )
         if xp >= RAID_BOSS_XP_THRESHOLD:
             return True
     except Exception:
@@ -340,6 +347,45 @@ def is_raid_boss(target):
         except Exception:
             pass
     return False
+
+
+def is_equipment_boss(target):
+    """Return True for equipment bosses under 500k XP (50k to 499k XP or boss-flagged)."""
+    if target is None or is_raid_boss(target):
+        return False
+    try:
+        xp = int(
+            getattr(target.db, "xp_value", 0)
+            or getattr(target.db, "xp_reward", 0)
+            or getattr(target.db, "xp", 0)
+            or 0
+        )
+        if xp >= EQ_BOSS_XP_THRESHOLD:
+            return True
+    except Exception:
+        pass
+    for flag in ("is_boss", "is_equipment_mob"):
+        try:
+            if bool(getattr(target.db, flag, False)):
+                return True
+        except Exception:
+            pass
+    try:
+        rl = str(getattr(target.db, "room_lock", "") or "").strip().lower()
+        if rl in ("engaged", "sealed"):
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def control_tier(target):
+    """Classify target into 'raid_boss', 'eq_boss', or 'normal' for CC DR scaling."""
+    if is_raid_boss(target):
+        return "raid_boss"
+    if is_equipment_boss(target):
+        return "eq_boss"
+    return "normal"
 
 
 def _sync_stun_ndb(target, rounds):
@@ -393,7 +439,12 @@ def compute_stun_chance(attacker, target=None, is_crit=False):
 
 
 def apply_stun(target, rounds=1, is_crit=False, attacker=None):
-    """Apply stun rounds to target, enforcing raid-boss diminishing returns.
+    """Apply stun rounds to target with anti-perma-stun DR across all monsters.
+
+    Every monster gains post-stun immunity after a stun expires, scaling stricter
+    from normal mobs (1 round) to equipment bosses (2 to 3 rounds) and raid bosses
+    (2 to 5 rounds + shared hard-CC immunity so Paralyze + Stun cannot chain 3+
+    uninterrupted locked rounds).
 
     Returns dict: {applied, rounds, resisted_dr, line, room_line}.
     """
@@ -403,25 +454,64 @@ def apply_stun(target, rounds=1, is_crit=False, attacker=None):
     rounds = max(1, min(MAX_STUN_ROUNDS, int(rounds or 1)))
     tname = _target_name(target)
     aname = getattr(attacker, "key", "Someone") if attacker is not None else "Someone"
+    tier = control_tier(target)
 
-    if is_raid_boss(target):
-        immune = int(getattr(target.ndb, "stun_immune_rounds", 0) or 0)
-        if immune > 0:
-            return {
-                "applied": False,
-                "rounds": 0,
-                "resisted_dr": True,
-                "line": "%s shakes off the stun, braced against another lock." % tname,
-                "room_line": "",
-            }
-        # Raid bosses take at most 1 round per stun and gain escalating post-stun immunity.
-        rounds = 1
-        dr_count = int(getattr(target.ndb, "stun_dr_count", 0) or 0) + 1
-        target.ndb.stun_dr_count = dr_count
-        target.ndb.pending_stun_immune = min(5, 1 + dr_count)
-
+    # Reject stun if target is already stunned (cannot refresh/stack infinitely).
     current = int(getattr(target.ndb, "stunned_rounds", 0) or 0)
-    new_rounds = min(MAX_STUN_ROUNDS, max(current, rounds))
+    if current > 0:
+        return {
+            "applied": False,
+            "rounds": 0,
+            "resisted_dr": True,
+            "line": "%s is already reeling and cannot be stunned again yet." % tname,
+            "room_line": "",
+        }
+
+    # Anti-perma-stun immunity applies to ALL monsters (stricter on bigger bosses).
+    stun_immune = int(getattr(target.ndb, "stun_immune_rounds", 0) or 0)
+    hard_cc_immune = int(getattr(target.ndb, "hard_cc_immune_rounds", 0) or 0)
+    paralyzed_now = int(getattr(target.ndb, "paralyzed_rounds", 0) or 0)
+
+    if stun_immune > 0:
+        return {
+            "applied": False,
+            "rounds": 0,
+            "resisted_dr": True,
+            "line": "%s shakes off the stun, braced against another lock." % tname,
+            "room_line": "",
+        }
+
+    if tier in ("eq_boss", "raid_boss") and (paralyzed_now > 0 or hard_cc_immune > 0):
+        return {
+            "applied": False,
+            "rounds": 0,
+            "resisted_dr": True,
+            "line": "%s resists the stun, already braced against crowd control." % tname,
+            "room_line": "",
+        }
+
+    dr_count = int(getattr(target.ndb, "stun_dr_count", 0) or 0) + 1
+    target.ndb.stun_dr_count = dr_count
+
+    if tier == "raid_boss":
+        rounds = 1
+        target.ndb.pending_stun_immune = min(5, 1 + dr_count)
+        target.ndb.pending_hard_cc_immune = max(
+            int(getattr(target.ndb, "pending_hard_cc_immune", 0) or 0), 2
+        )
+    elif tier == "eq_boss":
+        rounds = 1
+        target.ndb.pending_stun_immune = min(3, 1 + dr_count)
+        target.ndb.pending_hard_cc_immune = max(
+            int(getattr(target.ndb, "pending_hard_cc_immune", 0) or 0), 1
+        )
+    else:
+        # Normal mobs still receive a brief post-stun immunity window so no mob
+        # can ever be perma-stunned nonstop.
+        rounds = min(MAX_STUN_ROUNDS, rounds)
+        target.ndb.pending_stun_immune = min(2, 1 if dr_count <= 2 else 2)
+
+    new_rounds = min(MAX_STUN_ROUNDS, rounds)
     _sync_stun_ndb(target, new_rounds)
 
     if is_crit:
@@ -502,22 +592,35 @@ def try_apply_paralyze(attacker, target, ability_key, rng=None, force=False):
     aname = getattr(attacker, "key", "Someone") if attacker is not None else "Someone"
     roller = rng if rng is not None else random
 
-    if is_raid_boss(target):
-        immune = int(getattr(target.ndb, "paralyze_immune_rounds", 0) or 0)
-        if immune > 0:
-            return {
-                "applied": False,
-                "rounds": 0,
-                "resisted_dr": True,
-                "line": "%s resists the paralysis, its vast frame shrugging off the bind." % tname,
-                "room_line": "",
-            }
+    tier = control_tier(target)
+    p_immune = int(getattr(target.ndb, "paralyze_immune_rounds", 0) or 0)
+    hard_cc_immune = int(getattr(target.ndb, "hard_cc_immune_rounds", 0) or 0)
+    stunned_now = int(getattr(target.ndb, "stunned_rounds", 0) or 0)
+
+    if p_immune > 0:
+        return {
+            "applied": False,
+            "rounds": 0,
+            "resisted_dr": True,
+            "line": "%s resists the paralysis, shrugging off the bind." % tname,
+            "room_line": "",
+        }
+    if tier in ("eq_boss", "raid_boss") and (stunned_now > 0 or hard_cc_immune > 0):
+        return {
+            "applied": False,
+            "rounds": 0,
+            "resisted_dr": True,
+            "line": "%s resists the paralysis, braced against chained control." % tname,
+            "room_line": "",
+        }
 
     if not force:
         skill_pct = _skill_pct(attacker, key)
         chance = float(spec["base_chance"]) + min(0.15, (skill_pct / 100.0) * 0.12)
-        if is_raid_boss(target):
+        if tier == "raid_boss":
             chance = min(0.55, chance * 0.65)
+        elif tier == "eq_boss":
+            chance = min(0.70, chance * 0.80)
         else:
             chance = min(0.95, chance)
         if roller.random() >= chance:
@@ -532,9 +635,20 @@ def try_apply_paralyze(attacker, target, ability_key, rng=None, force=False):
     lo = max(PARALYZE_MIN_ROUNDS, int(spec["min_rounds"]))
     hi = min(PARALYZE_MAX_ROUNDS, int(spec["max_rounds"]))
     rounds = roller.randint(lo, hi)
-    if is_raid_boss(target):
+    if tier == "raid_boss":
         rounds = min(2, rounds)
         target.ndb.pending_paralyze_immune = 3
+        target.ndb.pending_hard_cc_immune = max(
+            int(getattr(target.ndb, "pending_hard_cc_immune", 0) or 0), 2
+        )
+    elif tier == "eq_boss":
+        rounds = min(2, rounds)
+        target.ndb.pending_paralyze_immune = 2
+        target.ndb.pending_hard_cc_immune = max(
+            int(getattr(target.ndb, "pending_hard_cc_immune", 0) or 0), 1
+        )
+    else:
+        target.ndb.pending_paralyze_immune = 1
 
     existing = int(getattr(target.ndb, "paralyzed_rounds", 0) or 0)
     final_rounds = max(PARALYZE_MIN_ROUNDS, min(PARALYZE_MAX_ROUNDS, max(existing, rounds)))
@@ -574,8 +688,16 @@ def consume_control_turn(mob, attacker=None):
         if new_p == 0:
             pend = int(getattr(mob.ndb, "pending_paralyze_immune", 0) or 0)
             if pend > 0:
-                mob.ndb.paralyze_immune_rounds = pend
+                mob.ndb.paralyze_immune_rounds = max(
+                    int(getattr(mob.ndb, "paralyze_immune_rounds", 0) or 0), pend
+                )
                 mob.ndb.pending_paralyze_immune = 0
+            h_pend = int(getattr(mob.ndb, "pending_hard_cc_immune", 0) or 0)
+            if h_pend > 0:
+                mob.ndb.hard_cc_immune_rounds = max(
+                    int(getattr(mob.ndb, "hard_cc_immune_rounds", 0) or 0), h_pend
+                )
+                mob.ndb.pending_hard_cc_immune = 0
             line = "%s is paralyzed and cannot act, though the bind is fading." % tname
         else:
             line = "%s is paralyzed and cannot act (%d rounds left)." % (tname, new_p)
@@ -593,8 +715,16 @@ def consume_control_turn(mob, attacker=None):
         if new_s == 0:
             pend = int(getattr(mob.ndb, "pending_stun_immune", 0) or 0)
             if pend > 0:
-                mob.ndb.stun_immune_rounds = pend
+                mob.ndb.stun_immune_rounds = max(
+                    int(getattr(mob.ndb, "stun_immune_rounds", 0) or 0), pend
+                )
                 mob.ndb.pending_stun_immune = 0
+            h_pend = int(getattr(mob.ndb, "pending_hard_cc_immune", 0) or 0)
+            if h_pend > 0:
+                mob.ndb.hard_cc_immune_rounds = max(
+                    int(getattr(mob.ndb, "hard_cc_immune_rounds", 0) or 0), h_pend
+                )
+                mob.ndb.pending_hard_cc_immune = 0
         line = "%s reels from the stun and loses its attack!" % tname
         return {
             "blocked": True,
@@ -604,13 +734,16 @@ def consume_control_turn(mob, attacker=None):
             "room_lines": ["%s staggers, stunned and unable to strike." % tname],
         }
 
-    # Not locked: tick down raid-boss post-control immunity counters.
+    # Not locked: tick down post-control immunity counters on all monsters.
     s_imm = int(getattr(mob.ndb, "stun_immune_rounds", 0) or 0)
     if s_imm > 0:
         mob.ndb.stun_immune_rounds = s_imm - 1
     p_imm = int(getattr(mob.ndb, "paralyze_immune_rounds", 0) or 0)
     if p_imm > 0:
         mob.ndb.paralyze_immune_rounds = p_imm - 1
+    h_imm = int(getattr(mob.ndb, "hard_cc_immune_rounds", 0) or 0)
+    if h_imm > 0:
+        mob.ndb.hard_cc_immune_rounds = h_imm - 1
 
     return {"blocked": False, "kind": None, "remaining": 0, "lines": [], "room_lines": []}
 

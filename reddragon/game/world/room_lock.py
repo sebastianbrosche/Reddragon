@@ -173,11 +173,95 @@ def apply_boss_room_lock(mob: Any, tier: Optional[str] = None) -> str:
     return resolved
 
 
+CORPSE_RECOVERY_GRACE_SECONDS = 10.0
+
+
+def _is_dead_or_ghost(mover: Any) -> bool:
+    """Return True if mover is dead, in Hell, or in ghost state."""
+    if mover is None:
+        return False
+    for flag in ("is_dead", "is_ghost", "ghost", "in_hell"):
+        if bool(getattr(mover.db, flag, False)) or bool(getattr(mover.ndb, flag, False)):
+            return True
+    try:
+        hp = getattr(mover.db, "hp", None)
+        if hp is not None and int(hp) <= 0:
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def _has_own_corpse_in_room(mover: Any, room: Any) -> bool:
+    """Return True if mover's own corpse is lying in room."""
+    if mover is None or room is None:
+        return False
+    m_key = str(getattr(mover, "key", "") or "").strip().lower()
+    m_id = getattr(mover, "id", None)
+    for obj in getattr(room, "contents", None) or []:
+        if obj is mover:
+            continue
+        owner_id = getattr(getattr(obj, "db", None), "corpse_owner_id", None)
+        if m_id is not None and owner_id is not None and owner_id == m_id:
+            return True
+        owner = str(getattr(getattr(obj, "db", None), "corpse_owner", "") or "").strip().lower()
+        if m_key and owner and owner == m_key:
+            return True
+        okey = str(getattr(obj, "key", "") or "").strip().lower()
+        if m_key and (okey == f"corpse of {m_key}" or okey == f"the corpse of {m_key}"):
+            return True
+    return False
+
+
+def grant_unengaged_grace(mover: Any, room: Any, seconds: float = CORPSE_RECOVERY_GRACE_SECONDS) -> None:
+    """Grant a brief unengaged entry / corpse-recovery grace window in room."""
+    if mover is None or room is None:
+        return
+    try:
+        mover.ndb.room_lock_grace_room = room
+        mover.ndb.room_lock_grace_until = time.time() + max(0.0, float(seconds))
+    except Exception:
+        pass
+
+
+def _is_mover_engaged_with_lockers(mover: Any, lockers: List[Any]) -> bool:
+    if mover is None or not lockers:
+        return False
+    ct = getattr(mover.ndb, "combat_target", None)
+    if ct in lockers:
+        return True
+    engaged = getattr(mover.ndb, "engaged_mobs", None) or []
+    for mob in lockers:
+        if mob in engaged:
+            return True
+        if getattr(mob.ndb, "combat_target", None) is mover:
+            return True
+    return False
+
+
+def _has_corpse_or_entry_grace(mover: Any, room: Any, lockers: List[Any]) -> bool:
+    """Allow brief corpse recovery or unengaged entry before pulling a boss."""
+    if mover is None or room is None or _is_mover_engaged_with_lockers(mover, lockers):
+        return False
+    if _has_own_corpse_in_room(mover, room):
+        return True
+    try:
+        grace_room = getattr(mover.ndb, "room_lock_grace_room", None)
+        grace_until = float(getattr(mover.ndb, "room_lock_grace_until", 0.0) or 0.0)
+        if grace_room is room and time.time() < grace_until:
+            return True
+    except Exception:
+        pass
+    return False
+
+
 def _bypasses_room_lock(mover: Any) -> bool:
-    """Return True if mover should bypass room locks (monsters, superusers, builders)."""
+    """Return True if mover should bypass room locks (monsters, dead/ghosts, staff)."""
     if mover is None:
         return True
     if bool(getattr(mover.db, "is_monster", False)):
+        return True
+    if _is_dead_or_ghost(mover):
         return True
     if bool(getattr(mover.ndb, "force_room_lock_test", False)):
         return False
@@ -307,14 +391,16 @@ def get_room_lock_state(room: Any, mover: Any = None) -> Dict[str, Any]:
     mob_list = [item[3] for item in lockers]
     primary = mob_list[0]
 
+    effective_bypass = bypassed or _has_corpse_or_entry_grace(mover, room, mob_list)
+
     return {
-        "locked": not bypassed,
+        "locked": not effective_bypass,
         "tier": top_tier,
         "lockers": mob_list,
         "primary_locker": primary,
-        "blocks_walk": (not bypassed) and top_tier in (LOCK_ENGAGED, LOCK_SEALED),
-        "blocks_recall": (not bypassed) and top_tier == LOCK_SEALED,
-        "bypassed": bypassed,
+        "blocks_walk": (not effective_bypass) and top_tier in (LOCK_ENGAGED, LOCK_SEALED),
+        "blocks_recall": (not effective_bypass) and top_tier == LOCK_SEALED,
+        "bypassed": effective_bypass,
     }
 
 

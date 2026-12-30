@@ -299,6 +299,12 @@ _SPELLPOWER_FLAG_KEYWORDS: tuple[tuple[str, int], ...] = (
 )
 
 
+def to_wear_slot(slot_name: str) -> str:
+    """Convert a Dharan underscore slot key to HOLM's spaced wear slot name."""
+    from typeclasses.items import normalize_slot_name
+    return normalize_slot_name(slot_name)
+
+
 def _tier_from_level_tier(level_tier: int) -> int:
     """Map Daran level_tier (1..1000) to HOLM gear tier 1..6."""
     if level_tier <= 80:

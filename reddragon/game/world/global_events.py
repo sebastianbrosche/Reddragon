@@ -516,6 +516,22 @@ def _run_xp_lottery(scr, candidates=None, rng=None):
     lvl = max(1, int(getattr(winner.db, "level", 1) or 1))
     bonus = max(5000, lvl * 2500)
     try:
+        from world import races as _races
+
+        r_mult = _races.exp_multiplier(winner)
+        if r_mult != 1.0:
+            bonus = max(1, int(round(bonus * r_mult)))
+    except Exception:
+        pass
+    try:
+        from world import extreme_classes as _extreme
+
+        d_mult = _extreme.dragon_xp_multiplier(winner)
+        if d_mult != 1.0:
+            bonus = max(1, int(round(bonus * d_mult)))
+    except Exception:
+        pass
+    try:
         from world import combat
 
         combat.ensure_player_stats(winner)

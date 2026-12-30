@@ -22,6 +22,7 @@ buffs.
 """
 
 import random
+import time
 
 from evennia.utils.ansi import strip_ansi
 
@@ -101,9 +102,9 @@ CATALOG = {
     "enchanted leather vest": _a("Enchanted leather vest", 150, "torso", 2.2, "A leather vest stitched with silver thread that hums faintly.", magic=True, material="leather"),
     "coral breastplate": _a("Coral Breastplate", 108, "torso", 6.0, "A breastplate of layered red coral, light and strong.", magic=True, material="coral"),
     # Potions. Short names so they fit a phone row.
-    "hp healing potion": _p("HP Healing Potion", 20, {"heal_hp": 60}, "A small vial of red potion that closes wounds.", aliases=["healing potion", "hp potion", "healing"]),
-    "sp mana potion": _p("SP Mana Potion", 25, {"heal_sp": 50}, "A small vial of blue potion that restores spell power.", aliases=["mana potion", "sp potion", "mana"]),
-    "ep stamina potion": _p("EP Stamina Potion", 15, {"heal_ep": 60}, "A small vial of green potion that brings back endurance.", aliases=["stamina potion", "ep potion", "endurance potion"]),
+    "hp healing potion": _p("Healing Potion", 20, {"heal_hp": 60}, "A small vial of red potion that closes wounds.", aliases=["healing potion", "hp potion", "healing", "hp healing potion", "healing potions"]),
+    "sp mana potion": _p("Mana Potion", 25, {"heal_sp": 50}, "A small vial of blue potion that restores spell power.", aliases=["mana potion", "sp potion", "mana", "sp mana potion", "mana potions"]),
+    "ep stamina potion": _p("Endurance Potion", 15, {"heal_ep": 60}, "A small vial of green potion that brings back endurance.", aliases=["stamina potion", "ep potion", "endurance potion", "ep stamina potion", "endurance potions"]),
     "potion of strength": _p("Potion of Strength", 30, {"buff_stat": "STR"}, "A thick orange potion that lends the drinker strength for a while.", aliases=["strength potion", "str potion"]),
     "potion of dexterity": _p("Potion of Dexterity", 30, {"buff_stat": "DEX"}, "A thin yellow potion that quickens the drinker's hands for a while.", aliases=["dexterity potion", "dex potion"]),
     "potion of constitution": _p("Potion of Constitution", 35, {"buff_stat": "CON"}, "A dark brown potion that toughens the drinker for a while.", aliases=["constitution potion", "con potion"]),
@@ -259,6 +260,190 @@ def sell_price(char, base):
     paid = int(round(base * SELL_RATIO * (1.0 + price_shift(char))))
     ceiling = max(1, int(base * (1.0 - MAX_BUY_DISCOUNT)) - 1)
     return max(1, min(paid, ceiling))
+
+
+
+# ---------------------------------------------------------------------------
+# Dynamic Merchant Stock Saturation (Sebastian, 30 Dec 2026)
+# ---------------------------------------------------------------------------
+# Buyback prices drop dynamically as a merchant accumulates copies of the same
+# item (and mildly when their shelves fill with the same category), so farmers
+# cannot dump unlimited identical drops at full value to one merchant.
+
+SATURATION_ITEM_CURVE = (1.00, 0.85, 0.70, 0.55, 0.42, 0.30, 0.25)
+SATURATION_FLOOR = 0.25
+SATURATION_CATEGORY_THRESHOLD = 4
+SATURATION_CATEGORY_STEP = 0.03
+SATURATION_CATEGORY_FLOOR = 0.75
+SATURATION_DECAY_SECONDS = 900  # 1 unit of buyback stock clears every 15 minutes
+
+
+def item_saturation_key(item):
+    """Normalized key used to count identical items held by a merchant."""
+    if isinstance(item, str):
+        return item.strip().lower()
+    return str(getattr(item, "key", "") or "").strip().lower()
+
+
+def item_category(item):
+    """Normalized item category for mild category saturation."""
+    if isinstance(item, dict):
+        attrs = item.get("attrs") or {}
+        raw = item.get("category") or attrs.get("category") or attrs.get("item_type") or ""
+        slot = attrs.get("slot") or ""
+    else:
+        raw = (
+            item.attributes.get("category")
+            or item.attributes.get("item_type")
+            or ""
+        )
+        slot = item.attributes.get("slot") or ""
+    cat = str(raw).strip().lower()
+    slot_s = str(slot).strip().lower()
+    if cat in ("weapon", "weapons"):
+        return "weapon"
+    if cat in ("armor", "armour", "shield"):
+        return "armor"
+    if cat in ("valuable", "valuables", "jewelry", "jewellery", "treasure", "gem"):
+        return "valuable"
+    if slot_s in ("weapon", "mainhand", "twohand"):
+        return "weapon"
+    if slot_s in ("torso", "chest", "head", "helm", "legs", "feet", "hands", "arms", "cloak", "shield", "offhand", "body", "wrists"):
+        return "armor"
+    if slot_s in ("finger", "neck", "amulet", "ring"):
+        return "valuable"
+    return "general"
+
+
+def decay_merchant_stock(merchant, now=None, force_reset=False):
+    """Gradually decay merchant buyback stock over time, or clear it on reset."""
+    if merchant is None:
+        return []
+    stock = [dict(x) for x in (merchant.db.buyback_stock or [])]
+    if not stock:
+        return []
+    if force_reset:
+        merchant.db.buyback_stock = []
+        return []
+    ts = float(time.time() if now is None else now)
+    changed = False
+    kept = []
+    for entry in stock:
+        qty = int(entry.get("qty", 0) or 0)
+        if qty <= 0:
+            changed = True
+            continue
+        updated = entry.get("updated_at")
+        if updated is None:
+            entry["updated_at"] = ts
+            changed = True
+            kept.append(entry)
+            continue
+        elapsed = ts - float(updated)
+        if elapsed >= SATURATION_DECAY_SECONDS:
+            decayed = int(elapsed // SATURATION_DECAY_SECONDS)
+            new_qty = qty - decayed
+            changed = True
+            if new_qty > 0:
+                entry["qty"] = new_qty
+                entry["updated_at"] = float(updated) + decayed * SATURATION_DECAY_SECONDS
+                kept.append(entry)
+        else:
+            kept.append(entry)
+    if changed:
+        merchant.db.buyback_stock = kept
+    return kept
+
+
+def merchant_stock_counts(merchant, item, now=None):
+    """Return (same_item_qty, same_category_other_qty) currently in merchant buyback stock."""
+    if merchant is None:
+        return 0, 0
+    stock = decay_merchant_stock(merchant, now=now)
+    target_key = item_saturation_key(item)
+    target_cat = item_category(item)
+    same_item = 0
+    other_cat = 0
+    for entry in stock:
+        qty = int(entry.get("qty", 0) or 0)
+        if qty <= 0:
+            continue
+        ekey = str(entry.get("key", "")).strip().lower()
+        ecat = item_category(entry)
+        if ekey == target_key:
+            same_item += qty
+        elif target_cat != "general" and ecat == target_cat:
+            other_cat += qty
+    return same_item, other_cat
+
+
+def saturation_multiplier(same_item_qty, same_category_other_qty=0):
+    """Return price multiplier in [SATURATION_FLOOR, 1.0] for merchant stock saturation."""
+    idx = max(0, int(same_item_qty))
+    if idx < len(SATURATION_ITEM_CURVE):
+        item_mult = SATURATION_ITEM_CURVE[idx]
+    else:
+        item_mult = SATURATION_ITEM_CURVE[-1]
+    cat_excess = max(0, int(same_category_other_qty) - SATURATION_CATEGORY_THRESHOLD)
+    cat_mult = max(SATURATION_CATEGORY_FLOOR, 1.0 - cat_excess * SATURATION_CATEGORY_STEP)
+    return max(SATURATION_FLOOR, min(1.0, item_mult * cat_mult))
+
+
+def saturation_remark(merchant, item, price, same_item_qty, mult, category="general"):
+    """Plain-text merchant flavor line when stock saturation reduces an offer."""
+    if mult >= 0.999:
+        return ""
+    gp = format(int(price), ",")
+    mname = getattr(merchant, "key", "The merchant") if merchant is not None else "The merchant"
+    if same_item_qty >= 4:
+        return '%s says, "My racks are overflowing with those. Best I can offer is %s gold, or try another merchant."' % (mname, gp)
+    if same_item_qty >= 2:
+        return '%s says, "I\'ve already got a rack full of those, best I can offer is %s gold."' % (mname, gp)
+    if same_item_qty == 1:
+        return '%s says, "I already have one of those in stock, so I can offer %s gold."' % (mname, gp)
+    return '%s says, "I\'m heavy on %s stock right now, so %s gold is the best I can offer."' % (mname, category, gp)
+
+
+def appraise_sell_offer(merchant, item, char=None, base_buyback=None, now=None):
+    """Compute a merchant's saturation-adjusted sell offer and flavor remark."""
+    if base_buyback is None:
+        raw_base = base_value(item)
+        if char is not None:
+            base_buyback = sell_price(char, raw_base)
+        else:
+            base_buyback = max(1, int(round(raw_base * SELL_RATIO)))
+    base_buyback = max(1, int(base_buyback))
+    cat = item_category(item)
+    if merchant is None or getattr(merchant.db, "no_saturation", False):
+        return {
+            "price": base_buyback,
+            "base_buyback": base_buyback,
+            "multiplier": 1.0,
+            "same_item_qty": 0,
+            "category": cat,
+            "category_other_qty": 0,
+            "remark": "",
+        }
+    same_qty, other_cat_qty = merchant_stock_counts(merchant, item, now=now)
+    mult = saturation_multiplier(same_qty, other_cat_qty)
+    adjusted = max(1, int(round(base_buyback * mult)))
+    remark = saturation_remark(merchant, item, adjusted, same_qty, mult, category=cat)
+    return {
+        "price": adjusted,
+        "base_buyback": base_buyback,
+        "multiplier": mult,
+        "same_item_qty": same_qty,
+        "category": cat,
+        "category_other_qty": other_cat_qty,
+        "remark": remark,
+    }
+
+
+def calculate_sell_price(merchant, item, base_buyback=None, char=None, now=None):
+    """Return the gold a merchant pays for item after dynamic stock saturation."""
+    return appraise_sell_offer(
+        merchant, item, char=char, base_buyback=base_buyback, now=now
+    )["price"]
 
 
 def maybe_passive_haggle(char, rng=None):
@@ -479,17 +664,21 @@ def snapshot_item(item):
         "aliases": list(item.aliases.all()),
         "attrs": attrs,
         "base": base_value(item),
+        "category": item_category(item),
         "magic": is_magic_item(item),
         "qty": 1,
+        "updated_at": time.time(),
     }
 
 
 def add_buyback(merchant, item):
-    stock = [dict(x) for x in (merchant.db.buyback_stock or [])]
+    stock = decay_merchant_stock(merchant)
     snap = snapshot_item(item)
     for entry in stock:
         if entry["key"] == snap["key"] and int(entry["base"]) == int(snap["base"]):
             entry["qty"] = int(entry.get("qty", 0)) + 1
+            entry["updated_at"] = snap["updated_at"]
+            entry["category"] = entry.get("category") or snap["category"]
             merchant.db.buyback_stock = stock
             return entry
     stock.append(snap)

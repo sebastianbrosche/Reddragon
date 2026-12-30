@@ -385,14 +385,18 @@ class CmdBuy(Command):
             pass
 
 
-def _sell_one(caller, merchant, item):
-    """Sell one item. Returns gold paid."""
+def _sell_one(caller, merchant, item, return_offer=False):
+    """Sell one item with dynamic merchant stock saturation. Returns gold paid (or offer dict)."""
     from world import shop_economy as SE
 
-    price = SE.sell_price(caller, SE.base_value(item))
+    base_buyback = SE.sell_price(caller, SE.base_value(item))
+    offer = SE.appraise_sell_offer(merchant, item, char=caller, base_buyback=base_buyback)
+    price = offer["price"]
     SE.add_buyback(merchant, item)
     item.delete()
     SE.add_purse(caller, price)
+    if return_offer:
+        return offer
     return price
 
 
@@ -434,6 +438,7 @@ class CmdSell(Command):
             sold = []
             kept = equipped = 0
             total = 0
+            saturated_count = 0
             last_part = None
             for item in list(caller.contents):
                 if buyer is not None and not sisong.is_beast_part(item):
@@ -448,7 +453,10 @@ class CmdSell(Command):
                 if reason:
                     continue
                 name = item.key
-                total += _sell_one(caller, merchant, item)
+                offer = _sell_one(caller, merchant, item, return_offer=True)
+                total += offer["price"]
+                if offer["multiplier"] < 0.999:
+                    saturated_count += 1
                 sold.append(name)
                 last_part = name
                 if buyer is not None:
@@ -470,6 +478,8 @@ class CmdSell(Command):
             lines = ["You sell to %s:" % merchant.key]
             lines += ["  * %s" % (n if k == 1 else "%s x%d" % (n, k)) for n, k in counts]
             lines.append("You earn |y%s|n gold and now carry %s." % (format(int(total), ","), SE.gold_text(SE.purse(caller))))
+            if saturated_count:
+                lines.append('%s says, "I already hold plenty of some of those, so I paid less for the extras."' % merchant.key)
             notes = []
             if kept:
                 notes.append("%d kept" % kept)
@@ -503,9 +513,12 @@ class CmdSell(Command):
             caller.msg('Sisong glances at %s. "I only buy beast parts. The General Store buys everything else."' % item.key)
             return
         name = item.key
-        price = _sell_one(caller, merchant, item)
+        offer = _sell_one(caller, merchant, item, return_offer=True)
+        price = offer["price"]
         caller.msg("You sell %s to %s for |y%s|n gold. You now carry %s." % (
             name, merchant.key, format(int(price), ","), SE.gold_text(SE.purse(caller))))
+        if offer["remark"] and buyer is None:
+            caller.msg(offer["remark"])
         if buyer is not None:
             caller.db.sold_to_sisong = True
             caller.msg(sisong.buy_remark(name, price))
@@ -941,12 +954,35 @@ class CmdValue(Command):
 
     def func(self):
         from world import sisong
+        from world import shop_economy as SE
 
         caller = self.caller
-        if sisong.sisong_here(caller) is None:
-            caller.msg("Nobody here values beast parts. Sisong buys them in the Newbie Guild Entrance.")
+        if sisong.sisong_here(caller) is not None:
+            caller.msg(sisong.value_text(caller, self.args))
             return
-        caller.msg(sisong.value_text(caller, self.args))
+        merchants = sysmod.merchants_here(caller)
+        merchant = merchants[0] if merchants else None
+        if merchant is None or not merchant.db.buys:
+            caller.msg("Nobody here values items. Visit a merchant, or bring beast parts to Sisong in the Newbie Guild Entrance.")
+            return
+        text = self.args.strip()
+        if not text:
+            caller.msg("Value what? Usage: value <item>")
+            return
+        found = caller.search(text, location=caller, quiet=True)
+        if not found:
+            caller.msg("You are not carrying '%s'." % text)
+            return
+        item = found[0]
+        if SE.sellable_reason(item) not in (None, "kept", "equipped"):
+            caller.msg("%s is not interested in buying %s." % (merchant.key, item.key))
+            return
+        offer = SE.appraise_sell_offer(merchant, item, char=caller)
+        if offer["remark"]:
+            caller.msg(offer["remark"])
+        else:
+            caller.msg('%s says, "I can pay %s gold for %s."' % (
+                merchant.key, format(int(offer["price"]), ","), item.key))
 
 
 def system_commands():

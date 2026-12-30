@@ -17,7 +17,7 @@ SLOT_ORDER = [
     "head", "eyes", "neck", "cloak", "torso", "amulet",
     "arms", "left arm", "right arm", "hands", "left hand", "right hand",
     "left finger", "right finger", "belt", "legs", "left leg", "right leg",
-    "feet", "held", "weapon",
+    "feet", "left foot", "right foot", "held", "weapon",
 ]
 
 # Slots an item can go into, by the slot named on the item.
@@ -26,6 +26,7 @@ SLOT_CHOICES = {
     "arms": ["arms"],
     "hands": ["hands"],
     "legs": ["legs"],
+    "foot": ["left foot", "right foot"],
 }
 
 

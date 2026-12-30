@@ -21,6 +21,7 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from world.content.daran_equipment import DARAN_EQUIPMENT
+from world.dharan_equipment import get_dharan_item
 from world.content.loot_economy import ITEMS_CATALOG
 from world.core_scales_and_artifacts import RINGS_OF_KNOWLEDGE
 
@@ -150,6 +151,7 @@ def _boss(
         "lair_hint": lair_hint,
         "theme_keywords": theme_keywords,
         "slot_affinity": slot_affinity,
+        "room_lock": "sealed" if (xp >= 500_000 or rec_level >= 50) else "engaged",
         "desc": desc,
         "drops": [],
     }
@@ -1442,18 +1444,22 @@ def get_all_audited_equipment(include_live_db: bool = True) -> Dict[str, Dict[st
     """Return a unified dict of every audited equipment item across HOLM."""
     items: Dict[str, Dict[str, Any]] = {}
 
-    # 1. Daran's Equipment Catalog (2,152 items)
+    # 1. Daran's Equipment Catalog (2,152 items, enriched with normalized paired slots)
     for key, rec in DARAN_EQUIPMENT.items():
         daran_lvl = int(rec.get("level_tier") or 10)
         tier = _tier_for_daran_level(daran_lvl)
+        dharan_rec = get_dharan_item(key)
         items[key] = {
             "item_key": key,
             "name": str(rec.get("name") or key),
             "source": "daran_equipment",
             "slot": _normalize_slot(rec.get("slot")),
+            "normalized_slot": dharan_rec["slot"] if dharan_rec else _normalize_slot(rec.get("slot")),
+            "covers_slots": dharan_rec["covers_slots"] if dharan_rec else (_normalize_slot(rec.get("slot")),),
             "level_req": max(15, min(100, int(round(14 + (daran_lvl / 1000.0) * 86)))),
             "target_tier": tier,
             "stats": dict(rec.get("stats") or {}),
+            "normalized_stats": dict(dharan_rec["stats"]) if dharan_rec else {},
         }
 
     # 2. loot_economy.ITEMS_CATALOG equipment items (296 items)
@@ -1817,4 +1823,7 @@ def spawn_equipment_mob(mob_key: str, location: Any = None) -> Any:
     mob.db.lair_hint = boss["lair_hint"]
     mob.db.sentient = True
     mob.db.desc = boss["desc"]
+    from world import room_lock
+
+    room_lock.apply_boss_room_lock(mob, boss.get("room_lock"))
     return mob

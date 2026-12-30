@@ -179,6 +179,31 @@ def sp_posture_mult(obj):
     return SP_REST_REGEN_MULT if is_sp_resting(obj) else 1.0
 
 
+def regen_combat_gear_sp(obj):
+    """Channel active in-combat SP regeneration from worn SP-regen gear (1 combat round).
+
+    Naked or non-SPR-geared characters receive 0 SP in combat, preserving the
+    leveling SP bottleneck. Top-slot BiS SP-regen gear channels SP each round
+    so maxed sustained casters can chain spells without tapping out.
+    """
+    if obj is None or not hasattr(obj, "db") or obj.db.max_hp is None:
+        return 0
+    try:
+        from world import gear_sets_bis
+
+        gain = int(gear_sets_bis.equipped_combat_sp_regen_per_round(obj) or 0)
+    except Exception:
+        gain = 0
+    if gain <= 0:
+        return 0
+    ensure_sp(obj)
+    sp, mx = int(obj.db.sp or 0), int(obj.db.max_sp or 0)
+    if sp >= mx:
+        return 0
+    obj.db.sp = min(mx, sp + gain)
+    return int(obj.db.sp) - sp
+
+
 # ------------------------------------------------------------ arcane light
 def light_active(char):
     until = char.attributes.get("arcane_light_until")
@@ -477,6 +502,12 @@ def _scaled(char, amount, key):
             if skind == "aoe":
                 amount = amount * AOE_DAMAGE_FRACTION
             amount = amount * caster_burst_mult(getattr(char.db, "level", 1))
+            try:
+                from world import caster_niches
+
+                amount = amount * caster_niches.base_damage_mult(char, key)
+            except Exception:
+                pass
             if is_base_support_guild(char):
                 amount = amount * SUPPORT_OFFENSE_MULT
             try:
@@ -615,6 +646,14 @@ def _hit(char, target, amount, spell):
                 undead_bonus = True
         except Exception:
             pass
+    try:
+        from world import caster_niches
+
+        niche_mult, _matched_tags = caster_niches.target_damage_mult(char, target, spell)
+        if niche_mult != 1.0:
+            amount = max(1, int(round(amount * niche_mult)))
+    except Exception:
+        pass
     pb_res_mult = 1.0
     try:
         from world import party_buffs as _pb
@@ -1187,6 +1226,12 @@ def _cast_utility(char, key, spec, target_text):
             loc.key if loc else "this spot", _sp_note(char)))
         return
     if key in ("guild portal", "word of recall", "teleport", "shimmering portal"):
+        from world import room_lock
+
+        recall_ok, recall_msg = room_lock.can_recall_out(char, loc)
+        if not recall_ok:
+            char.msg("%s %s" % (recall_msg, _sp_note(char)))
+            return
         if combat.in_combat(char):
             char.msg("The spatial weave snaps back; you cannot step through %s while locked in combat. %s" % (
                 spec["name"], _sp_note(char)))

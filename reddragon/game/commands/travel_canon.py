@@ -72,6 +72,13 @@ class CmdRub(Command):
             caller.msg("The lodestone is spent and cold.")
             return
 
+        from world import room_lock
+
+        recall_ok, recall_msg = room_lock.can_recall_out(caller, caller.location)
+        if not recall_ok:
+            caller.msg(recall_msg)
+            return
+
         dest = getattr(stone.db, "destination_room", None)
         if isinstance(dest, str):
             dest = ObjectDB.objects.filter(db_key__iexact=dest).first()
@@ -119,6 +126,12 @@ class CmdGuildPortal(Command):
         loc = caller.location
         if not loc:
             caller.msg("You have nowhere to open a portal.")
+            return
+        from world import room_lock
+
+        recall_ok, recall_msg = room_lock.can_recall_out(caller, loc)
+        if not recall_ok:
+            caller.msg(recall_msg)
             return
         dest = _find_adventurer_guild()
         if dest is None:
@@ -201,6 +214,12 @@ class CmdEnterPortal(Command):
                 break
         if portal is None:
             caller.msg("There is no open portal here to enter.")
+            return
+        from world import room_lock
+
+        recall_ok, recall_msg = room_lock.can_recall_out(caller, loc)
+        if not recall_ok:
+            caller.msg(recall_msg)
             return
         dest = getattr(portal.db, "portal_destination", None) or _find_adventurer_guild()
         if dest is None:

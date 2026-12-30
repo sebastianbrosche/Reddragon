@@ -146,8 +146,12 @@ class CmdWarp(Command):
         if not dest:
             caller.msg("The Adventurers' Guild Entrance could not be found.")
             return
-        from world import onboarding
+        from world import onboarding, room_lock
 
+        recall_ok, recall_msg = room_lock.can_recall_out(caller, caller.location)
+        if not recall_ok:
+            caller.msg(recall_msg)
+            return
         allowed, gate_msg = onboarding.warp_gate(caller)
         if not allowed:
             caller.msg(gate_msg)

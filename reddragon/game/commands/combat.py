@@ -453,12 +453,34 @@ class CmdFlee(Command):
         if fighting and combat.is_exhausted(caller):
             caller.msg("You are too exhausted to flee. " + combat.exhausted_hint(caller))
             return
-        from world import spell_chant
+        from world import room_lock, spell_chant
+
+        room = caller.location
+        exits = [e for e in (room.exits if room else []) if e.destination is not None]
+        lock_state = room_lock.get_room_lock_state(room, caller)
+        locked = bool(lock_state["locked"])
 
         chanting = spell_chant.pending(caller) is not None
-        can_leave = bool(caller.location and any(e.destination is not None for e in caller.location.exits))
-        if chanting and (fighting or can_leave):
+        can_leave = bool(exits)
+        if chanting and (fighting or can_leave or locked):
             spell_chant.cancel(caller, "flee")
+
+        if not exits:
+            if not locked:
+                combat.stop_combat(caller)
+            if fighting or locked:
+                caller.msg("You try to break away, but there is nowhere to run.")
+            else:
+                caller.msg("You are not fighting anyone.")
+            return
+
+        if locked:
+            res = room_lock.attempt_locked_flee(caller, room)
+            if res["message"]:
+                caller.msg(res["message"])
+            if not res["escaped"]:
+                return
+
         combat.stop_combat(caller)
         if foe is not None:
             try:
@@ -468,21 +490,17 @@ class CmdFlee(Command):
             except Exception:
                 from evennia.utils import logger
                 logger.log_trace()
-        room = caller.location
-        exits = [e for e in (room.exits if room else []) if e.destination is not None]
-        if not fighting:
+        if not fighting and not locked:
             caller.msg("You are not fighting anyone.")
-        if not exits:
-            if fighting:
-                caller.msg("You break away from the fight, but there is nowhere to run.")
-            return
         ex = random.choice(exits)
-        if fighting:
+        if fighting or locked:
             caller.msg("You flee %s!" % ex.key)
         caller.ndb.reddragon_brief = True
+        caller.ndb._room_lock_flee_pass = True
         try:
             ex.at_traverse(caller, ex.destination)
         finally:
+            caller.ndb._room_lock_flee_pass = False
             caller.ndb.reddragon_brief = False
 
 

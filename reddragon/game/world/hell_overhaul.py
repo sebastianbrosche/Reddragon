@@ -346,18 +346,25 @@ def check_wimpy(char, shock_chance=0.2, rng=None):
         char.msg("You try to FLEE, but there is nowhere to run.")
         return False
     ex = rng.choice(exits)
-    from world import combat
-
-    from world import spell_chant
+    from world import combat, room_lock, spell_chant
 
     spell_chant.cancel(char, "flee")
+    lock_state = room_lock.get_room_lock_state(room, char)
+    if lock_state["locked"]:
+        res = room_lock.attempt_locked_flee(char, room, rng=rng)
+        if res["message"]:
+            char.msg(res["message"])
+        if not res["escaped"]:
+            return False
     combat.stop_combat(char)
     char.msg("You yell 'Exit stage %s'!" % ex.key)
     char.msg("You run away!")
     char.ndb.reddragon_brief = True
+    char.ndb._room_lock_flee_pass = True
     try:
         ex.at_traverse(char, ex.destination)
     finally:
+        char.ndb._room_lock_flee_pass = False
         char.ndb.reddragon_brief = False
     char.msg("You run into the room huffing and puffing.")
     if not getattr(char.db, "wimpy_hint_shown", False):

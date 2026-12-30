@@ -1562,6 +1562,17 @@ def _player_attacks(char, target, s, room_out=None):
             room_out.append(rline)
     if hits and int(target.db.hp) > 0:
         try:
+            from world import mob_reboot_kits
+            _hit_fx = mob_reboot_kits.on_mob_hit_effects(
+                target, char, dmg=max(1, int(low or 1)), is_spell=False, room=char.location
+            )
+            if _hit_fx.get("lines"):
+                lines.extend(_hit_fx["lines"])
+            if room_out is not None and _hit_fx.get("room_lines"):
+                room_out.extend(_hit_fx["room_lines"])
+        except Exception:
+            pass
+        try:
             from world import pantheon
             smite_dmg, smite_lines = pantheon.try_divine_smite(char, target)
             if smite_dmg > 0:
@@ -1786,6 +1797,21 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             lines.extend(gossamer_swamp.on_swamp_monster_round(char, target, room_out=room_out, all_engaged=all_engaged))
     except Exception:
         pass
+    try:
+        from world import mob_reboot_kits
+        if int(target.db.hp or 0) > 0 and int(char.db.hp or 0) > 0:
+            _rk = mob_reboot_kits.execute_mob_reboot_turn(target, char, room=char.location)
+            if _rk.get("lines"):
+                lines.extend(_rk["lines"])
+            if room_out is not None and _rk.get("room_lines"):
+                room_out.extend(_rk["room_lines"])
+            for _victim, _vlines in (_rk.get("per_target_lines") or {}).items():
+                if _victim is not char and _vlines and hasattr(_victim, "msg"):
+                    _victim.msg("\n".join(_vlines))
+            if _rk.get("total_damage", 0) > 0:
+                hits += 1
+    except Exception:
+        pass
     return lines, hits
 
 
@@ -1886,6 +1912,12 @@ def _combat_round(char):
     s = settings(char)
     char.ndb.combat_round = int(char.ndb.combat_round or 0) + 1
     char.ndb.last_combat_time = time.time()
+    try:
+        from world import spells as _spells
+
+        _spells.regen_combat_gear_sp(char)
+    except Exception:
+        pass
 
     room_lines = []
     p_lines, p_hits = _player_attacks(char, target, s, room_out=room_lines)
@@ -1933,8 +1965,8 @@ def _combat_round(char):
             continue
         victim, skip_swing = char, False
         try:
-            from world import party_system as _ps
-            victim, skip_swing = _ps.aggro_decision(char, mob)
+            from world import party as _party
+            victim, skip_swing = _party.physical_aggro_decision(char, mob)
         except Exception:
             victim, skip_swing = char, False
         if skip_swing:
@@ -2039,6 +2071,29 @@ FIGHTER_SUSTAIN_GUILDS = frozenset(("Ironbound", "Ashen Fist", "Shapeshifter", "
 FIGHTER_KILL_HEAL_FRACTION = 0.08
 
 
+def monster_physical_target(char, room=None):
+    """Monster physical attacks: the alive party Position 1 in the room (Sebastian, 30 Dec 2026)."""
+    from world import party
+
+    return party.get_physical_target(char, room=room if room is not None else getattr(char, "location", None))
+
+
+def monster_spell_target(char, room=None, rng=None):
+    """Monster single-target spells: Position 1 about 75%, Position 2 about 25%."""
+    from world import party
+
+    return party.get_spell_target(
+        char, room=room if room is not None else getattr(char, "location", None), rng=rng
+    )
+
+
+def monster_aoe_targets(char, room=None):
+    """Monster area spells: every alive party member in the room."""
+    from world import party
+
+    return party.get_aoe_targets(char, room=room if room is not None else getattr(char, "location", None))
+
+
 def apply_fighter_kill_sustain(char, target=None, via_spell=False):
     """Pure fighters catch a brief second wind (8% max HP) on a melee kill."""
     if via_spell or char is None or not hasattr(char, "db"):
@@ -2091,6 +2146,15 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
         char.msg("|Y%s falls to the ground DEAD!|n" % name.capitalize())
         if room:
             room.msg_contents("|Y%s falls to the ground DEAD!|n" % name.capitalize(), exclude=[char])
+    if room is not None and getattr(target.db, "room_lock", "none") in ("engaged", "sealed"):
+        try:
+            from world import room_lock
+
+            target.db.hp = 0
+            if not room_lock.get_room_lock_state(room)["lockers"]:
+                room_lock.announce_lock_release(room)
+        except Exception:
+            pass
     from world.undercroft import is_dungeon_monster
 
     from world import throne, pantheon
@@ -2616,6 +2680,12 @@ def _regen_ep_one(obj, now):
         return 0
     amount = max(3, int(round(mx * 0.08)))
     try:
+        from world import gear_sets_bis
+
+        amount += int(gear_sets_bis.equipped_ep_regen_bonus(obj) or 0)
+    except Exception:
+        pass
+    try:
         from world import campfire
 
         if campfire.has_campfire(getattr(obj, "location", None)):
@@ -2809,6 +2879,12 @@ def consider_text(char, target):
     lines = wrap_plain("You consider %s." % target.tier_name(), 38)
     lines += wrap_plain("It is level %d. You are level %d." % (mlvl, plvl), 38)
     lines += wrap_plain(verdict, 38)
+    try:
+        from world import mob_reboot_kits
+        for _sline in mob_reboot_kits.format_mob_scout_lines(target, detailed=True):
+            lines += wrap_plain(_sline, 38)
+    except Exception:
+        pass
     res = getattr(target.db, "darwin_resist", None)
     if hasattr(res, "items") and res:
         parts = ["%s (%d%%)" % (k, int(round(float(v) * 100))) for k, v in sorted(res.items()) if float(v) > 0]

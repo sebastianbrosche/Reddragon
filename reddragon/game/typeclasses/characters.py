@@ -269,6 +269,16 @@ class Character(DefaultCharacter):
 
     def move_to(self, destination, quiet=False, move_type="move", **kwargs):
         if move_type == "traverse" and destination is not None:
+            if not getattr(self.ndb, "_room_lock_flee_pass", False):
+                try:
+                    from world import room_lock
+
+                    allowed, lock_msg = room_lock.can_walk_out(self, self.location)
+                    if not allowed:
+                        self.msg(lock_msg)
+                        return False
+                except Exception:
+                    pass
             try:
                 from world import consequences
 

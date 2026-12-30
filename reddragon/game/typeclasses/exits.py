@@ -19,6 +19,16 @@ def has_underwater_breathing(obj):
 
 class Exit(DefaultExit):
     def at_traverse(self, traversing_object, target_location, **kwargs):
+        if not getattr(getattr(traversing_object, "ndb", None), "_room_lock_flee_pass", False):
+            try:
+                from world import room_lock
+
+                allowed, lock_msg = room_lock.can_walk_out(traversing_object, traversing_object.location)
+                if not allowed:
+                    traversing_object.msg(lock_msg)
+                    return
+            except Exception:
+                pass
         if target_location is not None and getattr(target_location.db, "is_underwater", False):
             # Only check players / characters (not monsters or NPCs)
             if not getattr(traversing_object.db, "is_monster", False):

@@ -42,7 +42,7 @@ Old invalid token (2026-05-27 - returns 9109):
 
 ## Hetzner Server Access (Miha manages deploys)
 - **IP:** `178.105.198.32`
-- **Root password:** `=*bVQJ-9AKJE`
+- **Root password:** `[REDACTED]`
 - **SSH key:** `~/.ssh/reddragon_hetzner_new`
 - **Repo:** `/opt/reddragon/`
 - **Deploy pattern:** scp files → ssh evennia reload
@@ -52,7 +52,7 @@ Old invalid token (2026-05-27 - returns 9109):
 
 ## Hetzner Server Access (Miha manages deploys)
 - **IP:** `178.105.198.32`
-- **Root password:** `=*bVQJ-9AKJE`
+- **Root password:** `[REDACTED]`
 - **SSH key:** `~/.ssh/reddragon_hetzner_new`
 - **Repo:** `/opt/reddragon/`
 - **Deploy pattern:** scp files → ssh evennia reload

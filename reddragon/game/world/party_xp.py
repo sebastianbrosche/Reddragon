@@ -83,6 +83,7 @@ def share_kill_xp(killer, target, xp):
                 continue
             gain = max(1, int(round(xp * PARTY_SHARE * mult)))
             mate.db.xp = int(mate.db.xp or 0) + gain
+            record_party_xp(mate, gain)
             mate.msg("Your party brings down %s. You receive %d exp." % (
                 target.db.short_name or target.key, gain))
         except Exception:
@@ -90,3 +91,37 @@ def share_kill_xp(killer, target, xp):
 
             logger.log_trace()
     return killer_xp
+
+
+# ----------------------------------------------------------------------
+# Party score tracking (Sebastian, 30 Dec 2026).
+# Each member's XP earned while in a formed party (world/party_system.py)
+# is counted from the moment they join, for the party score display.
+
+def start_tracking(char):
+    char.db.party_score_xp = 0
+    char.db.party_score_active = True
+
+
+def stop_tracking(char):
+    char.db.party_score_active = False
+
+
+def record_party_xp(char, amount):
+    """Add XP to char's party score if char is in a formed party."""
+    try:
+        if not getattr(char.db, "party_score_active", False):
+            return
+        amount = int(amount or 0)
+        if amount <= 0:
+            return
+        char.db.party_score_xp = int(char.db.party_score_xp or 0) + amount
+    except Exception:
+        pass
+
+
+def earned(char):
+    try:
+        return int(char.db.party_score_xp or 0)
+    except Exception:
+        return 0

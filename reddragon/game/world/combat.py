@@ -1341,6 +1341,14 @@ def _player_attacks(char, target, s, room_out=None):
     hit_bonus = prestige.attack_hit_bonus(char)
     dmg_mult = prestige.melee_damage_mult(char)
     try:
+        from world import party_buffs as _pb
+        dmg_mult *= _pb.blades_damage_mult(char)
+        hit_bonus += _pb.blades_hit_bonus(char)
+        if random.random() < _pb.vigor_extra_swing_chance(char):
+            swings += 1
+    except Exception:
+        pass
+    try:
         from world import corpse_ecosystem
         fervor = corpse_ecosystem.righteous_fervor_bonuses(char)
         if fervor["active"]:
@@ -1740,6 +1748,16 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
         if hit_cap is not None:
             dmg = min(dmg, hit_cap, round_cap - round_damage)
             round_damage += max(0, int(dmg))
+        try:
+            from world import party_buffs as _pb
+            _iron = _pb.iron_reduction(char)
+            if _iron > 0:
+                dmg = max(1, int(round(dmg * (1.0 - _iron))))
+            _wk = _pb.outgoing_damage_mult(target)
+            if _wk < 1.0:
+                dmg = max(1, int(round(dmg * _wk)))
+        except Exception:
+            pass
         char.db.hp = int(char.db.hp) - dmg
         hits += 1
         lines.append(_hit_line(name, "you", verb, part, dmg, int(char.db.max_hp), s, crit, attacker=target, defender=char))
@@ -1905,9 +1923,34 @@ def _combat_round(char):
             break
         if int(mob.db.hp or 0) <= 0:
             continue
-        ml, mh = _monster_attacks(
-            char, mob, s, room_out=room_lines, all_engaged=alive_engaged, ff_killed=ff_killed
-        )
+        victim, skip_swing = char, False
+        try:
+            from world import party_system as _ps
+            victim, skip_swing = _ps.aggro_decision(char, mob)
+        except Exception:
+            victim, skip_swing = char, False
+        if skip_swing:
+            ml, mh = [], 0
+        elif victim is not char:
+            ml, mh = _monster_attacks(
+                victim, mob, settings(victim), room_out=room_lines, all_engaged=alive_engaged, ff_killed=ff_killed
+            )
+            if ml:
+                victim.msg("\n".join(ml))
+            if mh:
+                m_lines.append("%s turns on %s, the party tank." % (
+                    foe_phrase(mob).capitalize(), victim.key))
+            ml = []
+            if int(victim.db.hp or 0) <= 0:
+                try:
+                    player_died(victim, mob)
+                except Exception:
+                    from evennia.utils import logger
+                    logger.log_trace()
+        else:
+            ml, mh = _monster_attacks(
+                char, mob, s, room_out=room_lines, all_engaged=alive_engaged, ff_killed=ff_killed
+            )
         m_lines.extend(ml)
         m_hits += mh
 
@@ -2159,6 +2202,11 @@ def monster_died(char, target, keep_engaged=False, swallowed=False):
             logger.log_trace()
         char.db.xp = int(char.db.xp) + xp
         try:
+            from world import party_xp as _party_xp
+            _party_xp.record_party_xp(char, xp)
+        except Exception:
+            pass
+        try:
             from world import dog_companion
             dog_companion.award_fight_xp(char, dog_snapshot)
         except Exception:
@@ -2387,6 +2435,15 @@ def regen_tick(now=None, force=False):
             max_ep = obj.db.max_ep
             hp_gain = _regen_one(obj, now)
             sp_gain = spells.regen_sp_one(obj, now)
+            try:
+                from world import party_buffs as _pb
+                _cm = _pb.clarity_sp_regen_mult(obj)
+                if _cm > 1.0 and sp_gain > 0:
+                    _before = int(obj.db.sp or 0)
+                    obj.db.sp = min(int(obj.db.max_sp or _before), _before + int(round(sp_gain * (_cm - 1.0))))
+                    sp_gain += int(obj.db.sp or 0) - _before
+            except Exception:
+                pass
             ep_gain = _regen_ep_one(obj, now)
         except Exception:
             from evennia.utils import logger
@@ -2486,6 +2543,11 @@ def _regen_one(obj, now):
                 amount += int(traveler_guild.camp_lore_bonus(obj.location))
             except Exception:
                 pass
+    except Exception:
+        pass
+    try:
+        from world import party_buffs as _pb
+        amount = max(1, int(round(amount * _pb.vigor_hp_regen_mult(obj))))
     except Exception:
         pass
     obj.db.hp = min(mx, hp + amount)

@@ -67,6 +67,7 @@ from commands.traveler_guild import traveler_guild_commands
 from commands.gnosis import gnosis_commands
 from commands.newbie_quests import newbie_quest_commands
 from commands.onboarding import onboarding_commands
+from commands.party import party_commands
 
 
 class CharacterCmdSet(default_cmds.CharacterCmdSet):
@@ -172,6 +173,9 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in traveler_guild_commands():
             self.add(cmd)
         for cmd in onboarding_commands():
+            self.add(cmd)
+        # Party system goes last so the real 'party' command replaces the old v5 stub.
+        for cmd in party_commands():
             self.add(cmd)
         for cmd in travel_canon_commands():
             self.add(cmd)

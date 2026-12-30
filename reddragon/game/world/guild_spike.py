@@ -32,6 +32,7 @@ MARTIAL_GUILDS = {
 
 PURE_FIGHTER_GUILDS = frozenset(("Ironbound", "Ashen Fist", "Nightblade"))
 PURE_FIGHTER_STRIKE_START_LEVEL = 12
+IRONBOUND_MITIGATION_START_LEVEL = 12
 
 
 def _level(char):
@@ -186,3 +187,23 @@ def strike_cap(char, crit=False):
     if crit:
         return max(base_cap, int(round(normal_cap * 1.32)))
     return normal_cap
+
+
+def ironbound_physical_mitigation(char):
+    """Modest passive physical damage mitigation for Ironbound from Level 12 upward.
+
+    Levels 1 to 11 stay at 0.0 so Gnosis and early combat are untouched.
+    From Level 12 upward, Ironbound's heavy armor and shield discipline shave
+    incoming physical monster damage smoothly (up to 28% at high levels), letting
+    the pure tank push L33 to L34 alongside Nightblade and Ashen Fist without
+    turning it into a caster-tier nuker.
+    """
+    guild = main_guild_of(char)
+    lvl = _level(char)
+    if lvl < IRONBOUND_MITIGATION_START_LEVEL:
+        return 0.0
+    if guild == "Ironbound":
+        return min(0.28, 0.028 * (lvl - 11))
+    if guild == "Paladin":
+        return min(0.15, 0.015 * (lvl - 11))
+    return 0.0

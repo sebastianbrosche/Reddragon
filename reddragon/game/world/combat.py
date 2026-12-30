@@ -1713,6 +1713,14 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
         if ward:
             dmg = max(1, int(round(dmg * (1.0 - ward))))
         try:
+            from world import guild_spike as _gs
+
+            ib_mit = _gs.ironbound_physical_mitigation(char)
+            if ib_mit > 0.0:
+                dmg = max(1, int(round(dmg * (1.0 - ib_mit))))
+        except Exception:
+            pass
+        try:
             from world import bloodmancer
             dmg, tether_msg = bloodmancer.apply_tether_redirect(char, dmg)
             if tether_msg:

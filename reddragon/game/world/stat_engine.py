@@ -126,7 +126,7 @@ WIS_SPELLS = {
     "caustic gale", "willow roots", "ember infusion", "storm infusion",
     "squall", "earthbind", "mist shroud",
     "gem blast", "call bear", "call wolf", "caustic cyclone",
-    "worldroot quake", "spirit wind", "rock rain", "gaian touch",
+    "worldroot quake", "spirit wind", "rock rain", "gaian touch", "wyvern rend",
     # bardic spirit and song
     "warsong", "hymn of clarity", "glory ballad",
     "allegory of athol", "epic of aurvex", "glory of kreativ", "grand finale",

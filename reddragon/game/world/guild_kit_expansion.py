@@ -300,7 +300,8 @@ NEW_ABILITIES = {
     "bear maul": _sk("Shift weight into heavy ursine paws for a bone-rattling slam.", "strike", 2.05, ["maul"]),
     "serpent coil": _sk("Flow like a striking viper to slip past incoming blows.", "ward", aliases=["coil"]),
     "alpha frenzy": _sk("Let the pack-leader howl surge through your veins.", "buff", aliases=["frenzy"]),
-    "wyvern rend": _sk("Sweep leathery wings and hooked claws through every foe here.", "aoe", 1.75, ["wyvern"]),
+    "wyvern rend": _sp("Lash your target with spectral wyvern talons and blistering venom.", 14, "attack", 23, 32,
+                       "laceratio draconis", "Spectral wyvern talons tear across your foe in a spray of venom!", "acid", ["wyvern"]),
     "apex form": _sk("Unleash the full fury of the apex beast in one devastating strike.", "strike", 2.25, ["apex"]),
 
     # === ARCANE EVOKER ===
@@ -383,7 +384,8 @@ NEW_ABILITIES = {
     "righteous cleave": _sk("Sweep blessed steel in a wide arc through every foe here.", "aoe", 1.70, ["rcleave"]),
     "avatar regeneration": _sp("Call down an avatar's steady grace to restore deep wounds.", 14, "heal", 26, 38,
                                "gratia avatari", "Your pulse quickens as bright grace closes your wounds!", "holy", ["aregen"]),
-    "judgment of the sun": _sk("Bring down the full weight of your vow in one searing blow.", "strike", 2.25, ["sunjudgment"]),
+    "judgment of the sun": _sp("Bring down the full weight of your vow in one searing pillar of sunlight.", 15, "attack", 23, 32,
+                               "iudicium solis", "A blazing pillar of noon light crashes down upon your foe!", "holy", ["sunjudgment"]),
 
     # === DAWNWEAVER ===
     "cure light wounds": _sp("Soothe cuts and bruises with a crisp prayer of mending.", 6, "heal", 12, 18,

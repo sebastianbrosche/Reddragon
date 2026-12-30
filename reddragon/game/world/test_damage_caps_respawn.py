@@ -66,10 +66,15 @@ class DamageCapsRespawnTest(EvenniaTest):
                 lo, hi = mg.monster_damage_for_level(level, tier)
                 self.assertLessEqual(lo, hi)
                 self.assertLessEqual(hi, cap)
-        for level in range(11, 40):
-            self.assertLessEqual(mg.monster_hit_cap(level), 12)
-        self.assertEqual(mg.monster_hit_cap(40), 13)
-        self.assertEqual(mg.monster_hit_cap(50), 14)
+        prev_cap = 12
+        for level in range(11, 75):
+            cap = mg.monster_hit_cap(level)
+            self.assertGreater(cap, prev_cap)
+            prev_cap = cap
+        self.assertEqual(mg.monster_hit_cap(15), 22)
+        self.assertEqual(mg.monster_hit_cap(20), 34)
+        self.assertEqual(mg.monster_hit_cap(40), 102)
+        self.assertIsNone(mg.monster_hit_cap(75))
 
         m = self.mob(level=6)
         m.db.hp = 40

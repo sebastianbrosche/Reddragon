@@ -94,7 +94,7 @@ class TestGuildSpike(EvenniaTest):
         self.assertEqual(monster_grading.player_swing_cap(9), 10)
         self.assertEqual(monster_grading.player_swing_cap(12), 15)
         self.assertEqual(monster_grading.player_swing_cap(15), 17)
-        self.assertEqual(monster_grading.monster_hit_cap(15), 12)
+        self.assertEqual(monster_grading.monster_hit_cap(15), 22)
         self.assertEqual([guild_spike.crit_cap(l) for l in (1, 2, 3, 10, 15)], [5, 6, 6, 20, 30])
 
     def test_trained_martial_member_solos_150_hp_in_8_to_15_rounds(self):

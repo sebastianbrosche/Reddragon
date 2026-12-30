@@ -2027,7 +2027,35 @@ def _combat_round(char):
         player_died(char, target)
 
 
-def monster_died(char, target, keep_engaged=False, swallowed=False):
+FIGHTER_SUSTAIN_GUILDS = frozenset(("Ironbound", "Ashen Fist", "Shapeshifter", "Nightblade"))
+FIGHTER_KILL_HEAL_FRACTION = 0.08
+
+
+def apply_fighter_kill_sustain(char, target=None, via_spell=False):
+    """Pure fighters catch a brief second wind (8% max HP) on a melee kill."""
+    if via_spell or char is None or not hasattr(char, "db"):
+        return 0
+    try:
+        from world import guild_spike
+
+        guild = guild_spike.main_guild_of(char)
+    except Exception:
+        guild = getattr(char.db, "char_class", None)
+    if guild not in FIGHTER_SUSTAIN_GUILDS:
+        return 0
+    hp = int(char.db.hp or 0)
+    mx = int(char.db.max_hp or 0)
+    if hp <= 0 or mx <= 0 or hp >= mx:
+        return 0
+    heal = max(2, int(round(mx * FIGHTER_KILL_HEAL_FRACTION)))
+    char.db.hp = min(mx, hp + heal)
+    gained = int(char.db.hp) - hp
+    if gained > 0:
+        char.msg("Second wind steadies your breathing (+%d HP, %d/%d)." % (gained, int(char.db.hp), mx))
+    return gained
+
+
+def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=False):
     from world import monsters, spell_chant
 
     if spell_chant.ACTIVE and not getattr(target.db, "city_guard", False):
@@ -2041,6 +2069,7 @@ def monster_died(char, target, keep_engaged=False, swallowed=False):
 
     if not keep_engaged:
         stop_combat(char, keep_queue=True)
+    apply_fighter_kill_sustain(char, target, via_spell=via_spell)
     room = target.location
     name = target.tier_name()
     from world import combat_prose as _death_prose
@@ -2514,6 +2543,20 @@ def _hunger_regen_mult(obj):
         return 1.0
 
 
+HP_REST_REGEN_MULT = 3.0
+HP_REST_POSTURES = ("sitting", "resting", "meditating")
+
+
+def is_hp_resting(obj):
+    posture = str(getattr(getattr(obj, "db", None), "posture", "") or "").strip().lower()
+    return posture in HP_REST_POSTURES
+
+
+def hp_posture_mult(obj):
+    """HP regen multiplier from posture: sitting, resting, or meditating."""
+    return HP_REST_REGEN_MULT if is_hp_resting(obj) else 1.0
+
+
 def _regen_one(obj, now):
     """Apply one HP regen tick. Campfire ticks heal random varied 5 to 15 HP."""
     if _regen_blocked(obj, now):
@@ -2530,7 +2573,7 @@ def _regen_one(obj, now):
         amount = stat_engine.hp_regen_amount(obj)
     except Exception:
         amount = max(REGEN_MIN, int(round(mx * REGEN_FRACTION)))
-    amount = max(1, int(round(amount * h_mult)))
+    amount = max(1, int(round(amount * h_mult * hp_posture_mult(obj))))
     # Sebastian 29 Dec: the campfire adds to normal regen, never replaces it.
     try:
         from world import campfire

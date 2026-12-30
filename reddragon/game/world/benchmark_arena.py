@@ -3,7 +3,7 @@ HOLM Guild Balance Arena Gauntlet (test-only repeatable benchmark).
 
 Provides:
   1. A parameterized linear corridor of identical neutral-resistance benchmark
-     monsters from Level 1 to max_level (default 25, scales cleanly to 500+).
+     monsters from Level 1 to max_level (default 40, scales cleanly to 500+).
   2. An adjacent Safe Rest Room off every tier so bots can retreat when low
      on HP or SP, rest or meditate to regenerate, and bounce back into combat.
   3. An automated smart-bot runner that spawns one test character per main
@@ -42,7 +42,7 @@ def _parallel_main():
     parser.add_argument("--race", default="Human")
     parser.add_argument("--checkpoints", default="5,10,15,20")
     parser.add_argument("--kills", type=int, default=2)
-    parser.add_argument("--max-tier", type=int, default=25)
+    parser.add_argument("--max-tier", type=int, default=40)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--out", default="/tmp/arena_human_pass1.json")
     args = parser.parse_args()
@@ -113,7 +113,7 @@ from world import (
 )
 
 ARENA_TAG_CATEGORY = "benchmark_arena"
-DEFAULT_MAX_LEVEL = 25
+DEFAULT_MAX_LEVEL = 40
 DEFAULT_CHECKPOINTS = (5, 10, 15, 20)
 
 SUPPORT_GUILDS = ("Dawnweaver", "Aegisweaver")
@@ -486,6 +486,7 @@ def _fast_arena_mode(bot, state):
         if mob is not None and target is mob and char is bot:
             spell_chant.on_monster_death(target)
             combat.stop_combat(char)
+            combat.apply_fighter_kill_sustain(char, target, via_spell=bool(kwargs.get("via_spell", False)))
             char.db.kills = int(char.db.kills or 0) + 1
             char.db.xp = int(char.db.xp or 0) + int(target.db.xp or 0)
             return 0, int(target.db.level or 1)

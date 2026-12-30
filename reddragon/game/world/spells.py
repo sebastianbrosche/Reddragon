@@ -414,6 +414,19 @@ SAFETY_CAP_FLOOR = 250          # low levels never hit the ceiling on normal cas
 BURST_FULL_LEVEL = 10           # burst bonus grows in from level 6 to level 10
 BURST_START_LEVEL = 5
 BURST_BONUS = 0.15              # +15% offensive spell damage from level 10 on
+SUPPORT_OFFENSE_GUILDS = frozenset(("Dawnweaver", "Aegisweaver"))
+SUPPORT_OFFENSE_MULT = 0.50     # base support offense vs neutral targets (40 to 55% of Evoker solo)
+
+
+def is_base_support_guild(char):
+    """True when char is in base Dawnweaver or Aegisweaver (support offense scaling)."""
+    try:
+        from world import guild_spike
+
+        guild = guild_spike.main_guild_of(char)
+    except Exception:
+        guild = getattr(getattr(char, "db", None), "char_class", None)
+    return guild in SUPPORT_OFFENSE_GUILDS
 
 
 def caster_burst_mult(level):
@@ -462,6 +475,8 @@ def _scaled(char, amount, key):
             if skind == "aoe":
                 amount = amount * AOE_DAMAGE_FRACTION
             amount = amount * caster_burst_mult(getattr(char.db, "level", 1))
+            if is_base_support_guild(char):
+                amount = amount * SUPPORT_OFFENSE_MULT
             try:
                 from world import party_buffs as _pb
                 amount = amount * _pb.blades_damage_mult(char)
@@ -566,7 +581,14 @@ def spell_damage_type(spell):
     return "arcane"
 
 
-HOLY_UNDEAD_BONUS_SPELLS = ("dawn judgment", "radiant burst", "consecrated wave")
+HOLY_UNDEAD_BONUS_SPELLS = (
+    "dawn judgment",
+    "radiant burst",
+    "consecrated wave",
+    "arrow of light",
+    "hand of balance",
+    "solar flare",
+)
 HOLY_UNDEAD_BONUS_MULT = 1.50
 
 
@@ -585,7 +607,9 @@ def _hit(char, target, amount, spell):
             from world import corpse_ecosystem
 
             if corpse_ecosystem.is_undead_monster(target):
-                amount = max(1, int(round(amount * HOLY_UNDEAD_BONUS_MULT)))
+                # Preserve full Dawnweaver anti-undead smiting power despite neutral support scaling.
+                mult = HOLY_UNDEAD_BONUS_MULT / SUPPORT_OFFENSE_MULT if is_base_support_guild(char) else HOLY_UNDEAD_BONUS_MULT
+                amount = max(1, int(round(amount * mult)))
                 undead_bonus = True
         except Exception:
             pass
@@ -627,7 +651,7 @@ def _hit(char, target, amount, spell):
             msg += note
     char.msg(msg)
     if int(target.db.hp) <= 0:
-        combat.monster_died(char, target)
+        combat.monster_died(char, target, via_spell=True)
         return True
     return False
 
@@ -936,7 +960,7 @@ def _cast_single_target(char, key, spec, target_text, drain=False):
             if int(mon.db.hp or 0) > 0:
                 _hit(char, mon, fire_detonation, "acid mist detonation")
     if drain:
-        healed = max(2, int(round(dmg * 0.40)))
+        healed = max(2, int(round(dmg * 0.20)))
         before = int(char.db.hp or 0)
         mx = int(char.db.max_hp or 1)
         char.db.hp = min(mx, before + healed)

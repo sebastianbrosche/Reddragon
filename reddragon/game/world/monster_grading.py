@@ -229,7 +229,9 @@ def regrade_live_starter_monsters() -> dict:
     return counts
 STARTER_DMG = {1: (1, 3), 2: (2, 4), 3: (2, 5), 4: (3, 6), 5: (3, 7)}
 
-# Hard maximum for one monster hit. 13 to 14 damage belongs to Levels 40 to 50.
+# Hard maximum for one monster hit. Levels 1 to 10 stay gentle for Gnosis and
+# newbie zones; above Level 10 caps scale smoothly so same-level neutral mobs
+# are manageable, +5 levels are dangerous, and +10 levels require a party.
 MONSTER_HIT_CAPS = {1: 3, 2: 4, 3: 5, 4: 6, 5: 7, 6: 8, 7: 10, 8: 10, 9: 10, 10: 12}
 GRADED_TRANSITION_DMG = {6: (4, 8), 7: (5, 9), 8: (5, 10), 9: (6, 10), 10: (6, 12)}
 
@@ -241,14 +243,9 @@ def monster_hit_cap(level):
         lvl = 1
     if lvl in MONSTER_HIT_CAPS:
         return MONSTER_HIT_CAPS[lvl]
-    if lvl < 40:
-        return 12
-    if lvl < 45:
-        return 13
-    if lvl < 60:
-        return 14
     if lvl < 75:
-        return 15
+        delta = lvl - 10
+        return int(round(12.0 + 1.8 * delta + 0.04 * (delta ** 2)))
     return None
 
 

@@ -215,6 +215,49 @@ class TestBenchmarkArena(EvenniaTest):
         finally:
             BA.cleanup_arena(arena)
 
+
+    def test_pass2_rebalance_mechanics(self):
+        from world import combat, monster_grading as MG, spells as S
+
+        # 1. Monster hit caps stay gentle L1 to L10 and scale smoothly L11 to L74
+        self.assertEqual(MG.monster_hit_cap(10), 12)
+        self.assertEqual(MG.monster_hit_cap(15), 22)
+        self.assertEqual(MG.monster_hit_cap(20), 34)
+        self.assertEqual(MG.monster_hit_cap(30), 64)
+        self.assertEqual(MG.monster_hit_cap(40), 102)
+        self.assertIsNone(MG.monster_hit_cap(75))
+
+        # 2. Default arena corridor is L40
+        self.assertEqual(BA.DEFAULT_MAX_LEVEL, 40)
+
+        # 3. Resting HP regen multiplier and pure fighter melee-kill second wind
+        arena = BA.build_arena_corridor(max_level=1, prefix="RebalCheck")
+        try:
+            fighter = BA.spawn_arena_bot("Ironbound", 10, arena["entry"], race="Human")
+            try:
+                fighter.db.posture = "standing"
+                self.assertEqual(combat.hp_posture_mult(fighter), 1.0)
+                fighter.db.posture = "resting"
+                self.assertEqual(combat.hp_posture_mult(fighter), combat.HP_REST_REGEN_MULT)
+                fighter.db.hp = 50
+                gained = combat.apply_fighter_kill_sustain(fighter, via_spell=False)
+                self.assertGreater(gained, 0)
+                self.assertEqual(combat.apply_fighter_kill_sustain(fighter, via_spell=True), 0)
+            finally:
+                fighter.delete()
+
+            # 4. Base support offense flag
+            dawn = BA.spawn_arena_bot("Dawnweaver", 10, arena["entry"], race="Human")
+            evoker = BA.spawn_arena_bot("Arcane Evoker", 10, arena["entry"], race="Human")
+            try:
+                self.assertTrue(S.is_base_support_guild(dawn))
+                self.assertFalse(S.is_base_support_guild(evoker))
+            finally:
+                dawn.delete()
+                evoker.delete()
+        finally:
+            BA.cleanup_arena(arena)
+
     def test_optional_full_pass1_export(self):
         if os.environ.get("HOLM_RUN_ARENA_PASS1") != "1":
             return
@@ -231,7 +274,7 @@ class TestBenchmarkArena(EvenniaTest):
             race=os.environ.get("HOLM_ARENA_RACE", "Human"),
             guilds=guilds,
             checkpoints=cps,
-            max_tier=int(os.environ.get("HOLM_ARENA_MAX_TIER", "25")),
+            max_tier=int(os.environ.get("HOLM_ARENA_MAX_TIER", "40")),
             kills_per_tier=kpt,
             round_cap=35,
             max_bounces=5,

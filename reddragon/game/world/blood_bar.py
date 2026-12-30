@@ -91,6 +91,20 @@ def execute_bloodburn(char):
     if target is None or not combat.is_monster(target) or target.location != char.location:
         return False, "You must be locked in combat with a foe to burn your Blood Bar."
 
+    # L80+ tuned Blood Burn skill takes precedence when configured.
+    try:
+        from world import combat_control
+
+        tuned_res = combat_control.trigger_tuned_blood_burn(char, target, auto=False)
+        if tuned_res.get("fired"):
+            if tuned_res.get("lines"):
+                char.msg("\n".join(tuned_res["lines"]))
+            if char.location and tuned_res.get("room_lines"):
+                char.location.msg_contents("\n".join(tuned_res["room_lines"]), exclude=[char])
+            return True, ""
+    except Exception:
+        pass
+
     # Check divine avatar invulnerability before dealing damage!
     try:
         from world import pantheon
@@ -115,6 +129,9 @@ def execute_bloodburn(char):
     except Exception:
         pass
     dmg = max(5, int(round(base * mult)))
+    # Sebastian 29 Dec: crits max 2x level; Blood Burn is a charged finisher, capped at 3x level.
+    _lvl = max(1, int(getattr(char.db, "level", 1) or 1))
+    dmg = min(dmg, max(6, 3 * _lvl))
     char.db.blood_bar = 0
     target.db.hp = int(target.db.hp) - dmg
     try:
@@ -130,7 +147,7 @@ def execute_bloodburn(char):
 
     msg = (
         "|R*** BLOOD BAR (%d%%) ***|n\n"
-        "You ignite your Blood Bar and tear into %s for |Y%d CRITICAL DAMAGE|n!"
+        "You ignite your Blood Bar and tear into %s for |Y%d BLOOD BURN DAMAGE|n!"
         % (pct, target.tier_name(), dmg)
     )
     from world import combat_prose

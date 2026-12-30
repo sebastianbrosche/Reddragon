@@ -98,7 +98,7 @@ reddragon/
 
 ### Server Access
 - **IP:** 178.105.198.32
-- **Root password:** `=*bVQJ-9AKJE`
+- **Root password:** `[REDACTED]`
 - **SSH key:** `~/.ssh/reddragon_hetzner_new`
 - **Repo on server:** `/opt/reddragon/`
 - **Evennia commands:** `evennia start` / `evennia reload` / `evennia stop`

@@ -29,6 +29,22 @@ def _capture(obj):
     return msgs, orig
 
 
+def _finish_test_chant(char, rounds=None):
+    """Advance a pending chant for tests concerned with the spell's result."""
+    from world import spell_chant
+
+    st = spell_chant.pending(char)
+    if st is None:
+        return
+    count = st["remaining"] if rounds is None else rounds
+    for _ in range(count):
+        if st.get("done"):
+            break
+        spell_chant._stop_timer(st)
+        st["mode"] = None
+        spell_chant._advance(st)
+
+
 class TestChannelColors(EvenniaCommandTest):
     def setUp(self):
         super().setUp()
@@ -213,6 +229,7 @@ class TestSpellCastingCues(EvenniaCommandTest):
         msgs, orig = _capture(self.char1)
         try:
             spells.cast(self.char1, args)
+            _finish_test_chant(self.char1)
         finally:
             self.char1.msg = orig
         return msgs

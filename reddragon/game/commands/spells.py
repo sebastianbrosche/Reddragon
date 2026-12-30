@@ -45,7 +45,8 @@ class CmdCast(Command):
       cast minor heal
       cast arcane light
 
-    Type spells to see every spell you know and its spell point cost.
+    Spells, including healing spells, take two combat rounds to cast unless the spell is marked instant. Each round lasts three seconds, in or out of combat. You can chant only one spell at a time. Spell points are spent when the spell resolves. Being knocked out, fleeing, moving, or losing your target cancels the chant at no cost.
+    Type spells to see every spell you know and its spell point cost. See also: help casting time, help quick chant.
     """
 
     key = "cast"

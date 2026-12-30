@@ -26,6 +26,28 @@ Each dict is on the form
 
 HELP_ENTRY_DICTS = [
     {
+        "key": "casting time",
+        "aliases": ["cast time", "chanting", "chant"],
+        "category": "Magic",
+        "text": (
+            "Casting a spell takes two combat rounds of three seconds each, both in and out of combat. This includes healing spells, wards, buffs, clouds and attacks. Only spells marked instant, or spells released by instant quick chant mastery above 100%, are cast immediately. "
+            "You begin chanting when you cast, and the spell resolves at the end of the second round. You cannot start another spell while chanting. "
+            "Being knocked out, fleeing, moving to another room, or having your target die or leave cancels the spell. Spell points are spent only when the spell resolves, so a cancelled spell costs nothing. "
+            "The quick chant skill can shorten your chants. See also: help quick chant."
+        ),
+    },
+    {
+        "key": "quick chant",
+        "aliases": ["quickchant", "quick_chant"],
+        "category": "Magic",
+        "text": (
+            "Quick chant is a passive skill taught by Arcane Evoker, Stormbinder, Coven of Mind, Cosmologist, Ossuary, Aegisweaver, Dawnweaver, Grovekeeper, Inquisitor of Dusk and the Navigators' Guild. "
+            "It opens in the third tier, at Guild Level 12, which requires character level 12. "
+            "Each cast has a chance equal to your quick chant mastery of finishing in one round instead of two: 0% mastery gives 0%, 50% gives 50%, and 100% gives 100%. You can train quick chant up to 115%. Above 100%, each extra point gives a 1% chance to cast instantly with no chant: at 115%, 15% of casts are instant and the other 85% take one round. "
+            "Completed spells practise the skill if your first guild teaches it, up to 50% mastery. Train it with your guild master to raise it further, up to 115%. See also: help casting time."
+        ),
+    },
+    {
         "key": "evennia",
         "aliases": ["ev"],
         "category": "General",

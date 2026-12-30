@@ -319,6 +319,11 @@ class CmdSmartHelp(CmdHolmHelp):
             self.caller.msg(render_help(None))
             return
 
+        from commands.v5_commands import _show_chant_help
+
+        if _show_chant_help(self.caller, topic):
+            return
+
         # 0. Progressive mastery-gated spell/skill help (Wave E).
         try:
             from world.mastery_help import render_mastery_help

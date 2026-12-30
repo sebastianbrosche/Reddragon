@@ -168,7 +168,7 @@ EARLY_ATTACK_UNLOCKS = {
 }
 
 
-def guild_abilities(guild, kind=None):
+def _distributed_guild_abilities(guild, kind=None):
     """[(ability, guild_level_required)] spread progressively across Guild Levels 1 to 10.
 
     Joining a guild at Guild Level 1 grants only 1 to 2 basic starter abilities.
@@ -177,7 +177,7 @@ def guild_abilities(guild, kind=None):
     G = _G()
     guild = G.guild_display_name(guild)
     data = G.GUILDS.get(guild) or {}
-    raw_skills = list(data.get("skills") or [])
+    raw_skills = [ab for ab in (data.get("skills") or []) if ab != "quick chant"]
     skills = []
     for ab in raw_skills:
         if ab not in skills:
@@ -233,6 +233,20 @@ def guild_abilities(guild, kind=None):
     if kind is not None:
         out = [(ab, lvl) for ab, lvl in out if ability_kind(ab) == kind]
     out.sort(key=lambda x: (x[1], skills.index(x[0])))
+    return out
+
+
+def guild_abilities(guild, kind=None):
+    """Guild abilities, with quick chant pinned so existing unlock levels stay put."""
+    out = _distributed_guild_abilities(guild, kind)
+    G = _G()
+    name = G.guild_display_name(guild)
+    data = G.GUILDS.get(name) or {}
+    if name in getattr(G, "QUICK_CHANT_GUILDS", ()) and "quick chant" in (data.get("skills") or []):
+        if kind is None or kind == "skill":
+            out = list(out)
+            out.append(("quick chant", G.QUICK_CHANT_LEVEL))
+            out.sort(key=lambda item: item[1])
     return out
 
 
@@ -313,6 +327,8 @@ def raw_mastery(char, ability):
     P = _P()
     P.ensure(char)
     if ability in P.legacies(char):
+        if ability == "quick chant":
+            return P.mastery(char, ability)
         return 100
     try:
         return max(0, int(char.db.mastery.get(ability, 0) or 0))
@@ -576,7 +592,10 @@ def help_card(char, guild, ability):
     lines.append("Damage type      : %s" % STYLE_DAMAGE.get(style, style))
     if kind == "spell":
         lines.append("SP Cost          : %s" % spec.get("cost", 0))
-        lines.append("Casting time     : one combat round")
+        if spec.get("instant"):
+            lines.append("Casting time     : instant")
+        else:
+            lines.append("Casting time     : two combat rounds (quick chant may make it one)")
         if spec.get("chant"):
             lines.append("Chant            : %s" % spec.get("chant"))
     else:

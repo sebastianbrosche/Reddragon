@@ -453,6 +453,12 @@ class CmdFlee(Command):
         if fighting and combat.is_exhausted(caller):
             caller.msg("You are too exhausted to flee. " + combat.exhausted_hint(caller))
             return
+        from world import spell_chant
+
+        chanting = spell_chant.pending(caller) is not None
+        can_leave = bool(caller.location and any(e.destination is not None for e in caller.location.exits))
+        if chanting and (fighting or can_leave):
+            spell_chant.cancel(caller, "flee")
         combat.stop_combat(caller)
         if foe is not None:
             try:

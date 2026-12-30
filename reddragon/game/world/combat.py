@@ -773,6 +773,16 @@ def stop_combat(char, message=None, keep_queue=False):
         char.ndb.engaged_mobs = []
     if message:
         char.msg(message)
+    if _chanting(char):
+        from world import spell_chant
+
+        spell_chant.sync_clock(char)
+
+
+def _chanting(char):
+    from world import spell_chant
+
+    return bool(spell_chant.ACTIVE) and spell_chant.pending(char) is not None
 
 
 def disengage_if_left(char, source_location):
@@ -971,6 +981,10 @@ def start_combat(char, target, announce=True):
     loop = LoopingCall(combat_round, char)
     _loops[char.id] = loop
     loop.start(ROUND_SECONDS, now=False)
+    if _chanting(char):
+        from world import spell_chant
+
+        spell_chant.sync_clock(char)
 
 
 def weapon_damage_type(char):
@@ -1750,6 +1764,12 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
 
 
 def combat_round(char):
+    chanting = _chanting(char)
+    pending_chant = None
+    if chanting:
+        from world import spell_chant
+
+        pending_chant = spell_chant.before_combat_round(char)
     try:
         char.ndb.dog_round_completed = False
         room = char.location
@@ -1773,6 +1793,8 @@ def combat_round(char):
         stop_combat(char)
     finally:
         char.ndb.dog_round_completed = False
+        if chanting:
+            spell_chant.after_combat_round(char, pending_chant)
 
 
 DYING_WARNINGS = (
@@ -1952,6 +1974,9 @@ def _combat_round(char):
             from world import pantheon
             saved, save_msg = pantheon.try_miracle_save(char)
             if saved:
+                from world import spell_chant
+
+                spell_chant.cancel(char, "down")
                 char.msg(save_msg)
                 return
         except Exception:
@@ -1960,8 +1985,10 @@ def _combat_round(char):
 
 
 def monster_died(char, target, keep_engaged=False, swallowed=False):
-    from world import monsters
+    from world import monsters, spell_chant
 
+    if spell_chant.ACTIVE and not getattr(target.db, "city_guard", False):
+        spell_chant.on_monster_death(target)
     if getattr(target.db, "city_guard", False):
         # City guards are never slain: they beat the attacker back and stand their post.
         stop_combat(char)
@@ -2253,6 +2280,9 @@ def monster_died(char, target, keep_engaged=False, swallowed=False):
 
 def player_died(char, target):
     from world.monsters import guild_entrance
+    from world import spell_chant
+
+    spell_chant.cancel(char, "down")
 
     try:
         from world import player_stats

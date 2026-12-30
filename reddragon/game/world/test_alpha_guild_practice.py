@@ -7,6 +7,22 @@ from world import combat, spells, prestige, guild_menu
 from world import test_multitarget_combat_wave as base
 
 
+def _finish_test_chant(char, rounds=None):
+    """Advance a pending chant for tests concerned with the spell's result."""
+    from world import spell_chant
+
+    st = spell_chant.pending(char)
+    if st is None:
+        return
+    count = st["remaining"] if rounds is None else rounds
+    for _ in range(count):
+        if st.get("done"):
+            break
+        spell_chant._stop_timer(st)
+        st["mode"] = None
+        spell_chant._advance(st)
+
+
 class TestAlphaGuildPractice(base._Base):
     def setUp(self):
         super().setUp()
@@ -39,6 +55,7 @@ class TestAlphaGuildPractice(base._Base):
         cmd.args = args
         cmd.cmdstring = "use"
         cmd.func()
+        _finish_test_chant(self.char)
 
     def test_every_alpha_ability_uses_same_schedule(self):
         for guild in prestige.CLASS_ORDER:
@@ -46,6 +63,10 @@ class TestAlphaGuildPractice(base._Base):
                 continue
             self.guild(guild)
             for key in prestige.CLASSES[guild]["skills"]:
+                self.guild(guild)
+                if key == "quick chant":
+                    self.char.db.level = 12
+                    self.guild(guild, level=12)
                 self.char.db.mastery = {key: 2}
                 self.char.db.practice_uses = {key: 29}
                 self.assertTrue(prestige.practice(self.char, key), (guild, key))
@@ -60,6 +81,7 @@ class TestAlphaGuildPractice(base._Base):
             self.sp()
             self.hp()
             spells.cast(self.char, "minor heal")
+            _finish_test_chant(self.char)
         self.assertEqual(prestige.mastery(self.char, "minor heal"), 1)
         self.assertIn("Through practice, your minor heal mastery rises to 1%.", self.msgs)
         self.char.db.mastery = {"minor heal": 1}
@@ -79,11 +101,14 @@ class TestAlphaGuildPractice(base._Base):
         self.guild("Adventurer")
         self.sp()
         spells.cast(self.char, "minor heal")   # full health
+        _finish_test_chant(self.char)
         self.sp(0)
         self.hp()
         spells.cast(self.char, "minor heal")   # no spell points
+        _finish_test_chant(self.char)
         self.sp()
         spells.cast(self.char, "spark")        # no target
+        _finish_test_chant(self.char)
         self.assertEqual(self.uses("minor heal"), 0)
         self.assertEqual(self.uses("spark"), 0)
 
@@ -92,10 +117,13 @@ class TestAlphaGuildPractice(base._Base):
         mob = self.mob("frog")
         self.sp()
         spells.cast(self.char, "spark frog")
+        _finish_test_chant(self.char)
         self.sp()
         spells.cast(self.char, "fire wave")
+        _finish_test_chant(self.char)
         self.sp()
         spells.cast(self.char, "arcane light")
+        _finish_test_chant(self.char)
         self.assertEqual(self.uses("spark"), 1, self.text())
         self.assertEqual(self.uses("fire wave"), 1, self.text())
         self.assertEqual(self.uses("arcane light"), 1, self.text())
@@ -106,14 +134,17 @@ class TestAlphaGuildPractice(base._Base):
         self.guild("Paladin")
         self.sp()
         spells.cast(self.char, "sanctify")
+        _finish_test_chant(self.char)
         self.assertEqual(self.uses("sanctify"), 1, self.text())
         self.guild("Gilded Troupe")
         self.sp()
         spells.cast(self.char, "warsong")
+        _finish_test_chant(self.char)
         self.assertEqual(self.uses("warsong"), 1, self.text())
         self.guild("Grovekeeper")
         self.sp()
         spells.cast(self.char, "thunderhead")
+        _finish_test_chant(self.char)
         self.assertEqual(self.uses("thunderhead"), 1, self.text())
         self.assertEqual(self.uses("wild harmony"), 0)
 
@@ -177,9 +208,11 @@ class TestAlphaGuildPractice(base._Base):
         self.mob("frog")
         self.sp()
         spells.cast(self.char, "spark frog")
+        _finish_test_chant(self.char)
         self.assertEqual(prestige.mastery(self.char, "spark"), 50, self.text())
         self.sp()
         spells.cast(self.char, "spark frog")
+        _finish_test_chant(self.char)
         self.assertEqual(prestige.mastery(self.char, "spark"), 50)
         self.char.db.xp = 10 ** 7
         cmd = cmd_prestige.CmdTrain()

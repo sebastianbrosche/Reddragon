@@ -16,6 +16,22 @@ ARCHETYPES = (
 )
 
 
+def _finish_test_chant(char, rounds=None):
+    """Advance a pending chant for tests concerned with the spell's result."""
+    from world import spell_chant
+
+    st = spell_chant.pending(char)
+    if st is None:
+        return
+    count = st["remaining"] if rounds is None else rounds
+    for _ in range(count):
+        if st.get("done"):
+            break
+        spell_chant._stop_timer(st)
+        st["mode"] = None
+        spell_chant._advance(st)
+
+
 class TransitionSmoothingTest(EvenniaTestCase):
     def setUp(self):
         self.room = create_object("typeclasses.rooms.Room", key="transition test room")
@@ -105,7 +121,9 @@ class TransitionSmoothingTest(EvenniaTestCase):
                 if not living:
                     break
                 engage(ch, living[0])
-                if spell and int(ch.db.sp or 0) >= 8:
+                from world import spell_chant
+
+                if spell and int(ch.db.sp or 0) >= 8 and spell_chant.pending(ch) is None:
                     S.cast(ch, spell)
                 living = alive()
                 if not living:
@@ -113,6 +131,7 @@ class TransitionSmoothingTest(EvenniaTestCase):
                     break
                 engage(ch, living[0])
                 C._combat_round(ch)
+                _finish_test_chant(ch, rounds=1)
                 if state["result"] == "dead" or int(ch.db.hp or 0) <= 0:
                     state["result"] = "dead"
                     break

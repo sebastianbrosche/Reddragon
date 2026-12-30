@@ -42,6 +42,7 @@ def _build_spells():
             "origin": ab.get("origin", "main"),
             "element": ab.get("element", ""),
             "desc": ab["desc"],
+            "instant": bool(ab.get("instant", False)),
         }
         order.append(key)
     return out, order
@@ -317,9 +318,19 @@ def empty_aoe_line(rng=None):
     return rng.choice(EMPTY_AOE_LINES)
 
 
-def _chant(char, words, flourish, key=None, stomp=False):
-    if not stomp:
-        char.msg("You begin to chant.")
+def _chant(char, words, flourish, key=None, stomp=False, phase=None):
+    from world import spell_chant
+
+    if phase == "start":
+        char.msg("%s (%s)" % (random.choice(spell_chant.START_LINES), key or "spell"))
+        _room_tell(char, "%s begins chanting %s." % (char.key, key or "a spell"))
+        return
+    resolving = spell_chant.resolving(char)
+    if not stomp and resolving is not None and resolving.get("instant"):
+        pass
+    elif not stomp:
+        if resolving is None:
+            char.msg("You begin to chant.")
         char.msg("You finish the chant.")
         char.msg("You mutter the words '%s'" % words)
     if key is not None and random.random() < focused_mind_chance(char, key):
@@ -543,31 +554,71 @@ def _hit(char, target, amount, spell):
 
 def _resolve_monster(char, text):
     from commands.targeting import resolve
+    from world import spell_chant
 
     pool = _room_monsters(char)
+    resolving = spell_chant.resolving(char)
+    if resolving is not None and resolving.get("pinned") is not None:
+        return resolving["pinned"], None, pool
     if not text:
         return None, None, pool
     obj, err, q = resolve(char, text, pool)
     return obj, err, pool
 
 
-def cast(char, args):
-    from world import prestige
+def cloud_cast(char, cloud_arg):
+    """Summon a Druid cloud through the same chanting rules as other spells."""
+    from world import druid_clouds, prestige, spell_chant
 
+    if spell_chant.blocked(char):
+        return
+    cloud_key = druid_clouds.normalize_cloud_type(cloud_arg)
+    if cloud_key is None or not druid_clouds.can_cast_cloud(char) or getattr(char, "location", None) is None:
+        _, cloud_msg = druid_clouds.summon_cloud(char, cloud_arg)
+        char.msg(cloud_msg)
+        return
+    cloud = druid_clouds.CLOUD_SPECS[cloud_key]
+    key = cloud_key.replace("_", " ")
+    spec = SPELLS.get(key) or {
+        "name": key, "kind": "cloud", "cost": cloud["cost"],
+        "chant": G.ALL_ABILITIES.get(key, {}).get("chant", "arcanum veritas"),
+        "instant": bool(G.ALL_ABILITIES.get(key, {}).get("instant", cloud.get("instant", False))),
+    }
     ensure_sp(char)
+    cost = prestige.spell_cost(char, key, cloud["cost"])
+    if int(char.db.sp) < cost:
+        _, cloud_msg = druid_clouds.summon_cloud(char, cloud_arg)
+        char.msg(cloud_msg)
+        return
+
+    def finish():
+        ok, cloud_msg = druid_clouds.summon_cloud(char, cloud_arg)
+        char.msg(cloud_msg)
+        return bool(ok)
+
+    if spell_chant.is_instant(spec):
+        return finish()
+    return spell_chant.start(char, key, spec, finish)
+
+
+def cast(char, args):
+    from world import prestige, spell_chant
+
     args = (args or "").strip()
+    if args and spell_chant.blocked(char):
+        return
+    ensure_sp(char)
     if not args:
         char.msg("Cast which spell? Usage: cast <spell> [target]. Type spells to see the spells you know.")
         return
+    cloud_key = None
     try:
         from world import druid_clouds
         cloud_key = druid_clouds.normalize_cloud_type(args)
-        if cloud_key is not None:
-            _, cloud_msg = druid_clouds.summon_cloud(char, cloud_key)
-            char.msg(cloud_msg)
-            return
     except Exception:
         pass
+    if cloud_key is not None:
+        return cloud_cast(char, args)
     words = args.split()
     if words[0].lower() in ("spell",) and len(words) > 1:
         words = words[1:]
@@ -603,6 +654,71 @@ def cast(char, args):
             spec["name"], cost, int(char.db.sp)))
         return
 
+    if spell_chant.is_instant(spec):
+        return _dispatch(char, key, spec, target_text)
+
+    from world import combat
+
+    kind = spec["kind"]
+    target = None
+    group = []
+    if kind in ("attack", "drain", "aoe"):
+        target, err, pool = _resolve_monster(char, target_text)
+        if err:
+            char.msg(err)
+            return
+        if target_text and target is None:
+            char.msg("You see no %s here to cast %s at." % (target_text, spec["name"]))
+            return
+        if kind in ("attack", "drain") and target is None:
+            current = char.ndb.combat_target
+            if current is not None and combat.is_monster(current) and current.location == char.location:
+                target = current
+            elif len(pool) == 1:
+                target = pool[0]
+            elif len(pool) > 1:
+                char.msg("Cast %s at which monster? Try: cast %s %s" % (spec["name"], spec["name"], pool[0].db.short_name or pool[0].key))
+                return
+            else:
+                char.msg("There is no monster here to cast %s at. Usage: cast %s <monster>" % (spec["name"], spec["name"]))
+                return
+        if kind == "aoe" and not target_text:
+            target = None
+            group = [m for m in pool if int(m.db.hp or 0) > 0]
+        if target is not None and int(target.db.hp or 0) <= 0:
+            char.msg(random.choice(spell_chant.CANCEL_LINES["dead"]))
+            return
+    elif kind == "heal":
+        combat.ensure_player_stats(char)
+        hp, mx = int(char.db.hp), int(char.db.max_hp)
+        if hp >= mx:
+            char.msg("You are already at full health (%d/%d HP)." % (hp, mx))
+            return
+    elif kind == "cloud":
+        return cloud_cast(char, key)
+
+    def finish():
+        from world import prestige
+
+        if not prestige.knows(char, key):
+            char.msg("You no longer know %s, so your chant ends." % spec["name"])
+            return False
+        if not _celestial_gate(char, key):
+            return False
+        ensure_sp(char)
+        cost = prestige.spell_cost(char, key, spec["cost"])
+        if int(char.db.sp) < cost:
+            char.msg("You do not have enough spell points to cast %s. It needs %d SP and you have %d. Rest a while out of combat." % (
+                spec["name"], cost, int(char.db.sp)))
+            return False
+        _dispatch(char, key, spec, target_text)
+        st = spell_chant.resolving(char)
+        return bool(st and st.get("completed"))
+
+    return spell_chant.start(char, key, spec, finish, target=target, group=group, pinned=target is not None)
+
+
+def _dispatch(char, key, spec, target_text):
     kind = spec["kind"]
     if kind in ("attack", "drain"):
         _cast_single_target(char, key, spec, target_text, drain=(kind == "drain"))
@@ -629,8 +745,11 @@ def _spend(char, spec):
 
 
 def _practise(char, key):
-    from world import prestige
+    from world import prestige, spell_chant
 
+    st = spell_chant.resolving(char)
+    if st is not None:
+        st["completed"] = True
     prestige.practice(char, key)
     prestige.practice_passives(char, ("spellcraft", "wild harmony"))
 

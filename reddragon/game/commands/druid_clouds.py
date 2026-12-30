@@ -36,8 +36,9 @@ class CmdCloud(Command):
                 status + "\nUsage: |wcloud thunderhead|n | |wcloud squall|n | |wcloud acid mist|n"
             )
             return
-        ok, msg = druid_clouds.summon_cloud(self.caller, arg)
-        self.caller.msg(msg)
+        from world import spells
+
+        spells.cloud_cast(self.caller, arg)
 
 
 def druid_cloud_commands():

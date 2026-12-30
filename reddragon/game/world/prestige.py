@@ -399,9 +399,15 @@ def prestige_label(char):
 def mastery(char, key):
     ensure(char)
     if key in legacies(char):
+        if key == "quick chant":
+            try:
+                return max(100, min(G.QUICK_CHANT_MAX, int(char.db.mastery.get(key, 100) or 100)))
+            except Exception:
+                return 100
         return 100
     try:
-        return max(0, min(100, int(char.db.mastery.get(key, 0))))
+        limit = G.QUICK_CHANT_MAX if key == "quick chant" else 100
+        return max(0, min(limit, int(char.db.mastery.get(key, 0))))
     except Exception:
         return 0
 
@@ -453,6 +459,9 @@ def available(char):
         for k in extra:
             if k not in out:
                 out.append(k)
+    if "quick chant" in out and "quick chant" not in legacies(char):
+        if int(getattr(char.db, "level", 1) or 1) < G.QUICK_CHANT_LEVEL:
+            out.remove("quick chant")
     return out
 
 
@@ -557,8 +566,9 @@ def step_cost(pct, ability=None, char=None):
 
 def cost_between(a, b, ability=None, char=None):
     """Total XP cost to train from mastery a% to b% on the 5% steep curve."""
-    a = max(0, min(100, int(a)))
-    b = max(a, min(100, int(b)))
+    limit = G.QUICK_CHANT_MAX if ability == "quick chant" else 100
+    a = max(0, min(limit, int(a)))
+    b = max(a, min(limit, int(b)))
     if a >= b:
         return 0
     total = 0
@@ -602,9 +612,9 @@ def is_combat_skill(key):
 
 
 def training_gold_cost(a, b, ability=None, char=None):
-    """Gold required to train from a% to b%. Zero up to 75%; scales from 76% to 100%."""
-    a = max(0, min(100, int(a)))
-    b = max(a, min(100, int(b)))
+    """Gold required to train from a% to b%. Zero up to 75%; scales from 76% onward."""
+    a = max(0, min(G.QUICK_CHANT_MAX, int(a)))
+    b = max(a, min(G.QUICK_CHANT_MAX, int(b)))
     if b <= GOLD_TRAINING_THRESHOLD:
         return 0
     start = max(a, GOLD_TRAINING_THRESHOLD)
@@ -869,6 +879,8 @@ def backstab_crit_chance(char):
 # ------------------------------------------------------------ views
 def racial_mastery_cap(char, key):
     """Return the character's racial mastery ceiling for a skill or spell (no elixir)."""
+    if key == "quick chant":
+        return G.QUICK_CHANT_MAX
     race = None
     if isinstance(char, str):
         race = char

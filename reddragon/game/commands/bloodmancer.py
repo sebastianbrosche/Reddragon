@@ -76,8 +76,48 @@ class CmdInscribeLure(Command):
     help_category = "Bloodmancer"
 
     def func(self):
-        _, msg = bloodmancer.inscribe_lure(self.caller)
-        self.caller.msg(msg)
+        _chant_blood(self.caller, "inscribe lure")
+
+
+def _chant_blood(caller, key, targeted=False, arg=""):
+    from world import spell_chant, guilds
+
+    if spell_chant.blocked(caller):
+        return
+    ok, err = bloodmancer._require_bloodmancer(caller)
+    if not ok:
+        caller.msg(err)
+        return
+    target = _find_target_mob(caller, arg) if targeted else None
+    data = guilds.ALL_ABILITIES.get(key, {})
+    spec = {
+        "name": key, "chant": data.get("chant", "sanguis veritas"),
+        "instant": bool(data.get("instant", False)),
+    }
+    func = getattr(bloodmancer, key.replace(" ", "_"))
+
+    def finish():
+        result = func(caller, target) if targeted else func(caller)
+        caller.msg(result[1])
+        return bool(result[0])
+
+    if targeted:
+        valid = target is not None and getattr(target.db, "is_monster", False)
+        if not valid:
+            return finish()
+        if int(target.db.hp or 0) <= 0:
+            caller.msg("%s is already dead." % target.key)
+            return
+    cost = int(data.get("cost", 0) or 0)
+    if cost and int(getattr(caller.db, "sp", 0) or 0) < cost:
+        caller.msg("Not enough SP (need %d, have %d)." % (cost, int(getattr(caller.db, "sp", 0) or 0)))
+        return
+    if spell_chant.is_instant(spec):
+        return finish()
+    group = []
+    if key == "blood boil":
+        group = bloodmancer._room_hostiles(caller.location)
+    return spell_chant.start(caller, key, spec, finish, target=target, group=group)
 
 
 class CmdBloodCurse(Command):
@@ -88,8 +128,7 @@ class CmdBloodCurse(Command):
     help_category = "Bloodmancer"
 
     def func(self):
-        _, msg = bloodmancer.blood_curse(self.caller)
-        self.caller.msg(msg)
+        _chant_blood(self.caller, "blood curse")
 
 
 class CmdPurifyCurse(Command):
@@ -112,8 +151,7 @@ class CmdCorpseRite(Command):
     help_category = "Bloodmancer"
 
     def func(self):
-        _, msg = bloodmancer.corpse_rite(self.caller)
-        self.caller.msg(msg)
+        _chant_blood(self.caller, "corpse rite")
 
 
 class CmdCrimsonTether(Command):
@@ -124,9 +162,7 @@ class CmdCrimsonTether(Command):
     help_category = "Bloodmancer"
 
     def func(self):
-        target = _find_target_mob(self.caller, self.args.strip())
-        _, msg = bloodmancer.crimson_tether(self.caller, target)
-        self.caller.msg(msg)
+        _chant_blood(self.caller, "crimson tether", targeted=True, arg=self.args.strip())
 
 
 class CmdHemorrhage(Command):
@@ -137,9 +173,7 @@ class CmdHemorrhage(Command):
     help_category = "Bloodmancer"
 
     def func(self):
-        target = _find_target_mob(self.caller, self.args.strip())
-        _, msg = bloodmancer.hemorrhage(self.caller, target)
-        self.caller.msg(msg)
+        _chant_blood(self.caller, "hemorrhage", targeted=True, arg=self.args.strip())
 
 
 class CmdBloodBoil(Command):
@@ -150,8 +184,7 @@ class CmdBloodBoil(Command):
     help_category = "Bloodmancer"
 
     def func(self):
-        _, msg, _ = bloodmancer.blood_boil(self.caller)
-        self.caller.msg(msg)
+        _chant_blood(self.caller, "blood boil")
 
 
 class CmdSanguinePact(Command):
@@ -162,8 +195,7 @@ class CmdSanguinePact(Command):
     help_category = "Bloodmancer"
 
     def func(self):
-        _, msg = bloodmancer.sanguine_pact(self.caller)
-        self.caller.msg(msg)
+        _chant_blood(self.caller, "sanguine pact")
 
 
 class CmdArterialLance(Command):
@@ -174,9 +206,7 @@ class CmdArterialLance(Command):
     help_category = "Bloodmancer"
 
     def func(self):
-        target = _find_target_mob(self.caller, self.args.strip())
-        _, msg, _ = bloodmancer.arterial_lance(self.caller, target)
-        self.caller.msg(msg)
+        _chant_blood(self.caller, "arterial lance", targeted=True, arg=self.args.strip())
 
 
 class CmdCoagulate(Command):
@@ -186,8 +216,7 @@ class CmdCoagulate(Command):
     help_category = "Bloodmancer"
 
     def func(self):
-        _, msg = bloodmancer.coagulate(self.caller)
-        self.caller.msg(msg)
+        _chant_blood(self.caller, "coagulate")
 
 
 class CmdExsanguinate(Command):
@@ -197,9 +226,7 @@ class CmdExsanguinate(Command):
     help_category = "Bloodmancer"
 
     def func(self):
-        target = _find_target_mob(self.caller, self.args.strip())
-        _, msg, _ = bloodmancer.exsanguinate(self.caller, target)
-        self.caller.msg(msg)
+        _chant_blood(self.caller, "exsanguinate", targeted=True, arg=self.args.strip())
 
 
 class CmdCrimsonDistillation(Command):

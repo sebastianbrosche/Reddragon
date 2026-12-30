@@ -473,6 +473,10 @@ class CmdCast(Command):
             )
             return
 
+        from world import spell_chant
+
+        if spell_chant.blocked(self.caller):
+            return
         name, rest = _parse_ability_invocation(raw)
         slug = _slugify(name)
 
@@ -1068,6 +1072,18 @@ class CmdAchman(Command):
         self.caller.msg(ask_achman(query, state))
 
 
+def _show_chant_help(caller, topic):
+    from world.help_entries import HELP_ENTRY_DICTS
+
+    q = " ".join((topic or "").strip().lower().split())
+    for entry in HELP_ENTRY_DICTS:
+        if entry.get("key") in ("casting time", "quick chant"):
+            if q == entry["key"] or q in entry.get("aliases", []):
+                caller.msg(entry["text"])
+                return True
+    return False
+
+
 class CmdHolmHelp(DefaultCmdHelp):
     """
     Universal HOLM help covering world topics, Wildchild spells/skills,
@@ -1088,6 +1104,8 @@ class CmdHolmHelp(DefaultCmdHelp):
         cmdname = (self.cmdstring or "help").lower()
         if not topic:
             self.caller.msg(render_help(None))
+            return
+        if _show_chant_help(self.caller, topic):
             return
         slug = _slugify(topic)
         if slug in WILDCHILD_SPELLS:

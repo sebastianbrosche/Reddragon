@@ -975,3 +975,61 @@ _WAVE_F_ABILITIES = {
 }
 for _wk, _wab in _WAVE_F_ABILITIES.items():
     ALL_ABILITIES.setdefault(_wk, _wab)
+
+
+# Quick chant (Sebastian, 30 Dec 2026). Caster guilds teach it in their third
+# tier, which opens at Guild Level 12 and therefore character level 12.
+QUICK_CHANT = "quick chant"
+QUICK_CHANT_TIER = 3
+QUICK_CHANT_LEVEL = 12
+QUICK_CHANT_MAX = 115
+_QUICK_CHANT_CORE = (
+    "Arcane Evoker", "Stormbinder", "Coven of Mind", "Cosmologist",
+    "Ossuary", "Aegisweaver", "Dawnweaver", "Grovekeeper",
+)
+
+
+def _register_quick_chant():
+    entry = {
+        "kind": "skill", "origin": "main", "style": "passive", "cost": 0, "power": 1.0,
+        "desc": "Shortens spell casting. Each chant has a chance equal to your quick chant mastery percentage to finish in one combat round instead of two. This skill can be trained to 115%; above 100%, each extra point gives a 1% chance to cast instantly.",
+    }
+    ABILITIES[QUICK_CHANT] = entry
+    ALL_ABILITIES[QUICK_CHANT] = entry
+    ABILITY_ORDER.append(QUICK_CHANT)
+    ALL_ABILITY_ORDER.append(QUICK_CHANT)
+    ABILITY_ALIASES.setdefault("quickchant", QUICK_CHANT)
+    ABILITY_ALIASES.setdefault("quick_chant", QUICK_CHANT)
+    teachers = []
+    for name in GUILD_ORDER:
+        data = GUILDS.get(name) or {}
+        if name == "Adventurer":
+            continue
+        tree = data.get("tree") or []
+        listed = set()
+        for node in tree:
+            listed.update(node.get("grants") or [])
+        if not listed:
+            listed.update(data.get("skills") or [])
+        n_spells = sum(1 for k in listed if ALL_ABILITIES.get(k, {}).get("kind") == "spell")
+        if name not in _QUICK_CHANT_CORE and n_spells * 2 <= len(listed):
+            continue
+        skills = list(data.get("skills") or [])
+        if QUICK_CHANT not in skills:
+            skills.append(QUICK_CHANT)
+        data["skills"] = skills
+        nodes = [node for node in tree if int(node.get("tier", 1)) == QUICK_CHANT_TIER]
+        if not nodes and tree:
+            nodes = [tree[0]]
+        new_tree = []
+        for node in tree:
+            if any(node is n for n in nodes):
+                node = dict(node)
+                node["grants"] = list(node.get("grants") or []) + [QUICK_CHANT]
+            new_tree.append(node)
+        data["tree"] = new_tree
+        teachers.append(name)
+    return tuple(teachers)
+
+
+QUICK_CHANT_GUILDS = _register_quick_chant()

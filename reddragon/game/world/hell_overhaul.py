@@ -348,6 +348,9 @@ def check_wimpy(char, shock_chance=0.2, rng=None):
     ex = rng.choice(exits)
     from world import combat
 
+    from world import spell_chant
+
+    spell_chant.cancel(char, "flee")
     combat.stop_combat(char)
     char.msg("You yell 'Exit stage %s'!" % ex.key)
     char.msg("You run away!")

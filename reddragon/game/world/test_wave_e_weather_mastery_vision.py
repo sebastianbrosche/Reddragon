@@ -42,6 +42,22 @@ def _run_cmd(cmd_cls, caller, args="", cmdstring=None):
     return "\n".join(msgs)
 
 
+def _finish_test_chant(char, rounds=None):
+    """Advance a pending chant for tests concerned with the spell's result."""
+    from world import spell_chant
+
+    st = spell_chant.pending(char)
+    if st is None:
+        return
+    count = st["remaining"] if rounds is None else rounds
+    for _ in range(count):
+        if st.get("done"):
+            break
+        spell_chant._stop_timer(st)
+        st["mode"] = None
+        spell_chant._advance(st)
+
+
 class TestWaveEWeatherMasteryVision(BaseEvenniaTest):
     character_typeclass = Character
     room_typeclass = Room
@@ -182,6 +198,7 @@ class TestWaveEWeatherMasteryVision(BaseEvenniaTest):
         from world import druid_clouds, spells
 
         out = _run_cmd(CmdCloud, self.druid, "thunderhead")
+        _finish_test_chant(self.druid)
         self.assertIn("thunderhead", out.lower())
         cloud = druid_clouds.get_active_cloud(self.dry_room)
         self.assertIsNotNone(cloud)
@@ -198,6 +215,7 @@ class TestWaveEWeatherMasteryVision(BaseEvenniaTest):
         self.mage.msg = lambda text=None, **kw: msgs.append(str(text))
         try:
             spells.cast(self.mage, "lightning bolt target one")
+            _finish_test_chant(self.mage)
         finally:
             self.mage.msg = orig
         joined = "\n".join(msgs)
@@ -234,6 +252,7 @@ class TestWaveEWeatherMasteryVision(BaseEvenniaTest):
         self.mage.msg = lambda text=None, **kw: msgs.append(str(text))
         try:
             spells.cast(self.mage, "fire wave")
+            _finish_test_chant(self.mage)
         finally:
             self.mage.msg = orig
         joined = "\n".join(msgs)

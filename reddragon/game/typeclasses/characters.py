@@ -290,6 +290,10 @@ class Character(DefaultCharacter):
 
     def at_post_move(self, source_location, move_type="move", **kwargs):
         super().at_post_move(source_location, move_type=move_type, **kwargs)
+        from world import spell_chant
+
+        if spell_chant.ACTIVE:
+            spell_chant.on_move(self, source_location)
         from world.character_creation import on_move
         if not on_move(self, source_location):
             return

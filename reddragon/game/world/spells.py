@@ -462,6 +462,11 @@ def _scaled(char, amount, key):
             if skind == "aoe":
                 amount = amount * AOE_DAMAGE_FRACTION
             amount = amount * caster_burst_mult(getattr(char.db, "level", 1))
+            try:
+                from world import party_buffs as _pb
+                amount = amount * _pb.blades_damage_mult(char)
+            except Exception:
+                pass
             # Loose safety ceiling only, so a fully buffed top spell cannot
             # one-shot a boss. Normal casts stay well under it.
             mult = AOE_SAFETY_CAP_MULT if skind == "aoe" else SINGLE_SAFETY_CAP_MULT
@@ -584,17 +589,28 @@ def _hit(char, target, amount, spell):
                 undead_bonus = True
         except Exception:
             pass
+    pb_res_mult = 1.0
+    try:
+        from world import party_buffs as _pb
+        pb_res_mult = float(_pb.resistance_mult(target))
+    except Exception:
+        pb_res_mult = 1.0
     area_res_pct = 0
     try:
         from world import monster_grading
 
-        mres = monster_grading.area_magic_resist(target)
+        mres = monster_grading.area_magic_resist(target) * pb_res_mult
         if mres > 0:
             amount = max(1, int(round(amount * (1.0 - mres))))
             area_res_pct = int(round(mres * 100))
     except Exception:
         pass
+    pre_darwin = amount
     amount, res_pct = combat.apply_darwin_resistance(target, amount, dmg_type)
+    if res_pct > 0 and pb_res_mult < 1.0:
+        eff_res = (res_pct / 100.0) * pb_res_mult
+        amount = max(1, int(round(pre_darwin * (1.0 - eff_res))))
+        res_pct = int(round(eff_res * 100))
     target.db.hp = int(target.db.hp or 0) - amount
     from world import scuffles
     scuffles.record_player_wound(char, target, dmg_type)

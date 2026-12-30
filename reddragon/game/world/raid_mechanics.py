@@ -150,18 +150,53 @@ def _broadcast(room, text: str, targets: list[Any] | None = None) -> None:
                 t.msg(text)
 
 
+def _pb_module():
+    try:
+        from world import party_buffs
+        return party_buffs
+    except Exception:
+        return None
+
+
+def _ps_module():
+    try:
+        from world import party_system
+        return party_system
+    except Exception:
+        return None
+
+
+def _member_position(member) -> int | None:
+    db = getattr(member, "db", None)
+    pos = getattr(db, "party_position", None) if db is not None else getattr(member, "party_position", None)
+    if pos is not None:
+        try:
+            return int(pos)
+        except Exception:
+            pass
+    ps = _ps_module()
+    if ps is not None:
+        try:
+            party_rec = ps.party_of(member)
+            p = ps.position_of(party_rec, member) if party_rec else None
+            if p is not None:
+                return int(p)
+        except Exception:
+            pass
+    return None
+
+
 def get_tank(party) -> Any:
     """
     Return the Position 1 tank from a party, even if not the party leader.
-    Checks explicit party_position == 1 first, then falls back to index 0.
+    Checks explicit party_position == 1 and party_system.position_of first,
+    then falls back to index 0.
     """
     members = get_party_members(party)
     if not members:
         return None
     for m in members:
-        db = getattr(m, "db", None)
-        pos = getattr(db, "party_position", None) if db is not None else getattr(m, "party_position", None)
-        if pos == 1:
+        if _member_position(m) == 1:
             return m
     return members[0]
 
@@ -204,8 +239,8 @@ def apply_abjurer_ward(
     }
 
 
-def get_aoe_ward_reduction(target) -> float:
-    """Return active AoE reduction fraction (0.0 to 0.85) on a character."""
+def _local_aoe_ward_reduction(target) -> float:
+    """Return raid-local AoE reduction fraction (0.0 to 0.85) on a character."""
     bag = _get_state_bag(target)
     if int(bag.get("abjurer_ward_rounds", 0)) > 0:
         return max(0.0, min(0.85, float(bag.get("abjurer_ward_reduction", 0.0))))
@@ -213,6 +248,22 @@ def get_aoe_ward_reduction(target) -> float:
     if db is not None and getattr(db, "abjurer_ward_pct", None):
         return max(0.0, min(0.85, float(db.abjurer_ward_pct)))
     return 0.0
+
+
+def _pb_aoe_ward_reduction(target) -> float:
+    """Return party_buffs Aegis Dome ward reduction (0.0 to 0.85) if active."""
+    pb = _pb_module()
+    if pb is None:
+        return 0.0
+    try:
+        return max(0.0, min(0.85, float(pb.ward_reduction(target) or 0.0)))
+    except Exception:
+        return 0.0
+
+
+def get_aoe_ward_reduction(target) -> float:
+    """Return active AoE reduction fraction (0.0 to 0.85) on a character."""
+    return max(_local_aoe_ward_reduction(target), _pb_aoe_ward_reduction(target))
 
 
 def apply_fire_ward(target, reduction: float = DEFAULT_FIRE_WARD_REDUCTION, duration_rounds: int = 10) -> None:
@@ -229,7 +280,7 @@ def has_fire_ward(target) -> bool:
     bag = _get_state_bag(target)
     if int(bag.get("fire_ward_rounds", 0)) > 0:
         return True
-    if int(bag.get("abjurer_ward_rounds", 0)) > 0:
+    if int(bag.get("abjurer_ward_rounds", 0)) > 0 or _pb_aoe_ward_reduction(target) > 0:
         return True
     db = getattr(target, "db", None)
     if db is not None and getattr(db, "fire_warded", False):
@@ -356,18 +407,30 @@ def calculate_player_spell_damage(
     element: str,
     boss,
     probed: bool | None = None,
+    caster=None,
 ) -> dict[str, Any]:
     """
     Calculate outgoing player spell/skill damage against a raid boss,
     accounting for immunities, resistances, vulnerabilities, Witch probe,
-    and stacked Abjurer/Witch weaken debuffs.
+    stacked Abjurer/Witch weaken debuffs, and Bard Song of Blades.
     """
     element = str(element or "physical").strip().lower()
     profile = get_boss_elemental_profile(boss)
     bag = _get_state_bag(boss)
+    pb = _pb_module()
 
     if element in profile["immunities"]:
         return {"damage": 0, "multiplier": 0.0, "relation": "immune"}
+
+    pb_res_mult = 1.0
+    pb_resist_down = 0.0
+    if pb is not None:
+        try:
+            pb_res_mult = float(pb.resistance_mult(boss))
+            pb_resist_down = float(pb.weaken_resist_down(boss))
+        except Exception:
+            pb_res_mult = 1.0
+            pb_resist_down = 0.0
 
     mult = 1.0
     relation = "neutral"
@@ -378,15 +441,23 @@ def calculate_player_spell_damage(
         if is_probed:
             mult += PROBE_BONUS_MULTIPLIER
     elif element in profile["resistances"]:
-        mult = DEFAULT_RESIST_MULTIPLIER
+        # Weakening a resistant boss softens its elemental resistance.
+        eff_resist = (1.0 - DEFAULT_RESIST_MULTIPLIER) * pb_res_mult
+        mult = 1.0 - eff_resist
         relation = "resistant"
 
     weakens = bag.get("weakens") or {}
-    weaken_bonus = min(
+    local_weaken = min(
         MAX_WEAKEN_BONUS,
         sum(float(w["bonus"]) for w in weakens.values() if int(w.get("rounds", 0)) > 0),
     )
+    weaken_bonus = min(max(MAX_WEAKEN_BONUS, pb_resist_down), max(local_weaken, pb_resist_down))
     mult *= (1.0 + weaken_bonus)
+    if caster is not None and pb is not None:
+        try:
+            mult *= float(pb.blades_damage_mult(caster))
+        except Exception:
+            pass
     final_dmg = max(1, int(round(float(base_damage) * mult)))
     return {
         "damage": final_dmg,
@@ -787,26 +858,46 @@ class RaidEncounter:
 
         return events
 
+    def _boss_outgoing_mult(self) -> float:
+        pb = _pb_module()
+        if pb is not None:
+            try:
+                return float(pb.outgoing_damage_mult(self.boss))
+            except Exception:
+                pass
+        return 1.0
+
     def _resolve_pending_telegraph(self) -> dict[str, Any] | None:
         if not self.pending_telegraph:
             return None
         tele = self.pending_telegraph
         self.pending_telegraph = None
         members = get_party_members(self.party)
+        pb = _pb_module()
+        out_mult = self._boss_outgoing_mult()
         hits = []
         for m in members:
             raw = self.rng.randint(int(tele["dmg_min"]), int(tele["dmg_max"]))
-            scaled = int(round(raw * self.enrage_mult))
-            ward_red = get_aoe_ward_reduction(m)
-            final = max(1, int(round(scaled * (1.0 - ward_red))))
-            hp, _ = _get_hp(m)
-            _set_hp(m, hp - final)
+            scaled = max(1, int(round(raw * self.enrage_mult * out_mult)))
+            pb_red = _pb_aoe_ward_reduction(m)
+            local_red = _local_aoe_ward_reduction(m)
+            if pb is not None and hasattr(m, "db") and hasattr(m, "msg") and pb_red >= local_red:
+                final = pb.apply_aoe_damage(m, scaled, source=self.boss)
+                ward_red = pb_red
+                rem_hp = max(0, int(getattr(m.db, "hp", 0) or 0))
+            else:
+                ward_red = max(local_red, pb_red)
+                final = max(1, int(round(scaled * (1.0 - ward_red))))
+                hp, _ = _get_hp(m)
+                _set_hp(m, hp - final)
+                rem_hp = max(0, hp - final)
             hits.append({
                 "target": _obj_name(m),
                 "raw": scaled,
                 "ward_reduction": ward_red,
+                "mitigated": max(0, scaled - final),
                 "damage": final,
-                "remaining_hp": max(0, hp - final),
+                "remaining_hp": rem_hp,
             })
         _broadcast(self.room, tele["resolve_msg"], members)
         return {
@@ -872,7 +963,15 @@ class RaidEncounter:
 
         raw = self.rng.randint(int(tb["dmg_min"]), int(tb["dmg_max"]))
         sunder_mult = 1.0 + (self.sunder_stacks * SUNDER_PCT_PER_STACK if tb.get("applies_sunder") else 0.0)
-        dmg = max(1, int(round(raw * self.enrage_mult * sunder_mult)))
+        out_mult = self._boss_outgoing_mult()
+        pb = _pb_module()
+        iron_red = 0.0
+        if pb is not None:
+            try:
+                iron_red = float(pb.iron_reduction(tank) or 0.0)
+            except Exception:
+                iron_red = 0.0
+        dmg = max(1, int(round(raw * self.enrage_mult * sunder_mult * out_mult * (1.0 - iron_red))))
         hp, _ = _get_hp(tank)
         _set_hp(tank, hp - dmg)
 
@@ -905,14 +1004,31 @@ class RaidEncounter:
             return None
         members = get_party_members(self.party)
         ticks = []
+        pb = _pb_module()
+        out_mult = self._boss_outgoing_mult()
         for m in members:
             raw = self.rng.randint(int(dot["dmg_min"]), int(dot["dmg_max"]))
-            scaled = int(round(raw * self.enrage_mult))
-            red = DEFAULT_FIRE_WARD_REDUCTION if has_fire_ward(m) else 0.0
-            final = max(1, int(round(scaled * (1.0 - red))))
-            hp, _ = _get_hp(m)
-            _set_hp(m, hp - final)
-            ticks.append({"target": _obj_name(m), "damage": final, "warded": red > 0, "remaining_hp": max(0, hp - final)})
+            scaled = max(1, int(round(raw * self.enrage_mult * out_mult)))
+            pb_red = _pb_aoe_ward_reduction(m)
+            fire_red = DEFAULT_FIRE_WARD_REDUCTION if has_fire_ward(m) else 0.0
+            if pb is not None and hasattr(m, "db") and hasattr(m, "msg") and pb_red >= fire_red and pb_red > 0:
+                final = pb.apply_aoe_damage(m, scaled, source=self.boss)
+                red = pb_red
+                rem_hp = max(0, int(getattr(m.db, "hp", 0) or 0))
+            else:
+                red = max(fire_red, pb_red)
+                final = max(1, int(round(scaled * (1.0 - red))))
+                hp, _ = _get_hp(m)
+                _set_hp(m, hp - final)
+                rem_hp = max(0, hp - final)
+            ticks.append({
+                "target": _obj_name(m),
+                "raw": scaled,
+                "mitigated": max(0, scaled - final),
+                "damage": final,
+                "warded": red > 0,
+                "remaining_hp": rem_hp,
+            })
         _broadcast(self.room, dot["msg"], members)
         return {"element": dot["element"], "ticks": ticks, "msg": dot["msg"]}
 

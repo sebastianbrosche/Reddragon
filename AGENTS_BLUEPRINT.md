@@ -80,7 +80,7 @@ Run every 6 hours to catch issues early.
 **SSH key broken:**
 ```bash
 # From any machine with the password:
-sshpass -p '=*bVQJ-9AKJE' ssh -o StrictHostKeyChecking=no root@178.105.198.32 \
+sshpass -p '[REDACTED]' ssh -o StrictHostKeyChecking=no root@178.105.198.32 \
   "echo 'YOUR_PUB_KEY' > ~/.ssh/authorized_keys"
 ```
 

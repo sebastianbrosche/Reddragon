@@ -187,6 +187,11 @@ class Monster(Character):
             lines.append(eq_box)
         if not companion:
             lines.append(condition_line(int(self.db.hp or 0), int(self.db.max_hp or 1), pronoun=self.pronoun()))
+            try:
+                from world import mob_reboot_kits
+                lines.extend(mob_reboot_kits.format_mob_scout_lines(self, detailed=False))
+            except Exception:
+                pass
         from world.scuffles import injury_line
         injury = injury_line(self)
         if injury:

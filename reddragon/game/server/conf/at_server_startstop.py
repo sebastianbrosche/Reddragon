@@ -73,6 +73,15 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Rotate per-reboot monster guild kits and special effects seed.
+    try:
+        from world import mob_reboot_kits
+
+        mob_reboot_kits.rotate_reboot_seed()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Place the Illium shop and craft folk and give players the systems commands.
     try:
         from world.evennia_systems import setup_systems

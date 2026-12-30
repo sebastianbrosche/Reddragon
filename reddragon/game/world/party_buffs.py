@@ -721,6 +721,11 @@ def probe(caster, text):
     else:
         lines.append("Resists: nothing in particular.")
     lines.append("Traits: " + (", ".join(traits) if traits else "none special"))
+    try:
+        from world import mob_reboot_kits
+        lines.extend(mob_reboot_kits.format_mob_scout_lines(mob, detailed=True))
+    except Exception:
+        pass
     srcs = weaken_sources(mob)
     if srcs:
         lines.append("Weakened by: " + ", ".join(sorted(srcs)))

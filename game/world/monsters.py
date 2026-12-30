@@ -480,7 +480,17 @@ def spawn_fresh_cloud_road_starter(spec, location=None):
     gen = cloud_road_generation(spec["id"])
     # Check worldwide if a fresh Cloud Road starter of this species is already alive.
     fresh_slot_id = "fresh_" + spec["id"]
-    for obj in living_monsters():
+    fresh_qs = (
+        ObjectDB.objects.filter(
+            db_tags__db_key=MONSTER_TAG,
+            db_tags__db_category=MONSTER_TAG,
+            db_location__isnull=False,
+            db_attributes__db_key="cloud_road_fresh",
+        )
+        .select_related("db_location")
+        .distinct()
+    )
+    for obj in fresh_qs:
         if obj.db.monster_id == spec["id"] and (
             getattr(obj.db, "cloud_road_fresh", False)
             or obj.db.spawn_slot_id == fresh_slot_id

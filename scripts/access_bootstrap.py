@@ -25,7 +25,7 @@ import argparse
 CREDENTIALS = {
     "hetzner": {
         "server_ip": "178.105.198.32",
-        "root_password": "=*bVQJ-9AKJE",
+        "root_password": "[REDACTED]",
         "ssh_key_path": "~/.ssh/reddragon_hetzner_new",
         "ssh_pubkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICt5e3T//t6Bjbe35osmCA/3V8GQfzpJqWc0Ei400ACS reddragon-hetzner-new",
         "project_id": "132960789",  # Server ID

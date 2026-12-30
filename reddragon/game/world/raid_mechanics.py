@@ -201,6 +201,37 @@ def get_tank(party) -> Any:
     return members[0]
 
 
+def _party_targeting():
+    """Canonical P1/P2/AoE targeting helpers (world/party.py)."""
+    from world import party as _pt
+    return _pt
+
+
+def boss_physical_target(party, room=None) -> Any:
+    """Boss physical attacks: alive Position 1 in room, else lowest alive position."""
+    try:
+        return _party_targeting().get_physical_target(party, room=room)
+    except Exception:
+        return get_tank(party)
+
+
+def boss_spell_target(party, room=None, rng=None) -> Any:
+    """Boss single-target spells: Position 1 about 75%, Position 2 about 25%."""
+    try:
+        return _party_targeting().get_spell_target(party, room=room, rng=rng)
+    except Exception:
+        return get_tank(party)
+
+
+def boss_aoe_targets(party, room=None) -> list[Any]:
+    """Boss area spells: every alive party member in the room."""
+    try:
+        pt = _party_targeting()
+    except Exception:
+        return get_party_members(party)
+    return list(pt.get_aoe_targets(party, room=room))
+
+
 def get_offtank(party) -> Any:
     """Return Position 2 member if alive, used for cleave overflow."""
     members = get_party_members(party)
@@ -872,7 +903,7 @@ class RaidEncounter:
             return None
         tele = self.pending_telegraph
         self.pending_telegraph = None
-        members = get_party_members(self.party)
+        members = boss_aoe_targets(self.party, room=self.room)
         pb = _pb_module()
         out_mult = self._boss_outgoing_mult()
         hits = []
@@ -953,7 +984,7 @@ class RaidEncounter:
         cd = int(tb.get("cooldown_rounds", 3))
         if (self.round_num - self._last_buster_round) < cd:
             return None
-        tank = get_tank(self.party)
+        tank = boss_physical_target(self.party, room=self.room)
         if tank is None:
             return None
         self._last_buster_round = self.round_num
@@ -978,15 +1009,15 @@ class RaidEncounter:
         msg = tb["msg"].format(tank=_obj_name(tank), stacks=self.sunder_stacks)
         _broadcast(self.room, msg, get_party_members(self.party))
 
+        # Physical hits all land on the Position 1 tank (Sebastian, 30 Dec 2026),
+        # so the cleave follow-through strikes the same physical target.
         cleave_hit = None
         cleave_pct = float(tb.get("cleaves_offtank_pct", 0.0))
-        if cleave_pct > 0:
-            offtank = get_offtank(self.party)
-            if offtank is not None:
-                cdmg = max(1, int(round(dmg * cleave_pct)))
-                ohp, _ = _get_hp(offtank)
-                _set_hp(offtank, ohp - cdmg)
-                cleave_hit = {"target": _obj_name(offtank), "damage": cdmg, "remaining_hp": max(0, ohp - cdmg)}
+        if cleave_pct > 0 and _is_alive(tank):
+            cdmg = max(1, int(round(dmg * cleave_pct)))
+            thp, _ = _get_hp(tank)
+            _set_hp(tank, thp - cdmg)
+            cleave_hit = {"target": _obj_name(tank), "damage": cdmg, "remaining_hp": max(0, thp - cdmg)}
 
         return {
             "name": tb["name"],
@@ -1002,7 +1033,7 @@ class RaidEncounter:
         dot = self.kit.get("molten_floor_dot")
         if not dot:
             return None
-        members = get_party_members(self.party)
+        members = boss_aoe_targets(self.party, room=self.room)
         ticks = []
         pb = _pb_module()
         out_mult = self._boss_outgoing_mult()
@@ -1054,6 +1085,40 @@ class RaidEncounter:
             _broadcast(self.room, md["msg"], members)
         return {"drains": drains, "msg": md["msg"]} if drains else None
 
+    def single_target_spell(self, name: str = "Boss Spell", dmg_min: int = 1, dmg_max: int = 1,
+                            element: str = "shadow") -> dict[str, Any] | None:
+        """Cast a single-target boss spell using the P1/P2 spell targeting rule."""
+        victim = boss_spell_target(self.party, room=self.room, rng=self.rng)
+        if victim is None:
+            return None
+        raw = self.rng.randint(int(dmg_min), int(dmg_max))
+        dmg = max(1, int(round(raw * self.enrage_mult * self._boss_outgoing_mult())))
+        hp, _ = _get_hp(victim)
+        _set_hp(victim, hp - dmg)
+        return {
+            "name": name,
+            "element": element,
+            "target": _obj_name(victim),
+            "damage": dmg,
+            "remaining_hp": max(0, hp - dmg),
+        }
+
+    def _maybe_single_target_spell(self) -> dict[str, Any] | None:
+        st = self.kit.get("single_target_spell")
+        if not st:
+            return None
+        cd = int(st.get("cooldown_rounds", 2))
+        last = getattr(self, "_last_st_spell_round", -99)
+        if (self.round_num - last) < cd:
+            return None
+        self._last_st_spell_round = self.round_num
+        return self.single_target_spell(
+            st.get("name", "Boss Spell"),
+            st.get("dmg_min", 1),
+            st.get("dmg_max", 1),
+            st.get("element", "shadow"),
+        )
+
     def step_round(self) -> dict[str, Any]:
         """
         Execute one full boss AI round:
@@ -1072,6 +1137,7 @@ class RaidEncounter:
         phase_events = self.check_phase_transitions()
         telegraph_started = self._maybe_start_telegraph() if aoe_resolved is None else None
         tank_buster = self._maybe_tank_buster()
+        single_spell = self._maybe_single_target_spell()
         dot_event = self._maybe_molten_floor_dot()
         drain_event = self._maybe_mana_drain()
         tick_party_and_boss_durations(self.party, self.boss)
@@ -1085,6 +1151,7 @@ class RaidEncounter:
             "telegraph_started": telegraph_started,
             "phase_events": phase_events,
             "tank_buster": tank_buster,
+            "single_target_spell": single_spell,
             "dot_event": dot_event,
             "drain_event": drain_event,
             "elemental_profile": get_boss_elemental_profile(self.boss),

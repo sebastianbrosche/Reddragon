@@ -228,45 +228,108 @@ def claim_first_blood(char):
 
 
 
-def species_first_kill_bonus(char, monster):
-    """Species diversity XP bonus: +100% XP on the FIRST kill ONLY of a species this reboot.
+# The old career tracker stripped undead prefixes from monster names.
+# Recover only the undead first-kill bonuses proven by this character's session log.
+_LEGACY_RECOVERED_FIRST_KILLS = {
+    4025: ("sebtroll", 1798571403.7667882,
+           ("skeleton", "ghost", "ghoul", "zombie", "undead")),
+}
 
-    Returns 1.0 on the first kill of a species during the current reboot_id,
-    and 0.0 on the second kill onward. Resets cleanly on server reboot.
+
+def _canonical_recorded_species(entry):
+    from types import SimpleNamespace
+    from world import achievements
+    return achievements.first_kill_species(SimpleNamespace(key=str(entry)))
+
+
+def persistent_first_kill_species(char):
+    """Return the character's lifetime species record, seeding it once from past kills.
+
+    This must run before achievements.on_kill records the current kill.
+    """
+    from world import achievements
+
+    current = char.db.first_kill_species
+    legacy = []
+    data = char.db.reboot_species_kills
+
+    def entries(value):
+        if hasattr(value, "get"):
+            return list(value.get("species") or [])
+        if isinstance(value, (list, tuple, set)) or (
+            value is not None and not isinstance(value, (str, bytes)) and hasattr(value, "__iter__")
+            and not hasattr(value, "items")
+        ):
+            return list(value)
+        return []
+
+    seen = []
+
+    def add(entry, canonical=False):
+        if entry is None or not str(entry).strip():
+            return
+        key = str(entry) if canonical else _canonical_recorded_species(entry)
+        if key not in seen:
+            seen.append(key)
+
+    if current is not None:
+        for entry in entries(current):
+            add(entry, canonical=True)
+        return seen
+
+    legacy.extend(entries(data))
+    for key, count in achievements.species_kill_counts(char).items():
+        if count > 0:
+            legacy.append(key)
+    for attr in ("ach_trail_species", "dm_gossip_species"):
+        legacy.extend(entries(getattr(char.db, attr, None)))
+
+    recovered = _LEGACY_RECOVERED_FIRST_KILLS.get(getattr(char, "pk", None))
+    if recovered and char.key == recovered[0] and char.db.created_at == recovered[1]:
+        legacy.extend(recovered[2])
+
+    for entry in legacy:
+        add(entry)
+    char.db.first_kill_species = list(seen)
+    return seen
+
+
+def species_first_kill_bonus(char, monster):
+    """+100% XP on the first kill ever of a species by this character.
+
+    Stored permanently in char.db, independent of logins and world reboots.
     """
     try:
         from world import achievements
         species = achievements.first_kill_species(monster)
-        rid = reboot_id()
-        data = char.db.reboot_species_kills
-        if not hasattr(data, "get") or data.get("reboot_id") != rid:
-            data = {"reboot_id": rid, "species": []}
-        seen = list(data.get("species") or [])
+        seen = persistent_first_kill_species(char)
         if achievements.first_kill_seen(species, seen):
+            char.ndb.first_kill_decision = (getattr(monster, "pk", None), species, False)
             return 0.0
         seen.append(species)
-        char.db.reboot_species_kills = {"reboot_id": rid, "species": seen}
+        char.db.first_kill_species = list(seen)
+        # Keep the legacy attribute readable for existing tools.
+        char.db.reboot_species_kills = {"species": list(seen)}
+        # Transient handoff to the secondary new-species bonus in the same kill.
+        char.ndb.first_kill_decision = (getattr(monster, "pk", None), species, True)
         return 1.0
     except Exception:
+        char.ndb.first_kill_decision = None
+        from evennia.utils import logger
+        logger.log_trace()
         return 0.0
 
 
 def trailblazer_bonus(char, monster):
-    """Bonus XP fraction for the first kill of each species this reboot."""
+    """Optional extra bonus for a species this character has never killed."""
     if not has_mutator("trailblazers_grace"):
         return 0.0
     try:
         from world import achievements
         species = achievements.first_kill_species(monster)
-        data = char.db.ach_trail_species
-        rid = reboot_id()
-        if not hasattr(data, "get") or data.get("reboot_id") != rid:
-            data = {"reboot_id": rid, "species": []}
-        seen = list(data.get("species") or [])
+        seen = persistent_first_kill_species(char)
         if achievements.first_kill_seen(species, seen):
             return 0.0
-        seen.append(species)
-        char.db.ach_trail_species = {"reboot_id": rid, "species": seen}
         return 0.25
     except Exception:
         return 0.0

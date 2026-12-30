@@ -295,6 +295,7 @@ class TestSpeciesFirstKillBonus(WaveTestBase):
         b3 = reboot_meta.species_first_kill_bonus(self.hero, rat1)
         self.assertEqual(b3, 0.0)
 
-        # Rotating reboot_id resets the bonus
+        # Rotating reboot_id does not reset the lifetime bonus
         reboot_meta.rotate(reason="test")
         b_next = reboot_meta.species_first_kill_bonus(self.hero, rat1)
+        self.assertEqual(b_next, 0.0)

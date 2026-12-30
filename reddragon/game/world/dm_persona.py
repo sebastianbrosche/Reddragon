@@ -280,7 +280,7 @@ PERSONAS = {
         "monarch_title": "Sovereign Queen of Whispers, Rumour, and Velvet Scandal",
         "mood_hint": "The Dungeon Master's mood feels... nosy, amused, and hungry for scandal.",
         "omen": "Shutters creak open a crack along Cloud Road, and half the city already seems to know what you did before you do it.",
-        "nudge_desc": "+10% experience on your first kill of each new species this reboot",
+        "nudge_desc": "+10% experience on your first kill of each new species",
         "court_desc": (
             "Countess Vespera reclines on silk bolsters across the Sovereign Throne, snapping a "
             "lacquered fan painted with the floor-plan of every tavern bedroom in Illium. "
@@ -468,17 +468,17 @@ def new_species_xp_mult(char, target):
     if active_slug() != "gossip":
         return 1.0
     try:
-        from world import achievements
-        rid = _reboot_id()
-        species = achievements.undead_species(target) or achievements.normalized_species(target)
-        data = char.db.dm_gossip_species
-        if not hasattr(data, "get") or data.get("reboot_id") != rid:
-            data = {"reboot_id": rid, "species": []}
-        seen = list(data.get("species") or [])
+        from world import achievements, reboot_meta
+        species = achievements.first_kill_species(target)
+        decision = char.ndb.first_kill_decision
+        char.ndb.first_kill_decision = None
+        if decision and decision[0] == getattr(target, "pk", None) and decision[1] == species:
+            return 1.10 if decision[2] else 1.0
+        seen = reboot_meta.persistent_first_kill_species(char)
         if achievements.first_kill_seen(species, seen):
             return 1.0
         seen.append(species)
-        char.db.dm_gossip_species = {"reboot_id": rid, "species": seen}
+        char.db.first_kill_species = list(seen)
         return 1.10
     except Exception:
         return 1.0

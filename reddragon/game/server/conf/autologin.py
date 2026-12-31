@@ -182,9 +182,9 @@ def login_new_ephemeral(session):
 
     session.sessionhandler.login(session, account)
     session.msg(
-        "|yYou enter HOLM as %s (Level 1 temporary character).|n\n"
-        "Temporary characters do not auto-save on disconnect. Type |wsave <name>|n "
-        "anytime to choose a permanent name and keep your character.\n\n%s"
+        "Welcome, %s. You start at Level 1 with a temporary name.\n"
+        "Take your time and look around. If you would like to keep this character, "
+        "type |wsave <name>|n before you leave, replacing <name> with the name you want.\n\n%s"
         % (temp_name, R.format_race_creation_prompt())
     )
     return True
@@ -297,7 +297,7 @@ def handle_prelogin_text(session, text):
         return False
     name, password = parsed
     if name == "":
-        session.msg("Type your character name to enter (e.g. Sebastian), or type N for a new Level 1 character.")
+        session.msg("Welcome to HOLM. If you are new, type N to start. If you have played before, type your character name.")
         return True
     if name == "__NEW__":
         login_new_ephemeral(session)

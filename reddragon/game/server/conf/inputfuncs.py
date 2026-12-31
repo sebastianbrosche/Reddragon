@@ -35,4 +35,8 @@ def text(session, *args, **kwargs):
         from evennia.utils import logger
 
         logger.log_trace()
-    return _default_text(session, *args, **kwargs)
+    try:
+        from world import first_steps
+    except Exception:
+        return _default_text(session, *args, **kwargs)
+    return first_steps.live_input(session, args, kwargs, _default_text)

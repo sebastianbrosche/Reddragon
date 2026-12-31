@@ -97,3 +97,86 @@ class TestHints(EvenniaCommandTest):
             self.assertLessEqual(len(line), 38, line)
             self.assertNotIn("\u2014", line)
             self.assertNotIn("\u2013", line)
+
+class TestLiveInput(EvenniaCommandTest):
+    def setUp(self):
+        super().setUp()
+        from evennia.utils.create import create_object
+
+        self.room1.key = "playbot room"
+        c = create_object(
+            "typeclasses.characters.Character",
+            key="playbot_fstest",
+            location=self.room1,
+            home=self.room1,
+        )
+        self.c = c
+        self.out = []
+        orig = c.msg
+
+        def rec(text=None, *a, **kw):
+            if isinstance(text, tuple):
+                self.out.append(str(text[0]))
+            elif isinstance(text, str):
+                self.out.append(text)
+            return orig(text, *a, **kw)
+
+        c.msg = rec
+        from unittest import mock
+
+        self.session.puppet = c
+
+    def send(self, raw):
+        from unittest import mock
+        from server.conf import inputfuncs
+
+        # Use the real client input function. Route the command handler to
+        # the test character as the session's puppet.
+        from evennia.server import inputfuncs as base
+        from evennia.commands.cmdhandler import cmdhandler
+
+        self.out.clear()
+
+        class FakeSession:
+            logged_in = True
+            puppet = self.c
+
+        def handler(session, *args, **kwargs):
+            return base.cmdhandler(self.c, args[0], callertype="object")
+
+        with mock.patch.object(inputfuncs, "_default_text", handler):
+            inputfuncs.text(FakeSession(), raw)
+        return "\n".join(self.out)
+
+    def test_client_input_shows_and_retires_hints(self):
+        c = self.c
+        c.db.first_steps_active = True
+        out = self.send("hints")
+        self.assertIn("Hints are on", out)
+        out = self.send("xyzzyabc")
+        self.assertEqual(fs.next_hint(c), "look")
+        self.assertTrue(any(h in out for h in fs.HINTS["look"]), out)
+        out = self.send("look around")
+        self.assertIn("look", fs._done(c))
+        self.assertEqual(fs.next_hint(c), "move")
+        self.assertIn("out", out)
+        self.assertFalse(any(h in out for h in fs.HINTS["look"]), out)
+        out = self.send("go out")
+        self.assertIn("move", fs._done(c), out)
+        self.assertEqual(c.location, self.room2)
+        out = self.send("prompt")
+        self.assertIn("hp is your health", out)
+        self.send("hints off")
+        out = self.send("xyzzyabc")
+        for pool in fs.HINTS.values():
+            for h in pool:
+                self.assertNotIn(h, out)
+        self.assertFalse(c.ndb._first_steps_live)
+
+    def test_welcome_text(self):
+        from server.conf.connection_screens import CONNECTION_SCREEN
+
+        self.assertTrue(CONNECTION_SCREEN.strip().endswith("and your choices actually matter."))
+        self.assertIn("|wN|n", CONNECTION_SCREEN)
+        self.assertNotIn("\u2014", CONNECTION_SCREEN)
+        self.assertNotIn("\u2013", CONNECTION_SCREEN)

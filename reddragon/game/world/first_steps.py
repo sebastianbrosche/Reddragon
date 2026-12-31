@@ -114,7 +114,13 @@ HINTS = {
     ),
 }
 
-HINT_TAIL = "Hints off stops these tips."
+HINT_TAIL = "Type hints off to hide these tips."
+PROMPT_EXPLANATION = (
+    "Reading the prompt: hp is your health, shown as current/maximum. "
+    "sp is spell points. tnl is your progress toward the next level. "
+    "[SAFE] means you are safe here. [WILD], [PARTY] and [LAIR] are places "
+    "where monsters may attack."
+)
 
 LEARNED = {
     "look": ("look", "l", "examine", "inspect"),
@@ -194,13 +200,12 @@ def _room_objects(char):
 
 
 def _has_item(char):
-    for o in _room_objects(char):
-        if getattr(o.db, "is_monster", False) or o.has_account:
-            continue
-        if getattr(o.db, "get_err", None):
-            continue
-        return True
-    return False
+    try:
+        from commands.equipment import takeable_in_room
+
+        return any(not getattr(o.db, "is_monster", False) for o in takeable_in_room(char))
+    except Exception:
+        return False
 
 
 def _has_monster(char):
@@ -221,20 +226,67 @@ def _has_person(char):
     return False
 
 
+def _short_name(obj):
+    name = re.sub(r"\|.", "", str(getattr(obj, "key", "") or ""))
+    name = name.split(",")[0].strip().lower()
+    words = [w for w in re.findall(r"[a-z]+(?:'[a-z]+)?", name)]
+    return words
+
+
+def _context(char, hid):
+    """Return a concrete command for something actually in the room, if any."""
+    try:
+        if hid == "move" and char.location:
+            for ex in char.location.exits:
+                if ex.key and ex.access(char, "view"):
+                    return ex.key.lower()
+        objs = _room_objects(char)
+        if hid == "get":
+            from commands.equipment import takeable_in_room
+
+            for o in takeable_in_room(char):
+                if getattr(o.db, "is_monster", False):
+                    continue
+                words = _short_name(o)
+                if words:
+                    return words[-1]
+        elif hid in ("consider", "kill"):
+            for o in objs:
+                if getattr(o.db, "is_monster", False):
+                    words = _short_name(o)
+                    if words:
+                        return words[-1]
+        elif hid == "talk":
+            for o in objs:
+                if getattr(o.db, "is_monster", False) or o.has_account:
+                    continue
+                if o.is_typeclass("typeclasses.characters.Character", exact=False):
+                    words = _short_name(o)
+                    if words:
+                        return words[0]
+    except Exception:
+        pass
+    return None
+
+
 def next_hint(char):
     done = set(_done(char))
     if _in_hall(char):
         return None if "race" in done else "race"
-    order = []
+    order = ["look", "move"]
     if _has_item(char):
         order.append("get")
+    if "get" in done:
+        order.append("inventory")
     if _has_monster(char):
         order.extend(["consider", "kill"])
     if _has_person(char):
         order.append("talk")
-    order.extend(["look", "move", "inventory", "get", "talk", "consider", "kill", "prompt"])
-    for hid in order:
-        if hid not in done:
+    order.extend(["inventory", "get", "talk", "consider", "kill", "prompt"])
+    shown = dict(getattr(char.db, "first_steps_shown", None) or {})
+    remaining = [hid for hid in order if hid not in done]
+    for hid in remaining:
+        if int(shown.get(hid, 0) or 0) < MAX_SHOWS:
             return hid
     return None
 
@@ -250,6 +302,20 @@ def hint_line(char, hid, rng=None):
     shown[hid] = count + 1
     char.db.first_steps_shown = shown
     line = (rng or random).choice(pool)
+    if hid == "move":
+        ex = _context(char, "move")
+        if ex:
+            concrete = "Try typing %s to walk that way." % ex
+            if len(concrete) <= 38:
+                line = concrete
+    for token in ("<item>", "<name>", "<monster>"):
+        if token in line:
+            target = _context(char, hid)
+            if target:
+                concrete = line.replace(token, target)
+                if len(concrete) <= 38:
+                    line = concrete
+
     if sum(shown.values()) == 1:
         line = line + "\n" + HINT_TAIL
     return line
@@ -257,7 +323,8 @@ def hint_line(char, hid, rng=None):
 
 def note_input(char, raw):
     """Mark hint ids learned from what the player typed."""
-    text = (raw or "").strip().lower()
+    text = rewrite_plain_english(raw or "") if isinstance(raw, str) else ""
+    text = (text or "").strip().lower()
     if not text:
         return
     first = text.split()[0]
@@ -282,8 +349,11 @@ def after_command(char, raw):
     if not active(char):
         return
     text = (raw or "").strip().lower()
-    if text.startswith(("hints", "hint ")):
+    if text in ("hints", "hint", "tips") or text.startswith(("hints ", "hint ", "tips ", "quit")):
         return
+    if text in ("prompt", "tnl", "prompt on") and not char.db.first_steps_prompt_explained:
+        char.db.first_steps_prompt_explained = True
+        char.msg(PROMPT_EXPLANATION)
     hid = next_hint(char)
     if not hid:
         return
@@ -298,6 +368,84 @@ def after_command(char, raw):
         char.ndb.first_steps_last = hid
         char.ndb.first_steps_cmds = 0
         char.msg(line)
+
+
+def _safe_after(result, char, raw):
+    try:
+        if getattr(char, "pk", None):
+            after_command(char, raw)
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    return result
+
+
+def after_result(char, raw, res):
+    """Send the hint after the command finishes, including async commands."""
+    from twisted.internet.defer import Deferred
+    from twisted.python.failure import Failure
+
+    if isinstance(res, Deferred):
+        def done(result):
+            if isinstance(result, Failure):
+                return result
+            return _safe_after(result, char, raw)
+        return res.addBoth(done)
+    _safe_after(None, char, raw)
+    return res
+
+
+def live_input(session, args, kwargs, handler):
+    """Real client input goes straight to Evennia's command handler, so it
+    never passes through Character.execute_cmd. Track it here instead."""
+    raw = args[0] if args else None
+    char = getattr(session, "puppet", None) if getattr(session, "logged_in", False) else None
+    try:
+        track = bool(
+            isinstance(raw, str) and raw.strip() and char is not None
+            and _is_player(char) and getattr(char.db, "first_steps_active", False)
+        )
+    except Exception:
+        track = False
+    if not track:
+        return handler(session, *args, **kwargs)
+    install()
+    # Capture the Deferred returned by the command handler for this input.
+    from evennia.server import inputfuncs as base_inputfuncs
+
+    captured = []
+    current = base_inputfuncs.cmdhandler
+
+    def capture(*a, **kw):
+        d = current(*a, **kw)
+        captured.append(d)
+        return d
+
+    char.ndb._first_steps_live = True
+    base_inputfuncs.cmdhandler = capture
+    try:
+        res = handler(session, *args, **kwargs)
+    except Exception:
+        char.ndb._first_steps_live = False
+        raise
+    finally:
+        base_inputfuncs.cmdhandler = current
+
+    from twisted.internet.defer import Deferred
+    from twisted.python.failure import Failure
+
+    def finish(result=None):
+        char.ndb._first_steps_live = False
+        if not isinstance(result, Failure):
+            _safe_after(None, char, raw)
+        return result
+
+    if captured and isinstance(captured[0], Deferred):
+        captured[0].addBoth(finish)
+    else:
+        finish()
+    return res
 
 
 def on_puppet(char):
@@ -544,7 +692,8 @@ def install():
             def execute_cmd(self, raw_string="", session=None, _orig=orig_exec, **kwargs):
                 res = _orig(self, raw_string=raw_string, session=session, **kwargs)
                 try:
-                    after_command(self, raw_string)
+                    if not getattr(self.ndb, "_first_steps_live", False):
+                        after_result(self, raw_string, res)
                 except Exception:
                     logger.log_trace()
                 return res
@@ -601,6 +750,8 @@ def install():
             nomatch_func._first_steps = True
             CmdReddragonNoMatch.func = nomatch_func
         _DONE.add("nomatch")
+    except (ImportError, AttributeError):
+        pass
     except Exception:
         logger.log_trace()
 
@@ -619,5 +770,7 @@ def install():
             help_func._first_steps = True
             CmdSmartHelp.func = help_func
         _DONE.add("help")
+    except (ImportError, AttributeError):
+        pass
     except Exception:
         logger.log_trace()

@@ -832,11 +832,12 @@ class CmdUse(Command):
             cmd.func()
             return
 
-        # Delegate live prestige combat skills
+        # Delegate live prestige combat skills (including multi-word skills)
         try:
             from world import prestige as P
-            if P.find_skill(name) is not None and slug not in WILDCHILD_SKILLS:
-                from commands.prestige import CmdUse as PrestigeCmdUse
+            from commands.prestige import _match_skill_and_target, CmdUse as PrestigeCmdUse
+            _pkey, _ = _match_skill_and_target(self.args)
+            if (_pkey is not None or P.find_skill(name) is not None) and slug not in WILDCHILD_SKILLS:
                 cmd = PrestigeCmdUse()
                 cmd.caller = self.caller
                 cmd.args = self.args

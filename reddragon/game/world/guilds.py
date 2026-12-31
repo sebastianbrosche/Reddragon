@@ -1120,6 +1120,27 @@ try:
 except Exception:
     pass
 
+try:
+    import sys as _sys4
+    from world import wayfarer as _wf_reg
+    _wf_reg.register_abilities(_sys4.modules[__name__])
+except Exception:
+    pass
+
+try:
+    import sys as _sys5
+    from world import traveler_guild as _tg_reg
+    _tg_reg.register_abilities(_sys5.modules[__name__])
+except Exception:
+    pass
+
+try:
+    import sys as _sys6
+    from world import blacksmith_guild as _bs_reg
+    _bs_reg.register_abilities(_sys6.modules[__name__])
+except Exception:
+    pass
+
 # Mage deepening (31 Dec 2026): Islands of Myth Evoker and Elemental abilities.
 try:
     from world import mage_guild as _mage_guild

@@ -739,9 +739,17 @@ def _match_skill_and_target(args):
     words = (args or "").strip().split()
     if not words:
         return None, ""
-    for n in range(min(4, len(words)), 0, -1):
-        cand = " ".join(words[:n])
-        key = P.normalize(cand)
+    from world import guilds as _G
+    for n in range(min(5, len(words)), 0, -1):
+        cand = " ".join(words[:n]).lower()
+        if cand in _G.ALL_ABILITIES:
+            return cand, " ".join(words[n:]).strip()
+        if cand in _G.ABILITY_ALIASES:
+            return _G.ABILITY_ALIASES[cand], " ".join(words[n:]).strip()
+        try:
+            key = P.normalize(cand)
+        except Exception:
+            key = None
         if key is not None:
             return key, " ".join(words[n:]).strip()
     return None, args.strip()
@@ -780,6 +788,17 @@ class CmdUse(Command):
                 return
         except Exception:
             pass
+        # Guild-family active skill dispatch (steel_wayfarer sweep, 31 Dec 2026)
+        for _mod_name in ("way_of_steel", "wayfarer", "traveler_guild", "blacksmith_guild"):
+            try:
+                _m = __import__("world." + _mod_name, fromlist=["try_use_skill"])
+                _handled, _msg = _m.try_use_skill(caller, key, target_text)
+                if _handled:
+                    if _msg:
+                        caller.msg(_msg)
+                    return
+            except Exception:
+                pass
         spec = P.SKILLS[key]
         if spec["kind"] == "spell":
             spells.cast(caller, self.args)

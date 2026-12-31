@@ -36,6 +36,9 @@ INNATE_STUN_CHANCE = 0.04
 EQ_BOSS_XP_THRESHOLD = 50_000
 RAID_BOSS_XP_THRESHOLD = 500_000
 MAX_STUN_ROUNDS = 2
+CRIT_STUN_BONUS = 0.25
+CRIT_STUN_BONUS_ASHEN = 0.12
+CRIT_STUN_CAP = 0.80
 
 # (min_bonus_at_L1, max_bonus_at_L50+)
 GUILD_STUN_BONUS = {
@@ -404,14 +407,10 @@ def _sync_stun_ndb(target, rounds):
 def compute_stun_chance(attacker, target=None, is_crit=False):
     """Compute stun probability (0.0 to 1.0) for a melee hit.
 
-    Critical hits always return 1.0 (raid boss immunity window is checked at
-    application time). Non-crit hits combine the 4% innate chance, guild stun
+    Critical hits add a bonus but stay a percentage below 100%. Hits combine the 4% innate chance, guild stun
     scaling (Ironbound, Berserker, Ashen Fist), DEX scaling, and stun skill
     mastery.
     """
-    if is_crit:
-        return 1.0
-
     lvl = _level(attacker)
     frac = min(1.0, max(0.0, (lvl - 1) / 49.0))
     gkey = classify_stun_guild(attacker)
@@ -435,6 +434,11 @@ def compute_stun_chance(attacker, target=None, is_crit=False):
 
     total = INNATE_STUN_CHANCE + guild_bonus + dex_bonus + skill_bonus
     cap = GUILD_STUN_CAP.get(gkey or "default", GUILD_STUN_CAP["default"])
+    if is_crit:
+        # Critical hits raise the stun chance but never guarantee a stun
+        # (Sebastian: stun is a percentage chance, never perma-stun).
+        total += CRIT_STUN_BONUS + (CRIT_STUN_BONUS_ASHEN if gkey == "ashen_fist" else 0.0)
+        cap = min(CRIT_STUN_CAP, cap + 0.30)
     return max(0.0, min(cap, total))
 
 
@@ -541,7 +545,7 @@ def check_stun_on_hit(attacker, target, is_crit=False, rng=None):
 
     chance = compute_stun_chance(attacker, target, is_crit=is_crit)
     roller = rng if rng is not None else random
-    if not is_crit and roller.random() >= chance:
+    if roller.random() >= chance:
         return {
             "applied": False,
             "rounds": 0,

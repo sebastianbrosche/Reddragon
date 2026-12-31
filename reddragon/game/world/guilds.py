@@ -1126,3 +1126,10 @@ try:
     _mage_guild.register()
 except Exception:
     pass
+
+try:
+    from world import ashen_fist as _ashen_fist
+    import sys as _sys2
+    _ashen_fist.register_into(_sys2.modules[__name__])
+except Exception:
+    pass

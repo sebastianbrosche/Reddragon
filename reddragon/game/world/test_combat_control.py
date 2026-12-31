@@ -10,6 +10,13 @@ from commands.blood_bar import CmdBloodBurn
 from world import blood_bar, combat_control, room_lock
 
 
+class _AlwaysRoll:
+    """Rng whose rolls always succeed, so stun application can be tested."""
+
+    def random(self):
+        return 0.0
+
+
 class TestCombatControl(EvenniaTest):
     def setUp(self):
         super().setUp()
@@ -47,14 +54,14 @@ class TestCombatControl(EvenniaTest):
         self.raid_boss.db.xp_value = 20_000_000
         self.raid_boss.db.short_name = "Tiamat"
 
-    def test_critical_hit_always_triggers_stun_and_room_lock_window(self):
+    def test_critical_hit_can_trigger_stun_and_room_lock_window(self):
         rng = random.Random(42)
         for _ in range(25):
             self.mob.ndb.stunned_rounds = 0
             self.mob.ndb.stunned = False
             self.mob.ndb.stun_immune_rounds = 0
             self.mob.ndb.stun_dr_count = 0
-            res = combat_control.check_stun_on_hit(self.player, self.mob, is_crit=True, rng=rng)
+            res = combat_control.check_stun_on_hit(self.player, self.mob, is_crit=True, rng=_AlwaysRoll())
             self.assertTrue(res["applied"])
             self.assertGreaterEqual(int(self.mob.ndb.stunned_rounds), 1)
             self.assertTrue(self.mob.ndb.stunned)
@@ -69,7 +76,7 @@ class TestCombatControl(EvenniaTest):
         self.assertFalse(room_lock._mob_in_escape_window(self.mob))
 
     def test_raid_boss_crit_stun_has_diminishing_returns_immunity(self):
-        res1 = combat_control.check_stun_on_hit(self.player, self.raid_boss, is_crit=True)
+        res1 = combat_control.check_stun_on_hit(self.player, self.raid_boss, is_crit=True, rng=_AlwaysRoll())
         self.assertTrue(res1["applied"])
         self.assertEqual(res1["rounds"], 1)
 
@@ -79,7 +86,7 @@ class TestCombatControl(EvenniaTest):
         self.assertGreater(int(self.raid_boss.ndb.stun_immune_rounds or 0), 0)
 
         # Immediate follow-up crit stun is resisted during immunity window.
-        res2 = combat_control.check_stun_on_hit(self.player, self.raid_boss, is_crit=True)
+        res2 = combat_control.check_stun_on_hit(self.player, self.raid_boss, is_crit=True, rng=_AlwaysRoll())
         self.assertFalse(res2["applied"])
         self.assertTrue(res2["resisted_dr"])
 
@@ -189,7 +196,7 @@ class TestCombatControl(EvenniaTest):
         self.assertLessEqual(res_p["rounds"], 2)
 
         # Cannot stack stun while paralyzed.
-        res_s1 = combat_control.check_stun_on_hit(self.player, self.raid_boss, is_crit=True)
+        res_s1 = combat_control.check_stun_on_hit(self.player, self.raid_boss, is_crit=True, rng=_AlwaysRoll())
         self.assertFalse(res_s1["applied"])
         self.assertTrue(res_s1["resisted_dr"])
 
@@ -199,7 +206,7 @@ class TestCombatControl(EvenniaTest):
             self.assertTrue(ctrl["blocked"])
 
         # Immediately after paralyze ends, stun is still resisted by shared hard-CC immunity.
-        res_s2 = combat_control.check_stun_on_hit(self.player, self.raid_boss, is_crit=True)
+        res_s2 = combat_control.check_stun_on_hit(self.player, self.raid_boss, is_crit=True, rng=_AlwaysRoll())
         self.assertFalse(res_s2["applied"])
         self.assertTrue(res_s2["resisted_dr"])
         ctrl_free = combat_control.consume_control_turn(self.raid_boss, attacker=self.player)

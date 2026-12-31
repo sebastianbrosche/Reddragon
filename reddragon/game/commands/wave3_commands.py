@@ -672,6 +672,8 @@ def record_visit(char):
     room = char.location
     if room is None or not room.is_typeclass("typeclasses.rooms.Room", exact=False):
         return
+    if getattr(room.db, "hidden_shop", None):
+        return None
     state = mastery_state(char)
     area = getattr(room.db, "area_id", None) or "valenholm"
     room_key = "%s:%s" % (area, getattr(room.db, "room_id", None) or room.id)

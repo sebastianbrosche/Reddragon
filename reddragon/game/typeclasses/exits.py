@@ -19,6 +19,13 @@ def has_underwater_breathing(obj):
 
 class Exit(DefaultExit):
     def at_traverse(self, traversing_object, target_location, **kwargs):
+        hidden_shop = getattr(self.db, "hidden_shop", None)
+        if hidden_shop:
+            from world import island_shops
+
+            if not island_shops.discovered(traversing_object, hidden_shop):
+                traversing_object.msg("You see nothing unusual there.")
+                return
         guild = getattr(self.db, "guild_reveal_for", None)
         if guild:
             try:

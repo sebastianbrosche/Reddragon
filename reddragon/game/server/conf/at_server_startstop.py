@@ -257,6 +257,15 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Trading towns and hidden shops on every island.
+    try:
+        from world.island_shops import safe_setup as setup_island_shops
+
+        setup_island_shops()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     global _cold_start_pending
     if _cold_start_pending:
         _cold_start_pending = False

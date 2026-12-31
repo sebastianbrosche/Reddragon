@@ -281,7 +281,7 @@ def drink_shop_potion(caller, item, verb="drink"):
         amount = int(effect.get("buff_amount", STAT_POTION_BONUS))
         for stat in stats:
             _sysmod.buffs_of(caller).add(STAT_POTION_BUFFS[stat], duration=duration, to_cache={"potion_amount": amount})
-            cds.add(cd_key, duration)
+            _sysmod.cooldowns_of(caller).add("potion_%s" % stat.lower(), duration)
         caller.msg("You drink the %s. Your %s rise by %d for %s." % (item.key, " and ".join(stats), amount, _minutes_seconds(duration)))
         if caller.location:
             caller.location.msg_contents("%s drinks a %s." % (caller.key, item.key), exclude=[caller])

@@ -208,6 +208,9 @@ def full_room_desc(room, looker, colored=None):
         parts.append(_c("|g", raw, colored))
     else:
         parts.append(_c("|g", "You study the surroundings closely, but see nothing beyond the obvious.", colored))
+    clue = getattr(room.db, "hidden_shop_clue", None)
+    if clue:
+        parts.append(clue)
     extras = _wave_e_room_lines(room, looker, colored)
     if extras:
         parts.extend(extras)
@@ -379,6 +382,11 @@ class Room(ObjectParent, DefaultRoom):
     def get_display_footer(self, looker, **kwargs):
         return "\n".join(ground_lines(self, looker))
 
+    def at_pre_object_receive(self, arriving_object, source_location, **kwargs):
+        if self.attributes.get("shop_island") and getattr(arriving_object.db, "is_monster", False):
+            return False
+        return super().at_pre_object_receive(arriving_object, source_location, **kwargs)
+
     def at_object_receive(self, moved_obj, source_location, move_type="move", **kwargs):
         super().at_object_receive(moved_obj, source_location, move_type=move_type, **kwargs)
         try:
@@ -445,7 +453,7 @@ def _visible_exit_names(room, looker):
 
 
 def illium_exit_names(room):
-    names = [ex.key for ex in room.exits]
+    names = [ex.key for ex in room.exits if not getattr(ex.db, "hidden_shop", None)]
 
     def order(n):
         low = n.lower()
@@ -549,13 +557,28 @@ def _standard_appearance(self, looker, **kwargs):
     return "\n".join(parts)
 
 
-def _return_appearance(self, looker, **kwargs):
+def _base_return_appearance(self, looker, **kwargs):
     if (self.attributes.get("illium_room") or self.attributes.get("map_zone") == "illium"
             or self.attributes.get("undercroft_room")):
         return _illium_appearance(self, looker, **kwargs)
     if self.tags.has(category="hell_id"):
         return _hell_appearance(self, looker, **kwargs)
     return _standard_appearance(self, looker, **kwargs)
+
+
+def _return_appearance(self, looker, **kwargs):
+    text = _base_return_appearance(self, looker, **kwargs)
+    clue = self.attributes.get("hidden_shop_clue")
+    if clue:
+        lines = text.split("\n")
+        at = 1
+        if not _is_brief(looker) and len(lines) > 1:
+            desc = short_room_desc(self)
+            if desc and desc in lines[1]:
+                at = 2
+        lines.insert(at, clue)
+        text = "\n".join(lines)
+    return text
 
 
 Room.return_appearance = _return_appearance

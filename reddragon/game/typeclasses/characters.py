@@ -177,7 +177,9 @@ class Character(DefaultCharacter):
                 if o.location is location and o.destination is destination
             ]
             exit_obj = exits[0] if exits else None
-        if exit_obj is not None and exit_obj.key:
+        if exit_obj is not None and getattr(exit_obj.db, "hidden_shop", None):
+            text = "|m%s|n slips out of sight." % self.key
+        elif exit_obj is not None and exit_obj.key:
             text = "|m%s|n leaves %s." % (self.key, exit_obj.key)
         else:
             text = "|m%s|n leaves." % self.key

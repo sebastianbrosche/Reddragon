@@ -348,7 +348,7 @@ def check_wimpy(char, shock_chance=0.2, rng=None):
         return False
     rng = rng or random
     room = char.location
-    exits = [e for e in (room.exits if room else []) if e.destination is not None]
+    exits = [e for e in (room.exits if room else []) if e.destination is not None and not getattr(e.db, "hidden_shop", None)]
     if not exits:
         char.msg("You try to FLEE, but there is nowhere to run.")
         return False

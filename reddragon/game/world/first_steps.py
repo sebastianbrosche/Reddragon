@@ -238,7 +238,7 @@ def _context(char, hid):
     try:
         if hid == "move" and char.location:
             for ex in char.location.exits:
-                if ex.key and ex.access(char, "view"):
+                if ex.key and ex.access(char, "view") and not getattr(ex.db, "hidden_shop", None):
                     return ex.key.lower()
         objs = _room_objects(char)
         if hid == "get":
@@ -620,6 +620,8 @@ def _known_words(char):
         pass
     try:
         for ex in char.location.exits:
+            if getattr(ex.db, "hidden_shop", None):
+                continue
             words.add((ex.key or "").lower())
             for a in ex.aliases.all():
                 words.add(a.lower())

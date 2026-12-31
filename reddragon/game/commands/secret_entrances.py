@@ -60,11 +60,18 @@ class CmdSearchSecret(Command):
         if not room:
             caller.msg("You are nowhere.")
             return
+        from world import island_shops
+
+        hidden_lines = island_shops.search_hidden(caller)
         from world import newbie_quests
         if newbie_quests.try_newbie_quest_search(caller):
+            if hidden_lines:
+                caller.msg("\n".join(hidden_lines))
             return
         from world import gossamer_swamp_quests
         if gossamer_swamp_quests.try_search(caller):
+            if hidden_lines:
+                caller.msg("\n".join(hidden_lines))
             return
         from typeclasses.rooms import full_room_desc
         lines = [full_room_desc(room, caller)]
@@ -77,6 +84,7 @@ class CmdSearchSecret(Command):
                 lines.append("You search the stonework carefully, but find no secret doorway here.")
         else:
             lines.append("You check the walls and floor carefully for anything out of place.")
+        lines.extend(hidden_lines)
         caller.msg("\n".join(lines))
 
 

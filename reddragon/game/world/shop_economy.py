@@ -199,6 +199,9 @@ def register_goods():
         jeweler.register_goods()
     except Exception:
         pass
+    from world import island_shops
+
+    island_shops.register_exclusive_goods()
     return len(CATALOG)
 
 
@@ -656,6 +659,16 @@ def stock_rows(merchant, buyer=None):
             "qty": int(bb["qty"]), "magic": bool(bb.get("magic")),
             "buyback": True, "bb_index": idx, "paid": int(bb.get("paid", 0) or 0),
         })
+    from world import island_shops
+
+    own = merchant.attributes.get("hidden_shop")
+    allowed = []
+    for row in rows:
+        owner = island_shops.exclusive_owner(row["name"])
+        if owner and owner != own:
+            continue
+        allowed.append(row)
+    rows = allowed
     for row in rows:
         row["price"] = buy_price(buyer, row["base"]) if buyer is not None else row["base"]
         row["price"] = max(int(row["price"]), no_arbitrage_floor(row))

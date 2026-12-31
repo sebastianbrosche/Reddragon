@@ -39,6 +39,15 @@ class CmdMap(Command):
         data = load_data()
         lines = list(data["map"])
         room = caller.location
+        from world import island_shops
+
+        if island_shops.is_hidden_room(room):
+            caller.msg("You see no map of this area.")
+            return
+        local = island_shops.public_map(room)
+        if local is not None:
+            caller.msg(local)
+            return
         pos, _ = _room_map_pos(room)
         note = None
         if pos is None:

@@ -81,6 +81,8 @@ def record_room_explored(char, room=None):
     room = room or getattr(char, "location", None)
     if not _is_room(room):
         return False
+    if getattr(room.db, "hidden_shop", None):
+        return False
     ids = _explored_ids(char)
     new = room.id not in ids
     if new:

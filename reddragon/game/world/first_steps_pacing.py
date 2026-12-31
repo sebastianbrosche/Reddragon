@@ -130,7 +130,7 @@ def room_types(char):
     """Kinds of useful places in the current room, most specific first."""
     fs = _fs()
     room = getattr(char, "location", None)
-    if room is None:
+    if room is None or getattr(room.db, "hidden_shop", None):
         return []
     objs = fs._room_objects(char)
     found = []

@@ -456,7 +456,7 @@ class CmdFlee(Command):
         from world import room_lock, spell_chant
 
         room = caller.location
-        exits = [e for e in (room.exits if room else []) if e.destination is not None]
+        exits = [e for e in (room.exits if room else []) if e.destination is not None and not getattr(e.db, "hidden_shop", None)]
         lock_state = room_lock.get_room_lock_state(room, caller)
         locked = bool(lock_state["locked"])
 

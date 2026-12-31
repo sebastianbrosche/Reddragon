@@ -439,7 +439,7 @@ def do_track(char, query=""):
     found = []
     for ex in (room.exits if room else []):
         dest = ex.destination
-        if dest is None:
+        if dest is None or getattr(ex.db, "hidden_shop", None):
             continue
         names = [o.key for o in dest.contents if getattr(o.db, "is_monster", False)]
         if names:

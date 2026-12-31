@@ -263,6 +263,8 @@ def find_path(start, goal_ids, limit=4000):
         room, path = q.popleft()
         n += 1
         for ex in room.exits:
+            if getattr(ex.db, "hidden_shop", None):
+                continue
             if not _passable(ex):
                 continue
             d = ex.destination

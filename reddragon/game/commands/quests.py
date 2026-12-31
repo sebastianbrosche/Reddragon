@@ -79,6 +79,15 @@ class CmdTalk(Command):
                 target = cand
                 topic = " ".join(words[split:])
                 break
+        if target is not None and (target.attributes.get("shop_kinds") or target.attributes.get("hidden_shop")
+                                   or (target.tags.has("venue_orla", category="systems_id")
+                                       and topic.lower() in ("rumor", "rumors", "rumour", "rumours", "news", "gossip", "secrets"))):
+            from world import island_shops
+
+            reply = island_shops.talk_reply(target, topic)
+            if reply:
+                caller.msg(reply)
+                return
         if target is not None:
             from world.guild_menu import guild_master_guild
 

@@ -32,6 +32,8 @@ def real_exits(room):
         dest = ex.destination
         if dest is None or dest == room or _is_boundary(ex):
             continue
+        if getattr(ex.db, "hidden_shop", None) or getattr(dest.db, "hidden_shop", None):
+            continue
         result.append(ex)
     return result
 

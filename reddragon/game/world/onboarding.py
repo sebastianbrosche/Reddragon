@@ -172,6 +172,8 @@ def bfs_path(start, goal, max_depth=60):
                 dest = ex.destination
                 if dest is None or dest.id in seen:
                     continue
+                if getattr(ex.db, "hidden_shop", None) or getattr(dest.db, "hidden_shop", None):
+                    continue
                 if ex.is_typeclass("typeclasses.exits.BoundaryExit", exact=True):
                     continue
                 step = (_direction_of(ex), (ex.key or "").lower())
@@ -232,6 +234,37 @@ def where_text(char, query):
         lines.append("Places: " + ", ".join(WHERE_LIST_ORDER))
         return "\n".join(lines)
     found = find_place(q)
+    start = char.location
+    from world import island_shops
+
+    iid, town = island_shops.town_for(start)
+    if town is not None and q.lower() in ("town", "shops", "shop", "market", "merchant", "merchants", "trading post"):
+        if start == town:
+            return "You are already at %s.\n%s" % (town.key, island_shops.public_map(start))
+        path = bfs_path(start, town)
+        if path is not None:
+            return "%s:\n  %s" % (town.key, format_path(path))
+        return island_shops.public_map(town)
+    if town is not None and found is not None and found[1][0] == "tag":
+        local_kinds = {
+            "landmark_wea": "weapons", "landmark_ar": "armour", "landmark_gen": "general",
+            "landmark_ap": "potions", "landmark_rs": "jewellery", "landmark_toy": "wands",
+            "landmark_blk": "blacksmith", "landmark_p": "pawn", "landmark_fd": "food",
+            "landmark_ms": "magic",
+        }
+        kind = local_kinds.get(found[1][1])
+        if kind:
+            for ex in town.exits:
+                dst = ex.destination
+                if dst is None or island_shops.is_hidden_exit(ex) or island_shops.is_hidden_room(dst):
+                    continue
+                for npc in dst.contents:
+                    if kind in list(npc.attributes.get("shop_kinds") or []):
+                        if start == dst:
+                            return "You are already at %s." % dst.key
+                        path = bfs_path(start, dst)
+                        if path is not None:
+                            return "%s:\n  %s" % (dst.key, format_path(path))
     if found is None:
         return "No place called '%s'. Try where to see the list." % q
     label, spec = found

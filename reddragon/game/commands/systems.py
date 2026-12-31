@@ -305,6 +305,12 @@ class CmdList(Command):
             return
 
         if raw_arg:
+            from world import island_shops
+
+            filtered = island_shops.filtered_category(merchant, caller, raw_arg)
+            if filtered is not None:
+                caller.msg(filtered)
+                return
             from world import jeweler
 
             text = jeweler.filter_text_for_shop(caller, merchant, raw_arg)
@@ -333,6 +339,9 @@ class CmdList(Command):
         lines.append("|cCyan|n = magic item.")
         lines.append("Buy: buy <#> or buy <item>")
         lines.append("Stats: inspect <#>")
+        if merchant.attributes.get("shop_kinds") and len(merchant.db.shop_kinds) > 1:
+            lines.append("Filter: list weapons, list armour,")
+            lines.append("list potions, list jewellery")
         if merchant.db.buys:
             lines.append("Sell: sell <item> or sell all")
         lines.append("You carry %s." % SE.gold_text(SE.purse(caller)))
@@ -742,6 +751,14 @@ class CmdAsk(Command):
         if not npc:
             caller.msg("You do not see '%s' here." % who)
             return
+
+        from world import island_shops
+
+        if topic in ("rumor", "rumors", "rumour", "rumours", "news", "gossip", "secrets"):
+            reply = island_shops.talk_reply(npc, topic)
+            if reply:
+                caller.msg(reply)
+                return
 
         role = npc.attributes.get("system_role")
         kind = npc.attributes.get("illium_kind")

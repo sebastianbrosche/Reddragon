@@ -41,13 +41,9 @@ def _menu_root(caller, raw_string, **kwargs):
     side = rec.get("side")
     side_line = ASC.SIDE_LABELS[side] if side else "no side yet"
     text = (
-        "A travel-stained realm envoy lowers his hood beside the square.
-
-"
+        "A travel-stained realm envoy lowers his hood beside the square.\n\n"
         "%s (%s) holds the throne, and %s %s. "
-        "World tension stands at %d of 100 (%s). You currently back %s.
-
-"
+        "World tension stands at %d of 100 (%s). You currently back %s.\n\n"
         "%s"
         % (
             ruler.get("name", "The Sovereign"),
@@ -72,9 +68,7 @@ def _menu_root(caller, raw_string, **kwargs):
 
 def _menu_pick_side(caller, raw_string, side="people", **kwargs):
     _ok, msg = ASC.choose_side(caller, side)
-    text = "%s
-
-The envoy nods once and makes a small mark in a pocket ledger." % msg
+    text = "%s\n\nThe envoy nods once and makes a small mark in a pocket ledger." % msg
     options = [
         {"key": "1", "desc": "Take an assignment now", "goto": "_menu_actions"},
         {"key": "2", "desc": "Return to the briefing", "goto": "_menu_root"},
@@ -186,8 +180,7 @@ class CmdRealm(Command):
             return
 
         if sub in ("rumor", "rumour", "gossip", "crier"):
-            caller.msg("%s
-%s" % (ASC.town_crier_line(), ASC.npc_gossip_line()))
+            caller.msg("%s\n%s" % (ASC.town_crier_line(), ASC.npc_gossip_line()))
             return
 
         if sub in ("masquerade", "ball", "mask"):
@@ -252,8 +245,7 @@ class CmdRealm(Command):
                     "Reign #%d: %s (%s) -> %s"
                     % (h["reign_number"], h["ruler"], h.get("archetype", ""), h["outcome"])
                 )
-            caller.msg("
-".join(lines))
+            caller.msg("\n".join(lines))
             return
 
         caller.msg(
@@ -313,8 +305,7 @@ class CmdRulerAdmin(Command):
             for key in RA.ARCHETYPE_KEYS:
                 spec = RA.ARCHETYPES[key]
                 lines.append("  %s: %s" % (key, spec["label"]))
-            caller.msg("
-".join(lines))
+            caller.msg("\n".join(lines))
             return
 
         if sub == "coronate":

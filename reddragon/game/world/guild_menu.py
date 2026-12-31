@@ -1,4 +1,505 @@
-[... earlier output omitted: 502 lines, 16382 characters dropped from the start ...]
+"""
+Classic interactive Guild Master menu and the Portal Room guild halls for HOLM.
+
+Modelled on Sebastian's Islands of Myth log (reference/iom_log_20261227_guild_menu.txt):
+
+  sw from the Adventurer Guild Entrance -> Portal Room with named guild exits
+  <guild exit>                          -> that guild's Guild Hall and its Guild Master
+  talk to <guildmaster>                 -> the classic letter menu (a to p, id, q)
+
+Menu options:
+  a) Guild description        b) Guild information (unlocks per guild level)
+  c) List skills              d) List spells
+  e) Join the guild           f) Advance a level
+  g) Train a skill            h) Study a spell
+  i) Train skill as far as you can   j) Study spell as far as you can
+  k) Estimate a skill         l) Estimate a spell
+  m) Get help on a skill      n) Get help on a spell
+  o) Get new skill            p) Get new spell
+  id) Id guild item           q) Quit
+
+Training spends real unspent experience (db.xp) and real coins (db.silver and
+db.bronze, 1 silver = 100 bronze) and writes db.mastery. Racial ceilings come
+from potions_and_scrolls.RACIAL_TRAINING_CAPS through prestige.racial_mastery_cap.
+
+No em dashes or en dashes.
+"""
+
+import textwrap
+
+RULE = "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
+MAX_GUILD_LEVEL = 20
+
+
+def max_level_for(guild):
+    """Wayfarer runs to 100 guild levels; every other guild caps at 20."""
+    try:
+        from world.guild_lineup import max_guild_level
+        return max_guild_level(guild)
+    except Exception:
+        return MAX_GUILD_LEVEL
+MAX_MAIN_GUILD_TREES = 2
+GUILD_LEVEL_GATE = 1
+
+# The 6 Foundation Guild Trunks linked from the Portal Room (sw from Adventurer Guild Entrance).
+FOUNDATION_TRUNKS = (
+    ("Order of Steel", ("Ironbound", "Ashen Fist", "Sylvan Warden")),
+    ("Order of Matter", ("Stormbinder", "Grovekeeper", "Shapeshifter")),
+    ("Order of the Void", ("Arcane Evoker", "Cosmologist")),
+    ("Order of the Protectors", ("Aegisweaver", "Paladin", "Dawnweaver")),
+    ("Order of Blood", ("Ossuary", "Inquisitor of Dusk", "Coven of Mind")),
+    ("Order of Shadows", ("Gilded Troupe", "Nightblade")),
+)
+ID_FEE_BRONZE = 5000  # 50 silver, the classic "costs 50k" guild item identification
+HALL_TAG_CATEGORY = "guild_hall"
+PORTAL_TAG = "portal_room"
+
+MENU_CHOICES = "abcdefghijklmnopidq"
+
+# Portal Room exit key (classic IoM name) -> canonical HOLM guild.
+PORTAL_EXITS = [
+    ("warrior", "Ironbound"),
+    ("martial_artist", "Ashen Fist"),
+    ("woodsman", "Sylvan Warden"),
+    ("elemental", "Stormbinder"),
+    ("thornblade", "Grovekeeper"), ("druid", "Shapeshifter"),
+    # shifter stays as an alias on the druid door (one door, no multimatch).
+    ("evoker", "Arcane Evoker"),
+    ("cosmologist", "Cosmologist"),
+    ("abjurer", "Aegisweaver"),
+    ("paladin", "Paladin"),
+    ("weaver", "Dawnweaver"),
+    ("necromancer", "Ossuary"),
+    ("unraveller", "Inquisitor of Dusk"),
+    ("psychics", "Coven of Mind"),
+    ("acrobat", "Gilded Troupe"),
+    ("lurker", "Nightblade"),
+    ("cartographers", "Cartographers' Guild"),
+    ("traveler", "Travelers' Guild"),
+    ("navigators", "Navigators' Guild"),
+    ("trap_assassin", "Order of the Trap Assassin"),
+    ("heathen", "Heathen"),
+    ("wayfarer", "Wayfarer"),
+]
+
+# Guild Level at which each tree tier first opens.
+TIER_LEVELS = {1: 1, 2: 5, 3: 12, 4: 18}
+
+STYLE_DAMAGE = {
+    "attack": "arcane",
+    "aoe": "fire or elemental",
+    "strike": "physical",
+    "heal": "healing",
+    "ward": "protective ward",
+    "buff": "enhancement",
+    "debuff": "curse",
+    "light": "light",
+    "passive": "none (passive)",
+    "summon": "summoning",
+    "utility": "none (utility)",
+}
+
+
+# ------------------------------------------------------------------ lookups
+def _G():
+    from world import guilds
+    return guilds
+
+
+def _P():
+    from world import prestige
+    return prestige
+
+
+def canonical_guild(name):
+    try:
+        return _G().resolve_guild(name)
+    except Exception:
+        return None
+
+
+def is_freestanding(guild):
+    try:
+        return bool(_G().is_freestanding(guild))
+    except Exception:
+        return False
+
+
+def guild_master_guild(npc):
+    """Canonical guild taught by this NPC, or None if it is not a Guild Master."""
+    if npc is None:
+        return None
+    gname = getattr(npc.db, "guild_master_for", None)
+    if not gname:
+        try:
+            tagged = npc.tags.get("guild_master", category="playground_npc")
+        except Exception:
+            tagged = None
+        if not tagged:
+            return None
+    guild = canonical_guild(gname) if gname else None
+    return guild or gname
+
+
+def ability_kind(key):
+    spec = _G().ALL_ABILITIES.get(key) or {}
+    kind = str(spec.get("kind", "skill")).lower()
+    return "spell" if kind == "spell" else "skill"
+
+
+# Guilds with pinned unlock levels (levels as they were before flurry and
+# whirlwind were added, 29 Dec 2026).
+GUILD_LEVEL_OVERRIDES = {
+    "Travelers' Guild": {
+        "light": 1, "find firewood": 1, "campfire": 1, "forage": 1,
+        "herb gathering": 2, "cook": 3, "trail rations": 4, "track": 5,
+        "camp lore": 6, "forced march": 7, "weather endurance": 8, "haggle": 9,
+    },
+    "Nightblade": {
+        "attack": 1, "dodge": 2, "backstab": 4, "shadowstep": 5,
+        "flurry": 6, "venom coat": 7, "honed eye": 8, "throat strike": 10,
+        "fan of knives": 15,
+    },
+    "Ashen Fist": {
+        "attack": 1, "dodge": 2, "unarmed strike": 3, "focus breath": 4, "tiger claw": 5,
+        "whirlwind": 6, "iron palm": 7, "inner calm": 8, "wyrm palm": 10,
+        "shockwave palm": 15,
+    },
+}
+
+# Primary attack spells unlocked early so every caster and cleric solos well from Lv 1.
+EARLY_ATTACK_UNLOCKS = {
+    "Dawnweaver": {"dawn judgment": 1},
+    "Paladin": {"dawn judgment": 2},
+    "Coven of Mind": {"mind lance": 1},
+    "Aegisweaver": {"disrupt arcana": 1},
+    "Grovekeeper": {"hurl boulder": 1},
+    "Cosmologist": {"starlight bolt": 1},
+    "Inquisitor of Dusk": {"dusk brand": 1},
+}
+
+
+def _distributed_guild_abilities(guild, kind=None):
+    """[(ability, guild_level_required)] spread progressively across Guild Levels 1 to 10.
+
+    Joining a guild at Guild Level 1 grants only 1 to 2 basic starter abilities.
+    Remaining abilities unlock progressively across Guild Levels 2 through 10.
+    """
+    G = _G()
+    guild = G.guild_display_name(guild)
+    data = G.GUILDS.get(guild) or {}
+    raw_skills = [ab for ab in (data.get("skills") or []) if ab != "quick chant"]
+    skills = []
+    for ab in raw_skills:
+        if ab not in skills:
+            skills.append(ab)
+    if not skills:
+        return []
+    if guild == "Adventurer":
+        out = [(ab, 1) for ab in skills]
+        if kind is not None:
+            out = [(ab, lvl) for ab, lvl in out if ability_kind(ab) == kind]
+        return out
+
+    # Pick 1 to 2 starter basics at Guild Level 1.
+    n = len(skills)
+    starters = [skills[0]]
+    if n >= 7:
+        first_kind = ability_kind(skills[0])
+        other = next((ab for ab in skills[1:3] if ability_kind(ab) != first_kind), None)
+        if other:
+            starters.append(other)
+        elif n >= 10:
+            starters.append(skills[1])
+
+    try:
+        from world import guild_kit_expansion as _gke
+        plan = _gke.GUILD_LEVEL_PLANS.get(guild)
+    except Exception:
+        plan = None
+    fixed = plan or GUILD_LEVEL_OVERRIDES.get(guild)
+    if fixed:
+        # Fixed unlock levels, so adding a skill never shifts the others.
+        out = [(ab, int(fixed.get(ab, 1))) for ab in skills]
+        if kind is not None:
+            out = [(ab, lvl) for ab, lvl in out if ability_kind(ab) == kind]
+        out.sort(key=lambda x: (x[1], skills.index(x[0])))
+        return out
+
+    l15_aoe = getattr(G, "GUILD_L15_AOE", {}).get(guild)
+    early_map = EARLY_ATTACK_UNLOCKS.get(guild, {})
+    for ab, req in early_map.items():
+        if ab in skills and req == 1 and ab not in starters:
+            starters.append(ab)
+    rest = [ab for ab in skills if ab not in starters and ab != l15_aoe]
+    r = len(rest)
+    out = [(ab, 1) for ab in starters]
+    for idx, ab in enumerate(rest):
+        if ab in early_map:
+            lvl = int(early_map[ab])
+        elif r == 1:
+            lvl = 2
+        else:
+            lvl = int(round(2 + idx * 8.0 / float(r - 1)))
+        lvl = max(2, min(10, lvl))
+        out.append((ab, lvl))
+    if l15_aoe and l15_aoe in skills:
+        out.append((l15_aoe, 15))
+
+    if kind is not None:
+        out = [(ab, lvl) for ab, lvl in out if ability_kind(ab) == kind]
+    out.sort(key=lambda x: (x[1], skills.index(x[0])))
+    return out
+
+
+def guild_abilities(guild, kind=None):
+    """Guild abilities, with quick chant pinned so existing unlock levels stay put."""
+    out = _distributed_guild_abilities(guild, kind)
+    try:
+        from world import heathen_witch_unraveler as _hwu
+
+        _plan = _hwu.ordered_plan(_G().guild_display_name(guild))
+        if _plan is not None:
+            out = list(_plan)
+            if kind is not None:
+                out = [(ab, lvl) for ab, lvl in out if ability_kind(ab) == kind]
+            return out
+    except Exception:
+        pass
+    try:
+        if _G().guild_display_name(guild) == "Wayfarer":
+            # Wayfarer follows the Islands of Myth listed order (Acrobat, Bard,
+            # Bannerman, Bartender; Cosmologist borrows Navigator and Enchanter).
+            from world import wayfarer as _wf
+            rows = _wf.unlock_table()
+            if kind is not None:
+                rows = [(ab, lvl) for ab, lvl in rows if ability_kind(ab) == kind]
+            return rows
+    except Exception:
+        pass
+    G = _G()
+    name = G.guild_display_name(guild)
+    data = G.GUILDS.get(name) or {}
+    if name in getattr(G, "QUICK_CHANT_GUILDS", ()) and "quick chant" in (data.get("skills") or []):
+        if kind is None or kind == "skill":
+            out = list(out)
+            out.append(("quick chant", G.QUICK_CHANT_LEVEL))
+            out.sort(key=lambda item: item[1])
+    return out
+
+
+def unlock_level(guild, ability):
+    for ab, lvl in guild_abilities(guild):
+        if ab == ability:
+            return lvl
+    return None
+
+
+# ------------------------------------------------------------------ player state
+def main_guilds_of(char):
+    """Return ordered list of main guild trees sworn by char (up to 2 under Two-Tree Mastery)."""
+    P = _P()
+    stored = [_G().guild_display_name(g) for g in list(getattr(char.db, "main_guilds", None) or [])]
+    cur = P.char_class(char)
+    if cur and cur != "Adventurer" and cur not in stored:
+        stored.insert(0, cur)
+    return stored
+
+
+def has_maxed_tree(char, guild):
+    """True when char has mastered the capstone (MAX_GUILD_LEVEL) of `guild`."""
+    return guild_level_of(char, guild) >= max_level_for(guild)
+
+
+def member_of(char, guild):
+    P = _P()
+    if is_freestanding(guild):
+        levels = getattr(char.db, "freestanding_levels", None) or {}
+        if P.freestanding_guild(char) == guild:
+            return True
+        return guild in levels
+    return guild in main_guilds_of(char)
+
+
+def guild_level_of(char, guild):
+    if not member_of(char, guild):
+        return 0
+    if is_freestanding(guild):
+        levels = char.db.freestanding_levels
+        if isinstance(levels, dict) or hasattr(levels, "get"):
+            return max(1, int(levels.get(guild, 1) or 1))
+        return 1
+    mlevels = getattr(char.db, "main_guild_levels", None)
+    if isinstance(mlevels, dict) or hasattr(mlevels, "get"):
+        if guild in mlevels:
+            return max(1, int(mlevels.get(guild, 1) or 1))
+    return max(1, int(char.db.guild_level or 1))
+
+
+def set_guild_level(char, guild, level):
+    lvl = int(level)
+    if is_freestanding(guild):
+        levels = dict(char.db.freestanding_levels or {})
+        levels[guild] = lvl
+        char.db.freestanding_levels = levels
+    else:
+        mlevels = dict(getattr(char.db, "main_guild_levels", None) or {})
+        mlevels[guild] = lvl
+        char.db.main_guild_levels = mlevels
+        char.db.guild_level = lvl
+
+
+def guild_xp_to_next(level):
+    from world.canonical_levels import xp_to_next_guild
+
+    return int(xp_to_next_guild(max(0, int(level or 0))))
+
+
+def guild_advance_cost(next_level):
+    from world.canonical_levels import guild_xp_for_level
+
+    return int(guild_xp_for_level(max(1, int(next_level or 1))))
+
+
+def raw_mastery(char, ability):
+    P = _P()
+    P.ensure(char)
+    if ability in P.legacies(char):
+        if ability == "quick chant":
+            return P.mastery(char, ability)
+        return 100
+    try:
+        return max(0, int(char.db.mastery.get(ability, 0) or 0))
+    except Exception:
+        return 0
+
+
+def set_mastery(char, ability, value):
+    m = dict(char.db.mastery or {})
+    m[ability] = int(value)
+    char.db.mastery = m
+
+
+def racial_cap(char, ability):
+    try:
+        return int(_P().racial_mastery_cap(char, ability))
+    except Exception:
+        return 95
+
+
+def step_xp(pct, char=None, ability=None):
+    """XP for one 5% mastery step. With char, INT learning efficiency adjusts it."""
+    return int(_P().step_cost_5pct(int(pct), ability=ability, char=char))
+
+
+def step_coins(pct):
+    """Coin price (bronze) of raising mastery from pct to pct + 1."""
+    return 2 + int(pct) // 5
+
+
+def purse_bronze(char):
+    # Legacy db.gold also counts, like the shared shop purse.
+    legacy = int(getattr(char.db, "gold", 0) or 0)
+    return (int(char.db.silver or 0) + legacy) * 100 + int(char.db.bronze or 0)
+
+
+def spend_bronze(char, amount):
+    total = purse_bronze(char) - int(amount)
+    total = max(0, total)
+    char.db.silver = total // 100
+    char.db.bronze = total % 100
+    if int(getattr(char.db, "gold", 0) or 0):
+        char.db.gold = 0
+
+
+def guild_training_cost(char, cur, nxt, ability=None):
+    """Training price in hundredths of a gold, matching the classic train command."""
+    P = _P()
+    cur, nxt = int(cur), int(nxt)
+    if nxt <= cur:
+        return 0
+    cost = P.training_gold_cost(cur, nxt, ability=ability, char=char) * 100
+    # Beginners keep the small guild fee for basic training.
+    if int(char.db.level or 1) < 5 and cur < P.GOLD_TRAINING_THRESHOLD:
+        low_end = min(nxt, P.GOLD_TRAINING_THRESHOLD)
+        cost += step_coins(cur) * (low_end - cur)
+    return cost
+
+
+def coins_text(bronze):
+    bronze = int(bronze)
+    whole, part = divmod(bronze, 100)
+    if not part:
+        return "%s gold" % format(whole, ",")
+    return "%s.%02d gold" % (format(whole, ","), part)
+
+
+def learned_set(char, guild):
+    data = char.db.guild_menu_learned
+    if not (isinstance(data, dict) or hasattr(data, "get")):
+        return set()
+    return set(data.get(guild, []) or [])
+
+
+def mark_learned(char, guild, abilities):
+    data = dict(char.db.guild_menu_learned or {})
+    cur = list(data.get(guild, []) or [])
+    for ab in abilities:
+        if ab not in cur:
+            cur.append(ab)
+    data[guild] = cur
+    char.db.guild_menu_learned = data
+
+
+def available_now(char, guild, kind):
+    gl = guild_level_of(char, guild)
+    return [(ab, lvl) for ab, lvl in guild_abilities(guild, kind) if lvl <= gl]
+
+
+def unclaimed(char, guild, kind):
+    known = learned_set(char, guild)
+    # Abilities the character already has mastery in count as learned.
+    return [(ab, lvl) for ab, lvl in available_now(char, guild, kind)
+            if ab not in known and raw_mastery(char, ab) <= 0]
+
+
+def is_trainable(char, guild, ability):
+    if not member_of(char, guild):
+        return False
+    lvl = unlock_level(guild, ability)
+    return lvl is not None and lvl <= guild_level_of(char, guild)
+
+
+def in_guild_halls(char):
+    loc = getattr(char, "location", None)
+    if not loc:
+        return False
+    try:
+        from world import playground as PG
+        if PG.is_in_guild_masters_hall(char):
+            return True
+    except Exception:
+        pass
+    try:
+        if loc.tags.get(category=HALL_TAG_CATEGORY):
+            return True
+    except Exception:
+        pass
+    key = (loc.key or "").strip().lower()
+    return key in ("portal room", "hall of guild masters") or key.endswith("guild hall")
+
+
+# ------------------------------------------------------------------ formatting
+def _short(n):
+    n = int(n)
+    if n >= 1000000:
+        return "%.1fM" % (n / 1000000.0)
+    if n >= 10000:
+        return "%.1fK" % (n / 1000.0)
+    return str(n)
+
+
+def menu_text(guild):
     title = "Welcome to the %s guild Hall." % guild
     rows = [
         ("a)", "Guild description", "b)", "Guild information"),

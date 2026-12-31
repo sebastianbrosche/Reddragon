@@ -247,6 +247,11 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in literacy_commands():
             self.add(cmd)
 
+        # Necromancer branch of Heathen: corpses, minions, lichdom.
+        from commands.necromancer import necromancer_commands
+        for cmd in necromancer_commands():
+            self.add(cmd)
+
 
 class AccountCmdSet(default_cmds.AccountCmdSet):
     key = "DefaultAccount"

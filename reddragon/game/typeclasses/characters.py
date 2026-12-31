@@ -437,6 +437,12 @@ class Character(DefaultCharacter):
             from evennia.utils import logger
 
             logger.log_trace()
+        try:
+            from world import necromancer
+
+            necromancer.follow(self, source_location)
+        except Exception:
+            pass
         # The dog follows after Sisong's greeting, so give the collar now.
         try:
             from world.dog_collar import give_first_collar

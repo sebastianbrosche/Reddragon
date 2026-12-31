@@ -278,6 +278,8 @@ def is_attackable_mob(obj):
             return False
     except Exception:
         pass
+    if getattr(db, "necro_minion", False):
+        return False
     try:
         from world import hell_overhaul
         if hell_overhaul.is_city_guard(obj):
@@ -1876,6 +1878,11 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
                 lines.extend(_rk["lines"])
             if room_out is not None and _rk.get("room_lines"):
                 room_out.extend(_rk["room_lines"])
+            try:
+                from world import necromancer
+                necromancer.after_mob_turn(char, target, _rk)
+            except Exception:
+                pass
             for _victim, _vlines in (_rk.get("per_target_lines") or {}).items():
                 if _victim is not char and _vlines and hasattr(_victim, "msg"):
                     _victim.msg("\n".join(_vlines))
@@ -1918,6 +1925,12 @@ def combat_round(char):
             try:
                 from world import dog_companion
                 dog_companion.combat_assist(char)
+            except Exception:
+                from evennia.utils import logger
+                logger.log_trace()
+            try:
+                from world import necromancer
+                necromancer.combat_assist(char)
             except Exception:
                 from evennia.utils import logger
                 logger.log_trace()
@@ -2085,7 +2098,16 @@ def _combat_round(char):
             victim, skip_swing = _party.physical_aggro_decision(char, mob)
         except Exception:
             victim, skip_swing = char, False
-        if skip_swing:
+        necro_absorbed = False
+        if not skip_swing and victim is char:
+            try:
+                from world import necromancer
+                necro_absorbed = necromancer.absorb_physical(char, mob)
+            except Exception:
+                necro_absorbed = False
+        if necro_absorbed:
+            ml, mh = [], 0
+        elif skip_swing:
             ml, mh = [], 0
         elif victim is not char:
             ml, mh = _monster_attacks(

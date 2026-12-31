@@ -556,6 +556,13 @@ def _scaled(char, amount, key):
                 amount = amount * _pb.blades_damage_mult(char)
             except Exception:
                 pass
+            # Necromancer concentration: active minions lower personal spell power.
+            try:
+                from world import necromancer
+
+                amount = amount * necromancer.spell_power_mult(char)
+            except Exception:
+                pass
             # Loose safety ceiling only, so a fully buffed top spell cannot
             # one-shot a boss. Normal casts stay well under it.
             mult = AOE_SAFETY_CAP_MULT if skind == "aoe" else SINGLE_SAFETY_CAP_MULT

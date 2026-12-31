@@ -267,7 +267,7 @@ def _ensure_player_dict(caller) -> dict:
         "max_ep": max_ep,
         "overcaps": overcaps,
         "guild": str(getattr(caller.db, "char_class", None) or getattr(caller.db, "guild", None) or "adventurer"),
-        "location": getattr(caller.location, "key", "Valenholm Central Square") if caller.location else "Valenholm",
+        "location": getattr(caller.location, "key", "Tidebell Square") if caller.location else "Valenholm",
     }
 
 
@@ -410,7 +410,7 @@ def _has_guild_master_here(caller) -> bool:
         return False
     if loc.tags.has("I_15_26", category="illium_id") or loc.tags.has("i_15_26", category="illium_id"):
         return True
-    if "hall of guild masters" in (loc.key or "").lower() or "central square" in (loc.key or "").lower():
+    if "hall of guild masters" in (loc.key or "").lower() or any(name in (loc.key or "").lower() for name in ("tidebell square", "central square")):
         return True
     for obj in loc.contents:
         if "guild master" in (obj.key or "").lower() or getattr(obj.db, "guild_master", None):
@@ -532,7 +532,7 @@ class CmdCast(Command):
         if slug == "dragon_form":
             if max(skills.get("dragon_form", 0.0), skills.get("shapeshift", 0.0)) <= 0.0:
                 self.caller.msg(
-                    "You have not learned Dragon Form. Train shapeshifting with the Shapeshifter Guild Master in Valenholm Central Square."
+                    "You have not learned Dragon Form. Train shapeshifting with the Shapeshifter Guild Master in Tidebell Square."
                 )
                 return
             self.caller.msg(_apply_shapeshift(self.caller, "dragon"))
@@ -562,7 +562,7 @@ class CmdCast(Command):
             nav_pct = max(skills.get("navigation", 0.0), skills.get("create_navigation_stone", 0.0))
             if nav_pct <= 0.0:
                 self.caller.msg(
-                    "You have not learned how to shape a navigation stone. Train Navigation at the Navigator Guild Master in Valenholm Central Square."
+                    "You have not learned how to shape a navigation stone. Train Navigation at the Navigator Guild Master in Tidebell Square."
                 )
                 return
             glyph = rest.strip() or "circle"
@@ -593,7 +593,7 @@ class CmdCast(Command):
             mastery_pct = float(skills.get("mold_lava", 0.0))
             if mastery_pct <= 0.0:
                 self.caller.msg(
-                    "You have not learned Mold Lava. Seek the Lava Mage Guild Master in Valenholm Central Square."
+                    "You have not learned Mold Lava. Seek the Lava Mage Guild Master in Tidebell Square."
                 )
                 return
             gear_slug = "lava_breastplate"
@@ -638,7 +638,7 @@ class CmdCast(Command):
             )
             if learned_pct <= 0.0:
                 self.caller.msg(
-                    f"You have not mastered {name}. Seek the Necromancer Guild Master in Valenholm Central Square."
+                    f"You have not mastered {name}. Seek the Necromancer Guild Master in Tidebell Square."
                 )
                 return
             fam_key = slug.replace("raise_", "")
@@ -662,7 +662,7 @@ class CmdCast(Command):
             if skills.get(slug, 0.0) <= 0.0:
                 sp_name = WILDCHILD_SPELLS[slug].get("name", name)
                 self.caller.msg(
-                    f"You have not learned '{sp_name}' yet. Train it with a Guild Master in Valenholm Central Square."
+                    f"You have not learned '{sp_name}' yet. Train it with a Guild Master in Tidebell Square."
                 )
                 return
             ev = evaluate_ability(slug, skills)
@@ -852,7 +852,7 @@ class CmdUse(Command):
         if slug in ("shapeshift", "shape_shift"):
             if max(skills.get("shapeshift", 0.0), skills.get("dragon_form", 0.0), skills.get("wild_shape", 0.0)) <= 0.0:
                 self.caller.msg(
-                    "You have not learned how to shapeshift. Train with the Shapeshifter Guild Master in Valenholm Central Square."
+                    "You have not learned how to shapeshift. Train with the Shapeshifter Guild Master in Tidebell Square."
                 )
                 return
             form = rest.strip() or "dragon"
@@ -935,7 +935,7 @@ class CmdUse(Command):
             if trap_pct < 60.0:
                 self.caller.msg(
                     f"Corrupting a trap lodestone demands 60% Trap Lore (yours stands at {trap_pct:.0f}%). "
-                    "Train with the Trap Assassin Guild Master in Valenholm Central Square."
+                    "Train with the Trap Assassin Guild Master in Tidebell Square."
                 )
                 return
             if self.caller.location:
@@ -958,7 +958,7 @@ class CmdUse(Command):
             song_pct = max(skills.get(slug, 0.0), skills.get("music", 0.0), skills.get("bardic_lore", 0.0))
             if song_pct <= 0.0:
                 self.caller.msg(
-                    f"You have not learned '{name}'. Train with the Bard Guild Master in Valenholm Central Square."
+                    f"You have not learned '{name}'. Train with the Bard Guild Master in Tidebell Square."
                 )
                 return
             eval_skills = dict(skills)
@@ -989,7 +989,7 @@ class CmdUse(Command):
         if slug == "corpse_harvest":
             if max(skills.get("corpse_harvest", 0.0), skills.get("necromancy", 0.0)) <= 0.0:
                 self.caller.msg(
-                    "You have not learned Corpse Harvest. Train with the Necromancer Guild Master in Valenholm Central Square."
+                    "You have not learned Corpse Harvest. Train with the Necromancer Guild Master in Tidebell Square."
                 )
                 return
             rituals = ", ".join(SNOOP_NECROMANCER_SPEC["flesh_molding_rituals"].keys())
@@ -1004,7 +1004,7 @@ class CmdUse(Command):
             if skills.get(slug, 0.0) <= 0.0:
                 sk_name = WILDCHILD_SKILLS[slug].get("name", name)
                 self.caller.msg(
-                    f"You have not trained '{sk_name}' yet. Seek a Guild Master in Valenholm Central Square."
+                    f"You have not trained '{sk_name}' yet. Seek a Guild Master in Tidebell Square."
                 )
                 return
             ev = evaluate_ability(slug, skills)
@@ -1635,7 +1635,7 @@ class CmdFerry(Command):
 
 class CmdPlaza(Command):
     """
-    See the Guild Masters stationed around Valenholm Central Square.
+    See the Guild Masters stationed around Tidebell Square.
 
     Usage:
       plaza [guild]
@@ -1654,15 +1654,15 @@ class CmdPlaza(Command):
             if slug and slug in CENTRAL_SQUARE_GUILD_MASTERS:
                 m = CENTRAL_SQUARE_GUILD_MASTERS[slug]
                 self.caller.msg(
-                    f"{m['master_name']} of the {m['guild_name']} holds court in Valenholm Central Square.\n"
+                    f"{m['master_name']} of the {m['guild_name']} holds court in Tidebell Square.\n"
                     f"  Teaches: {', '.join(m.get('trains', [])) or 'general lore'}\n"
                     f"  Services: {', '.join(m.get('services', [])) or 'none'}"
                 )
                 return
-        lines = [f"Guild Masters gathered at Valenholm Central Square ({len(masters)} orders):"]
+        lines = [f"Guild Masters gathered at Tidebell Square ({len(masters)} orders):"]
         for m in masters:
             lines.append(f"  {m['guild']:18s} : {m['master_name']} ({m['guild_name']})")
-        lines.append("Stand in Central Square and type: train <guild> <skill> [points]")
+        lines.append("Stand in Tidebell Square and type: train <guild> <skill> [points]")
         self.caller.msg("\n".join(lines))
 
 
@@ -1698,7 +1698,7 @@ class CmdTrain(Command):
             cmd.func()
             return
 
-        # 2. If first token is not a Central Square guild master, try classic prestige training
+        # 2. If first token is not a Tidebell Square guild master, try classic prestige training
         try:
             gm_slug = resolve_guild_master(parts[0])
         except KeyError:
@@ -1714,7 +1714,7 @@ class CmdTrain(Command):
 
         if not _has_guild_master_here(self.caller):
             self.caller.msg(
-                "No Guild Master stands here to instruct you. Return to Valenholm Central Square to train."
+                "No Guild Master stands here to instruct you. Return to Tidebell Square to train."
             )
             return
 

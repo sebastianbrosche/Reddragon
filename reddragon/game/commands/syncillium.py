@@ -10,14 +10,14 @@ class CmdSyncIllium(Command):
     Build or update Valenholm without disconnecting players.
 
     Usage:
-      @syncillium
+      @syncvalenholm
 
     Creates or updates the city streets, landmarks, link to the
     Adventurers' Guild, decorations and guards. Safe to run repeatedly.
     """
 
-    key = "@syncillium"
-    aliases = ["syncillium"]
+    key = "@syncvalenholm"
+    aliases = ["syncvalenholm", "@syncillium", "syncillium"]
     locks = "cmd:perm(Builder)"
     help_category = "Building"
 

@@ -58,7 +58,7 @@ A gaunt apostate wrapped in scorched vestments and rattling prayer beads. His ch
 - **Vulnerabilities:** frost, pierce
 - **Resistances:** fire, holy
 - **Immunities:** charm
-- **Lair access:** Reached through a sliding reliquary behind the ruined altar south of Illium, past two zealot wardens.
+- **Lair access:** Reached through a sliding reliquary behind the ruined altar south of Valenholm, past two zealot wardens.
 - **Boss mechanics:**
   - **Censer Nova** (WoW (Scarlet Monastery), trigger: `every_4_rounds`): Brother Cinder swings his brass censer in a blinding circle of sparks. Counterplay: Abjurer maintains party AoE ward before the fourth round.
   - **Penance Seal** (Dark Souls (Deacons of the Deep), trigger: `phase_70`): A ring of soot-stained acolytes chants to mend the abbot's wounds. Counterplay: Interrupt or slay the chanting acolyte carrying the red lantern.
@@ -243,7 +243,7 @@ A lithe killer draped in soundless black silk whose twin stilettos never glint t
 - **Vulnerabilities:** holy, arcane
 - **Resistances:** shadow, poison, pierce
 - **Immunities:** blind, snare
-- **Lair access:** Through a hidden trapdoor under the Illium wine cellar, behind three trapped corridors and silent blade-dancers.
+- **Lair access:** Through a hidden trapdoor under the Valenholm wine cellar, behind three trapped corridors and silent blade-dancers.
 - **Boss mechanics:**
   - **Shadowstep Ambush** (WoW (Shade of Aran / VanCleef), trigger: `every_3_rounds`): Nyx flickers out of sight and materializes behind a caster. Counterplay: Tank immediately snaps aggro back; Abjurer wards the backline.
   - **Smoke Bomb** (Dark Souls (Abyss Watchers), trigger: `phase_70`): Black alchemical smoke blinds melee swings for two rounds. Counterplay: Casters use AoE spells until the smoke clears.

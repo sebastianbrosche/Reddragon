@@ -82,7 +82,7 @@ class CmdWorship(Command):
 class CmdPray(Command):
     """
     Pray to your patron deity to raise Devotion and receive a small grace.
-    Praying inside the Cathedral of Valenholm or Pavilion of Gods grants double favour.
+    Praying inside the Cathedral of Valenholm or Ninefold Hearth grants double favour.
 
     Usage:
       pray

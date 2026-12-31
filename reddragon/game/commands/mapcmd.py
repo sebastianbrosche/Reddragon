@@ -83,7 +83,7 @@ class CmdMap(Command):
         if room.tags.has("adv_guild_entrance", category="iom_id"):
             note = "You are inside the Adventurers' Guild."
         elif kind == "fountain":
-            note = "You are inside the Heart of Valenholm, the fountain of Central Square."
+            note = "You are inside the Heart of Valenholm, the fountain of Tidebell Square."
         elif kind == "landmark":
             note = "You are inside %s." % room.key
         out.append("")

@@ -138,7 +138,7 @@ class CmdBirthday(Command):
 
 class CmdCollect(Command):
     """
-    Collect birthday presents from the Postmaster in Illium City Bank.
+    Collect birthday presents from the Postmaster in Valenholm City Bank.
 
     Usage:
       collect

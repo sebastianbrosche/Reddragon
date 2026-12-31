@@ -1,10 +1,10 @@
 {
- "area": "Illium City",
+ "area": "Valenholm",
  "map_zone": "illium",
  "rooms": {
   "I_12_36": {
-   "title": "East Cloud Lane",
-   "description": "A narrow lane branches east off Cloud Road, where traders' wagons creak past on their way to the markets. The lane continues south toward the auction rooms.",
+   "title": "Gullwind Lane",
+   "description": "A narrow lane branches east off Longship Row, where traders' wagons creak past on their way to the markets. The lane continues south toward the auction rooms.",
    "exits": {
     "west": "S_12_31",
     "south": "S_11_36"
@@ -22,17 +22,17 @@
     "A child runs past.",
     "The sign creaks in the wind.",
     "A light flickers, shines, and fades out in one of the towers windows.",
-    "Several young lads push past in a cheerful display, heading for Central Square.",
+    "Several young lads push past in a cheerful display, heading for Tidebell Square.",
     "A Valenholm City Guard looks around watchfully.",
     "A wisp floats by and twinkles as it passes.",
     "One of the trees on the side of the street seems to shift its position!",
-    "A Lorling creaks and groans as it moves slightly to the right of where it was.",
+    "A saltpine creaks and groans as it moves slightly to the right of where it was.",
     "Several large wisps buzz your head in play."
    ]
   },
   "I_13_30": {
-   "title": "West Market Street",
-   "description": "West Market Street runs west from Central Square between the Apothecary and the Jeweler. Bundles of dried herbs hang from the eaves.",
+   "title": "Juniper Walk",
+   "description": "Juniper Walk runs west from Tidebell Square between the Apothecary and the Jeweler. Bundles of dried herbs hang from the eaves.",
    "exits": {
     "east": "I_15_26",
     "west": "landmark_ap",
@@ -52,17 +52,17 @@
     "A child runs past.",
     "The sign creaks in the wind.",
     "A light flickers, shines, and fades out in one of the towers windows.",
-    "Several young lads push past in a cheerful display, heading for Central Square.",
+    "Several young lads push past in a cheerful display, heading for Tidebell Square.",
     "A Valenholm City Guard looks around watchfully.",
     "A wisp floats by and twinkles as it passes.",
     "One of the trees on the side of the street seems to shift its position!",
-    "A Lorling creaks and groans as it moves slightly to the right of where it was.",
+    "A saltpine creaks and groans as it moves slightly to the right of where it was.",
     "Several large wisps buzz your head in play."
    ]
   },
   "I_2_26": {
-   "title": "Harbor Gate",
-   "description": "The north gate of Valenholm opens onto the harbor road. Gulls wheel overhead and the air tastes of salt. The Pavilion of Gods stands to the west, and the Mage Guild rises to the southwest.",
+   "title": "Keelward Gate",
+   "description": "The north gate of Valenholm opens onto the harbor road. Gulls wheel overhead and the air tastes of salt. The Ninefold Hearth stands to the west, and the Mage Guild rises to the southwest.",
    "exits": {
     "south": "S_11_30",
     "east": "S_2_37",
@@ -82,20 +82,20 @@
     "A child runs past.",
     "The sign creaks in the wind.",
     "A light flickers, shines, and fades out in one of the towers windows.",
-    "Several young lads push past in a cheerful display, heading for Central Square.",
+    "Several young lads push past in a cheerful display, heading for Tidebell Square.",
     "A Valenholm City Guard looks around watchfully.",
     "A wisp floats by and twinkles as it passes.",
     "One of the trees on the side of the street seems to shift its position!",
-    "A Lorling creaks and groans as it moves slightly to the right of where it was.",
+    "A saltpine creaks and groans as it moves slightly to the right of where it was.",
     "Several large wisps buzz your head in play.",
     "The river bubbles and rushes its way past.",
-    "The Gossamer River murmurs against its banks to the north.",
+    "The Selvar River murmurs against its banks to the north.",
     "A cool breath of river air drifts across the road."
    ]
   },
   "I_12_30": {
-   "title": "West Cloud Lane",
-   "description": "A quiet lane branches west off Cloud Road, lined with shuttered workshops and stacked crates. South, the lane leads down toward the smithies and the South Gate.",
+   "title": "Ropewalk Lane",
+   "description": "A quiet lane branches west off Longship Row, lined with shuttered workshops and stacked crates. South, the lane leads down toward the smithies and the Wolfpine Gate.",
    "exits": {
     "east": "S_12_31",
     "south": "S_12_27"
@@ -113,17 +113,17 @@
     "A child runs past.",
     "The sign creaks in the wind.",
     "A light flickers, shines, and fades out in one of the towers windows.",
-    "Several young lads push past in a cheerful display, heading for Central Square.",
+    "Several young lads push past in a cheerful display, heading for Tidebell Square.",
     "A Valenholm City Guard looks around watchfully.",
     "A wisp floats by and twinkles as it passes.",
     "One of the trees on the side of the street seems to shift its position!",
-    "A Lorling creaks and groans as it moves slightly to the right of where it was.",
+    "A saltpine creaks and groans as it moves slightly to the right of where it was.",
     "Several large wisps buzz your head in play."
    ]
   },
   "I_15_26": {
-   "title": "Central Square",
-   "description": "The heart of Illium, Central Square, thrums with the quiet vitality of an ancient capital woven into an enchanted grove. Lorling trees ring the plaza on every side, their whispering crowns lending the air a hush more suited to a lost woodland than a bustling city. At the exact centre stands Illium's Heart, a fountain raised by the gods of the realm as a monument to the waters that nourish it. Pools drawn from the Gossamer River glimmer among the roots, home to shy water beings and hopeful wish makers, while two shimmering curtains of falling water veil the hidden haven within the fountain.",
+   "title": "Tidebell Square",
+   "description": "Tidebell Square, the heart of Valenholm on the island of Aethelgard, thrums with the quiet vitality of an ancient capital woven into an enchanted grove. Saltpine trees ring the plaza on every side, their whispering crowns lending the air a hush more suited to a lost woodland than a bustling city. At the exact centre stands Valenholm's Heart, a fountain raised by the gods of the realm as a monument to the waters that nourish it. Pools drawn from the Selvar River glimmer among the roots, home to shy water beings and hopeful wish makers, while two shimmering curtains of falling water veil the hidden haven within the fountain.",
    "exits": {
     "north": "S_11_30",
     "west": "I_13_30",
@@ -145,16 +145,16 @@
     "A child runs past.",
     "The sign creaks in the wind.",
     "A light flickers, shines, and fades out in one of the towers windows.",
-    "Several young lads push past in a cheerful display, heading for Central Square.",
+    "Several young lads push past in a cheerful display, heading for Tidebell Square.",
     "A Valenholm City Guard looks around watchfully.",
     "A wisp floats by and twinkles as it passes.",
     "One of the trees on the side of the street seems to shift its position!",
-    "A Lorling creaks and groans as it moves slightly to the right of where it was.",
+    "A saltpine creaks and groans as it moves slightly to the right of where it was.",
     "Several large wisps buzz your head in play."
    ]
   },
   "I_28_26": {
-   "title": "South Gate",
+   "title": "Wolfpine Gate",
    "description": "The south gate of Valenholm stands open to the road beyond the walls. Guards lean on their spears and watch the traffic come and go.",
    "exits": {
     "north": "S_12_27",
@@ -173,17 +173,17 @@
     "A child runs past.",
     "The sign creaks in the wind.",
     "A light flickers, shines, and fades out in one of the towers windows.",
-    "Several young lads push past in a cheerful display, heading for Central Square.",
+    "Several young lads push past in a cheerful display, heading for Tidebell Square.",
     "A Valenholm City Guard looks around watchfully.",
     "A wisp floats by and twinkles as it passes.",
     "One of the trees on the side of the street seems to shift its position!",
-    "A Lorling creaks and groans as it moves slightly to the right of where it was.",
+    "A saltpine creaks and groans as it moves slightly to the right of where it was.",
     "Several large wisps buzz your head in play."
    ]
   },
   "S_2_37": {
-   "title": "Fishmongers' Street",
-   "description": "Fishmongers' Street runs along the northern wall, loud with traders crying the morning catch. The road north leads down to Fishmongers' Landing.",
+   "title": "Herring Row",
+   "description": "Herring Row runs along the northern wall, loud with traders crying the morning catch. The road north leads down to Herring Landing.",
    "exits": {
     "west": "I_2_26",
     "southeast": "landmark_mh",
@@ -202,20 +202,20 @@
     "A child runs past.",
     "The sign creaks in the wind.",
     "A light flickers, shines, and fades out in one of the towers windows.",
-    "Several young lads push past in a cheerful display, heading for Central Square.",
+    "Several young lads push past in a cheerful display, heading for Tidebell Square.",
     "A Valenholm City Guard looks around watchfully.",
     "A wisp floats by and twinkles as it passes.",
     "One of the trees on the side of the street seems to shift its position!",
-    "A Lorling creaks and groans as it moves slightly to the right of where it was.",
+    "A saltpine creaks and groans as it moves slightly to the right of where it was.",
     "Several large wisps buzz your head in play.",
     "The river bubbles and rushes its way past.",
-    "The Gossamer River murmurs against its banks to the north.",
+    "The Selvar River murmurs against its banks to the north.",
     "A cool breath of river air drifts across the road."
    ]
   },
   "S_11_30": {
-   "title": "North Market Street",
-   "description": "North Market Street climbs gently from Central Square toward the harbor. Shop awnings shade the cobbles, and the smell of fresh bread drifts from the General Store to the west.",
+   "title": "Ambermarket Rise",
+   "description": "Ambermarket Rise climbs gently from Tidebell Square toward the harbor. Shop awnings shade the cobbles, and the smell of fresh bread drifts from the General Store to the west.",
    "exits": {
     "north": "I_2_26",
     "south": "I_15_26",
@@ -236,16 +236,16 @@
     "A child runs past.",
     "The sign creaks in the wind.",
     "A light flickers, shines, and fades out in one of the towers windows.",
-    "Several young lads push past in a cheerful display, heading for Central Square.",
+    "Several young lads push past in a cheerful display, heading for Tidebell Square.",
     "A Valenholm City Guard looks around watchfully.",
     "A wisp floats by and twinkles as it passes.",
     "One of the trees on the side of the street seems to shift its position!",
-    "A Lorling creaks and groans as it moves slightly to the right of where it was.",
+    "A saltpine creaks and groans as it moves slightly to the right of where it was.",
     "Several large wisps buzz your head in play."
    ]
   },
   "S_11_36": {
-   "title": "East Lane",
+   "title": "Oarwright Alley",
    "description": "A lane in the southeast quarter, where the Equipment Trader and the Auction House do their business.",
    "exits": {
     "north": "I_12_36",
@@ -267,17 +267,17 @@
     "A child runs past.",
     "The sign creaks in the wind.",
     "A light flickers, shines, and fades out in one of the towers windows.",
-    "Several young lads push past in a cheerful display, heading for Central Square.",
+    "Several young lads push past in a cheerful display, heading for Tidebell Square.",
     "A Valenholm City Guard looks around watchfully.",
     "A wisp floats by and twinkles as it passes.",
     "One of the trees on the side of the street seems to shift its position!",
-    "A Lorling creaks and groans as it moves slightly to the right of where it was.",
+    "A saltpine creaks and groans as it moves slightly to the right of where it was.",
     "Several large wisps buzz your head in play."
    ]
   },
   "S_12_27": {
-   "title": "South Market Street",
-   "description": "South Market Street runs through the southern quarter, past the Blacksmith's forge and the South Gate. Hammer blows ring out through the smoke.",
+   "title": "Anvilsmoke Street",
+   "description": "Anvilsmoke Street runs through the southern quarter, past the Blacksmith's forge and the Wolfpine Gate. Hammer blows ring out through the smoke.",
    "exits": {
     "north": "I_12_30",
     "west": "landmark_blk",
@@ -297,17 +297,17 @@
     "A child runs past.",
     "The sign creaks in the wind.",
     "A light flickers, shines, and fades out in one of the towers windows.",
-    "Several young lads push past in a cheerful display, heading for Central Square.",
+    "Several young lads push past in a cheerful display, heading for Tidebell Square.",
     "A Valenholm City Guard looks around watchfully.",
     "A wisp floats by and twinkles as it passes.",
     "One of the trees on the side of the street seems to shift its position!",
-    "A Lorling creaks and groans as it moves slightly to the right of where it was.",
+    "A saltpine creaks and groans as it moves slightly to the right of where it was.",
     "Several large wisps buzz your head in play."
    ]
   },
   "S_12_31": {
-   "title": "Cloud Road",
-   "description": "Cloud Road runs through the heart of Valenholm. The domed Adventurers' Guild rises just to the south, its doors open to all who seek knowledge, fellowship and fortune. A grand memorial stands nearby, its carved figures keeping solemn watch over the steady stream of adventurers. North, the Weaponsmith's forge glows beside the road to Central Square, and the Armorer's shop stands to the northwest.",
+   "title": "Longship Row",
+   "description": "Longship Row runs through the heart of Valenholm. The domed Adventurers' Guild rises just to the south, its doors open to all who seek knowledge, fellowship and fortune. A grand memorial stands nearby, its carved figures keeping solemn watch over the steady stream of adventurers. North, the Weaponsmith's forge glows beside the road to Tidebell Square, and the Armorer's shop stands to the northwest.",
    "exits": {
     "north": "landmark_wea",
     "west": "I_12_30",
@@ -326,17 +326,17 @@
     "A child runs past.",
     "The sign creaks in the wind.",
     "A light flickers, shines, and fades out in one of the towers windows.",
-    "Several young lads push past in a cheerful display, heading for Central Square.",
+    "Several young lads push past in a cheerful display, heading for Tidebell Square.",
     "A Valenholm City Guard looks around watchfully.",
     "A wisp floats by and twinkles as it passes.",
     "One of the trees on the side of the street seems to shift its position!",
-    "A Lorling creaks and groans as it moves slightly to the right of where it was.",
+    "A saltpine creaks and groans as it moves slightly to the right of where it was.",
     "Several large wisps buzz your head in play."
    ]
   },
   "S_13_36": {
-   "title": "East Market Street",
-   "description": "East Market Street runs east from Central Square toward the Cathedral. Bells ring the hour from its tall tower.",
+   "title": "Bellkeepers' Walk",
+   "description": "Bellkeepers' Walk runs east from Tidebell Square toward the Cathedral. Bells ring the hour from its tall tower.",
    "exits": {
     "north": "landmark_fd",
     "west": "I_15_26",
@@ -357,17 +357,17 @@
     "A child runs past.",
     "The sign creaks in the wind.",
     "A light flickers, shines, and fades out in one of the towers windows.",
-    "Several young lads push past in a cheerful display, heading for Central Square.",
+    "Several young lads push past in a cheerful display, heading for Tidebell Square.",
     "A Valenholm City Guard looks around watchfully.",
     "A wisp floats by and twinkles as it passes.",
     "One of the trees on the side of the street seems to shift its position!",
-    "A Lorling creaks and groans as it moves slightly to the right of where it was.",
+    "A saltpine creaks and groans as it moves slightly to the right of where it was.",
     "Several large wisps buzz your head in play."
    ]
   },
   "heart_of_illium": {
-   "title": "Heart of Illium",
-   "description": "You stand within the Fountain of Illium, in the very heart of the city, where the world outside seems hushed and far away. White marble underfoot lies beneath a shallow sheet of water, yet the stone is sure and never slippery. Water cascades down walls of gold veined with silver and splashes into a narrow channel at their base. On either side, windows formed from flowing water shimmer like glass, and through them the square beyond glimmers with passing figures and wandering lights. Where the golden wall meets the channel, the falling water gathers into shimmering letters that read: \"The waters have shown you their secret. Now follow the scent of roasting meat and woodsmoke to the great hearth of the Fiery Flagon, the tavern east of the Cathedral.\"",
+   "title": "Heart of Valenholm",
+   "description": "You stand within the Fountain of Valenholm, in the very heart of the city, where the world outside seems hushed and far away. White marble underfoot lies beneath a shallow sheet of water, yet the stone is sure and never slippery. Water cascades down walls of gold veined with silver and splashes into a narrow channel at their base. On either side, windows formed from flowing water shimmer like glass, and through them the square beyond glimmers with passing figures and wandering lights. Where the golden wall meets the channel, the falling water gathers into shimmering letters that read: \"The waters have shown you their secret. Now follow the scent of roasting meat and woodsmoke to the great hearth of the Drowned Dragon, the tavern east of the Cathedral.\"",
    "exits": {
     "out": "I_15_26"
    },
@@ -379,7 +379,7 @@
    "ambient": []
   },
   "landmark_wea": {
-   "title": "Illium Weaponsmith",
+   "title": "Valenholm Weaponsmith",
    "description": "The Weaponsmith's shop is a proud armoury of blades, hafts and polished steel displayed against dark wooden walls. Swords of every length rest on velvet lined racks, while spears, axes and bows hang above them in careful order. A grindstone stands near the door, and the faint rasp of whetted edges can be heard from the workshop beyond. The smith greets each customer with a nod, ready to match warrior and weapon with practised judgement.",
    "exits": {
     "north": "I_15_26",
@@ -394,7 +394,7 @@
    "ambient": []
   },
   "landmark_p": {
-   "title": "Illium Pawnshop",
+   "title": "Valenholm Pawnshop",
    "description": "The Pawnshop is a cramped and shadowy den piled high with goods left by those in need of coin. Shelves sag under clocks, daggers, cloaks, goblets and oddments whose owners never returned to redeem them. Dust motes drift through narrow shafts of light from a single grimy window. Behind a caged counter, the pawnbroker appraises each item with a practised eye and a jeweller's lens.",
    "exits": {
     "north": "S_2_37"
@@ -408,8 +408,8 @@
    "ambient": []
   },
   "landmark_pv": {
-   "title": "Pavilion of Gods",
-   "description": "The Pavilion of Gods is an open temple of white columns and airy arches, dedicated to the many deities honoured in the realm. Statues of divine figures stand in alcoves around a central altar strewn with offerings of flowers, fruit and coins. Sunlight falls through the open roof onto a mosaic floor depicting the heavens, and doves nest in the carved capitals. Pilgrims kneel in quiet devotion, and the breeze carries whispered prayers through the colonnade.",
+   "title": "Ninefold Hearth",
+   "description": "The Ninefold Hearth is an open temple of white columns and airy arches, dedicated to the many deities honoured in the realm. Statues of divine figures stand in alcoves around a central altar strewn with offerings of flowers, fruit and coins. Sunlight falls through the open roof onto a mosaic floor depicting the heavens, and doves nest in the carved capitals. Pilgrims kneel in quiet devotion, and the breeze carries whispered prayers through the colonnade.",
    "exits": {
     "east": "I_2_26"
    },
@@ -422,7 +422,7 @@
    "ambient": []
   },
   "landmark_mh": {
-   "title": "Illium Music Hall",
+   "title": "Valenholm Music Hall",
    "description": "The Music Hall is an elegant auditorium shaped to carry every note to the farthest seat. A curved stage of polished maple faces rows of velvet chairs, and balconies trimmed with gilt overlook the performers below. Instruments rest on stands awaiting the evening concert, and the faint resonance of a harp being tuned lingers in the air. Painted muses gaze down from the ceiling, frozen mid dance among garlands of carved flowers.",
    "exits": {
     "northwest": "S_2_37"
@@ -436,7 +436,7 @@
    "ambient": []
   },
   "landmark_ar": {
-   "title": "Illium Armorer",
+   "title": "Valenholm Armorer",
    "description": "The Armorer's workshop gleams with finished plate, mail and leather harness hung in orderly ranks along the walls. A forge at the back breathes a dull red heat, and the ring of hammer on steel sounds from the adjoining yard at steady intervals. Breastplates polished to a mirror finish catch the light from high windows, while racks of greaves and gauntlets wait for warriors seeking protection. The smell of oil, smoke and tanned hide fills the sturdy stone chamber.",
    "exits": {},
    "map_pos": [
@@ -448,8 +448,8 @@
    "ambient": []
   },
   "landmark_vt": {
-   "title": "Veldren's Tower",
-   "description": "Veldren's Tower is a slender spire of pale stone whose spiral stair climbs past narrow windows toward chambers of study and mystery. Tapestries depicting stars, rivers and forgotten kings drape the curved walls, and brass lamps cast a soft glow on worn steps. The air is cool and still, carrying the faint scent of old parchment and candle smoke. From the upper windows, the rooftops and tree lined streets of Illium spread out like a living map.",
+   "title": "Skarvold Spire",
+   "description": "Skarvold Spire is a slender spire of pale stone whose spiral stair climbs past narrow windows toward chambers of study and mystery. Tapestries depicting stars, rivers and forgotten kings drape the curved walls, and brass lamps cast a soft glow on worn steps. The air is cool and still, carrying the faint scent of old parchment and candle smoke. From the upper windows, the rooftops and tree lined streets of Valenholm spread out like a living map.",
    "exits": {
     "east": "S_11_30"
    },
@@ -476,7 +476,7 @@
    "ambient": []
   },
   "landmark_gen": {
-   "title": "Illium General Store",
+   "title": "Valenholm General Store",
    "description": "The General Store is a cluttered emporium where almost anything a traveller might need can be found among the crowded shelves. Rope, lanterns, blankets, pots, flint and waterskins share space with bolts of cloth and sacks of grain. The shopkeeper knows every item by heart and can locate the smallest needle in moments. A bell above the door tinkles whenever someone enters, and the smell of hemp, wax and dried goods pervades the room.",
    "exits": {
     "northeast": "S_11_30"
@@ -490,7 +490,7 @@
    "ambient": []
   },
   "landmark_ap": {
-   "title": "Illium Apothecary",
+   "title": "Valenholm Apothecary",
    "description": "The Apothecary is a narrow, fragrant shop lined from floor to rafters with glass jars, clay crocks and bundles of drying herbs. Mortars stained green with crushed leaves sit beside copper scales, and a slow blue flame simmers under a kettle of steeping roots. The air is thick with mint, resin and bitter bark, a mingled perfume that clings to every shelf. Shelves of stoppered vials glimmer like captured jewels whenever a customer opens the door.",
    "exits": {
     "east": "I_13_30"
@@ -504,7 +504,7 @@
    "ambient": []
   },
   "landmark_fd": {
-   "title": "Illium Food Shop",
+   "title": "Valenholm Food Shop",
    "description": "The Food Shop is a cheerful market stall grown into a proper store, heaped with bread, cheese, fruit and smoked meats. Wicker baskets overflow with apples, plums and golden pears, while wheels of cheese rest on scrubbed boards beside loaves still warm from the oven. The mingled aromas of baking, spice and ripe fruit make every visitor hungry within moments. Shopkeepers wrap purchases in paper and string, chatting amiably with the steady stream of customers.",
    "exits": {
     "south": "S_13_36"
@@ -518,8 +518,8 @@
    "ambient": []
   },
   "landmark_bk": {
-   "title": "Illium City Bank",
-   "description": "The Illium City Bank is a solemn hall of pale marble and dark iron, built to guard the wealth of merchants, adventurers and noble houses alike. Tall columns rise to a coffered ceiling, and barred counters of bronze separate the tellers from the queue of patient patrons. Ledgers bound in oxhide rest on lecterns, and the faint chime of counted coins echoes through the cool, echoing space. Heavy doors and watchful clerks lend the place an air of unshakable security.",
+   "title": "Valenholm City Bank",
+   "description": "The Valenholm City Bank is a solemn hall of pale marble and dark iron, built to guard the wealth of merchants, adventurers and noble houses alike. Tall columns rise to a coffered ceiling, and barred counters of bronze separate the tellers from the queue of patient patrons. Ledgers bound in oxhide rest on lecterns, and the faint chime of counted coins echoes through the cool, echoing space. Heavy doors and watchful clerks lend the place an air of unshakable security.",
    "exits": {
     "west": "S_11_30"
    },
@@ -532,8 +532,8 @@
    "ambient": []
   },
   "landmark_rs": {
-   "title": "Illium Jeweler",
-   "description": "The Illium Jeweler is a bright workshop and boutique in one. Glass cases hold rings, necklaces and amulets on black velvet, and a shallow tray of small carved charms sits beside the counter. At the back, a jeweler's bench holds tiny files, a setting punch and a dish of loose gems. Daphne the Master Jeweler works there with a lens screwed into one eye, and does not look up until you speak.",
+   "title": "Valenholm Jeweler",
+   "description": "The Valenholm Jeweler is a bright workshop and boutique in one. Glass cases hold rings, necklaces and amulets on black velvet, and a shallow tray of small carved charms sits beside the counter. At the back, a jeweler's bench holds tiny files, a setting punch and a dish of loose gems. Daphne the Master Jeweler works there with a lens screwed into one eye, and does not look up until you speak.",
    "exits": {
     "northeast": "I_13_30"
    },
@@ -546,8 +546,8 @@
    "ambient": []
   },
   "landmark_ca": {
-   "title": "Cathedral of Illium",
-   "description": "The Cathedral of Illium rises in serene grandeur, its nave flanked by slender columns that soar toward a vault ribbed like the boughs of ancient trees. Stained glass windows pour jewelled light across the flagstones, painting the worshippers in crimson, gold and violet. Candles flicker before quiet altars, and the hush is broken only by murmured prayers and the distant toll of a bell. Incense drifts in pale ribbons through the sacred air, lending the sanctuary a timeless calm. Beside the altar nearest the eastern windows, a votive candle burns with a steady sapphire flame, and a pilgrim has pressed a single line into its cooling wax: \"Those who seek further, wade into the Heart of Illium, where the fountain of Central Square hides its haven behind curtains of falling water.\"",
+   "title": "Cathedral of Valenholm",
+   "description": "The Cathedral of Valenholm rises in serene grandeur, its nave flanked by slender columns that soar toward a vault ribbed like the boughs of ancient trees. Stained glass windows pour jewelled light across the flagstones, painting the worshippers in crimson, gold and violet. Candles flicker before quiet altars, and the hush is broken only by murmured prayers and the distant toll of a bell. Incense drifts in pale ribbons through the sacred air, lending the sanctuary a timeless calm. Beside the altar nearest the eastern windows, a votive candle burns with a steady sapphire flame, and a pilgrim has pressed a single line into its cooling wax: \"Those who seek further, wade into the Heart of Valenholm, where the fountain of Tidebell Square hides its haven behind curtains of falling water.\"",
    "exits": {
     "west": "S_13_36"
    },
@@ -560,8 +560,8 @@
    "ambient": []
   },
   "landmark_ff": {
-   "title": "The Fiery Flagon",
-   "description": "The Fiery Flagon is a boisterous tavern lit by a great hearth whose flames leap and crackle behind an iron grate. Tankards hang from hooks above the bar, and the scent of roasting meat and strong ale fills the smoky room. Adventurers crowd the benches, boasting of battles won and treasures found, while serving folk weave deftly between the tables. The walls are hung with dented shields and faded maps, trophies of patrons who never returned to claim them. Above the roaring hearth hangs a smoke darkened plaque bearing the domed crest of the Adventurers' Guild, and beneath it a carved inscription reads: \"Your wanderings are done. Carry what you have learned back to Maren Vale, Keeper of the Guild Hearth, who waits in the Adventurers' Guild Entrance.\"",
+   "title": "The Drowned Dragon",
+   "description": "The Drowned Dragon is a boisterous tavern lit by a great hearth whose flames leap and crackle behind an iron grate. Tankards hang from hooks above the bar, and the scent of roasting meat and strong ale fills the smoky room. Adventurers crowd the benches, boasting of battles won and treasures found, while serving folk weave deftly between the tables. The walls are hung with dented shields and faded maps, trophies of patrons who never returned to claim them. Above the roaring hearth hangs a smoke darkened plaque bearing the domed crest of the Adventurers' Guild, and beneath it a carved inscription reads: \"Your wanderings are done. Carry what you have learned back to Maren Vale, Keeper of the Guild Hearth, who waits in the Adventurers' Guild Entrance.\"",
    "exits": {
     "north": "S_13_36"
    },
@@ -574,7 +574,7 @@
    "ambient": []
   },
   "landmark_toy": {
-   "title": "Illium Wand Shop",
+   "title": "Valenholm Wand Shop",
    "description": "Tall racks of slender wands line the walls of this narrow shop, each one resting on a velvet peg beneath a small brass label. Glass cases hold wands of ash, birch and blackthorn, and a faint crackle of stored magic hangs in the air. Behind the counter the wand seller polishes a wand that clearly does not need polishing.",
    "exits": {
     "north": "I_13_30"
@@ -588,8 +588,8 @@
    "ambient": []
   },
   "landmark_rm": {
-   "title": "Race Museum",
-   "description": "The Race Museum is a grand gallery celebrating the many peoples who dwell across the realm. Lifelike figures dressed in traditional garb stand in alcoves, surrounded by tools, weapons and artefacts of their homelands. Painted murals depict distant forests, mountains, deserts and seas where each race first flourished. Visitors wander slowly from exhibit to exhibit, reading plaques and marvelling at the diversity of the world beyond Illium.",
+   "title": "Gallery of Kin",
+   "description": "The Gallery of Kin is a grand gallery celebrating the many peoples who dwell across the realm. Lifelike figures dressed in traditional garb stand in alcoves, surrounded by tools, weapons and artefacts of their homelands. Painted murals depict distant forests, mountains, deserts and seas where each race first flourished. Visitors wander slowly from exhibit to exhibit, reading plaques and marvelling at the diversity of the world beyond Valenholm.",
    "exits": {
     "northwest": "I_15_26"
    },
@@ -602,7 +602,7 @@
    "ambient": []
   },
   "landmark_blk": {
-   "title": "Illium Blacksmith",
+   "title": "Valenholm Blacksmith",
    "description": "The Blacksmith's forge roars in a soot darkened smithy where sparks leap like fireflies from the anvil. Bellows sigh and groan as the smith coaxes the coals to white heat, and half finished blades, horseshoes and hinges lie scattered across scarred workbenches. The heat is fierce, the clangour constant, and the scent of scorched coal hangs in the rafters. Through the open front, passers by pause to watch glowing metal take shape beneath the hammer.",
    "exits": {
     "east": "S_12_27"
@@ -616,8 +616,8 @@
    "ambient": []
   },
   "landmark_a": {
-   "title": "Illium Auction House",
-   "description": "The Auction House of Illium is a vaulted exchange where fortunes change hands beneath a ceiling painted with drifting clouds and merchant ships. Brass rails divide the bidding floor, and crystal lamps throw a warm amber sheen across ledgers, velvet cushions and polished counters. Auctioneers call out lots in ringing voices while buyers murmur, weigh purses and study each offering with narrowed eyes. Arched doorways lead back to the streets, where the clamour of the city waits just beyond the threshold.",
+   "title": "Valenholm Auction House",
+   "description": "The Auction House of Valenholm is a vaulted exchange where fortunes change hands beneath a ceiling painted with drifting clouds and merchant ships. Brass rails divide the bidding floor, and crystal lamps throw a warm amber sheen across ledgers, velvet cushions and polished counters. Auctioneers call out lots in ringing voices while buyers murmur, weigh purses and study each offering with narrowed eyes. Arched doorways lead back to the streets, where the clamour of the city waits just beyond the threshold.",
    "exits": {
     "west": "S_11_36"
    },
@@ -645,7 +645,7 @@
    "ambient": []
   },
   "landmark_tr": {
-   "title": "Illium EQ Trader",
+   "title": "Valenholm EQ Trader",
    "description": "The EQ Trader is a busy exchange where adventurers buy, sell and barter equipment of every sort. Suits of armour stand on wooden frames, weapons hang in neat rows, and tables are heaped with cloaks, boots and belts awaiting new owners. Traders haggle cheerfully over prices, comparing craftsmanship and enchantments with expert eyes. The clink of coin and the rustle of leather fill the room from dawn until dusk.",
    "exits": {
     "northwest": "S_11_36"
@@ -659,7 +659,7 @@
    "ambient": []
   },
   "landmark_ms": {
-   "title": "Illium Magic Shop",
+   "title": "Valenholm Magic Shop",
    "description": "The Magic Shop is a dim and wondrous den of curiosities, where enchanted trinkets glimmer on shelves draped in midnight cloth. Wands, charms, bottled mists and crystal orbs lie arranged in careful rows, each tagged with a tiny parchment label. A faint hum of latent power pervades the room, and strange lights flicker within glass cases. The proprietor watches from behind a counter carved with runes, ready to advise the cautious buyer.",
    "exits": {
     "northeast": "S_12_27"
@@ -673,8 +673,8 @@
    "ambient": []
   },
   "landmark_cl": {
-   "title": "Hall of Clans",
-   "description": "The Hall of Clans is a proud gathering place where banners of many fellowships hang from iron brackets along the walls. Long tables of oak bear carved emblems, and a great hearth crackles at the far end, warming the stone floor. Clan elders meet here to settle disputes, forge alliances and recount the deeds of their forebears beneath shields and trophies. The atmosphere is one of solemn fellowship, tempered by the easy laughter of companions reunited.",
+   "title": "Shieldfellow Longhouse",
+   "description": "The Shieldfellow Longhouse is a proud gathering place where banners of many fellowships hang from iron brackets along the walls. Long tables of oak bear carved emblems, and a great hearth crackles at the far end, warming the stone floor. Clan elders meet here to settle disputes, forge alliances and recount the deeds of their forebears beneath shields and trophies. The atmosphere is one of solemn fellowship, tempered by the easy laughter of companions reunited.",
    "exits": {
     "north": "landmark_fig"
    },
@@ -687,8 +687,8 @@
    "ambient": []
   },
   "landmark_gsp": {
-   "title": "The Greasy Spoon",
-   "description": "The Greasy Spoon is a humble cookshop beloved by labourers, guards and hungry wanderers for its generous portions and low prices. A long counter faces the kitchen, where skillets sizzle and pots bubble over a busy stove. Steam clouds the windows, and the hearty smell of stew, onions and fresh bread rolls out into the street. Plain wooden stools and scrubbed tables fill the room, crowded at every meal with contented diners.",
+   "title": "The Tarred Kettle",
+   "description": "The Tarred Kettle is a humble cookshop beloved by labourers, guards and hungry wanderers for its generous portions and low prices. A long counter faces the kitchen, where skillets sizzle and pots bubble over a busy stove. Steam clouds the windows, and the hearty smell of stew, onions and fresh bread rolls out into the street. Plain wooden stools and scrubbed tables fill the room, crowded at every meal with contented diners.",
    "exits": {
     "east": "I_28_26"
    },
@@ -701,8 +701,8 @@
    "ambient": []
   },
   "landmark_bm": {
-   "title": "The Blu Moon",
-   "description": "The Blu Moon is a mellow tavern whose curved windows are glazed in deep sapphire glass, so that daylight enters as a cool lunar glow. Round tables of dark walnut are circled by cushioned chairs, and a long bar of blue veined stone runs the length of the room. Lanterns shaped like crescent moons hang from the beams, and a fiddler tunes quietly in the corner between songs. Travellers linger here over spiced wine, swapping tales of distant roads and strange encounters.",
+   "title": "The Saltglass Lantern",
+   "description": "The Saltglass Lantern is a mellow tavern whose curved windows are glazed in deep sapphire glass, so that daylight enters as a cool lunar glow. Round tables of dark walnut are circled by cushioned chairs, and a long bar of blue veined stone runs the length of the room. Lanterns shaped like crescent moons hang from the beams, and a fiddler tunes quietly in the corner between songs. Travellers linger here over spiced wine, swapping tales of distant roads and strange encounters.",
    "exits": {
     "northeast": "S_11_36"
    },
@@ -715,8 +715,8 @@
    "ambient": []
   },
   "landmark_cc": {
-   "title": "Illium Circus",
-   "description": "The Illium Circus is a riot of colour and merriment, sheltered beneath a vast striped pavilion that billows gently in the breeze. Sawdust carpets the ring, where acrobats tumble, jugglers spin bright torches and painted clowns caper for laughing crowds. Banners snap overhead, and the scent of roasted nuts and spun sugar drifts from the stalls around the edge. Tiered benches surround the spectacle, filled with children and grown folk alike who cheer every daring feat.",
+   "title": "Valenholm Circus",
+   "description": "The Valenholm Circus is a riot of colour and merriment, sheltered beneath a vast striped pavilion that billows gently in the breeze. Sawdust carpets the ring, where acrobats tumble, jugglers spin bright torches and painted clowns caper for laughing crowds. Banners snap overhead, and the scent of roasted nuts and spun sugar drifts from the stalls around the edge. Tiered benches surround the spectacle, filled with children and grown folk alike who cheer every daring feat.",
    "exits": {
     "northwest": "S_13_36"
    },
@@ -1137,8 +1137,8 @@
   "   |    |   |     |",
   " [Gsp][SG][Gno] [Fig]",
   "        |   / \\   |",
-  " South  | [Fn][Lv][Bm]",
-  " Gate---+      |   |",
+  "        | [Fn][Lv][Bm]",
+  "   SG---+      |   |",
   "              [Rc][Cl]",
   "",
   "Legend",
@@ -1149,22 +1149,23 @@
   "Fn  Fountain of Healing",
   "Lv  Lucky Lever (slots)",
   "Rc  Free Reincarnation Portal",
-  "C   Central Square",
-  "CR  Cloud Road",
+  "C   Tidebell Square",
+  "CR  Longship Row",
   "Wea Weaponsmith  Ar Armorer",
   "Gen General Store  Bk Bank",
   "Ap  Apothecary  Rs Jeweler",
   "Toy Wand Shop  Ms Magic Shop",
   "Blk Blacksmith  Tr EQ Trader",
   "P   Pawnshop  A  Auction House",
-  "Fd  Food Shop  Gsp Greasy Spoon",
+  "Fd  Food Shop  Gsp Tarred Kettle",
   "Ca  Cathedral  Pv Pavilion",
   "Mag Mage Guild  Fig Fighters",
-  "Cl  Hall of Clans",
+  "Cl  Shieldfellow Longhouse",
   "Mh  Music Hall  Vt Tower",
-  "Rm  Race Museum  Cc Circus",
-  "Ff  Fiery Flagon  Bm Blu Moon",
-  "Hbr Harbor  SG South Gate",
+  "Rm  Gallery of Kin  Cc Circus",
+  "Ff  Drowned Dragon",
+  "Bm  Saltglass Lantern",
+  "Hbr Harbor  SG Wolfpine Gate",
   "+   street"
  ],
  "guild_link": {
@@ -1183,7 +1184,7 @@
     "illium's heart",
     "large fountain"
    ],
-   "desc": "Illium's Heart rises from the centre of the square, a grand fountain whose waters leap and fall in shining arcs. Two vast curtains of cascading water veil an inner haven, and the basin gleams with offerings tossed by hopeful wish makers."
+   "desc": "Valenholm's Heart rises from the centre of the square, a grand fountain whose waters leap and fall in shining arcs. Two vast curtains of cascading water veil an inner haven, and the basin gleams with offerings tossed by hopeful wish makers."
   },
   {
    "id": "christmas_tree",
@@ -1214,7 +1215,7 @@
     "memorial",
     "grand memorial"
    ],
-   "desc": "A grand memorial of pale stone rises beside Cloud Road, carved with solemn figures and weathered inscriptions. Offerings of flowers lie at its base, left by citizens who remember those honoured here."
+   "desc": "A grand memorial of pale stone rises beside Longship Row, carved with solemn figures and weathered inscriptions. Offerings of flowers lie at its base, left by citizens who remember those honoured here."
   },
   {
    "id": "blue_tome",
@@ -1228,6 +1229,6 @@
    "desc": "A blue tome rests on a marble pedestal within the fountain, its cover embossed with silver waves. The pages seem dry despite the water all around, as though sheltered by a quiet enchantment."
   }
  ],
- "watchman_desc": "This towering Watchman of Illium is wholly shrouded in black robes, so that no feature of face or form can be discerned beneath the heavy cloth. Quiet power radiates from the tall figure, a calm authority that leaves no doubt about how fiercely the city is protected. As you watch, the hood turns toward you, and eyes glimmer within like the coldest starlight. When the head lifts, curved horns sweep back beneath the cowl, revealing that this guardian is no mortal man.",
+ "watchman_desc": "This towering Watchman of Valenholm is wholly shrouded in black robes, so that no feature of face or form can be discerned beneath the heavy cloth. Quiet power radiates from the tall figure, a calm authority that leaves no doubt about how fiercely the city is protected. As you watch, the hood turns toward you, and eyes glimmer within like the coldest starlight. When the head lifts, curved horns sweep back beneath the cowl, revealing that this guardian is no mortal man.",
  "portrait": true
 }

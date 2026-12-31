@@ -1,5 +1,5 @@
 """
-HOLM Cockroach Lair: the subterranean tunnels beneath Illium's cellars.
+HOLM Cockroach Lair: the subterranean tunnels beneath Valenholm's cellars.
 
 Twelve interconnected rooms inspired by the Maggot Lair of Diablo II. Most
 tunnels are single file (width_m 0.9, ceiling_m 1.6, enclosure "tunnel"),
@@ -18,7 +18,7 @@ into the live world yet. ENTRANCES lists the proposed links.
 """
 
 AREA_ID = "cockroach_lair"
-AREA_NAME = "The Cockroach Lair beneath Illium"
+AREA_NAME = "The Cockroach Lair beneath Valenholm"
 TAG = "roach_id"
 MONSTER_TAG = "roach_monster"
 LOOT_TAG = "roach_loot"
@@ -39,11 +39,11 @@ EXIT_ALIASES = {
 ENTRANCES = [
     {
         "illium_room": "landmark_gsp",
-        "illium_title": "The Greasy Spoon",
+        "illium_title": "The Tarred Kettle",
         "direction": "down",
         "area_room": "ck_spoon_cellar",
         "return_direction": "up",
-        "sentence": "Behind the kitchen of the Greasy Spoon, a warped trapdoor opens onto a ladder down into the inn's cellar, and a sour, oily smell rises from below.",
+        "sentence": "Behind the kitchen of the Tarred Kettle, a warped trapdoor opens onto a ladder down into the inn's cellar, and a sour, oily smell rises from below.",
     },
     {
         "undercroft_room": "uc_sump",
@@ -110,8 +110,8 @@ _TUNNEL_WARN = "The tunnel is barely 0.9 m wide and the ceiling hangs at 1.6 m, 
 
 ROOMS = [
     _room(
-        "ck_spoon_cellar", "Cellar of the Greasy Spoon",
-        "The cellar beneath the Greasy Spoon is a low vault of damp brick, stacked with ale kegs, sacks of onions and wheels of hard cheese wrapped in cloth. The innkeeper has chalked angry tallies on one wall, counting sacks lost to vermin. Droppings litter the floor like black seeds, and a gnawed hole gapes at the base of the north wall, ringed with greasy smears. The cellar is about 5 m wide with a ceiling just over 2 m high. A ladder climbs up to the kitchen, and the gnawed hole leads north into the Gnawed Cellar Drain.",
+        "ck_spoon_cellar", "Cellar of the Tarred Kettle",
+        "The cellar beneath the Tarred Kettle is a low vault of damp brick, stacked with ale kegs, sacks of onions and wheels of hard cheese wrapped in cloth. The innkeeper has chalked angry tallies on one wall, counting sacks lost to vermin. Droppings litter the floor like black seeds, and a gnawed hole gapes at the base of the north wall, ringed with greasy smears. The cellar is about 5 m wide with a ceiling just over 2 m high. A ladder climbs up to the kitchen, and the gnawed hole leads north into the Gnawed Cellar Drain.",
         {"up": "landmark_gsp", "north": "ck_drain"},
         5.0, 2.2, "enclosed", noise="quiet", visibility="dim", terrain="cellar",
         ambient=[
@@ -240,7 +240,7 @@ ROOMS = [
     ),
     _room(
         "ck_queen", "Brood Queen's Chamber",
-        "The tunnels end in a vast vaulted chamber deep beneath Illium, its ceiling lost in darkness high above. The floor is a heaving carpet of roaches, and at the centre reclines the Brood Queen, a bloated horror of glistening chitin and pulsing egg sacs, attended by her guardians. Pillars of old masonry rise around her, crusted with clutches, and the air throbs with a deep, rhythmic clicking. The chamber is about 6 m wide and 4.5 m high, wide enough at last to swing a great blade or stand shoulder to shoulder. The Antechamber of the Brood Guard lies south.",
+        "The tunnels end in a vast vaulted chamber deep beneath Valenholm, its ceiling lost in darkness high above. The floor is a heaving carpet of roaches, and at the centre reclines the Brood Queen, a bloated horror of glistening chitin and pulsing egg sacs, attended by her guardians. Pillars of old masonry rise around her, crusted with clutches, and the air throbs with a deep, rhythmic clicking. The chamber is about 6 m wide and 4.5 m high, wide enough at last to swing a great blade or stand shoulder to shoulder. The Antechamber of the Brood Guard lies south.",
         {"south": "ck_antechamber"},
         6.0, 4.5, "enclosed", noise="loud", visibility="dim", terrain="chamber",
         ambient=[
@@ -372,7 +372,7 @@ LOOT = {
     "royal_egg_sac": {"key": "a royal egg sac", "aliases": ["egg sac", "royal sac", "sac"], "weight": 1.2,
                       "desc": "A royal egg sac from the Brood Queen, pulsing slowly. Quest givers pay well for proof that the Queen has fallen."},
     "stolen_silver_spoon": {"key": "a stolen silver spoon", "aliases": ["spoon", "silver spoon"], "weight": 0.1,
-                            "desc": "A silver spoon engraved with the mark of the Greasy Spoon, gnawed at the handle."},
+                            "desc": "A silver spoon engraved with the mark of the Tarred Kettle, gnawed at the handle."},
     "midden_coins": {"key": "a handful of gnawed coins", "aliases": ["coins", "gnawed coins"], "weight": 0.2,
                      "desc": "Coins dragged down from the cellars, scratched and gnawed but still spendable."},
     "brass_cellar_key": {"key": "a brass cellar key", "aliases": ["key", "brass key", "cellar key"], "weight": 0.1,
@@ -382,8 +382,8 @@ LOOT = {
 QUESTS = [
     {
         "id": "q_the_greasy_spoon_infestation",
-        "title": "The Greasy Spoon Infestation",
-        "giver": "The cook of the Greasy Spoon",
+        "title": "The Tarred Kettle Infestation",
+        "giver": "The cook of the Tarred Kettle",
         "start_room": "ck_spoon_cellar",
         "summary": "The cook has lost sack after sack of stores to the vermin below the cellar. Thin the roaches in the drain and crawl, and learn that blades alone will never end it.",
         "objectives": ["Kill 8 cellar roaches in the Gnawed Cellar Drain or Crooked Masonry Crawl", "Notice the cracks repopulating", "Report to the cook"],
@@ -393,7 +393,7 @@ QUESTS = [
     {
         "id": "q_smoke_out_the_clutches",
         "title": "Smoke Out the Clutches",
-        "giver": "The cook of the Greasy Spoon",
+        "giver": "The cook of the Tarred Kettle",
         "start_room": "ck_spoon_cellar",
         "summary": "The cracks keep spilling new roaches. Learn a flushing method, smoke, boiling lye or an alchemical flush, and drive the clutches out of the Crooked Masonry Crawl and the Egg Clutch Warren.",
         "objectives": ["Learn a flushing method", "Flush the cracks in the Crooked Masonry Crawl", "Flush the clutches in the Egg Clutch Warren", "Return to the cook"],
@@ -403,7 +403,7 @@ QUESTS = [
     {
         "id": "q_the_stolen_silver",
         "title": "The Stolen Silver",
-        "giver": "The cook of the Greasy Spoon",
+        "giver": "The cook of the Tarred Kettle",
         "start_room": "ck_spoon_cellar",
         "summary": "The inn's silver spoons have vanished one by one. Search the Midden of Shed Husks, or take one from the Brood Queen herself.",
         "objectives": ["Find a stolen silver spoon", "Return it to the cook"],
@@ -412,7 +412,7 @@ QUESTS = [
     {
         "id": "q_the_brood_queen",
         "title": "The Brood Queen",
-        "giver": "The Illium city watch",
+        "giver": "The Valenholm city watch",
         "start_room": "ck_spoon_cellar",
         "summary": "The watch wants proof that the mother of the infestation is dead. Reach the Brood Queen's Chamber, slay her, and bring back a royal egg sac.",
         "objectives": ["Pass the Antechamber of the Brood Guard", "Slay the Brood Queen", "Bring a royal egg sac to the watch"],

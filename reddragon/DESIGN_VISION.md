@@ -186,14 +186,14 @@ Ultima Online built an ambitious rabbit-to-dragon ecosystem in 1997 and players 
 - **Sadistic Director Counters:** if the System sees one spell or room generating most of a player's kills, it mocks them and slips a counter-mob into the next pull.
 
 ## 23. City Food Chain, Food-Scrap Baiting, Street-Dog Companions, and Soul Alignment
-Built in game/world/ecosystem.py and game/commands/ecosystem.py around Illium's streets:
+Built in game/world/ecosystem.py and game/commands/ecosystem.py around Valenholm's streets:
 
 - **Ubiquitous City Food Chain (Rats -> Stray Cats -> Street Dogs):** live city populations tracked on ecosystem (aliases eco, dogs, soul).
   - **Food-Scrap Baiting:** dropping butcher scraps (drop scraps or bait) in a street room lures fresh sewer rats out of the gutters.
-  - **Wipe out all city rats:** awards Pied Piper (and builds toward Legendary Master Pied Piper), and flips Illium's **Stray Cats to Feral** so they attack the rat culprit on sight.
+  - **Wipe out all city rats:** awards Pied Piper (and builds toward Legendary Master Pied Piper), and flips Valenholm's **Stray Cats to Feral** so they attack the rat culprit on sight.
   - **Wipe out all stray cats:** triggers a **Rat Surge** pouring out of the drains.
   - **Kill street dogs:** feral cats claim the streets and the killer's Soul craters toward Abyssal.
-- **Street-Dog Companions (feed dog):** feeding butcher scraps to a street dog makes it trot at your heels from room to room so everyone in Illium can see who is helping the dogs. Reaching the bond threshold (3 feeds, or 2 under The Starseed) upgrades it into a loyal reboot companion with a utility quirk (sentinel, scavenger, or guardian that bites ambushing feral cats) and awards Hound-Friend.
+- **Street-Dog Companions (feed dog):** feeding butcher scraps to a street dog makes it trot at your heels from room to room so everyone in Valenholm can see who is helping the dogs. Reaching the bond threshold (3 feeds, or 2 under The Starseed) upgrades it into a loyal reboot companion with a utility quirk (sentinel, scavenger, or guardian that bites ambushing feral cats) and awards Hound-Friend.
 - **Soul Alignment:** numeric -100 to +100 axis shown on score (Radiant, Devout, Balanced, Tainted, Abyssal). Killing unholy foes or feeding street dogs lifts Soul toward Radiant; slaying street dogs or innocents drags it toward Abyssal. Protectors peak when Radiant, Order of Blood peaks when Abyssal, and Matter/Shadows favour true Balance.
 
 ## 24. Official North Stars and March 2026 White Paper Gems
@@ -211,7 +211,7 @@ Gems folded in from Sebastian's March 2026 Iom2 white paper ("MUD 2026 edition")
 - **Dynamic area reversal:** high-level zones whose safe and lethal quarters flip across reboots so old maps cannot be followed blindly.
 
 ## 25. The Ascendancy Games, Sovereign Throne Room, and Thematic Regicide Backlash (Implemented)
-- **The Ascendancy Games (War of the Seven):** Between reboots, the Seven Great Ones fight for the **Sovereign Throne** above Central Square in Illium. Six fall, and the sole survivor rules the realm until the next reboot:
+- **The Ascendancy Games (War of the Seven):** Between reboots, the Seven Great Ones fight for the **Sovereign Throne** above Tidebell Square in Valenholm. Six fall, and the sole survivor rules the realm until the next reboot:
   1. **The Butcher** (Sovereign King of Gore and the Red Ledger)
   2. **The Starseed** (Sovereign Queen of Lavender, Quartz, and Stray Hounds)
   3. **The Bureaucrat** (Grand Vizier of Form, Seal, and Triplicate Order)
@@ -219,13 +219,13 @@ Gems folded in from Sebastian's March 2026 Iom2 white paper ("MUD 2026 edition")
   5. **The Astronomer** (Sovereign Queen of the Silver Orbits and Celestial Silence)
   6. **The Warlord** (Sovereign King of Might, Conquest, and Iron Discipline)
   7. **The Gossip** (Sovereign Queen of Whispers, Rumour, and Velvet Scandal)
-- **Near-Unkillable Raid Boss:** The sitting Monarch physically holds court in **The Sovereign Throne Room** (climb `citadel` from Central Square, then `north`) as a Level 100, 18,000 HP endgame raid boss with personality-specific combat mechanics (The Bureaucrat audits your stance and fines silver per swing; The Starseed reflects karmic damage and summons furious stray hounds; The Butcher stacks Blood Ledger damage; The Warlord rallies phantom Citadel Guards; The Jester twists strikes with palindromes; The Astronomer channels triple-moon beams; The Gossip exposes armor flaws).
+- **Near-Unkillable Raid Boss:** The sitting Monarch physically holds court in **The Sovereign Throne Room** (climb `citadel` from Tidebell Square, then `north`) as a Level 100, 18,000 HP endgame raid boss with personality-specific combat mechanics (The Bureaucrat audits your stance and fines silver per swing; The Starseed reflects karmic damage and summons furious stray hounds; The Butcher stacks Blood Ledger damage; The Warlord rallies phantom Citadel Guards; The Jester twists strikes with palindromes; The Astronomer channels triple-moon beams; The Gossip exposes armor flaws).
 - **Thematic Regicide Backlash:** Slaying the sitting Monarch (`challenge`) does not merely drop loot. It flips the realm into a bespoke backlash for the rest of the reboot (killing **The Bureaucrat** triggers **Absolute Chaos** with wild shop price swings and chaotic crits; killing **The Warlord** triggers the **Uprising of the Suppressed**; each of the Seven carries its own backlash), etches the slayer in rhyming verse in `chronicle`, and awards the permanent **Legendary Achievement: Regicide**.
 - **Reboot-Long Ascendancy Games (Sebastian's upgrade, planned):** A Monarch is crowned at the start of each reboot, and the other six Great Ones do not sit idle. All week they actively scheme, whisper and spark world events, while the actions of players subtly tip the scales over who wins the next Crown. Each Monarch pursues a real **Ruling Agenda**: hiking taxes so innkeepers turn grumpy, sending city guards after tax-dodgers or raiding hidden stashes, or triggering **Mass Extinction Events** such as culling the street dogs or unleashing demons on the streets. A Regicide in the middle of a reboot hijacks and accelerates the Ascendancy, throwing the contest into chaos.
 
 ### 25.1 Exiled Monarch Islands (Planned)
-- **Banishment:** The six Great Ones who do not hold the Sovereign Throne are banished to the outer islands of the HOLM archipelago. They keep no legal authority on the main island, Illium: no laws, no taxes, no guards of their own in the capital.
-- **Scheming all week:** On their exile islands they scheme, smuggle, and recruit throughout the entire 7-day reboot. Each exile island becomes a small court with its own harbour, smugglers, mercenaries, and loyalists, which gives players a real reason to sail out into the archipelago instead of camping Illium.
+- **Banishment:** The six Great Ones who do not hold the Sovereign Throne are banished to the outer islands of the HOLM archipelago. They keep no legal authority on the main island, Valenholm: no laws, no taxes, no guards of their own in the capital.
+- **Scheming all week:** On their exile islands they scheme, smuggle, and recruit throughout the entire 7-day reboot. Each exile island becomes a small court with its own harbour, smugglers, mercenaries, and loyalists, which gives players a real reason to sail out into the archipelago instead of camping Valenholm.
 - **Omens and rumour:** Omens and predictions about the coming Ascendancy circulate through taverns and harbours, and the rumour of the week shifts which NPCs favour which claimant.
 
 ### 25.2 Kingmaker Quests and Persistent Sovereign Brands (Planned)
@@ -234,44 +234,44 @@ Gems folded in from Sebastian's March 2026 Iom2 white paper ("MUD 2026 edition")
 - **One Brand at a time:** Swearing to a rival burns and scars over the old Brand. Nobody can hedge across all six exiles and collect every reward.
 - **Royal Favor (your backed Monarch wins the next Crown):** Major political, economic, and access advantages: tax immunity, entry to the Royal Vaults, private island ports, guard backup, and exclusive Patron quests. Rewards stay political and economic, never raw PvP combat stat inflation, so the leaderboard stays fair.
 - **Treason Risk (your backed Monarch loses, or main-island guards catch a rebel Brand):** A **Traitor's Mark**, higher taxes, bounty hunters, or a full outlaw run that requires disguises in town.
-- **The Double Agent:** A player can take an exile's secret manifest, sail back to Illium, and sell the exile out to the sitting Monarch's Spymaster for immediate gold and favor. The exile's odds for the next Crown crash, and if that exile ever wins a later reboot, it remembers the betrayal and starts a lasting blood feud.
+- **The Double Agent:** A player can take an exile's secret manifest, sail back to Valenholm, and sell the exile out to the sitting Monarch's Spymaster for immediate gold and favor. The exile's odds for the next Crown crash, and if that exile ever wins a later reboot, it remembers the betrayal and starts a lasting blood feud.
 
 ### 25.3 Multi-Reboot Dynasties and the Tyrant's Spiral (Planned)
 - **The Crown can stay:** There is not always a new Monarch. Players who help the sitting Monarch remain in power are rewarded too, and a Monarch may reign for a second, third, or fourth consecutive reboot, growing in power each time.
 - **Reign 1 (Fresh Crown):** Standard Ruling Agenda and standard NPC loyalties.
 - **Reign 2 (Entrenched):** The sitting Monarch grows stronger in the Throne Room, Loyalists unlock deeper Royal Vault perks, and opposing merchants protest by cutting stock or hiking prices.
-- **Reign 3 and beyond (The Reign of Terror):** Opposing NPCs **board up their shops in Illium and physically relocate** to their favoured exiled Monarch's outer island. There they reopen as black-market or rebel vendors with smuggled gear and escalating **Regicide Bounties**.
-- **A shifting centre of gravity:** A long Dynasty moves the life of the archipelago. The capital becomes a gilded fortress for Loyalists while the outer islands turn into thriving pirate and rebel hubs, until players topple the Tyrant or ride the dark age all the way down. When the Tyrant finally falls, the exiled merchants sail home and reopen in Illium.
+- **Reign 3 and beyond (The Reign of Terror):** Opposing NPCs **board up their shops in Valenholm and physically relocate** to their favoured exiled Monarch's outer island. There they reopen as black-market or rebel vendors with smuggled gear and escalating **Regicide Bounties**.
+- **A shifting centre of gravity:** A long Dynasty moves the life of the archipelago. The capital becomes a gilded fortress for Loyalists while the outer islands turn into thriving pirate and rebel hubs, until players topple the Tyrant or ride the dark age all the way down. When the Tyrant finally falls, the exiled merchants sail home and reopen in Valenholm.
 
 ## 26. NPC Factional Loyalties (Implemented)
-- Town barkeepers, smiths, apothecaries, enchanters, and merchants (including **Innkeeper Orla** at The Fiery Flagon) each favour one of the Seven Monarchs.
+- Town barkeepers, smiths, apothecaries, enchanters, and merchants (including **Innkeeper Orla** at The Drowned Dragon) each favour one of the Seven Monarchs.
 - When their favoured Monarch holds the Throne, they greet players warmly, grant a **20% loyalty discount**, and unlock exclusive **Secret Menu** wares (`menu` / `list` / `buy`).
 - When a rival rules, they grumble about the Ascendancy Games, add a **+15% markup**, and keep their finest stock locked away. During The Bureaucrat's **Absolute Chaos** backlash, prices swing wildly.
 
 ## 27. The Pantheon of Gods, Belief Is Power, and Paladin Multi-God Synergy (Implemented)
-- **Third Character Pillar:** Completely separate from the Sovereign Dungeon Master AI. Players inspect the six deities with `pantheon`, swear allegiance with `worship <god>`, `pray`, and `tithe <silver>` at the Cathedral of Illium or Pavilion of Gods.
+- **Third Character Pillar:** Completely separate from the Sovereign Dungeon Master AI. Players inspect the six deities with `pantheon`, swear allegiance with `worship <god>`, `pray`, and `tithe <silver>` at the Cathedral of Valenholm or Ninefold Hearth.
 - **Belief Is Power (Discworld):** **Major Gods** (Solarius, Vaelora, Khorvath) have dozens of faithful and grant strong, stable miracles. **Small Gods** (Nyxara, Pippin, Vexis) cling to 1 to 3 worshippers, starving and desperate, granting volatile, oversized miracles that can scorch or drain the worshipper.
 - **Combat Miracles and Apostasy Wrath:** High devotion can trigger a nick-of-time **Miracle Save** (cheating death at 1 HP) or a **Divine Smite** on wounded foes. Abandoning a god with `forsake` inflicts immediate **Apostasy Wrath** (Smited, Tainted, or Marked for Death) until you `atone`.
 - **Paladin / Crusader Synergy and Secret Multi-God Worship:** **Paladin** (with **Crusader** as its Tier 2 branching path under the Order of the Protectors) gains +25% devotion and +15% miracle grace. High-level Paladins/Crusaders (Level 20+) and Level 50+ veterans can secretly worship up to two additional gods (`worship <god> secret`) to stack boons, risking **Jealous Discovery** (especially when stacking rival deities like Solarius and Vexis), where both gods strike back at once.
-- **Divine Descent and God-Bane Deicide:** When a God physically manifests in Illium (`descent <god>`), their Avatar is completely invulnerable to normal steel and spells until an attacker uses a **God-Bane Relic** (a Shard of Unbelief, via `godbane`) to open a 45-second mortality window. Slaying the Avatar etches **Deicide** into `chronicle` and awards **Legendary Achievement: Godslayer**.
+- **Divine Descent and God-Bane Deicide:** When a God physically manifests in Valenholm (`descent <god>`), their Avatar is completely invulnerable to normal steel and spells until an attacker uses a **God-Bane Relic** (a Shard of Unbelief, via `godbane`) to open a 45-second mortality window. Slaying the Avatar etches **Deicide** into `chronicle` and awards **Legendary Achievement: Godslayer**.
 
 ## 28. The Blood Bar (Implemented)
 - Inspired by Dungeon Crawler Carl, every kill charges a character's **Blood Bar** (0% to 100%, shown in `score` and `ss`).
 - Once charged to at least 50%, typing `bloodburn` (or `unleash`) in combat drains the bar to deliver a massive 2.5x to 4.0x critical strike accompanied by snarky commentary from whichever Sovereign sits on the Throne.
 
 ## 29. Planned Expansion: Urban/Wild Food Chain, Cockroach Lair, and Plague/Zombie Outbreaks
-- **Expanded Urban and Wild Food Chain:** Extend the Illium rat, feral cat, and street dog food chain outward into rooftop birds (pigeons, seagulls), cellar vermin, and surrounding wild predators so culling any single tier ripples across both city streets and nearby wilds.
-- **The Cockroach Lair (Diablo II Maggot-Lair Inspired):** Beneath Illium's damp basements lies a claustrophobic network of narrow, single-file masonry tunnels packed with writhing larvae, pulsing egg clutches, giant roaches, and bloated cellar rats. Cockroaches are effectively un-eradicable by ordinary blades alone; clearing an infestation properly requires learning and using a dedicated **flushing skill** (smoke, boiling lye, or alchemical flush) to drive clutches out of the cracks.
+- **Expanded Urban and Wild Food Chain:** Extend the Valenholm rat, feral cat, and street dog food chain outward into rooftop birds (pigeons, seagulls), cellar vermin, and surrounding wild predators so culling any single tier ripples across both city streets and nearby wilds.
+- **The Cockroach Lair (Diablo II Maggot-Lair Inspired):** Beneath Valenholm's damp basements lies a claustrophobic network of narrow, single-file masonry tunnels packed with writhing larvae, pulsing egg clutches, giant roaches, and bloated cellar rats. Cockroaches are effectively un-eradicable by ordinary blades alone; clearing an infestation properly requires learning and using a dedicated **flushing skill** (smoke, boiling lye, or alchemical flush) to drive clutches out of the cracks.
 - **Plague and Zombie Outbreak Events:** When urban vermin populations spike unchecked, dynamic **Plague and Zombie Outbreak** world events can erupt, spreading contagion across districts through rats, pigeons, and seagulls acting as live disease vectors until players contain the carriers, purge the nests, or rally Cathedral healers.
 
 ## 30. HOLM's Island-Based Archipelago World
 HOLM takes its shape from the Islands of Myth principle Sebastian loves: a world of separate islands, each with its own areas and its own feel.
 
-- **Distinct islands (holms):** HOLM is an archipelago of islands separated by cold, navigable water, shoals, and shifting sandbars. Each island is its own biome, culture, and ecosystem, so a cobbled merchant port on Illium Holm feels nothing like a basalt skerry or a mirrored atoll. Food chains are semi-isolated, so wiping out foxes on one island does not wipe them out on another.
+- **Distinct islands (holms):** HOLM is an archipelago of islands separated by cold, navigable water, shoals, and shifting sandbars. Each island is its own biome, culture, and ecosystem, so a cobbled merchant port on Aethelgard feels nothing like a basalt skerry or a mirrored atoll. Food chains are semi-isolated, so wiping out foxes on one island does not wipe them out on another.
 - **New islands per reboot:** Because the world is an archipelago, each major feature drop can arrive as a new island rising from the mist, a new ferry route opening at the harbor, or a drowned ruin surfacing at low tide. No awkward retcons of existing land.
-- **Seagulls carry plagues across islands:** Flocks of seagulls scavenge Illium's harbor and fly between holms. During a Plague or Zombie Outbreak, infected seagulls carry contagion across open water, turning a local basement outbreak into an archipelago-wide crisis unless players cull the flocks or brew a cure. Low-tide land bridges and merchant ferries (with stowaway rats) are secondary routes.
+- **Seagulls carry plagues across islands:** Flocks of seagulls scavenge Valenholm's harbor and fly between holms. During a Plague or Zombie Outbreak, infected seagulls carry contagion across open water, turning a local basement outbreak into an archipelago-wide crisis unless players cull the flocks or brew a cure. Low-tide land bridges and merchant ferries (with stowaway rats) are secondary routes.
 - **Three Moons drive Live Tides:** The deterministic three-moon clock (`game/world/celestial.py`) sets the sea level from the Silver, Crimson, and Umbral Moon positions, computed from the server clock with no polling. Low tide and Abyssal Low Tide expose sunken temples, reefs, tidal causeways, and basement sea-tunnels. High tide floods them again, and anyone caught inside must swim, breathe water, or take drowning damage. Coastal rooms state the waterline in meters and warn when the tide turns.
-- **Planned islands:** Illium Holm (live), the Undercroft and Cockroach Keys, the Sunken Causeway and Coral Reefs, Brineholm and Krill Shoals (war fronts), Palindrome Atoll, the Pestilent Skerry, the Umbral Skerry, and the Obsidian Caldera.
+- **Planned islands:** Aethelgard (live), the Undercroft and Cockroach Keys, the Sunken Causeway and Coral Reefs, Brineholm and Krill Shoals (war fronts), Palindrome Atoll, the Pestilent Skerry, the Umbral Skerry, and the Obsidian Caldera.
 
 ## 31. The 3-Tier Intelligence Architecture
 HOLM does not hook every goblin or tavern keeper to an LLM. Intelligence is split into three tiers so the realm feels alive at almost no token cost.
@@ -324,7 +324,7 @@ The shoreline should always be noisy, messy and full of things to poke, loot or 
 - **Cut from the pool:** The Naked Sprint, The Frog Rain, The Cursed Hot Potato (a grief magnet) and The Doppelganger Invasion (echo-clones stay reserved for the Archive of Misprints).
 
 ## 36. Anti-Exploit Locks (Prototype Live)
-- **Legendary Boon swap lock:** `achievements equip` and `achievements unequip` only work out of combat and inside a safe town or shrine room (Adventurer Guild Entrance, The Fiery Flagon, Cathedral of Illium, Pavilion of Gods). No mid-fight macro hot-swapping.
+- **Legendary Boon swap lock:** `achievements equip` and `achievements unequip` only work out of combat and inside a safe town or shrine room (Adventurer Guild Entrance, The Drowned Dragon, Cathedral of Valenholm, Ninefold Hearth). No mid-fight macro hot-swapping.
 - **Soul Ping-Pong cooldown:** Two swings to the opposite side of the Soul within 10 minutes start a 15 minute cooldown that refuses further opposite swings, and leave a reputation scar that merchants remark on for an hour.
 - **Starter-Ward Sanctuary Rationing:** During Regicide Backlash (The Bureaucrat's Absolute Chaos), bread, spring water and basic ale sold by Innkeeper Orla stay at fair base prices for Level 1 to 5 newcomers. Spiced mead, pies, secret menus, high-tier gear and outer vendors still swing wildly.
 

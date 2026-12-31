@@ -1,14 +1,14 @@
 {
-  "area": "The Sunken Cisterns of Illium",
+  "area": "The Sunken Cisterns of Valenholm",
   "entrance": {
     "room": "I_15_26",
-    "sentence": "Near the southern rim of the square, an old iron grate sits in the paving, its bars furred with moss and beaded with cold droplets. A narrow stair of worn stone descends beneath it into darkness, and a faint smell of damp earth and old water rises from below. Those curious enough may go down through the grate to the Sunken Cisterns of Illium."
+    "sentence": "Near the southern rim of the square, an old iron grate sits in the paving, its bars furred with moss and beaded with cold droplets. A narrow stair of worn stone descends beneath it into darkness, and a faint smell of damp earth and old water rises from below. Those curious enough may go down through the grate to the Sunken Cisterns of Valenholm."
   },
   "rooms": [
     {
       "id": "uc_stairs",
       "title": "Mossy Cistern Stairs",
-      "desc": "A steep stair of pale limestone spirals down from the iron grate above, each tread hollowed by centuries of careful feet and slick with a velvet coat of moss. Water trickles along the walls in thin silver threads, gathering in a shallow runnel that murmurs beside your boots. The noise of Central Square fades overhead until only dripping remains, patient and echoing. At the foot of the stair a low arch opens northward into a wider darkness, while the grate above offers the way back up to the square.",
+      "desc": "A steep stair of pale limestone spirals down from the iron grate above, each tread hollowed by centuries of careful feet and slick with a velvet coat of moss. Water trickles along the walls in thin silver threads, gathering in a shallow runnel that murmurs beside your boots. The noise of Tidebell Square fades overhead until only dripping remains, patient and echoing. At the foot of the stair a low arch opens northward into a wider darkness, while the grate above offers the way back up to the square.",
       "exits": {
         "up": "I_15_26",
         "north": "uc_concourse"
@@ -25,7 +25,7 @@
     {
       "id": "uc_concourse",
       "title": "Flooded Concourse",
-      "desc": "This broad concourse once welcomed the water carriers of old Illium, and its vaulted ceiling still bears faded murals of river maidens pouring urns. Now a sheet of cold water, perhaps 20 cm deep, covers the cracked floor and reflects the faint blue glow of luminous fungi clustered along the pillars. Broken amphorae lie half submerged, and ripples spread from somewhere unseen whenever the silence grows too deep. The stair climbs south behind you, a colonnade continues east, and a cramped passage squeezes west into shadow.",
+      "desc": "This broad concourse once welcomed the water carriers of old Valenholm, and its vaulted ceiling still bears faded murals of river maidens pouring urns. Now a sheet of cold water, perhaps 20 cm deep, covers the cracked floor and reflects the faint blue glow of luminous fungi clustered along the pillars. Broken amphorae lie half submerged, and ripples spread from somewhere unseen whenever the silence grows too deep. The stair climbs south behind you, a colonnade continues east, and a cramped passage squeezes west into shadow.",
       "exits": {
         "south": "uc_stairs",
         "east": "uc_sluice",

@@ -1187,9 +1187,9 @@ def equipped_legendaries(char):
 # ------------------------------------------------------------ Legendary Boon swap lock
 BOON_SHRINE_ROOMS = {
     "adv_guild_entrance": "Adventurer Guild Entrance",
-    "landmark_ff": "The Fiery Flagon",
+    "landmark_ff": "The Drowned Dragon",
     "landmark_ca": "Cathedral of Valenholm",
-    "landmark_pv": "Pavilion of Gods",
+    "landmark_pv": "Ninefold Hearth",
 }
 
 
@@ -1231,8 +1231,8 @@ def boon_swap_check(char):
     if not in_boon_shrine(char):
         return False, (
             "Legendary Boons can only be swapped while resting in a safe town or shrine: "
-            "the Adventurer Guild Entrance, The Fiery Flagon, the Cathedral of Valenholm, "
-            "or the Pavilion of Gods."
+            "the Adventurer Guild Entrance, The Drowned Dragon, the Cathedral of Valenholm, "
+            "or the Ninefold Hearth."
         )
     return True, ""
 

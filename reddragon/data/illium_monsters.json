@@ -1,5 +1,5 @@
 {
-  "area": "Illium City",
+  "area": "Valenholm",
   "note": "Level 1 town monsters. Each kill respawns instantly 1 level higher with +25% compounded HP, damage and XP.",
   "respawn_seconds": 0.5,
   "respawn_min_steps": 5,
@@ -388,7 +388,7 @@
       "length_cm": 72,
       "attack": "snaps at",
       "playground": true,
-      "desc": "A ribs-showing street dog with one torn ear and a bristle of wiry grey fur prowls the edge of Cloud Road. It bares yellowed fangs at every novice who steps past the guild threshold."
+      "desc": "A ribs-showing street dog with one torn ear and a bristle of wiry grey fur prowls the edge of Longship Row. It bares yellowed fangs at every novice who steps past the guild threshold."
     },
     {
       "id": "cobble_goblin",
@@ -432,7 +432,7 @@
       "length_cm": 172,
       "attack": "slashes",
       "playground": true,
-      "desc": "A lean street tough in a patched woollen coat loiters at the corner of Gossamer and Cloud, slapping a length of iron pipe against an open palm and sizing up passing newcomers."
+      "desc": "A lean street tough in a patched woollen coat loiters at the corner of Selvar Quay and Longship Row, slapping a length of iron pipe against an open palm and sizing up passing newcomers."
     },
     {
       "id": "alley_goblin",
@@ -453,7 +453,7 @@
       "length_cm": 112,
       "attack": "lunges at",
       "playground": true,
-      "desc": "A wiry alley goblin with soot on both green cheeks bounces on stolen boots at the junction of Enchant and Cloud, twirling a notched kitchen knife between knobbly fingers."
+      "desc": "A wiry alley goblin with soot on both green cheeks bounces on stolen boots at the junction of Juniper Walk and Longship Row, twirling a notched kitchen knife between knobbly fingers."
     },
     {
       "id": "scuttling_cockroach",

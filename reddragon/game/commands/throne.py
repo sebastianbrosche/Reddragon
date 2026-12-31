@@ -68,7 +68,7 @@ class CmdChallenge(Command):
                 caller.msg("The Sovereign Throne stands empty! Regicide has already been committed this reboot.")
             else:
                 caller.msg(
-                    "The Sovereign Monarch does not sit here. Go to Central Square, climb 'citadel', "
+                    "The Sovereign Monarch does not sit here. Go to Tidebell Square, climb 'citadel', "
                     "and step 'north' into the Sovereign Throne Room."
                 )
             return

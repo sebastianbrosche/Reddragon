@@ -224,7 +224,7 @@ class CmdAdvance(Command):
         if xp < need:
             caller.msg(
                 'Achman checks his ledger: "You hold %d experience and need %d for Level %d (%d more to go). '
-                'Head north onto Cloud Road and slay more monsters."'
+                'Head north onto Longship Row and slay more monsters."'
                 % (xp, need, level + 1, need - xp)
             )
             return

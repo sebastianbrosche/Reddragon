@@ -62,7 +62,7 @@ HOLM_FAQ = [
         ],
         "keywords": ["guild", "guilds", "class", "join", "portal", "paladin", "warrior", "mage", "rogue", "cleric", "order"],
         "answer": (
-            "1. Reach Level 3 by fighting north on Cloud Road and typing |wadvance|n in the Level Room (|we|n from Adventurer Guild Entrance).\n"
+            "1. Reach Level 3 by fighting north on Longship Row and typing |wadvance|n in the Level Room (|we|n from Adventurer Guild Entrance).\n"
             "2. From the Adventurer Guild Entrance, walk |wsw|n into the Portal Room.\n"
             "3. Step through one of the seven base guild doorways: |wwarrior|n, |wevoker|n, |wmartial_artist|n, |wheathen|n, |wweaver|n, |wshifter|n, |wwayfarer|n.\n"
             "4. Inside that Guild Hall, type |wjoin|n (or |wjoin guild|n) to swear your oath, or |wtalk <guildmaster>|n for the full menu.\n"
@@ -78,7 +78,7 @@ HOLM_FAQ = [
         ],
         "keywords": ["level", "advance", "xp", "exp", "experience", "achman", "train"],
         "answer": (
-            "1. Walk |wn|n from the Adventurer Guild Entrance onto Cloud Road and fight monsters with |wkill <monster>|n.\n"
+            "1. Walk |wn|n from the Adventurer Guild Entrance onto Longship Row and fight monsters with |wkill <monster>|n.\n"
             "2. When you have enough XP, walk |ws|n back to the Adventurer Guild Entrance and then |we|n into the Level Room.\n"
             "3. Type |wadvance|n before Achman the Judge to spend XP and gain a level (plus max HP and a full heal).\n"
             "Once in a guild, advance guild ranks with |wadvance guild|n inside your Guild Hall."
@@ -222,7 +222,7 @@ HOLM_FAQ = [
         ],
         "keywords": ["combat", "fight", "fighting", "kill", "attack", "skill", "skills", "spell", "spells", "cast", "summary"],
         "answer": (
-            "Start a fight with |wkill <monster>|n (for example: |wkill rat|n on Cloud Road north of the Guild Entrance).\n"
+            "Start a fight with |wkill <monster>|n (for example: |wkill rat|n on Longship Row north of the Guild Entrance).\n"
             "Type |wskills|n to see your abilities, |wuse '<skill>'|n for martial skills, |wcast '<spell>'|n for spells, and |wsummary|n for your combat stats."
         ),
     },

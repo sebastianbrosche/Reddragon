@@ -1,7 +1,7 @@
 """
-HOLM Coastlines: the northern shore of Illium Holm.
+HOLM Coastlines: the northern shore of Aethelgard.
 
-Sixteen interconnected rooms running from the Illium Harbor Quays out along
+Sixteen interconnected rooms running from the Valenholm Harbor Quays out along
 the Salt-Crusted Breakwater, down the Smugglers' Steps, across the Whispering
 Tidal Causeway and the Sea-Spray Flats, into the Barnacle Grottos, over the
 Sunken Reef Shallows and up to the Lighthouse Promontory.
@@ -12,7 +12,7 @@ future tide gate can read against world.world_events.tide_height_m().
 
 This module is pure content. Importing it does not touch the database and it
 is not wired into the live world yet. ENTRANCES lists the proposed links back
-into Illium City so the integrator can add them deliberately.
+into Valenholm so the integrator can add them deliberately.
 """
 
 AREA_ID = "coastlines"
@@ -39,7 +39,7 @@ EXIT_ALIASES = {
 ENTRANCES = [
     {
         "illium_room": "I_2_26",
-        "illium_title": "Intersection of Azure and Illium",
+        "illium_title": "Keelward Gate",
         "direction": "north",
         "area_room": "cl_quays",
         "return_direction": "south",
@@ -47,11 +47,11 @@ ENTRANCES = [
     },
     {
         "illium_room": "S_2_37",
-        "illium_title": "On Azure Street between Enchant and Titan",
+        "illium_title": "Herring Row",
         "direction": "north",
         "area_room": "cl_fishmarket",
         "return_direction": "south",
-        "sentence": "A lane of crushed oyster shell runs north from Azure Street toward the Fishmongers' Landing, loud with gulls and the slap of wet fish on marble slabs.",
+        "sentence": "A lane of crushed oyster shell runs north from Herring Row toward the Herring Landing, loud with gulls and the slap of wet fish on marble slabs.",
     },
 ]
 
@@ -92,7 +92,7 @@ def _room(rid, title, desc, exits, width_m, ceiling_m, enclosure,
 ROOMS = [
     _room(
         "cl_quays", "Valenholm Harbor Quays",
-        "The great stone quays of Valenholm stretch along the northern shore, their granite blocks worn smooth by generations of boots, barrels and mooring ropes. Merchant cogs and squat fishing smacks rock at their berths, and the air is thick with tar, brine and the sharp tang of gutted fish. Porters shout over the creak of cargo cranes while seagulls wheel and squabble above the bollards, and somewhere a ship's bell tolls the turn of the tide. The quay is broad, nearly 18 m from the warehouse fronts to the water's edge, with open sky overhead. Azure Street lies south through the harbor gate, the Fishmongers' Landing spreads east, and the Salt-Crusted Breakwater runs north out into the bay.",
+        "The great stone quays of Valenholm stretch along the northern shore, their granite blocks worn smooth by generations of boots, barrels and mooring ropes. Merchant cogs and squat fishing smacks rock at their berths, and the air is thick with tar, brine and the sharp tang of gutted fish. Porters shout over the creak of cargo cranes while seagulls wheel and squabble above the bollards, and somewhere a ship's bell tolls the turn of the tide. The quay is broad, nearly 18 m from the warehouse fronts to the water's edge, with open sky overhead. Herring Row lies south through the harbor gate, the Herring Landing spreads east, and the Salt-Crusted Breakwater runs north out into the bay.",
         {"south": "I_2_26", "east": "cl_fishmarket", "north": "cl_breakwater"},
         18.0, None, "open", sound_mask=None, sight_mask=None, noise="loud", visibility="clear",
         tidal={"always_open": True, "note": "The quay stands well above the highest surge, though spray wets the outer edge at high tide."},
@@ -109,8 +109,8 @@ ROOMS = [
         hooks=["harbor_notice_board", "message_bottle_spawn", "ferry_to_outer_holms_future"],
     ),
     _room(
-        "cl_fishmarket", "Fishmongers' Landing",
-        "Long marble slabs run the length of this landing, heaped with the morning catch: silver mackerel, red gurnard, and crabs with their claws bound in twine. Fishwives in oilskin aprons call prices and slap away the boldest gulls with wet cloths. Scales glitter in the gutters like scattered coins, and the smell is honest, briny and overwhelming. The landing is about 12 m wide and open to the sky. The Harbor Quays lie west, Azure Street climbs south into the city, and a slick stair of green stone descends north to the Smugglers' Steps.",
+        "cl_fishmarket", "Herring Landing",
+        "Long marble slabs run the length of this landing, heaped with the morning catch: silver mackerel, red gurnard, and crabs with their claws bound in twine. Fishwives in oilskin aprons call prices and slap away the boldest gulls with wet cloths. Scales glitter in the gutters like scattered coins, and the smell is honest, briny and overwhelming. The landing is about 12 m wide and open to the sky. The Harbor Quays lie west, Herring Row climbs south into the city, and a slick stair of green stone descends north to the Smugglers' Steps.",
         {"west": "cl_quays", "south": "S_2_37", "north": "cl_smugglers_steps"},
         12.0, None, "open", noise="loud", visibility="clear",
         tidal={"always_open": True, "note": "Open at every tide. At low tide the fishwives complain the catch smells of mud."},
@@ -183,7 +183,7 @@ ROOMS = [
     ),
     _room(
         "cl_smugglers_steps", "Smugglers' Steps",
-        "A steep stair of green, weed-slick stone descends from the Fishmongers' Landing to a narrow ledge at the waterline. Generations of smugglers carried kegs and oilcloth bundles up these steps on moonless nights, and the treads are worn into shallow bowls by their boots. Iron rings for tying off rowboats are set into the wall, and a faded chalk mark, a gull with a broken wing, still shows beneath the slime. The stair is barely 2 m wide, hemmed in by the harbor wall on one side and open water on the other. The landing lies south and up, the Smugglers' Landing waits below to the north, and a low archway to the east leads into the Drowned Customs Vault.",
+        "A steep stair of green, weed-slick stone descends from the Herring Landing to a narrow ledge at the waterline. Generations of smugglers carried kegs and oilcloth bundles up these steps on moonless nights, and the treads are worn into shallow bowls by their boots. Iron rings for tying off rowboats are set into the wall, and a faded chalk mark, a gull with a broken wing, still shows beneath the slime. The stair is barely 2 m wide, hemmed in by the harbor wall on one side and open water on the other. The landing lies south and up, the Smugglers' Landing waits below to the north, and a low archway to the east leads into the Drowned Customs Vault.",
         {"south": "cl_fishmarket", "north": "cl_smugglers_landing", "east": "cl_customs_vault"},
         2.0, None, "tight", sound_mask="surf_roar", noise="loud", visibility="clear",
         tidal={"always_open": False, "floods_above_m": 1.6,
@@ -493,7 +493,7 @@ QUESTS = [
     {
         "id": "q_bottles_for_the_fishwives",
         "title": "Bottles for the Fishwives",
-        "giver": "Old Maren, a fishwife at the Fishmongers' Landing",
+        "giver": "Old Maren, a fishwife at the Herring Landing",
         "start_room": "cl_fishmarket",
         "summary": "Message bottles wash up on the Sea-Spray Flats at low tide. Maren wants three of them, unopened, because one may hold word from her son lost at sea.",
         "objectives": ["Find 3 message bottles on the Sea-Spray Flats or in the Wreck of the Salt Bride", "Return them unopened to Old Maren"],
@@ -538,7 +538,7 @@ QUESTS = [
     {
         "id": "q_pearls_in_the_grottos",
         "title": "Pearls in the Grottos",
-        "giver": "A jeweller's runner at the Fishmongers' Landing",
+        "giver": "A jeweller's runner at the Herring Landing",
         "start_room": "cl_fishmarket",
         "summary": "The jeweller pays for pearl clusters from the Barnacle Grottos, but the barnacle lurkers and the boulder that is not a boulder make the gathering dangerous.",
         "objectives": ["Enter the Barnacle Grottos at low tide", "Gather 2 pearl clusters", "Return to the runner"],

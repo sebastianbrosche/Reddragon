@@ -4,7 +4,7 @@ Campfire posture and wood-stoking commands for HOLM.
   sit                     sit down (extra campfire regen)
   rest                    rest on the ground (extra campfire regen)
   stand                   stand back up
-  burn / stoke <wood>     toss burnable wood onto the Central Square campfire
+  burn / stoke <wood>     toss burnable wood onto the Tidebell Square campfire
   throw <wood> on fire    toss burnable wood onto the campfire
   put <wood> on fire      toss burnable wood onto the campfire
 """

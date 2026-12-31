@@ -23,7 +23,7 @@
       },
       "boundary_exits": {
         "north": {
-          "to_title": "On Cloud Road between Gossamer and Titan",
+          "to_title": "Longship Row",
           "note": "leaves Adventurer Guild, not entered further"
         }
       },
@@ -252,7 +252,7 @@
     },
     "myth_room": {
       "id": "myth_room",
-      "title": "Myth Room",
+      "title": "Hall of Sagas",
       "description": "This bright and open hall is a place of honor, where those who shaped the realm stand immortalized in stone. Generous light fills the chamber, lending it a clear and reverent calm. Statues line the walls on every side, carved likenesses of the wizards who contributed so much to this amazing world. Their silent faces watch over every visitor, a reminder that HOLM remembers those who built it.",
       "exits": {
         "north": "adv_guild_entrance"
@@ -467,7 +467,7 @@
   "notes": [
     "Guest login is disabled on Islands of Myth. Crawl used a newly created character rdscout.",
     "Adventurer Guild core is 7 rooms. Newbie Guild itself lies east of Newbie Guild Entrance and was not included.",
-    "North from Adventurer Guild Entrance leads outside to Cloud Road.",
+    "North from Adventurer Guild Entrance leads outside to Longship Row.",
     "Portal Room lists alpha guild portals. Those exits were recorded but not followed."
   ]
 }

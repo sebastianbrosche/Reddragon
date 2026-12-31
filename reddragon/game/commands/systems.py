@@ -941,7 +941,7 @@ class CmdForge(Command):
             caller.msg("Forge what? For example: forge amethyst ring. Type recipes at the Jeweler to see the gems.")
             return
         if jeweler.jeweler_here(caller) is None:
-            caller.msg("Only the Jeweler can forge gems. Go to Daphne in the Illium Jeweler.")
+            caller.msg("Only the Jeweler can forge gems. Go to Daphne in the Valenholm Jeweler.")
             return
         cls = _recipe_class(name)
         if cls is None:

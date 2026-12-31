@@ -266,6 +266,8 @@ def register_into(guilds_mod, kit_mod=None):
                 skills.append(ab)
         if kit_mod is not None:
             kit_mod.GUILD_LEVEL_PLANS[gname] = dict(plan)
+    from world import druid_sweep as _ds
+    _ds.register_into(guilds_mod, kit_mod)
 
 
 # ------------------------------------------------------------------ membership
@@ -634,7 +636,31 @@ def shift(char, text):
              "You are a %s: %s." % (spec["name"], spec["role"]),
              "Drawback: %s." % spec["drawback"]]
     if not spec["carry"]:
-        lines.append("This form cannot hold items. Dropped gear stays where it fell.")
+        dropped = []
+        loc = getattr(char, "location", None)
+        if loc is not None:
+            for item in list(char.contents):
+                if getattr(item.db, "is_monster", False):
+                    continue
+                if getattr(item, "is_wielded", False):
+                    try:
+                        item.db.wielded = False
+                    except Exception:
+                        pass
+                if getattr(item, "is_worn", False):
+                    try:
+                        item.db.worn = False
+                    except Exception:
+                        pass
+                try:
+                    item.move_to(loc, quiet=True)
+                    dropped.append(item.key)
+                except Exception:
+                    pass
+        if dropped:
+            lines.append("This form cannot carry items. You drop: %s." % ", ".join(dropped))
+        else:
+            lines.append("This form cannot hold items. Dropped gear stays where it fell.")
     if form == "dragon":
         lines.append("Call your pack with: pack")
     return "\n".join(lines)
@@ -930,6 +956,9 @@ WARDS = {
     "fire": {"gl": 18, "reduce": 0.20, "regen": 0, "text": "fire warding, less fire and spell harm"},
     "power": {"gl": 18, "reduce": 0.08, "regen": 2, "text": "power warding, steady regeneration"},
     "bark": {"gl": 15, "reduce": 0.12, "regen": 0, "text": "bark ward, tougher hide"},
+    "acid": {"gl": 15, "reduce": 0.16, "regen": 0, "text": "acid warding, less acid and corrosion harm"},
+    "poison": {"gl": 17, "reduce": 0.16, "regen": 0, "text": "poison warding, less venom harm"},
+    "lightning": {"gl": 19, "reduce": 0.18, "regen": 0, "text": "lightning warding, less storm harm"},
 }
 
 INFUSE_LINES = [
@@ -1491,6 +1520,11 @@ def outgoing_mult(char, target=None):
         mult *= weapon_damage_mult(char, target)
     except Exception:
         pass
+    try:
+        from world import druid_sweep
+        mult *= druid_sweep.passive_outgoing_mult(char, target)
+    except Exception:
+        pass
     return mult
 
 
@@ -1502,6 +1536,11 @@ def incoming_mult(char):
         pass
     try:
         mult *= weapon_taken_mult(char)
+    except Exception:
+        pass
+    try:
+        from world import druid_sweep
+        mult *= druid_sweep.passive_incoming_mult(char)
     except Exception:
         pass
     return mult
@@ -1533,5 +1572,10 @@ def after_player_hurt(char):
     try:
         if int(getattr(char.db, "hp", 1) or 0) <= 0 and getattr(char.db, "druid_form_quest", None):
             on_trial_failed(char)
+    except Exception:
+        pass
+    try:
+        from world import druid_sweep
+        druid_sweep.passive_after_hurt(char)
     except Exception:
         pass

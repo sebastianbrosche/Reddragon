@@ -791,6 +791,13 @@ class CmdUse(Command):
         if style == "passive":
             caller.msg("%s is a passive mastery (%s) that works automatically in battle." % (key.capitalize(), P.mastery_tag(caller, key)))
             return
+        try:
+            from world import druid_sweep as _ds
+
+            if _ds.handle_use(caller, key, target_text):
+                return
+        except Exception:
+            pass
         if style == "ward":
             secs = int(300 * (1.0 + 0.5 * P.mastery(caller, key) / 100.0))
             caller.attributes.add("sanctify_until", time.time() + secs)

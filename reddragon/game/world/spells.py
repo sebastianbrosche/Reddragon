@@ -1032,6 +1032,15 @@ def _dispatch(char, key, spec, target_text):
         from evennia.utils import logger
 
         logger.log_trace()
+    try:
+        from world import druid_sweep as _ds
+
+        if _ds.handle_spell(char, key, spec, target_text):
+            return
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     if kind in ("attack", "drain"):
         _cast_single_target(char, key, spec, target_text, drain=(kind == "drain"))
     elif kind == "aoe":

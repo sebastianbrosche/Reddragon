@@ -231,6 +231,13 @@ class CmdGet(Command):
 
     def func(self):
         caller = self.caller
+        try:
+            from world import druid_arts as _da
+            if _da.carry_blocked(caller):
+                caller.msg("Your current animal form cannot carry items. Shift back first.")
+                return
+        except Exception:
+            pass
         typed = self.args.strip()
         if (self.cmdstring or "").lower() == "ga" and not typed:
             typed = "all"
@@ -626,6 +633,13 @@ class CmdWear(Command):
 
     def func(self):
         caller = self.caller
+        try:
+            from world import druid_arts as _da
+            if _da.carry_blocked(caller):
+                caller.msg("Your current animal form cannot wear gear. Shift back first.")
+                return
+        except Exception:
+            pass
         verb = self.cmdstring.lower()
         typed = self.args.strip()
         if not typed:
@@ -683,6 +697,13 @@ class CmdWield(Command):
 
     def func(self):
         caller = self.caller
+        try:
+            from world import druid_arts as _da
+            if _da.carry_blocked(caller):
+                caller.msg("Your current animal form cannot wield weapons. Shift back first.")
+                return
+        except Exception:
+            pass
         typed = self.args.strip()
         if not typed:
             caller.msg("Wield what?")

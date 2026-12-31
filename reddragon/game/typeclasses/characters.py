@@ -35,6 +35,11 @@ def adventurer_guild_start():
 class Character(DefaultCharacter):
     def at_object_receive(self, moved_obj, source_location, **kwargs):
         """Gnosis nudges players who pick up several beast parts to sell them to Sisong."""
+        if moved_obj is not None and getattr(self.db, "holm_party_id", None) is not None:
+            if getattr(moved_obj.db, "party_boss_loot", None):
+                from world import party_hints
+
+                party_hints.safe(party_hints.on_collect, self, moved_obj)
         try:
             from world import gnosis_nudge
 
@@ -340,11 +345,21 @@ class Character(DefaultCharacter):
         brief = move_type == "traverse"
         if brief:
             self.ndb.reddragon_brief = True
+        track_party = brief and getattr(self.db, "holm_party_id", None) is not None
+        waiting = []
+        source = self.location
+        if track_party:
+            from world import party_social
+
+            waiting = party_social.followers(self, source)
         try:
-            return super().move_to(destination, quiet=quiet, move_type=move_type, **kwargs)
+            moved = super().move_to(destination, quiet=quiet, move_type=move_type, **kwargs)
         finally:
             if brief:
                 self.ndb.reddragon_brief = False
+        if moved and track_party:
+            party_social.after_walk(self, source, kwargs.get("exit_obj"), waiting)
+        return moved
 
     def at_post_move(self, source_location, move_type="move", **kwargs):
         super().at_post_move(source_location, move_type=move_type, **kwargs)

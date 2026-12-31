@@ -315,6 +315,17 @@ class CmdSmartHelp(CmdHolmHelp):
     def func(self):
         topic = (self.args or "").strip()
         cmdname = (self.cmdstring or "help").lower()
+        low_party = " ".join(topic.lower().split())
+        if low_party == "party":
+            from world import party_hints
+
+            self.caller.msg(party_hints.help_text(self.caller))
+            return
+        if low_party in ("party dice", "pdice"):
+            from commands.party import CmdPartyDice
+
+            self.caller.msg(CmdPartyDice.__doc__.strip())
+            return
         if not topic:
             self.caller.msg(render_help(None))
             return

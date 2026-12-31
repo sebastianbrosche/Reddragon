@@ -114,3 +114,7 @@ HELP_ENTRY_DICTS.append(_tracking_help())
 from world.lore import help_dict as _lore_help
 
 HELP_ENTRY_DICTS.append(_lore_help())
+
+from world.god_worship import help_dict as _gods_help
+
+HELP_ENTRY_DICTS.append(_gods_help())

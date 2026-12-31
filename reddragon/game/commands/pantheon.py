@@ -31,7 +31,13 @@ class CmdPantheon(Command):
     help_category = "Pantheon"
 
     def func(self):
-        self.caller.msg(pantheon.pantheon_text(self.caller, self.args.strip()))
+        from world import god_worship as GW
+
+        arg = self.args.strip()
+        if arg:
+            self.caller.msg(GW.god_detail(self.caller, arg))
+            return
+        self.caller.msg(GW.pantheon_lines(self.caller))
 
 
 class CmdWorship(Command):
@@ -58,7 +64,18 @@ class CmdWorship(Command):
             secret = True
             parts = parts[:-1]
         god_name = " ".join(parts)
-        _, msg = pantheon.worship_god(self.caller, god_name, secret=secret)
+        if secret:
+            # Secret oaths keep the old Paladin path, but the alignment gates apply.
+            from world import god_worship as GW
+
+            slug = GW.resolve(god_name)
+            refusal = GW.gate_refusal(self.caller, slug) if slug else None
+            if refusal:
+                self.caller.msg(refusal)
+                return
+        from world import god_worship as GW
+
+        _, msg = GW.worship(self.caller, god_name, secret=secret)
         self.caller.msg(msg)
 
 
@@ -116,6 +133,12 @@ class CmdForsake(Command):
     help_category = "Pantheon"
 
     def func(self):
+        from world import god_worship as GW
+
+        if GW.current_deity(self.caller):
+            _, msg = GW.renounce(self.caller)
+            self.caller.msg(msg)
+            return
         _, msg = pantheon.forsake(self.caller)
         self.caller.msg(msg)
 
@@ -180,6 +203,47 @@ class CmdDescent(Command):
         )
 
 
+class CmdPreach(Command):
+    """
+    Invite a player in the same room to worship your god.
+
+    Usage:
+      preach <player>
+      proselytize <player>
+    """
+
+    key = "preach"
+    aliases = ["proselytize", "proselytise"]
+    locks = "cmd:all()"
+    help_category = "Pantheon"
+
+    def func(self):
+        from world import god_worship as GW
+
+        _, msg = GW.preach(self.caller, self.args)
+        self.caller.msg(msg)
+
+
+class CmdRenounce(Command):
+    """
+    Renounce the god you worship. Any Celestial Boon fades until you return
+    and stay faithful for seven days.
+
+    Usage:
+      renounce
+    """
+
+    key = "renounce"
+    locks = "cmd:all()"
+    help_category = "Pantheon"
+
+    def func(self):
+        from world import god_worship as GW
+
+        _, msg = GW.renounce(self.caller)
+        self.caller.msg(msg)
+
+
 def pantheon_commands():
     return [
         CmdPantheon(),
@@ -189,4 +253,6 @@ def pantheon_commands():
         CmdForsake(),
         CmdAtone(),
         CmdDescent(),
+        CmdPreach(),
+        CmdRenounce(),
     ]

@@ -201,6 +201,18 @@ ENTRIES = {
     ]),
 }
 
+
+def _add_god_lore():
+    try:
+        from world.god_worship import lore_entries
+
+        ENTRIES.update(lore_entries())
+    except Exception:
+        pass
+
+
+_add_god_lore()
+
 GROUPS = [
     ("World", ["flood", "origin", "moons", "ascendancy", "gods", "events", "vikings"]),
     ("Islands", ["gnosis", "valenholm", "verdant_holm", "mistveil", "gloomhollow",

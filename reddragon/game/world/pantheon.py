@@ -144,9 +144,65 @@ DEITIES = {
         "smite_line": "Clouds of screaming red rust burst from the flagstones and dissolve {foe}'s hide!",
         "save_line": "Vexis hisses 'Not yet, my last vessel!' and binds your ribs together with jagged iron wire!",
     },
+    "lloth": {
+        "slug": "lloth",
+        "name": "Lloth, Votary of Shadows",
+        "short": "Lloth",
+        "tier": "dark",
+        "base_worshippers": 6,
+        "domain": "Shadows, Secrets, and Gathered Souls",
+        "dogma": "Serve the dark patron and bring what it asks.",
+        "boon": "A dread aura that unsettles foes.",
+        "rival": "solarius",
+        "desc": "Lloth is one of the dark patrons the Unravelers serve.",
+        "smite_line": "A cold dread falls out of the dark upon {foe}!",
+        "save_line": "Lloth drags you back from the brink, and asks for payment later.",
+    },
+    "mordulak": {
+        "slug": "mordulak",
+        "name": "Mordulak, Votary of Iron",
+        "short": "Mordulak",
+        "tier": "dark",
+        "base_worshippers": 6,
+        "domain": "Iron, Blood, and Obedience",
+        "dogma": "Serve the dark patron and bring what it asks.",
+        "boon": "A dread aura that unsettles foes.",
+        "rival": "solarius",
+        "desc": "Mordulak is one of the dark patrons the Unravelers serve.",
+        "smite_line": "A cold dread falls out of the dark upon {foe}!",
+        "save_line": "Mordulak drags you back from the brink, and asks for payment later.",
+    },
+    "shirija": {
+        "slug": "shirija",
+        "name": "Shirija, Votary of Ash",
+        "short": "Shirija",
+        "tier": "dark",
+        "base_worshippers": 6,
+        "domain": "Ash, Souls, and Careful Ledgers",
+        "dogma": "Serve the dark patron and bring what it asks.",
+        "boon": "A dread aura that unsettles foes.",
+        "rival": "solarius",
+        "desc": "Shirija is one of the dark patrons the Unravelers serve.",
+        "smite_line": "A cold dread falls out of the dark upon {foe}!",
+        "save_line": "Shirija drags you back from the brink, and asks for payment later.",
+    },
+    "talakh": {
+        "slug": "talakh",
+        "name": "Talakh, Votary of Ruin",
+        "short": "Talakh",
+        "tier": "dark",
+        "base_worshippers": 6,
+        "domain": "Ruin, Struggle, and Spilled Blood",
+        "dogma": "Serve the dark patron and bring what it asks.",
+        "boon": "A dread aura that unsettles foes.",
+        "rival": "solarius",
+        "desc": "Talakh is one of the dark patrons the Unravelers serve.",
+        "smite_line": "A cold dread falls out of the dark upon {foe}!",
+        "save_line": "Talakh drags you back from the brink, and asks for payment later.",
+    },
 }
 
-DEITY_ORDER = ["solarius", "vaelora", "khorvath", "nyxara", "pippin", "vexis"]
+DEITY_ORDER = ["solarius", "vaelora", "khorvath", "nyxara", "pippin", "vexis", "lloth", "mordulak", "shirija", "talakh"]
 
 APOSTASY_WRATHS = [
     ("smited", "Smited", "Divine lightning scorched your spirit (-10% max damage until you atone)."),
@@ -256,6 +312,9 @@ def can_secret_multigod(char):
 
 def primary_god(char):
     slug = getattr(char.db, "pantheon_god", None)
+    if slug not in DEITIES:
+        # character.db.deity is the shared worship record (altar prayers read it).
+        slug = getattr(char.db, "deity", None)
     return slug if slug in DEITIES else None
 
 

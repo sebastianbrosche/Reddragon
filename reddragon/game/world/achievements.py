@@ -738,6 +738,42 @@ ACHIEVEMENTS = {
             "Hilda Bramwell hangs a ward-ribbon on the kitchen lintel in your honor.",
         ],
     },
+    "celestial_boon_1": {
+        "name": "Celestial Boon 1",
+        "lifespan": "legendary",
+        "tier": "Legendary",
+        "issuer": "The god you serve",
+        "how": "Bring 5 proven converts to your god through preaching.",
+        "boon": "A permanent Celestial Boon while you stay faithful",
+        "lines": [
+            "Your god counted your flock and found it real.",
+            "A Celestial Boon settles on you, and stays while your faith does.",
+        ],
+    },
+    "celestial_boon_2": {
+        "name": "Celestial Boon 2",
+        "lifespan": "legendary",
+        "tier": "Legendary",
+        "issuer": "The god you serve",
+        "how": "Bring 15 proven converts to your god through preaching.",
+        "boon": "A permanent Celestial Boon while you stay faithful",
+        "lines": [
+            "Your god counted your flock and found it real.",
+            "A Celestial Boon settles on you, and stays while your faith does.",
+        ],
+    },
+    "celestial_boon_3": {
+        "name": "Celestial Boon 3",
+        "lifespan": "legendary",
+        "tier": "Legendary",
+        "issuer": "The god you serve",
+        "how": "Bring 50 proven converts to your god through preaching.",
+        "boon": "A permanent Celestial Boon while you stay faithful",
+        "lines": [
+            "Your god counted your flock and found it real.",
+            "A Celestial Boon settles on you, and stays while your faith does.",
+        ],
+    },
 }
 
 LIFESPAN_LABEL = {
@@ -1878,6 +1914,14 @@ def achievements_text(char):
             mark = "[ ]"
         lines.append(" %s %s" % (mark, spec["name"]))
 
+    try:
+        from world import god_worship as _GW
+
+        faith = _GW.achievements_lines(char)
+        if faith:
+            lines.append(faith)
+    except Exception:
+        pass
     lines.append(bar)
     lines.append("Read: |wach <#>|n | Equip: |wach equip <name>|n")
     return "\n".join(lines)

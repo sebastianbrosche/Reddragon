@@ -55,6 +55,14 @@ CHANNEL_SPECS = (
         "color": "|Y",
         "display": "plaque",
     },
+    {
+        "key": "Crown",
+        "aliases": ("crown", "realmnews"),
+        "desc": "Ruler coronations, political acts, strikes, and realm crises.",
+        "locks": "control:perm(Admin);listen:all();send:perm(Admin)",
+        "color": "|y",
+        "display": "crown",
+    },
 )
 
 CHANNEL_COLORS = {spec["key"].lower(): spec["color"] for spec in CHANNEL_SPECS}

@@ -223,6 +223,15 @@ def _reputation_refuses(caller, merchant):
 def _merchant_or_hint(caller, verb):
     merchants = sysmod.merchants_here(caller)
     if merchants:
+        try:
+            from world import ruler_ascendancy as ASC
+
+            closed, reason = ASC.is_shops_closed()
+            if closed:
+                caller.msg("%s shakes their head behind the barred shutter. %s" % (merchants[0].key, reason))
+                return None
+        except Exception:
+            pass
         return merchants[0]
     caller.msg(
         "There is no merchant here to %s with. The shops of Valenholm are the General Store, "

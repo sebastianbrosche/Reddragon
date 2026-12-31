@@ -250,6 +250,15 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Ensure ruler ascendancy political state machine script is active.
+    try:
+        from world.ruler_ascendancy import ensure_ascendancy_script
+
+        ensure_ascendancy_script()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Ensure Gnosis's Shrine (warp -> se -> e) and all 12 classic Wildchild newbie areas.
     try:
         from world.gnosis import ensure_gnosis_and_newbie_areas

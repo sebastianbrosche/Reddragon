@@ -627,6 +627,12 @@ def stock_rows(merchant, buyer=None):
         _mood, mood_mult, _greet, unlock = npc_loyalty.mood_for(merchant)
     except Exception:
         mood_mult = 1.0
+    try:
+        from world import ruler_ascendancy as ASC
+
+        mood_mult *= float(ASC.shop_price_multiplier())
+    except Exception:
+        pass
     qty = _qty_map(merchant)
     rows = []
     seen = set()

@@ -257,6 +257,10 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         from commands.literacy import literacy_commands
         for cmd in literacy_commands():
             self.add(cmd)
+        # Ruler ascendancy politics and admin controls: realm, politics, ruleradmin.
+        from commands.ruler_ascendancy import ruler_ascendancy_commands
+        for cmd in ruler_ascendancy_commands():
+            self.add(cmd)
 
         # Necromancer branch of Heathen: corpses, minions, lichdom.
         from commands.necromancer import necromancer_commands

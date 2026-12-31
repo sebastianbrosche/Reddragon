@@ -489,6 +489,15 @@ class FerryBoardExit(DefaultExit):
                 return
             move_with_followers(traversing_object, dest)
             return
+        try:
+            from world import ruler_ascendancy as ASC
+
+            halted, reason = ASC.is_ferry_strike()
+            if halted:
+                traversing_object.msg(reason)
+                return
+        except Exception:
+            pass
         board(traversing_object, dock_id, route_id)
 
     def at_failed_traverse(self, traversing_object, **kwargs):

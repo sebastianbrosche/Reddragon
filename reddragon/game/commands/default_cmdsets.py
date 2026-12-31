@@ -276,6 +276,11 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in ruler_ascendancy_commands():
             self.add(cmd)
 
+        # Scent tracking counterplay: cover tracks, false trail, pass without trace.
+        from commands.tracking import tracking_commands
+        for cmd in tracking_commands():
+            self.add(cmd)
+
         # Necromancer branch of Heathen: corpses, minions, lichdom.
         from commands.necromancer import necromancer_commands
         for cmd in necromancer_commands():

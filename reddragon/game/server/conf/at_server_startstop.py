@@ -316,6 +316,16 @@ def at_server_start():
     finally:
         newbie_rotation.startup_in_progress = False
 
+    # Scent trails and tracking hunter packs (world.tracking).
+    try:
+        from world import tracking
+
+        tracking.install()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+
     # Island ferry service (world.ferry_service): scheduled ferries,
     # destination docks on the main island, and safe landing after reloads.
     try:

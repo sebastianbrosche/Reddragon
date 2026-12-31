@@ -523,6 +523,13 @@ class Character(DefaultCharacter):
         from world import guild_weapons
 
         guild_weapons.safe(self)
+        try:
+            from world import tracking
+
+            tracking.record_move(self, source_location, move_type=move_type,
+                                 exit_obj=kwargs.get("exit_obj"))
+        except Exception:
+            pass
 
     def at_post_unpuppet(self, account, session=None, **kwargs):
         from commands.autowalk import stop_autopilot

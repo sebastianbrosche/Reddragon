@@ -58,6 +58,8 @@ CHANNEL_SPECS = (
 )
 
 CHANNEL_COLORS = {spec["key"].lower(): spec["color"] for spec in CHANNEL_SPECS}
+# Private party channels (party_<id>) use the same formatting.
+CHANNEL_COLORS["party"] = "|m"
 
 GNOSIS_TIP_SCRIPT_KEY = "gnosis_newbie_tip_broadcaster"
 
@@ -232,12 +234,16 @@ CHANNEL_DISPLAY = {spec["key"].lower(): spec["display"] for spec in CHANNEL_SPEC
 def channel_display_name(chan):
     """IOM style lowercase channel label shown inside the brackets."""
     key = str(getattr(chan, "key", chan) or "").lower()
+    if key.startswith("party_"):
+        return "party"
     return CHANNEL_DISPLAY.get(key, key)
 
 
 def colored_channel_tag(chan):
     """Return '[|<color><channel>|n]' with plain brackets and only the name colored."""
     key = str(getattr(chan, "key", chan) or "").lower()
+    if key.startswith("party_"):
+        key = "party"
     color = CHANNEL_COLORS.get(key, "|w")
     return "[%s%s|n]" % (color, channel_display_name(chan))
 

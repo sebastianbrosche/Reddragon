@@ -1021,6 +1021,10 @@ def start_combat(char, target, announce=True, confirm_pet=False):
     loop = LoopingCall(combat_round, char)
     _loops[char.id] = loop
     loop.start(ROUND_SECONDS, now=False)
+    if getattr(char.db, "holm_party_id", None) is not None:
+        from world import party_hints
+
+        party_hints.safe(party_hints.on_fight, char, target)
     if _chanting(char):
         from world import spell_chant
 
@@ -2280,6 +2284,9 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
         char.msg("%s beats you back and returns to watch, shield raised." % target.key)
         return
     target.ndb._death_handled = True
+    from world import party_hints as _party_hints
+
+    _party_loot_ctx = _party_hints.safe(_party_hints.before_kill, char, target)
 
     if not keep_engaged:
         stop_combat(char, keep_queue=True)
@@ -2572,6 +2579,9 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
             "Visit Achman east of the Adventurers' Guild Entrance and type: |wadvance|n"
             % (int(char.db.xp), need, cur_level + 1)
         )
+    if _party_loot_ctx:
+        _party_hints.safe(_party_hints.after_kill, _party_loot_ctx)
+
     # Multi-target kill: keep remaining engaged mobs fighting and switch focus cleanly.
     engaged = [
         m for m in (getattr(char.ndb, "engaged_mobs", None) or [])
@@ -2619,10 +2629,17 @@ def player_died(char, target, cause=None):
     if char is None or getattr(char.ndb, "_player_death_in_progress", False):
         return
     char.ndb._player_death_in_progress = True
+    death_completed = False
     try:
-        return _player_died_impl(char, target, cause=cause)
+        result = _player_died_impl(char, target, cause=cause)
+        death_completed = True
+        return result
     finally:
         char.ndb._player_death_in_progress = False
+        if death_completed and getattr(char.db, "holm_party_id", None) is not None:
+            from world import party_hints
+
+            party_hints.safe(party_hints.on_death, char)
 
 
 def _player_died_impl(char, target, cause=None):

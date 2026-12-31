@@ -44,7 +44,7 @@ ENTRANCES = [
         "direction": "south",
         "area_room": "st_quay",
         "return_direction": "north",
-        "sentence": "A tour ferry leaves the Illium Harbor Quays for the south, and after a day of blue water the pale cliffs of Sunward Cape rise ahead.",
+        "sentence": "A tour ferry leaves the Valenholm Harbor Quays for the south, and after a day of blue water the pale cliffs of Sunward Cape rise ahead.",
     },
 ]
 

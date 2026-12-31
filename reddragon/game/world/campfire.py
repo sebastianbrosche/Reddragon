@@ -1,5 +1,5 @@
 """
-Central Square crackling campfire: passive regen hearth and wood-stoking civic rep.
+Tidebell Square crackling campfire: passive regen hearth and wood-stoking civic rep.
 
 Out of combat in a room with a campfire:
   - Standing: +75% passive HP and SP regen per tick.
@@ -43,11 +43,11 @@ DEFAULT_WHIM_LINE = "Communal work. Reputation improved."
 
 
 def central_square_room():
-    return ObjectDB.objects.filter(db_key__iexact="Central Square").first()
+    return ObjectDB.objects.filter(db_key__iexact="Tidebell Square").first()
 
 
 def ensure_central_square_campfire(room=None):
-    """Ensure Central Square has a permanent un-gettable crackling campfire and no Birthday Machine."""
+    """Ensure Tidebell Square has a permanent un-gettable crackling campfire and no Birthday Machine."""
     room = room or central_square_room()
     if room is None:
         return None
@@ -70,7 +70,7 @@ def ensure_central_square_campfire(room=None):
     fire.db.is_campfire = True
     fire.db.desc = (
         "A ring of blackened cobbles cradles a lively campfire at the heart of "
-        "Central Square. Orange sparks curl upward and the steady heat eases "
+        "Tidebell Square. Orange sparks curl upward and the steady heat eases "
         "tired bones. Sit or rest nearby to mend faster, or toss burnable wood "
         "onto the embers with |wstoke <wood>|n."
     )

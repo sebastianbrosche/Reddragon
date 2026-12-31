@@ -2,9 +2,9 @@
 Newbie onboarding world changes for HOLM (29 Dec 2026). Idempotent.
 
 Run at server start and after the daily world reboot:
-  - Illium Weaponsmith moves to Cloud Road, one step north of the
-    Adventurers' Guild, on the way to Central Square: from the guild, n, n.
-  - Illium Armorer moves to the same stretch of Cloud Road: from the
+  - Valenholm Weaponsmith moves to Longship Row, one step north of the
+    Adventurers' Guild, on the way to Tidebell Square: from the guild, n, n.
+  - Valenholm Armorer moves to the same stretch of Longship Row: from the
     guild, n, nw.
   - A Fountain of Healing opens south of the Newbie Guild Entrance.
   - A Travelers' Guild master and a scar healer stand in the Newbie Guild
@@ -14,7 +14,7 @@ Run at server start and after the daily world reboot:
   - The stuck-hint ticker script is ensured.
 
 Old street doors are removed. data/illium_city.json no longer lists them,
-so the daily Illium sync does not put them back.
+so the daily Valenholm sync does not put them back.
 """
 
 from evennia.objects.models import ObjectDB
@@ -159,7 +159,7 @@ def _detach_shop(shop, keep_rooms, sign_tag, sign_text):
 
 
 def path_room():
-    """The room one step north of the Adventurers' Guild, on the way to Central Square."""
+    """The room one step north of the Adventurers' Guild, on the way to Tidebell Square."""
     guild = guild_entrance()
     if guild is None:
         return None
@@ -168,10 +168,10 @@ def path_room():
 
 
 def move_shops():
-    """Put both shops on Cloud Road, one step north of the Adventurers' Guild.
+    """Put both shops on Longship Row, one step north of the Adventurers' Guild.
 
-    Weapon shop: north from Cloud Road. Armor shop: northwest from Cloud Road.
-    Both entrances show in the exit list on the walk to Central Square.
+    Weapon shop: north from Longship Row. Armor shop: northwest from Longship Row.
+    Both entrances show in the exit list on the walk to Tidebell Square.
     """
     stats = {"weaponsmith": False, "armorer": False}
     street = path_room()
@@ -187,7 +187,7 @@ def move_shops():
         keep = (street,) if square is None else (street, square)
         _detach_shop(weaponsmith, keep, "sign_weaponsmith_moved",
                      "A painted sign reads: The Weaponsmith has moved. "
-                     "It now stands one street north of the Adventurers' Guild, on Cloud Road.")
+                     "It now stands one street north of the Adventurers' Guild, on Longship Row.")
         # Undo the earlier side-room placement if it was ever applied.
         if level_room is not None:
             _remove_exits_between(level_room, weaponsmith)
@@ -198,7 +198,7 @@ def move_shops():
     if armorer is not None:
         _detach_shop(armorer, (street,), "sign_armorer_moved",
                      "A painted sign reads: The Armorer has moved. "
-                     "It now stands one street north of the Adventurers' Guild, on Cloud Road.")
+                     "It now stands one street north of the Adventurers' Guild, on Longship Row.")
         if plaque_room is not None:
             _remove_exits_between(plaque_room, armorer)
         _ensure_exit("exit_cloud_road_northwest_armorer", "northwest", street, armorer)
@@ -280,7 +280,7 @@ def ensure_travel_master_and_healer():
         "travelers_master_newbie", TRAVEL_MASTER_KEY, nge,
         "Master Corin Vale of the Travelers' Guild leans on a walking staff worn "
         "pale by a thousand roads. A rolled map sticks out of his pack, and his "
-        "boots have outlived several owners. He knows every road out of Illium "
+        "boots have outlived several owners. He knows every road out of Valenholm "
         "and most of the shortcuts. Type talk corin to hear about the guild, "
         "or join travelers to sign on. Anyone may join at any level.",
         ["corin", "vale", "master corin", "travelers master", "travel master",

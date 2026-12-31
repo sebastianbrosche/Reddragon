@@ -1,7 +1,7 @@
 """
-HOLM Illium Holm Outskirts: the starter and lowbie ring south of Illium City.
+HOLM Aethelgard Outskirts: the starter and lowbie ring south of Valenholm.
 
-Twenty-six interconnected rooms running from the South Gate Road to the
+Twenty-six interconnected rooms running from the Wolfpine Road to the
 Outskirts Crossroads, through the Whispering Pinewoods and the Sunlit
 Foraging Glade, past the Old Mill and its millrace, into the Goblin Warren
 under the mounds, down into the Mossy Barrow, and out to the Bandit Bridge
@@ -23,11 +23,11 @@ contacted.
 
 This module is pure content. Importing it does not touch the database and it
 is not wired into the live world yet. ENTRANCES lists the proposed link back
-into Illium City so the integrator can add it deliberately.
+into Valenholm so the integrator can add it deliberately.
 """
 
 AREA_ID = "illium_outskirts"
-AREA_NAME = "The Illium Holm Outskirts"
+AREA_NAME = "The Aethelgard Outskirts"
 ISLAND = "illium_holm"
 ZONE = "illium_outskirts"
 LEVEL_BAND = [1, 12]
@@ -64,7 +64,7 @@ SOURCE = {
 ENTRANCES = [
     {
         "illium_room": "I_28_26",
-        "illium_title": "Intersection of Illium and Southern Wall",
+        "illium_title": "Wolfpine Gate",
         "direction": "south",
         "area_room": "io_south_gate",
         "return_direction": "north",
@@ -119,27 +119,27 @@ _CRAWL = "The burrow is barely a meter wide and the roof hangs low, so tall folk
 
 ROOMS = [
     _room(
-        "io_south_gate", "South Gate Road",
-        "A squat stone postern in the Southern Wall of Illium opens onto a rutted cart road that runs south between hedgerows of hawthorn. The ruts are filled with rainwater, and cart wheels have worn the stones of the threshold into shallow grooves. A bored gate guard leans on a spear beside a brazier, and a wooden board nailed to the wall carries notices about lost goats, runaway apprentices and a reward for goblin ears. The road is about 6 m wide and open to the sky. Illium lies north through the postern, and the road runs south to the Outskirts Crossroads.",
+        "io_south_gate", "Wolfpine Road",
+        "A squat stone postern in the Southern Wall of Valenholm opens onto a rutted cart road that runs south between hedgerows of hawthorn. The ruts are filled with rainwater, and cart wheels have worn the stones of the threshold into shallow grooves. A bored gate guard leans on a spear beside a brazier, and a wooden board nailed to the wall carries notices about lost goats, runaway apprentices and a reward for goblin ears. The road is about 6 m wide and open to the sky. Valenholm lies north through the postern, and the road runs south to the Outskirts Crossroads.",
         {"north": "I_28_26", "south": "io_crossroads"},
         6.0, None, "open", monsters=["io_gate_guard"], terrain="road", safe=True,
         verbs=["read the notice board", "ask the gate guard about the road", "accept starter bounties"],
         ambient=["The gate guard yawns and shifts his spear to the other shoulder.",
                  "A cart loaded with turnips rattles north through the postern."],
         details={"board": "The notice board offers a few coppers for goblin ears and asks for news of a miller's missing mule.",
-                 "guard": "The gate guard wears the Illium livery, faded at the shoulders, and knows every farmer on the road by name."},
+                 "guard": "The gate guard wears the Valenholm livery, faded at the shoulders, and knows every farmer on the road by name."},
         hooks=["quest_board", "city_link"],
     ),
     _room(
         "io_crossroads", "The Outskirts Crossroads",
-        "Four roads meet at a trampled circle of packed earth, marked by a leaning signpost whose arms have been repainted so often that the old names show through the new. To the north the road climbs back to the South Gate of Illium. East, a track disappears into the dark green shade of the Whispering Pinewoods. South, the lane follows the Millbrook toward the Old Mill. West, a hedgerow path leads to the wildflower meadows and the goblin mounds beyond. A fifth, narrower track runs southeast toward the Bandit Bridge. The crossing is about 14 m across and open to the sky, a good place to swing a wide blade and a poor place to hide.",
+        "Four roads meet at a trampled circle of packed earth, marked by a leaning signpost whose arms have been repainted so often that the old names show through the new. To the north the road climbs back to the Wolfpine Gate of Valenholm. East, a track disappears into the dark green shade of the Whispering Pinewoods. South, the lane follows the Millbrook toward the Old Mill. West, a hedgerow path leads to the wildflower meadows and the goblin mounds beyond. A fifth, narrower track runs southeast toward the Bandit Bridge. The crossing is about 14 m across and open to the sky, a good place to swing a wide blade and a poor place to hide.",
         {"north": "io_south_gate", "east": "io_pinewood_edge", "south": "io_mill_lane",
          "west": "io_meadow_verge", "southeast": "io_bandit_bridge"},
         14.0, None, "open", monsters=["io_stray_dog"], terrain="road", safe=True,
         verbs=["read the signpost", "choose a road", "meet other newcomers", "wide sweeping attacks work here"],
         ambient=["A crow lands on the signpost, looks around, and flies off toward the pinewoods.",
                  "Wind stirs the dust of the crossing into a small spiral."],
-        details={"signpost": "The arms read Illium, Pinewoods, Old Mill, Meadows and Bridge. Someone has scratched a crude skull under the word Bridge.",
+        details={"signpost": "The arms read Valenholm, Pinewoods, Old Mill, Meadows and Bridge. Someone has scratched a crude skull under the word Bridge.",
                  "ruts": "Fresh wheel ruts run southeast, deeper than a farm cart would make."},
         hooks=["hub", "signpost_lore", "bandit_clue"],
     ),
@@ -224,7 +224,7 @@ ROOMS = [
         ambient=["The chieftain drums his claws on the arm of the throne.",
                  "Skulls clack softly together as a draught moves through the hall."],
         details={"idol": "The bone idol can be turned on its base. Its grin points toward the wall when twisted.",
-                 "throne": "The cushions of the throne are embroidered with the crest of a merchant house of Illium."},
+                 "throne": "The cushions of the throne are embroidered with the crest of a merchant house of Valenholm."},
         hooks=["boss_room", "secret_room_entrance", "backblast_room"],
     ),
     _room(
@@ -235,7 +235,7 @@ ROOMS = [
         verbs=["loot the hoard", "claim the secret room Task Points", "find the miller's stolen ledger"],
         ambient=["Coins settle with a faint chime.",
                  "Something glitters in the dark."],
-        details={"dagger": "The jewelled dagger bears the mark of an Illium goldsmith.",
+        details={"dagger": "The jewelled dagger bears the mark of a Valenholm goldsmith.",
                  "ledger": "A miller's ledger lies under a bolt of cloth, its pages listing unpaid goblin tolls."},
         hooks=["secret_room", "task_point_discovery", "treasure"],
         hidden="secret",
@@ -356,7 +356,7 @@ ROOMS = [
         3.0, 1.9, "confined", sight_mask="darkness", monsters=["io_cellar_rat"], terrain="cellar",
         verbs=["claim the hidden room Task Points", "open the chest", "taste the cider"],
         ambient=["Something scratches behind the cheese shelves."],
-        details={"chest": "The chest holds the miller's savings and a letter from his brother in Illium.",
+        details={"chest": "The chest holds the miller's savings and a letter from his brother in Valenholm.",
                  "cheese": "The cheeses are waxed and aged, worth a good price in the city."},
         hooks=["hidden_room", "task_point_discovery"],
         hidden="hidden",
@@ -465,7 +465,7 @@ def _monster(mid, key, short, aliases, room, level, hp, dmg, xp, attack, desc,
 MONSTERS = [
     _monster("io_gate_guard", "a bored gate guard", "bored gate guard", ["guard", "gate guard"],
              "io_south_gate", 10, 160, (8, 14), 0, "strikes",
-             "A bored gate guard in faded Illium livery leans on his spear beside the postern. He is friendly to honest travellers and quick to draw on anyone who causes trouble.",
+             "A bored gate guard in faded Valenholm livery leans on his spear beside the postern. He is friendly to honest travellers and quick to draw on anyone who causes trouble.",
              behavior={"friendly": True, "protects_newcomers": True}, flags=["npc", "no_kill_reward"], species="guard"),
     _monster("io_stray_dog", "a scruffy stray dog", "scruffy stray dog", ["dog", "stray", "stray dog"],
              "io_crossroads", 1, 12, (1, 2), 8, "nips",
@@ -609,7 +609,7 @@ LOOT = {
     "boar_tusk": {"key": "a yellow boar tusk", "aliases": ["tusk", "boar tusk"], "weight": 0.2,
                   "desc": "A curved yellow boar tusk. Carvers and charm makers buy them."},
     "fox_pelt": {"key": "a red fox pelt", "aliases": ["pelt", "fox pelt"], "weight": 0.5,
-                 "desc": "A red fox pelt with a pale belly, prized by furriers in Illium."},
+                 "desc": "A red fox pelt with a pale belly, prized by furriers in Valenholm."},
     "goblin_ear": {"key": "a goblin ear", "aliases": ["ear", "goblin ear"], "weight": 0.05,
                    "desc": "A long green goblin ear. The gate guard pays a bounty for these."},
     "copper_coins": {"key": "a few copper coins", "aliases": ["coins", "coppers"], "weight": 0.05,
@@ -688,7 +688,7 @@ QUESTS = [
     {
         "id": "q_goblin_ears_bounty",
         "title": "Goblin Ears for the Gate",
-        "giver": "The gate guard at the South Gate Road",
+        "giver": "The gate guard at the Wolfpine Road",
         "start_room": "io_south_gate",
         "level_band": [2, 5],
         "summary": "Goblins from the mounds have been raiding farms. The gate guard pays a bounty for goblin ears.",
@@ -732,7 +732,7 @@ QUESTS = [
     {
         "id": "q_toll_at_the_bridge",
         "title": "Toll at the Bandit Bridge",
-        "giver": "A robbed merchant at the South Gate Road",
+        "giver": "A robbed merchant at the Wolfpine Road",
         "start_room": "io_south_gate",
         "level_band": [6, 10],
         "summary": "Red Marta's bandits take a toll at the bridge. Break the toll, defeat Red Marta and recover the toll ledger as proof.",

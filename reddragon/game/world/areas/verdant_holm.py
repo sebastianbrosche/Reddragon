@@ -72,7 +72,7 @@ ENTRANCES = [
         "direction": "north",
         "area_room": "vh_landing",
         "return_direction": "south",
-        "sentence": "The ferry from Illium Holm bumps against a mossy pier, and north of it a curtain of flowering vines hangs over the Vine-Draped Landing.",
+        "sentence": "The ferry from Aethelgard bumps against a mossy pier, and north of it a curtain of flowering vines hangs over the Vine-Draped Landing.",
     },
 ]
 

@@ -39,15 +39,15 @@ OPPOSITE = {
     "up": "down", "down": "up", "in": "out", "out": "in",
 }
 
-# Proposed link for the integrator: a ship from Illium Harbor lands here.
+# Proposed link for the integrator: a ship from Valenholm Harbor lands here.
 ENTRANCES = [
     {
         "external_room": "coastlines:cl_quays",
-        "external_title": "Illium Harbor Quays",
+        "external_title": "Valenholm Harbor Quays",
         "direction": "north",
         "area_room": "fm_anchorage",
         "return_direction": "south",
-        "sentence": "A northern trader ties up at the Illium Harbor Quays, bound for the ice locked harbors of Frostmere.",
+        "sentence": "A northern trader ties up at the Valenholm Harbor Quays, bound for the ice locked harbors of Frostmere.",
     },
 ]
 

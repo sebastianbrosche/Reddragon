@@ -57,11 +57,11 @@ SOURCE = {
 ENTRANCES = [
     {
         "external_room": "coastlines:cl_quays",
-        "external_title": "Illium Harbor Quays",
+        "external_title": "Valenholm Harbor Quays",
         "direction": "ferry",
         "area_room": "rm_wharf",
         "return_direction": "ferry",
-        "sentence": "A black sailed ferry leaves the Illium Harbor Quays for Ravenmoor when the fog lifts, and lands at the Ravenmoor Wharf.",
+        "sentence": "A black sailed ferry leaves the Valenholm Harbor Quays for Ravenmoor when the fog lifts, and lands at the Ravenmoor Wharf.",
     },
 ]
 

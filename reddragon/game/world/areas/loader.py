@@ -14,7 +14,7 @@ Canonical room schema (one dict per room):
     name        room title shown to players
     desc        room description (literary prose, metric units)
     exits       {direction: destination}. Destination is a room key in the
-                same pack, or an external id such as an Illium room "I_2_26",
+                same pack, or an external id such as a Valenholm room "I_2_26",
                 or "pack_id:room_key" for a room in another pack.
     width_m     fighting width in meters (float, above 0)
     ceiling_m   ceiling height in meters, or None for open sky

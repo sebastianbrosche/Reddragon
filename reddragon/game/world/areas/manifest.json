@@ -42,22 +42,22 @@
  "islands": [
   {
    "classic_island": "Gossamer",
-   "holm_island": "Illium Holm",
+   "holm_island": "Aethelgard",
    "holm_island_id": "illium_holm",
    "level_band": [
     1,
     20
    ],
    "monster_theme": "Harbor capital and gentle starter wilds: city guards, gulls, kobolds, goblins, trolls, giant spiders, crystal dragons, cats.",
-   "note": "Main island. Illium City is already live (data/illium_city.json, 328 rooms).",
+   "note": "Main island. Valenholm is already live (data/illium_city.json, 328 rooms).",
    "zone_count": 36,
    "room_count_estimate_total": 3430,
    "zones": [
     {
      "zone_id": "illium_city",
      "classic_name": "Illium City",
-     "holm_name": "Illium City",
-     "holm_island": "Illium Holm",
+     "holm_name": "Valenholm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "city",
      "level_band": [
@@ -65,16 +65,16 @@
       100
      ],
      "tier": "all",
-     "monster_theme": "Capital streets, shops, guild halls, Central Square, Cathedral.",
+     "monster_theme": "Capital streets, shops, guild halls, Tidebell Square, Cathedral.",
      "monsters": [
-      "illium city guard"
+      "valenholm city guard"
      ],
      "exits_and_links": [
       "Undercity through the city well",
-      "Cloud Road to the Adventurer's Guild"
+      "Longship Row to the Adventurer's Guild"
      ],
      "room_count_estimate": 328,
-     "room_count_method": "live HOLM Illium data (data/illium_city.json); archive map is a street grid",
+     "room_count_method": "live HOLM Valenholm data (data/illium_city.json); archive map is a street grid",
      "stated_rooms": null,
      "layout": {
       "wildchild_nodes": 128,
@@ -86,19 +86,19 @@
       "daranmadrox_room_markers": 420
      },
      "legend": [
-      "Map of Illium City Legend",
-      "A: Central Square",
+      "Map of Valenholm Legend",
+      "A: Tidebell Square",
       "B: Adventurer's guild",
       "C: Cathedral",
       "D: Old Fighter guild",
-      "E: Fiery Flagon",
+      "E: Drowned Dragon",
       "F: exit point from Air Mage guild",
       "G: Music Hall",
-      "H: Greasy Spoon",
+      "H: Tarred Kettle",
       "I: Tesselavala the bounty hunter (NPC)",
-      "J: Veldren's Tower",
+      "J: Skarvold Spire",
       "K: Bank",
-      "L: Veldren's Tower",
+      "L: Skarvold Spire",
       "M: Weapon store",
       "N: Armor store",
       "O: General store",
@@ -108,7 +108,7 @@
       "S: Jeweler",
       "T: Auction House",
       "U: Pawn store",
-      "V: Race Museum",
+      "V: Gallery of Kin",
       "W: Newbie Circus",
       "X: Hagworth's Castle",
       "Y: Mage School",
@@ -128,7 +128,7 @@
      "zone_id": "bramblewick_garden",
      "classic_name": "Newbie Garden",
      "holm_name": "Bramblewick Garden",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "newbie wilds",
      "level_band": [
@@ -173,7 +173,7 @@
      "zone_id": "the_tidepool_tunnels",
      "classic_name": "Newbie Ocean (Ocean Tunnels)",
      "holm_name": "The Tidepool Tunnels",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "underwater newbie",
      "level_band": [
@@ -222,7 +222,7 @@
      "zone_id": "kobold_warren",
      "classic_name": "Kobold Village",
      "holm_name": "Kobold Warren",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "village",
      "level_band": [
@@ -263,7 +263,7 @@
      "zone_id": "stone_troll_cave",
      "classic_name": "Troll Cave",
      "holm_name": "Stone Troll Cave",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "cave",
      "level_band": [
@@ -306,7 +306,7 @@
      "zone_id": "goblin_mounds",
      "classic_name": "Goblin Mounds",
      "holm_name": "Goblin Mounds",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "burrows",
      "level_band": [
@@ -352,7 +352,7 @@
      "zone_id": "topsy_turvy_vale",
      "classic_name": "Yensidland",
      "holm_name": "Topsy Turvy Vale",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "whimsical",
      "level_band": [
@@ -396,7 +396,7 @@
      "zone_id": "purrhaven",
      "classic_name": "Cat World (Catfolk)",
      "holm_name": "Purrhaven",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "village and dungeon",
      "level_band": [
@@ -448,7 +448,7 @@
      "zone_id": "the_cloud_beanstalk",
      "classic_name": "Beanstalk",
      "holm_name": "The Cloud Beanstalk",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "vertical climb",
      "level_band": [
@@ -491,7 +491,7 @@
      "zone_id": "crystal_dragon_cavern",
      "classic_name": "Crystal Dragon Cave",
      "holm_name": "Crystal Dragon Cavern",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "cave",
      "level_band": [
@@ -533,7 +533,7 @@
      "zone_id": "spidranox_mire",
      "classic_name": "Spidranox Swamp",
      "holm_name": "Spidranox Mire",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "swamp",
      "level_band": [
@@ -575,7 +575,7 @@
      "zone_id": "northwood",
      "classic_name": "North Forest",
      "holm_name": "Northwood",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "forest",
      "level_band": [
@@ -609,7 +609,7 @@
      "zone_id": "quietwood",
      "classic_name": "Peaceful Wood",
      "holm_name": "Quietwood",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "guild grove",
      "level_band": [
@@ -652,7 +652,7 @@
      "zone_id": "druids_grove",
      "classic_name": "Forest Grove (Large Grove)",
      "holm_name": "Druid's Grove",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "guild grove",
      "level_band": [
@@ -691,7 +691,7 @@
      "zone_id": "game_trail",
      "classic_name": "Forest Trail (Game Trail)",
      "holm_name": "Game Trail",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "guild trail",
      "level_band": [
@@ -733,7 +733,7 @@
      "zone_id": "travelers_clearing",
      "classic_name": "Small Clearing",
      "holm_name": "Traveler's Clearing",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "guild clearing",
      "level_band": [
@@ -770,7 +770,7 @@
      "zone_id": "herb_glade",
      "classic_name": "Small Glade",
      "holm_name": "Herb Glade",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "guild glade",
      "level_band": [
@@ -807,7 +807,7 @@
      "zone_id": "millbrook_village",
      "classic_name": "Small Village",
      "holm_name": "Millbrook Village",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "village",
      "level_band": [
@@ -839,7 +839,7 @@
      "zone_id": "nightwatch_manor",
      "classic_name": "Swamp Mansion",
      "holm_name": "Nightwatch Manor",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "guild hall",
      "level_band": [
@@ -876,7 +876,7 @@
      "zone_id": "the_high_aviary",
      "classic_name": "Aviary",
      "holm_name": "The High Aviary",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "vertical trees",
      "level_band": [
@@ -919,7 +919,7 @@
      "zone_id": "zun_menagerie",
      "classic_name": "Zun Zoo",
      "holm_name": "Zun Menagerie",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "zoo",
      "level_band": [
@@ -953,7 +953,7 @@
      "zone_id": "prima_market",
      "classic_name": "Prima Market",
      "holm_name": "Prima Market",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "market",
      "level_band": [
@@ -992,7 +992,7 @@
      "zone_id": "lantern_beach",
      "classic_name": "Private Beach (Sandy Beach)",
      "holm_name": "Lantern Beach",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "beach",
      "level_band": [
@@ -1038,7 +1038,7 @@
      "zone_id": "reddragon_ruins",
      "classic_name": "Red Dragon City Ruins",
      "holm_name": "Reddragon Ruins",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "ruins",
      "level_band": [
@@ -1081,7 +1081,7 @@
      "zone_id": "the_undercity_sewers",
      "classic_name": "Undercity and Illium City Well (RDC Sewers)",
      "holm_name": "The Undercity Sewers",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "sewers",
      "level_band": [
@@ -1089,13 +1089,13 @@
       25
      ],
      "tier": "low",
-     "monster_theme": "Sewers under Illium and the old city.",
+     "monster_theme": "Sewers under Valenholm and the old city.",
      "monsters": [
       "Trec",
       "Wererat Assassin"
      ],
      "exits_and_links": [
-      "ladders up to Illium streets and ruins",
+      "ladders up to Valenholm streets and ruins",
       "portal to Hyboria (Aquilonia)"
      ],
      "room_count_estimate": 78,
@@ -1115,12 +1115,12 @@
       "1 'climb ladder' to Street Brawlers GH in RDC Ruins",
       "2 'knock on door' to Divorce Lawyer, 'climb ladder' to RDC Ruins",
       "3 'climb trash' to Acrobat GH",
-      "4 'climb ladder' to On Indigo between River & Illium",
+      "4 'climb ladder' to On Indigo between River & Valenholm",
       "5 Portal to Adv-Guild; 'climb ladder'",
       "6 'climb stairs' to enter Cock's Roost",
       "7 'enter portal' to Hyboria (Aquilonia); Trec",
       "8 A dirty old man with a pen",
-      "9 'climb ladder' to Greasy Spoon",
+      "9 'climb ladder' to Tarred Kettle",
       "0 'climb rope'/'enter well'",
       "A: Divorce lawyer (NPC)",
       "B: Old Red Dragon City Well",
@@ -1133,7 +1133,7 @@
       "F: Thief store",
       "G: Bartender guild",
       "H: Rat's Nest food store",
-      "I: exit to Greasy Spoon food store, 'climb ladder/down'",
+      "I: exit to Tarred Kettle food store, 'climb ladder/down'",
       "J: Acrobat guild",
       "K: Old Red Dragon City"
      ],
@@ -1148,7 +1148,7 @@
      "zone_id": "the_shadow_tunnels",
      "classic_name": "Thieves Network",
      "holm_name": "The Shadow Tunnels",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "cipher maze",
      "level_band": [
@@ -1182,7 +1182,7 @@
       "2nd is only accessible by the portal in Red Dragon City Ruins A - C - F",
       "* Cipher: \\ / |",
       "A B C D E F G H I J K L M N O P Q R R S T U V W X Y Z 1 2 3 4 5 D G",
-      "Assassin Guild -> 'enter portal' -> Central Square",
+      "Assassin Guild -> 'enter portal' -> Tidebell Square",
       "^ + Portal to Mists, Blight"
      ],
      "sources": {
@@ -1195,7 +1195,7 @@
      "zone_id": "castle_grounds",
      "classic_name": "Player Castles",
      "holm_name": "Castle Grounds",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "player housing",
      "level_band": [
@@ -1242,7 +1242,7 @@
      "zone_id": "memorial_pool_park",
      "classic_name": "Kreativ's Pool and Memorial Park",
      "holm_name": "Memorial Pool Park",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "park",
      "level_band": [
@@ -1274,7 +1274,7 @@
      "zone_id": "chucks_bait_shop",
      "classic_name": "Chuck's Bait Shop",
      "holm_name": "Chuck's Bait Shop",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "shop",
      "level_band": [
@@ -1306,7 +1306,7 @@
      "zone_id": "evoker_tower",
      "classic_name": "Evoker Tower",
      "holm_name": "Evoker Tower",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "guild hall",
      "level_band": [
@@ -1339,7 +1339,7 @@
      "zone_id": "the_wandering_circus",
      "classic_name": "Circus",
      "holm_name": "The Wandering Circus",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "circus",
      "level_band": [
@@ -1353,7 +1353,7 @@
      ],
      "exits_and_links": [
       "Portal to the Adventurer's Guild",
-      "south to Illium City"
+      "south to Valenholm"
      ],
      "room_count_estimate": 47,
      "room_count_method": "room markers counted on the DaranMadrox ASCII map",
@@ -1376,7 +1376,7 @@
      "zone_id": "hagworth_manor",
      "classic_name": "Hagworth's Castle",
      "holm_name": "Hagworth Manor",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "castle",
      "level_band": [
@@ -1414,7 +1414,7 @@
      "zone_id": "the_mage_school",
      "classic_name": "Mage School",
      "holm_name": "The Mage School",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "guild hall",
      "level_band": [
@@ -1441,7 +1441,7 @@
       "G: Fire Mage guild",
       "H: Water Mage guild",
       "I: Air mage guild",
-      "J: Illium City"
+      "J: Valenholm"
      ],
      "sources": {
       "daranmadrox": "reference/daranmadrox/raw/guide/maps/gossamer/school.html"
@@ -1453,7 +1453,7 @@
      "zone_id": "tidy_farm",
      "classic_name": "Tidy Farm",
      "holm_name": "Tidy Farm",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "farm",
      "level_band": [
@@ -1487,7 +1487,7 @@
      "zone_id": "the_long_fields_farm",
      "classic_name": "Farm",
      "holm_name": "The Long Fields Farm",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "farm",
      "level_band": [
@@ -1523,7 +1523,7 @@
      "zone_id": "lantern_skerry",
      "classic_name": "Larssi's Island",
      "holm_name": "Lantern Skerry",
-     "holm_island": "Illium Holm",
+     "holm_island": "Aethelgard",
      "holm_island_id": "illium_holm",
      "kind": "small island",
      "level_band": [
@@ -1571,7 +1571,7 @@
     "Grinch",
     "huge cat guard",
     "Huge Spidranox",
-    "illium city guard",
+    "valenholm city guard",
     "Jack Skellington",
     "Jingles",
     "King Crystal Dragon",
@@ -3476,7 +3476,7 @@
      ],
      "exits_and_links": [
       "Main Path",
-      "push button to Central Square"
+      "push button to Tidebell Square"
      ],
      "room_count_estimate": 13,
      "room_count_method": "room markers counted on the Wildchild ASCII map",
@@ -3490,7 +3490,7 @@
       ]
      },
      "legend": [
-      "1+ - + - Void 1 Absolute, Nether Mage GM; 'push button' to Central Square",
+      "1+ - + - Void 1 Absolute, Nether Mage GM; 'push button' to Tidebell Square",
       "D Gnolls + Mildly Unstable",
       "Main Path",
       "NAME: Unlock the secrets of the Gnolls Completed: No",
@@ -9086,12 +9086,12 @@
  },
  "already_built_in_holm": [
   {
-   "name": "Illium City",
+   "name": "Valenholm",
    "file": "data/illium_city.json",
    "rooms": 328
   },
   {
-   "name": "The Sunken Cisterns of Illium (Undercroft)",
+   "name": "The Sunken Cisterns of Valenholm (Undercroft)",
    "file": "data/undercroft.json",
    "rooms": 8
   },
@@ -9101,7 +9101,7 @@
    "rooms": 7
   },
   {
-   "name": "The Coastlines of Illium Holm",
+   "name": "The Coastlines of Aethelgard",
    "file": "game/world/areas/coastlines.py",
    "rooms": 16
   }

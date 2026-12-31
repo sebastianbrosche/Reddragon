@@ -440,7 +440,11 @@ def _goal_room(town, dock):
     """The square or hall the warband marches on."""
     from evennia.objects.models import ObjectDB
     if town == "valenholm":
-        hit = ObjectDB.objects.filter(db_key__iexact="Central Square").first()
+        tagged = list(ObjectDB.objects.get_by_tag(key="I_15_26", category="illium_id"))
+        tagged = [r for r in tagged if r.location is None and r.destination is None]
+        if tagged:
+            return tagged[0]
+        hit = ObjectDB.objects.filter(db_key__iexact="Tidebell Square").first()
         if hit is not None:
             return hit
     try:

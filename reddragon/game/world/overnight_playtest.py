@@ -137,15 +137,17 @@ def run_playtest():
     # SECTION A: Character creation, race selection, Unchosen Level 1 combat TTK
     # =========================================================================
     print("\n--- SECTION A: Creation, Race Picker, Unchosen Combat ---", flush=True)
-    ephem = MudClient("ephem")
+    # Test bots log in as playbot_* only. Typing N here used to create
+    # ephemeral accounts with fantasy names (Elowen, Perrin, Linden...).
+    ephem = MudClient("playbot_pt_iron")
     ephem.recv_raw(wait=0.8)
-    out_n = strip_ansi(ephem.send("N", wait=2.2, max_wait=4.5))
-    m_name = re.search(r"You enter HOLM as ([A-Za-z0-9_-]+)", out_n)
+    out_n = strip_ansi(ephem.send("playbot_pt_iron", wait=2.2, max_wait=4.5))
+    m_name = re.search(r"You become ([A-Za-z0-9_-]+)", out_n)
     temp_name = m_name.group(1) if m_name else "UNKNOWN"
     record(
         "A",
-        "Ephemeral N-login uses named adventurer (not Wanderer-XXXX)",
-        temp_name != "UNKNOWN" and not temp_name.lower().startswith("wanderer"),
+        "Test login uses a playbot_* account",
+        temp_name.lower().startswith("playbot_"),
         f"got name={temp_name!r}",
     )
     record(

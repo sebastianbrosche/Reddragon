@@ -45,7 +45,15 @@ class Character(DefaultCharacter):
     def at_object_creation(self):
         room = adventurer_guild_start()
         if room:
-            self.location = room
+            # Evennia re-applies the location passed to create_object after this
+            # hook (ObjectDB.at_first_save) by saving db_location directly. If we
+            # moved the character here to a different room, that direct save
+            # undoes the move and forces contents_cache.init() on every object
+            # in the world (about 5 to 8 s of blocked reactor per new account).
+            # Only place the character here when creation gave no location.
+            created = getattr(self, "_createdict", None) or {}
+            if not created.get("location") and self.location != room:
+                self.location = room
             self.home = room
         self.aliases.add("me")
         self.aliases.add("self")

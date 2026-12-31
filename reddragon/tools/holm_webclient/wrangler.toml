@@ -1,0 +1,14 @@
+name = "holm-webclient"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+account_id = "cb8ab13b857925cdb9b3c0fd9d4ec4bf"
+workers_dev = true
+preview_urls = true
+
+[[durable_objects.bindings]]
+name = "HOLM_RELAY"
+class_name = "HolmRelay"
+
+[[routes]]
+pattern = "holm.hotrock.no"
+custom_domain = true

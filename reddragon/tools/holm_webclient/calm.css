@@ -1,0 +1,153 @@
+/* HOLM calm client and work mode. Injected by the holm-webclient Worker. */
+
+/* Calm defaults for everyone */
+html { scroll-behavior: smooth; }
+.blink { animation: none !important; -webkit-animation: none !important; visibility: visible !important; }
+.player-is-typing { animation: none !important; }
+#messagewindow, #messagewindow .content, .lm_content, #main, #main-sub {
+  scroll-behavior: smooth;
+}
+html { --holm-fs: 15px; }
+body { font-size: var(--holm-fs) !important; line-height: 1.5 !important; }
+#messagewindow { font-size: var(--holm-fs); }
+#messagewindow .out, #messagewindow .inp, #messagewindow .sys, #messagewindow .err { line-height: 1.5; }
+/* Readable line length: pad the text column, keep the pane background full width. */
+#messagewindow {
+  padding-left: max(1rem, calc((100% - 92ch) / 2)) !important;
+  padding-right: max(1rem, calc((100% - 92ch) / 2)) !important;
+}
+#inputform {
+  padding-left: max(0px, calc((100% - 92ch) / 2));
+  padding-right: max(0px, calc((100% - 92ch) / 2));
+  box-sizing: border-box;
+}
+#inputfield { font-size: max(16px, var(--holm-fs)) !important; }
+
+/* Small control strip */
+#holm-calm-bar {
+  position: fixed;
+  top: 4px;
+  right: 34px;
+  z-index: 8000;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  font: 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+}
+#holm-calm-bar:hover, #holm-calm-bar:focus-within { opacity: 1; }
+#holm-calm-bar button {
+  min-width: 28px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid rgba(160,160,160,0.45);
+  border-radius: 4px;
+  background: rgba(30,30,30,0.75);
+  color: #ccc;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#holm-calm-bar button[aria-pressed="true"] { border-color: #999; }
+#holm-calm-title { display: none; }
+
+/* Work mode: plain notes document */
+html.holm-work, html.holm-work body {
+  background: #ffffff !important;
+  color: #202124 !important;
+}
+html.holm-work body, html.holm-work #messagewindow, html.holm-work #inputfield,
+html.holm-work .prompt, html.holm-work button, html.holm-work textarea {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+}
+html.holm-work #messagewindow,
+html.holm-work #messagewindow *,
+html.holm-work .prompt, html.holm-work .prompt * {
+  color: #202124 !important;
+  background-color: transparent !important;
+  background: transparent !important;
+  text-shadow: none !important;
+}
+html.holm-work #messagewindow .inp, html.holm-work #messagewindow .inp * { color: #5f6368 !important; }
+html.holm-work #messagewindow .err, html.holm-work #messagewindow .err *,
+html.holm-work #messagewindow .color-001, html.holm-work #messagewindow .color-009 {
+  color: #b3261e !important;
+}
+html.holm-work #messagewindow a { text-decoration: underline; }
+html.holm-work #messagewindow.content, html.holm-work .content {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: #ffffff !important;
+}
+html.holm-work .lm_goldenlayout, html.holm-work .lm_item, html.holm-work .lm_content,
+html.holm-work .lm_items, html.holm-work .split, html.holm-work #main, html.holm-work #input {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+}
+html.holm-work #input { border-top: 1px solid #e0e0e0; }
+html.holm-work #inputfield, html.holm-work textarea, html.holm-work .inputfield {
+  background: #ffffff !important;
+  color: #202124 !important;
+  border: 1px solid #dadce0 !important;
+  border-radius: 4px;
+}
+html.holm-work #inputsend, html.holm-work .inputsend, html.holm-work .btn {
+  background: #ffffff !important;
+  color: #5f6368 !important;
+  border: 1px solid #dadce0 !important;
+}
+html.holm-work #holm-connection-status { display: none !important; }
+html.holm-work #holm-calm-bar { left: 0; right: 0; top: 0; padding: 6px 12px; opacity: 1;
+  background: #ffffff; border-bottom: 1px solid #ececec; justify-content: flex-end; }
+html.holm-work #holm-calm-title {
+  display: block;
+  margin-right: auto;
+  color: #5f6368;
+  font-size: 13px;
+}
+html.holm-work #holm-calm-bar button {
+  background: #ffffff;
+  color: #5f6368;
+  border-color: #dadce0;
+}
+html.holm-work #messagewindow { padding-top: 14px; }
+html.holm-work .lm_header { display: none !important; }
+html.holm-work .lm_content { top: 0 !important; height: 100% !important; border: 0 !important; }
+html.holm-work .lm_goldenlayout { background: #ffffff !important; }
+html.holm-work .lm_splitter { background: #ffffff !important; }
+html.holm-work #inputcontrol, html.holm-work .input-group { background: #ffffff !important; }
+html.holm-work #clientwrapper { padding-top: 30px; box-sizing: border-box; }
+
+/* Panic screen: neutral blank page */
+#holm-panic {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: #ffffff;
+  color: #5f6368;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  display: none;
+}
+#holm-panic.on { display: block; }
+#holm-panic .holm-panic-head {
+  padding: 8px 14px;
+  border-bottom: 1px solid #ececec;
+  font-size: 13px;
+}
+#holm-panic .holm-panic-body { padding: 18px 16px; color: #9aa0a6; }
+
+@media (prefers-reduced-motion: reduce) {
+  #messagewindow, .lm_content, #main { scroll-behavior: auto; }
+}
+/* Phones: tuck the small controls under the pane header so nothing overlaps. */
+@media screen and (max-width: 600px) {
+  #holm-calm-bar { top: 31px; right: 10px; opacity: 0.85; }
+  #messagewindow { padding-top: 2.4rem !important; }
+  html.holm-work #holm-calm-bar { top: 0; right: 0; }
+}
+@media screen and (max-width: 480px) {
+  html { --holm-fs: 14px; }
+  #holm-calm-bar button { min-width: 32px; height: 28px; }
+  #messagewindow { padding-left: .6rem !important; padding-right: .6rem !important; }
+}

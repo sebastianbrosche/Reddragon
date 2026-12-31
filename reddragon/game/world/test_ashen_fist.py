@@ -109,7 +109,7 @@ class TestGrappling(AshenFistTest):
 
     def test_submission_needs_clinch_or_down(self):
         out = AF.do_armbar(self.p, self.mob)
-        self.assertIn("clinched or knocked down", " ".join(out))
+        self.assertIn("needs a clinch or knockdown", " ".join(out))
         AF.do_clinch(self.p, self.mob)
         AF.do_armbar(self.p, self.mob)
         self.assertEqual(AF.broken_arm_mult(self.mob), 0.5)

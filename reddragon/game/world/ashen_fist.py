@@ -401,7 +401,7 @@ def do_stance(char, which):
     if not knows(char, STANCE_SKILL[which]):
         return "You have not learned %s stance." % which
     if which != "dragon" and not _unarmed(char):
-        return "Stances need empty hands or brass knuckles."
+        return "Stances need empty hands."
     if not _pay(char, STANCE_SKILL[which]):
         return None
     h = _handler(char)
@@ -423,7 +423,7 @@ def do_clinch(char, target):
     if not knows(char, "clinch"):
         return ["You have not learned to clinch."]
     if not _unarmed(char):
-        return ["A clinch needs empty hands or brass knuckles."]
+        return ["A clinch needs empty hands."]
     ok, why = grapple_ok(target)
     if not ok:
         return [why]
@@ -445,7 +445,7 @@ def _takedown(char, target, move, mult):
     if not knows(char, move):
         return ["You have not learned %s." % move]
     if not _unarmed(char):
-        return ["A %s needs empty hands or brass knuckles." % move]
+        return ["A %s needs empty hands." % move]
     ok, why = grapple_ok(target)
     if not ok:
         return [why]
@@ -485,7 +485,7 @@ def _submission_ready(char, target, move):
     if not ok:
         return why
     if not (clinched_by(target, char) or is_down(target)):
-        return "An %s needs %s clinched or knocked down." % (move, _name(target))
+        return "%s needs a clinch or knockdown." % move.capitalize()
     return None
 
 
@@ -500,7 +500,7 @@ def do_armbar(char, target):
     lines.append(line)
     if int(target.db.hp or 0) > 0:
         if random.random() < boss_resist(target):
-            lines.append("%s wrenches its arm free before it breaks." % _name(target).capitalize())
+            lines.append("%s wrenches its arm free." % _name(target).capitalize())
         else:
             target.ndb.ashen_broken_arm_until = time.time() + BROKEN_ARM_SECONDS
             dropped = _drop_weapon(target)
@@ -658,7 +658,7 @@ def do_punch(char, target):
     if not knows(char, "punch"):
         return ["You have not learned to punch."]
     if not _unarmed(char):
-        return ["A punch needs empty hands or brass knuckles."]
+        return ["A punch needs empty hands."]
     if not _pay(char, "punch"):
         return []
     _, line, _ = _hit(char, target, 1.25, verb="punch", skill="punch")
@@ -691,7 +691,7 @@ def on_mob_turn(mob):
         if dr - 1 == 0:
             lines.append("%s climbs back to its feet." % _name(mob).capitalize())
         else:
-            lines.append("%s is on the ground and cannot strike." % _name(mob).capitalize())
+            lines.append("%s is down and cannot strike." % _name(mob).capitalize())
         return {"blocked": True, "lines": lines}
     return {"blocked": False, "lines": lines}
 

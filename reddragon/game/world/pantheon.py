@@ -10,8 +10,8 @@ Core pillars implemented here:
      strong and stable; starving Small Gods with only 1 to 3 fanatics are
      desperate and reckless, granting huge high-risk miracles that can scorch
      or drain the worshipper.
-  2. Prayer & Gold Tithing: Pray and tithe silver at the Cathedral of Illium
-     (landmark_ca) or the Pavilion of Gods (landmark_pv) to build Devotion and
+  2. Prayer & Gold Tithing: Pray and tithe silver at the Cathedral of Valenholm
+     (landmark_ca) or the Ninefold Hearth (landmark_pv) to build Devotion and
      raise your deity's live Belief count.
   3. Combat Miracles: High devotion can trigger a Miracle Save (cheat death at
      1 HP in the nick of time) or a Divine Smite (finishing off a wounded foe).
@@ -24,7 +24,7 @@ Core pillars implemented here:
      stacked boons, carrying a juicy Jealous Discovery risk (highest when
      stacking rival deities!).
   6. Divine Descent & God-Bane Deicide: When a God physically manifests in
-     Illium ('descent <god>'), they are completely INVULNERABLE unless an
+     Valenholm ('descent <god>'), they are completely INVULNERABLE unless an
      attacker uses a God-Bane Relic (Shard of Unbelief, via 'godbane') to strip
      their immortality for a 45-second kill window!
 """
@@ -48,7 +48,7 @@ DEITIES = {
         "boon": "Steady Miracle Saves and radiant smites that never misfire.",
         "rival": "vexis",
         "desc": (
-            "Solarius is venerated across the marble nave of Illium as a stern figure "
+            "Solarius is venerated across the marble nave of Valenholm as a stern figure "
             "bearing brass scales and a sun-forged glaive. Fed by forty-eight devout "
             "tithes each week, Solarius answers prayers with calm, dependable radiance."
         ),
@@ -67,7 +67,7 @@ DEITIES = {
         "rival": "khorvath",
         "desc": (
             "Vaelora's altar smells of cinnamon, tallow, and clean bandages. She is a "
-            "well-fed Major Goddess whose clergy run half the soup kitchens in Illium."
+            "well-fed Major Goddess whose clergy run half the soup kitchens in Valenholm."
         ),
         "smite_line": "Warm hearth-fire flares white-hot and sears {foe} back from the innocent!",
         "save_line": "The scent of hearth-bread wraps around your ribs! Vaelora knits your breath back at the brink of death!",
@@ -120,7 +120,7 @@ DEITIES = {
         "desc": (
             "Pippin is a ragged little deity about ninety centimetres tall whose altar "
             "is an overturned crate behind the cathedral steps. With barely two faithful "
-            "left in Illium, Pippin will bend probability like a wet pretzel just to keep "
+            "left in Valenholm, Pippin will bend probability like a wet pretzel just to keep "
             "one more worshipper breathing."
         ),
         "smite_line": "A loose roof-tile falls from a clear sky and clocks {foe} square on the skull!",
@@ -289,7 +289,7 @@ def is_altar_room(char):
     if iid in ("landmark_ca", "landmark_pv"):
         return True
     key = (loc.key or "").lower()
-    return "cathedral" in key or "pavilion of gods" in key or "altar" in key
+    return "cathedral" in key or "ninefold hearth" in key or "altar" in key
 
 
 def is_paladin_class(char):
@@ -361,7 +361,7 @@ def apostasy_status(char):
 def worship_god(char, deity_text, secret=False):
     d = resolve_deity(deity_text)
     if not d:
-        return False, "No deity answers to '%s'. Type 'pantheon' to see the gods of Illium." % deity_text
+        return False, "No deity answers to '%s'. Type 'pantheon' to see the gods of Valenholm." % deity_text
     slug = d["slug"]
 
     if secret:
@@ -412,7 +412,7 @@ def worship_god(char, deity_text, secret=False):
     return True, (
         "You kneel and swear your devotion to |Y%s|n (%s).%s\n"
         "  Dogma    : %s\n"
-        "  Devotion : %d  (Visit the Cathedral of Illium to pray and tithe silver!)"
+        "  Devotion : %d  (Visit the Cathedral of Valenholm to pray and tithe silver!)"
         % (d["name"], stability_label(slug), extra, d["dogma"], dev)
     )
 
@@ -730,7 +730,7 @@ def is_invulnerable_avatar(target):
 
 
 def spawn_divine_descent(god_text="vexis", room=None):
-    """Manifest a God Avatar in Illium and drop a Shard of Unbelief (God-Bane Relic) nearby."""
+    """Manifest a God Avatar in Valenholm and drop a Shard of Unbelief (God-Bane Relic) nearby."""
     d = resolve_deity(god_text) or DEITIES["vexis"]
     slug = d["slug"]
 
@@ -754,7 +754,7 @@ def spawn_divine_descent(god_text="vexis", room=None):
     avatar.db.short_name = "Avatar of %s" % d["short"]
     avatar.db.desc = (
         "Towering three metres tall in blinding divine radiance, the physical Avatar of "
-        "%s has stepped into mortal Illium! Ordinary steel and magic part harmlessly "
+        "%s has stepped into mortal Valenholm! Ordinary steel and magic part harmlessly "
         "around its immortal form unless shattered by a God-Bane Relic." % d["name"]
     )
     avatar.db.level = 120
@@ -840,7 +840,7 @@ def on_divine_avatar_slain(killer, avatar):
     banner = "\n".join([
         "",
         "|R" + "=" * 68 + "|n",
-        "|Y  DEICIDE IN ILLIUM!  %s HAS SLAIN THE AVATAR OF %s!|n" % (killer.key.upper(), d["short"].upper()),
+        "|Y  DEICIDE IN VALENHOLM!  %s HAS SLAIN THE AVATAR OF %s!|n" % (killer.key.upper(), d["short"].upper()),
         "  The heavens shudder as mortal steel cuts down an immortal god!",
         "|R" + "=" * 68 + "|n",
     ])
@@ -937,7 +937,7 @@ def pantheon_text(char, detail_arg=""):
     bar = "=" * 72
     lines = [
         bar,
-        " THE PANTHEON OF ILLIUM (BELIEF IS POWER)".center(72),
+        " THE PANTHEON OF VALENHOLM (BELIEF IS POWER)".center(72),
         bar,
         "  Separate from the Sovereign Dungeon Master AI, the Gods feed on worship",
         "  and tithed silver. Major Gods are steady; starving Small Gods are wild.",

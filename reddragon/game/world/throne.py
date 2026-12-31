@@ -2,7 +2,7 @@
 The Ascendancy Games, the Sovereign Throne Room, and Thematic Regicide Backlash.
 
 Each reboot, one of the Seven Great Ones emerges victorious from the Ascendancy
-Games and takes the Sovereign Throne above Central Square in Illium. The sitting
+Games and takes the Sovereign Throne above Tidebell Square in Valenholm. The sitting
 Monarch physically manifests as a near-unkillable endgame raid boss with
 personality-specific combat mechanics.
 
@@ -56,7 +56,7 @@ def _central_square():
     if found:
         return found[0]
     from evennia.objects.models import ObjectDB
-    return ObjectDB.objects.filter(db_key__iexact="Central Square").first()
+    return ObjectDB.objects.filter(db_key__iexact="Tidebell Square").first()
 
 
 def _upsert_exit(eid, key, aliases, source, dest):
@@ -114,7 +114,7 @@ def ensure_throne_room(force_respawn=False):
         ante = create_object("typeclasses.rooms.Room", key="The Sovereign Antechamber")
         ante.tags.add(ANTECHAMBER_ID, category=THRONE_TAG)
     ante.db.desc = (
-        "Broad steps of veined granite climb ten metres above the clamour of Central "
+        "Broad steps of veined granite climb ten metres above the clamour of Tidebell "
         "Square into a hushed pillared gallery. Seven tall plinths line the nave, "
         "six bearing shattered marble busts from the latest Ascendancy Games while "
         "the seventh stands crowned in fresh laurel. Double doors of riveted bronze "
@@ -157,7 +157,7 @@ def ensure_throne_room(force_respawn=False):
     _upsert_exit("exit:ante:north", "north", ["n", "throne", "in"], ante, troom)
     _upsert_exit("exit:troom:south", "south", ["s", "out"], troom, ante)
 
-    # Place a clear signpost plaque in Central Square so explorers and rule-followers find the Citadel.
+    # Place a clear signpost plaque in Tidebell Square so explorers and rule-followers find the Citadel.
     if square is not None:
         plaque = _find("square_citadel_sign")
         if plaque is None:
@@ -171,8 +171,8 @@ def ensure_throne_room(force_respawn=False):
         plaque.db.desc = (
             "Freshly hammered letters gleam on the brass signpost:\n"
             "  UP / CITADEL : The Sovereign Citadel and Throne Room (Endgame Raid Boss)\n"
-            "  SOUTH / EAST : The Cathedral of Illium (Pantheon Altars: pantheon, worship, tithe)\n"
-            "  TAVERN       : The Fiery Flagon (NPC Loyalties and Tavern Fare: list, buy)"
+            "  SOUTH / EAST : The Cathedral of Valenholm (Pantheon Altars: pantheon, worship, tithe)\n"
+            "  TAVERN       : The Drowned Dragon (NPC Loyalties and Tavern Fare: list, buy)"
         )
 
     if force_respawn:
@@ -353,7 +353,7 @@ def on_sovereign_slain(killer, boss):
     banner = "\n".join([
         "",
         "|R" + "=" * 68 + "|n",
-        "|Y  REGICIDE IN ILLIUM!  %s HAS SLAIN %s!|n" % (killer.key.upper(), persona["name"].upper()),
+        "|Y  REGICIDE IN VALENHOLM!  %s HAS SLAIN %s!|n" % (killer.key.upper(), persona["name"].upper()),
         "|w  %s|n" % v1,
         "|w  %s|n" % v2,
         "|r  BACKLASH ACTIVE: %s|n" % persona["backlash_name"],
@@ -419,7 +419,7 @@ def throne_status_text(char=None):
         lines.append("  Effect          : %s" % st.get("backlash_desc", ""))
     else:
         lines.append("|GStatus: ALIVE UPON THE SOVEREIGN THRONE|n")
-        lines.append("  Location : The Sovereign Throne Room (go 'citadel' from Central Square, then 'north')")
+        lines.append("  Location : The Sovereign Throne Room (go 'citadel' from Tidebell Square, then 'north')")
         lines.append("  Warning  : Endgame Raid Boss (Level %d, %d HP). Bring a party or legendary might." % (
             SOVEREIGN_LEVEL, SOVEREIGN_MAX_HP))
     lines.append("")

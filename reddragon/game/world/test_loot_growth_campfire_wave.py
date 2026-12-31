@@ -1,6 +1,6 @@
 """
-Focused unit tests for the realistic loot, short attack openers, Cloud Road
-spawn/wander dwell cap, Central Square cleanup + campfire regen/stoking,
+Focused unit tests for the realistic loot, short attack openers, Longship Row
+spawn/wander dwell cap, Tidebell Square cleanup + campfire regen/stoking,
 Hall of Races natural verbs, character aging/growth + dynamic 1H/2H handedness,
 and first-kill-only species XP bonus wave.
 """
@@ -89,9 +89,9 @@ class TestRealisticLootAndOpeners(WaveTestBase):
 
 class TestCloudRoadDwellAndSpawnCap(WaveTestBase):
     def test_wandering_mob_does_not_leave_before_120_seconds(self):
-        road_a = create_object("typeclasses.rooms.Room", key="On Cloud Road West")
-        road_b = create_object("typeclasses.rooms.Room", key="On Cloud Road East")
-        road_c = create_object("typeclasses.rooms.Room", key="On Cloud Road Far East")
+        road_a = create_object("typeclasses.rooms.Room", key="On Longship Row West")
+        road_b = create_object("typeclasses.rooms.Room", key="On Longship Row East")
+        road_c = create_object("typeclasses.rooms.Room", key="On Longship Row Far East")
         for r, iid in ((road_a, "S_12_31"), (road_b, "S_12_32"), (road_c, "S_12_33")):
             r.db.illium_id = iid
             r.db.illium_room = True
@@ -127,7 +127,7 @@ class TestCloudRoadDwellAndSpawnCap(WaveTestBase):
 
 class TestCentralSquareAndCampfire(WaveTestBase):
     def test_central_square_cleanup_and_campfire(self):
-        cs = create_object("typeclasses.rooms.Room", key="Central Square")
+        cs = create_object("typeclasses.rooms.Room", key="Tidebell Square")
         bday = create_object("typeclasses.objects.Object", key="A Birthday Machine", location=cs)
         gm = create_object("typeclasses.cityfolk.CityNPC", key="Master of Paladin, Guild Master of Paladin", location=cs)
         gm.db.guild_master_for = "Paladin"
@@ -141,7 +141,7 @@ class TestCentralSquareAndCampfire(WaveTestBase):
         self.assertNotIn("Master of Paladin", playground.guild_master_title("Paladin"))
 
     def test_campfire_regen_boost_and_wood_stoking(self):
-        cs = create_object("typeclasses.rooms.Room", key="Central Square")
+        cs = create_object("typeclasses.rooms.Room", key="Tidebell Square")
         campfire.ensure_central_square_campfire(room=cs)
         self.hero.location = cs
         self.hero.db.max_hp = 100

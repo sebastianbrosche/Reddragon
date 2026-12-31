@@ -67,7 +67,7 @@ def apply_reinc_tax_daily_decay(char, days=1):
 
 
 def sacrifice_to_eje(char, gold=0, item_tp=None):
-    """Sacrifice gold or qualifying EQ (by TP worth) to Eje in Illium's Church."""
+    """Sacrifice gold or qualifying EQ (by TP worth) to Eje in Valenholm's Church."""
     before = reinc_tax_rate(char)
     gold_equiv = max(0, int(gold or 0))
     if item_tp is not None:

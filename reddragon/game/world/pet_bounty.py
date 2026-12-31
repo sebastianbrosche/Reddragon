@@ -138,7 +138,7 @@ def pet_display_name(pet):
 
 
 def is_town_room(room):
-    """True when a room is inside a town boundary (Valenholm / Illium)."""
+    """True when a room is inside a town boundary (Valenholm / Valenholm)."""
     if room is None:
         return False
     db = getattr(room, "db", None)
@@ -199,7 +199,7 @@ def _find_town_home_room(pet):
     home = getattr(pet, "home", None)
     if home is not None and is_town_room(home):
         return home
-    # Fall back to Illium Cloud Road / Adventurer Guild Entrance.
+    # Fall back to Valenholm Longship Row / Adventurer Guild Entrance.
     try:
         from world import ecosystem
         for rid in ("S_12_31", "I_12_30", "adv_guild_entrance"):

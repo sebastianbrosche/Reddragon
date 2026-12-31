@@ -900,7 +900,7 @@ def sellable_reason(item):
 # World setup: shop stock, new shopkeepers, Toy Store becomes Wand Shop
 # ---------------------------------------------------------------------------
 
-WAND_SHOP_TITLE = "Illium Wand Shop"
+WAND_SHOP_TITLE = "Valenholm Wand Shop"
 WAND_SHOP_DESC = (
     "Tall racks of slender wands line the walls of this narrow shop, each one resting on "
     "a velvet peg beneath a small brass label. Glass cases hold wands of ash, birch and "
@@ -912,12 +912,12 @@ NEW_SHOPKEEPERS = [
     {
         "id": "sys_armorer", "room": "landmark_ar", "key": "The Armorer of Valenholm",
         "aliases": ["armorer", "armourer"],
-        "desc": "The armorer of Illium is a stocky figure in a leather apron hung with buckles and spare rings of mail. A measuring cord loops around one wrist, ready for the next customer.",
+        "desc": "The armorer of Valenholm is a stocky figure in a leather apron hung with buckles and spare rings of mail. A measuring cord loops around one wrist, ready for the next customer.",
     },
     {
         "id": "sys_magicshop", "room": "landmark_ms", "key": "The Magic Shop Proprietor",
         "aliases": ["proprietor", "magic shop keeper", "magician"],
-        "desc": "The proprietor of the Illium Magic Shop wears midnight blue robes and watches the shelves of enchanted curiosities with quiet pride. A faint shimmer clings to the fingertips.",
+        "desc": "The proprietor of the Valenholm Magic Shop wears midnight blue robes and watches the shelves of enchanted curiosities with quiet pride. A faint shimmer clings to the fingertips.",
     },
     {
         "id": "sys_wandshop", "room": "landmark_toy", "key": "Perrin the Wand Seller",

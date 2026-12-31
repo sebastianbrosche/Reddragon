@@ -12,7 +12,7 @@ from world import illium, onboarding
 MAX_WIDTH = 38
 
 LANDMARKS = {
-    "Central Square": ("key", "Central Square"),
+    "Tidebell Square": ("key", "Tidebell Square"),
     "Weaponsmith": ("tag", "landmark_wea", "illium_id"),
     "Armorer": ("tag", "landmark_ar", "illium_id"),
     "General Store": ("tag", "landmark_gen", "illium_id"),
@@ -100,7 +100,7 @@ class PortraitTownTest(EvenniaTest):
     def test_shops_on_the_road_to_the_square(self):
         weapon = onboarding.resolve_room(("tag", "landmark_wea", "illium_id"))
         armor = onboarding.resolve_room(("tag", "landmark_ar", "illium_id"))
-        square = onboarding.resolve_room(("key", "Central Square"))
+        square = onboarding.resolve_room(("key", "Tidebell Square"))
         self.assertEqual(onboarding.format_path(onboarding.bfs_path(self.guild, weapon)), "2n")
         self.assertEqual(onboarding.format_path(onboarding.bfs_path(self.guild, armor)), "n, nw")
         path = [step[0] for step in onboarding.bfs_path(self.guild, square)]

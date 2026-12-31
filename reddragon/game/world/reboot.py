@@ -7,7 +7,7 @@ Once every day at 04:00 Europe/Lisbon (Lisbon local time) the world reboots:
   3. Loose items lying on the ground are cleared, and missing starter
      equipment and the two formulas are respawned in the Adventurers' Guild
      Entrance. Items carried, worn or kept by characters are never touched.
-  4. Killed or missing Illium NPCs (Watchmen, City Guards, Maren Vale) are
+  4. Killed or missing Valenholm NPCs (Watchmen, City Guards, Maren Vale) are
      respawned and restored to their home rooms and healthy state.
   5. Town monster respawn escalation is reset to tier 1 (hook for the
      monster system, see reset_monster_escalation).
@@ -166,7 +166,7 @@ def clear_ground_items():
 
 
 def restore_illium_npcs():
-    """Respawn missing Illium NPCs and restore home, health and condition."""
+    """Respawn missing Valenholm NPCs and restore home, health and condition."""
     from evennia.utils.search import search_object_by_tag
     from world.illium import load_data, sync_illium
 
@@ -270,7 +270,7 @@ def perform_reboot(reason="scheduled"):
     from world.equipment import sync_equipment
 
     number = reboot_count() + 1
-    _broadcast("|yThe bells of Illium toll across the city. The world shudders softly and renews "
+    _broadcast("|yThe bells of Valenholm toll across the city. The world shudders softly and renews "
                "itself: the streets are swept clean, the fallen rise again, and every hearth is "
                "laid fresh for a new day.|n")
 

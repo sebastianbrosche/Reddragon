@@ -2,7 +2,7 @@
 
 1. Cinder Ferryman answers ask/talk/pay and the verbs embark, board, cross, ride, passage.
 2. wear all / equip all / don all work (wear was hidden by the combat 'hold' command).
-3. No Illium guard names remain in the city folk data.
+3. No Valenholm guard names remain in the city folk data.
 4. Starter street monsters escalate at most +1 level.
 5. Hell arrival text points to resurrect, ferry, or a live Healer.
 6. Level 2 XP prompt uses the canonical curve (2200).
@@ -158,7 +158,7 @@ class TestWearAll(EvenniaTest):
 
 class TestIlliumNames(unittest.TestCase):
     def test_city_folk_data_uses_valenholm(self):
-        path = "/workspace/reddragon/data/illium_city.json"
+        from world.illium import DATA_PATH as path
         if not os.path.exists(path):
             self.skipTest("city data not present")
         data = json.load(open(path, encoding="utf-8"))

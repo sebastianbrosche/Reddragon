@@ -1,8 +1,8 @@
 """
-The Sunken Cisterns of Illium: a starter mini dungeon beneath Central Square.
+The Sunken Cisterns of Valenholm: a starter mini dungeon beneath Tidebell Square.
 
 Eight underground rooms are reached by going down through the iron grate in
-Central Square (I_15_26). The stair room offers up, back or out to return.
+Tidebell Square (I_15_26). The stair room offers up, back or out to return.
 
 Rooms and exits are matched by the tag category "undercroft_id", so syncing
 repeatedly updates in place and never duplicates anything. Dungeon monsters
@@ -14,13 +14,16 @@ respawns every dungeon monster and the boss Vaelgor fresh at home.
 """
 
 import json
+import os
 import time
 
 from evennia.objects.models import ObjectDB
 from evennia.utils.create import create_object
 from evennia.utils.search import search_object_by_tag
 
-DATA_PATH = "/workspace/reddragon/data/undercroft.json"
+DATA_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data", "undercroft.json"))
+if not os.path.exists(DATA_PATH):
+    DATA_PATH = "/workspace/reddragon/data/undercroft.json"
 TAG = "undercroft_id"
 MONSTER_TAG = "undercroft_monster"
 LOOT_TAG = "undercroft_loot"

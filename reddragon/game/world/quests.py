@@ -1,8 +1,8 @@
 """
-The Three Hearths of Illium: a simple three stop exploration quest.
+The Three Hearths of Valenholm: a simple three stop exploration quest.
 
 Maren Vale, Keeper of the Guild Hearth, waits in the Adventurers' Guild
-Entrance. She sends willing adventurers to three landmarks of Illium City.
+Entrance. She sends willing adventurers to three landmarks of Valenholm.
 Each stop carries its clue to the next one inside its room description.
 When all three have been visited, Maren rewards the traveller with a golden
 honey-spiced hearthloaf that keeps them completely full until the next
@@ -18,14 +18,14 @@ Quest state lives on the character:
 from evennia.utils.create import create_object
 from evennia.utils.search import search_object_by_tag
 
-QUEST_NAME = "The Three Hearths of Illium"
+QUEST_NAME = "The Three Hearths of Valenholm"
 GIVER_TAG = "quest_maren_vale"
 GIVER_NAME = "Maren Vale"
 
 STOPS = [
-    {"n": 1, "illium_id": "landmark_ca", "name": "the Cathedral of Illium"},
-    {"n": 2, "illium_id": "heart_of_illium", "name": "the Heart of Illium"},
-    {"n": 3, "illium_id": "landmark_ff", "name": "the Fiery Flagon"},
+    {"n": 1, "illium_id": "landmark_ca", "name": "the Cathedral of Valenholm"},
+    {"n": 2, "illium_id": "heart_of_illium", "name": "the Heart of Valenholm"},
+    {"n": 3, "illium_id": "landmark_ff", "name": "the Drowned Dragon"},
 ]
 STOP_BY_ID = {s["illium_id"]: s for s in STOPS}
 
@@ -43,9 +43,9 @@ FOOD_WEIGHT_KG = 0.8
 
 FIRST_CLUE = (
     "\"Gladly,\" Maren says, brushing flour from her hands. \"I have a small errand, and a warm "
-    "reward for anyone who sees it through. Visit three places in Illium for me, and read each "
+    "reward for anyone who sees it through. Visit three places in Valenholm for me, and read each "
     "place carefully, for every one of them hides the way to the next.\"\n"
-    "\"Begin at the Cathedral of Illium. Leave the guild to the north, follow Cloud Road east, "
+    "\"Begin at the Cathedral of Valenholm. Leave the guild to the north, follow Longship Row east, "
     "then turn south and east again, and the cathedral doors will open before you. Look around "
     "inside, and the sanctuary itself will tell you where to go next.\""
 )
@@ -145,7 +145,7 @@ def talk_to_giver(char, topic=None):
                 "Maren Vale listens as you describe the cathedral candle, the shimmering letters in "
                 "the fountain and the plaque above the tavern hearth, and her face brightens with "
                 "delight.\n"
-                "\"All three hearths of Illium,\" she says warmly. \"The candle, the water and the fire. "
+                "\"All three hearths of Valenholm,\" she says warmly. \"The candle, the water and the fire. "
                 "You read them well, and you walked the whole city to do it. Here, this is for you.\"\n"
                 "She lifts a golden honey-spiced hearthloaf from the warming stones beside the fire, "
                 "wraps it in clean linen and places it in your hands. It weighs about %g kg.\n"
@@ -154,8 +154,8 @@ def talk_to_giver(char, topic=None):
             )
         progress = "You have found %d of 3 places." % len(seen)
         if not seen:
-            return ("Maren Vale nods toward the guild doors. \"The Cathedral of Illium is your first "
-                    "stop,\" she reminds you. \"North out of the guild, east along Cloud Road, then south "
+            return ("Maren Vale nods toward the guild doors. \"The Cathedral of Valenholm is your first "
+                    "stop,\" she reminds you. \"North out of the guild, east along Longship Row, then south "
                     "and east. Read what you find there.\"\n(%s)" % progress)
         nxt = next_missing(char)
         if topic in ("hint", "clue", "clues"):
@@ -168,7 +168,7 @@ def talk_to_giver(char, topic=None):
     # complete
     if char.attributes.get("quest_illium_eaten"):
         return ("Maren Vale beams at you. \"Welcome back, wanderer. You walked all three hearths of "
-                "Illium for me, and I have not forgotten it.\"")
+                "Valenholm for me, and I have not forgotten it.\"")
     if not has_food(char):
         make_food(char)
         return ("Maren Vale notices your empty hands and chuckles. \"Lost my hearthloaf, did you? No "
@@ -235,8 +235,8 @@ def quest_log(char):
                 lines.append("All three places visited. Return to Maren Vale in the Adventurers' "
                              "Guild Entrance and speak with her for your reward.")
             elif not seen:
-                lines.append("Current clue: Maren asked you to begin at the Cathedral of Illium, north "
-                             "out of the guild, east along Cloud Road, then south and east.")
+                lines.append("Current clue: Maren asked you to begin at the Cathedral of Valenholm, north "
+                             "out of the guild, east along Longship Row, then south and east.")
             else:
                 lines.append("Current clue: read the description of the last place you found, it points "
                              "onward. Use 'look' to read the room.")

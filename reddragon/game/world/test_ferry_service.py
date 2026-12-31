@@ -11,9 +11,9 @@ from world import ferry_service as fs
 def build_world():
     q = create_object("typeclasses.rooms.Room", key="Valenholm Harbor Quays")
     q.db.room_id = "cl_quays"
-    create_object("typeclasses.rooms.Room", key="Fishmongers' Landing")
+    create_object("typeclasses.rooms.Room", key="Herring Landing")
     create_object("typeclasses.rooms.Room", key="Salt-Crusted Breakwater")
-    create_object("typeclasses.rooms.Room", key="South Gate Road")
+    create_object("typeclasses.rooms.Room", key="Wolfpine Road")
     rooms = {"Valenholm Harbor Quays": q}
     for k in fs.ISLAND_DOCKS.values():
         rooms[k] = create_object("typeclasses.rooms.Room", key=k)

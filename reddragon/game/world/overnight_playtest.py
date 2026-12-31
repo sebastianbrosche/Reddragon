@@ -165,7 +165,7 @@ def run_playtest():
         f"score_race={[l.strip() for l in score_unchosen.splitlines() if 'race' in l.lower() or 'unchosen' in l.lower()][:2]}",
     )
 
-    # Walk north to Cloud Road and fight a starter mob while Unchosen & unarmed
+    # Walk north to Longship Row and fight a starter mob while Unchosen & unarmed
     ephem.send("n", wait=0.8)
     look_cr = strip_ansi(ephem.send("look", wait=0.7))
     target_a = next((c for c in ("rat", "slime", "cat", "dog") if c in look_cr.lower()), "rat")
@@ -273,12 +273,12 @@ def run_playtest():
         f"wield={wield_out.strip()[:100]!r}, bad_plural={bad_plural}",
     )
 
-    # Move both north to Cloud Road
+    # Move both north to Longship Row
     kaelen.send("n", wait=0.8)
     bram.send("n", wait=0.8)
     cr_look = strip_ansi(kaelen.send("look", wait=0.7))
     bad_plural_cr = bool(re.search(r"\b(two|three|four|five|six|seven|eight|nine|ten)\s+(a|an)\s+", cr_look, re.I))
-    record("F", "Cloud Road has no broken article plurals", not bad_plural_cr, f"mobs_seen={[l.strip() for l in cr_look.splitlines() if any(w in l.lower() for w in ('rat','slime','cat','dog'))][:4]}")
+    record("F", "Longship Row has no broken article plurals", not bad_plural_cr, f"mobs_seen={[l.strip() for l in cr_look.splitlines() if any(w in l.lower() for w in ('rat','slime','cat','dog'))][:4]}")
 
     # B1: Spectator combat - Kaelen kills a mob while Bram watches
     spec_target = next((c for c in ("rat", "slime", "cat", "dog") if c in cr_look.lower()), "rat")
@@ -400,8 +400,8 @@ def run_playtest():
         return int(m.group(1)) if m else 1
 
     lyra_lvl = get_lyra_level()
-    # Fight mobs on Cloud Road and west (#193) until Lyra can advance to Level 3
-    lyra.send("n", wait=0.7)  # Cloud Road
+    # Fight mobs on Longship Row and west (#193) until Lyra can advance to Level 3
+    lyra.send("n", wait=0.7)  # Longship Row
     kills_l = 0
     for attempt in range(12):
         if lyra_lvl >= 3:
@@ -409,7 +409,7 @@ def run_playtest():
         look_l = strip_ansi(lyra.send("look", wait=0.5))
         mob_t = next((c for c in ("rat", "slime", "cat", "dog", "goblin", "brigand", "urchin") if c in look_l.lower()), None)
         if not mob_t:
-            # Step west to Intersection of Gossamer and Cloud for evolved Lv 2+ mobs!
+            # Step west to Longship Row for evolved Lv 2+ mobs!
             lyra.send("w", wait=0.6)
             look_l = strip_ansi(lyra.send("look", wait=0.5))
             mob_t = next((c for c in ("rat", "goblin", "brigand", "dog", "cat", "slime") if c in look_l.lower()), None)
@@ -484,7 +484,7 @@ def run_playtest():
         f"ach_read={ach_read.strip()[:120]!r}",
     )
 
-    # Return to Cloud Road, kill a mob, and purify/burn corpse
+    # Return to Longship Row, kill a mob, and purify/burn corpse
     lyra.send("portal", wait=0.6)
     lyra.send("ne", wait=0.6)
     lyra.send("n", wait=0.7)
@@ -524,7 +524,7 @@ def run_playtest():
     has_fresh_lv1 = any(int(o.db.level or 1) == 1 for o in cr_mobs)
     record(
         "C",
-        "Cloud Road stays stocked with fresh Level 1 starter mobs",
+        "Longship Row stays stocked with fresh Level 1 starter mobs",
         has_fresh_lv1,
         f"cloud_road_mobs={[(o.key, o.db.level) for o in cr_mobs]}",
     )

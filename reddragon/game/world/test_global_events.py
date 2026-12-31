@@ -52,10 +52,10 @@ class TestGlobalEvents(EvenniaTest):
         self.assertEqual(clamped, GE.MIN_INTERVAL)
 
     def test_golden_rain_spawns_collectible_gold_in_city_rooms(self):
-        r1 = create_object("typeclasses.rooms.Room", key="Heart of Illium")
+        r1 = create_object("typeclasses.rooms.Room", key="Heart of Valenholm")
         r1.db.illium_id = "test_heart_of_illium"
         r1.tags.add("test_heart_of_illium", category="illium_id")
-        r2 = create_object("typeclasses.rooms.Room", key="Illium Market Square")
+        r2 = create_object("typeclasses.rooms.Room", key="Valenholm Market Square")
         r2.db.illium_id = "test_market_square"
         r2.tags.add("test_market_square", category="illium_id")
 

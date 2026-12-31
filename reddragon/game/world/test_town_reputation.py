@@ -11,7 +11,7 @@ from world import town_reputation as TR
 class TestTownReputation(EvenniaTest):
     def setUp(self):
         super().setUp()
-        self.street = create_object("typeclasses.rooms.Room", key="West Cloud Lane")
+        self.street = create_object("typeclasses.rooms.Room", key="Ropewalk Lane")
         self.street.tags.add("I_12_30", category="illium_id")
         self.char1.location = self.street
         self.char1.db.level = 12

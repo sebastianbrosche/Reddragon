@@ -145,7 +145,7 @@ class GuildPlazaTests(unittest.TestCase):
         self.assertEqual(len(F.ALPHA_GUILD_SLUGS), 14)
         for m in masters:
             self.assertEqual(m["room_key"], F.CENTRAL_SQUARE_ROOM_KEY)
-            self.assertEqual(m["room_name"], "Valenholm Central Square")
+            self.assertEqual(m["room_name"], "Tidebell Square")
             self.assertTrue(m["master_name"])
 
     def test_guild_masters_match_wildchild_tree(self):

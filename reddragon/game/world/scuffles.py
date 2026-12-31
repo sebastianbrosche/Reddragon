@@ -298,7 +298,7 @@ def escape_exits(mon):
             continue
         if monsters.is_street_room(room) and not monsters.is_street_room(dest):
             continue
-        if mon.db.cloud_road_fresh and "cloud road" not in (dest.key or "").lower():
+        if mon.db.cloud_road_fresh and "longship row" not in (dest.key or "").lower():
             continue
         area = mon.db.newbie_area_id
         if area and dest.db.newbie_area_id and dest.db.newbie_area_id != area:

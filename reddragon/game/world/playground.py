@@ -1,7 +1,7 @@
 """
 Combat playground setup for HOLM:
   - Starter newbie weapons lying on the ground at the Adventurers\' Guild Entrance
-    and on Cloud Road just to the north (with automatic floor replenishment).
+    and on Longship Row just to the north (with automatic floor replenishment).
   - Achman the Judge in the Level Room (east of Adventurers\' Guild Entrance).
   - Hall of Guild Masters (southwest of Adventurers\' Guild Entrance) populated
     with Guild Master NPCs for every HOLM guild.
@@ -37,7 +37,7 @@ PLAYGROUND_WEAPONS = [
             "A well-used iron shortsword measuring 62 cm from pommel to point, "
             "weighing 1.1 kg in the hand. Patches of russet tarnish speckle the "
             "fuller, yet the bevelled edge still bites cleanly enough for a novice "
-            "testing their nerve on Cloud Road."
+            "testing their nerve on Longship Row."
         ),
     },
     {
@@ -237,7 +237,7 @@ def cloud_road_north():
         for ex in ge.exits:
             if ex.key.lower() == "north" and ex.destination:
                 return ex.destination
-    return ObjectDB.objects.filter(db_key__icontains="Cloud Road").first()
+    return ObjectDB.objects.filter(db_key__icontains="Longship Row").first()
 
 
 def achman_room():
@@ -325,7 +325,7 @@ def remove_loose_floor_weapons():
     ge = guild_entrance()
     if ge:
         rooms.append(ge)
-    for r in ObjectDB.objects.filter(db_key__icontains="Cloud Road"):
+    for r in ObjectDB.objects.filter(db_key__icontains="Longship Row"):
         if r not in rooms:
             rooms.append(r)
     for room in rooms:
@@ -337,8 +337,8 @@ def remove_loose_floor_weapons():
 
 
 def cleanup_central_square():
-    """Remove Birthday Machine and all Guild Masters from Central Square, and ensure the campfire."""
-    cs = ObjectDB.objects.filter(db_key__iexact="Central Square").first()
+    """Remove Birthday Machine and all Guild Masters from Tidebell Square, and ensure the campfire."""
+    cs = ObjectDB.objects.filter(db_key__iexact="Tidebell Square").first()
     removed = 0
     if cs is not None:
         for obj in list(cs.contents):
@@ -398,7 +398,7 @@ def ensure_achman_room():
         "Achman sits erect upon his tall wooden dais, a silver-haired veteran whose "
         "steady grey eyes have weighed ten thousand novices. Ledger books stacked in "
         "neat columns rest at his elbow, recording every blow struck and every level "
-        "earned in Illium. Speak with him (|wtalk achman|n) or type |wadvance|n to "
+        "earned in Valenholm. Speak with him (|wtalk achman|n) or type |wadvance|n to "
         "spend your earned experience and rise in level."
     )
     achman.db.condition = "He sits in calm authority."
@@ -427,7 +427,7 @@ def ensure_guild_masters_hall():
     room.db.desc = (
         "This wide circular chamber hums with quiet arcane power beneath a ring of "
         "stone banners, one for each of the six Alpha Orders. Until their permanent guildhalls are raised "
-        "across Illium and the wider realm, the Guild Masters of every HOLM "
+        "across Valenholm and the wider realm, the Guild Masters of every HOLM "
         "order gather here together to greet promising recruits. Newcomers must "
         "first reach Level 3 with Achman (east of the Adventurers\' Guild Entrance) "
         "before swearing to a guild with |wjoin <guild>|n, and may then rise in "
@@ -487,12 +487,12 @@ def ensure_guild_entrance_signpost():
     if not ge:
         return
     desc = ge.db.desc or ""
-    marker = "Cloud Road to the north"
+    marker = "Longship Row to the north"
     if marker not in desc:
         ge.db.desc = (
             desc.rstrip()
             + "\n\nNewcomers will find starter weapons lying on the floor, escalating "
-            "monsters prowling just outside on Cloud Road to the north, Achman the "
+            "monsters prowling just outside on Longship Row to the north, Achman the "
             "Judge waiting to the east to raise your level, and the Hall of Guild "
             "Masters to the southwest once you reach Level 3."
         )
@@ -561,7 +561,7 @@ def handle_playground_talk(caller, target, topic=""):
             )
         else:
             lines.append(
-                '"You need %d experience for Level %d (%d more to go). Step north from the Adventurers\' Guild Entrance onto Cloud Road and slay the escalating foes there."'
+                '"You need %d experience for Level %d (%d more to go). Step north from the Adventurers\' Guild Entrance onto Longship Row and slay the escalating foes there."'
                 % (need, level + 1, need - xp)
             )
         if cur_guild == "Adventurer":

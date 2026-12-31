@@ -1,5 +1,5 @@
 """
-Charged wands for the HOLM Wand Shop (formerly the Illium Toy Store).
+Charged wands for the HOLM Wand Shop (formerly the Valenholm Toy Store).
 
   zap <wand> [target]      use one charge of a wand
   use <wand> [target]      same as zap

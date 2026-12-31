@@ -6,7 +6,7 @@ Wave C unit tests:
 4. Paladin corpse purification (use purify corpse / burn corpse / purify corpse, non-Paladin refusal, SP/EP restore,
    Righteous Fervor buff, doubled bonus on undead/evil corpses, combat hook).
 5. Playful socials (kick, nudge, poke, nod, bow, cheer, laugh, strictly non-combat).
-6. Sovereign Achievement Rework (zero Bureaucrat / Form 44-B / Illium, bespoke Sovereign decrees,
+6. Sovereign Achievement Rework (zero Bureaucrat / Form 44-B / Valenholm, bespoke Sovereign decrees,
    compact 1-line notification without ***** box, achievements read by title & number,
    Server-First Paladin Legendary vs second-player temporary Incarnation milestone, tier/permanence discipline).
 """
@@ -310,7 +310,7 @@ class TestWaveCCorpsesAndAchievements(EvenniaTest):
             self.assertNotIn("Bureaucrat", text, "Bureaucrat leaked in %s" % rel)
             self.assertNotIn("Form 44-B", text, "Form 44-B leaked in %s" % rel)
             self.assertNotIn("form_44b", text.lower(), "form_44b leaked in %s" % rel)
-            # No player-facing Illium strings (internal room tag 'illium_id' is allowed)
+            # No player-facing Valenholm strings (internal room tag 'illium_id' is allowed)
             for line in text.splitlines():
                 if "illium_id" in line:
                     continue

@@ -27,7 +27,7 @@ class TestLoreQuests(EvenniaTest):
         self.guild = create_object("typeclasses.rooms.Room", key="Adventurer Guild Entrance")
         self.maren = create_object("typeclasses.characters.Character", key="Maren Vale, Keeper of the Guild Hearth",
                                    location=self.guild)
-        self.cathedral = create_object("typeclasses.rooms.Room", key="Cathedral of Illium")
+        self.cathedral = create_object("typeclasses.rooms.Room", key="Cathedral of Valenholm")
         self.aldric = create_object("typeclasses.characters.Character", key="Prelate Aldric", location=self.cathedral)
         self.c.location = self.guild
 

@@ -364,7 +364,7 @@ class TestGuardMemory(EvenniaTest, HellWorldMixin):
     def test_guard_recognizes_attacker(self):
         from world import combat
 
-        street = create.create_object("typeclasses.rooms.Room", key="Central Square")
+        street = create.create_object("typeclasses.rooms.Room", key="Tidebell Square")
         away = create.create_object("typeclasses.rooms.Room", key="Side Street")
         create.create_object("typeclasses.exits.Exit", key="north", location=street, destination=away)
         guard = create.create_object("typeclasses.cityfolk.CityNPC", key="A Valenholm City Guard", location=street)
@@ -389,7 +389,7 @@ class TestGuardMemory(EvenniaTest, HellWorldMixin):
         combat.stop_combat(c)
 
     def test_guard_forgets_after_five_minutes(self):
-        street = create.create_object("typeclasses.rooms.Room", key="Central Square")
+        street = create.create_object("typeclasses.rooms.Room", key="Tidebell Square")
         guard = create.create_object("typeclasses.cityfolk.CityNPC", key="A Valenholm City Guard", location=street)
         c = self.char1
         guard.db.guard_memory = {str(c.id): time.time() - 301}

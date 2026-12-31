@@ -1,7 +1,7 @@
 """
 Regression tests for live playtest fixes (28 Dec 2026):
   - King's Grace is rare and only rewards deliberate eccentric acts
-  - Cloud Road sewer rats level up on every rebirth and pay more XP
+  - Longship Row sewer rats level up on every rebirth and pay more XP
   - Miss and dodge lines fit a 36 column phone line
   - Mob movement and respawn lines are '<Short> enters.' / '<Short> leaves.'
   - Crit damage numbers are bold bright white, with a report crit toggle
@@ -17,7 +17,7 @@ from world import combat, combat_prose, kings_grace, monsters
 
 
 def _cloud_road():
-    cloud = create_object("typeclasses.rooms.Room", key="On Cloud Road")
+    cloud = create_object("typeclasses.rooms.Room", key="On Longship Row")
     cloud.db.illium_room = True
     cloud.db.illium_id = monsters.CLOUD_ROAD_ID
     cloud.tags.add(monsters.CLOUD_ROAD_ID, category="illium_id")
@@ -180,7 +180,7 @@ class TestMobileCombatLines(EvenniaTest):
                 self.assertLessEqual(len(you_dodge.format(A=mob, D="You")), 36, you_dodge)
 
     def test_mob_wander_lines_have_no_directions(self):
-        room_a = create_object("typeclasses.rooms.Room", key="Cloud Road")
+        room_a = create_object("typeclasses.rooms.Room", key="Longship Row")
         room_b = create_object("typeclasses.rooms.Room", key="Titan Street")
         for rm in (room_a, room_b):
             rm.db.illium_room = True

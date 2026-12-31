@@ -19,9 +19,9 @@ def day(y, m, d):
 class TestGifts(EvenniaTest):
     def setUp(self):
         super().setUp()
-        self.square = create_object("typeclasses.rooms.Room", key="Central Square")
+        self.square = create_object("typeclasses.rooms.Room", key="Tidebell Square")
         self.square.tags.add("i_15_26", category="illium_id")
-        self.bank = create_object("typeclasses.rooms.Room", key="Illium City Bank")
+        self.bank = create_object("typeclasses.rooms.Room", key="Valenholm City Bank")
         self.bank.tags.add("landmark_bk", category="illium_id")
         self.elsewhere = create_object("typeclasses.rooms.Room", key="A quiet lane")
         self.acc = create_account("playbot_gifts", "gifts@example.invalid", "test-password-123")

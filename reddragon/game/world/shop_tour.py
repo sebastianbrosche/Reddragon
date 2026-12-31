@@ -1,8 +1,8 @@
 """
-Gnosis's Shop Tour: the first simple newbie quest in Illium (29 Dec 2026).
+Gnosis's Shop Tour: the first simple newbie quest in Valenholm (29 Dec 2026).
 
 Gnosis, the Noob Helper, pays 2,000 gold once to any character who visits the
-five shops of Illium (General Store, Armorer, Apothecary, Jeweler, Wand Shop)
+five shops of Valenholm (General Store, Armorer, Apothecary, Jeweler, Wand Shop)
 and meets Sisong, Gnosis's sister, in the Newbie Guild Entrance, then reports
 back to Gnosis in Gnosis's Shrine.
 
@@ -114,11 +114,11 @@ def offer_text(char):
                 'Talk to me again for your gold."')
     left = ", ".join(missing(char))
     return ('Gnosis says: "First job, rookie. Find\n'
-            'five shops in Illium: General Store,\n'
+            'five shops in Valenholm: General Store,\n'
             'Armorer, Apothecary, Jeweler and the\n'
             'Wand Shop. Then visit my sister Sisong\n'
             'in the Newbie Guild. She buys tails.\n'
-            'The Armorer is on Cloud Road,\n'
+            'The Armorer is on Longship Row,\n'
             'one street north of the guild.\n'
             'Come back here. Pays 2,000 gold.\n'
             'Still to find: %s."' % left)

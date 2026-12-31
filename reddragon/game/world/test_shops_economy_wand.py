@@ -297,9 +297,9 @@ class TestWandShop(ShopBase):
         self.assertIn("spent", out)
 
     def test_toy_store_renamed_in_data(self):
-        path = "/workspace/reddragon/data/illium_city.json"
+        from world.illium import DATA_PATH as path
         text = open(path, encoding="utf-8").read()
-        self.assertIn("Illium Wand Shop", text)
+        self.assertIn("Valenholm Wand Shop", text)
         self.assertNotIn("Toy Store", text)
 
 

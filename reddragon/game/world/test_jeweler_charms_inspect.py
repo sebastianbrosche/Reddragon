@@ -1,4 +1,4 @@
-"""Tests for the Illium Jeweler, gem + gold forging, Diablo-style charms and inspect."""
+"""Tests for the Valenholm Jeweler, gem + gold forging, Diablo-style charms and inspect."""
 
 from evennia.utils.create import create_object
 from evennia.utils.test_resources import EvenniaCommandTest
@@ -42,7 +42,7 @@ class TestJewelerCatalog(JewelerBase):
     def test_ring_shop_became_jeweler(self):
         self.assertIsNotNone(self.jeweler)
         self.assertEqual(self.jeweler.key, "Daphne the Master Jeweler")
-        self.assertEqual(self.room1.key, "Illium Jeweler")
+        self.assertEqual(self.room1.key, "Valenholm Jeweler")
         self.assertIn("jeweler", [a.lower() for a in self.jeweler.aliases.all()])
         bench = [o for o in self.room1.contents if o.tags.has("jeweler_bench", category="crafting_tool")]
         self.assertEqual(len(bench), 1)

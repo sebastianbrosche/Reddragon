@@ -40,7 +40,7 @@ class LoreDataTest(EvenniaTest):
 
 class LorePlacementTest(EvenniaTest):
     def test_places_once(self):
-        self.room1.db_key = "Race Museum"
+        self.room1.db_key = "Gallery of Kin"
         self.room1.save()
         placed = lore.ensure_lore_objects()
         self.assertIn("race_museum_book", placed)
@@ -74,7 +74,7 @@ class LoreLookTest(EvenniaTest):
         self.assertEqual(lore.look_suffix(self.char1, plain), "")
 
     def test_room_hook(self):
-        self.room1.db_key = "Race Museum"
+        self.room1.db_key = "Gallery of Kin"
         self.room1.save()
         self.assertIn("Sundering", lore.look_suffix(self.char1, self.room1))
         self.assertEqual(lore.look_suffix(self.char1, self.room2), "")

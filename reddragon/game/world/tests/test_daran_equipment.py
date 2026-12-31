@@ -95,7 +95,7 @@ class TestDaranEquipmentCatalog(unittest.TestCase):
         self.assertNotIn("\u2013", source_text, "En dash found in daran_equipment.py")
         self.assertIsNone(
             re.search(r"illium", source_text, re.IGNORECASE),
-            "Forbidden Illium reference found in daran_equipment.py",
+            "Forbidden Valenholm reference found in daran_equipment.py",
         )
         self.assertIsNone(
             re.search(r"\b0\.9\s*m\b", source_text, re.IGNORECASE),

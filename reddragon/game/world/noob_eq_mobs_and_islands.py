@@ -1084,13 +1084,13 @@ BOSS_ISLAND_PLACEMENT: Dict[str, Dict[str, Any]] = {
     "captain_saltvein": _place("aethelgard", "aeth_valenholm_seacave", 1, "Low-tide sea cave beside Valenholm Harbor Quays."),
     "shade_warden_kestrel": _place("aethelgard", "aeth_ravenmoor_watch_oak", 3, "Hollowed watch-oak along the Ravenmoor road on Aethelgard."),
     "forge_overseer_brik": _place("aethelgard", "aeth_valenholm_slag_foundry", 2, "Lower slag foundry beneath Valenholm's ironworks."),
-    "master_tinker_voss": _place("aethelgard", "aeth_illium_clocktower", 3, "Sealed gear-loft atop the Illium guild clocktower on Aethelgard."),
+    "master_tinker_voss": _place("aethelgard", "aeth_illium_clocktower", 3, "Sealed gear-loft atop the Valenholm guild clocktower on Aethelgard."),
     # Tier 2 (8)
     "viper_matriarch_slythra": _place("aethelgard", "aeth_gossamer_serpent_shrine", 3, "Sunken serpent shrine on the southern edge of Gossamer Swamp."),
     "bloodthorn_dryad_queen": _place("aethelgard", "aeth_briarwood_glade", 3, "Thorn-walled glade in the Briarwood interior of Aethelgard."),
     "dread_knight_valerius": _place("aethelgard", "aeth_ravenmoor_armory", 3, "Sealed armory beneath Ravenmoor's ruined belltower."),
     "high_inquisitor_morrigan": _place("aethelgard", "aeth_sunchoir_cloister", 3, "Stained-glass choir screen in Aethelgard's Sun-Choir Cloister."),
-    "whispering_assassin_nyx": _place("aethelgard", "aeth_illium_cellar_vault", 2, "Hidden trapdoor under the Illium wine cellar on Aethelgard."),
+    "whispering_assassin_nyx": _place("aethelgard", "aeth_illium_cellar_vault", 2, "Hidden trapdoor under the Valenholm wine cellar on Aethelgard."),
     "archmage_solaris_the_fractured": _place("aethelgard", "aeth_valenholm_observatory", 3, "Shattered crystal observatory on the Valenholm heights."),
     "frostmaw_yeti_patriarch": _place("aethelgard", "aeth_highmarch_glacier_rift", 4, "Ice fissure on the northern Highmarch ridge of Aethelgard."),
     "stormcaller_zephyra": _place("aethelgard", "aeth_salt_coast_spire", 3, "Lightning-rod spire on Aethelgard's wind-scoured salt coast."),
@@ -1101,7 +1101,7 @@ BOSS_ISLAND_PLACEMENT: Dict[str, Dict[str, Any]] = {
     "warlord_kargath_skullsplitter": _place("aethelgard", "aeth_crag_palisade", 4, "Spiked bone-palisade stronghold in Aethelgard's northern crags."),
     "grandmaster_shen_ironpalm": _place("aethelgard", "aeth_misty_cliff_monastery", 4, "Misty cliffside staircase above Aethelgard's eastern falls."),
     "abyssal_kraken_thalassa": _place("aethelgard", "aeth_whirlpool_reef_gate", 2, "Submerged whirlpool gate beyond Valenholm's outer breakwater."),
-    "plague_alchemist_putricus": _place("aethelgard", "aeth_illium_sewer_cistern", 3, "Rusted drainage cistern deep beneath Illium on Aethelgard."),
+    "plague_alchemist_putricus": _place("aethelgard", "aeth_illium_sewer_cistern", 3, "Rusted drainage cistern deep beneath Valenholm on Aethelgard."),
     "drow_matron_viconia": _place("aethelgard", "aeth_underdark_basalt_stair", 5, "Secret basalt stair descending under Aethelgard's western hills."),
     # Tier 4 on Aethelgard (2)
     "pit_lord_azgalor": _place("aethelgard", "aeth_cinder_summoning_vault", 5, "Sealed summoning circle beneath Aethelgard's ruined fortress."),
@@ -1196,7 +1196,7 @@ def _mob(
 
 _NOOB_EQ_MOB_DEFS: List[Dict[str, Any]] = [
     # ========== Band A: 10,000 to 20,000 XP (16 mobs, Levels 8 to 11, Aethelgard) ==========
-    _mob("rustblade_road_bandit", "Rustblade Road Bandit", "Toll-Taker of the East Lane", 8, 10_000, 420, 9, 15, 5, "aethelgard", "valenholm_road", 1, (1,), ("weapon", "finger", "torso"), ("ironband_of_might", "sparkbite_shortsword"), "A wiry highwayman wearing a stolen steel ring and waving a wire-wrapped shortsword."),
+    _mob("rustblade_road_bandit", "Rustblade Road Bandit", "Toll-Taker of the Oarwright Alley", 8, 10_000, 420, 9, 15, 5, "aethelgard", "valenholm_road", 1, (1,), ("weapon", "finger", "torso"), ("ironband_of_might", "sparkbite_shortsword"), "A wiry highwayman wearing a stolen steel ring and waving a wire-wrapped shortsword."),
     _mob("marsh_viper_stalker", "Marsh-Viper Stalker", "Fang of the Causeway", 8, 10_500, 440, 9, 16, 5, "aethelgard", "gossamer_causeway", 1, (1,), ("weapon", "finger", "hands"), ("quickstep_silver_band", "bog_viper_dirk"), "A crouching bog-hunter with venom-stained knuckles and a sleek green dirk."),
     _mob("hearth_ash_apprentice", "Hearth-Ash Apprentice", "Runaway Hedge-Mage", 8, 11_000, 410, 10, 17, 4, "aethelgard", "valenholm_outskirts", 1, (1,), ("weapon", "finger", "arms"), ("candlewick_int_ring", "emberknot_apprentice_staff", "novice_silk_cuffs"), "A soot-smudged dropout who hoards glowing staves and cheap mana trinkets."),
     _mob("ditch_brawler_hobgoblin", "Ditch-Brawler Hobgoblin", "Bruiser of the Cart Track", 8, 11_500, 470, 10, 16, 6, "aethelgard", "long_fields_edge", 1, (1,), ("finger", "weapon", "shield"), ("brawlers_signet", "splitter_hatchet"), "A broad-shouldered hobgoblin who settles every argument with a notched hatchet."),
@@ -1222,7 +1222,7 @@ _NOOB_EQ_MOB_DEFS: List[Dict[str, Any]] = [
     _mob("gossamer_leech_blade", "Gossamer Leech-Blade", "Swamp Duelist", 13, 29_500, 980, 17, 29, 10, "aethelgard", "gossamer_interior", 2, (1,), ("weapon", "finger", "torso"), ("leechtooth_sabre", "hearthstone_con_band"), "A gaunt mercenary swinging a serrated sabre that drinks warmth from wounds."),
     _mob("salt_marsh_druid_renegade", "Salt-Marsh Renegade", "Tide-Root Hermit", 13, 31_000, 940, 18, 29, 9, "aethelgard", "gossamer_interior", 2, (1,), ("head", "cloak", "finger"), ("pilgrim_wool_hood", "salt_washed_mana_cloak", "moss_agate_wis_ring"), "An exiled grove-tender who commands stinging brine and thick marsh fog."),
     _mob("iron_yard_foreman", "Iron-Yard Foreman", "Chain-Boss", 13, 32_500, 1_050, 18, 30, 11, "aethelgard", "valenholm_slag_yards", 2, (1,), ("finger", "head", "weapon"), ("boarhide_war_ring", "dockyard_chain_coif", "splitter_hatchet"), "A gruff yard overseer clad in oiled chain links and a tusk-inlaid war ring."),
-    _mob("cutpurse_guild_enforcer", "Cutpurse Enforcer", "Alley-Blade Captain", 14, 34_000, 1_080, 19, 31, 10, "aethelgard", "illium_backstreets", 2, (1,), ("finger", "weapon", "hands"), ("cutpurse_wire_ring", "bog_viper_dirk", "copper_thread_gloves"), "A slick enforcer for Illium's dockside thieves with blackened wire rings."),
+    _mob("cutpurse_guild_enforcer", "Cutpurse Enforcer", "Alley-Blade Captain", 14, 34_000, 1_080, 19, 31, 10, "aethelgard", "illium_backstreets", 2, (1,), ("finger", "weapon", "hands"), ("cutpurse_wire_ring", "bog_viper_dirk", "copper_thread_gloves"), "A slick enforcer for Valenholm's dockside thieves with blackened wire rings."),
     _mob("frost_bitten_sell_sword", "Frost-Bitten Sellsword", "Northern Veteran", 14, 35_000, 1_120, 19, 32, 11, "aethelgard", "highmarch_foothills", 3, (1,), ("weapon", "finger", "feet"), ("frostfang_cutlass", "boarhide_war_ring", "roadwarden_boots"), "A weathered sellsword down from Highmarch carrying a chilled cutlass."),
     _mob("yew_spear_centaur_scout", "Yew-Spear Outrider", "Borderland Lancer", 14, 36_000, 1_150, 20, 32, 11, "aethelgard", "briarwood_trails", 3, (1,), ("weapon", "finger", "torso"), ("venomwood_hunting_spear", "ogre_knuckle_ring", "tanned_harbor_jerkin"), "A fast-moving lancer who harries caravans with venomwood thrusts."),
     _mob("chapel_bell_zealot", "Chapel-Bell Zealot", "Ringing Penitent", 14, 37_000, 1_180, 20, 33, 12, "aethelgard", "ravenmoor_ruins", 3, (1,), ("weapon", "amulet", "head"), ("bellringer_mace", "lantern_bearers_amulet", "pilgrim_wool_hood"), "A fanatical flagellant who swings a resonant bronze mace."),
@@ -1233,7 +1233,7 @@ _NOOB_EQ_MOB_DEFS: List[Dict[str, Any]] = [
 
     # ========== Band C: 45,000 to 70,000 XP (16 mobs, Levels 15 to 18, Aethelgard) ==========
     _mob("adder_pit_fencing_master", "Adder-Pit Master", "Venom-Blade Instructor", 15, 45_000, 1_360, 22, 37, 12, "aethelgard", "illium_backstreets", 2, (1, 2), ("weapon", "finger", "hands"), ("adders_fang_rapier", "cutpurse_wire_ring"), "A cold-eyed fencing master who coats his rapier in green bog-adder venom."),
-    _mob("ink_vault_conjurer", "Ink-Vault Conjurer", "Scriptorium Thief", 16, 47_000, 1_310, 24, 39, 10, "aethelgard", "illium_outskirts", 2, (1, 2), ("finger", "belt", "amulet"), ("inkstained_scholars_band", "ash_woven_sash", "lantern_bearers_amulet"), "A rogue scholar who looted mana rings from the Illium vaults."),
+    _mob("ink_vault_conjurer", "Ink-Vault Conjurer", "Scriptorium Thief", 16, 47_000, 1_310, 24, 39, 10, "aethelgard", "illium_outskirts", 2, (1, 2), ("finger", "belt", "amulet"), ("inkstained_scholars_band", "ash_woven_sash", "lantern_bearers_amulet"), "A rogue scholar who looted mana rings from the Valenholm vaults."),
     _mob("charcoal_kiln_chopper", "Charcoal-Kiln Chopper", "Cinder-Axeman", 16, 48_500, 1_450, 24, 39, 13, "aethelgard", "valenholm_slag_yards", 2, (1, 2), ("weapon", "finger", "torso"), ("charcoal_handaxe", "anvil_stamped_loop"), "A soot-blackened axeman whose blades burst with hot furnace sparks."),
     _mob("birch_grove_frost_druid", "Birch-Grove Frost Druid", "Winter-Bough Warden", 16, 50_000, 1_420, 24, 40, 11, "aethelgard", "highmarch_foothills", 3, (1, 2), ("weapon", "finger", "cloak"), ("frostbough_walking_staff", "pilgrim_prayer_loop", "salt_washed_mana_cloak"), "A pale grove warden carrying a frost-rimed birch staff."),
     _mob("anvil_hall_champion", "Anvil-Hall Champion", "Iron-Ring Pitfighter", 16, 52_000, 1_540, 25, 41, 14, "aethelgard", "valenholm_arena_ward", 2, (1, 2), ("finger", "weapon", "head"), ("anvil_stamped_loop", "cracksteel_longsword", "dockyard_chain_coif"), "A retired pit champion who cracks enemy shields with a heavy longsword."),

@@ -1,7 +1,7 @@
 """
 Portrait town for Valenholm (29 Dec 2026). Idempotent.
 
-The old Illium street grid (about 300 street rooms, wider than a phone screen)
+The old Valenholm street grid (about 300 street rooms, wider than a phone screen)
 is replaced by a small portrait town described in data/illium_city.json.
 This module removes the street rooms that the JSON no longer lists, after
 moving everyone and everything standing in them to the nearest kept room.
@@ -151,7 +151,7 @@ def _iid(obj):
 
 
 def apply_portrait_town():
-    """Remove Illium rooms that the portrait JSON no longer lists."""
+    """Remove Valenholm rooms that the portrait JSON no longer lists."""
     from world.illium import load_data
 
     data = load_data()
@@ -256,7 +256,7 @@ def _fix_secret_anchors(kept):
         pass
 
 
-# Rooms outside the Illium tags that still belong on the town map.
+# Rooms outside the Valenholm tags that still belong on the town map.
 NEWBIE_CLUSTER_POS = {
     "Newbie Guild Entrance": [24, 10],
     "Gnosis's Shrine": [26, 11],

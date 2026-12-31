@@ -1,7 +1,7 @@
 """
 Wave D regression tests:
   - 10 canonical persistent named adventurers in autologin (no Wanderer-XXXX)
-  - Cloud Road fresh starter replenishment uses distinct slot (never blocked by evolved mob)
+  - Longship Row fresh starter replenishment uses distinct slot (never blocked by evolved mob)
   - Wandering mob movement emits short 'Cat leaves.' and 'Cat enters.' lines
   - Corpse scavenge grace period >= 30 seconds so players can loot/eat/bury/purify
   - score_text displays Race (Unchosen, never Ghost)
@@ -46,7 +46,7 @@ class TestWaveDNamedAdventurersAndFixes(EvenniaTest):
         self.assertGreaterEqual(eco.CORPSE_SCAVENGE_MIN_AGE, 30.0)
 
     def test_wander_monster_short_movement_lines(self):
-        room_a = create_object("typeclasses.rooms.Room", key="Cloud Road")
+        room_a = create_object("typeclasses.rooms.Room", key="Longship Row")
         room_b = create_object("typeclasses.rooms.Room", key="Titan Street")
         room_a.db.illium_room = True
         room_a.db.illium_kind = "street"
@@ -84,7 +84,7 @@ class TestWaveDNamedAdventurersAndFixes(EvenniaTest):
         room_b.delete()
 
     def test_fresh_cloud_road_starter_uses_distinct_slot(self):
-        cloud = create_object("typeclasses.rooms.Room", key="On Cloud Road")
+        cloud = create_object("typeclasses.rooms.Room", key="On Longship Row")
         cloud.db.illium_room = True
         cloud.db.illium_id = monsters.CLOUD_ROAD_ID
         cloud.tags.add(monsters.CLOUD_ROAD_ID, category="illium_id")

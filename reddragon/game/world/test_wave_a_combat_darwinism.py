@@ -331,7 +331,7 @@ class TestWanderingVsStationaryMobs(EvenniaTest):
         self.assertTrue(monsters.is_wandering_monster(_fake("cobble_goblin", "cobble goblin")))
 
     def test_wandering_mob_moves_to_street_room_not_safe_room_and_not_in_combat(self):
-        street_a = create_object("typeclasses.rooms.Room", key="Cloud Road")
+        street_a = create_object("typeclasses.rooms.Room", key="Longship Row")
         street_b = create_object("typeclasses.rooms.Room", key="Titan Street")
         safe_guild = create_object("typeclasses.rooms.Room", key="Adventurer Guild Entrance")
         street_a.db.illium_room = True

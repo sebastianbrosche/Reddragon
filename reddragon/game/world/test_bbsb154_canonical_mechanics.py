@@ -103,7 +103,8 @@ class TestCanonicalLevels(EvenniaTest):
 
 class TestMonsterXpScaling(EvenniaTest):
     def test_starter_rats_and_all_tiers(self):
-        with open("/workspace/reddragon/data/illium_monsters.json", "r", encoding="utf-8") as fh:
+        from world.monsters import DATA_PATH as roster_path
+        with open(roster_path, "r", encoding="utf-8") as fh:
             data = json.load(fh)
         rat = [m for m in data["monsters"] if m["id"] == "sewer_rat"][0]
         self.assertGreaterEqual(rat["xp"], 120)

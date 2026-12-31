@@ -59,7 +59,7 @@ class TestWaveBUxHelpAnsi(EvenniaTest):
     def test_ansi_room_hierarchy_and_color_toggle(self):
         from commands.preferences import CmdColor
 
-        room = create_object("typeclasses.rooms.Room", key="Cloud Road")
+        room = create_object("typeclasses.rooms.Room", key="Longship Row")
         room.db.illium_room = True
         room.db.desc = "A wide cobbled street."
         dest = create_object("typeclasses.rooms.Room", key="Guild Entrance")
@@ -72,8 +72,8 @@ class TestWaveBUxHelpAnsi(EvenniaTest):
         self.char1.location = room
 
         colored = room.return_appearance(self.char1)
-        self.assertIn("|CCloud Road|n", colored)
-        self.assertEqual(colored.splitlines()[0], "|CCloud Road|n [exits: |msouth|n]")
+        self.assertIn("|CLongship Row|n", colored)
+        self.assertEqual(colored.splitlines()[0], "|CLongship Row|n [exits: |msouth|n]")
         from world.floor_item_prose import FLOOR_ITEM_LINES
         self.assertTrue(any("|w" + line.format(item="An iron dagger") + "|n" in colored
                             for line in FLOOR_ITEM_LINES), colored)
@@ -89,7 +89,7 @@ class TestWaveBUxHelpAnsi(EvenniaTest):
         self.assertNotIn("|w", plain)
         self.assertNotIn("|r", plain)
         self.assertNotIn("|m", plain)
-        self.assertEqual(plain.splitlines()[0], "Cloud Road [exits: south]")
+        self.assertEqual(plain.splitlines()[0], "Longship Row [exits: south]")
 
         # Character.msg also strips ANSI markup when color is OFF
         captured = []
@@ -114,7 +114,7 @@ class TestWaveBUxHelpAnsi(EvenniaTest):
 
     # ------------------------------------------------------------------ 2. Short movement lines
     def test_short_classic_movement_lines(self):
-        north_room = create_object("typeclasses.rooms.Room", key="On Cloud Road between Gossamer and Titan")
+        north_room = create_object("typeclasses.rooms.Room", key="Longship Row")
         south_room = create_object("typeclasses.rooms.Room", key="Adventurer Guild Entrance")
         portal_room = create_object("typeclasses.rooms.Room", key="Paladin Guild Hall")
         ex_south = create_object("typeclasses.exits.Exit", key="south", location=north_room, destination=south_room)
@@ -151,19 +151,19 @@ class TestWaveBUxHelpAnsi(EvenniaTest):
 
         self.assertGreaterEqual(illium.AMBIENT_INTERVAL, 60)
 
-        room = create_object("typeclasses.rooms.Room", key="Cloud Road Test")
+        room = create_object("typeclasses.rooms.Room", key="Longship Row Test")
         room.db.illium_room = True
         room.db.ambient = [
             "The periwinkles dance in the wind.",
             "Several multi-colored wisps swirl and twirl around you.",
-            "A Lorling creaks and groans as it moves slightly to the right of where it was.",
+            "A saltpine creaks and groans as it moves slightly to the right of where it was.",
         ]
         for _ in range(25):
             msg, _ = illium.meaningful_ambient_for_room(room)
             low = msg.lower()
             self.assertNotIn("periwinkle", low)
             self.assertNotIn("wisp", low)
-            self.assertNotIn("lorling", low)
+            self.assertNotIn("saltpine", low)
 
         self._run(CmdAmbient, "off", caller=self.char1)
         self.assertFalse(ambient_enabled(self.char1))

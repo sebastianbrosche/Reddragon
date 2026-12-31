@@ -62,7 +62,7 @@ NPC_LOYALTIES = {
         "grumpy_greeting": (
             "The Weaponsmith sets down the honing stone with a grunt. 'Bah. The "
             "King Aldric should have won the Ascendancy. Prices are up until real steel "
-            "rules Illium again.'"
+            "rules Valenholm again.'"
         ),
         "secret_sells": [
             ("butcher's heavy cleaver", 26),
@@ -155,7 +155,7 @@ SECRET_GOODS = {
         "aliases": ["brandy", "reserve brandy", "stamped brandy", "drink"],
         "plural": "bottles of Stamped Reserve Brandy",
         "desc": (
-            "A squat bottle of amber Illium brandy sealed with official crimson wax "
+            "A squat bottle of amber Valenholm brandy sealed with official crimson wax "
             "and a neat tax stamp. Warm, velvety, and beloved by clerks and off-duty "
             "watchmen alike."
         ),
@@ -224,12 +224,12 @@ SECRET_GOODS = {
         "value": 16,
     },
     "scandalous broadsheet": {
-        "key": "a Scandalous Illium Broadsheet",
+        "key": "a Scandalous Valenholm Broadsheet",
         "aliases": ["broadsheet", "paper", "scandal"],
-        "plural": "Scandalous Illium Broadsheets",
+        "plural": "Scandalous Valenholm Broadsheets",
         "desc": (
             "A damp sheet of cheap rag paper packed with anonymous whispers about "
-            "guild masters, crooked dice in the Fiery Flagon, and the latest Ascendancy gossip."
+            "guild masters, crooked dice in the Drowned Dragon, and the latest Ascendancy gossip."
         ),
         "material": "printed paper",
         "weight": 0.04,
@@ -324,7 +324,7 @@ def mood_for(npc):
 # starter-ward vendors stay at fair base prices for Level 1 to 5 characters.
 # High-tier gear, secret menus and outer vendors still swing with the chaos.
 SANCTUARY_MAX_LEVEL = 5
-SANCTUARY_RATIONS = ("loaf of bread", "flask of spring water", "illium ale")
+SANCTUARY_RATIONS = ("loaf of bread", "flask of spring water", "valenholm ale")
 SANCTUARY_VENDORS = ("venue_orla", "venue_baker")
 
 

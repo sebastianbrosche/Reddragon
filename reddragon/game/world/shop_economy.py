@@ -633,6 +633,12 @@ def stock_rows(merchant, buyer=None):
         mood_mult *= float(ASC.shop_price_multiplier())
     except Exception:
         pass
+    try:
+        from world import barbarian_raids as RAID
+
+        mood_mult *= float(RAID.price_multiplier(merchant))
+    except Exception:
+        pass
     qty = _qty_map(merchant)
     rows = []
     seen = set()

@@ -701,6 +701,15 @@ def handle_talk(caller, target, topic, verb="talk"):
     if refusal and role and role != "guard":
         caller.msg(refusal)
         return True
+    try:
+        from world import barbarian_raids
+
+        raid_line = barbarian_raids.npc_line(target)
+        if raid_line and role:
+            caller.msg(raid_line)
+            return True
+    except Exception:
+        pass
     curt = curt_line(caller, target)
     if curt and role:
         caller.msg(curt)

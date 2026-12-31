@@ -232,6 +232,15 @@ def _merchant_or_hint(caller, verb):
                 return None
         except Exception:
             pass
+        try:
+            from world import barbarian_raids as RAID
+
+            raid_closed = RAID.shop_closed(merchants[0])
+            if raid_closed:
+                caller.msg(raid_closed[1])
+                return None
+        except Exception:
+            pass
         return merchants[0]
     caller.msg(
         "There is no merchant here to %s with. The shops of Valenholm are the General Store, "

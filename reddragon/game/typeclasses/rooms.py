@@ -192,6 +192,14 @@ def _wave_e_room_lines(room, looker, colored):
             out.append(se_line)
     except Exception:
         pass
+    try:
+        from world import barbarian_raids
+
+        raid_line = barbarian_raids.occupation_line(room)
+        if raid_line:
+            out.append(raid_line)
+    except Exception:
+        pass
     return out
 
 
@@ -383,7 +391,8 @@ class Room(ObjectParent, DefaultRoom):
         return "\n".join(ground_lines(self, looker))
 
     def at_pre_object_receive(self, arriving_object, source_location, **kwargs):
-        if self.attributes.get("shop_island") and getattr(arriving_object.db, "is_monster", False):
+        if self.attributes.get("shop_island") and getattr(arriving_object.db, "is_monster", False) \
+                and not getattr(arriving_object.db, "raid_id", None):
             return False
         return super().at_pre_object_receive(arriving_object, source_location, **kwargs)
 

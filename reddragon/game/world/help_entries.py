@@ -85,6 +85,26 @@ HELP_ENTRY_DICTS.append(_island_shop_help())
 
 from world.benefit_asides import help_dict as _benefit_asides_help
 
+HELP_ENTRY_DICTS.append({
+    "key": "raid",
+    "aliases": ["raids", "barbarian raid", "longships"],
+    "category": "World",
+    "text": (
+        "Now and then a horn sounds on the horizon and Viking longships land at a coastal town's ferry dock. "
+        "A warband of raiders, led by a chieftain and a few named champions, pushes through the town toward the square over twenty to forty minutes. "
+        "The town levy fights them, and the shops bar their shutters while the raid lasts. "
+        "Type raid to see what is happening. "
+        "Type raid join town to fight for the town. Every raider you slay counts for the defence. "
+        "If the whole warband, chieftain included, is slain, great warrior equipment is left where they fell: a raven-crested war helm, a bearded war axe, a painted round shield and a riveted sea mail shirt. "
+        "Defenders also gain standing in the town, and the mayor pays them gold. "
+        "Type raid join raiders to fight for the raiders. You fight the town levy, and if the raid wins you share the plunder from the shop tills. "
+        "Joining the raiders makes you an Outlaw in that town. "
+        "If the raiders win, they occupy the town. Shops sell at raider prices and the townsfolk speak differently. "
+        "Slay the raiders holding the square to retake the town. The next Great Flood also ends every occupation. "
+        "The sitting ruler changes the odds a little. A paranoid ruler keeps a stronger levy, and a pirate lord draws more raids."
+    ),
+})
+
 HELP_ENTRY_DICTS.append(_benefit_asides_help())
 
 from world.tracking import help_dict as _tracking_help

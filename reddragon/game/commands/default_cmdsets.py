@@ -286,6 +286,11 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in necromancer_commands():
             self.add(cmd)
 
+        # Barbarian longship raids on coastal towns: raid, raid join.
+        from commands.barbarian_raids import raid_commands
+        for cmd in raid_commands():
+            self.add(cmd)
+
         # Christmas and birthday presents.
         from commands.gifts import gift_commands
         for cmd in gift_commands():

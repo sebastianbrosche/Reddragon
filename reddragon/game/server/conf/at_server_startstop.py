@@ -336,6 +336,15 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Barbarian longship raids (world.barbarian_raids): ticker and kill hooks.
+    try:
+        from world import barbarian_raids
+
+        barbarian_raids.startup()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Annual Christmas and birthday presents.
     try:
         from world import gifts

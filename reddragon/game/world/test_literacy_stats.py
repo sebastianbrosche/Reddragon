@@ -2,6 +2,7 @@
 
 import os
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.abspath(os.path.join(HERE, ".."))
@@ -28,6 +29,7 @@ class LiteracyTests(EvenniaCommandTest):
         c.execute_cmd("look")
         c.execute_cmd("flurbnax the thing")
         d = L.snapshot(c)
+        self.assertEqual(d["commands"], 2)
         self.assertEqual(d["chars"], len("look") + len("flurbnax the thing"))
         self.assertEqual(d["bad"], 1)
         self.assertEqual(d["ok"], 1)
@@ -54,7 +56,7 @@ class LiteracyTests(EvenniaCommandTest):
         for i in range(3):
             c.execute_cmd("look")
         self.assertIsNone(c.attributes.get(L.ATTR))
-        for i in range(2):
+        for i in range(7):
             c.execute_cmd("look")
         self.assertIsNotNone(c.attributes.get(L.ATTR))
 
@@ -76,3 +78,36 @@ class LiteracyTests(EvenniaCommandTest):
             self.assertNotIn("\u2013", out)
         print("TYPING:\n" + out1)
         print("WORDS:\n" + out2)
+
+class SessionInputTests(EvenniaCommandTest):
+    def setUp(self):
+        super().setUp()
+        L.install()
+        c = self.char1
+        c.account = self.account
+        c.attributes.add(L.ATTR, None)
+        c.ndb.literacy_pending = None
+        c.ndb._literacy_depth = 0
+        self.session.puppet = c
+
+    def send(self, line):
+        from evennia.server import inputfuncs
+
+        inputfuncs.text(self.session, line)
+
+    def test_live_client_input_is_tracked(self):
+        c = self.char1
+        self.send("look")
+        self.send("flurbnax the thing")
+        L.note_prompt(c, now=time.time() - 10)
+        self.send("say the old lighthouse keeper waves at you")
+        d = L.snapshot(c)
+        self.assertEqual(d["commands"], 3)
+        self.assertEqual(d["ok"], 2)
+        self.assertEqual(d["bad"], 1)
+        self.assertEqual(len(d["speed"]), 1)
+        self.assertIn("lighthouse", d["used"])
+        out = L.format_words(c)
+        self.assertIn("define <word> save", out)
+        for line in out.splitlines():
+            self.assertLessEqual(len(line), 38, line)

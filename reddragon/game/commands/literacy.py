@@ -48,6 +48,8 @@ class CmdWords(Command):
     creature descriptions, how many different words you have written
     yourself in say, tell, chat and emotes, and five less-common words
     you met recently.
+    Use define <word> to see what a word means and
+    define <word> save to keep it in mywords.
     """
 
     key = "words"

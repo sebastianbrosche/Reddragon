@@ -20,7 +20,7 @@ Storage: one Attribute per character (literacy). Counters live in memory
 player shows the stats, and when the character is unpuppeted.
 
 Hooks are installed at runtime by install(), which wraps
-Character.execute_cmd, Character.at_post_unpuppet, the
+evennia cmdhandler, Character.at_post_unpuppet, the
 no-match command and the return_appearance methods of rooms, items and
 creatures. The only shared edit is the cmdset registration.
 
@@ -36,7 +36,7 @@ import re
 import time
 from datetime import datetime
 
-FLUSH_EVERY = 10
+FLUSH_EVERY = 20  # two updates per command: input and result
 ATTR = "literacy"
 
 SPEED_MIN_CHARS = 15
@@ -91,9 +91,9 @@ def _is_player(char):
     try:
         if char is None or not hasattr(char, "attributes"):
             return False
-        if getattr(char, "has_account", False):
-            return True
-        return bool(char.is_typeclass("typeclasses.characters.Character", exact=False))
+        # Monsters and town NPCs also inherit from Character. Only track
+        # characters controlled by a player account.
+        return bool(getattr(char, "db_account_id", None) or getattr(char, "has_account", False))
     except Exception:
         return False
 
@@ -325,18 +325,57 @@ def note_read(looker, text):
         return
     pend = _pending(looker)
     wk = week_key()
-    pend["read"].extend((w, wk) for w in ws)
-    for w in ws:
-        if is_uncommon(w):
-            pend["recent"].append(w)
-    pend["dirty"] += 1
+    queued = {w for w, _ in pend["read"]}
+    stored = set(_load(looker).get("read") or [])
+    for w in dict.fromkeys(ws):
+        if w not in queued and w not in stored:
+            pend["read"].append((w, wk))
+            queued.add(w)
+            if is_uncommon(w):
+                pend["recent"].append(w)
+    if pend["read"]:
+        pend["dirty"] = max(pend["dirty"], 1)
+
+
+_DEFINED = {}
+
+
+def _in_glossary(word):
+    try:
+        from world import glossary
+    except ImportError:
+        return True
+    if word not in _DEFINED:
+        try:
+            found = bool(glossary.lookup(word))
+        except Exception:
+            return True
+        if len(_DEFINED) > 5000:
+            _DEFINED.clear()
+        _DEFINED[word] = found
+    return _DEFINED[word]
 
 
 def recent_uncommon_words(character, limit=5):
-    """Glossary hook: recently met less-common words, newest first."""
+    """Glossary hook: recently met less-common words, newest first.
+
+    Prefer words that the existing define command can explain.
+    """
     recent = list(snapshot(character).get("recent") or [])
     recent.reverse()
-    return recent[: max(0, int(limit))]
+    limit = max(0, int(limit))
+    chosen = []
+    rest = []
+    for w in recent:
+        if w.startswith("playbot") or w.startswith("mapbot"):
+            continue
+        if _in_glossary(w):
+            chosen.append(w)
+            if len(chosen) >= limit:
+                return chosen
+        else:
+            rest.append(w)
+    return (chosen + rest)[:limit]
 
 
 def _avg(samples):
@@ -417,67 +456,186 @@ def format_words(char, now=None):
     new = int((data.get("read_weeks") or {}).get(week_key(now)) or 0)
     lines.append("New words read this week: %s" % _num(new))
     recent = recent_uncommon_words(char, 5)
+    saved = set()
+    try:
+        from world import glossary
+
+        saved = {str(w).lower() for w in glossary.saved(char)}
+    except Exception:
+        pass
     if recent:
         lines.append("Recently met, less common:")
         for w in recent:
-            lines.append("  " + w)
+            mark = " *" if w in saved else ""
+            lines.append("  " + w + mark)
+        if saved.intersection(recent):
+            lines.append("(* saved to mywords)")
+        hint = "define %s: meaning" % recent[0]
+        lines.append(hint if len(hint) <= 38 else "define <word>: meaning")
+        lines.append("define <word> save: keep it")
     else:
         lines.append("No rare words met yet. Go look")
         lines.append("at something old and dusty.")
     return "\n".join(lines)
 
 
+def _chain_has(fn):
+    """True if our wrapper is this function or nested inside later wrappers."""
+    seen = set()
+    todo = [fn]
+    while todo and len(seen) < 30:
+        f = todo.pop()
+        if f is None or id(f) in seen:
+            continue
+        seen.add(id(f))
+        if getattr(f, "_literacy_hook", False):
+            return True
+        for d in list(getattr(f, "__defaults__", None) or ()):
+            if callable(d):
+                todo.append(d)
+        for cell in list(getattr(f, "__closure__", None) or ()):
+            try:
+                d = cell.cell_contents
+            except ValueError:
+                continue
+            if callable(d) and getattr(d, "__module__", "") in (
+                "world.first_steps", "world.literacy_stats", "world.gear_wear", "world.glossary"
+            ):
+                todo.append(d)
+    return False
+
+
 def _wrap(cls, name, factory):
     orig = getattr(cls, name, None)
-    if orig is None or getattr(orig, "_literacy_hook", False):
+    if orig is None or _chain_has(orig):
         return
     new = factory(orig)
     new._literacy_hook = True
     setattr(cls, name, new)
 
 
-def install():
-    """Install tracking hooks once per process. Safe to call often."""
-    from typeclasses.characters import Character
+_TRACKED = {}
 
-    def mk_exec(orig):
-        def execute_cmd(self, raw_string="", session=None, **kwargs):
-            track = (
-                isinstance(raw_string, str)
-                and bool(raw_string.strip())
-                and not getattr(self.ndb, "_literacy_depth", 0)
-            )
-            if not track:
-                return orig(self, raw_string=raw_string, session=session, **kwargs)
-            self.ndb._literacy_depth = 1
-            self.ndb.literacy_failed = False
+
+def flush_all():
+    """Save every character's pending counters, for a reload or shutdown."""
+    for char in list(_TRACKED.values()):
+        try:
+            if char.pk:
+                flush(char)
+        except Exception:
+            pass
+
+
+def _character_for_call(called_by, callertype, session):
+    try:
+        if callertype == "session":
+            return getattr(called_by, "puppet", None)
+        if callertype == "account":
+            return called_by.get_puppet(session) if session is not None else None
+        return called_by
+    except Exception:
+        return None
+
+
+def _install_cmdhandler():
+    """Track commands in Evennia's central handler.
+
+    Live telnet and web clients call cmdhandler directly from the input
+    function; only bot calls go through Character.execute_cmd.
+    """
+    import functools
+
+    from evennia.commands import cmdhandler as handler_mod
+    from evennia.server import inputfuncs
+    from evennia.objects import objects as evennia_objects
+    from evennia.accounts import accounts as evennia_accounts
+
+    def factory(orig):
+        @functools.wraps(orig)
+        def cmdhandler(called_by, raw_string, *args, **kwargs):
+            char = None
+            testing = kwargs.get("_testing", args[0] if args else False)
             try:
-                note_input(self, raw_string)
+                if not testing and isinstance(raw_string, str) and raw_string.strip():
+                    callertype = kwargs.get("callertype", args[1] if len(args) > 1 else "session")
+                    session = kwargs.get("session", args[2] if len(args) > 2 else None)
+                    candidate = _character_for_call(called_by, callertype, session)
+                    if _is_player(candidate) and not getattr(candidate.ndb, "_literacy_depth", 0):
+                        char = candidate
+            except Exception:
+                char = None
+            if char is None:
+                return orig(called_by, raw_string, *args, **kwargs)
+
+            char.ndb._literacy_depth = 1
+            char.ndb.literacy_failed = False
+            _TRACKED[char.pk] = char
+            try:
+                note_input(char, raw_string)
             except Exception:
                 pass
+
+            done = [False]
+
+            def finish(result=None):
+                if not done[0]:
+                    done[0] = True
+                    try:
+                        note_result(char, bool(getattr(char.ndb, "literacy_failed", False)))
+                        note_prompt(char)
+                        if char.pk and not getattr(char, "db_account_id", None):
+                            flush(char)
+                    except Exception:
+                        pass
+                    finally:
+                        char.ndb._literacy_depth = 0
+                return result
+
             try:
-                return orig(self, raw_string=raw_string, session=session, **kwargs)
-            finally:
-                try:
-                    note_result(self, bool(getattr(self.ndb, "literacy_failed", False)))
-                except Exception:
-                    pass
-                # The prompt follows the command output, so timing starts here.
-                note_prompt(self)
-                self.ndb._literacy_depth = 0
-        return execute_cmd
+                result = orig(called_by, raw_string, *args, **kwargs)
+            except Exception:
+                finish()
+                raise
+            from twisted.internet.defer import Deferred
+
+            if isinstance(result, Deferred):
+                result.addBoth(finish)
+            else:
+                finish()
+            return result
+
+        return cmdhandler
+
+    _wrap(handler_mod, "cmdhandler", factory)
+    for mod, name in (
+        (inputfuncs, "cmdhandler"),
+        (evennia_objects, "_CMDHANDLER"),
+        (evennia_accounts, "_CMDHANDLER"),
+    ):
+        _wrap(mod, name, factory)
+
+
+_shutdown_registered = False
+
+
+def install():
+    """Install tracking hooks once per process. Safe to call often."""
+    global _shutdown_registered
+    from typeclasses.characters import Character
+
+    _install_cmdhandler()
 
     def mk_unpuppet(orig):
         def at_post_unpuppet(self, *a, **kw):
+            res = orig(self, *a, **kw)
             try:
                 flush(self)
             except Exception:
                 pass
-            return orig(self, *a, **kw)
+            return res
         return at_post_unpuppet
 
-    _wrap(Character, "execute_cmd", mk_exec)
-    _schedule_reinstall()
     _wrap(Character, "at_post_unpuppet", mk_unpuppet)
 
     try:
@@ -485,12 +643,17 @@ def install():
 
         def mk_nomatch(orig):
             def func(self):
+                caller = self.caller
+                character = caller if hasattr(caller, "contents_get") else (
+                    getattr(self, "character", None) or caller
+                )
+                try:
+                    if _is_player(character):
+                        character.ndb.cmd_failed = False
+                except Exception:
+                    pass
                 res = orig(self)
                 try:
-                    caller = self.caller
-                    character = caller if hasattr(caller, "contents_get") else (
-                        getattr(self, "character", None) or caller
-                    )
                     if getattr(character.ndb, "cmd_failed", False):
                         character.ndb.literacy_failed = True
                 except Exception:
@@ -504,33 +667,14 @@ def install():
 
     _install_appearance()
 
+    if not _shutdown_registered:
+        _shutdown_registered = True
+        try:
+            from twisted.internet import reactor
 
-_REINSTALL_DELAYS = (2, 15, 60)
-_reinstall_count = 0
-
-
-def _schedule_reinstall():
-    """Other modules also wrap execute_cmd at cmdset creation and may replace
-    our wrapper. Re-run install a few times shortly after startup so our
-    wrapper ends up on the outside of whatever chain exists."""
-    global _reinstall_count
-    if _reinstall_count >= len(_REINSTALL_DELAYS):
-        return
-    secs = _REINSTALL_DELAYS[_reinstall_count]
-    _reinstall_count += 1
-    try:
-        from evennia.utils import delay
-
-        delay(secs, _reinstall)
-    except Exception:
-        pass
-
-
-def _reinstall():
-    try:
-        install()
-    except Exception:
-        pass
+            reactor.addSystemEventTrigger("before", "shutdown", flush_all)
+        except Exception:
+            pass
 
 
 def _install_appearance():
@@ -538,6 +682,8 @@ def _install_appearance():
 
     def mk(orig):
         def return_appearance(self, looker, *a, **kw):
+            if not _is_player(looker):
+                return orig(self, looker, *a, **kw)
             ndb = getattr(looker, "ndb", None)
             nested = bool(ndb is not None and getattr(ndb, "_literacy_app", False))
             if ndb is not None and not nested:

@@ -399,6 +399,13 @@ class Room(ObjectParent, DefaultRoom):
     def at_object_receive(self, moved_obj, source_location, move_type="move", **kwargs):
         super().at_object_receive(moved_obj, source_location, move_type=move_type, **kwargs)
         try:
+            if getattr(moved_obj, "has_account", False):
+                from world import lore_quest_engine
+
+                lore_quest_engine.safe(lore_quest_engine.on_enter, moved_obj, self)
+        except Exception:
+            pass
+        try:
             from world import gossamer_swamp
             if gossamer_swamp.is_swamp_room(self):
                 gossamer_swamp.on_room_enter(moved_obj, self)

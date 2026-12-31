@@ -38,7 +38,16 @@ class CmdLore(Command):
         if key is None:
             caller.msg("No lore topic matches '%s'. Type lore to see the topics." % arg)
             return
-        caller.msg(lore.render_entry(key))
+        text = lore.render_entry(key)
+        try:
+            from world import lore_quest_engine
+
+            extra = lore_quest_engine.lore_notes(caller, key)
+            if extra:
+                text = text + "\n\n" + "\n".join(["What you learned:"] + extra)
+        except Exception:
+            pass
+        caller.msg(text)
 
 
 def lore_commands():

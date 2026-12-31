@@ -2460,6 +2460,12 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
         if _remaining_foes and _carried_openings:
             char.ndb.openings_carried = _carried_openings
     apply_fighter_kill_sustain(char, target, via_spell=via_spell)
+    try:
+        from world import lore_quest_engine
+
+        lore_quest_engine.safe(lore_quest_engine.on_kill, char, target)
+    except Exception:
+        pass
     room = target.location
     name = target.tier_name()
     from world import combat_prose as _death_prose

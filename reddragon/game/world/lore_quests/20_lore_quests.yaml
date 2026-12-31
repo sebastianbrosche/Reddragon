@@ -1,0 +1,575 @@
+# HOLM lore quests, machine-readable. Version 1, 31 Dec 2026.
+# Each lore entry has a quest. Doing it teaches the lore; the lore hints at the next thing.
+# The quest worker implements the engine and quests from this file.
+version: 1
+quests:
+  - id: q_flood_breath
+    title: "The Tidewright's Breath"
+    giver: "Master Callen Mere, Cartographers' Guild Master"
+    location: "Cartographers' Guild, Valenholm"
+    steps:
+      - "Ask Callen Mere about the flood."
+      - "Collect three tide marks from harbour posts around Valenholm harbour."
+      - "Bring the marks back and hear why the moons line up."
+    lore_topics_unlocked: [flood, moons]
+    hints:
+      - "The Cartographers keep old charts of the drowned roads that appear at low tide."
+      - "The Sunken Causeway and Madesco lie below the ferry lanes."
+    rewards: "lore topic flood, 2000 XP"
+  - id: q_first_shore
+    title: "Shards of the First Shore"
+    giver: "Prelate Aldric"
+    location: "Cathedral of Valenholm"
+    steps:
+      - "Read the flood plaque in the Cathedral."
+      - "Ask Prelate Aldric about the First Shore."
+      - "Find the cracked foundation stone in the Undercity Sewers."
+    lore_topics_unlocked: [origin, flood]
+    hints:
+      - "Reddragon Ruins hold older stones than Valenholm."
+      - "The gargoyles of the Cathedral remember more than the priests."
+    rewards: "lore topic origin, 2500 XP"
+  - id: q_tidewright_table
+    title: "The Tidewright's Table"
+    giver: "Innkeeper Orla"
+    location: "The Fiery Flagon, Valenholm"
+    steps:
+      - "Ask Orla about rumours of a stranded beast."
+      - "Search the beaches after a Great Flood."
+      - "Find the carcass and defeat its scavengers, alone or with an area spell."
+    lore_topics_unlocked: [flood, events]
+    hints:
+      - "Area spells turn a swarm into hours of experience."
+      - "Driftwood salvage washes up on every beach after the Flood."
+    rewards: "share of the swarm XP, beach salvage"
+  - id: q_gnosis_teachers
+    title: "The Last Teachers"
+    giver: "Sisong"
+    location: "Newbie Guild Entrance, Gnosis"
+    steps:
+      - "Ask Sisong why Gnosis is safe."
+      - "Visit Gnosis's Shrine."
+      - "Return and learn why no equipment bosses live on Gnosis."
+    lore_topics_unlocked: [gnosis]
+    hints:
+      - "The Adventurers' Guild in Valenholm keeps the next lessons."
+    rewards: "lore topic gnosis, 500 XP"
+  - id: q_valenholm_name
+    title: "Painting Over Illium"
+    giver: "A Watchman of Valenholm"
+    location: "Central Square, Valenholm"
+    steps:
+      - "Ask a watchman why some signs still say Illium."
+      - "Find three old Illium signs around the city."
+      - "Report them to the city clerk at the bank."
+    lore_topics_unlocked: [valenholm]
+    hints:
+      - "The Reddragon Ruins were a city before Valenholm."
+      - "The throne changes hands after every Flood."
+    rewards: "lore topic valenholm, 1500 XP"
+  - id: q_reddragon_ruins
+    title: "The City That Drowned Early"
+    giver: "Broker Vesper"
+    location: "Valenholm Pawnshop"
+    steps:
+      - "Sell or show Vesper a relic from the ruins."
+      - "Ask where such relics come from."
+      - "Explore the Reddragon Ruins and the Undercity Sewers."
+    lore_topics_unlocked: [valenholm, gear]
+    hints:
+      - "Lost Relics of Valenholm are treasures of old Reddragon."
+      - "The Shadow Tunnels run beneath the sewers."
+    rewards: "lore topic gear, 3000 XP"
+  - id: q_ascendancy
+    title: "Who Chose the Throne"
+    giver: "A Valenholm City Guard"
+    location: "Central Square, Valenholm"
+    steps:
+      - "Ask a guard about the current ruler."
+      - "Read the Ascendancy signpost."
+      - "Learn how rulers change after the Flood."
+    lore_topics_unlocked: [ascendancy, valenholm]
+    hints:
+      - "Exiled claimants wait on outer islands."
+      - "Each ruler archetype changes taxes and guards."
+    rewards: "lore topic ascendancy, 2000 XP"
+  - id: q_ogre_feud
+    title: "Two Clans, One Kitchen"
+    giver: "An ogre exile of the Ashkettle outpost"
+    location: "Ogre outpost outside Ogre Town, Verdant Holm"
+    steps:
+      - "Find an ogre outpost outside Ogre Town."
+      - "Ask an ogre there why it left."
+      - "Carry a message or a trophy between the outpost and Ogre Town."
+    lore_topics_unlocked: [ogres, verdant_holm]
+    hints:
+      - "The clan mothers hold council in Ogre Town."
+      - "Bugbears raid whichever clan is weaker."
+    rewards: "lore topic ogres, 4000 XP"
+  - id: q_verdant_garden
+    title: "The Garden That Stayed Green"
+    giver: "A trader at the Emerald Ferry Dock"
+    location: "Emerald Ferry Dock, Verdant Holm"
+    steps:
+      - "Ask the trader about the island's history."
+      - "Visit the Emerald Mines and the Mossflower Forest."
+      - "Return with a green stone."
+    lore_topics_unlocked: [verdant_holm, ogres]
+    hints:
+      - "Ogre Town lies at the heart of the island."
+      - "The faeries live in the Forest of a Thousand Dreams."
+    rewards: "lore topic verdant_holm, 3000 XP"
+  - id: q_elves_fog
+    title: "Why the Fog Stays"
+    giver: "Brannock the Dockside Armorer"
+    location: "Misty Islands Dock and Trading Quay"
+    steps:
+      - "Ask Brannock about the elves."
+      - "Walk to the edge of the Elven Forest."
+      - "Learn why elves live only on the Misty Islands."
+    lore_topics_unlocked: [elves, mistveil]
+    hints:
+      - "The Winterleaf exiles camp on Frostmere."
+      - "Elf heirlooms are kept in the Elven Forest."
+    rewards: "lore topic elves, 4000 XP"
+  - id: q_winterleaf
+    title: "The Three Hundred Year Quarrel"
+    giver: "Scout-Captain Bjorn"
+    location: "Hearth-Stone Shelter, Frostmere"
+    steps:
+      - "Ask Bjorn about the Elven Camp."
+      - "Find the camp and read its boundary stones."
+      - "Learn the terms of the Winterleaf exile."
+    lore_topics_unlocked: [elves, frostmere]
+    hints:
+      - "Lorien Forest on Highmarch grew from exile seeds."
+      - "The elf lords of Mistveil keep the terms written."
+    rewards: "lore topic elves, 5000 XP"
+  - id: q_mistveil_dwarves
+    title: "Iron for Elf Wood"
+    giver: "Rune-Carver Astrid"
+    location: "Astrid's Rune-Carved Post"
+    steps:
+      - "Ask Astrid about the dwarves of Mistveil."
+      - "Find the trade marks on the old road."
+      - "Learn why a dwarf colony lives beside the elves."
+    lore_topics_unlocked: [dwarves, mistveil]
+    hints:
+      - "The dwarf clans of Greymoor sent the colony."
+      - "Dwarf smiths forge gear for every guild."
+    rewards: "lore topic dwarves, 4000 XP"
+  - id: q_dark_caverns
+    title: "Roots of the First Shore"
+    giver: "Mira the Fog-Pilot"
+    location: "Harbor Lantern Pier, Gloomhollow"
+    steps:
+      - "Ask Mira why the island is all caves."
+      - "Follow the Main Path toward the Dragon Caves."
+      - "Learn why demons and dragons share the heat."
+    lore_topics_unlocked: [demons, dragons, gloomhollow]
+    hints:
+      - "The Dragon Lord demands tribute."
+      - "Draconne Village serves the dragons and resents it."
+    rewards: "lore topic gloomhollow, 5000 XP"
+  - id: q_dragon_lord
+    title: "Tribute to the Dragon Lord"
+    giver: "A draconne servant"
+    location: "Draconne Village, Gloomhollow"
+    steps:
+      - "Ask a draconne about the Dragon Lord."
+      - "Bring a tribute item toward the Dragon Lord Hall."
+      - "Learn why some dragons were exiled."
+    lore_topics_unlocked: [dragons, druid]
+    hints:
+      - "The chromatic brood on the Twinned Holms refused tribute."
+      - "The Dragon Lord path is a secret Druid branch."
+    rewards: "lore topic dragons, 6000 XP"
+  - id: q_crystal_dragon
+    title: "The Dragon That Hid"
+    giver: "Forgemaster Torin"
+    location: "Valenholm Blacksmith"
+    steps:
+      - "Show Torin a crystal scale."
+      - "Ask where crystal dragons come from."
+      - "Find the Crystal Dragon Cavern and the Kobold Warren that serves it."
+    lore_topics_unlocked: [dragons, kobolds]
+    hints:
+      - "Kobolds follow dragons wherever they flee."
+      - "Crystal dragon gear is prized by casters."
+    rewards: "lore topic dragons, 5000 XP"
+  - id: q_ravenmoor_dead
+    title: "The Burial Land"
+    giver: "Captain Hollis Vane"
+    location: "Ravenmoor dock"
+    steps:
+      - "Ask the captain about the moors."
+      - "Visit the Necropolis."
+      - "Learn why the dead of Ravenmoor do not stay buried."
+    lore_topics_unlocked: [ravenmoor, vampires]
+    hints:
+      - "The Castle of the Night Count takes quiet tribute."
+      - "Mindflayer City lies beneath the moors."
+    rewards: "lore topic ravenmoor, 5000 XP"
+  - id: q_orc_exiles
+    title: "Orcs in the Mine"
+    giver: "A Ravenmoor mine foreman"
+    location: "Orc Mine, Ravenmoor"
+    steps:
+      - "Ask why orcs work the mine."
+      - "Find the exile banner in the mine."
+      - "Learn about the failed revolt at Dismal Fort."
+    lore_topics_unlocked: [orcs, ravenmoor, gloomhollow]
+    hints:
+      - "Dismal Fort still stands on Gloomhollow."
+      - "The exiles plan to return."
+    rewards: "lore topic orcs, 5000 XP"
+  - id: q_frostmere_fire
+    title: "Fire Under the Ice"
+    giver: "Bell-Keeper Tomas"
+    location: "Bell-Keeper's Dry Alcove, Frostmere"
+    steps:
+      - "Ask Tomas why fire burns under the ice."
+      - "Visit the edge of the Nine Rings of Fire."
+      - "Learn how the cracks opened."
+    lore_topics_unlocked: [frostmere, demons]
+    hints:
+      - "The Demonologist's Castle studies what came up."
+      - "Fire demons fear the cold less than they pretend."
+    rewards: "lore topic frostmere, 5000 XP"
+  - id: q_highmarch_riders
+    title: "The Oldest Kingdom"
+    giver: "A Tarantia herald"
+    location: "Tarantia, Highmarch"
+    steps:
+      - "Ask the herald about Aquilonia."
+      - "Read the claim carved at the city gate."
+      - "Learn why Valenholm disputes it."
+    lore_topics_unlocked: [highmarch, humans]
+    hints:
+      - "The Kozaki raiders defy Aquilonia."
+      - "Lorien Forest is an elf outlier."
+    rewards: "lore topic highmarch, 5000 XP"
+  - id: q_heracleion
+    title: "The Port That Stayed Sunk"
+    giver: "A diver at Sunward Docks"
+    location: "Sunward Docks, Sunward Cape"
+    steps:
+      - "Ask the diver about Heracleion."
+      - "Dive to the drowned streets."
+      - "Bring back a drowned coin."
+    lore_topics_unlocked: [sunward_cape, flood]
+    hints:
+      - "Madesco is older and deeper."
+      - "Drowned coins are traded by collectors in Valenholm."
+    rewards: "lore topic sunward_cape, 5000 XP"
+  - id: q_twinned_split
+    title: "One Island, Split in Two"
+    giver: "Ferryman Della Pruitt"
+    location: "North Holm dock, Twinned Holms"
+    steps:
+      - "Ask the ferryman why there are two islands."
+      - "Cross to South Holm."
+      - "Learn about the channel and Seahorse City."
+    lore_topics_unlocked: [twinned_holms]
+    hints:
+      - "Seahorse City lies under the channel."
+      - "The Prison Isle holds the realm's worst."
+    rewards: "lore topic twinned_holms, 4000 XP"
+  - id: q_chromatic_exile
+    title: "The Brood That Refused"
+    giver: "A Hefnoin bazaar trader"
+    location: "Hefnoin City, Twinned Holms"
+    steps:
+      - "Ask the trader about the dragons nearby."
+      - "Find the approach to the Lair of the Chromatic Dragons."
+      - "Learn why the brood was exiled."
+    lore_topics_unlocked: [dragons, twinned_holms]
+    hints:
+      - "The Dragon Lord still claims tribute."
+      - "Chromatic gear drops from the brood."
+    rewards: "lore topic dragons, 7000 XP"
+  - id: q_greymoor_roots
+    title: "The Mountain Roots"
+    giver: "A dwarf clan elder"
+    location: "Greymoor City"
+    steps:
+      - "Ask the elder about the old digging."
+      - "Visit the Geologist's Cave."
+      - "Learn why the dwarves stayed."
+    lore_topics_unlocked: [greymoor, dwarves, origin]
+    hints:
+      - "The dwarves dug deepest before the Sundering."
+      - "The Kingdom of Icarus floats above."
+    rewards: "lore topic greymoor, 5000 XP"
+  - id: q_whimsey_dreams
+    title: "The Island That Never Woke"
+    giver: "A clerk at the Demon Motel"
+    location: "The Demon Motel, Whimsey Isle"
+    steps:
+      - "Ask the clerk why demons take holidays."
+      - "Visit the Living Chessboard."
+      - "Learn why Whimsey is strange."
+    lore_topics_unlocked: [whimsey, demons]
+    hints:
+      - "The Elven Obelisk marks the old Flood line."
+      - "The Emperor's Dig hides a buried ruler."
+    rewards: "lore topic whimsey, 5000 XP"
+  - id: q_madesco
+    title: "The City That Never Rose"
+    giver: "The Mayor of Madesco"
+    location: "Madesco, the Drowned City"
+    steps:
+      - "Reach Madesco."
+      - "Ask the mayor about the Sundering."
+      - "Learn what the drowned lands wait for."
+    lore_topics_unlocked: [madesco, flood, origin]
+    hints:
+      - "The whale king rules the deep water."
+      - "Elemental spells fizzle underwater, arcane and psionic do not."
+    rewards: "lore topic madesco, 8000 XP"
+  - id: q_far_shards
+    title: "Toward the Edge"
+    giver: "An outer ferry captain"
+    location: "Valenholm harbour"
+    steps:
+      - "Ask a captain about the far islands."
+      - "Sail to Ironcoast Isle."
+      - "Learn why the far shards are harder."
+    lore_topics_unlocked: [far_shards]
+    hints:
+      - "Tiamat waits on Shattered Wyrmspire."
+      - "Further away means harder bosses."
+    rewards: "lore topic far_shards, 6000 XP"
+  - id: q_goblins_mounds
+    title: "The Mound Diggers"
+    giver: "A goblin sentry"
+    location: "Goblin Mounds, Valenholm Isle"
+    steps:
+      - "Approach the mounds carefully."
+      - "Learn why goblins live there."
+      - "Find out what goblins collect."
+    lore_topics_unlocked: [goblins]
+    hints:
+      - "Goblins trade shiny rubbish in hidden corners."
+      - "Kobolds and goblins despise each other."
+    rewards: "lore topic goblins, 2000 XP"
+  - id: q_kobold_colonies
+    title: "Kobolds Without a Dragon"
+    giver: "A kobold of the Emerald Kobold Village"
+    location: "Emerald Kobold Village, Verdant Holm"
+    steps:
+      - "Ask a kobold about its dragon."
+      - "Find the empty dragon shrine."
+      - "Learn why the village is searching."
+    lore_topics_unlocked: [kobolds]
+    hints:
+      - "The Kobold Warren serves the crystal dragon."
+      - "The Kobold Cave of Gloomhollow is the kobold home."
+    rewards: "lore topic kobolds, 3000 XP"
+  - id: q_stone_trolls
+    title: "Trolls on a Raft"
+    giver: "A quarry worker"
+    location: "Stone Troll Cave, Valenholm Isle"
+    steps:
+      - "Ask the worker about the trolls."
+      - "Find flood debris in the cave mouth."
+      - "Learn where the stone trolls came from."
+    lore_topics_unlocked: [trolls]
+    hints:
+      - "The Troll Mountainside on Highmarch is the troll home."
+    rewards: "lore topic trolls, 2500 XP"
+  - id: q_vampires_tribute
+    title: "Quiet Tribute"
+    giver: "A Ravenmoor City clerk"
+    location: "Ravenmoor City"
+    steps:
+      - "Ask the clerk about the Night Count."
+      - "Follow the tribute cart road."
+      - "Learn what the vampires want."
+    lore_topics_unlocked: [vampires, ravenmoor]
+    hints:
+      - "Dawnweaver priests oppose the vampires."
+      - "Bahk'Grul belongs to the undead."
+    rewards: "lore topic vampires, 6000 XP"
+  - id: q_everywhere
+    title: "Why Rats Are Everywhere"
+    giver: "Innkeeper Orla"
+    location: "The Fiery Flagon, Valenholm"
+    steps:
+      - "Ask Orla about the rats."
+      - "Watch the harbour after a flood."
+      - "Learn why seagulls, pigeons, imps and rats reach every island."
+    lore_topics_unlocked: [everywhere]
+    hints:
+      - "Imps are small demons pushed out of the Dark Caverns."
+      - "Pigeons once carried messages for the First Shore."
+    rewards: "lore topic everywhere, 1000 XP"
+  - id: q_way_of_steel
+    title: "The Harbour Guard of Reddragon"
+    giver: "Master Aldric, Way of Steel Master"
+    location: "Way of Steel Guild Hall"
+    steps:
+      - "Ask Master Aldric about the guild's past."
+      - "Find the old guard badge in the guild hall."
+      - "Learn how the guild survived Reddragon's fall."
+    lore_topics_unlocked: [way_of_steel, guilds]
+    hints:
+      - "The Paladin branch adds oaths."
+      - "Some paladins secretly honour more than one god."
+    rewards: "lore topic way_of_steel, 3000 XP"
+  - id: q_mage
+    title: "The School and the Tower"
+    giver: "Master Veyra, Mage Master"
+    location: "Mage Guild"
+    steps:
+      - "Ask Master Veyra about the Mage School."
+      - "Visit the Evoker Tower."
+      - "Learn why mages study the moons."
+    lore_topics_unlocked: [mage, guilds]
+    hints:
+      - "The Elemental branch studies fire, water, air and earth."
+      - "Mist Mages hide in the Foggy Valley of Mistveil."
+    rewards: "lore topic mage, 3000 XP"
+  - id: q_ashen_fist
+    title: "Fists and Knives"
+    giver: "Master Kaelen, Ashen Fist Master"
+    location: "Ashen Fist Guild Hall"
+    steps:
+      - "Ask Master Kaelen about the Temple of the Dragon Masters."
+      - "Practise a stance."
+      - "Learn the Ashen Fist tradition."
+    lore_topics_unlocked: [ashen_fist, guilds]
+    hints:
+      - "The Nightblade branch walks in shadow."
+      - "The Order of the Trap Assassin is a secret path."
+    rewards: "lore topic ashen_fist, 3000 XP"
+  - id: q_heathen
+    title: "The Path Without Gods"
+    giver: "Elder Heathen, Heathen Master"
+    location: "Heathen Guild Hall"
+    steps:
+      - "Ask the Elder why Heathens refuse the gods."
+      - "Read the bargain ledger."
+      - "Learn the three Heathen branches."
+    lore_topics_unlocked: [heathen, guilds]
+    hints:
+      - "The Necromancer is costly and hard, and hits hardest with a full horde."
+      - "The Witch path strengthens spells while minions fight."
+    rewards: "lore topic heathen, 3000 XP"
+  - id: q_necromancer_cost
+    title: "The Price of Bones"
+    giver: "Master Morvane, Necromancer Master"
+    location: "Ossuary Guild Hall"
+    steps:
+      - "Ask Master Morvane why training costs so much."
+      - "Bring a corpse component."
+      - "Learn about upkeep, the golem and the horde."
+    lore_topics_unlocked: [necromancer, heathen]
+    hints:
+      - "A golem tanks for a solo Necromancer only."
+      - "Witch spells gain power while minions fight."
+    rewards: "lore topic necromancer, 5000 XP"
+  - id: q_dawnweaver
+    title: "Light in the Cathedral"
+    giver: "Master Helena, Dawnweaver Master"
+    location: "Dawnweaver Guild Hall"
+    steps:
+      - "Ask Master Helena about the Cathedral."
+      - "Light a candle at the altar."
+      - "Learn the Dawnweaver calling."
+    lore_topics_unlocked: [dawnweaver, guilds]
+    hints:
+      - "The Abjurer branch raises shields."
+      - "The WIS caster regalia belonged to Dawnweaver elders."
+    rewards: "lore topic dawnweaver, 3000 XP"
+  - id: q_druid
+    title: "The Grove"
+    giver: "Master Fenris, Druid Master"
+    location: "Druid Guild Hall"
+    steps:
+      - "Ask Master Fenris about the Druid's Grove."
+      - "Visit the grove."
+      - "Learn the beast forms and the Thornblade path."
+    lore_topics_unlocked: [druid, guilds]
+    hints:
+      - "Each beast form is earned by beating a spirit beast."
+      - "The Dragon Lord is a secret Druid path in Gloomhollow."
+    rewards: "lore topic druid, 3000 XP"
+  - id: q_wayfarer
+    title: "Roads and Songs"
+    giver: "Elder Wayfarer, Wayfarer Master"
+    location: "Wayfarer Guild Hall"
+    steps:
+      - "Ask the Elder about the road."
+      - "Visit the Traveler's Clearing."
+      - "Learn the Bard and Cosmologist branches."
+    lore_topics_unlocked: [wayfarer, guilds]
+    hints:
+      - "Bards brew drinks that shops buy."
+      - "Cosmologists enchant items and set lodestones."
+    rewards: "lore topic wayfarer, 3000 XP"
+  - id: q_vikings
+    title: "Longships on the Horizon"
+    giver: "A harbour watchman"
+    location: "Valenholm harbour"
+    steps:
+      - "Ask the watchman about raiders."
+      - "Witness or join a Viking raid."
+      - "Choose to defend the town or join the raid."
+    lore_topics_unlocked: [vikings, events]
+    hints:
+      - "Defenders who wipe out the warband earn Norse warrior gear."
+      - "Raiders share plunder but become outlaws."
+    rewards: "lore topic vikings, raid rewards"
+  - id: q_gear_origins
+    title: "Where Old Gear Comes From"
+    giver: "The Valenholm Equipment Trader"
+    location: "Valenholm EQ Trader"
+    steps:
+      - "Look closely at a piece of old gear."
+      - "Ask the trader where it came from."
+      - "Learn the sources of the old gear."
+    lore_topics_unlocked: [gear]
+    hints:
+      - "Lost Relics of Valenholm lie in the Reddragon Ruins."
+      - "Lava mage gear comes from the Ashenreach forges."
+    rewards: "lore topic gear, 3000 XP"
+  - id: q_caster_sets
+    title: "Regalia of the Old Masters"
+    giver: "The Enchanter of the Mage Guild"
+    location: "Mage Guild"
+    steps:
+      - "Ask the Enchanter about matched sets."
+      - "Find two pieces of the INT or WIS regalia."
+      - "Learn how the sets were scattered across floods."
+    lore_topics_unlocked: [gear, mage, dawnweaver]
+    hints:
+      - "The INT regalia belonged to Evoker masters."
+      - "The WIS regalia belonged to Dawnweaver and Druid elders."
+    rewards: "lore topic gear, 5000 XP"
+  - id: q_gods
+    title: "Noisy Tenants"
+    giver: "A Priest of the Cathedral"
+    location: "Cathedral of Valenholm"
+    steps:
+      - "Ask the priest about the gods."
+      - "Visit the Race Museum."
+      - "Learn about the major and small gods."
+    lore_topics_unlocked: [gods]
+    hints:
+      - "Small gods are generous and risky."
+      - "Paladins may secretly honour more than one god."
+    rewards: "lore topic gods, 2000 XP"
+  - id: q_global_events
+    title: "Odd Pulls of the Moons"
+    giver: "Master Callen Mere, Cartographers' Guild Master"
+    location: "Cartographers' Guild"
+    steps:
+      - "Ask Callen about golden rain."
+      - "Witness a global event."
+      - "Learn why the moons cause them."
+    lore_topics_unlocked: [events, moons]
+    hints:
+      - "Golden Rain drops gold in the city."
+      - "The Ticket Lottery is run by the city."
+    rewards: "lore topic events, 2000 XP"

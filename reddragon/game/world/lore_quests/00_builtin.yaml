@@ -1,0 +1,352 @@
+# HOLM lore quests: built-in chains (lore quest engine).
+# The lore worker's /workspace/holm_research/lore/quests.yaml is merged on
+# top of this file when it exists. No em dashes or en dashes.
+
+lore:
+  way_of_steel_guard:
+    title: The Harbour Guard of Reddragon
+    text: The Way of Steel began as the harbour guard of Reddragon, the city the early floods drowned. Its oaths outlived the harbour.
+  paladin_vigil:
+    title: The Paladin Vigil
+    text: Some of the harbour guard took holy oaths after the drowning. They keep a vigil for the lost city, and a few quietly honour more gods than one.
+  mage_school:
+    title: The Mage School
+    text: The Mage School studies the Sundering. Its scholars believe the Tidewright turned because the diggers went too deep.
+  elemental_ether:
+    title: The Ether Below
+    text: Beneath the Stormbinder hall lies Ether, where portals of fire, air and water lead to the elemental masters.
+  ashen_fist_temple:
+    title: The Temple of the Dragon Masters
+    text: The Ashen Fist learned its art in the Temple of the Dragon Masters on Mistveil, and carried it to the city halls.
+  nightblade_quiet:
+    title: The Quiet Students
+    text: Some students of the fist found fists too loud. They learned knives, shadows and patience, and called themselves Nightblades.
+  heathen_path:
+    title: The Path Without Gods
+    text: Heathens make bargains instead of prayers. They owe nothing to Solarius, Vaelora or Khorvath, and the gods dislike the arrangement.
+  ossuary_dead:
+    title: The Ossuary
+    text: The Necromancers of the Ossuary keep the dead working. Their training is the costliest in the world, and they consider that fair.
+  coven_mind:
+    title: The Coven of Mind
+    text: The Coven of Mind bargains with thought itself. Its witches stir cauldrons and dreams.
+  inquisitor_dusk:
+    title: The Inquisitors of Dusk
+    text: The Inquisitors of Dusk serve powers that the Cathedral does not name. They ask questions that hurt.
+  dawnweaver_light:
+    title: The Keepers of Light
+    text: The Dawnweavers of the Cathedral keep the old flood records safe, because the water always comes back.
+  aegisweaver_wards:
+    title: The Ward Makers
+    text: Some Dawnweavers turned from healing to warding. They weave shields of faith and call themselves Aegisweavers.
+  druid_grove:
+    title: The Druid's Grove
+    text: The Druids keep what grew on the First Shore. The grove remembers the land before it broke.
+  thornblade_grove:
+    title: The Thornblades
+    text: Thornblades fight for the grove with leaf blades and root staffs grown, not forged.
+  shapeshifter_beasts:
+    title: The Beast Forms
+    text: Shapeshifters earn each beast form from a spirit beast. The last form is the dragon, which is why the Dragon Lord watches them.
+  wayfarer_roads:
+    title: The Roads After the Flood
+    text: Wayfarers walk the roads the Flood redraws. They sing, trade and enchant, and they map what the water moved.
+  bard_songs:
+    title: The Gilded Troupe
+    text: The Bards of the Gilded Troupe keep the old songs, including the ones about the Tidewright that the priests dislike.
+  cosmologist_stars:
+    title: The Cosmologists
+    text: Cosmologists read the three moons and enchant stones that remember the way home.
+
+quests:
+  # ---------------------------------------------------------- Way of Steel
+  - key: steel_harbour_guard
+    name: The Harbour Guard
+    giver: {npc: Maren Vale, topics: [harbour guard, harbor guard, way of steel, reddragon]}
+    intro: Maren Vale sets down her ladle. "The Way of Steel were the harbour guard of Reddragon, before the water took it. Go and see what the Cathedral kept of them."
+    steps:
+      - {type: goto, room: "Cathedral of Illium", text: "Visit the Cathedral of Illium."}
+      - {type: talk, npc: Prelate Aldric, topic: [guard, harbour, reddragon, oath], text: "Ask Prelate Aldric about the guard.", reply: "Prelate Aldric nods slowly. \"The harbour guard survived the drowning of Reddragon. Some of them took holy oaths afterwards. They still keep a vigil.\""}
+    rewards:
+      xp_share: 0.15
+      gold: 4
+      lore: [way_of_steel_guard]
+      hints:
+        - {id: hint_paladin_vigil, kind: lore, text: "The old harbour guard who took holy oaths keep a vigil. Prelate Aldric in the Cathedral knows their name."}
+    unlocks: [steel_paladin_vigil]
+
+  - key: steel_paladin_vigil
+    name: The Paladin Vigil
+    requires: [steel_harbour_guard]
+    giver: {npc: Prelate Aldric, topics: [vigil, paladin, paladins]}
+    intro: '"The vigil keepers are the Paladins," says Prelate Aldric. "Stand in the Cathedral a moment and say the old words: light returns."'
+    steps:
+      - {type: say, phrase: "light returns", room: "Cathedral of Illium", text: "In the Cathedral, say light returns.", done: "Your words fade into the high stone. Somewhere, someone kept count."}
+      - {type: talk, npc: Prelate Aldric, text: "Tell Prelate Aldric the vigil is kept.", reply: "\"Kept,\" says the Prelate. \"Then hear where the oath keepers train.\""}
+    rewards:
+      xp_share: 0.2
+      gold: 6
+      lore: [paladin_vigil]
+      hints:
+        - {id: hint_paladin_master, kind: guild_master, target: Paladin, text: "Ser Aldric Vance trains the Paladins in the Paladin Guild Hall, through a doorway in the Portal Room southwest of the Adventurer Guild Entrance."}
+
+  # ---------------------------------------------------------- Mage
+  - key: mage_sundering
+    name: The Scholars of the Sundering
+    giver: {npc: Maren Vale, topics: [mage school, mage, mages, sundering, evoker]}
+    intro: '"The Mage School studies why the Tidewright turned," says Maren. "Their lectern is in the enchanter''s rooms. Have a look."'
+    steps:
+      - {type: examine, object: "enchanting lectern", text: "Look at the enchanting lectern in the Mage Guild.", reply: "The lectern is scored with tide marks. Notes in the margin ask how deep the diggers went."}
+      - {type: talk, npc: Maren Vale, topic: [lectern, sundering, mage], text: "Tell Maren Vale what the lectern showed.", reply: "\"Tide marks,\" says Maren. \"The scholars went further than tide marks. Some of them went down.\""}
+    rewards:
+      xp_share: 0.15
+      gold: 4
+      lore: [mage_school]
+      hints:
+        - {id: hint_elemental_down, kind: lore, text: "Some Mage scholars went down, below the Stormbinder hall. Master Lyra teaches the Stormbinders."}
+    unlocks: [mage_ether]
+
+  - key: mage_ether
+    name: The Ether Below
+    requires: [mage_sundering]
+    giver: {npc: Maren Vale, topics: [ether, elemental, stormbinder]}
+    intro: '"Below the Stormbinder hall is a place called Ether," says Maren. "Go down and see it for yourself."'
+    steps:
+      - {type: goto, room: "Stormbinder Guild Hall", text: "Find the Stormbinder Guild Hall."}
+      - {type: goto, room: "Ether", text: "Go down into Ether."}
+    rewards:
+      xp_share: 0.2
+      gold: 6
+      lore: [elemental_ether]
+      hints:
+        - {id: hint_stormbinder_master, kind: guild_master, target: Stormbinder, text: "Master Lyra trains the Stormbinders, the elemental branch of the Mage, in the Stormbinder Guild Hall off the Portal Room."}
+        - {id: hint_ether_portals, kind: guild_master, target: Elemental sub-guilds, text: "In Ether, portals of fire, air and water lead to the elemental masters: Esssthr'sss, Yyvonne and Nerissa."}
+
+  # ---------------------------------------------------------- Ashen Fist
+  - key: fist_dragon_masters
+    name: The Temple of the Dragon Masters
+    giver: {npc: Innkeeper Orla, topics: [dragon masters, ashen fist, temple, fists]}
+    intro: Orla wipes a tankard. "The Ashen Fist learned on Mistveil, in the Temple of the Dragon Masters. The harbour gulls carried stranger things than fish from there."
+    steps:
+      - {type: kill, mob: seagull, count: 2, text: "Chase off two seagulls that harry the quays."}
+      - {type: talk, npc: Innkeeper Orla, text: "Return to Innkeeper Orla.", reply: "\"Good,\" says Orla. \"Now, the quiet ones. Not all of the fist stayed loud.\""}
+    rewards:
+      xp_share: 0.15
+      gold: 4
+      lore: [ashen_fist_temple]
+      hints:
+        - {id: hint_nightblade_quiet, kind: lore, text: "Some students of the Ashen Fist found fists too loud. Innkeeper Orla at the Fiery Flagon calls them the quiet ones."}
+    unlocks: [fist_quiet_students]
+
+  - key: fist_quiet_students
+    name: The Quiet Students
+    requires: [fist_dragon_masters]
+    giver: {npc: Innkeeper Orla, topics: [quiet ones, quiet, nightblade, nightblades]}
+    intro: '"They drink in the corner and never spill," says Orla. "Look at the fountain in Central Square. Someone carved a small knife under the rim."'
+    steps:
+      - {type: examine, object: fountain, text: "Look at the fountain in Central Square.", reply: "Under the rim, a small knife is carved beside a closed eye."}
+      - {type: talk, npc: Innkeeper Orla, text: "Tell Innkeeper Orla about the carving.", reply: "\"A knife and a closed eye,\" says Orla. \"That is their mark.\""}
+    rewards:
+      xp_share: 0.2
+      gold: 6
+      lore: [nightblade_quiet]
+      hints:
+        - {id: hint_nightblade_master, kind: guild_master, target: Nightblade, text: "Master Vex trains the Nightblades, the quiet branch of the Ashen Fist, in the Nightblade Guild Hall off the Portal Room."}
+
+  # ---------------------------------------------------------- Heathen
+  - key: heathen_no_gods
+    name: The Path Without Gods
+    giver: {npc: Prelate Aldric, topics: [heathen, heathens, without gods, bargains]}
+    intro: Prelate Aldric frowns. "There are those who bargain instead of pray. I keep a record of them. It is not a short record."
+    steps:
+      - {type: talk, npc: Prelate Aldric, topic: [record, heathen, heathens, bargains], text: "Ask Prelate Aldric about the record.", reply: "\"Three kinds,\" he says. \"Those who keep the dead, those who keep cauldrons, and those who ask questions that hurt.\""}
+    rewards:
+      xp_share: 0.15
+      gold: 4
+      lore: [heathen_path]
+      hints:
+        - {id: hint_heathen_three, kind: lore, text: "The Heathen path splits three ways: the keepers of the dead, the keepers of cauldrons, and the askers of painful questions. Prelate Aldric names them if asked about each."}
+    unlocks: [heathen_ossuary, heathen_coven, heathen_inquisitors]
+
+  - key: heathen_ossuary
+    name: The Keepers of the Dead
+    requires: [heathen_no_gods]
+    giver: {npc: Prelate Aldric, topics: [dead, ossuary, necromancer, necromancers]}
+    intro: '"The keepers of the dead call their hall the Ossuary," says the Prelate. "Visit the Cathedral vault side and consider what they charge."'
+    steps:
+      - {type: goto, room: "Cathedral of Illium", text: "Go to the Cathedral of Illium."}
+      - {type: say, phrase: "the dead keep accounts", text: "Say the dead keep accounts.", done: "Nobody answers. That is, in its way, an answer."}
+    rewards:
+      xp_share: 0.2
+      gold: 6
+      lore: [ossuary_dead]
+      hints:
+        - {id: hint_ossuary_master, kind: guild_master, target: Ossuary, text: "Master Morvane trains the Necromancers of the Ossuary, a Heathen branch, in the Ossuary Guild Hall off the Portal Room."}
+
+  - key: heathen_coven
+    name: The Keepers of Cauldrons
+    requires: [heathen_no_gods]
+    giver: {npc: Innkeeper Orla, topics: [cauldron, cauldrons, witch, witches, coven]}
+    intro: '"Witches come in after midnight and order nothing," says Orla. "They look at my soup pot as if it owes them money."'
+    steps:
+      - {type: goto, room: "The Fiery Flagon", text: "Visit the Fiery Flagon."}
+      - {type: talk, npc: Innkeeper Orla, topic: [soup, pot, witch, witches, cauldron], text: "Ask Innkeeper Orla about the soup pot.", reply: "\"They stir the air above it,\" says Orla. \"Then they leave by the back, toward the guild doors.\""}
+    rewards:
+      xp_share: 0.2
+      gold: 6
+      lore: [coven_mind]
+      hints:
+        - {id: hint_coven_master, kind: guild_master, target: Coven of Mind, text: "Master Sylas trains the Coven of Mind, the Witch branch of the Heathen, in the Coven of Mind Guild Hall off the Portal Room."}
+
+  - key: heathen_inquisitors
+    name: The Painful Questions
+    requires: [heathen_no_gods]
+    giver: {npc: Prelate Aldric, topics: [questions, dusk, inquisitor, inquisitors, unraveler]}
+    intro: '"The askers of painful questions come at dusk," says the Prelate. "They are polite. That is the worst part."'
+    steps:
+      - {type: talk, npc: "A Priest of the Cathedral", topic: [dusk, questions, inquisitor], text: "Ask a Priest of the Cathedral about dusk.", reply: "The priest lowers their voice. \"They wear grey. They ask after the Portal Room, where the guild doors are.\""}
+    rewards:
+      xp_share: 0.2
+      gold: 6
+      lore: [inquisitor_dusk]
+      hints:
+        - {id: hint_inquisitor_master, kind: guild_master, target: Inquisitor of Dusk, text: "Master Corvus trains the Inquisitors of Dusk, a Heathen branch, in the Inquisitor of Dusk Guild Hall off the Portal Room."}
+
+  # ---------------------------------------------------------- Dawnweaver
+  - key: dawn_flood_records
+    name: The Flood Records
+    giver: {npc: Prelate Aldric, topics: [flood records, records, dawnweaver, dawnweavers]}
+    intro: '"The Dawnweavers keep the old flood records," says Prelate Aldric. "Stand in the Cathedral and look at the priest who copies them."'
+    steps:
+      - {type: examine, object: "Priest of the Cathedral", text: "Look at a Priest of the Cathedral.", reply: "The priest's fingers are stained with ink the colour of deep water."}
+      - {type: talk, npc: Prelate Aldric, text: "Speak with Prelate Aldric.", reply: "\"Ink of deep water,\" he says. \"Some of our keepers learned to hold the water back instead.\""}
+    rewards:
+      xp_share: 0.15
+      gold: 4
+      lore: [dawnweaver_light]
+      hints:
+        - {id: hint_aegis_wards, kind: lore, text: "Some Dawnweavers learned to hold the water back. They weave wards. Prelate Aldric speaks of them if asked about wards."}
+    unlocks: [dawn_ward_makers]
+
+  - key: dawn_ward_makers
+    name: The Ward Makers
+    requires: [dawn_flood_records]
+    giver: {npc: Prelate Aldric, topics: [wards, ward, aegisweaver, abjurer]}
+    intro: '"The ward makers weave shields of faith," says the Prelate. "Say the words they use: hold the line."'
+    steps:
+      - {type: say, phrase: "hold the line", room: "Cathedral of Illium", text: "In the Cathedral, say hold the line.", done: "The words settle on the stone like a held breath."}
+    rewards:
+      xp_share: 0.2
+      gold: 6
+      lore: [aegisweaver_wards]
+      hints:
+        - {id: hint_aegis_master, kind: guild_master, target: Aegisweaver, text: "Master Orin trains the Aegisweavers, the ward makers of the Dawnweaver, in the Aegisweaver Guild Hall off the Portal Room."}
+
+  # ---------------------------------------------------------- Druid
+  - key: druid_first_shore
+    name: What the Grove Remembers
+    giver: {npc: Maren Vale, topics: [grove, druid, druids, first shore]}
+    intro: '"The Druids keep what grew on the First Shore," says Maren. "The Seed Library keeps their seeds. Go and look."'
+    steps:
+      - {type: goto, room: "Seed Library", text: "Find the Seed Library."}
+      - {type: talk, npc: Maren Vale, text: "Return to Maren Vale.", reply: "\"Seeds remember,\" says Maren. \"Some Druids guard them with blades grown from leaves.\""}
+    rewards:
+      xp_share: 0.15
+      gold: 4
+      lore: [druid_grove]
+      hints:
+        - {id: hint_thorn_leaves, kind: lore, text: "Some Druids guard the grove with blades grown from leaves. Maren Vale calls them Thornblades."}
+        - {id: hint_shapes_beasts, kind: lore, text: "Other Druids learn the shapes of beasts. Maren Vale speaks of them if asked about beast forms."}
+    unlocks: [druid_thornblades, druid_beast_forms]
+
+  - key: druid_thornblades
+    name: Blades Grown From Leaves
+    requires: [druid_first_shore]
+    giver: {npc: Maren Vale, topics: [thornblade, thornblades, leaf blade, leaves]}
+    intro: '"Thornblades," says Maren. "Go to the Seed Library, and I will tell you where they train."'
+    steps:
+      - {type: goto, room: "Seed Library", text: "Go to the Seed Library and study the leaf seeds."}
+      - {type: talk, npc: Maren Vale, text: "Return to Maren Vale.", reply: "Maren turns a seed over in her palm. \"Grown, not forged. That is their way.\""}
+    rewards:
+      xp_share: 0.2
+      gold: 6
+      lore: [thornblade_grove]
+      hints:
+        - {id: hint_thorn_master, kind: guild_master, target: Thornblade, text: "Master Elowen trains the Thornblades, the fighting branch of the Druid, in the Thornblade Guild Hall off the Portal Room."}
+
+  - key: druid_beast_forms
+    name: The Shapes of Beasts
+    requires: [druid_first_shore]
+    giver: {npc: Maren Vale, topics: [beast forms, beast, shapeshifter, shapeshifters, forms]}
+    intro: '"Shapeshifters earn each beast form from a spirit beast," says Maren. "Rats are not spirit beasts, but they teach patience. Clear two from the old mill."'
+    steps:
+      - {type: kill, mob: rat, count: 2, text: "Clear two rats."}
+      - {type: talk, npc: Maren Vale, text: "Return to Maren Vale.", reply: "\"Patience,\" says Maren. \"The last form is the dragon. Someone in the deep caverns takes an interest.\""}
+    rewards:
+      xp_share: 0.2
+      gold: 6
+      lore: [shapeshifter_beasts]
+      hints:
+        - {id: hint_shapeshifter_master, kind: guild_master, target: Shapeshifter, text: "Master Fenris teaches the beast forms in the Shapeshifter Guild Hall, off the Portal Room southwest of the Adventurer Guild Entrance."}
+        - {id: hint_dragon_lord, kind: secret_guild, target: Dragon Lord, text: "The Dragon Lord keeps a hall in the caverns of Gloomhollow and watches those who take the dragon form."}
+
+  # ---------------------------------------------------------- Wayfarer
+  - key: wayfarer_roads
+    name: The Roads After the Flood
+    giver: {npc: "Master Callen Mere", topics: [roads, wayfarer, wayfarers, flood roads]}
+    intro: Master Callen Mere looks up from a wet chart. "Every Flood moves the roads. The Wayfarers walk them anyway. Look at my guild and tell me what you see."
+    steps:
+      - {type: goto, room: "Cartographers' Guild", text: "Visit the Cartographers' Guild."}
+      - {type: talk, npc: "Master Callen Mere", text: "Speak with Master Callen Mere.", reply: "\"Charts for the land, songs for the road,\" says Callen. \"The singers and the star readers both started as Wayfarers.\""}
+    rewards:
+      xp_share: 0.15
+      gold: 4
+      lore: [wayfarer_roads]
+      hints:
+        - {id: hint_wayfarer_split, kind: lore, text: "The singers of the Gilded Troupe and the star readers both started as Wayfarers. Master Callen Mere of the Cartographers' Guild knows both."}
+    unlocks: [wayfarer_bards, wayfarer_cosmologists]
+
+  - key: wayfarer_bards
+    name: Songs for the Road
+    requires: [wayfarer_roads]
+    giver: {npc: "Master Callen Mere", topics: [singers, songs, bard, bards, troupe]}
+    intro: '"The Bards keep the old songs," says Callen. "Sing one back to me. Say: the tidewright sleeps."'
+    steps:
+      - {type: say, phrase: "the tidewright sleeps", text: "Say the tidewright sleeps.", done: "Callen winces. \"Not so loud. The priests dislike that one.\""}
+    rewards:
+      xp_share: 0.2
+      gold: 6
+      lore: [bard_songs]
+      hints:
+        - {id: hint_bard_master, kind: guild_master, target: Gilded Troupe, text: "Master Julian trains the Gilded Troupe, the Bard branch of the Wayfarer, in the Gilded Troupe Guild Hall off the Portal Room."}
+
+  - key: wayfarer_cosmologists
+    name: The Star Readers
+    requires: [wayfarer_roads]
+    giver: {npc: "Master Callen Mere", topics: [star readers, stars, cosmologist, cosmologists, moons]}
+    intro: '"The Cosmologists read the three moons," says Callen. "Look at the fountain in Central Square. It was raised as a monument to the waters the moons pull."'
+    steps:
+      - {type: examine, object: fountain, text: "Look at the fountain in Central Square.", reply: "Three crescents are cut into the basin, one silver, one rust red, one dark."}
+    rewards:
+      xp_share: 0.2
+      gold: 6
+      lore: [cosmologist_stars]
+      hints:
+        - {id: hint_cosmo_master, kind: guild_master, target: Cosmologist, text: "Master Asterion trains the Cosmologists, a Wayfarer branch, in the Cosmologist Guild Hall off the Portal Room."}
+
+  # ---------------------------------------------------------- drow (no lore YAML quest yet)
+  - key: drow_deep_places
+    name: The Kin Who Went Below
+    requires: [q_dark_caverns]
+    giver: {npc: "Mira the Fog-Pilot", topics: [drow, dark elves, deep places]}
+    intro: '"The drow followed the diggers down and stayed," says Mira. "They keep the deep places of Gloomhollow against the demons."'
+    steps:
+      - {type: talk, npc: "Mira the Fog-Pilot", text: "Ask Mira the Fog-Pilot about the drow."}
+      - {type: goto, room: "Harbor Lantern Pier", text: "Walk the Harbor Lantern Pier and look down at the dark water."}
+      - {type: talk, npc: "Mira the Fog-Pilot", text: "Return to Mira and learn what the drow want."}
+    rewards:
+      xp_share: 0.15
+      gold: 5
+      lore: [drow]
+      hints:
+        - {id: hint_drow_demons, kind: lore, text: "The drow want the demons to stay below. The demons of the Dark Caverns want a way up into the light."}

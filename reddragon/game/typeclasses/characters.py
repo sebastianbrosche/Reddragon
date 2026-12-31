@@ -46,6 +46,32 @@ class Character(DefaultCharacter):
             gnosis_nudge.on_inventory_gain(self, moved_obj)
         except Exception:
             pass
+        try:
+            from world import lore_quest_engine
+
+            lore_quest_engine.safe(lore_quest_engine.on_get, self, moved_obj)
+        except Exception:
+            pass
+
+    def at_look(self, target, **kwargs):
+        desc = super().at_look(target, **kwargs)
+        try:
+            from world import lore_quest_engine
+
+            lore_quest_engine.safe(lore_quest_engine.on_examine, self, target)
+        except Exception:
+            pass
+        return desc
+
+    def at_say(self, message, *args, **kwargs):
+        result = super().at_say(message, *args, **kwargs)
+        try:
+            from world import lore_quest_engine
+
+            lore_quest_engine.safe(lore_quest_engine.on_say, self, message)
+        except Exception:
+            pass
+        return result
 
     def at_object_creation(self):
         room = adventurer_guild_start()

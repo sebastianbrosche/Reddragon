@@ -74,14 +74,6 @@ class CmdTalk(Command):
         from commands.gifts import handle_talk
         if handle_talk(caller, words, verb):
             return
-        # Lore answers: ask <person> about <lore topic>.
-        try:
-            from world import lore
-            if lore.try_ask(caller, words, verb):
-                return
-        except Exception:
-            from evennia.utils import logger
-            logger.log_trace()
         target = None
         topic = ""
         for split in range(len(words), 0, -1):
@@ -96,6 +88,25 @@ class CmdTalk(Command):
             if is_zena(target) and not is_quest_giver(target):
                 caller.msg("\n".join(ZENA_LINES))
                 return
+        if target is not None:
+            try:
+                from world import lore_quest_engine
+
+                if lore_quest_engine.safe(lore_quest_engine.on_talk, caller, target, topic):
+                    return
+            except Exception:
+                from evennia.utils import logger
+
+                logger.log_trace()
+        # Lore answers: ask <person> about <lore topic>. Lore quests get
+        # the question first, so asking a giver about a quest topic starts it.
+        try:
+            from world import lore
+            if lore.try_ask(caller, words, verb):
+                return
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
         if target is not None:
             try:
                 from world import town_reputation
@@ -260,6 +271,8 @@ class CmdQuests(Command):
     Usage:
       quests
       quest
+      quest <name>
+      journal
     """
 
     key = "quests"
@@ -270,7 +283,31 @@ class CmdQuests(Command):
     def func(self):
         from world.quests import quest_log
 
-        self.caller.msg(quest_log(self.caller))
+        args = (self.args or "").strip()
+        if (self.cmdstring or "").lower() in ("journal", "lorejournal"):
+            from world import lore_quest_engine
+
+            self.caller.msg(lore_quest_engine.journal_text(self.caller))
+            return
+        if args and (self.cmdstring or "").lower() == "quest":
+            from world import lore_quest_engine
+
+            detail = lore_quest_engine.quest_detail(self.caller, args)
+            if detail:
+                self.caller.msg(detail)
+                return
+        text = quest_log(self.caller)
+        try:
+            from world import lore_quest_engine
+
+            extra = lore_quest_engine.log_lines(self.caller)
+            if extra:
+                text = text + "\n" + "\n".join(extra)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+        self.caller.msg(text)
 
 
 class CmdFullness(Command):

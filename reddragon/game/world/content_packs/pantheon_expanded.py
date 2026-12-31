@@ -51,13 +51,13 @@ DEITY_PROFILES = {
         "tier": "major",
         "temperament": (
             "Patient as a magistrate and twice as hard to bribe. Solarius keeps a ledger "
-            "of every oath ever sworn in Illium, and the clergy swear the ledger writes "
+            "of every oath ever sworn in Valenholm, and the clergy swear the ledger writes "
             "itself. He is slow to anger, slower to forgive, and never, ever late."
         ),
         "holy_symbol": "A pair of brass scales balanced on the tip of a sun-forged glaive.",
         "sacred_hour": "Sunrise, when the first light crosses the cathedral rose window.",
         "cathedral": {
-            "name": "The Nave of the Golden Scales, Cathedral of Illium",
+            "name": "The Nave of the Golden Scales, Cathedral of Valenholm",
             "desc": (
                 "White marble columns rise twelve metres to a vault painted the colour of "
                 "early morning. At the altar stands a brass balance taller than a man, its "
@@ -110,7 +110,7 @@ DEITY_PROFILES = {
             "brand": "Oathbreaker's Shadow",
             "curse": (
                 "Your own shadow turns its back on you. In daylight it points the wrong "
-                "way, and every honest merchant in Illium notices. Sworn contracts with "
+                "way, and every honest merchant in Valenholm notices. Sworn contracts with "
                 "you are void, guards watch you twice as closely, and Miracle Saves from "
                 "Solarius are refused until you atone."
             ),
@@ -125,7 +125,7 @@ DEITY_PROFILES = {
             "giver": "High Arbiter Maelis, keeper of the Golden Scales",
             "steps": [
                 "Find the person you wronged by breaking your word, or the nearest wronged party the Arbiter names.",
-                "Repay the debt in full, in silver or in service, witnessed by two citizens of Illium.",
+                "Repay the debt in full, in silver or in service, witnessed by two citizens of Valenholm.",
                 "Carry a sealed confession up the cathedral steps at dawn without speaking to anyone.",
                 "Lay the confession on the left pan of the brass balance and wait for the beam to settle.",
             ],
@@ -142,13 +142,13 @@ DEITY_PROFILES = {
         "temperament": (
             "Warm, practical, and quietly terrifying when someone hurts a child or a "
             "beggar. Vaelora remembers every kindness done in her name and every cruelty "
-            "done within smelling distance of fresh bread. Her clergy feed half of Illium "
+            "done within smelling distance of fresh bread. Her clergy feed half of Valenholm "
             "and know all of its secrets."
         ),
         "holy_symbol": "A clay bread oven with a small flame burning in its mouth.",
         "sacred_hour": "Evening, when the soup kettles are lifted off the fire.",
         "cathedral": {
-            "name": "The Hearth Chapel, east transept of the Cathedral of Illium",
+            "name": "The Hearth Chapel, east transept of the Cathedral of Valenholm",
             "desc": (
                 "The east transept is warmer than the rest of the cathedral and smells of "
                 "cinnamon, tallow, and clean linen. A great clay oven glows behind the "
@@ -237,7 +237,7 @@ DEITY_PROFILES = {
         "holy_symbol": "A black iron anvil crossed by a smith's hammer.",
         "sacred_hour": "Noon, when the forges burn hottest.",
         "cathedral": {
-            "name": "The Forge of Vows, undercroft of the Cathedral of Illium",
+            "name": "The Forge of Vows, undercroft of the Cathedral of Valenholm",
             "desc": (
                 "Beneath the cathedral, a vaulted forge hall rings with hammers day and "
                 "night. The altar is a single anvil of black iron, two metres long, set on "
@@ -326,7 +326,7 @@ DEITY_PROFILES = {
         "holy_symbol": "A pale moth with blank wings, resting on a closed eye.",
         "sacred_hour": "Dusk, when names are easiest to forget.",
         "cathedral": {
-            "name": "The Cracked Alcove, behind the third pillar of the Cathedral of Illium",
+            "name": "The Cracked Alcove, behind the third pillar of the Cathedral of Valenholm",
             "desc": (
                 "Behind the third pillar of the nave, a narrow alcove holds a shelf of "
                 "cracked stone and three candles that never burn at the same height. The "
@@ -416,7 +416,7 @@ DEITY_PROFILES = {
         "holy_symbol": "A bent bronze coin resting in a crack between two cobbles.",
         "sacred_hour": "Midnight, when lost coins are easiest to find.",
         "cathedral": {
-            "name": "The Crate Altar, behind the cathedral steps of Illium",
+            "name": "The Crate Altar, behind the cathedral steps of Valenholm",
             "desc": (
                 "Behind the grand cathedral steps, an overturned wooden crate serves as an "
                 "altar to a god the priests would rather not discuss. The crate is covered "
@@ -483,7 +483,7 @@ DEITY_PROFILES = {
             "title": "Seven Stray Coins",
             "giver": "Tam the Button, leader of the Market Square street children",
             "steps": [
-                "Find seven stray coins in the gutters and cracks of Illium without buying any.",
+                "Find seven stray coins in the gutters and cracks of Valenholm without buying any.",
                 "Give three of them to the street children who keep the Lucky Crack.",
                 "Drop three into the Lucky Crack, one at a time, laughing each time.",
                 "Leave the last coin on the Crate Altar and tell Pippin a joke he has not heard.",
@@ -508,7 +508,7 @@ DEITY_PROFILES = {
         "holy_symbol": "A rusted nail driven through a broken crown.",
         "sacred_hour": "The dead hour before dawn, when iron sweats in the damp.",
         "cathedral": {
-            "name": "The Gutter Nail, rain gutter of the Cathedral of Illium",
+            "name": "The Gutter Nail, rain gutter of the Cathedral of Valenholm",
             "desc": (
                 "High on the cathedral's north wall, a single rusted nail juts from the "
                 "lead gutter, streaked with orange tears that run down the stone. Few know "
@@ -575,7 +575,7 @@ DEITY_PROFILES = {
             "title": "The Unbroken Chain",
             "giver": "The Hollow Beggar, the only soul who admits to serving Vexis",
             "steps": [
-                "Gather rust flakes from three different ruins outside Illium.",
+                "Gather rust flakes from three different ruins outside Valenholm.",
                 "Find an unbroken iron chain in the Scrap Heap Shrine and clean it of rust.",
                 "Carry the clean chain to the Gutter Nail in the dead hour before dawn.",
                 "Break the chain with your own hands before the nail, and offer the rust you scraped away.",
@@ -598,9 +598,9 @@ DIVINE_DESCENTS = {
     "solarius": {
         "slug": "solarius",
         "event_title": "The Noon That Would Not End",
-        "manifestation_site": "The Cathedral Square of Illium, at the stroke of noon",
+        "manifestation_site": "The Cathedral Square of Valenholm, at the stroke of noon",
         "manifestation": (
-            "Every shadow in Illium snaps to attention and points straight north. The sun "
+            "Every shadow in Valenholm snaps to attention and points straight north. The sun "
             "stops at noon and stays there, white and pitiless, while a figure of brass "
             "and daylight steps down onto the cathedral steps. Solarius stands four metres "
             "tall, scales in one hand and a sun-forged glaive in the other, and reads "
@@ -666,12 +666,12 @@ DIVINE_DESCENTS = {
             "The Beggar's Oven cracks open and a warm golden light pours out, gathering "
             "itself into a tall woman in a flour-dusted apron with fire in her hair. "
             "Vaelora walks down Lantern Lane carrying a ladle the size of an oar, and "
-            "every hearth in Illium flares up as she passes. The sick rise from their "
+            "every hearth in Valenholm flares up as she passes. The sick rise from their "
             "beds. The hungry find bread in their hands. And anyone who has ever struck "
             "a beggar feels the warmth turn and look at them."
         ),
         "world_effects": [
-            "All players in Illium slowly regenerate HP while near any lit hearth.",
+            "All players in Valenholm slowly regenerate HP while near any lit hearth.",
             "Food restores double hunger and HP across the archipelago.",
             "Beggars and stray animals follow the Avatar and cannot be harmed.",
             "Anyone who attacks a beggar or a healer is marked by the Hearth and glows warm red.",
@@ -706,7 +706,7 @@ DIVINE_DESCENTS = {
         },
         "deicide_fallout": {
             "prose": (
-                "The Avatar sinks to her knees, and every fire in Illium goes out at once. "
+                "The Avatar sinks to her knees, and every fire in Valenholm goes out at once. "
                 "Hearths, ovens, torches, and forge coals all die in the same cold breath. "
                 "The soup kettles freeze. Across the archipelago, the night turns bitter, "
                 "and the hungry gather at doors that no longer have warmth behind them."
@@ -722,7 +722,7 @@ DIVINE_DESCENTS = {
     "khorvath": {
         "slug": "khorvath",
         "event_title": "The Anvil Falls from the Sky",
-        "manifestation_site": "The Barracks Yard of Illium, at noon",
+        "manifestation_site": "The Barracks Yard of Valenholm, at noon",
         "manifestation": (
             "A sound like a hammer on an anvil rolls across the sky, and a black iron "
             "anvil the size of a cart plunges from the clouds into the barracks yard, "
@@ -769,7 +769,7 @@ DIVINE_DESCENTS = {
                 "The Avatar topples like a felled tower, and every piece of iron in the "
                 "archipelago rings once in grief. Then the ringing stops, and the silence "
                 "is worse. Blades lose their edge, armour loses its temper, and soldiers "
-                "across Illium feel their courage drain away like heat from cooling slag."
+                "across Valenholm feel their courage drain away like heat from cooling slag."
             ),
             "realm_effects": [
                 "All metal weapons and armour lose durability twice as fast for the rest of the reboot.",
@@ -787,7 +787,7 @@ DIVINE_DESCENTS = {
             "At dusk, every moth in the archipelago rises at once and flies toward the "
             "old cemetery wall. They gather in a pale, fluttering column ten metres high, "
             "and out of it steps Nyxara, a slender figure wrapped in grey wings, her face "
-            "a soft blur that looks like someone you once knew. She walks through Illium "
+            "a soft blur that looks like someone you once knew. She walks through Valenholm "
             "whispering names, and wherever she speaks one, the dead remember themselves "
             "and the living forget."
         ),
@@ -827,7 +827,7 @@ DIVINE_DESCENTS = {
         },
         "deicide_fallout": {
             "prose": (
-                "The Avatar dissolves into a drift of grey wings that settle over Illium "
+                "The Avatar dissolves into a drift of grey wings that settle over Valenholm "
                 "like ash. By morning, nobody can remember the names of the dead. "
                 "Gravestones go blank, family records fade, and old friends greet each "
                 "other with polite confusion. Somewhere, a great many secrets are lost "
@@ -847,7 +847,7 @@ DIVINE_DESCENTS = {
         "manifestation_site": "Market Square, beside the Lucky Crack, at midnight",
         "manifestation": (
             "At midnight, every loose cobble in Market Square flips over at once, and "
-            "every dropped coin in Illium rolls toward the Lucky Crack. Out of the crack "
+            "every dropped coin in Valenholm rolls toward the Lucky Crack. Out of the crack "
             "climbs Pippin, barely a metre tall, in a coat made of patched pockets and a "
             "grin made of pure mischief. He grows, and grows, until he is three metres of "
             "ragged god, juggling roof tiles and laughing. Then the accidents begin, and "
@@ -876,7 +876,7 @@ DIVINE_DESCENTS = {
                 "placed, spinning slowly, and refuses to land on either side."
             ),
             "ritual_steps": [
-                "Find the Coin That Never Landed, spinning above the rafters of the Fiery Flagon.",
+                "Find the Coin That Never Landed, spinning above the rafters of the Drowned Dragon.",
                 "Lose three honest wagers in Market Square without complaining, paying each loss in full.",
                 "Catch the spinning coin and carry it to the Lucky Crack at midnight.",
                 "Drop the coin into the Lucky Crack. It finally lands, luck turns its back on Pippin, the Impossible Odds collapse, and Pippin is mortal for 45 seconds.",
@@ -908,7 +908,7 @@ DIVINE_DESCENTS = {
         "event_title": "The Red Rain",
         "manifestation_site": "The Tanners' Yard, beside the Scrap Heap Shrine, before dawn",
         "manifestation": (
-            "In the dead hour before dawn, a fine red rain begins to fall over Illium. "
+            "In the dead hour before dawn, a fine red rain begins to fall over Valenholm. "
             "It is not water. It is rust, drifting down like dry snow, and wherever it "
             "lands, iron weeps and stone crumbles. From the Scrap Heap Shrine rises "
             "Vexis, a towering figure of corroded plates and flaking chains, crowned "

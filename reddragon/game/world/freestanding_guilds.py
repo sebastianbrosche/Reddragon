@@ -87,7 +87,7 @@ FREESTANDING_GUILDS = {
         "aliases": ["cartographers' guild", "cartographers guild", "cartographer", "cartographers", "cartography", "mapper"],
         "role": "Surveyors who chart shifting holms, find hidden doors, and sell the maps they draw.",
         "desc": (
-            "The Cartographers keep a long hall above the Illium chart house, where salt-stained maps hang from "
+            "The Cartographers keep a long hall above the Valenholm chart house, where salt-stained maps hang from "
             "the rafters on brass rods and the floor is chalked with coastlines that no longer match the sea. "
             "They believe the holms breathe. A cave that opened at low tide last reboot may be a wall of basalt "
             "the next, and a stair that led to a shrine may now end in black water. So the guild walks first and "
@@ -208,7 +208,7 @@ FREESTANDING_GUILDS = {
         "aliases": ["order of the trap assassin", "trap assassin", "trapassassin", "trapper", "assassin"],
         "role": "Shadow killers who rig rooms with blades, fire, and lightning, and turn narrow tunnels into killing grounds.",
         "desc": (
-            "The Trap Assassins keep their workshop beneath a shuttered chandlery in the Illium back lanes, where "
+            "The Trap Assassins keep their workshop beneath a shuttered chandlery in the Valenholm back lanes, where "
             "the benches are scarred by springs and the air smells of lamp oil and hot brass. They do not meet an "
             "enemy in the open if they can help it. They study the ground, the width of a passage, the place where "
             "a stair narrows, and they leave something waiting there. A blade sentinel spins down a corridor. A "
@@ -355,7 +355,7 @@ FREESTANDING_ABILITIES = {
         {"guild": "Navigators' Guild", "level": 1}, cost=12, chant="lapis viae",
         flourish="The gem in your hand hums, warms, and settles into a small lodestone.", aliases=["lodestone", "create navigation stone"]),
     "guild portal": _spell(
-        "Open a short-lived portal back to the Adventurers' Guild in Illium. Use: guild portal.",
+        "Open a short-lived portal back to the Adventurers' Guild in Valenholm. Use: guild portal.",
         {"guild": "Navigators' Guild", "level": 1}, cost=10, chant="porta domus",
         flourish="A pale doorway folds open, showing the familiar lamps of the Adventurers' Guild.", aliases=["portal guild"]),
     "word of recall": _spell(

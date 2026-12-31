@@ -75,7 +75,7 @@ MAIN_DOCKS = {
     },
     "verdant": {
         "name": "Verdant Docks",
-        "anchor": ("key", "Fishmongers' Landing"),
+        "anchor": ("key", "Herring Landing"),
         "dir": "east", "back": "west",
         "bearing": "north",
         "placement": "sourced: Emerald Ferry sits on the north coast of Gossamer, east of Blackavar Ferry",
@@ -99,7 +99,7 @@ MAIN_DOCKS = {
     },
     "sunward": {
         "name": "Sunward Docks",
-        "anchor": ("key", "South Gate Road"),
+        "anchor": ("key", "Wolfpine Road"),
         "dir": "west", "back": "east",
         "bearing": "south",
         "placement": "sourced: Southcape Ferry sits on the south coast of Gossamer",
@@ -135,7 +135,7 @@ MAIN_DOCKS = {
     },
     "ashenreach": {
         "name": "Ashenreach Docks",
-        "anchor": ("key", "South Gate Road"),
+        "anchor": ("key", "Wolfpine Road"),
         "dir": "east", "back": "west",
         "bearing": "south",
         "placement": "guess: Ashenreach is not on the IoM map",

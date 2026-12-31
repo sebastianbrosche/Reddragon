@@ -20,18 +20,18 @@ DISCOVERY_CONF_KEY = "reddragon_world_discoveries"
 DISCOVERIES = {
     "cloud_road_mason_mark": {
         "id": "cloud_road_mason_mark",
-        "name": "The Cloud Road Mason's Tally",
-        "title": "Keeper of the Cloud Road Ledger",
+        "name": "The Longship Row Mason's Tally",
+        "title": "Keeper of the Longship Row Ledger",
         "area": "Valenholm",
-        "room_match": ("cloud road",),
-        "clue": "One loose kerbstone along Cloud Road sits a fraction too level to be accidental.",
+        "room_match": ("longship row",),
+        "clue": "One loose kerbstone along Longship Row sits a fraction too level to be accidental.",
         "first_text": (
-            "You pry up a suspiciously level kerbstone on Cloud Road and uncover a brass mason's "
+            "You pry up a suspiciously level kerbstone on Longship Row and uncover a brass mason's "
             "tally box. Inside are three tarnished coins and a list of every street watchman who "
             "owed the guild hall a drink in the first century."
         ),
         "repeat_text": (
-            "You lift the loose kerbstone on Cloud Road and find the empty brass tally box, "
+            "You lift the loose kerbstone on Longship Row and find the empty brass tally box, "
             "already signed on the lid by {first}."
         ),
         "first_task_points": 5,

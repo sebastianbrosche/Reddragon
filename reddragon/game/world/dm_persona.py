@@ -2,7 +2,7 @@
 The 7-Personality Dungeon Master and the Seven Sovereigns of the Ascendancy Games.
 
 Between every reboot, the Seven Great Ones wage the Ascendancy Games. Six fall,
-and the sole survivor claims the Sovereign Throne above Illium until the next
+and the sole survivor claims the Sovereign Throne above Valenholm until the next
 reboot (or until a raid party commits Regicide).
 
 Regular players discover who holds the throne from NEW ACHIEVEMENT! banners,
@@ -50,7 +50,7 @@ PERSONAS = {
             "with feral desperation."
         ),
         "backlash_announcement": (
-            "The cleaver shatters! A hollow hunger sweeps across Illium as The Blood Famine "
+            "The cleaver shatters! A hollow hunger sweeps across Valenholm as The Blood Famine "
             "takes hold, sharpening every blade and maddening every beast in the alleys."
         ),
         "ach_intro": "King Aldric wipes a cleaver on a stained apron and grins down at you.",
@@ -66,7 +66,7 @@ PERSONAS = {
         "title": "Channeler of Cosmic Alignment",
         "monarch_title": "Sovereign Queen of Lavender, Quartz, and Stray Hounds",
         "mood_hint": "The Dungeon Master's mood feels... barefoot, crystal-charged, and smelling of herbal tea.",
-        "omen": "Quartz pebbles have arranged themselves into spirals along Cloud Road, and the stray dogs look like they are about to get their own talk-show giveaway.",
+        "omen": "Quartz pebbles have arranged themselves into spirals along Longship Row, and the stray dogs look like they are about to get their own talk-show giveaway.",
         "nudge_desc": "+10% healing power and street dogs bond in 2 feeds instead of 3",
         "court_desc": (
             "Queen Maren sits cross-legged atop a cushion of lavender velvet draped over "
@@ -88,12 +88,12 @@ PERSONAS = {
         "backlash_slug": "shattered_chakras",
         "backlash_name": "Shattered Chakras",
         "backlash_desc": (
-            "With Queen Maren dethroned, cosmic harmony fractures across Illium. Stray "
+            "With Queen Maren dethroned, cosmic harmony fractures across Valenholm. Stray "
             "hounds howl in wild packs and crystal static jolts every spellcaster."
         ),
         "backlash_announcement": (
             "A discordant chime rings from the Citadel! Queen Maren's crystals burst into "
-            "glittering dust, plunging Illium into Shattered Chakras."
+            "glittering dust, plunging Valenholm into Shattered Chakras."
         ),
         "ach_intro": "Queen Maren aligns three quartz crystals, sips chamomile tea, and beams at your aura.",
         "ach_signoffs": [
@@ -116,7 +116,7 @@ PERSONAS = {
             "Towers of beige ledgers rise on either side like battlements, each tied with "
             "crimson ribbon and weighed down by brass inkwells. A heavy rubber seal hangs "
             "from his golden chain of office, and his quill scratches without pause as he "
-            "tallies every unpaid tax, untidy satchel, and unpermitted sword-swing in Illium."
+            "tallies every unpaid tax, untidy satchel, and unpermitted sword-swing in Valenholm."
         ),
         "battle_taunts": [
             "President Halden peers over his spectacles. 'Did you file Form 19-C for lethal assault? I thought not.'",
@@ -130,13 +130,13 @@ PERSONAS = {
         "backlash_slug": "absolute_chaos",
         "backlash_name": "Absolute Chaos",
         "backlash_desc": (
-            "With President Halden dead, every ordinance in Illium collapses overnight. "
+            "With President Halden dead, every ordinance in Valenholm collapses overnight. "
             "Merchants panic and swing prices wildly, guards abandon their ledgers, and "
             "chaotic critical hits surge across the realm."
         ),
         "backlash_announcement": (
             "Ledgers rain like snow from the Citadel windows! With President Halden slain, "
-            "Illium devolves into Absolute Chaos: shop prices swing wildly and lawless "
+            "Valenholm devolves into Absolute Chaos: shop prices swing wildly and lawless "
             "critical strikes erupt in every alley."
         ),
         "ach_intro": "The Sovereign Chancery seals the dispatch.",
@@ -173,12 +173,12 @@ PERSONAS = {
         "backlash_slug": "solemn_silence",
         "backlash_name": "The Solemn Silence",
         "backlash_desc": (
-            "With Lord Torin gone, mirth drains from Illium. Every jest falls flat, "
+            "With Lord Torin gone, mirth drains from Valenholm. Every jest falls flat, "
             "crooked luck stiffens into grim certainty, and every blow lands harder and heavier."
         ),
         "backlash_announcement": (
             "Every bell in the Citadel cracks at once. Lord Torin is dead, and The Solemn "
-            "Silence settles over Illium like damp wool."
+            "Silence settles over Valenholm like damp wool."
         ),
         "ach_intro": "Lord Torin tumbles out of nowhere with a handful of confetti and a wicked cackle.",
         "ach_signoffs": [
@@ -193,13 +193,13 @@ PERSONAS = {
         "title": "Watcher of Three Moons",
         "monarch_title": "Sovereign Queen of the Silver Orbits and Celestial Silence",
         "mood_hint": "The Dungeon Master's mood feels... distant, starlit, and hushed.",
-        "omen": "Brass astrolabes tick in the towers of Illium, and the three moons seem to lean a fraction closer to the rooftops.",
+        "omen": "Brass astrolabes tick in the towers of Valenholm, and the three moons seem to lean a fraction closer to the rooftops.",
         "nudge_desc": "+8% celestial spell power",
         "court_desc": (
             "Emperor Vorik sits motionless beneath a vaulted oculus open to the cold sky, "
             "wrapped in velvet indigo stitched with silver ephemerides. Three clockwork "
             "orreries turn around the Sovereign Throne without a sound, mirroring the red, "
-            "silver, and pale blue moons above Illium. Her eyes reflect starlight rather "
+            "silver, and pale blue moons above Valenholm. Her eyes reflect starlight rather "
             "than torchlight, and she speaks as though your whole life were a brief footnote "
             "between two eclipses."
         ),
@@ -219,7 +219,7 @@ PERSONAS = {
             "currents surge unpredictably and shadows lengthen across every street."
         ),
         "backlash_announcement": (
-            "The sky above Illium dims as all three moons slide into alignment! The Triple "
+            "The sky above Valenholm dims as all three moons slide into alignment! The Triple "
             "Eclipse begins, flooding every alley with volatile starlight."
         ),
         "ach_intro": "Emperor Vorik turns a brass telescope down from the heavens and murmurs your name.",
@@ -242,7 +242,7 @@ PERSONAS = {
             "forty kilograms, gauntleted fists resting upon the pommel of a notched "
             "greatsword planted upright between his greaves. Captured guild banners hang "
             "in ragged rows behind the dais, and iron braziers burn with acrid pitch. "
-            "His scarred jaw never softens; he rules Illium by the simple creed that the "
+            "His scarred jaw never softens; he rules Valenholm by the simple creed that the "
             "strong take the high road and the weak keep their heads down in the gutters."
         ),
         "battle_taunts": [
@@ -263,7 +263,7 @@ PERSONAS = {
         ),
         "backlash_announcement": (
             "Iron drums fall silent, and a roar rises from the slums! With Dictator Kael "
-            "slain, the Uprising of the Suppressed erupts across Illium as every downtrodden "
+            "slain, the Uprising of the Suppressed erupts across Valenholm as every downtrodden "
             "beast and street rebel surges in fury."
         ),
         "ach_intro": "Dictator Kael slams a gauntleted fist against a war table and barks an order.",
@@ -279,11 +279,11 @@ PERSONAS = {
         "title": "Whisper of the Alleys",
         "monarch_title": "Sovereign Queen of Whispers, Rumour, and Velvet Scandal",
         "mood_hint": "The Dungeon Master's mood feels... nosy, amused, and hungry for scandal.",
-        "omen": "Shutters creak open a crack along Cloud Road, and half the city already seems to know what you did before you do it.",
+        "omen": "Shutters creak open a crack along Longship Row, and half the city already seems to know what you did before you do it.",
         "nudge_desc": "+10% experience on your first kill of each new species",
         "court_desc": (
             "Countess Vespera reclines on silk bolsters across the Sovereign Throne, snapping a "
-            "lacquered fan painted with the floor-plan of every tavern bedroom in Illium. "
+            "lacquered fan painted with the floor-plan of every tavern bedroom in Valenholm. "
             "Silver speaking-tubes snake down from the ceiling beside her ear, carrying "
             "faint murmurs from the market, the cathedral, and the guild halls. Her eyes "
             "glitter with wicked delight; she knows which knight cheated his tailor and "
@@ -301,12 +301,12 @@ PERSONAS = {
         "backlash_slug": "great_exposure",
         "backlash_name": "The Great Exposure",
         "backlash_desc": (
-            "With Countess Vespera silenced, her sealed whisper-tubes burst open across Illium. "
+            "With Countess Vespera silenced, her sealed whisper-tubes burst open across Valenholm. "
             "Every hidden flaw is exposed, raising critical hit chances across the city."
         ),
         "backlash_announcement": (
             "A thousand sealed letters flutter down from the Citadel spire! Countess Vespera is "
-            "slain, and The Great Exposure lays bare every weak spot in Illium."
+            "slain, and The Great Exposure lays bare every weak spot in Valenholm."
         ),
         "ach_intro": "Countess Vespera leans over a windowsill, eyes bright with fresh scandal.",
         "ach_signoffs": [

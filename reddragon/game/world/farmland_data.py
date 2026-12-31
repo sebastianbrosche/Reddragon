@@ -1,6 +1,6 @@
 """
 Complete room graph, mob roster, and deterministic pasture generator for
-The Long Fields Farmland (levels 10 to 20, southeast of Illium).
+The Long Fields Farmland (levels 10 to 20, southeast of Valenholm).
 
 Inspired by the classic Islands of Myth Gossamer Farm layout (split pastures,
 farmhouse house/out and backdoor/out, barn stall/out, hayloft and cellar u/d)

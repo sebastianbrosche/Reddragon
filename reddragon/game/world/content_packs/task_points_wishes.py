@@ -36,7 +36,7 @@ TASK_POINTS_PURCHASABLE = False
 TP_SOURCES = ("quest", "exploration_milestone", "hidden_room", "equipment_sacrifice")
 
 SACRIFICE_ALTAR = "The Collector's Altar (HOLM homage to Sloatinok the Collector)"
-WISH_GRANTER = "The Wishing Pool of Illium"
+WISH_GRANTER = "The Wishing Pool of Valenholm"
 
 
 class TaskPointPurchaseForbidden(Exception):

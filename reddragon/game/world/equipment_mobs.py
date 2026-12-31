@@ -3,7 +3,7 @@ HOLM Equipment Boss Registry and 100% Database Gear Mapping.
 
 Maps every audited piece of equipment across the HOLM codebase and live database
 (Daran's 2,152-item catalog, loot_economy equipment, farmland magical loot,
-Illium jeweler catalog, Rings of Knowledge, and live DB GameItem equipment) onto
+Valenholm jeweler catalog, Rings of Knowledge, and live DB GameItem equipment) onto
 48 named, thematic equipment bosses spanning 50,000 XP to 20,000,000 XP.
 
 Boss mechanics draw from World of Warcraft, Diablo 2, Path of Exile, Dark Souls,
@@ -202,7 +202,7 @@ _BOSS_DEFINITIONS: List[Dict[str, Any]] = [
                   "Ash fills the chapel air, draining spell points each round.",
                   "Bard keeps mana regeneration song active through the finish."),
         ],
-        "Reached through a sliding reliquary behind the ruined altar south of Illium, past two zealot wardens.",
+        "Reached through a sliding reliquary behind the ruined altar south of Valenholm, past two zealot wardens.",
         ("priest", "monk", "acolyte", "pilgrim", "chapel", "robe", "robes", "prayer", "candle", "cowl", "sandals", "ash", "hearth", "linen", "tunic", "vest", "chime", "rosary"),
         ("chest", "cloak", "amulet", "helm"),
         "A gaunt apostate wrapped in scorched vestments and rattling prayer beads. His chapel vault holds relics stripped from three abandoned monasteries.",
@@ -446,7 +446,7 @@ _BOSS_DEFINITIONS: List[Dict[str, Any]] = [
                   "Nyx inflicts a rapid-bleed garrote on the highest-threat target.",
                   "Healer keeps regen ticks rolling while DPS burns her down."),
         ],
-        "Through a hidden trapdoor under the Illium wine cellar, behind three trapped corridors and silent blade-dancers.",
+        "Through a hidden trapdoor under the Valenholm wine cellar, behind three trapped corridors and silent blade-dancers.",
         ("assassin", "thief", "rogue", "shadow", "night", "dagger", "dirk", "knife", "stiletto", "throwing", "glove", "gloves", "black", "darkness", "stealth", "mask", "hood", "slippers", "soft", "silent", "velvet", "satin"),
         ("weapon", "gloves", "boots", "cloak"),
         "A lithe killer draped in soundless black silk whose twin stilettos never glint twice. Her vault contains throwing knives, shadow cloaks, and supple assassin gloves.",
@@ -1504,7 +1504,7 @@ def get_all_audited_equipment(include_live_db: bool = True) -> Dict[str, Dict[st
             "stats": dict(rec["stats"]),
         }
 
-    # 5. Illium Jeweler Catalog (27 items)
+    # 5. Valenholm Jeweler Catalog (27 items)
     for key, rec in _JEWELER_SNAPSHOT.items():
         items[key] = {
             "item_key": key,

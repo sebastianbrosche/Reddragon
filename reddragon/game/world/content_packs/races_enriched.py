@@ -42,7 +42,7 @@ RACES_ENRICHED = {
             "weaknesses": ["Poor at reading lore, scrolls and puzzle inscriptions"],
         },
         "homeland": (
-            "The wind-scoured flint terraces and painted sea caves on the northern cliffs of Illium Holm, where "
+            "The wind-scoured flint terraces and painted sea caves on the northern cliffs of Aethelgard, where "
             "old hearths and mammoth bones still lie under the grass. Younger Cromagnon drift down to the harbor "
             "to work as porters, brawlers and beast hunters."
         ),
@@ -65,7 +65,7 @@ RACES_ENRICHED = {
             "name": "Underworld Sight",
             "summary": (
                 "A Drow sees clearly in darkness and keeps its bearings in fog and smoke better than most. Wounds "
-                "close faster in unlit places, but healing slows in open daylight, and Illium's guards watch Drow "
+                "close faster in unlit places, but healing slows in open daylight, and Valenholm's guards watch Drow "
                 "with open suspicion."
             ),
             "tags": ["darkvision", "sensory", "healing", "social"],
@@ -74,7 +74,7 @@ RACES_ENRICHED = {
         },
         "homeland": (
             "The drowned basalt galleries beneath the Umbral Skerry, where black water and lightless halls keep "
-            "the sun out. A few Drow walk the alleys of Illium after dusk, veiled and quiet, trading in secrets."
+            "the sun out. A few Drow walk the alleys of Valenholm after dusk, veiled and quiet, trading in secrets."
         ),
         "reincarnation": (
             "Cold flesh settles over the ghost like a cloak of night, and your eyes open already knowing the dark."
@@ -105,7 +105,7 @@ RACES_ENRICHED = {
         "homeland": (
             "The forge-holds of Brineholm, cut deep into the sea cliffs where salt wind feeds the bellows and "
             "dwarven blades are sold to both sides of the war fronts. Their traders keep a loud, well-guarded "
-            "stall near Illium's harbor."
+            "stall near Valenholm's harbor."
         ),
         "reincarnation": (
             "Weight returns all at once: boots firm on stone, a beard on your chest, and the old hunger for ore."
@@ -134,8 +134,8 @@ RACES_ENRICHED = {
             "weaknesses": ["Hearing perk fails under surf roar, storms and battle noise"],
         },
         "homeland": (
-            "The silver groves on the sheltered lee side of Illium Holm, and older stands said to root on the "
-            "Coral Reefs when the tide falls low. Elven envoys are welcomed at the Cathedral of Illium and "
+            "The silver groves on the sheltered lee side of Aethelgard, and older stands said to root on the "
+            "Coral Reefs when the tide falls low. Elven envoys are welcomed at the Cathedral of Valenholm and "
             "treated with cooler courtesy in the rougher taverns."
         ),
         "reincarnation": (
@@ -165,7 +165,7 @@ RACES_ENRICHED = {
             "weaknesses": ["Extreme fire vulnerability", "Blocked by low ceilings and tight tunnels"],
         },
         "homeland": (
-            "The deep inland groves of Illium Holm, where old Ents still argue in long, rumbling sentences about "
+            "The deep inland groves of Aethelgard, where old Ents still argue in long, rumbling sentences about "
             "weather, borders and the manners of younger races. Saplings of their kind are rumored on the quiet "
             "outer holms."
         ),
@@ -197,7 +197,7 @@ RACES_ENRICHED = {
         },
         "homeland": (
             "The lantern-moss hollows of Palindrome Atoll, where mirrored pools throw their light back at them. "
-            "Some nest in the eaves of Illium and spend their evenings arguing with the seagulls."
+            "Some nest in the eaves of Valenholm and spend their evenings arguing with the seagulls."
         ),
         "reincarnation": (
             "Wings unfold from the ghost like wet silk, and suddenly you are small, bright and airborne."
@@ -226,7 +226,7 @@ RACES_ENRICHED = {
             "weaknesses": ["Clumsy, worse on wet or slick ground"],
         },
         "homeland": (
-            "The carved eaves and bell towers of the Cathedral of Illium, and the older guardian statues on the "
+            "The carved eaves and bell towers of the Cathedral of Valenholm, and the older guardian statues on the "
             "Pestilent Skerry that woke when the plagues came. Priests still nod to them as kin of the stone saints."
         ),
         "reincarnation": (
@@ -257,7 +257,7 @@ RACES_ENRICHED = {
         },
         "homeland": (
             "The basalt headlands of the Obsidian Caldera, where giant clans haul black stone and watch the smoke "
-            "rise from the crater. A few work Illium's docks as living cranes, lifting cargo no team of sailors could move."
+            "rise from the crater. A few work Valenholm's docks as living cranes, lifting cargo no team of sailors could move."
         ),
         "reincarnation": (
             "The ghost rises into a body that fills the room, and the first sound you hear is your own heartbeat, huge and slow."
@@ -286,7 +286,7 @@ RACES_ENRICHED = {
             "weaknesses": ["Weak in open melee"],
         },
         "homeland": (
-            "The workshop warrens under Illium's market quarter, linked by passages too low for humans. Gnome "
+            "The workshop warrens under Valenholm's market quarter, linked by passages too low for humans. Gnome "
             "tinkers also trade clockwork charms along the Sunken Causeway whenever the tide allows."
         ),
         "reincarnation": (
@@ -308,7 +308,7 @@ RACES_ENRICHED = {
             "name": "Scrap Fighter",
             "summary": (
                 "A Goblin sometimes lands extra physical damage in a scrap, sees in the dark, and can squeeze "
-                "through 0.9 m tunnels at a crouch. Innkeepers in Illium watch their purses when a Goblin grins, "
+                "through 0.9 m tunnels at a crouch. Innkeepers in Valenholm watch their purses when a Goblin grins, "
                 "and some shops quietly raise their prices."
             ),
             "tags": ["darkvision", "tunnel_fit", "melee", "social"],
@@ -317,7 +317,7 @@ RACES_ENRICHED = {
         },
         "homeland": (
             "The clan warrens of the Cockroach Keys, where goblins bargain with roaches, rats and worse. Rafts of "
-            "them wash up on Illium's tide line looking for work, trouble, or both."
+            "them wash up on Valenholm's tide line looking for work, trouble, or both."
         ),
         "reincarnation": (
             "A wiry little body snaps into place, your ears twitch, and you are already looking for the nearest shiny thing."
@@ -376,7 +376,7 @@ RACES_ENRICHED = {
             "weaknesses": ["No signature sense or craft of their own"],
         },
         "homeland": (
-            "The mixed quarters of Illium's harbor, where human sailors and elven pilots share ropes, songs and "
+            "The mixed quarters of Valenholm's harbor, where human sailors and elven pilots share ropes, songs and "
             "children. Some keep cottages on the ferry road between the silver groves and the docks."
         ),
         "reincarnation": (
@@ -406,7 +406,7 @@ RACES_ENRICHED = {
             "weaknesses": ["Loses the dexterity bonus when hungry"],
         },
         "homeland": (
-            "The round-door burrows in the green hills behind Illium's harbor, full of pantries, gardens and "
+            "The round-door burrows in the green hills behind Valenholm's harbor, full of pantries, gardens and "
             "paths down to the tide pools. Hobbit cooks supply several of the town's inns."
         ),
         "reincarnation": (
@@ -428,7 +428,7 @@ RACES_ENRICHED = {
             "name": "Adaptable Hands",
             "summary": (
                 "Humans suffer no special weakness and gain no special sense, but they pick up tools, trades and "
-                "local customs quickly, and most Illium NPCs treat them as ordinary neighbors. In 0.9 m tunnels "
+                "local customs quickly, and most Valenholm NPCs treat them as ordinary neighbors. In 0.9 m tunnels "
                 "they must crawl like any taller folk."
             ),
             "tags": ["versatile", "social", "learning"],
@@ -436,7 +436,7 @@ RACES_ENRICHED = {
             "weaknesses": ["No special senses", "Must crawl in 0.9 m tunnels"],
         },
         "homeland": (
-            "Illium Holm itself: its port, squares, guild halls and farms. Humans sail every ferry route and are "
+            "Aethelgard itself: its port, squares, guild halls and farms. Humans sail every ferry route and are "
             "usually the first to settle any new island that rises from the mist."
         ),
         "reincarnation": (
@@ -466,7 +466,7 @@ RACES_ENRICHED = {
             "weaknesses": ["Fragile alone", "Vulnerable to many kinds of harm", "Treated as pests"],
         },
         "homeland": (
-            "The scrap dens of the Cockroach Keys and the rat runs under Illium's basements, where tribes mark "
+            "The scrap dens of the Cockroach Keys and the rat runs under Valenholm's basements, where tribes mark "
             "their tunnels with bones and stolen buckles."
         ),
         "reincarnation": (
@@ -497,7 +497,7 @@ RACES_ENRICHED = {
         },
         "homeland": (
             "The crooked lanes of Palindrome Atoll, where paths loop back on themselves and every joke has rules. "
-            "A few keep hidden caches in Illium's alleys, not far from the Midnight Alley Auction."
+            "A few keep hidden caches in Valenholm's alleys, not far from the Midnight Alley Auction."
         ),
         "reincarnation": (
             "A small grin arrives before the body does, and the ghost lands as light as a coin on stone."
@@ -527,7 +527,7 @@ RACES_ENRICHED = {
         },
         "homeland": (
             "The Sunken Causeway and Coral Reefs, where Lizardman clans hunt between the tides and guide boats "
-            "across the drowned road. They trade shells and fish in Illium whenever the causeway lies open."
+            "across the drowned road. They trade shells and fish in Valenholm whenever the causeway lies open."
         ),
         "reincarnation": (
             "Scales close over the ghost, cool and wet, and your first longing is for the pull of the tide."
@@ -615,7 +615,7 @@ RACES_ENRICHED = {
             "weaknesses": ["Weak at magic", "Blocked by 0.9 m tunnels"],
         },
         "homeland": (
-            "The great stone quays, seawalls and citadel foundations of Illium, which Ogier masons raised and "
+            "The great stone quays, seawalls and citadel foundations of Valenholm, which Ogier masons raised and "
             "still maintain. Their lodges sit above the harbor, full of chisels and quiet songs."
         ),
         "reincarnation": (
@@ -646,7 +646,7 @@ RACES_ENRICHED = {
         },
         "homeland": (
             "The smoking rims of the Obsidian Caldera, where Phoenixes nest in warm ash and rise again after "
-            "every burning. Their feathers sometimes wash up on Illium's beaches after storms."
+            "every burning. Their feathers sometimes wash up on Valenholm's beaches after storms."
         ),
         "reincarnation": (
             "Heat blooms in your chest, your feathers catch the light, and the ghost remembers dying as only a pause."
@@ -734,7 +734,7 @@ RACES_ENRICHED = {
             "weaknesses": ["Regeneration slowed by fire and acid", "Very stupid", "Blocked by 0.9 m tunnels"],
         },
         "homeland": (
-            "The boggy lee of the Pestilent Skerry and the wet caves under Illium's cliffs, where trolls heal, "
+            "The boggy lee of the Pestilent Skerry and the wet caves under Valenholm's cliffs, where trolls heal, "
             "hunt and forget their grudges slowly. Dock bosses hire them for the heaviest lifting."
         ),
         "reincarnation": (
@@ -764,7 +764,7 @@ RACES_ENRICHED = {
             "weaknesses": ["Very vulnerable to holy power", "Weakened by sunlight", "Shunned by priests"],
         },
         "homeland": (
-            "The shuttered manors and sea caves of the Umbral Skerry, and the night alleys of Illium where the "
+            "The shuttered manors and sea caves of the Umbral Skerry, and the night alleys of Valenholm where the "
             "lamps are kept low. They have no love for the open beach at noon."
         ),
         "reincarnation": (
@@ -795,7 +795,7 @@ RACES_ENRICHED = {
         },
         "homeland": (
             "The banner camps on the Krill Shoals war front, where Vinnipier companies sell blades and oaths to "
-            "whichever side pays in glory. Their envoys are well known in the courts of Illium."
+            "whichever side pays in glory. Their envoys are well known in the courts of Valenholm."
         ),
         "reincarnation": (
             "A duelist's poise settles into your limbs, and the ghost feels both elven memory and a taste for war."
@@ -825,7 +825,7 @@ RACES_ENRICHED = {
         },
         "homeland": (
             "The gem veins under the Obsidian Caldera and the basalt roots of Brineholm, where Xorn tunnel and "
-            "feed on stone. A few surface near the quarries of Illium, much to the jewelers' dismay."
+            "feed on stone. A few surface near the quarries of Valenholm, much to the jewelers' dismay."
         ),
         "reincarnation": (
             "Scales, weight, and a deep pull toward the stone beneath your feet."
@@ -854,7 +854,7 @@ RACES_ENRICHED = {
             "weaknesses": ["Quest-locked", "Unsettles common folk"],
         },
         "homeland": (
-            "The high star-watching roofs of Illium and the lonely observatory terraces of the outer islands. "
+            "The high star-watching roofs of Valenholm and the lonely observatory terraces of the outer islands. "
             "Celestial Mages are not born so much as called, when a rare quest grants a vial of celestial essence."
         ),
         "reincarnation": (
@@ -884,7 +884,7 @@ RACES_ENRICHED = {
             "weaknesses": ["Quest-locked", "Vulnerable to fire", "Blocked by low tunnels"],
         },
         "homeland": (
-            "The deep groves beyond Illium's tended woods, older than the harbor, where the bark remembers names. "
+            "The deep groves beyond Valenholm's tended woods, older than the harbor, where the bark remembers names. "
             "A piece of living bark, earned by a rare quest, is the key that lets a Ghost wear this form."
         ),
         "reincarnation": (

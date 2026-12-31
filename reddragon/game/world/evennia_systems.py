@@ -1,8 +1,8 @@
 """
-Evennia built-in systems unlocked for Illium City.
+Evennia built-in systems unlocked for Valenholm.
 
 This module wires rudimentary, playable versions of Evennia's own contribs
-into the folk of Illium City:
+into the folk of Valenholm:
 
   crafting   evennia.contrib.game_systems.crafting   (recipes in world.crafting_recipes)
   shop       simple list / buy / sell with silver coins (the barter contrib is
@@ -13,11 +13,11 @@ into the folk of Illium City:
   traits     evennia.contrib.rpg.traits              (health, shown by traits)
   mail       evennia.contrib.game_systems.mail       (mail between characters)
 
-The shop rooms of Illium already describe their keepers (the smith, the
+The shop rooms of Valenholm already describe their keepers (the smith, the
 pawnbroker, the shopkeeper, the proprietor). setup_systems() gives those
 keepers a body as CityNPC objects inside their own shops. It is idempotent
 and never deletes anything. It runs at server start and before any systems
-command, so it does not depend on the Illium sync.
+command, so it does not depend on the Valenholm sync.
 """
 
 from evennia.commands.cmdset import CmdSet
@@ -31,14 +31,14 @@ SYS_TAG = "systems_id"
 STARTER_SILVER = 50
 
 # ---------------------------------------------------------------------------
-# Folk and fixtures placed in the existing Illium landmark rooms
+# Folk and fixtures placed in the existing Valenholm landmark rooms
 # ---------------------------------------------------------------------------
 
 FOLK = [
     {
         "id": "sys_blacksmith", "room": "landmark_blk", "key": "The Blacksmith of Valenholm",
         "aliases": ["blacksmith", "smith", "the smith"],
-        "desc": "The blacksmith of Illium is a broad shouldered figure in a scorched leather apron, forearms dark with soot and old burns. Every movement is measured and sure, the habit of someone who has shaped hot iron for many years. The smith glances up from the anvil with a short nod, ready to sell materials or share the craft of the forge.",
+        "desc": "The blacksmith of Valenholm is a broad shouldered figure in a scorched leather apron, forearms dark with soot and old burns. Every movement is measured and sure, the habit of someone who has shaped hot iron for many years. The smith glances up from the anvil with a short nod, ready to sell materials or share the craft of the forge.",
         "role": "crafter", "teaches": ["simple blade"],
         "sells": [("iron ingot", 6), ("leather strip", 3)],
         "buys": True,
@@ -46,7 +46,7 @@ FOLK = [
     {
         "id": "sys_weaponsmith", "room": "landmark_wea", "key": "The Weaponsmith of Valenholm",
         "aliases": ["weaponsmith", "smith", "weapon smith"],
-        "desc": "The weaponsmith of Illium stands behind a counter of dark oak, a slim honing stone turning slowly in one hand. Keen eyes travel over every blade in the shop as if checking each edge from memory. The smith greets each customer with a nod, ready to match warrior and weapon.",
+        "desc": "The weaponsmith of Valenholm stands behind a counter of dark oak, a slim honing stone turning slowly in one hand. Keen eyes travel over every blade in the shop as if checking each edge from memory. The smith greets each customer with a nod, ready to match warrior and weapon.",
         "role": "merchant",
         "sells": [("simple iron blade", 15), ("leather strip", 3)],
         "buys": True,
@@ -54,7 +54,7 @@ FOLK = [
     {
         "id": "sys_apothecary", "room": "landmark_ap", "key": "The Apothecary of Valenholm",
         "aliases": ["apothecary", "herbalist"],
-        "desc": "The apothecary of Illium is a slender figure in a green linen smock, fingers stained faintly with herb juice. Small glass vials chime softly in the pockets of the smock with every step. The apothecary smiles over a mortar of crushed leaves, happy to sell ingredients or explain a recipe.",
+        "desc": "The apothecary of Valenholm is a slender figure in a green linen smock, fingers stained faintly with herb juice. Small glass vials chime softly in the pockets of the smock with every step. The apothecary smiles over a mortar of crushed leaves, happy to sell ingredients or explain a recipe.",
         "role": "crafter", "teaches": ["healing salve", "healing potion"],
         "sells": [("moonleaf herbs", 2), ("empty vial", 3), ("flask of spring water", 1)],
         "buys": True,
@@ -62,7 +62,7 @@ FOLK = [
     {
         "id": "sys_shopkeeper", "room": "landmark_gen", "key": "The General Store Shopkeeper",
         "aliases": ["shopkeeper", "keeper", "storekeeper"],
-        "desc": "The shopkeeper of the Illium General Store is a brisk, cheerful person with a pencil tucked behind one ear and a ledger open on the counter. Every shelf in the crowded shop seems to be within easy reach. The shopkeeper knows every item by heart and buys spare goods from adventurers at a fair price.",
+        "desc": "The shopkeeper of the Valenholm General Store is a brisk, cheerful person with a pencil tucked behind one ear and a ledger open on the counter. Every shelf in the crowded shop seems to be within easy reach. The shopkeeper knows every item by heart and buys spare goods from adventurers at a fair price.",
         "role": "merchant",
         "sells": [("moonleaf herbs", 3), ("empty vial", 4), ("flask of spring water", 2),
                   ("leather strip", 4), ("iron ingot", 8), ("silver chain", 12), ("moonstone", 15),
@@ -72,7 +72,7 @@ FOLK = [
     {
         "id": "sys_pawnbroker", "room": "landmark_p", "key": "The Pawnbroker of Valenholm",
         "aliases": ["pawnbroker", "broker"],
-        "desc": "The pawnbroker of Illium sits behind a caged counter, a jeweller's lens hanging from a cord around the neck. Sharp eyes weigh every object that crosses the counter, and a locked coin box rests close at hand. The pawnbroker buys almost anything an adventurer no longer needs.",
+        "desc": "The pawnbroker of Valenholm sits behind a caged counter, a jeweller's lens hanging from a cord around the neck. Sharp eyes weigh every object that crosses the counter, and a locked coin box rests close at hand. The pawnbroker buys almost anything an adventurer no longer needs.",
         "role": "merchant",
         "sells": [("leather strip", 3), ("silver chain", 14)],
         "buys": True,
@@ -80,7 +80,7 @@ FOLK = [
     {
         "id": "sys_eqtrader", "room": "landmark_tr", "key": "The Valenholm Equipment Trader",
         "aliases": ["trader", "eq trader", "equipment trader", "merchant"],
-        "desc": "The equipment trader of Illium leans on a table heaped with cloaks, boots and belts, a measuring tape draped around the neck. The trader sizes up each visitor's gear with a practised glance and names a price without hesitation. Buying, selling and barter are the whole business of this busy exchange.",
+        "desc": "The equipment trader of Valenholm leans on a table heaped with cloaks, boots and belts, a measuring tape draped around the neck. The trader sizes up each visitor's gear with a practised glance and names a price without hesitation. Buying, selling and barter are the whole business of this busy exchange.",
         "role": "merchant",
         "sells": [("leather strip", 3), ("simple iron blade", 14)],
         "buys": True,
@@ -96,21 +96,21 @@ FOLK = [
     {
         "id": "sys_priest", "room": "landmark_ca", "key": "A Priest of the Cathedral",
         "aliases": ["priest", "cathedral priest"],
-        "desc": "A priest of the Cathedral of Illium stands beside a candlelit altar in plain white robes, hands folded in quiet patience. The calm of the great nave seems to gather around the priest like light through the stained glass. Pilgrims come here to ask for a blessing before they travel.",
+        "desc": "A priest of the Cathedral of Valenholm stands beside a candlelit altar in plain white robes, hands folded in quiet patience. The calm of the great nave seems to gather around the priest like light through the stained glass. Pilgrims come here to ask for a blessing before they travel.",
         "role": "blesser", "blessing": "cathedral",
     },
     {
         "id": "venue_orla", "room": "landmark_ff", "key": "Innkeeper Orla",
         "aliases": ["orla", "innkeeper", "innkeeper orla", "barkeeper", "bartender"],
         "desc": (
-            "Innkeeper Orla leans across the scarred oak bar of the Fiery Flagon with "
+            "Innkeeper Orla leans across the scarred oak bar of the Drowned Dragon with "
             "a pewter tankard in one hand and a neatly ruled excise ledger in the other. "
             "Brass lanterns glint off rows of amber bottles behind her, and she watches "
             "the Ascendancy Games with sharp opinions about whoever sits on the Throne. "
             "Type 'menu' or 'list' to inspect her drinks and hot tavern fare."
         ),
         "role": "merchant",
-        "sells": [("illium ale", 3), ("spiced mead", 5), ("roasted boar pie", 6),
+        "sells": [("valenholm ale", 3), ("spiced mead", 5), ("roasted boar pie", 6),
                   ("loaf of bread", 2), ("flask of spring water", 1)],
         "buys": True,
     },
@@ -119,7 +119,7 @@ FOLK = [
         "aliases": ["aldric", "prelate", "prelate aldric"],
         "desc": (
             "Prelate Aldric stands beneath the stained-glass rose of the Cathedral of "
-            "Illium in silver-trimmed vestments, tending six distinct altars that glow "
+            "Valenholm in silver-trimmed vestments, tending six distinct altars that glow "
             "for the Major and Small Gods of the Pantheon. Pilgrims gather here to type "
             "'pantheon', swear 'worship <god>', 'pray', or 'tithe <silver>'."
         ),
@@ -128,7 +128,7 @@ FOLK = [
     {
         "id": "sys_bank_clerk", "room": "landmark_bk", "key": "A Bank Clerk of Valenholm",
         "aliases": ["clerk", "bank clerk", "banker", "teller"],
-        "desc": "A bank clerk of Illium sits behind a barred bronze counter, spectacles low on the nose and a ledger bound in oxhide open on the desk. Beside the ledger stands a small brass rack of pigeonholes holding sealed letters for the city's couriers. The clerk accepts letters for adventurers who are away and keeps them safe until they call.",
+        "desc": "A bank clerk of Valenholm sits behind a barred bronze counter, spectacles low on the nose and a ledger bound in oxhide open on the desk. Beside the ledger stands a small brass rack of pigeonholes holding sealed letters for the city's couriers. The clerk accepts letters for adventurers who are away and keeps them safe until they call.",
         "role": "mail",
     },
 ]
@@ -182,13 +182,13 @@ GOODS = {
     "flask of spring water": {
         "key": "Flask of spring water", "aliases": ["water", "spring water", "flask of water", "flask"],
         "plural": "flasks of spring water",
-        "desc": "This clay flask holds clear spring water from the hills above Illium, cold and faintly sweet. Apothecaries use it to thin salves into potions.",
+        "desc": "This clay flask holds clear spring water from the hills above Valenholm, cold and faintly sweet. Apothecaries use it to thin salves into potions.",
         "material": "clay", "weight": 0.6, "tag": "water", "value": 1,
     },
     "iron ingot": {
         "key": "Iron ingot", "aliases": ["ingot", "iron", "iron ingot"],
         "plural": "iron ingots",
-        "desc": "This iron ingot is a heavy bar of dark grey metal, stamped with the mark of the Illium smiths. It is enough iron for one small blade.",
+        "desc": "This iron ingot is a heavy bar of dark grey metal, stamped with the mark of the Valenholm smiths. It is enough iron for one small blade.",
         "material": "iron", "weight": 2.0, "tag": "iron", "value": 6,
     },
     "leather strip": {
@@ -209,11 +209,11 @@ GOODS = {
         "desc": "This polished moonstone is milky white with a soft blue sheen that moves as the stone turns. Enchanters set moonstones into charms and anklets.",
         "material": "moonstone", "weight": 0.05, "tag": "moonstone", "value": 12,
     },
-    "illium ale": {
-        "key": "a tankard of Illium Ale",
-        "aliases": ["ale", "illium ale", "beer", "tankard", "drink"],
-        "plural": "tankards of Illium Ale",
-        "desc": "A frosty pewter tankard of dark malted Illium ale crowned with two centimetres of creamy foam.",
+    "valenholm ale": {
+        "key": "a tankard of Valenholm Ale",
+        "aliases": ["ale", "valenholm ale", "beer", "tankard", "drink"],
+        "plural": "tankards of Valenholm Ale",
+        "desc": "A frosty pewter tankard of dark malted Valenholm ale crowned with two centimetres of creamy foam.",
         "material": "brewed ale", "weight": 0.5, "value": 3,
     },
     "spiced mead": {

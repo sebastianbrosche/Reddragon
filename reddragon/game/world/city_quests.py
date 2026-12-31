@@ -1,12 +1,12 @@
 """
-Living venue folk of Illium and three new quests.
+Living venue folk of Valenholm and three new quests.
 
 Venue folk
   The shop keepers already exist as systems folk (world.evennia_systems FOLK).
   They are renamed in place to Forgemaster Torin, Herbalist Sela, Merchant Bram
-  and Broker Vesper, so no duplicates appear. Innkeeper Orla (Fiery Flagon) and
+  and Broker Vesper, so no duplicates appear. Innkeeper Orla (Drowned Dragon) and
   Prelate Aldric (Cathedral) are added by setup_systems as well. The Watchman
-  posted on Cloud Road outside the Adventurers' Guild (illium id watchman_2)
+  posted on Longship Row outside the Adventurers' Guild (illium id watchman_2)
   becomes the giver of the street bounty.
 
 Quests (state on the character)
@@ -43,7 +43,7 @@ VENUE_FOLK = {
     "sys_pawnbroker": {
         "role": "vesper", "key": "Broker Vesper",
         "aliases": ["vesper", "broker", "broker vesper", "pawnbroker"],
-        "desc": "Broker Vesper sits behind the caged counter of the pawnshop, a lean figure in a charcoal coat with silver buttons, a jeweller's lens hanging from a cord around the neck. Long, careful fingers turn a tarnished locket over and over, as if listening to the secrets it might tell. Sharp grey eyes weigh every object, and every visitor, with practised patience. A locked coin box rests close at hand, and a faint smile suggests that Vesper knows more of Illium's hidden corners than most.",
+        "desc": "Broker Vesper sits behind the caged counter of the pawnshop, a lean figure in a charcoal coat with silver buttons, a jeweller's lens hanging from a cord around the neck. Long, careful fingers turn a tarnished locket over and over, as if listening to the secrets it might tell. Sharp grey eyes weigh every object, and every visitor, with practised patience. A locked coin box rests close at hand, and a faint smile suggests that Vesper knows more of Valenholm's hidden corners than most.",
         "condition": "Vesper looks calm and watchful.",
     },
 }
@@ -52,7 +52,7 @@ NEW_FOLK = [
     {
         "id": "venue_orla", "room": "landmark_ff", "role": "orla", "key": "Innkeeper Orla",
         "aliases": ["orla", "innkeeper", "innkeeper orla", "tavernkeeper", "barkeep", "bartender"],
-        "desc": "Innkeeper Orla stands behind the polished bar of the Fiery Flagon, a broad, generous woman with copper curls escaping from a green kerchief and sleeves rolled to the elbow. She draws ale with one hand and slides a platter of roast meat along the bar with the other, never losing the thread of three conversations at once. Her laugh is loud and welcoming, and her sharp eyes miss nothing that happens in her smoky common room. She wipes her hands on her apron and beckons you closer to the warmth of the great hearth.",
+        "desc": "Innkeeper Orla stands behind the polished bar of the Drowned Dragon, a broad, generous woman with copper curls escaping from a green kerchief and sleeves rolled to the elbow. She draws ale with one hand and slides a platter of roast meat along the bar with the other, never losing the thread of three conversations at once. Her laugh is loud and welcoming, and her sharp eyes miss nothing that happens in her smoky common room. She wipes her hands on her apron and beckons you closer to the warmth of the great hearth.",
     },
     {
         "id": "venue_aldric", "room": "landmark_ca", "role": "aldric", "key": "Prelate Aldric",
@@ -159,7 +159,7 @@ REWARDS = {
     "cloak": {
         "key": "a watchman's woven grey cloak",
         "aliases": ["cloak", "grey cloak", "gray cloak", "watchman's cloak", "watchman cloak", "woven cloak"],
-        "desc": "This long cloak is woven from dense grey wool in the sober style of the Illium Watch, with a deep hood and a clasp of dark iron shaped like a watchful eye. The weave is tight enough to turn a light blade and warm enough for the cold hours before dawn. A narrow band of darker thread runs along the hem, the quiet mark of a bounty honourably earned.",
+        "desc": "This long cloak is woven from dense grey wool in the sober style of the Valenholm Watch, with a deep hood and a clasp of dark iron shaped like a watchful eye. The weave is tight enough to turn a light blade and warm enough for the cold hours before dawn. A narrow band of darker thread runs along the hem, the quiet mark of a bounty honourably earned.",
         "category": "armor", "slot": "cloak", "material": "wool", "weight": 1.6,
         "armor_bonus": 2, "stats_text": "Stats: armor bonus 2 (absorbs 2 extra damage while worn).",
         "verbs": ["wear"],
@@ -167,7 +167,7 @@ REWARDS = {
     "compass": {
         "key": "an artisan's brass compass",
         "aliases": ["compass", "brass compass", "artisan's compass", "artisans compass"],
-        "desc": "This pocket compass is set in a case of polished brass no wider than a plum, its glass face protecting a needle of blued steel that trembles faithfully toward the north. Forgemaster Torin engraved the rim with tiny marks for the quarters of Illium, and the lid bears a small anvil and a sprig of moonleaf side by side. Worn on a cord around the neck, it lends its bearer a steady, craftsman's confidence.",
+        "desc": "This pocket compass is set in a case of polished brass no wider than a plum, its glass face protecting a needle of blued steel that trembles faithfully toward the north. Forgemaster Torin engraved the rim with tiny marks for the quarters of Valenholm, and the lid bears a small anvil and a sprig of moonleaf side by side. Worn on a cord around the neck, it lends its bearer a steady, craftsman's confidence.",
         "category": "armor", "slot": "neck", "material": "brass and glass", "weight": 0.2,
         "armor_bonus": 1, "stats_text": "Stats: armor bonus 1 (absorbs 1 extra damage while worn).",
         "verbs": ["wear"],
@@ -234,7 +234,7 @@ def talk_watchman(char, topic=""):
         char.db.quest_bounty_kills = 0
         return ("The Watchman of Valenholm turns its hooded head toward you, and cold starlight glimmers "
                 "beneath the cowl.\n"
-                "\"The streets of Illium swarm with vermin and strays,\" the Watchman says in a voice like "
+                "\"The streets of Valenholm swarm with vermin and strays,\" the Watchman says in a voice like "
                 "wind over stone. \"The Watch posts a bounty for any adventurer willing to thin them. Slay "
                 "three of the creatures that prowl the city streets, then return to me here before the "
                 "guild doors.\"\n"
@@ -250,7 +250,7 @@ def talk_watchman(char, topic=""):
             ups = grant_xp(char, 120)
             cloak = make_reward(char, "cloak")
             lines = ["The Watchman listens to your tally and inclines its horned head.",
-                     "\"Three beasts slain in the streets of Illium. The Watch is grateful,\" it says. "
+                     "\"Three beasts slain in the streets of Valenholm. The Watch is grateful,\" it says. "
                      "\"Take your silver, and wear this cloak with honour.\"",
                      "The Watchman counts 25 silver coins into your palm and lays a folded grey cloak "
                      "across your arms. It weighs about %g kg." % cloak.db.weight,
@@ -259,7 +259,7 @@ def talk_watchman(char, topic=""):
             lines.extend(ups)
             return "\n".join(lines)
         return ("The Watchman regards you steadily. \"The bounty stands. Slay three creatures in the "
-                "streets of Illium, then return to me.\"\n(Street beasts slain: %d of %d.)" % (kills, BOUNTY_GOAL))
+                "streets of Valenholm, then return to me.\"\n(Street beasts slain: %d of %d.)" % (kills, BOUNTY_GOAL))
     if not _has_reward(char, "cloak") and topic in ("cloak", "reward"):
         make_reward(char, "cloak")
         return "The Watchman produces another grey cloak. \"Take better care of this one.\"\n(You receive a watchman's woven grey cloak.)"
@@ -280,14 +280,14 @@ def on_monster_kill(char, monster):
         char.db.quest_bounty_kills = bounty_kills(char) + 1
         kills = bounty_kills(char)
         if kills >= BOUNTY_GOAL:
-            msgs.append("[Quest] You have slain %d of %d street beasts. Return to the Watchman on Cloud "
-                        "Road before the Adventurers' Guild and speak with it to claim the bounty."
+            msgs.append("[Quest] You have slain %d of %d street beasts. Return to the Watchman on Longship "
+                        "Row before the Adventurers' Guild and speak with it to claim the bounty."
                         % (kills, BOUNTY_GOAL))
         else:
             msgs.append("[Quest] Street beasts slain for the Watchman's bounty: %d of %d." % (kills, BOUNTY_GOAL))
     if monster.attributes.get("undercroft_boss") and cisterns_status(char) == "active":
         msgs.append("[Quest] Vaelgor has fallen. Take the tarnished warden's signet from the floor "
-                    "('get signet') and carry it back to Prelate Aldric in the Cathedral of Illium.")
+                    "('get signet') and carry it back to Prelate Aldric in the Cathedral of Valenholm.")
     for m in msgs:
         char.msg(m)
     return msgs
@@ -322,8 +322,8 @@ def on_craft(char):
     if items and not char.attributes.get("quest_artisan_crafted"):
         char.db.quest_artisan_crafted = True
         char.db.quest_artisan_item = items[-1].key
-        char.msg("[Quest] You have crafted %s. Return to Forgemaster Torin in the Illium Blacksmith "
-                 "or Herbalist Sela in the Illium Apothecary and show it to them." % items[-1].key)
+        char.msg("[Quest] You have crafted %s. Return to Forgemaster Torin in the Valenholm Blacksmith "
+                 "or Herbalist Sela in the Valenholm Apothecary and show it to them." % items[-1].key)
 
 
 def _artisan_offer(char, who):
@@ -410,15 +410,15 @@ def talk_aldric(char, topic=""):
             char.db.quest_cisterns_status = "active"
             char.db.quest_cisterns_boss = False
             return ("Prelate Aldric's serene expression grows grave. \"Long ago the Cathedral kept the "
-                    "waters of Illium pure, and the cisterns beneath the city were guarded by a bronze "
+                    "waters of Valenholm pure, and the cisterns beneath the city were guarded by a bronze "
                     "warden. Something has gone wrong below. The guardian, Vaelgor, has tarnished in body "
                     "and spirit, and foul things breed in the flooded halls.\"\n"
-                    "\"Descend through the old iron grate in Central Square, go down into the Sunken "
+                    "\"Descend through the old iron grate in Tidebell Square, go down into the Sunken "
                     "Cisterns, and defeat Vaelgor, the Tarnished Warden. Bring me his signet, the seal of "
                     "the cistern keepers, as proof that the waters may rest.\"\n"
                     "(Quest started: %s. Type 'quests' to review your progress.)" % CISTERNS_NAME)
         return ("Prelate Aldric bows his head in welcome. \"Peace be upon you in the sanctuary of "
-                "Illium,\" he says softly. \"Here the weary may rest, and the faithful may ask for a "
+                "Valenholm,\" he says softly. \"Here the weary may rest, and the faithful may ask for a "
                 "blessing. Type bless, if you wish it.\"\n"
                 "He glances toward the floor, as if listening to water far below. \"If you are brave and "
                 "seek a worthy task, ask me about the cisterns.\"")
@@ -435,7 +435,7 @@ def talk_aldric(char, topic=""):
             blade = make_reward(char, "dawnbreaker")
             lines = ["Prelate Aldric receives the tarnished warden's signet with both hands and studies "
                      "the seal of the tower and the three waves.",
-                     "\"Vaelgor is at rest, and the waters of Illium may flow clean again,\" he says. "
+                     "\"Vaelgor is at rest, and the waters of Valenholm may flow clean again,\" he says. "
                      "\"You have gone where few dare to go, and returned. The Cathedral will not forget.\"",
                      "He lifts a shortblade wrapped in white cloth from the altar and places it in your "
                      "hands, then counts 60 silver coins into your purse. The blade weighs about %g kg."
@@ -444,7 +444,7 @@ def talk_aldric(char, topic=""):
                      "'wield dawnbreaker'.)" % (CISTERNS_NAME, blade.key)]
             lines.extend(ups)
             return "\n".join(lines)
-        return ("Prelate Aldric regards you with quiet hope. \"The iron grate in Central Square leads "
+        return ("Prelate Aldric regards you with quiet hope. \"The iron grate in Tidebell Square leads "
                 "down to the Sunken Cisterns,\" he says. \"Defeat Vaelgor, the Tarnished Warden, in the "
                 "deepest reservoir, and bring me his signet.\"")
     return ("Prelate Aldric greets you with a warm smile. \"Welcome back, champion of the sanctuary. "
@@ -466,24 +466,24 @@ def talk_vesper(char, topic=""):
             "\"Everything has a price, and most things have a story,\" Vesper says softly. \"I appraise "
             "and buy almost anything. Type list to see what I sell.\"\n"
             "Vesper taps the counter. \"A diver once pawned a bronze seal marked with a tower and three "
-            "waves. He swore it came from the Sunken Cisterns beneath Central Square, and that a "
+            "waves. He swore it came from the Sunken Cisterns beneath Tidebell Square, and that a "
             "tarnished warden still guards the deepest reservoir. Prelate Aldric at the Cathedral would "
             "know more.\"")
 
 
 def talk_orla(char, topic=""):
-    return ("Innkeeper Orla slides a foaming tankard aside and beams at you. \"Welcome to the Fiery "
-            "Flagon, love. Sit by the hearth and rest your feet,\" she says.\n"
+    return ("Innkeeper Orla slides a foaming tankard aside and beams at you. \"Welcome to the Drowned "
+            "Dragon, love. Sit by the hearth and rest your feet,\" she says.\n"
             "She leans closer, delighted to share gossip. \"The Watchman by the guild is paying silver "
             "for every street beast slain, three for a full bounty. And old Aldric at the Cathedral has "
-            "been asking after brave souls willing to go down the grate in Central Square, into the "
+            "been asking after brave souls willing to go down the grate in Tidebell Square, into the "
             "Sunken Cisterns. Something old and bronze stirs down there, they say.\"")
 
 
 def talk_other_watchman(char, topic=""):
     return ("The Watchman turns its hooded gaze upon you. \"Keep the peace, adventurer,\" it says in a "
             "voice like wind over stone. \"If you seek the street bounty, speak with the Watchman posted "
-            "on Cloud Road before the Adventurers' Guild.\"")
+            "on Longship Row before the Adventurers' Guild.\"")
 
 
 HANDLERS = {
@@ -521,20 +521,20 @@ def quest_lines(char):
     st = bounty_status(char)
     lines.append("")
     if st is None:
-        lines.append("%s: not started. Speak with the Watchman on Cloud Road before the Adventurers' "
+        lines.append("%s: not started. Speak with the Watchman on Longship Row before the Adventurers' "
                      "Guild ('talk watchman')." % BOUNTY_NAME)
     else:
         lines.append("%s: %s" % (BOUNTY_NAME, "completed" if st == "complete" else "active"))
         k = min(BOUNTY_GOAL, bounty_kills(char))
-        lines.append("  [%s] Slay 3 town monsters in Illium (%d of 3)" % (_mark(k >= BOUNTY_GOAL or st == "complete"), k))
-        lines.append("  [%s] Return to the Watchman on Cloud Road before the guild" % _mark(st == "complete"))
+        lines.append("  [%s] Slay 3 town monsters in Valenholm (%d of 3)" % (_mark(k >= BOUNTY_GOAL or st == "complete"), k))
+        lines.append("  [%s] Return to the Watchman on Longship Row before the guild" % _mark(st == "complete"))
         lines.append("  Reward: 25 silver coins, 120 XP and a watchman's woven grey cloak.")
 
     st = artisan_status(char)
     lines.append("")
     if st is None:
-        lines.append("%s: not started. Ask Forgemaster Torin (Illium Blacksmith) or Herbalist Sela "
-                     "(Illium Apothecary) about the artisan's trial." % ARTISAN_NAME)
+        lines.append("%s: not started. Ask Forgemaster Torin (Valenholm Blacksmith) or Herbalist Sela "
+                     "(Valenholm Apothecary) about the artisan's trial." % ARTISAN_NAME)
     else:
         lines.append("%s: %s" % (ARTISAN_NAME, "completed" if st == "complete" else "active"))
         crafted = st == "complete" or bool(char.attributes.get("quest_artisan_crafted")) or bool(crafted_items(char))
@@ -545,12 +545,12 @@ def quest_lines(char):
     st = cisterns_status(char)
     lines.append("")
     if st is None:
-        lines.append("%s: not started. Ask Prelate Aldric in the Cathedral of Illium about the "
+        lines.append("%s: not started. Ask Prelate Aldric in the Cathedral of Valenholm about the "
                      "cisterns." % CISTERNS_NAME)
     else:
         lines.append("%s: %s" % (CISTERNS_NAME, "completed" if st == "complete" else "active"))
         has_sig = bool(signets(char))
-        lines.append("  [%s] Descend into the Sunken Cisterns through the grate in Central Square"
+        lines.append("  [%s] Descend into the Sunken Cisterns through the grate in Tidebell Square"
                      % _mark(st == "complete" or has_sig or char.attributes.get("quest_cisterns_boss")))
         lines.append("  [%s] Defeat Vaelgor, the Tarnished Warden" % _mark(st == "complete" or has_sig or char.attributes.get("quest_cisterns_boss")))
         lines.append("  [%s] Carry the tarnished warden's signet to Prelate Aldric" % _mark(st == "complete"))

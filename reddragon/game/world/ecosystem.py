@@ -1,7 +1,7 @@
 """
 City Food Chain and Soul Alignment for HOLM.
 
-Implements the living urban ecosystem around Illium:
+Implements the living urban ecosystem around Valenholm:
   - Ubiquitous city populations: Sewer Rats -> Stray Cats -> Street Dogs.
   - Food-scrap baiting: dropping butcher scraps in a town room attracts fresh
     sewer rats out of the gutters.
@@ -373,7 +373,7 @@ def spawn_scrap_in_room(room):
     scrap.db.weight = 0.4
     scrap.db.weight_kg = 0.4
     scrap.db.desc = (
-        "A damp paper parcel of trimmings and bone scraps from the Illium butcher, "
+        "A damp paper parcel of trimmings and bone scraps from the Valenholm butcher, "
         "weighing roughly 0.4 kg. Drop it in a street corner to bait sewer rats out "
         "of the gutters, or feed it to a street dog to earn a loyal companion."
     )
@@ -381,7 +381,7 @@ def spawn_scrap_in_room(room):
 
 
 def ensure_ecosystem():
-    """Idempotently seed Illium stray cats, street dogs, and butcher scraps."""
+    """Idempotently seed Valenholm stray cats, street dogs, and butcher scraps."""
     for spec in STRAY_CAT_SPECS:
         _spawn_eco_mob(spec, "cat")
     for spec in STREET_DOG_SPECS:
@@ -509,10 +509,10 @@ def on_kill(char, target):
         for mon in _all_living_monsters():
             if species_of_monster(mon) == "cat":
                 mon.db.is_feral = True
-        char.msg("|rWith the last city rat dead, the stray cats of Illium go feral with hunger! They know who took their prey.|n")
+        char.msg("|rWith the last city rat dead, the stray cats of Valenholm go feral with hunger! They know who took their prey.|n")
         if char.location:
             char.location.msg_contents(
-                "|rA chorus of feral yowls rises from the alleys of Illium as the city's stray cats turn starving and hostile.|n",
+                "|rA chorus of feral yowls rises from the alleys of Valenholm as the city's stray cats turn starving and hostile.|n",
                 exclude=[char],
             )
         try:
@@ -522,7 +522,7 @@ def on_kill(char, target):
             char.db.pied_piper_count = total_pp
             if total_pp >= 3:
                 achievements.award(char, "master_pied_piper")
-            chronicle.record_ecosystem_event("%s wiped out the city rats; Illium's stray cats went feral." % char.key)
+            chronicle.record_ecosystem_event("%s wiped out the city rats; Valenholm's stray cats went feral." % char.key)
         except Exception:
             pass
         return
@@ -549,7 +549,7 @@ def on_kill(char, target):
         char.msg("|rThe last street dog falls. Feral cats claim the streets, and townsfolk recoil from your shadow.|n")
         try:
             from world import chronicle
-            chronicle.record_ecosystem_event("%s slew the last street dog; feral cats claimed Illium." % char.key)
+            chronicle.record_ecosystem_event("%s slew the last street dog; feral cats claimed Valenholm." % char.key)
         except Exception:
             pass
         return
@@ -680,7 +680,7 @@ def ecosystem_text(char):
     state = get_state()
     dogs = following_dogs(char)
     bar = "=" * 64
-    lines = [bar, " Illium City Ecosystem & Soul", bar]
+    lines = [bar, " Valenholm Ecosystem & Soul", bar]
     lines.append("Your Soul:         |W%s|n" % soul_text(char))
     if soul_cooldown_left(char) > 0:
         lines.append("Soul Cooldown:     |yopposite swings refused for about %d min|n" % max(1, int(round(soul_cooldown_left(char) / 60.0))))

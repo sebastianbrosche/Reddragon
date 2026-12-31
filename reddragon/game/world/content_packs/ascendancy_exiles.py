@@ -85,7 +85,7 @@ EXILE_ISLANDS = {
         "monarch_key": "butcher",
         "island_name": "Marrow Holm",
         "stronghold_name": "The Red Smokehouse",
-        "bearing": "northwest of Illium, past the seal rocks",
+        "bearing": "northwest of Valenholm, past the seal rocks",
         "rooms": [
             {
                 "id": "butcher_landing",
@@ -198,7 +198,7 @@ EXILE_ISLANDS = {
                 "kind": "sabotage_tax_convoy",
                 "giver": "envoy_butcher",
                 "summary": (
-                    "Slip aboard the Crown's tithe barge on its night run to Illium "
+                    "Slip aboard the Crown's tithe barge on its night run to Valenholm "
                     "and scuttle its hold, starving the sitting Monarch's kitchens."
                 ),
                 "steps": [
@@ -215,7 +215,7 @@ EXILE_ISLANDS = {
         "monarch_key": "starseed",
         "island_name": "Lavender Holm",
         "stronghold_name": "The Quartz Sanctuary",
-        "bearing": "west of Illium, where the warm current turns",
+        "bearing": "west of Valenholm, where the warm current turns",
         "rooms": [
             {
                 "id": "starseed_beach",
@@ -293,11 +293,11 @@ EXILE_ISLANDS = {
                 "kind": "recruit_army",
                 "giver": "envoy_starseed",
                 "summary": (
-                    "Smuggle Illium's stray hounds and their handlers out to Lavender "
+                    "Smuggle Valenholm's stray hounds and their handlers out to Lavender "
                     "Holm, where they become Queen Maren's loyal pack guard."
                 ),
                 "steps": [
-                    "Befriend the stray packs in the alleys of Illium.",
+                    "Befriend the stray packs in the alleys of Valenholm.",
                     "Arrange passage with a sympathetic fishing boat.",
                     "Land the hounds safely on the Spiral Pebble Beach.",
                 ],
@@ -310,7 +310,7 @@ EXILE_ISLANDS = {
                 "kind": "bribe_harbourmasters",
                 "giver": "envoy_starseed",
                 "summary": (
-                    "Deliver quartz charms and pouches of silver to three Illium "
+                    "Deliver quartz charms and pouches of silver to three Valenholm "
                     "harbourmasters so their berths quietly favour Queen Maren ships."
                 ),
                 "steps": [
@@ -327,7 +327,7 @@ EXILE_ISLANDS = {
         "monarch_key": "bureaucrat",
         "island_name": "Ledger Holm",
         "stronghold_name": "The Triplicate Archive",
-        "bearing": "north of Illium, behind the grey skerries",
+        "bearing": "north of Valenholm, behind the grey skerries",
         "rooms": [
             {
                 "id": "bureaucrat_quay",
@@ -387,7 +387,7 @@ EXILE_ISLANDS = {
                     "A tidy office ten metres wide holds a mahogany desk, two hard "
                     "chairs, and a queue rope that nobody has moved in months. Framed "
                     "ordinances cover the walls, each stamped in triplicate. The window "
-                    "looks south toward Illium, and the telescope beside it is always "
+                    "looks south toward Valenholm, and the telescope beside it is always "
                     "pointed at the Citadel."
                 ),
                 "width_m": 10.0,
@@ -455,7 +455,7 @@ EXILE_ISLANDS = {
         "monarch_key": "jester",
         "island_name": "Motley Holm",
         "stronghold_name": "The Crooked Pavilion",
-        "bearing": "southwest of Illium, where the currents spin",
+        "bearing": "southwest of Valenholm, where the currents spin",
         "rooms": [
             {
                 "id": "jester_pier",
@@ -550,7 +550,7 @@ EXILE_ISLANDS = {
                 "giver": "envoy_jester",
                 "summary": (
                     "Swap the sitting Monarch's next public decree for a palindrome "
-                    "forgery, making the Crown a laughing stock across Illium."
+                    "forgery, making the Crown a laughing stock across Valenholm."
                 ),
                 "steps": [
                     "Copy the royal seal in the Pavilion of Crooked Mirrors.",
@@ -566,7 +566,7 @@ EXILE_ISLANDS = {
         "monarch_key": "astronomer",
         "island_name": "Orrey Holm",
         "stronghold_name": "The Silent Observatory",
-        "bearing": "east of Illium, under the clearest night sky",
+        "bearing": "east of Valenholm, under the clearest night sky",
         "rooms": [
             {
                 "id": "astronomer_stair",
@@ -642,7 +642,7 @@ EXILE_ISLANDS = {
                 "kind": "spread_omen",
                 "giver": "envoy_astronomer",
                 "summary": (
-                    "Place silver omen tablets in Illium's taverns foretelling that "
+                    "Place silver omen tablets in Valenholm's taverns foretelling that "
                     "the next Crown belongs to Emperor Vorik, swaying the rumour."
                 ),
                 "steps": [
@@ -659,7 +659,7 @@ EXILE_ISLANDS = {
                 "kind": "steal_royal_seal",
                 "giver": "envoy_astronomer",
                 "summary": (
-                    "Steal the Crown's sealed tide charts from the Illium harbour "
+                    "Steal the Crown's sealed tide charts from the Valenholm harbour "
                     "office so only Emperor Vorik's navigators know the safe routes."
                 ),
                 "steps": [
@@ -676,7 +676,7 @@ EXILE_ISLANDS = {
         "monarch_key": "warlord",
         "island_name": "Iron Holm",
         "stronghold_name": "The Blackened Bastion",
-        "bearing": "southeast of Illium, on the stormward rocks",
+        "bearing": "southeast of Valenholm, on the stormward rocks",
         "rooms": [
             {
                 "id": "warlord_gate",
@@ -769,7 +769,7 @@ EXILE_ISLANDS = {
                 "kind": "recruit_army",
                 "giver": "envoy_warlord",
                 "summary": (
-                    "Recruit a company of discharged garrison veterans from the Illium "
+                    "Recruit a company of discharged garrison veterans from the Valenholm "
                     "docks and bring them to the Drill Yard on Iron Holm."
                 ),
                 "steps": [
@@ -786,7 +786,7 @@ EXILE_ISLANDS = {
                 "kind": "sabotage_tax_convoy",
                 "giver": "envoy_warlord",
                 "summary": (
-                    "Raid the Crown's armoury convoy as it leaves Illium and carry "
+                    "Raid the Crown's armoury convoy as it leaves Valenholm and carry "
                     "its steel back to the Sunken Armoury."
                 ),
                 "steps": [
@@ -803,7 +803,7 @@ EXILE_ISLANDS = {
         "monarch_key": "gossip",
         "island_name": "Whisper Holm",
         "stronghold_name": "The Velvet Parlour",
-        "bearing": "south of Illium, hidden by morning fog",
+        "bearing": "south of Valenholm, hidden by morning fog",
         "rooms": [
             {
                 "id": "gossip_cove",
@@ -881,12 +881,12 @@ EXILE_ISLANDS = {
                 "giver": "envoy_gossip",
                 "summary": (
                     "Print and distribute broadsheets exposing the sitting Monarch's "
-                    "secrets, turning tavern talk across Illium against the Crown."
+                    "secrets, turning tavern talk across Valenholm against the Crown."
                 ),
                 "steps": [
                     "Gather three secrets from the Listening Gallery.",
                     "Run the press in the cellar of the Velvet Parlour.",
-                    "Leave broadsheets in the Illium taverns overnight.",
+                    "Leave broadsheets in the Valenholm taverns overnight.",
                 ],
                 "odds_delta": 5.0,
                 "brand_offered": "gossip",
@@ -1071,7 +1071,7 @@ ROYAL_FAVOR_PERKS = {
 
 ROYAL_FAVOR_COMMON = [
     "private island port berths",
-    "Citadel Guard backup when attacked in Illium",
+    "Citadel Guard backup when attacked in Valenholm",
 ]
 
 
@@ -1141,7 +1141,7 @@ def evaluate_reboot_transition(player_state, new_monarch_key, brand_discovered=F
         "Traitor's Mark",
         "taxes raised by half",
         "bounty hunters posted at the city gates",
-        "outlaw status in Illium unless disguised",
+        "outlaw status in Valenholm unless disguised",
     ]
     if "traitors_mark" not in player_state.setdefault("marks", []):
         player_state["marks"].append("traitors_mark")
@@ -1260,7 +1260,7 @@ RULING_AGENDAS = {
         "mass_extinction": {
             "name": "The Night of Long Knives",
             "summary": (
-                "King Aldric orders every stray beast and feral cat in Illium "
+                "King Aldric orders every stray beast and feral cat in Valenholm "
                 "slaughtered to stock the royal smokehouses."
             ),
             "targets": ["stray cats", "feral beasts"],
@@ -1288,7 +1288,7 @@ RULING_AGENDAS = {
     "bureaucrat": {
         "agenda": "The Grand Archive Project",
         "summary": (
-            "President Halden raises taxes across Illium to fund a Grand Archive "
+            "President Halden raises taxes across Valenholm to fund a Grand Archive "
             "of every citizen, debt, and deed."
         ),
         "tax_multiplier": 1.5,
@@ -1301,7 +1301,7 @@ RULING_AGENDAS = {
         "mass_extinction": {
             "name": "The Purge of Unregistered Beasts",
             "summary": (
-                "President Halden decrees that every unregistered animal in Illium "
+                "President Halden decrees that every unregistered animal in Valenholm "
                 "is contraband, and the catchers empty the alleys."
             ),
             "targets": ["unregistered animals", "alley vermin"],
@@ -1321,7 +1321,7 @@ RULING_AGENDAS = {
             "name": "The Silencing of Songbirds",
             "summary": (
                 "Tired of any song but his own bells, Lord Torin orders every "
-                "songbird in Illium caged or culled."
+                "songbird in Valenholm caged or culled."
             ),
             "targets": ["songbirds"],
         },
@@ -1330,7 +1330,7 @@ RULING_AGENDAS = {
         "agenda": "The Lantern Tax",
         "summary": (
             "Emperor Vorik taxes lanterns and hearth fires so the night sky over "
-            "Illium stays dark for her observations."
+            "Valenholm stays dark for her observations."
         ),
         "tax_multiplier": 1.2,
         "innkeeper_mood": "Innkeepers mutter as they dim their lamps and pay for every candle.",
@@ -1340,7 +1340,7 @@ RULING_AGENDAS = {
             "name": "The Eclipse Breach",
             "summary": (
                 "Emperor Vorik opens a rift at the height of a triple eclipse and "
-                "lets cold star demons loose on the streets of Illium."
+                "lets cold star demons loose on the streets of Valenholm."
             ),
             "targets": ["citizens caught outdoors at night"],
             "unleashes_demons": True,
@@ -1359,7 +1359,7 @@ RULING_AGENDAS = {
         "mass_extinction": {
             "name": "The Street Dog Cull",
             "summary": (
-                "Dictator Kael despises the stray dogs of Illium as gutter vermin and "
+                "Dictator Kael despises the stray dogs of Valenholm as gutter vermin and "
                 "orders the garrison to hunt them all down."
             ),
             "targets": ["street dogs"],
@@ -1379,16 +1379,16 @@ RULING_AGENDAS = {
             "name": "The Purge of the Ravens",
             "summary": (
                 "Countess Vespera will tolerate no messenger she does not control, and "
-                "orders the messenger ravens of Illium shot from the rooftops."
+                "orders the messenger ravens of Valenholm shot from the rooftops."
             ),
             "targets": ["messenger ravens"],
         },
     },
 }
 
-# Merchants of Illium and the Monarch each favours (mirrors npc_loyalty.py).
+# Merchants of Valenholm and the Monarch each favours (mirrors npc_loyalty.py).
 ILLIUM_MERCHANTS = {
-    "venue_orla": {"name": "Orla", "shop": "The Fiery Flagon", "favors": "bureaucrat"},
+    "venue_orla": {"name": "Orla", "shop": "The Drowned Dragon", "favors": "bureaucrat"},
     "sys_blacksmith": {"name": "The Blacksmith", "shop": "The Blacksmith Forge", "favors": "warlord"},
     "sys_weaponsmith": {"name": "The Weaponsmith", "shop": "The Weaponsmith Shop", "favors": "butcher"},
     "sys_apothecary": {"name": "The Apothecary", "shop": "The Apothecary", "favors": "starseed"},
@@ -1417,7 +1417,7 @@ def evaluate_dynasty_stage(monarch_key, consecutive_reigns):
     Describe the Tyrant's Spiral for a Monarch in its Nth consecutive reign.
 
     Reign 1: Fresh Crown. Reign 2: Entrenched. Reign 3 and beyond: Reign of
-    Terror, where opposing merchants board up in Illium and reopen on their
+    Terror, where opposing merchants board up in Valenholm and reopen on their
     favoured exile's outer island with smuggled gear and Regicide Bounties.
     """
     _check_monarch(monarch_key)
@@ -1483,7 +1483,7 @@ def evaluate_dynasty_stage(monarch_key, consecutive_reigns):
                 }
             )
         result["capital_mood"] = (
-            "A Reign of Terror. Opposing shops in Illium are boarded up, and "
+            "A Reign of Terror. Opposing shops in Valenholm are boarded up, and "
             "their owners trade in secret on the outer holms."
         )
     return result

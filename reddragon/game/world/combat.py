@@ -1715,6 +1715,12 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
         extra_dodge += extreme_classes.mist_evasion_bonus(char)
     except Exception:
         pass
+    try:
+        from world import wayfarer as _wf
+
+        extra_dodge += _wf.acrobat_dodge_bonus(char)
+    except Exception:
+        pass
     parry = prestige.parry_chance(char)
     try:
         from world import way_of_steel as _ws
@@ -1868,6 +1874,12 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
         try:
             from world import pantheon
             dmg = max(1, int(round(dmg * pantheon.apostasy_damage_taken_mult(char))))
+        except Exception:
+            pass
+        try:
+            from world import wayfarer as _wf
+
+            dmg = max(1, int(round(dmg * _wf.acrobat_taken_mult(char))))
         except Exception:
             pass
         try:

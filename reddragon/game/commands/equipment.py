@@ -995,6 +995,13 @@ class CmdConsumeVerb(Command):
 
             wands.zap(caller, item.key)
             return
+        if getattr(item.db, "wayfarer_drink", None):
+            from world import wayfarer as _wf
+
+            _msg = _wf.drink_item(caller, item)
+            if _msg:
+                caller.msg(_msg)
+                return
         if ctype == "flask":
             if item.db.empty or not item.db.uses_left:
                 caller.msg("You tip the %s to your lips, but it is empty." % item.key)

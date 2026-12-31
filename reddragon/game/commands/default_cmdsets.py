@@ -295,6 +295,14 @@ class AccountCmdSet(default_cmds.AccountCmdSet):
             self.add(cmd)
         from commands.retention_cmds import CmdWho as RetentionWho
         self.add(RetentionWho())
+        # Wayfarer guild deepening (31 Dec 2026).
+        try:
+            from commands.wayfarer_commands import wayfarer_commands
+            for cmd in wayfarer_commands():
+                self.add(cmd)
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
 
 
 class UnloggedinCmdSet(default_cmds.UnloggedinCmdSet):

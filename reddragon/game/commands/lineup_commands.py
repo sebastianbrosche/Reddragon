@@ -161,10 +161,27 @@ class CmdCosmo(Command):
                 char.msg("You have no marked place. Use mark place first.")
                 char.db.sp = int(char.db.sp or 0) + cost
                 return
+            try:
+                from world import room_lock
+                _ok, _msg = room_lock.can_recall_out(char, char.location)
+            except Exception:
+                _ok, _msg = True, ""
+            if not _ok:
+                char.msg(_msg)
+                char.db.sp = int(char.db.sp or 0) + cost
+                return
             if kind == "circle":
                 travelers = _party(char)
                 for m in travelers:
                     if m.location != dest:
+                        try:
+                            from world import room_lock
+                            _mok, _mmsg = room_lock.can_recall_out(m, m.location)
+                        except Exception:
+                            _mok, _mmsg = True, ""
+                        if not _mok or float(getattr(m.db, "heavy_weight_until", 0) or 0) > time.time():
+                            m.msg(_mmsg or "You are too heavy to be carried by the circle.")
+                            continue
                         m.move_to(dest, quiet=True)
                         m.msg("The rune circle sets you down at %s." % dest.key)
             else:
@@ -173,6 +190,14 @@ class CmdCosmo(Command):
                 # recall brings marked party? Move party to the mark as well if circle.
                 for m in travelers:
                     if m.location != dest:
+                        try:
+                            from world import room_lock
+                            _mok, _mmsg = room_lock.can_recall_out(m, m.location)
+                        except Exception:
+                            _mok, _mmsg = True, ""
+                        if not _mok or float(getattr(m.db, "heavy_weight_until", 0) or 0) > time.time():
+                            m.msg(_mmsg or "You are too heavy to be carried by the circle.")
+                            continue
                         m.move_to(dest, quiet=True)
                         m.msg("The circle recalls you to %s." % dest.key)
                 del home
@@ -248,6 +273,21 @@ class CmdEnchant(Command):
         args = (self.args or "").strip()
         if not args:
             char.msg("Enchant what? Usage: enchant <item>, or enchant person <name>.")
+            return
+        low = args.lower()
+        if " with " in low:
+            i = low.index(" with ")
+            from world import wayfarer as W
+            ench = W.resolve_enchant(args[i + 6:])
+            if not ench:
+                char.msg("Unknown enchant. Try: shrink weapon, enlarge weapon, flame coating, freezing touch, empower weapon, strengthen armor, power, speed, wit, elemental, magical, mystical.")
+                return
+            item = char.search(args[:i].strip())
+            if not item:
+                return
+            msg = W.enchant_item(char, item, ench)
+            if msg:
+                char.msg(msg)
             return
         if args.lower().startswith("person "):
             if _support_level(char) < 100 and getattr(char.db, "char_class", None) == WAYFARER:

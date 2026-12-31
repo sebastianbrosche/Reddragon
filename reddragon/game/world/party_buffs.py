@@ -310,6 +310,15 @@ def sing(bard, text, rng=None):
     import random
 
     rng = rng or random
+    # Wayfarer songs (31 Dec 2026) answer first for Wayfarers.
+    try:
+        from world import wayfarer as _wf
+
+        handled, wmsg = _wf.sing(bard, text, rng)
+        if handled:
+            return (wmsg is None), wmsg
+    except Exception:
+        pass
     if not in_guild(bard, BARD_GUILD):
         return False, "Only a bard of the Gilded Troupe can sing party songs."
     key = resolve_song(text)
@@ -364,7 +373,13 @@ def song_timeleft(char, key):
 
 def blades_damage_mult(char):
     p = song_power(char, "blades")
-    return 1.0 if p is None else 1.0 + _scale(p * 100, 0.08, 0.18)
+    try:
+        from world import wayfarer as _wf
+
+        _extra = _wf.blades_bonus(char) + _wf.enchant_damage_bonus(char)
+    except Exception:
+        _extra = 0.0
+    return (1.0 if p is None else 1.0 + _scale(p * 100, 0.08, 0.18)) + _extra
 
 
 def blades_hit_bonus(char):
@@ -374,17 +389,35 @@ def blades_hit_bonus(char):
 
 def iron_reduction(char):
     p = song_power(char, "iron")
-    return 0.0 if p is None else _scale(p * 100, 0.08, 0.18)
+    try:
+        from world import wayfarer as _wf
+
+        _extra = _wf.iron_bonus(char) + _wf.enchant_guard_bonus(char) + _wf.ward_bonus(char)
+    except Exception:
+        _extra = 0.0
+    return min(0.6, (0.0 if p is None else _scale(p * 100, 0.08, 0.18)) + _extra)
 
 
 def clarity_sp_regen_mult(char):
     p = song_power(char, "clarity")
-    return 1.0 if p is None else 1.0 + _scale(p * 100, 0.25, 0.50)
+    try:
+        from world import wayfarer as _wf
+
+        _extra = _wf.clarity_bonus(char) + _wf.enchant_wit_regen(char)
+    except Exception:
+        _extra = 0.0
+    return (1.0 if p is None else 1.0 + _scale(p * 100, 0.25, 0.50)) + _extra
 
 
 def vigor_hp_regen_mult(char):
     p = song_power(char, "vigor")
-    return 1.0 if p is None else 1.0 + _scale(p * 100, 0.25, 0.50)
+    try:
+        from world import wayfarer as _wf
+
+        _extra = _wf.vigor_bonus(char)
+    except Exception:
+        _extra = 0.0
+    return (1.0 if p is None else 1.0 + _scale(p * 100, 0.25, 0.50)) + _extra
 
 
 def vigor_extra_swing_chance(char):

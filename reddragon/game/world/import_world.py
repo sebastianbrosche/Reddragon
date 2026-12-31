@@ -12,10 +12,10 @@ import os
 from evennia.utils.create import create_object
 from evennia.utils.search import search_object_by_tag
 
-DATA_PATH = os.environ.get(
-    "REDDRAGON_WORLD_JSON",
-    "/workspace/reddragon/data/adventurer_guild.json",
-)
+DATA_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data", "adventurer_guild.json"))
+if not os.path.exists(DATA_PATH):
+    DATA_PATH = "/workspace/reddragon/data/adventurer_guild.json"
+DATA_PATH = os.environ.get("REDDRAGON_WORLD_JSON", DATA_PATH)
 
 # Canonical short forms for directional exits.
 EXIT_ALIASES = {

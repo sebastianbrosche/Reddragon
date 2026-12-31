@@ -1783,7 +1783,7 @@ def try_gnosis_talk(caller, target, topic=""):
         from evennia.utils import logger
 
         logger.log_trace()
-    # Gnosis's Shop Tour: 2,000 gold for finding the five Illium shops.
+    # Gnosis's Shop Tour: 2,000 gold for finding the five Valenholm shops.
     try:
         from world import shop_tour
 

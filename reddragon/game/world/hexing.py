@@ -198,7 +198,7 @@ def ensure_workshop_room():
     )
     room.db.is_contraption_workshop = True
 
-    # Anchor off Central Square (or Cloud Road / Adventurers' Guild entrance)
+    # Anchor off Tidebell Square (or Longship Row / Adventurers' Guild entrance)
     anchor = None
     for tag_key, cat in (("I_15_26", "illium_id"), ("adv_guild_entrance", "iom_id")):
         res = search_object_by_tag(key=tag_key, category=cat)
@@ -244,7 +244,7 @@ def buy_workshop_item(char, query):
     if char is None or char.location is None:
         return False, "You are nowhere.", None
     if not getattr(char.location.db, "is_contraption_workshop", False):
-        return False, "Visit the Dwarf & Troll Contraption Workshop ('workshop' from Central Square) to buy contraptions.", None
+        return False, "Visit the Dwarf & Troll Contraption Workshop ('workshop' from Tidebell Square) to buy contraptions.", None
 
     q = str(query or "").strip().lower()
     matched = None

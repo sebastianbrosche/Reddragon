@@ -1,5 +1,5 @@
 """
-Illium Jeweler: rings, necklaces, amulets, Diablo-style passive inventory charms,
+Valenholm Jeweler: rings, necklaces, amulets, Diablo-style passive inventory charms,
 and gem + gold custom forging.
 
 Sebastian (28 Dec 2026):
@@ -26,9 +26,9 @@ ITEM = "typeclasses.items.GameItem"
 JEWELER_ID = "sys_jeweler"
 JEWELER_ROOM = "landmark_rs"
 JEWELER_KEY = "Daphne the Master Jeweler"
-JEWELER_TITLE = "Illium Jeweler"
+JEWELER_TITLE = "Valenholm Jeweler"
 JEWELER_ROOM_DESC = (
-    "The Illium Jeweler is a bright workshop and boutique in one. Glass cases hold "
+    "The Valenholm Jeweler is a bright workshop and boutique in one. Glass cases hold "
     "rings, necklaces and amulets on black velvet, and a shallow tray of small carved "
     "charms sits beside the counter. At the back, a jeweler's bench holds tiny files, "
     "a setting punch and a dish of loose gems. Daphne works there with a lens screwed "
@@ -258,7 +258,7 @@ def register_goods():
 # ---------------------------------------------------------------------------
 
 def setup_jeweler():
-    """Turn the Ring Shop into the Illium Jeweler and stock Daphne. Idempotent."""
+    """Turn the Ring Shop into the Valenholm Jeweler and stock Daphne. Idempotent."""
     from evennia.utils.create import create_object
     from evennia.utils.search import search_object_by_tag
     from world import shop_economy as SE

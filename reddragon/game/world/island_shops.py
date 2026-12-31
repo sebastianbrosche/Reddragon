@@ -55,7 +55,7 @@ def _i(name, size, distance, anchor, town, material, flavor, existing=False):
 
 
 ISLANDS = {
-    "aethelgard": _i("Aethelgard", "main", 1, ("illium_id", "landmark_gen", "Illium General Store"),
+    "aethelgard": _i("Aethelgard", "main", 1, ("illium_id", "landmark_gen", "Valenholm General Store"),
                      "Valenholm", "oak", "Valenholm"),
     "gnosis": _i("Gnosis", "small", 0, ("island_dock_room", "gnosis_harbor_road", "Gnosis Harbor Road"),
                  "Gnosis Harbor Square", "pine", "the timber pier",),
@@ -129,26 +129,26 @@ def _h(island, anchor, entrance, room, room_desc, clue, keeper, keeper_desc, rum
 
 HIDDEN = {
     "valenholm_apothecary": _h(
-        "aethelgard", ("coast_id", "cl_fishmarket", "Fishmongers' Landing"), "washhouse",
+        "aethelgard", ("coast_id", "cl_fishmarket", "Herring Landing"), "washhouse",
         "The Washhouse Cellar",
         "Below an abandoned washhouse, shelves of stoppered bottles stand in cool, dry racks. It smells of mint and old money.",
         "Violet stains lead toward the steps of an old washhouse.",
         "Morwenna Quist", "Morwenna Quist brews potions in copper stills and insists she used to be a perfectly ordinary laundress.",
-        "They say the fish sellers at Fishmongers' Landing avoid the old washhouse. Something down there restores more than laundry.",
+        "They say the fish sellers at Herring Landing avoid the old washhouse. Something down there restores more than laundry.",
         10,
         [("Tidewright Draught", "fighter", "A violet draught that sharpens strength and dexterity."),
          ("Harbor Moon Tonic", "caster", "A pale tonic that clears the mind and restores focus."),
          ("Quist's Second Wind", "heal", "A thick red tonic that closes even stubborn wounds.")]),
     "valenholm_jewels": _h(
-        "aethelgard", ("illium_id", "landmark_ff", "The Fiery Flagon"), "barrel rack",
-        "The Flagon's Back Room",
+        "aethelgard", ("illium_id", "landmark_ff", "The Drowned Dragon"), "barrel rack",
+        "The Drowned Dragon Back Room",
         "Velvet cloth covers a long table behind the tavern barrels. Lamps here burn lower than in the common room, for perfectly innocent reasons.",
         "One barrel rack stands slightly away from the wall.",
         "Cassian Vole", "Cassian Vole turns a loupe between two fingers and admits to nothing.",
-        "Orla's regulars mention a back room behind the barrels at the Fiery Flagon, usually after their fourth drink.",
+        "Orla's regulars mention a back room behind the barrels at the Drowned Dragon, usually after their fourth drink.",
         10,
         [("Smuggler's Sapphire Ring", "ring", "A dark ring set with a sapphire no customs officer has ever recorded."),
-         ("Flagon Moon Pendant", "amulet", "A pendant of moon silver that hums when its wearer casts a spell.")]),
+         ("Dragonwake Pendant", "amulet", "A pendant of moon silver that hums when its wearer casts a spell.")]),
     "misty_moon": _h(
         "misty_islands", ("elf_forest_room", "ef_lantern_pier", "Harbor Lantern Pier"), "lantern niche",
         "Moonroot Distillery",
@@ -273,7 +273,7 @@ BASE_GOODS = {
     "pawn": ["silver chain", "moonstone"],
     "equipment": ["iron knife", "leather vest"],
     "enchanting": ["silver chain", "moonstone"],
-    "food": ["loaf of bread", "flask of spring water", "roasted boar pie", "illium ale", "spiced mead"],
+    "food": ["loaf of bread", "flask of spring water", "roasted boar pie", "valenholm ale", "spiced mead"],
 }
 
 # Additional better goods by distance.
@@ -470,7 +470,7 @@ def price_of(name):
     if spec is None:
         return None
     fixed = {
-        "loaf of bread": 2, "roasted boar pie": 6, "illium ale": 3, "spiced mead": 5,
+        "loaf of bread": 2, "roasted boar pie": 6, "valenholm ale": 3, "spiced mead": 5,
         "lodestone": 150,
     }
     return int(fixed.get(name, spec.get("value", 1)))

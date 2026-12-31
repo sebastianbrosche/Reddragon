@@ -32,7 +32,7 @@ quests:
   - id: q_tidewright_table
     title: "The Tidewright's Table"
     giver: "Innkeeper Orla"
-    location: "The Fiery Flagon, Valenholm"
+    location: "The Drowned Dragon, Valenholm"
     steps:
       - "Ask Orla about rumours of a stranded beast."
       - "Search the beaches after a Great Flood."
@@ -55,12 +55,12 @@ quests:
       - "The Adventurers' Guild in Valenholm keeps the next lessons."
     rewards: "lore topic gnosis, 500 XP"
   - id: q_valenholm_name
-    title: "Painting Over Illium"
+    title: "Painting the City Signs"
     giver: "A Watchman of Valenholm"
-    location: "Central Square, Valenholm"
+    location: "Tidebell Square, Valenholm"
     steps:
-      - "Ask a watchman why some signs still say Illium."
-      - "Find three old Illium signs around the city."
+      - "Ask a watchman why the city signs in Tidebell Square were washed out by the last Flood."
+      - "Find the faded signs on Longship Row, Herring Row and Oarwright Alley."
       - "Report them to the city clerk at the bank."
     lore_topics_unlocked: [valenholm]
     hints:
@@ -83,7 +83,7 @@ quests:
   - id: q_ascendancy
     title: "Who Chose the Throne"
     giver: "A Valenholm City Guard"
-    location: "Central Square, Valenholm"
+    location: "Tidebell Square, Valenholm"
     steps:
       - "Ask a guard about the current ruler."
       - "Read the Ascendancy signpost."
@@ -343,7 +343,7 @@ quests:
   - id: q_goblins_mounds
     title: "The Mound Diggers"
     giver: "A goblin sentry"
-    location: "Goblin Mounds, Valenholm Isle"
+    location: "Goblin Mounds, Aethelgard"
     steps:
       - "Approach the mounds carefully."
       - "Learn why goblins live there."
@@ -369,7 +369,7 @@ quests:
   - id: q_stone_trolls
     title: "Trolls on a Raft"
     giver: "A quarry worker"
-    location: "Stone Troll Cave, Valenholm Isle"
+    location: "Stone Troll Cave, Aethelgard"
     steps:
       - "Ask the worker about the trolls."
       - "Find flood debris in the cave mouth."
@@ -394,7 +394,7 @@ quests:
   - id: q_everywhere
     title: "Why Rats Are Everywhere"
     giver: "Innkeeper Orla"
-    location: "The Fiery Flagon, Valenholm"
+    location: "The Drowned Dragon, Valenholm"
     steps:
       - "Ask Orla about the rats."
       - "Watch the harbour after a flood."
@@ -553,7 +553,7 @@ quests:
     location: "Cathedral of Valenholm"
     steps:
       - "Ask the priest about the gods."
-      - "Visit the Race Museum."
+      - "Visit the Gallery of Kin."
       - "Learn about the major and small gods."
     lore_topics_unlocked: [gods]
     hints:

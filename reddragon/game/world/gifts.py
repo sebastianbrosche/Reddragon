@@ -208,7 +208,7 @@ def ensure_world():
     square, bank = room("i_15_26"), room("landmark_bk")
     specs = [
         ("tree", square, "typeclasses.objects.Object", "A Christmas tree", ["tree", "christmas tree"],
-         "A tall fir stands in Central Square, hung with wooden stars and strips of linen. Its lower branches have been tied back so that adventurers can reach the presents beneath them."),
+         "A tall fir stands in Tidebell Square, hung with wooden stars and strips of linen. Its lower branches have been tied back so that adventurers can reach the presents beneath them."),
         ("santa", square, "typeclasses.cityfolk.CityNPC", "Santa", ["santa", "saint nicholas"],
          "A broad, white bearded man in a red coat rests beside the Christmas tree. On Christmas Day, ask him for a present with: ask santa for a present."),
         ("postmaster", bank or square, "typeclasses.cityfolk.CityNPC", "The Postmaster", ["postmaster", "post office", "mailbox"],
@@ -555,9 +555,9 @@ def day_name(md):
 
 def location_hint(event):
     if event == "christmas":
-        return "Santa and his Christmas tree are in Central Square, in Valenholm."
+        return "Santa and his Christmas tree are in Tidebell Square, in Valenholm."
     post = find("postmaster")
-    place = post.location.key if post is not None and post.location is not None else "Illium City Bank"
+    place = post.location.key if post is not None and post.location is not None else "Valenholm City Bank"
     return "The Postmaster is in %s, in Valenholm." % place
 
 
@@ -626,7 +626,7 @@ def login_notice(char):
     if not count:
         return ""
     post = find("postmaster")
-    place = post.location.key if post is not None and post.location is not None else "Illium City Bank"
+    place = post.location.key if post is not None and post.location is not None else "Valenholm City Bank"
     if count == 1:
         return "A birthday present is waiting for you at the Postmaster in %s." % place
     return "%d presents are waiting for you at the Postmaster in %s." % (count, place)

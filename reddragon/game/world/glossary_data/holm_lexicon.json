@@ -41,23 +41,14 @@
   "valenholm": {
     "word": "Valenholm",
     "pos": "proper noun",
-    "meaning": "The capital city, with Guild Masters in Central Square and ferries that sail to the islands.",
+    "meaning": "The harbour capital on Aethelgard, with Guild Masters in Tidebell Square, shops, a cathedral, an underground dungeon, and ferries to the other islands.",
     "example": "We met our friends in Valenholm before taking the ferry.",
     "aliases": []
-  },
-  "illium": {
-    "word": "Illium",
-    "pos": "proper noun",
-    "meaning": "A harbour city with many shops, a cathedral, and an underground dungeon.",
-    "example": "You buy a better sword at the weaponsmith in Illium.",
-    "aliases": [
-      "illium city"
-    ]
   },
   "undercroft": {
     "word": "Undercroft",
     "pos": "proper noun",
-    "meaning": "A small dungeon for new players beneath Central Square, under an iron grate. The city prefers not to discuss it.",
+    "meaning": "A small dungeon for new players beneath Tidebell Square, under an iron grate. The city prefers not to discuss it.",
     "example": "Go down through the grate to enter the Undercroft.",
     "aliases": [
       "sunken cisterns"

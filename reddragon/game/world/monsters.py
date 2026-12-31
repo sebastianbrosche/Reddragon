@@ -1,5 +1,5 @@
 """
-Illium City town monsters: spawning, neighborhood respawns, scaling and reset.
+Valenholm town monsters: spawning, neighborhood respawns, scaling and reset.
 
 Each entry in data/illium_monsters.json is one spawn slot. A slot remembers
 its kill_count (0 means the first, Level 1 incarnation). When a monster dies
@@ -30,7 +30,10 @@ from evennia.scripts.scripts import DefaultScript
 from evennia.utils.create import create_object, create_script
 from evennia.utils.search import search_object_by_tag, search_script
 
-DATA_PATH = os.environ.get("REDDRAGON_MONSTERS_JSON", "/workspace/reddragon/data/illium_monsters.json")
+DATA_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data", "illium_monsters.json"))
+if not os.path.exists(DATA_PATH):
+    DATA_PATH = "/workspace/reddragon/data/illium_monsters.json"
+DATA_PATH = os.environ.get("REDDRAGON_MONSTERS_JSON", DATA_PATH)
 
 RESPAWN_DELAY = 0.5         # instant escalating respawn, seconds
 MIN_STEPS = 5
@@ -68,12 +71,12 @@ def power_for_kills(kill_count):
     return ESCALATION_STEP ** max(0, int(kill_count or 0))
 
 
-# Cloud Road stays stocked with fresh Level 1 starter mobs while evolved
+# Longship Row stays stocked with fresh Level 1 starter mobs while evolved
 # Darwinism rebirths move onto immediately adjacent Valenholm city streets.
 CLOUD_ROAD_ID = "S_12_31"
 ADJACENT_EVOLVED_ROOMS = ("I_12_30", "I_12_36", "S_11_30", "I_13_30", "S_12_27", "S_11_36", "S_13_36")
 STARTER_MAX_RESIST = 0.15
-STARTER_HOME_PREFIXES = ("S_12_",)  # Cloud Road rooms
+STARTER_HOME_PREFIXES = ("S_12_",)  # Longship Row rooms
 WANDER_MIN_SECONDS = 120.0
 WANDER_MAX_SECONDS = 240.0
 
@@ -379,7 +382,7 @@ def choose_respawn_room(home_room):
 
 
 def choose_adjacent_evolved_room(home_room):
-    """Pick a Valenholm street room 1 to 2 steps from Cloud Road for evolved rebirths."""
+    """Pick a Valenholm street room 1 to 2 steps from Longship Row for evolved rebirths."""
     rooms = _illium_rooms()
     valid = []
     for rid in ADJACENT_EVOLVED_ROOMS:
@@ -394,10 +397,10 @@ def choose_adjacent_evolved_room(home_room):
 
 
 def cloud_road_generation(monster_id):
-    """Darwinism rebirth count for the Cloud Road line of a species.
+    """Darwinism rebirth count for the Longship Row line of a species.
 
-    It follows the species slot kill_count (the original Cloud Road mob that
-    died and moved off as an evolved rebirth) and the Cloud Road line's own
+    It follows the species slot kill_count (the original Longship Row mob that
+    died and moved off as an evolved rebirth) and the Longship Row line's own
     deaths, whichever is higher. Level = 1 + generation.
     """
     scr, slots = get_slots()
@@ -406,7 +409,7 @@ def cloud_road_generation(monster_id):
 
 
 def advance_cloud_road_generation(monster_id):
-    """Record one Cloud Road death for a species and return the new generation."""
+    """Record one Longship Row death for a species and return the new generation."""
     scr, slots = get_slots()
     slot_id = "slot_" + str(monster_id)
     slot = slots.get(slot_id)
@@ -430,7 +433,7 @@ def respawn_arrival_line(mon):
 
 
 def _apply_cloud_road_generation(mon, spec, gen):
-    """Bring a living Cloud Road starter up to its species generation."""
+    """Bring a living Longship Row starter up to its species generation."""
     if mon.db.companion_growth:
         return mon
     stats = scaled_stats(spec, gen)
@@ -450,7 +453,7 @@ def _apply_cloud_road_generation(mon, spec, gen):
 
 
 def spawn_fresh_cloud_road_starter(spec, location=None):
-    """Keep Cloud Road stocked with a starter mob of this species at its current Darwinism generation."""
+    """Keep Longship Row stocked with a starter mob of this species at its current Darwinism generation."""
     if not spec or spec.get("home") != CLOUD_ROAD_ID:
         return None
     rooms = _illium_rooms()
@@ -462,7 +465,7 @@ def spawn_fresh_cloud_road_starter(spec, location=None):
         if monster_respawn.pending("fresh:" + str(spec["id"])):
             return None
     gen = cloud_road_generation(spec["id"])
-    # Check worldwide if a fresh Cloud Road starter of this species is already alive.
+    # Check worldwide if a fresh Longship Row starter of this species is already alive.
     fresh_slot_id = "fresh_" + spec["id"]
     for obj in living_monsters():
         if obj.db.monster_id == spec["id"] and (
@@ -471,7 +474,7 @@ def spawn_fresh_cloud_road_starter(spec, location=None):
         ):
             _apply_cloud_road_generation(obj, spec, gen)
             return obj
-    # Also check if any Level 1 starter of this species is already on Cloud Road.
+    # Also check if any Level 1 starter of this species is already on Longship Row.
     for obj in cloud.contents:
         if (
             getattr(obj.db, "is_monster", False)
@@ -512,7 +515,7 @@ def spawn_fresh_cloud_road_starter(spec, location=None):
 
 
 def dedupe_cloud_road_starters():
-    """Remove duplicate fresh_* and unslotted orphan Cloud Road starter monsters, keeping at most 1 per species."""
+    """Remove duplicate fresh_* and unslotted orphan Longship Row starter monsters, keeping at most 1 per species."""
     seen = set()
     removed = 0
     for mon in list(ObjectDB.objects.filter(db_typeclass_path="typeclasses.monsters.Monster")):
@@ -833,7 +836,7 @@ def _schedule_fresh_starter(monster_id, delay):
 
 
 def ensure_cloud_road_starters():
-    """Ensure every Cloud Road starter species has a living Level 1 mob on Cloud Road."""
+    """Ensure every Longship Row starter species has a living Level 1 mob on Longship Row."""
     spawned = 0
     for spec in load_roster()["monsters"]:
         if spec.get("home") != CLOUD_ROAD_ID:
@@ -1218,7 +1221,7 @@ def wander_monster(mon, now=None, force=False, rng=None):
         dest = ex.destination
         if dest is None or dest.location is not None or not is_street_room(dest):
             continue
-        if is_fresh and "cloud road" not in (dest.key or "").lower():
+        if is_fresh and "longship row" not in (dest.key or "").lower():
             continue
         if mon_mid:
             same_count = sum(
@@ -1362,7 +1365,7 @@ def maintenance_tick():
 class MonsterMaintenance(DefaultScript):
     def at_script_creation(self):
         self.key = MAINT_SCRIPT_KEY
-        self.desc = "Illium monster respawns, corpse decay and player regeneration"
+        self.desc = "Valenholm monster respawns, corpse decay and player regeneration"
         self.interval = 5
         self.persistent = True
 

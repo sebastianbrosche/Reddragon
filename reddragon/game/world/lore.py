@@ -13,7 +13,7 @@ Players meet the lore through:
                             two sentence hook on a few key rooms and NPCs
 
 The full background lives in /workspace/holm_research/lore/lore_bible.md.
-Names follow the HOLM names, with Illium City renamed Valenholm.
+Names follow the HOLM names.
 
 No em dashes or en dashes.
 """
@@ -38,8 +38,8 @@ ENTRIES = {
         "Gnosis was a school island of the First Shore, where the children of every people learned together.",
         "Nobody rules it. Its guides keep the monsters small, and there are no equipment bosses here. Gnosis wants its students to leave.",
     ]),
-    "valenholm": ("Valenholm", ["valenholm isle", "main island", "illium"], [
-        "Survivors of many peoples built a harbour city here called Illium, later renamed Valenholm. Clerks still paint over old signs.",
+    "valenholm": ("Valenholm", ["aethelgard", "valenholm isle", "main island", "illium"], [
+        "Survivors of many peoples washed ashore on Aethelgard and built Valenholm, a harbour city among the saltpines.",
         "Old Reddragon, drowned early, lies in ruins nearby. The throne changes hands after each Flood.",
     ]),
     "verdant_holm": ("Verdant Holm", ["verdant", "emerald", "emerald isle"], [
@@ -104,7 +104,7 @@ ENTRIES = {
     ]),
     "dragons": ("Dragons", ["dragon"], [
         "Dragons live in the Dark Caverns, sleeping in the warm dark and taking tribute for the Dragon Lord.",
-        "Dragons elsewhere are exiles or refugees: the crystal dragon hiding on Valenholm Isle, the chromatic brood that refused tribute, and Tiamat on the far edge.",
+        "Dragons elsewhere are exiles or refugees: the crystal dragon hiding on Aethelgard, the chromatic brood that refused tribute, and Tiamat on the far edge.",
     ]),
     "dwarves": ("Dwarves", ["dwarf"], [
         "Dwarves come from the Greymoor Isles, the mountain roots of the First Shore. They are smiths and miners who keep grudges written in stone.",
@@ -115,12 +115,12 @@ ENTRIES = {
         "They want to hold the deep against the demons, and one day return to the surface on their own terms.",
     ]),
     "goblins": ("Goblins", ["goblin"], [
-        "Goblins live in the Goblin Mounds on Valenholm Isle. They are scrap fighters and collectors of shiny rubbish.",
+        "Goblins live in the Goblin Mounds on Aethelgard. They are scrap fighters and collectors of shiny rubbish.",
         "They want to be left alone to dig, and to be respected a little. They despise kobolds and are despised by dwarves.",
     ]),
     "kobolds": ("Kobolds", ["kobold"], [
         "Kobolds come from the Kobold Cave of Gloomhollow, where they serve the dragons and hope to be spared.",
-        "Kobolds follow dragons. The Kobold Warren on Valenholm Isle serves the crystal dragon. The Emerald Kobold Village has no dragon now, and is looking for one.",
+        "Kobolds follow dragons. The Kobold Warren on Aethelgard serves the crystal dragon. The Emerald Kobold Village has no dragon now, and is looking for one.",
     ]),
     "orcs": ("Orcs", ["orc"], [
         "Orcs come from Dismal Fort on Gloomhollow. They are soldiers who are proud of scars.",
@@ -128,7 +128,7 @@ ENTRIES = {
     ]),
     "trolls": ("Trolls", ["troll"], [
         "Trolls come from the Troll Mountainside on Highmarch. They are slow, tough and fond of bridges and tolls.",
-        "The stone trolls of the Stone Troll Cave on Valenholm Isle were carried there on a raft of flood debris long ago, and stayed.",
+        "The stone trolls of the Stone Troll Cave on Aethelgard were carried there on a raft of flood debris long ago, and stayed.",
     ]),
     "vampires": ("Vampires", ["vampire"], [
         "Vampires live on Ravenmoor, around the Castle of the Night Count. They are elegant, cruel and patient.",
@@ -302,7 +302,7 @@ def help_dict():
             "  lore                 list the lore topics\n"
             "  lore <topic>         read about a race, island, guild, the Flood and more\n\n"
             "Lore is opt-in. You can also find it by looking at lore plaques and books "
-            "in the Cathedral, the Race Museum and the Cartographers' Guild, by asking "
+            "in the Cathedral, the Gallery of Kin and the Cartographers' Guild, by asking "
             "some people about a topic (ask <person> about <topic>), and by looking "
             "closely at old gear, which sometimes tells where it came from.\n\n"
             "Examples: lore flood, lore elves, lore ogres, lore necromancer."
@@ -321,7 +321,7 @@ PLACEMENTS = [
         "key": "a worn stone plaque of the Flood",
         "aliases": ["lore plaque", "flood plaque", "plaque of the flood", "stone plaque"],
         "room_tags": [("landmark_ca", "illium_id")],
-        "room_names": ["Cathedral of Valenholm", "Cathedral of Illium"],
+        "room_names": ["Cathedral of Valenholm"],
         "desc": "A worn stone plaque set beside the altar. Its letters are cut deep, as if the carver feared the water might wash them away. Type read lore plaque.",
         "topics": ["flood", "origin"],
     },
@@ -330,7 +330,7 @@ PLACEMENTS = [
         "key": "a leather-bound book of peoples",
         "aliases": ["lore book", "book of peoples", "peoples book", "book"],
         "room_tags": [("landmark_rm", "illium_id")],
-        "room_names": ["Race Museum"],
+        "room_names": ["Gallery of Kin"],
         "desc": "A heavy book chained to a reading stand. Its pages list the peoples of the holms and where each one lives. Type read lore book.",
         "topics": ["elves", "ogres", "demons", "dragons", "everywhere"],
     },
@@ -553,7 +553,7 @@ GEAR_ORIGINS = [
 ]
 
 ROOM_HOOKS = [
-    (("landmark_rm", "illium_id"), "Race Museum",
+    (("landmark_rm", "illium_id"), "Gallery of Kin",
      "The murals show each people on its own island, as the Sundering left them."),
     (("landmark_ca", "illium_id"), "Cathedral of",
      "The oldest carvings show the First Shore breaking apart under a rising sea."),

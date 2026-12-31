@@ -280,7 +280,7 @@ def effective_skill_mastery(char, skill_name, raw_val):
 
 # ------------------------------------------------------------------ city rooms
 def get_main_city_rooms(limit=GOLDEN_RAIN_ROOM_CAP):
-    """Return main city rooms (Illium / Valenholm / Gnosis streets and squares)."""
+    """Return main city rooms (Valenholm / Valenholm / Gnosis streets and squares)."""
     rooms = []
     seen_ids = set()
 

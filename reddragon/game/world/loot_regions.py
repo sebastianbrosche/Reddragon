@@ -5,7 +5,7 @@ Gnosis (the newbie region: Gnosis's Shrine, the Newbie Guild Entrance and the
 24 Gnosis hunting grounds) gives easy XP, gold, quests and combat practice,
 but no magical items ever drop from its monsters. Outside Gnosis, monsters
 start dropping magical jewelry: rings, necklaces, amulets and charms from the
-Illium Jeweler catalog.
+Valenholm Jeweler catalog.
 
 Exceptions that stay as they are: the Lucky Lever slot machine in Gnosis and
 the Gnosis quest rewards (Ahab's Ring of Underwater Action).
@@ -15,7 +15,7 @@ Region check, in order:
   2. A room with db.is_newbie_area, or a Gnosis tag (category gnosis_newbie),
      or db.area_id equal to a Gnosis area id or gnosis_shrine, is Gnosis.
   3. The hub rooms "Gnosis's Shrine" and "Newbie Guild Entrance" are Gnosis.
-Everything else (Illium, the roads, the farm, the swamp, dungeons) is outside.
+Everything else (Valenholm, the roads, the farm, the swamp, dungeons) is outside.
 """
 
 import random

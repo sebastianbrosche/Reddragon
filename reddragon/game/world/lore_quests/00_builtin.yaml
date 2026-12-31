@@ -65,7 +65,7 @@ quests:
     giver: {npc: Maren Vale, topics: [harbour guard, harbor guard, way of steel, reddragon]}
     intro: Maren Vale sets down her ladle. "The Way of Steel were the harbour guard of Reddragon, before the water took it. Go and see what the Cathedral kept of them."
     steps:
-      - {type: goto, room: "Cathedral of Illium", text: "Visit the Cathedral of Illium."}
+      - {type: goto, room: "Cathedral of Valenholm", text: "Visit the Cathedral of Valenholm."}
       - {type: talk, npc: Prelate Aldric, topic: [guard, harbour, reddragon, oath], text: "Ask Prelate Aldric about the guard.", reply: "Prelate Aldric nods slowly. \"The harbour guard survived the drowning of Reddragon. Some of them took holy oaths afterwards. They still keep a vigil.\""}
     rewards:
       xp_share: 0.15
@@ -81,7 +81,7 @@ quests:
     giver: {npc: Prelate Aldric, topics: [vigil, paladin, paladins]}
     intro: '"The vigil keepers are the Paladins," says Prelate Aldric. "Stand in the Cathedral a moment and say the old words: light returns."'
     steps:
-      - {type: say, phrase: "light returns", room: "Cathedral of Illium", text: "In the Cathedral, say light returns.", done: "Your words fade into the high stone. Somewhere, someone kept count."}
+      - {type: say, phrase: "light returns", room: "Cathedral of Valenholm", text: "In the Cathedral, say light returns.", done: "Your words fade into the high stone. Somewhere, someone kept count."}
       - {type: talk, npc: Prelate Aldric, text: "Tell Prelate Aldric the vigil is kept.", reply: "\"Kept,\" says the Prelate. \"Then hear where the oath keepers train.\""}
     rewards:
       xp_share: 0.2
@@ -135,16 +135,16 @@ quests:
       gold: 4
       lore: [ashen_fist_temple]
       hints:
-        - {id: hint_nightblade_quiet, kind: lore, text: "Some students of the Ashen Fist found fists too loud. Innkeeper Orla at the Fiery Flagon calls them the quiet ones."}
+        - {id: hint_nightblade_quiet, kind: lore, text: "Some students of the Ashen Fist found fists too loud. Innkeeper Orla at the Drowned Dragon calls them the quiet ones."}
     unlocks: [fist_quiet_students]
 
   - key: fist_quiet_students
     name: The Quiet Students
     requires: [fist_dragon_masters]
     giver: {npc: Innkeeper Orla, topics: [quiet ones, quiet, nightblade, nightblades]}
-    intro: '"They drink in the corner and never spill," says Orla. "Look at the fountain in Central Square. Someone carved a small knife under the rim."'
+    intro: '"They drink in the corner and never spill," says Orla. "Look at the fountain in Tidebell Square. Someone carved a small knife under the rim."'
     steps:
-      - {type: examine, object: fountain, text: "Look at the fountain in Central Square.", reply: "Under the rim, a small knife is carved beside a closed eye."}
+      - {type: examine, object: fountain, text: "Look at the fountain in Tidebell Square.", reply: "Under the rim, a small knife is carved beside a closed eye."}
       - {type: talk, npc: Innkeeper Orla, text: "Tell Innkeeper Orla about the carving.", reply: "\"A knife and a closed eye,\" says Orla. \"That is their mark.\""}
     rewards:
       xp_share: 0.2
@@ -174,7 +174,7 @@ quests:
     giver: {npc: Prelate Aldric, topics: [dead, ossuary, necromancer, necromancers]}
     intro: '"The keepers of the dead call their hall the Ossuary," says the Prelate. "Visit the Cathedral vault side and consider what they charge."'
     steps:
-      - {type: goto, room: "Cathedral of Illium", text: "Go to the Cathedral of Illium."}
+      - {type: goto, room: "Cathedral of Valenholm", text: "Go to the Cathedral of Valenholm."}
       - {type: say, phrase: "the dead keep accounts", text: "Say the dead keep accounts.", done: "Nobody answers. That is, in its way, an answer."}
     rewards:
       xp_share: 0.2
@@ -189,7 +189,7 @@ quests:
     giver: {npc: Innkeeper Orla, topics: [cauldron, cauldrons, witch, witches, coven]}
     intro: '"Witches come in after midnight and order nothing," says Orla. "They look at my soup pot as if it owes them money."'
     steps:
-      - {type: goto, room: "The Fiery Flagon", text: "Visit the Fiery Flagon."}
+      - {type: goto, room: "The Drowned Dragon", text: "Visit the Drowned Dragon."}
       - {type: talk, npc: Innkeeper Orla, topic: [soup, pot, witch, witches, cauldron], text: "Ask Innkeeper Orla about the soup pot.", reply: "\"They stir the air above it,\" says Orla. \"Then they leave by the back, toward the guild doors.\""}
     rewards:
       xp_share: 0.2
@@ -234,7 +234,7 @@ quests:
     giver: {npc: Prelate Aldric, topics: [wards, ward, aegisweaver, abjurer]}
     intro: '"The ward makers weave shields of faith," says the Prelate. "Say the words they use: hold the line."'
     steps:
-      - {type: say, phrase: "hold the line", room: "Cathedral of Illium", text: "In the Cathedral, say hold the line.", done: "The words settle on the stone like a held breath."}
+      - {type: say, phrase: "hold the line", room: "Cathedral of Valenholm", text: "In the Cathedral, say hold the line.", done: "The words settle on the stone like a held breath."}
     rewards:
       xp_share: 0.2
       gold: 6
@@ -324,9 +324,9 @@ quests:
     name: The Star Readers
     requires: [wayfarer_roads]
     giver: {npc: "Master Callen Mere", topics: [star readers, stars, cosmologist, cosmologists, moons]}
-    intro: '"The Cosmologists read the three moons," says Callen. "Look at the fountain in Central Square. It was raised as a monument to the waters the moons pull."'
+    intro: '"The Cosmologists read the three moons," says Callen. "Look at the fountain in Tidebell Square. It was raised as a monument to the waters the moons pull."'
     steps:
-      - {type: examine, object: fountain, text: "Look at the fountain in Central Square.", reply: "Three crescents are cut into the basin, one silver, one rust red, one dark."}
+      - {type: examine, object: fountain, text: "Look at the fountain in Tidebell Square.", reply: "Three crescents are cut into the basin, one silver, one rust red, one dark."}
     rewards:
       xp_share: 0.2
       gold: 6

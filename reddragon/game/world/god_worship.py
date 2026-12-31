@@ -25,7 +25,7 @@ DAY = 86400.0
 HOUR = 3600.0
 
 CATHEDRAL = "the Cathedral of Valenholm"
-PAVILION = "the Pavilion of Gods"
+PAVILION = "the Ninefold Hearth"
 
 # band: light, neutral or dark
 GODS = {
@@ -93,7 +93,7 @@ GODS = {
         "band": "neutral",
         "holm": "Nyxara, the Moth of Forgotten Names",
         "altar_ids": ("landmark_pv",),
-        "altar_words": ("pavilion of gods", "moth alcove"),
+        "altar_words": ("ninefold hearth", "pavilion of gods", "moth alcove"),
         "altar_name": PAVILION,
         "lore": (
             "Nyxara gathers names nobody remembers, from a cracked alcove "
@@ -113,7 +113,7 @@ GODS = {
         "band": "neutral",
         "holm": "Pippin, Patron of Cracked Cobbles and Stray Coins",
         "altar_ids": ("landmark_pv",),
-        "altar_words": ("pavilion of gods", "overturned crate"),
+        "altar_words": ("ninefold hearth", "pavilion of gods", "overturned crate"),
         "altar_name": PAVILION,
         "lore": (
             "Pippin lives on an overturned crate and the coins that fall "
@@ -134,7 +134,7 @@ GODS = {
         "holm": "Vexis, the Whispering Rust",
         "altar_ids": ("landmark_pv",),
         "altar_words": ("rusted nail", "cathedral gutter", "vexis"),
-        "altar_name": "the Pavilion of Gods, by the rusted nail",
+        "altar_name": "the Ninefold Hearth, by the rusted nail",
         "lore": (
             "Vexis clings to one rusted nail in the cathedral gutter and "
             "waits for every empire to turn to red dust. It wants ruin, "
@@ -155,7 +155,7 @@ GODS = {
         "patron": "lloth",
         "altar_ids": ("landmark_pv",),
         "altar_words": ("shadow altar", "altar of shadows", "lloth"),
-        "altar_name": "the Pavilion of Gods, at the altar of the Votary of Shadows",
+        "altar_name": "the Ninefold Hearth, at the altar of the Votary of Shadows",
         "lore": (
             "Lloth listens from somewhere with too many legs. The Votary of "
             "Shadows wants souls, gathered quietly, and servants who are "
@@ -176,7 +176,7 @@ GODS = {
         "patron": "mordulak",
         "altar_ids": ("landmark_pv",),
         "altar_words": ("mordulak", "iron altar"),
-        "altar_name": "the Pavilion of Gods, at the altar of the Votary of Iron",
+        "altar_name": "the Ninefold Hearth, at the altar of the Votary of Iron",
         "lore": (
             "Mordulak accepts blood and nothing else. The Votary of Iron "
             "wants full vessels and servants who do not ask why."
@@ -196,7 +196,7 @@ GODS = {
         "patron": "shirija",
         "altar_ids": ("landmark_pv",),
         "altar_words": ("shirija", "ash altar"),
-        "altar_name": "the Pavilion of Gods, at the altar of the Votary of Ash",
+        "altar_name": "the Ninefold Hearth, at the altar of the Votary of Ash",
         "lore": (
             "Shirija counts souls the way other gods count prayers. The "
             "Votary of Ash wants every soul shelved and labelled, and "
@@ -217,7 +217,7 @@ GODS = {
         "patron": "talakh",
         "altar_ids": ("landmark_pv",),
         "altar_words": ("talakh", "ruin altar"),
-        "altar_name": "the Pavilion of Gods, at the altar of the Votary of Ruin",
+        "altar_name": "the Ninefold Hearth, at the altar of the Votary of Ruin",
         "lore": (
             "Talakh prefers offerings that fought back. The Votary of Ruin "
             "wants blood spilled in a struggle, and despises an easy kill."

@@ -1,5 +1,5 @@
 """
-Gem + gold forging recipes for the Illium Jeweler.
+Gem + gold forging recipes for the Valenholm Jeweler.
 
 Built on Evennia's own crafting contrib (evennia.contrib.game_systems.crafting).
 Each recipe consumes one gem (a crafting material) at the Jeweler's bench (a
@@ -30,7 +30,7 @@ class _JewelerRecipeBase(CraftingRecipe):
     form = None
     gold_fee = 0
 
-    error_tool_missing_message = "Daphne needs {missing} to forge that. Visit the Illium Jeweler."
+    error_tool_missing_message = "Daphne needs {missing} to forge that. Visit the Valenholm Jeweler."
     success_message = "Daphne sets the gem, works the metal and hands you {outputs}."
 
     def pre_craft(self, **kwargs):
@@ -38,7 +38,7 @@ class _JewelerRecipeBase(CraftingRecipe):
 
         super().pre_craft(**kwargs)
         if JW.jeweler_here(self.crafter) is None:
-            err = "Only the Jeweler can forge gems. Go to Daphne in the Illium Jeweler."
+            err = "Only the Jeweler can forge gems. Go to Daphne in the Valenholm Jeweler."
             self.msg(err)
             raise CraftingValidationError(err)
         have = SE.purse(self.crafter)

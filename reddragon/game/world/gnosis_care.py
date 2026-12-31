@@ -153,11 +153,11 @@ def _advice(char):
                   for o in char.contents)
     if not worn:
         path = onboarding.path_from_here(char, ("tag", "landmark_ar", "illium_id"))
-        tips.append("You wear no armor. Buy armor at the Illium Armorer%s." % (
+        tips.append("You wear no armor. Buy armor at the Valenholm Armorer%s." % (
             (", " + path) if path else " (n, nw from the guild)"))
     if not wielded:
         path = onboarding.path_from_here(char, ("tag", "landmark_wea", "illium_id"))
-        tips.append("You wield no weapon. Buy one at the Illium Weaponsmith%s." % (
+        tips.append("You wield no weapon. Buy one at the Valenholm Weaponsmith%s." % (
             (", " + path) if path else " (n, n from the guild)"))
     if not potions:
         tips.append("You carry no healing potion. Ask me: ask gnosis for potion.")

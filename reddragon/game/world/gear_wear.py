@@ -74,7 +74,7 @@ TIER_WARNINGS = {
 
 # Smiths and armorers who repair gear, by NPC tag.
 REPAIRER_TAGS = (
-    "sys_blacksmith",       # Forgemaster Torin, Illium Blacksmith (Valenholm)
+    "sys_blacksmith",       # Forgemaster Torin, Valenholm Blacksmith (Valenholm)
     "sys_weaponsmith",      # The Weaponsmith of Valenholm
     "sys_armorer",          # The Armorer of Valenholm
     "sys_misty_armorer",    # Brannock the Dockside Armorer, Misty Islands

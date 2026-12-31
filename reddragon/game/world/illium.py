@@ -1,5 +1,5 @@
 """
-Idempotent Illium City builder and ambient city life.
+Idempotent Valenholm builder and ambient city life.
 
 Rooms, exits, landmarks, decorations and NPCs are matched by the tag
 category "illium_id", so running the sync repeatedly updates in place and
@@ -13,7 +13,9 @@ import random
 from evennia.utils.create import create_object, create_script
 from evennia.utils.search import search_object_by_tag, search_script
 
-DATA_PATH = "/workspace/reddragon/data/illium_city.json"
+DATA_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data", "illium_city.json"))
+if not os.path.exists(DATA_PATH):
+    DATA_PATH = "/workspace/reddragon/data/illium_city.json"
 TAG = "illium_id"
 
 EXIT_ALIASES = {
@@ -120,7 +122,7 @@ def sync_illium():
             _, created = _upsert_exit("exit:%s:%s" % (rid, direction), direction, here, dest)
             stats["exits_created" if created else "exits_updated"] += 1
 
-    # Link Cloud Road between Gossamer and Titan with the Adventurers' Guild.
+    # Link Longship Row between Gossamer and Titan with the Adventurers' Guild.
     link = data["guild_link"]
     street = rooms[link["street"]]
     if guild:
@@ -186,14 +188,14 @@ AMBIENT_INTERVAL = 90
 SILLY_AMBIENT_FRAGMENTS = (
     "periwinkle",
     "wisp",
-    "lorling",
+    "saltpine",
     "shift its position",
 )
 
 CITY_LIFE_CUES = [
     "|cThe distant harbor bells toll the turn of the watch across Valenholm.|n",
     "|cA brisk sea breeze carries salt air and the clink of anvil steel down the street.|n",
-    "|cCart wheels rumble toward Central Square as merchants haul fresh crates to market.|n",
+    "|cCart wheels rumble toward Tidebell Square as merchants haul fresh crates to market.|n",
     "|cLantern-lighters pass in the next avenue, trimming wicks before the dusk watch.|n",
 ]
 

@@ -1,5 +1,5 @@
 """
-Island ferry network and the Valenholm Central Square Guild Master plaza for HOLM.
+Island ferry network and the Tidebell Square Guild Master plaza for HOLM.
 
 Pure Python (zero Evennia imports). Nothing here touches the database; the
 live integration step reads these tables and calls these functions.
@@ -13,8 +13,8 @@ live integration step reads these tables and calls these functions.
    "ravenmoor:rm_wharf" or "coastlines:cl_quays").
    Travellers of level 1 to 5 ride every ferry for free.
 
-2. Central Square Guild Master Training Plaza (CENTRAL_SQUARE_GUILD_MASTERS).
-   Every Guild Master stands at Valenholm Central Square so players and bots
+2. Tidebell Square Guild Master Training Plaza (CENTRAL_SQUARE_GUILD_MASTERS).
+   Every Guild Master stands at Tidebell Square so players and bots
    can join and train without walking the city. Guild Masters announce new
    tricks when a skill crosses a threshold (Navigation 60 percent unlocks
    chalk sigil lodestone anchoring, and so on). NPC Guild Masters offer
@@ -32,7 +32,7 @@ from typing import Any, Dict, List, Optional
 
 VALENHOLM_DOCK = "valenholm_docks"
 CENTRAL_SQUARE_ROOM_KEY = "I_15_26"
-CENTRAL_SQUARE_NAME = "Valenholm Central Square"
+CENTRAL_SQUARE_NAME = "Tidebell Square"
 
 #: Levels at or below this ride every ferry for free.
 NEWBIE_FREE_FARE_MAX_LEVEL = 5
@@ -407,7 +407,7 @@ def verify_ferry_connectivity() -> Dict[str, Any]:
 
 
 # ======================================================================
-# 3. Central Square Guild Master Training Plaza
+# 3. Tidebell Square Guild Master Training Plaza
 # ======================================================================
 
 def _master(slug, guild, holm_name, master, kind, trains, unlocks=None, services=None):
@@ -568,7 +568,7 @@ def resolve_guild_master(guild: str) -> str:
 
 
 def list_central_square_masters() -> List[Dict[str, Any]]:
-    """Every Guild Master standing at Valenholm Central Square."""
+    """Every Guild Master standing at Tidebell Square."""
     return [dict(m) for m in CENTRAL_SQUARE_GUILD_MASTERS.values()]
 
 
@@ -584,7 +584,7 @@ SKILL_CAP = 100.0
 def train_at_guild_master(player: Dict[str, Any], guild: str, skill: str,
                           points: float = 5.0) -> Dict[str, Any]:
     """
-    Train a skill with the Guild Master of a guild at Central Square.
+    Train a skill with the Guild Master of a guild at Tidebell Square.
     player holds level, copper and a skills dict (skill name to percent).
     Returns the new skill value and any unlock announcements crossed.
     """

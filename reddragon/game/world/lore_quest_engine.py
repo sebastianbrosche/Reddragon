@@ -221,9 +221,10 @@ FALLBACK_GIVERS = ["Maren Vale", "Innkeeper Orla", "Prelate Aldric"]
 
 ROOM_WORDS = [
     ("gnosis's shrine", "Gnosis's Shrine"),
-    ("cathedral", "Cathedral of Illium"),
+    ("cathedral", "Cathedral of Valenholm"),
     ("necropolis", "Necropolis"),
-    ("race museum", "Race Museum"),
+    ("gallery of kin", "Gallery of Kin"),
+    ("race museum", "Gallery of Kin"),
     ("south holm", "South Holm Dock"),
     ("north holm", "North Holm Dock"),
     ("ironcoast", "Ironcoast Iron-Spiked Pier"),
@@ -232,7 +233,7 @@ ROOM_WORDS = [
     ("harbour", "Valenholm Harbor Quays"),
     ("harbor", "Valenholm Harbor Quays"),
     ("beach", "Beach"),
-    ("bank", "Illium City Bank"),
+    ("bank", "Valenholm City Bank"),
     ("ascendancy signpost", "Ascendancy signpost"),
     ("elf forest", "Elf Forest"),
     ("elven forest", "Elf Forest"),
@@ -241,8 +242,10 @@ ROOM_WORDS = [
     ("cartographers", "Cartographers' Guild"),
     ("ether", "Ether"),
     ("seed library", "Seed Library"),
-    ("fiery flagon", "The Fiery Flagon"),
-    ("central square", "Central Square"),
+    ("drowned dragon", "The Drowned Dragon"),
+    ("fiery flagon", "The Drowned Dragon"),
+    ("tidebell square", "Tidebell Square"),
+    ("central square", "Tidebell Square"),
     ("portal room", "Portal Room"),
 ]
 
@@ -373,7 +376,7 @@ def _prose_step(sentence, giver_names):
         if "signpost" in low:
             return {"type": "examine", "object": "Ascendancy signpost", "text": s}
         if "plaque" in low:
-            return {"type": "goto", "room": "Cathedral of Illium", "text": s}
+            return {"type": "goto", "room": "Cathedral of Valenholm", "text": s}
         if room:
             return {"type": "goto", "room": room, "text": s}
         return {"type": "talk", "npc": giver, "text": s}

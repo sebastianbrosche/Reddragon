@@ -17,10 +17,16 @@ from world.formatting import divider
 
 
 def _fits(race):
-    if race["best_guilds"]:
-        return ", ".join(race["best_guilds"][:2])
-    if race["good_guilds"]:
-        return ", ".join(race["good_guilds"][:2])
+    try:
+        from world import guild_reveal
+        best = guild_reveal.base_fits(race["best_guilds"])
+        good = guild_reveal.base_fits(race["good_guilds"])
+    except Exception:
+        best, good = race["best_guilds"], race["good_guilds"]
+    if best:
+        return ", ".join(best[:2])
+    if good:
+        return ", ".join(good[:2])
     return "flexible"
 
 
@@ -176,7 +182,9 @@ class CmdRace(Command):
                         if resolved:
                             target_guild = resolved
                     if target_guild:
-                        _, msg = GM.join_guild(caller, target_guild, master=master)
+                        msg = GM.join_guild(caller, target_guild, master=master)
+                        if isinstance(msg, tuple):
+                            msg = msg[-1]
                         caller.msg(msg)
                         return
         if not name:

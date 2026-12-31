@@ -19,6 +19,15 @@ def has_underwater_breathing(obj):
 
 class Exit(DefaultExit):
     def at_traverse(self, traversing_object, target_location, **kwargs):
+        guild = getattr(self.db, "guild_reveal_for", None)
+        if guild:
+            try:
+                from world import guild_reveal
+                if not guild_reveal.portal_visible_exit(traversing_object, self):
+                    traversing_object.msg(guild_reveal.door_refusal(traversing_object, guild))
+                    return
+            except Exception:
+                pass
         if not getattr(getattr(traversing_object, "ndb", None), "_room_lock_flee_pass", False):
             try:
                 from world import room_lock

@@ -869,7 +869,14 @@ def unique_abilities(char):
     return [k for k, holder in _UNIQUE_HOLDERS.items() if holder == char.key and k in ABILITIES]
 
 
-def guilds_roster_text():
+def guilds_roster_text(char=None):
+    if char is not None:
+        try:
+            from world import guild_reveal
+            return guild_reveal.roster_text(char)
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
     lines = [
         "The Six Alpha Orders and Fifteen Guilds of HOLM",
         "=" * 72,
@@ -902,10 +909,27 @@ def guilds_roster_text():
     return "\n".join(lines)
 
 
-def guild_detail_text(guild_name):
+def guild_detail_text(guild_name, char=None):
     gname = resolve_guild(guild_name)
     if not gname:
+        if char is not None:
+            try:
+                from world import guild_reveal
+                key = guild_reveal.tree_key_for(guild_name)
+                if key and guild_reveal.can_see_tree_guild(char, key):
+                    from world import guild_trees_200 as T
+                    return T.format_guild_tree(key) if key in T.TREES_200 else None
+            except Exception:
+                pass
         return None
+    if char is not None:
+        try:
+            from world import guild_reveal
+            if not guild_reveal.can_see_guild(char, gname):
+                return None
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
     spec = GUILDS[gname]
     lines = [
         "%s (%s)" % (gname, spec["order"]),

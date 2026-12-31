@@ -35,7 +35,13 @@ class CmdGuilds(Command):
     help_category = "Character"
 
     def func(self):
-        self.caller.msg(G.guilds_roster_text())
+        self.caller.msg(G.guilds_roster_text(self.caller))
+        try:
+            from world import guild_reveal
+            for line in guild_reveal.announce_unlocks(self.caller):
+                self.caller.msg(line)
+        except Exception:
+            pass
 
 
 def _join_guild_action(caller, name):
@@ -43,8 +49,17 @@ def _join_guild_action(caller, name):
     current = P.char_class(caller)
     target = P.find_class(name)
     if target is None or target == "Adventurer":
-        caller.msg("There is no playable guild called '%s'. Type guilds to see all Alpha and Freestanding guilds." % name)
+        caller.msg("There is no guild called '%s' that takes walk-ins. Type guilds to see the guilds open to you." % name)
         return
+    try:
+        from world import guild_reveal
+        refusal = guild_reveal.join_refusal(caller, target)
+        if refusal:
+            caller.msg(refusal)
+            return
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     if G.is_freestanding(target):
         from world import freestanding_guilds as FG
         cur_fg = P.freestanding_guild(caller)
@@ -133,10 +148,10 @@ class CmdGuild(Command):
         if not name:
             current = P.char_class(caller)
             if current == "Adventurer":
-                caller.msg(G.guilds_roster_text())
+                caller.msg(G.guilds_roster_text(caller))
                 return
             name = current
-        text = G.guild_detail_text(name)
+        text = G.guild_detail_text(name, caller)
         if not text:
             caller.msg("There is no guild called '%s'. Type guilds to see all Alpha and Freestanding guilds." % name)
             return
@@ -171,7 +186,7 @@ class CmdClass(Command):
                     (", " + P.prestige_label(caller)) if P.prestige_rank(caller) else "",
                 ),
                 "Quick starter aliases: warrior (Ironbound), mage (Arcane Evoker), rogue (Nightblade), cleric (Dawnweaver).",
-                "Type guilds to view all fifteen guilds across the six Alpha Orders, or guild <name> to inspect a tree.",
+                "Type guilds to view the guilds open to you, or guild <name> to inspect a tree.",
             ]
             if current == "Adventurer":
                 lines.append("Join any guild at the Adventurers' Guild Entrance with: join <guild> (or class <guild>).")
@@ -358,7 +373,7 @@ class CmdReincarnate(Command):
         if words:
             target = P.find_class(" ".join(words))
             if target is None:
-                caller.msg("There is no guild called '%s'. Type guilds to see all fifteen orders (or adventurer)." % " ".join(words))
+                caller.msg("There is no guild called '%s'. Type guilds to see the guilds open to you." % " ".join(words))
                 return
         spent, total, tax, refund = _refund_info(caller)
         legs = P.legacies(caller)
@@ -382,7 +397,7 @@ class CmdReincarnate(Command):
                 lines.append("To reincarnate as %s %s, type: reincarnate %s confirm" % (
                     "an" if target[0] in "AEIOU" else "a", target, target.lower()))
             else:
-                lines.append("Choose your new guild with: reincarnate <guild> confirm (type guilds to see all fifteen).")
+                lines.append("Choose your new guild with: reincarnate <guild> confirm (type guilds to see the guilds open to you).")
             caller.msg("\n".join(lines))
             return
         if target is None:
@@ -390,6 +405,15 @@ class CmdReincarnate(Command):
             return
         if P.guild_required(caller, "reincarnation"):
             return
+        try:
+            from world import guild_reveal
+            refusal = guild_reveal.join_refusal(caller, target)
+            if refusal:
+                caller.msg(refusal)
+                return
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
         pool = P.total_xp(caller)
         P.set_total_xp(caller, pool + refund)
         m = {k: v for k, v in dict(caller.db.mastery).items() if k in legs}

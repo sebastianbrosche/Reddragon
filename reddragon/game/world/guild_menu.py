@@ -775,6 +775,14 @@ def list_mobile_text(char, guild, kind):
 def join_guild(char, guild, master=None):
     P = _P()
     P.ensure(char)
+    try:
+        from world import guild_reveal
+        refusal = guild_reveal.join_refusal(char, guild)
+        if refusal:
+            return refusal
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     name = _master_name(master, guild)
     if member_of(char, guild):
         return "You are already in %s (GL %d)." % (guild, guild_level_of(char, guild))
@@ -1299,13 +1307,18 @@ def ensure_portal_room():
     portal.aliases.add("guild masters")
     portal.aliases.add("portal room")
     portal.tags.add(PORTAL_TAG, category=HALL_TAG_CATEGORY)
-    names = ", ".join(k for k, g in PORTAL_EXITS)
     portal.db.desc = (
         "A round chamber of pale stone lies beneath a domed ceiling painted with the six "
-        "Alpha Orders. Arched doorways ring the walls, each carved with the name of a guild "
-        "and shimmering faintly with the colour of its banner: " + names + ". Step through "
-        "any doorway to enter that guild's hall and speak with its Guild Master "
-        "(|wtalk <guildmaster>|n). Northeast returns to the Adventurer Guild Entrance."
+        "base guilds. Arched doorways ring the walls, each carved with the name of a guild "
+        "and shimmering faintly with the colour of its banner. Some doorways are dark; "
+        "others exist, and they are not taking walk-ins. Step through an open doorway "
+        "to enter that guild's hall and speak with its Guild Master "
+        "(|wtalk <guildmaster>|n). Type |wguilds|n to see the guilds open to you. "
+        "Northeast returns to the Adventurer Guild Entrance."
+    )
+    portal.db.short_desc = (
+        "A round chamber of pale stone under a dome painted with the six base guilds. "
+        "Others exist. They are not taking walk-ins."
     )
     ge = PG.guild_entrance()
     if ge:
@@ -1346,7 +1359,15 @@ def ensure_portal_room():
             for ex in portal.exits:
                 if ex.key.lower() == "traveler" and "traveler" in ex.aliases.all():
                     ex.aliases.remove("traveler")
-        _ensure_exit(portal, exit_key, hall, aliases=[a for a in aliases if a != exit_key])
+        pex = _ensure_exit(portal, exit_key, hall, aliases=[a for a in aliases if a != exit_key])
+        try:
+            pex.db.guild_reveal_for = guild
+            for acc in ("view", "traverse"):
+                if not pex.locks.get(acc) or "guild_revealed" not in pex.locks.get(acc):
+                    pex.locks.add("%s:guild_revealed()" % acc)
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
         _ensure_exit(hall, "portal", portal, aliases=("out", "leave"))
         halls += 1
 

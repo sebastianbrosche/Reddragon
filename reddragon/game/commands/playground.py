@@ -257,7 +257,7 @@ class CmdAdvance(Command):
             caller.msg(
                 "|yYou have reached Level %d!|n You may now walk |wsouthwest|n from the "
                 "Adventurers' Guild Entrance into the Hall of Guild Masters, inspect all "
-                "fifteen orders with |wguilds|n, and swear your oath with |wjoin <guild>|n."
+                "six base guilds with |wguilds|n, and swear your oath with |wjoin <guild>|n."
                 % PG.GUILD_LEVEL_GATE
             )
         elif int(caller.db.xp) >= combat.xp_to_next(new_level):
@@ -341,6 +341,12 @@ class CmdAdvance(Command):
             GM.mark_learned(caller, cur_guild, fresh)
 
         caller.msg(GM.format_advance_guild(cur_guild, next_gl, need, int(caller.db.xp), unlocked=fresh))
+        try:
+            from world import guild_reveal
+            for line in guild_reveal.announce_unlocks(caller):
+                caller.msg(line)
+        except Exception:
+            pass
 
 
 class CmdJoinGuild(Command):
@@ -412,7 +418,7 @@ class CmdJoinGuild(Command):
                     (", " + P.prestige_label(caller)) if P.prestige_rank(caller) else "",
                 ),
                 "Quick starter aliases: warrior (Ironbound), mage (Arcane Evoker), rogue (Nightblade), cleric (Dawnweaver).",
-                "Type |wguilds|n to view all fifteen guilds across the six Alpha Orders, or |wguild <name>|n to inspect a tree.",
+                "Type |wguilds|n to view the guilds open to you, or |wguild <name>|n to inspect a tree.",
             ]
             if current == "Adventurer":
                 if level < PG.GUILD_LEVEL_GATE:
@@ -446,8 +452,18 @@ class CmdJoinGuild(Command):
             logger.log_trace()
 
         target = P.find_class(name)
+        if target is not None and target != "Adventurer":
+            try:
+                from world import guild_reveal
+                refusal = guild_reveal.join_refusal(caller, target)
+                if refusal:
+                    caller.msg(refusal)
+                    return
+            except Exception:
+                from evennia.utils import logger
+                logger.log_trace()
         if target is None or target == "Adventurer":
-            caller.msg("There is no playable guild called '%s'. Type |wguilds|n to see all fifteen orders." % name)
+            caller.msg("There is no guild called '%s' that takes walk-ins. Type |wguilds|n to see the guilds open to you." % name)
             return
         if current == target:
             caller.msg(

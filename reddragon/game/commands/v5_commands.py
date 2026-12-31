@@ -1743,6 +1743,12 @@ class CmdGuildTree(Command):
     def func(self):
         query = self.args.strip().lower()
         if not query:
+            try:
+                from world import guilds as _G
+                self.caller.msg(_G.guilds_roster_text(self.caller))
+                return
+            except Exception:
+                pass
             self.caller.msg(
                 f"The realm recognizes {len(WILDCHILD_GUILDS)} guild paths, {len(WILDCHILD_SKILLS)} skills, "
                 f"{len(WILDCHILD_SPELLS)} spells, {len(MASTERY_LINKS)} masteries, and {len(CROSS_SKILL_SYNERGIES)} synergies. "
@@ -1750,8 +1756,19 @@ class CmdGuildTree(Command):
             )
             return
         g = WILDCHILD_GUILDS.get(query)
+        if g:
+            try:
+                from world import guild_reveal
+                if not guild_reveal.can_see_guild(self.caller, query):
+                    g = None
+            except Exception:
+                pass
         if not g:
-            matches = [k for k in WILDCHILD_GUILDS if query in k][:8]
+            try:
+                from world import guild_reveal
+                matches = [k for k in WILDCHILD_GUILDS if query in k and guild_reveal.can_see_guild(self.caller, k)][:8]
+            except Exception:
+                matches = [k for k in WILDCHILD_GUILDS if query in k][:8]
             self.caller.msg(f"No guild called '{query}'. Closest orders: {', '.join(matches) or 'none'}.")
             return
         lines = [

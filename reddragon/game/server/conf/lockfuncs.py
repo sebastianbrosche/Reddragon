@@ -28,3 +28,20 @@ lock functions from evennia.locks.lockfuncs.
 #    """
 #    print "%s tried to access %s. Access denied." % (accessing_obj, accessed_obj)
 #    return False
+
+
+def guild_revealed(accessing_obj, accessed_obj, *args, **kwargs):
+    """
+    Six base guilds reveal (Sebastian, 31 Dec 2026).
+    A Portal Room doorway is seen and walked only when the guild behind it
+    is open to the looker. Fails open on errors so nobody gets stuck.
+    """
+    try:
+        from world import guild_reveal
+
+        char = accessing_obj
+        if getattr(char, "location", None) is None and getattr(char, "puppet", None):
+            char = char.puppet
+        return bool(guild_reveal.portal_visible_exit(char, accessed_obj))
+    except Exception:
+        return True

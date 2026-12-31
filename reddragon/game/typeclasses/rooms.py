@@ -387,6 +387,20 @@ class Room(ObjectParent, DefaultRoom):
                 gossamer_swamp.on_room_enter(moved_obj, self)
         except Exception:
             pass
+        try:
+            if self.tags.has(category="guild_hall") and getattr(moved_obj, "has_account", False):
+                from world import guild_reveal
+                for line in guild_reveal.announce_unlocks(moved_obj):
+                    moved_obj.msg(line)
+        except Exception:
+            pass
+        try:
+            if getattr(moved_obj, "has_account", False):
+                from world import guild_reveal
+                for line in guild_reveal.check_discovery(moved_obj, self):
+                    moved_obj.msg(line)
+        except Exception:
+            pass
 
 
 EXIT_DISPLAY_ORDER = [
@@ -411,10 +425,21 @@ def _join_exits(names):
     return ", ".join(names[:-1]) + " and " + names[-1]
 
 
+def _guild_door_visible(ex, looker):
+    """Six base guilds reveal: hide Portal Room doorways to guilds not yet open."""
+    if not looker or not getattr(ex.db, "guild_reveal_for", None):
+        return True
+    try:
+        from world import guild_reveal
+        return guild_reveal.portal_visible_exit(looker, ex)
+    except Exception:
+        return True
+
+
 def _visible_exit_names(room, looker):
     names = [
         ex.key for ex in room.exits
-        if not looker or ex.access(looker, "view")
+        if (not looker or ex.access(looker, "view")) and _guild_door_visible(ex, looker)
     ]
     return [n for n in illium_exit_names(room) if n in names]
 

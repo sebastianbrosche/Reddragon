@@ -566,7 +566,7 @@ def handle_playground_talk(caller, target, topic=""):
         if cur_guild == "Adventurer":
             if level < GUILD_LEVEL_GATE:
                 lines.append(
-                    '"Once you reach Level %d, walk southwest from the Adventurers\' Guild Entrance to the Hall of Guild Masters to swear your oath to one of the fifteen guilds."'
+                    '"Once you reach Level %d, walk southwest from the Adventurers\' Guild Entrance to the Hall of Guild Masters to swear your oath to one of the six base guilds."'
                     % GUILD_LEVEL_GATE
                 )
             else:

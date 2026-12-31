@@ -197,8 +197,28 @@ LOW_ATTACK_MISSES = [
 ]
 
 NO_GUILD_MISSES = [
-    ("You miss {D}. Join a guild, FFS.", "{A} swings at empty air."),
-    ("You miss {D}. Join a guild, FFS.", "{A} swings at empty air."),
+    ('You miss {D}. Join a guild, FFS.', "{A} swings at empty air."),
+    ('You miss {D}. Please join a guild already.', "{A} swings at empty air."),
+    ('You miss {D}. Six doors are open. Pick one.', "{A} swings at empty air."),
+    ('You miss {D}. The guild masters are not coming to you.', "{A} swings at empty air."),
+    ('You miss {D}. Even a guildless swing needs a plan.', "{A} swings at empty air."),
+    ('You miss {D}. Try joining a guild before trying again.', "{A} swings at empty air."),
+    ('You miss {D}. The Portal Room is southwest. Just saying.', "{A} swings at empty air."),
+    ('You miss {D}. No guild, no shame, but maybe a guild.', "{A} swings at empty air."),
+    ('You miss {D}. Ironbound would like a word.', "{A} swings at empty air."),
+    ('You miss {D}. Ashen Fist does not miss like that.', "{A} swings at empty air."),
+    ('You miss {D}. An Evoker would have blamed the air.', "{A} swings at empty air."),
+    ('You miss {D}. A Dawnweaver would call this a lesson.', "{A} swings at empty air."),
+    ('You miss {D}. A Nightblade misses on purpose. You did not.', "{A} swings at empty air."),
+    ('You miss {D}. A Shapeshifter at least has an excuse.', "{A} swings at empty air."),
+    ('You miss {D}. Six base guilds. Zero joined.', "{A} swings at empty air."),
+    ('You miss {D}. The guild rolls remain unsigned.', "{A} swings at empty air."),
+    ('You miss {D}. Others exist. They are not taking walk-ins.', "{A} swings at empty air."),
+    ('You miss {D}. Your form is freelance. It shows.', "{A} swings at empty air."),
+    ('You miss {D}. Consider an oath. Any of the six.', "{A} swings at empty air."),
+    ('You miss {D}. Guildless and aimless, a matched pair.', "{A} swings at empty air."),
+    ('You miss {D}. The guild hall door is still open.', "{A} swings at empty air."),
+    ('You miss {D}. Somewhere a guild master sighs.', "{A} swings at empty air."),
 ]
 
 MONSTER_MISSES = [

@@ -618,10 +618,16 @@ def format_qualitative_race_sheet(char, race):
     if enr and isinstance(enr.get("perk"), dict) and enr["perk"].get("name"):
         perk = enr["perk"]
         lines.extend(wrap_plain("Perk: %s (%s)" % (perk.get("name", ""), perk.get("summary", "")), width=w))
-    if race["best_guilds"]:
-        fits = ", ".join(race["best_guilds"])
-    elif race["good_guilds"]:
-        fits = ", ".join(race["good_guilds"])
+    try:
+        from world import guild_reveal
+        _best = guild_reveal.base_fits(race["best_guilds"], char)
+        _good = guild_reveal.base_fits(race["good_guilds"], char)
+    except Exception:
+        _best, _good = race["best_guilds"], race["good_guilds"]
+    if _best:
+        fits = ", ".join(_best)
+    elif _good:
+        fits = ", ".join(_good)
     else:
         fits = "any path"
     lines.extend(wrap_plain("Guild fits: %s" % fits, width=w))

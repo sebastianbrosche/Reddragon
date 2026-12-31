@@ -282,7 +282,9 @@ class CmdTrain(Command):
             goal = min(cap, cur + amount)
 
         xp_avail = int(caller.db.xp or 0)
-        gold_avail = int(caller.db.gold or 0)
+        # Gold lives in the shared purse (db.silver, plus any legacy db.gold).
+        from world import shop_economy as _SE
+        gold_avail = int(_SE.purse(caller))
         target = cur
         spent = 0
         gold_spent = 0
@@ -327,7 +329,7 @@ class CmdTrain(Command):
 
         caller.db.xp = xp_avail - spent
         if gold_spent > 0:
-            caller.db.gold = gold_avail - gold_spent
+            _SE.add_purse(caller, -gold_spent)
         m = dict(caller.db.mastery or {})
         m[key] = target
         caller.db.mastery = m
@@ -338,7 +340,7 @@ class CmdTrain(Command):
         spent_line = "Spent: %d XP (Left: %d XP)" % (spent, int(caller.db.xp))
         if gold_spent > 0:
             spent_line = "Spent: %d XP and %d gold (Left: %d XP, %d gold)" % (
-                spent, gold_spent, int(caller.db.xp), int(caller.db.gold or 0)
+                spent, gold_spent, int(caller.db.xp), int(_SE.purse(caller))
             )
         lines = [
             "|wTrained %s:|n %d%% -> %d%%" % (key, cur, target),

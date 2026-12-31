@@ -530,9 +530,39 @@ def base_value(item):
     return 4
 
 
+# Catalog stock slowly refills: one unit per item every STOCK_RESTOCK_SECONDS.
+STOCK_RESTOCK_SECONDS = 600
+
+
+def _default_qty(name):
+    spec = CATALOG.get(name, {})
+    return POTION_STOCK_QTY if spec.get("extra", {}).get("shop_potion") else DEFAULT_STOCK_QTY
+
+
 def _qty_map(merchant):
+    """Current catalog stock, after gradual restock toward the default quantity."""
     q = merchant.db.shop_qty
-    return dict(q) if q else {}
+    qty = dict(q) if q else {}
+    if not qty:
+        return qty
+    now = time.time()
+    last = merchant.db.shop_qty_restock_at
+    if last is None:
+        merchant.db.shop_qty_restock_at = now
+        return qty
+    steps = int((now - float(last)) // STOCK_RESTOCK_SECONDS)
+    if steps <= 0:
+        return qty
+    changed = False
+    for name, have in list(qty.items()):
+        target = _default_qty(name)
+        have = int(have)
+        if have < target:
+            qty[name] = min(target, have + steps)
+            changed = True
+    merchant.db.shop_qty = qty
+    merchant.db.shop_qty_restock_at = float(last) + steps * STOCK_RESTOCK_SECONDS
+    return qty
 
 
 def stock_rows(merchant, buyer=None):
@@ -558,9 +588,10 @@ def stock_rows(merchant, buyer=None):
         seen.add(name)
         base = max(1, int(round(int(price) * mood_mult)))
         spec = CATALOG.get(name, {})
-        default_qty = POTION_STOCK_QTY if spec.get("extra", {}).get("shop_potion") else DEFAULT_STOCK_QTY
+        default_qty = _default_qty(name)
         rows.append({
             "name": name, "label": sysmod.GOODS[name]["key"], "base": base,
+            "list_base": max(1, int(price)),
             "qty": int(qty.get(name, default_qty)),
             "magic": bool(spec.get("magic")),
             "buyback": False,
@@ -576,6 +607,7 @@ def stock_rows(merchant, buyer=None):
                 rows.append({"name": name, "label": sysmod.GOODS[name]["key"],
                              "base": max(1, int(round(int(price) * mood_mult))),
                              "qty": int(qty.get(name, DEFAULT_STOCK_QTY)),
+                             "list_base": max(1, int(price)),
                              "magic": is_magic_item(name), "buyback": False, "secret": True})
         except Exception:
             pass
@@ -585,11 +617,36 @@ def stock_rows(merchant, buyer=None):
         rows.append({
             "name": bb["key"], "label": bb["key"], "base": int(bb["base"]),
             "qty": int(bb["qty"]), "magic": bool(bb.get("magic")),
-            "buyback": True, "bb_index": idx,
+            "buyback": True, "bb_index": idx, "paid": int(bb.get("paid", 0) or 0),
         })
     for row in rows:
         row["price"] = buy_price(buyer, row["base"]) if buyer is not None else row["base"]
+        row["price"] = max(int(row["price"]), no_arbitrage_floor(row))
     return rows
+
+
+def max_shop_payout(base):
+    """Most gold any shop can pay for an item with this base value (best Charisma, Reputation, Haggle)."""
+    base = int(base)
+    if base <= 0:
+        return 1
+    paid = int(round(base * SELL_RATIO * (1.0 + MAX_SELL_BONUS)))
+    ceiling = max(1, int(base * (1.0 - MAX_BUY_DISCOUNT)) - 1)
+    return max(1, min(paid, ceiling))
+
+
+def no_arbitrage_floor(row):
+    """Lowest buy price that cannot be turned into profit by selling the item back.
+
+    During Absolute Chaos, shop prices can fall to 55% of base, and a buyer with
+    the best Charisma, Reputation and Haggle then paid less than a shop pays
+    for the same item. Loyalty discounts (80%) stay untouched.
+    """
+    if row.get("buyback"):
+        # Never let a sold item be bought back for less than the shop paid for it.
+        return int(row.get("paid", 0) or 0) + 1
+    base = int(row.get("list_base", row.get("base", 1)) or 1)
+    return max_shop_payout(base) + 1
 
 
 def _fit_name(name, width):
@@ -668,6 +725,7 @@ def snapshot_item(item):
         "magic": is_magic_item(item),
         "qty": 1,
         "updated_at": time.time(),
+        "paid": int(getattr(item, "_holm_paid_gold", 0) or 0),
     }
 
 
@@ -677,6 +735,7 @@ def add_buyback(merchant, item):
     for entry in stock:
         if entry["key"] == snap["key"] and int(entry["base"]) == int(snap["base"]):
             entry["qty"] = int(entry.get("qty", 0)) + 1
+            entry["paid"] = max(int(entry.get("paid", 0) or 0), int(snap.get("paid", 0) or 0))
             entry["updated_at"] = snap["updated_at"]
             entry["category"] = entry.get("category") or snap["category"]
             merchant.db.buyback_stock = stock
@@ -717,6 +776,8 @@ def spawn_row(merchant, row, location):
     qty = _qty_map(merchant)
     qty[row["name"]] = max(0, int(row["qty"]) - 1)
     merchant.db.shop_qty = qty
+    if merchant.db.shop_qty_restock_at is None:
+        merchant.db.shop_qty_restock_at = time.time()
     return obj
 
 

@@ -365,7 +365,9 @@ def step_coins(pct):
 
 
 def purse_bronze(char):
-    return int(char.db.silver or 0) * 100 + int(char.db.bronze or 0)
+    # Legacy db.gold also counts, like the shared shop purse.
+    legacy = int(getattr(char.db, "gold", 0) or 0)
+    return (int(char.db.silver or 0) + legacy) * 100 + int(char.db.bronze or 0)
 
 
 def spend_bronze(char, amount):
@@ -373,6 +375,8 @@ def spend_bronze(char, amount):
     total = max(0, total)
     char.db.silver = total // 100
     char.db.bronze = total % 100
+    if int(getattr(char.db, "gold", 0) or 0):
+        char.db.gold = 0
 
 
 def coins_text(bronze):

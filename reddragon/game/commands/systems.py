@@ -392,6 +392,10 @@ def _sell_one(caller, merchant, item, return_offer=False):
     base_buyback = SE.sell_price(caller, SE.base_value(item))
     offer = SE.appraise_sell_offer(merchant, item, char=caller, base_buyback=base_buyback)
     price = offer["price"]
+    try:
+        item._holm_paid_gold = int(price)
+    except Exception:
+        pass
     SE.add_buyback(merchant, item)
     item.delete()
     SE.add_purse(caller, price)

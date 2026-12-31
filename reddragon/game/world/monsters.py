@@ -1016,6 +1016,24 @@ def drop_corpse(monster):
         corpse.db.silver = 0
         corpse.db.gold = 0
         corpse.db.looted = False
+    # Area mobs carry a designed gold range (gold_min/gold_max), for example the
+    # Elf Forest gold farm. Pay that range on the corpse. Gossamer Fen pays its
+    # own gold on death, so it is skipped here to avoid paying twice.
+    try:
+        if monster.db.gold_min is not None and not getattr(monster.db, "swamp_mob_id", None):
+            g_lo = max(0, int(monster.db.gold_min or 0))
+            g_hi = max(g_lo, int(monster.db.gold_max or g_lo))
+            coin_m = 1.0
+            try:
+                from world import dm_persona
+                coin_m = dm_persona.coin_mult()
+            except Exception:
+                pass
+            designed = int(round(random.randint(g_lo, g_hi) * max(0.0, float(coin_m))))
+            corpse.db.gold = max(int(corpse.db.gold or 0), designed)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     corpse.db.decay_at = time.time() + CORPSE_DECAY_SECONDS
     corpse.locks.add("get:false()")
     try:

@@ -238,11 +238,11 @@ def _ensure_player_dict(caller) -> dict:
     level = int(getattr(caller.db, "level", None) or 1)
     silver = int(getattr(caller.db, "silver", None) or 0)
     bronze = int(getattr(caller.db, "bronze", None) or 0)
-    v5_copper = getattr(caller.db, "v5_copper", None)
-    if v5_copper is not None:
-        copper = max(0, int(v5_copper))
-    else:
-        copper = max(0, silver * 100 + bronze)
+    # The real purse is db.silver/db.bronze (plus legacy db.gold). A cached
+    # db.v5_copper went stale after shop trades and could refund spent gold or
+    # wipe earned gold when a guild service synced it back.
+    legacy_gold = int(getattr(caller.db, "gold", None) or 0)
+    copper = max(0, (silver + legacy_gold) * 100 + bronze)
 
     race = str(getattr(caller.db, "race", None) or "human").lower()
     hp = int(getattr(caller.db, "hp", None) or 100)
@@ -285,6 +285,9 @@ def _sync_player_dict(caller, state: dict) -> None:
             caller.db.v5_copper = c
         caller.db.silver = c // 100
         caller.db.bronze = c % 100
+        # Legacy gold was merged into this total, so clear it to avoid counting it twice.
+        if int(getattr(caller.db, "gold", None) or 0):
+            caller.db.gold = 0
 
     for attr in ("hp", "max_hp", "sp", "max_sp", "ep", "max_ep"):
         if attr in state:

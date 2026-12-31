@@ -718,6 +718,10 @@ class CmdLoot(Command):
         if gold > 0:
             from world import shop_economy
             shop_economy.add_purse(caller, gold)
+        # Clear the coins so a corpse that still holds items cannot pay twice.
+        obj.db.gold = 0
+        obj.db.silver = 0
+        obj.db.bronze = 0
         obj.db.looted = True
         return gold, silver, bronze
 

@@ -906,6 +906,13 @@ def spell_cost(char, key, base):
     except Exception:
         pass
     try:
+        from world import caster_niches
+
+        if caster_niches._is_offensive_spell(key):
+            cost = max(1, int(round(cost * caster_niches.midgame_caster_sp(char)[0])))
+    except Exception:
+        pass
+    try:
         from world import reboot_meta
 
         cost = max(1, int(round(cost * reboot_meta.spell_cost_mult())))

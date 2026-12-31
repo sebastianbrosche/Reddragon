@@ -467,6 +467,29 @@ def is_base_support_guild(char):
     return guild in SUPPORT_OFFENSE_GUILDS
 
 
+def hybrid_midgame_mult(char):
+    """Lift mid-game hybrid offensive spells toward fighter time-to-kill."""
+    from world import guild_spike
+
+    guild = guild_spike.main_guild_of(char)
+    level = max(1, int(getattr(char.db, "level", 1) or 1))
+    if guild == "Shapeshifter":
+        # Ramp from level 11 to level 15, where caustic cyclone carries the fight.
+        # After wyvern rend unlocks the guild needs less help, so taper by level 20.
+        if level <= 10:
+            return 1.0
+        if level <= 15:
+            return 1.0 + 0.42 * (level - 10) / 5.0
+        if level < 20:
+            return 1.42 - 0.17 * (level - 15) / 5.0
+        return 1.25
+    if guild in ("Paladin", "Gilded Troupe"):
+        full = 1.45 if guild == "Paladin" else 1.80
+        frac = max(0.0, min(1.0, (level - 15) / 5.0))
+        return 1.0 + (full - 1.0) * frac
+    return 1.0
+
+
 def caster_burst_mult(level):
     """Offensive spell burst bonus. 1.0 up to level 5, full +15% from level 10."""
     lvl = max(1, int(level or 1))
@@ -521,6 +544,7 @@ def _scaled(char, amount, key):
                 pass
             if is_base_support_guild(char):
                 amount = amount * SUPPORT_OFFENSE_MULT
+            amount = amount * hybrid_midgame_mult(char)
             try:
                 from world import party_buffs as _pb
                 amount = amount * _pb.blades_damage_mult(char)

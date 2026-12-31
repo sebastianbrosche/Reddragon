@@ -734,7 +734,11 @@ def sp_regen_amount(char):
         gear_sp = int(gear_sets_bis.equipped_sp_regen_bonus(char) or 0)
     except Exception:
         gear_sp = 0
-    return max(1, int(round(base * sp_regen_multiplier(char))) + gear_sp)
+    from world import caster_niches
+
+    base_amount = base * sp_regen_multiplier(char)
+    regen_mult = caster_niches.midgame_caster_sp(char)[1]
+    return max(1, int(round(base_amount * regen_mult)) + gear_sp)
 
 
 def regen_line(hp_gain, sp_gain, hp, max_hp, sp, max_sp, campfire_warmth=False):

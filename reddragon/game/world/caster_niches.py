@@ -632,3 +632,49 @@ def target_damage_mult(char, target, spell_key=None):
     if not matched:
         return 1.0, ()
     return float(niche.get("favored_mult", 1.0)), matched
+
+
+# Mid-game SP tuning (31 Dec 2026). Dedicated casters keep their spell damage,
+# but spend longer recovering SP between fights. Values are reached at level 20
+# and phased in from level 11. Entry: (offensive SP cost multiplier, base regen multiplier).
+MIDGAME_CASTER_SP = {
+    "Arcane Evoker": (1.45, 0.132),
+    "Stormbinder": (1.60, 0.120),
+    "Grovekeeper": (1.38, 0.155),
+    "Cosmologist": (1.50, 0.120),
+    "Ossuary": (1.40, 0.134),
+    "Inquisitor of Dusk": (1.35, 0.178),
+    "Coven of Mind": (1.55, 0.120),
+    "Sorcerer": (1.45, 0.132),
+}
+
+# Full top-slot WIS/INT gear (260 and 235 SP per tick) removes the mid-game
+# penalty, preserving endgame chain casting. Partial gear removes part of it.
+CASTER_SP_GEAR_FULL = 235
+
+
+def midgame_caster_sp(char):
+    """Return (cost multiplier, base out-of-combat regen multiplier)."""
+    if char is None or not hasattr(char, "db"):
+        return 1.0, 1.0
+    try:
+        from world import guild_spike, extreme_classes, gear_sets_bis
+
+        guild = guild_spike.main_guild_of(char)
+        if guild not in MIDGAME_CASTER_SP:
+            sub = str(getattr(char.db, "sub_guild", "") or "").lower().replace(" ", "_")
+            if sub == "sorcerer":
+                guild = "Sorcerer"
+            else:
+                return 1.0, 1.0
+        level = int(char.db.level or 1)
+        if level <= 10:
+            return 1.0, 1.0
+        progress = min(1.0, (level - 10) / 10.0)
+        if not extreme_classes.gear_bonuses_blocked(char):
+            gear = int(gear_sets_bis.equipped_sp_regen_bonus(char) or 0)
+            progress *= max(0.0, 1.0 - gear / float(CASTER_SP_GEAR_FULL))
+        cost, regen = MIDGAME_CASTER_SP[guild]
+        return 1.0 + (cost - 1.0) * progress, 1.0 + (regen - 1.0) * progress
+    except Exception:
+        return 1.0, 1.0

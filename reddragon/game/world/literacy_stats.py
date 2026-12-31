@@ -477,6 +477,7 @@ def install():
         return at_post_unpuppet
 
     _wrap(Character, "execute_cmd", mk_exec)
+    _schedule_reinstall()
     _wrap(Character, "at_post_unpuppet", mk_unpuppet)
 
     try:
@@ -502,6 +503,34 @@ def install():
         pass
 
     _install_appearance()
+
+
+_REINSTALL_DELAYS = (2, 15, 60)
+_reinstall_count = 0
+
+
+def _schedule_reinstall():
+    """Other modules also wrap execute_cmd at cmdset creation and may replace
+    our wrapper. Re-run install a few times shortly after startup so our
+    wrapper ends up on the outside of whatever chain exists."""
+    global _reinstall_count
+    if _reinstall_count >= len(_REINSTALL_DELAYS):
+        return
+    secs = _REINSTALL_DELAYS[_reinstall_count]
+    _reinstall_count += 1
+    try:
+        from evennia.utils import delay
+
+        delay(secs, _reinstall)
+    except Exception:
+        pass
+
+
+def _reinstall():
+    try:
+        install()
+    except Exception:
+        pass
 
 
 def _install_appearance():

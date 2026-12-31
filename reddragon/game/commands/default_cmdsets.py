@@ -193,10 +193,6 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         from commands.events_cmd import events_commands
         for cmd in events_commands():
             self.add(cmd)
-        # Typing and English progress: typing, words.
-        from commands.literacy import literacy_commands
-        for cmd in literacy_commands():
-            self.add(cmd)
 
         # Offline dictionary and personal vocabulary.
         from commands.glossary import glossary_commands
@@ -214,6 +210,10 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         # alias and displaced 'quests' entirely. Re-add it last so the log works.
         from commands.quests import CmdQuests
         self.add(CmdQuests())
+        # Typing and English progress: typing, words.
+        from commands.literacy import literacy_commands
+        for cmd in literacy_commands():
+            self.add(cmd)
 
 
 class AccountCmdSet(default_cmds.AccountCmdSet):

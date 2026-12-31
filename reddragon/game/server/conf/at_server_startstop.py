@@ -39,6 +39,15 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Mastery Trainer Vael for overcap mastery (world.overcap_play).
+    try:
+        from world.overcap_play import ensure_trainer
+
+        ensure_trainer()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     try:
         from world.potion_rename import safe_migrate_all as migrate_potion_names
 

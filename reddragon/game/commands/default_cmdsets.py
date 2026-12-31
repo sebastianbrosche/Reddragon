@@ -46,6 +46,7 @@ from commands.events import event_commands
 from commands.ascendancy import ascendancy_commands
 from commands.wishes import wish_commands
 from commands.wave3_commands import wave3_commands
+from commands.overcap import overcap_commands
 from commands.v4_commands import v4_commands
 from commands.v5_commands import v5_commands
 from commands.hell_commands import hell_overhaul_commands
@@ -131,6 +132,8 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in wish_commands():
             self.add(cmd)
         for cmd in wave3_commands():
+            self.add(cmd)
+        for cmd in overcap_commands():
             self.add(cmd)
         for cmd in v4_commands():
             self.add(cmd)

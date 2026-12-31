@@ -274,6 +274,15 @@ def clear(prefix=None):
             _slot_callbacks.pop(k, None)
 
 
+def _home_respawn_slots():
+    try:
+        from world import gnosis
+
+        return gnosis.HOME_RESPAWN_SLOTS
+    except Exception:
+        return frozenset()
+
+
 def run_pending(key, token=None):
     scr, data = _load()
     rec = data.get(str(key))
@@ -289,8 +298,11 @@ def run_pending(key, token=None):
     home_room = room_by_id(rec.get("home_room"))
     kind = rec.get("kind")
     area_id = rec.get("area_id") if kind in ("newbie", "area") else None
-    room, dist = choose_room(kill_room, home_room=home_room, area_id=area_id,
-                             cockroach=bool(rec.get("cockroach")))
+    if kind == "newbie" and rec.get("slot_id") in _home_respawn_slots():
+        room, dist = (home_room or kill_room), 0
+    else:
+        room, dist = choose_room(kill_room, home_room=home_room, area_id=area_id,
+                                 cockroach=bool(rec.get("cockroach")))
     if room is None:
         # Never put the replacement back where the monster died.
         from evennia.utils import logger

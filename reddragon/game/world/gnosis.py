@@ -1275,6 +1275,13 @@ def sync_newbie_mob_stats(mon, spec):
     return changed
 
 
+# Named quest targets that must always come back to their own room, so the
+# quest giver's directions stay true. The Frost Hollow glacier cub (The Pale
+# Cub Bounty) lives in Glacier Cub Den; the usual relocated respawn left the
+# den empty and the cub waiting in some other snowfield.
+HOME_RESPAWN_SLOTS = frozenset({"newbie_frost_hollow_fh_den_glacier_cub"})
+
+
 def _spawn_newbie_mob(area_id, room_id, mob_id, room, slot_id=None):
     spec = NEWBIE_MOBS[mob_id]
     if not slot_id:
@@ -1286,7 +1293,8 @@ def _spawn_newbie_mob(area_id, room_id, mob_id, room, slot_id=None):
             existing.db.stationary = True
             existing.db.can_wander = False
             existing.db.wanders = False
-            if existing.db.relocated_respawn and existing.location.db.area_id == area_id:
+            if (existing.db.relocated_respawn and existing.location.db.area_id == area_id
+                    and slot_id not in HOME_RESPAWN_SLOTS):
                 sync_newbie_mob_stats(existing, spec)
                 return existing
             existing.db.home_room = room

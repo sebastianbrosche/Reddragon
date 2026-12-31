@@ -350,6 +350,15 @@ def armor_reduction(char):
 def player_damage_range(char):
     """Return (low, high) melee damage per swing, including graded martial scaling."""
     low, high = _base_player_damage_range(char)
+    try:
+        from world import overcap_play
+
+        _oc = overcap_play.damage_mult(char, ("attack", "unarmed strike", "unarmed_strike"))
+        if _oc > 1.0:
+            low = max(1, int(round(low * _oc)))
+            high = max(low, int(round(high * _oc)))
+    except Exception:
+        pass
     from world import monster_grading
 
     try:
@@ -2316,6 +2325,11 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
             char.msg("%s%s clatters onto the floor." % (drop.key[0].upper(), drop.key[1:]))
     else:
         killing_dmg_type = getattr(target.db, "last_damage_type", None) or weapon_damage_type(char)
+        try:
+            from world import overcap_play
+            overcap_play.note_kill(char, target)
+        except Exception:
+            pass
         try:
             from world import newbie_quests
             newbie_quests.on_mob_killed(char, target)

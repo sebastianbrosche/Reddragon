@@ -257,6 +257,9 @@ class CmdTrain(Command):
             return
         cur = P.mastery(caller, key)
         cap = int(P.racial_mastery_cap(caller, key))
+        from world import overcap_play as _OC
+        cur = max(cur, _OC.raw_mastery(caller, key))
+        cap = max(cap, _OC.skill_cap(caller, key))
         if (
             (P.is_combat_skill(key) or P.is_use_trained(caller, key))
             and cur >= P.COMBAT_PASSIVE_CAP
@@ -286,7 +289,10 @@ class CmdTrain(Command):
         stopped_by_gold = False
         while target < goal:
             nxt = min(goal, target + P.TRAIN_STEP)
-            c = P.cost_between(target, nxt, ability=key, char=caller)
+            if nxt > 100:
+                c = _OC.xp_cost_step(caller, key, target, nxt)
+            else:
+                c = P.cost_between(target, nxt, ability=key, char=caller)
             g = P.training_gold_cost(target, nxt, ability=key, char=caller)
             if spent + c > xp_avail:
                 break
@@ -299,7 +305,10 @@ class CmdTrain(Command):
 
         if target == cur:
             nxt = min(goal, cur + P.TRAIN_STEP)
-            need = P.cost_between(cur, nxt, ability=key, char=caller)
+            if nxt > 100:
+                need = _OC.xp_cost_step(caller, key, cur, nxt)
+            else:
+                need = P.cost_between(cur, nxt, ability=key, char=caller)
             need_gold = P.training_gold_cost(cur, nxt, ability=key, char=caller)
             verb = "study" if (getattr(self, "cmdstring", "") or "").strip().lower() == "study" else "train"
             if stopped_by_gold or (xp_avail >= need and gold_avail < need_gold):

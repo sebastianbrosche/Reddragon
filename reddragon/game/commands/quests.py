@@ -119,6 +119,15 @@ class CmdTalk(Command):
                 from evennia.utils import logger
 
                 logger.log_trace()
+            try:
+                from world import overcap_play
+
+                if overcap_play.try_talk(caller, target, topic):
+                    return
+            except Exception:
+                from evennia.utils import logger
+
+                logger.log_trace()
         if target is not None:
             try:
                 from world import gnosis as _gnosis_mod

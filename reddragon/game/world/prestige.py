@@ -409,7 +409,11 @@ def mastery(char, key):
     else:
         try:
             limit = G.QUICK_CHANT_MAX if key == "quick chant" else 100
-            raw = max(0, min(limit, int(char.db.mastery.get(key, 0))))
+            stored = int(char.db.mastery.get(key, 0) or 0)
+            if key != "quick chant" and stored > limit:
+                # Overcap mastery trained past 100% (world.overcap_play).
+                limit = stored
+            raw = max(0, min(limit, stored))
         except Exception:
             raw = 0
     try:

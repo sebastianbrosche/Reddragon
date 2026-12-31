@@ -527,6 +527,12 @@ def _scaled(char, amount, key):
         from world import guild_spike
 
         amount = amount * guild_spike.caster_mult(char)
+        try:
+            from world import overcap_play
+
+            amount = amount * overcap_play.damage_mult(char, (key,))
+        except Exception:
+            pass
         spec = SPELLS.get(key) or {}
         skind = spec.get("kind")
         if skind in ("attack", "drain", "aoe"):

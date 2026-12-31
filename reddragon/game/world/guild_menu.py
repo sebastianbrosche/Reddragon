@@ -643,6 +643,11 @@ def information_text(char, guild):
                 body.append(piece)
     gl = guild_level_of(char, guild)
     from world.guild_lineup import guild_race_lines
+    from world import openings as _openings
+    _teaser = _openings.master_teaser(char, guild)
+    if _teaser:
+        body.append(None)
+        body.extend(textwrap.wrap(_teaser, 66))
     body.append(None)
     body.extend(guild_race_lines(guild))
     body.append(None)

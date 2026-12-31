@@ -105,6 +105,44 @@ class TestOpenings(EvenniaTest):
         self.assertTrue(openings.learned(self.p))
         self.assertIsNotNone(openings.profile(self.p))
 
+    def test_every_branch_unlocks_at_seven(self):
+        for guild in openings.UNLOCK:
+            with self.subTest(guild=guild):
+                self.p.db.mastery = {}
+                self.p.db.guild_menu_learned = {}
+                table = dict(guild_menu.guild_abilities(guild))
+                self.assertEqual(table["openings"], 7)
+                for level in (1, 2, 3, 5, 6):
+                    self._guild(guild, level)
+                    self.p.db.xp = 10 ** 12
+                    guild_menu.get_new(self.p, guild, "skill")
+                    self.assertFalse(openings.learned(self.p), (guild, level))
+                    self.assertIsNone(openings.profile(self.p))
+                    tip = openings.master_teaser(self.p, guild)
+                    self.assertIn("Guild Level 7", tip)
+                    self.assertIn("%d more" % (7 - level), tip)
+                    self.assertIn(tip.split(". ")[0], " ".join(
+                        line.strip(" |") for line in guild_menu.information_text(self.p, guild).splitlines()))
+                self._guild(guild, 6)
+                self.p.db.xp = 10 ** 12
+                guild_menu.advance_guild(self.p, guild)
+                self.assertTrue(openings.learned(self.p), guild)
+                self.assertIsNotNone(openings.profile(self.p), guild)
+                self.assertEqual(openings.master_teaser(self.p, guild), "")
+
+    def test_abjurer_path_unlocks_at_seven(self):
+        from world import dawnweaver
+        self._guild("Dawnweaver", 20)
+        self.p.db.xp = 10 ** 15
+        self.p.db.sub_guild_levels = {"irrifletta": 2}
+        for expected in range(3, 7):
+            dawnweaver.advance_branch(self.p, "irrifletta")
+            self.assertEqual(int(self.p.db.sub_guild_levels["irrifletta"]), expected)
+            self.assertFalse(openings.learned(self.p))
+        dawnweaver.advance_branch(self.p, "irrifletta")
+        self.assertTrue(openings.learned(self.p))
+        self.assertEqual(openings.profile(self.p)["strength"], "small")
+
     def test_existing_character_can_claim(self):
         self._guild("Arcane Evoker", 12)
         self.assertIsNone(openings.profile(self.p))
@@ -125,7 +163,7 @@ class TestOpenings(EvenniaTest):
             self.assertEqual(prof["strength"] if prof else None, strength, guild)
         self._guild("Dawnweaver", 20)
         self.assertNotIn("openings", dict(guild_menu.guild_abilities("Dawnweaver")))
-        self.p.db.sub_guild_levels = {"irrifletta": 3}
+        self.p.db.sub_guild_levels = {"irrifletta": 7}
         self.assertEqual(openings.profile(self.p)["strength"], "small")
 
     def test_frequency_and_second_opening(self):
@@ -276,7 +314,7 @@ class TestOpenings(EvenniaTest):
         mage = dict(openings.profile(self.p))
         lines = [openings.make_prompt(self.p, self.mob, mage, rng=rng)[0] for _ in range(30)]
         self.assertTrue(any("fire" in l for l in lines), lines)
-        self._guild("Aegisweaver", 3)
+        self._guild("Aegisweaver", 7)
         line, _ = openings.make_prompt(self.p, self.mob, openings.profile(self.p), rng=rng)
         self.assertTrue(any(line == t + " " + line[-2:] for t in openings_prose.PROMPTS["abjurer"]), line)
 

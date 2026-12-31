@@ -879,7 +879,8 @@ def advance_branch(char, key):
     char.db.xp = xp - need
     _set_branch_level(char, key, nxt)
     fresh = [ab for ab, lv in BRANCH_ORDERS[key] if lv == nxt]
-    if path == "abjurer" and nxt >= 3:
+    from world import openings as _openings
+    if path == "abjurer" and nxt >= _openings.UNLOCK["Aegisweaver"]:
         from world import openings, guild_menu
         if not openings.learned(char):
             guild_menu.mark_learned(char, "Aegisweaver", [openings.SKILL])

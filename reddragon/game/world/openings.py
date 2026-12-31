@@ -8,8 +8,8 @@ critical hit. Missing the window costs nothing.
 
 Guild levels cannot pass character levels (world/guild_menu.py advance), so
 guild level 7 lines up with character level 7, where the early grind slows.
-Branches that open earlier teach it at a matching branch level; branches that
-open later teach it at their first plateau, branch level 3.
+Every eligible guild and branch teaches it at its own guild level 7. Openings
+never unlocks at guild level 3.
 
 No em dashes or en dashes.
 """
@@ -33,16 +33,16 @@ GUILD_STRENGTH = {
     "Aegisweaver": "small",
 }
 
-# Branch -> first plateau. Base guilds teach at 7.
+# Every eligible guild and branch teaches Openings at its own guild level 7.
 UNLOCK = {
     "Ashen Fist": 7,
     "Arcane Evoker": 7,
-    "Stormbinder": 3,          # opens after Mage 5
-    "Nightblade": 3,           # opens after Ashen Fist 5
-    "Cosmologist": 3,          # opens after Wayfarer 10
-    "Coven of Mind": 3,        # opens after Heathen 10
-    "Inquisitor of Dusk": 3,   # opens after Heathen 15
-    "Aegisweaver": 3,          # opens after Dawnweaver 10
+    "Stormbinder": 7,
+    "Nightblade": 7,
+    "Cosmologist": 7,
+    "Coven of Mind": 7,
+    "Inquisitor of Dusk": 7,
+    "Aegisweaver": 7,
 }
 
 # share: portion of a melee crit above a normal hit; spell: spell multiplier;
@@ -740,3 +740,23 @@ def with_openings(guild, out, kind=None):
     result.append((SKILL, UNLOCK[key]))
     result.sort(key=lambda item: item[1])
     return result
+
+
+def master_teaser(char, guild):
+    """Guild Master's advance notice of Openings, from the shared unlock table."""
+    key = "Arcane Evoker" if guild == "Mage" else guild
+    if key not in UNLOCK or char is None or learned(char):
+        return ""
+    from world import guild_menu as GM
+    if not GM.member_of(char, key):
+        return ""
+    current = GM.guild_level_of(char, key)
+    level = UNLOCK[key]
+    if current <= 0:
+        return ""
+    if current >= level:
+        return "You can learn Openings now. %s" % SPEC["pitch"]
+    remaining = level - current
+    unit = "guild level" if remaining == 1 else "guild levels"
+    return "%d more %s and you get Openings (Guild Level %d). %s" % (
+        remaining, unit, level, SPEC["pitch"])

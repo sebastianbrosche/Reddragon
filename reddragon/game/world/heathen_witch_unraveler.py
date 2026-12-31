@@ -385,12 +385,33 @@ def _engage(char, target):
             pass
 
 
+WITCH_OFFENSIVE = frozenset((
+    "broom wave", "mind lance", "synaptic jolt", "psychic fury", "cytokinesis",
+    "psychic wave", "evil eye", "wrath of the covenant", "nerves of fire",
+    "nightmare of medusa", "nightmare of hemophilia", "nightmare of lucifer",
+    "nightmare of vertigo", "nightmare of oedipus", "recurring nightmare",
+))
+
+
+def is_witch_offense(label):
+    label = str(label or "").lower()
+    return label in WITCH_OFFENSIVE or label in POTION_BY_NAME
+
+
 def deal(char, target, amount, label):
     """Apply damage through the spell damage path (resist, adaptation, death)."""
     from world import spells
 
     _engage(char, target)
-    return spells._hit(char, target, max(1, int(amount)), label)
+    amount = max(1, int(amount))
+    if getattr(char.db, "necro_minions", None) and is_witch_offense(label):
+        from world import necromancer, necro_upkeep
+
+        # Witch attacks carry the same concentration cost as other personal spells.
+        if necromancer.is_necromancer(char):
+            amount = max(1, int(round(
+                amount * necromancer.spell_power_mult(char) * (1.0 + necro_upkeep.witch_bonus(char)))))
+    return spells._hit(char, target, amount, label)
 
 
 def caster_power(char, ability, base):

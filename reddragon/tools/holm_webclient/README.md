@@ -15,3 +15,6 @@ The WebSocket and the mobile auto-reconnect are not touched.
 Deploy: wrangler deploy with CLOUDFLARE_API_TOKEN. Preview: deploy preview/ as a
 separate worker holm-webclient-preview that binds the holm-webclient Durable Object,
 because version preview URLs are not available for Workers with Durable Objects.
+
+Classic normal mode uses zMUD green (#02B100) on black, cyan information and yellow command echoes.
+Work mode uses a monospace font so tables remain aligned.

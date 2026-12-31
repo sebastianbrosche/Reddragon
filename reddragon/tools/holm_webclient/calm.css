@@ -52,15 +52,86 @@ body { font-size: var(--holm-fs) !important; line-height: 1.5 !important; }
 #holm-calm-bar button[aria-pressed="true"] { border-color: #999; }
 #holm-calm-title { display: none; }
 
+/* Classic terminal colors: zMUD green on black. */
+html:not(.holm-work) body, html:not(.holm-work) #clientwrapper, html:not(.holm-work) .lm_content { background-color: #000 !important; }
+html:not(.holm-work) body, html:not(.holm-work) #messagewindow, html:not(.holm-work) #messagewindow .out, html:not(.holm-work) .prompt { color: #02B100; }
+html:not(.holm-work) #messagewindow { color: #02B100 !important; background-color: #000 !important; }
+html:not(.holm-work) #messagewindow .out, html:not(.holm-work) .prompt { color: #02B100 !important; background-color: #000 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-002, .color-010) { color: #02B100 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-001) { color: #ff6b6b !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-002, .color-010, .color-046, .color-047) { color: #02B100 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-003) { color: #d8c000 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-004) { color: #80a8ff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-005) { color: #e080e0 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-006) { color: #40c8c8 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-009) { color: #ff5f5f !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-012) { color: #7aa2ff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-017) { color: #7d7dca !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-018) { color: #7878ea !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-019, .color-020, .color-021) { color: #7373ff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-022) { color: #039903 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-023) { color: #009898 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-024) { color: #0098d8 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-025) { color: #008aff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-026) { color: #2180ff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-027) { color: #307dff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-028) { color: #20b820 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-052) { color: #c26969 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-053) { color: #be5ebe !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-054) { color: #bb57e5 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-055) { color: #b154ff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-056) { color: #a35eff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-057) { color: #9c61ff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-058) { color: #989800 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-059) { color: #989898 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-060) { color: #9898d8 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-061) { color: #8a8aff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-062) { color: #7171ff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-088) { color: #e44f4f !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-089) { color: #e13db1 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-090) { color: #df2bdf !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-091) { color: #d030ff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-092) { color: #b94cff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-093) { color: #af54ff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-094) { color: #d89800 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-095) { color: #d89898 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-096) { color: #d898d8 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-097) { color: #c58aff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-124, .color-160) { color: #ff2424 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-125) { color: #ff008a !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-126) { color: #ff00c5 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-127) { color: #ff00ff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-128) { color: #d12bff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-129) { color: #c442ff !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-130) { color: #ff8a00 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-161) { color: #ff0570 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-162) { color: #ff009a !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-232, .color-233, .color-234, .color-235, .color-238, .color-239) { color: #838383 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-236, .color-237) { color: #848484 !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-240) { color: #8d8d8d !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-241) { color: #9a9a9a !important; }
+html:not(.holm-work) :is(#messagewindow, .prompt) :is(.color-242) { color: #a3a3a3 !important; }
+html:not(.holm-work) #messagewindow .sys, html:not(.holm-work) #messagewindow .holm-info, html:not(.holm-work) #messagewindow .holm-info-line { color: #00dddd !important; background-color: #000 !important; }
+html:not(.holm-work) #messagewindow .holm-info [class*="color-010"], html:not(.holm-work) #messagewindow .holm-info [class*="color-002"] { color: #00dddd !important; }
+html:not(.holm-work) #messagewindow .inp, html:not(.holm-work) #messagewindow .inp *, html:not(.holm-work) #messagewindow .holm-echo { color: #ffff00 !important; background-color: #000 !important; white-space: pre-wrap; }
+html:not(.holm-work) #inputfield, html:not(.holm-work) textarea.inputfield { color: #ffff00 !important; background: #000 !important; caret-color: #02B100; }
+html:not(.holm-work) #messagewindow .holm-health { color: #35d932 !important; }
+html:not(.holm-work) #messagewindow .err { color: #ff6b6b !important; }
+html:not(.holm-work) #messagewindow.content { border-color: #333 !important; box-shadow: none !important; }
+html:not(.holm-work) #messagewindow [class*="bgcolor-"]:not(.holm-echo) .color-000 { color: #000 !important; }
+
 /* Work mode: plain notes document */
 html.holm-work, html.holm-work body {
   background: #ffffff !important;
   color: #202124 !important;
 }
-html.holm-work body, html.holm-work #messagewindow, html.holm-work #inputfield,
-html.holm-work .prompt, html.holm-work button, html.holm-work textarea {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+html.holm-work body, html.holm-work #messagewindow, html.holm-work #messagewindow *,
+html.holm-work #inputfield, html.holm-work .prompt, html.holm-work .prompt *,
+html.holm-work #holm-calm-bar, html.holm-work button, html.holm-work textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace !important;
+  font-variant-ligatures: none;
 }
+html.holm-work #messagewindow { white-space: pre-wrap; tab-size: 8; }
 html.holm-work #messagewindow,
 html.holm-work #messagewindow *,
 html.holm-work .prompt, html.holm-work .prompt * {
@@ -140,11 +211,40 @@ html.holm-work #clientwrapper { padding-top: 30px; box-sizing: border-box; }
 @media (prefers-reduced-motion: reduce) {
   #messagewindow, .lm_content, #main { scroll-behavior: auto; }
 }
-/* Phones: tuck the small controls under the pane header so nothing overlaps. */
+/* Phones: reserve a separate top row for the controls, outside the scrolling text. */
 @media screen and (max-width: 600px) {
-  #holm-calm-bar { top: 31px; right: 10px; opacity: 0.85; }
-  #messagewindow { padding-top: 2.4rem !important; }
+  html:not(.holm-work) #holm-calm-bar {
+    top: 0; left: 0; right: 0;
+    height: 36px;
+    box-sizing: border-box;
+    padding: 3px 8px;
+    gap: 6px;
+    justify-content: flex-end;
+    background: #000;
+    border-bottom: 1px solid #222;
+    opacity: 1;
+  }
+  html:not(.holm-work) #holm-calm-bar button { height: 29px; }
+  html:not(.holm-work) #clientwrapper {
+    position: absolute;
+    top: 36px;
+    left: 0;
+    right: 0;
+    height: calc(100dvh - 36px) !important;
+    max-height: calc(100dvh - 36px) !important;
+  }
+  #messagewindow { padding-top: .75rem !important; }
   html.holm-work #holm-calm-bar { top: 0; right: 0; }
+  html.holm-work #clientwrapper {
+    position: absolute;
+    top: 38px;
+    left: 0;
+    right: 0;
+    padding-top: 0;
+    height: calc(100dvh - 38px) !important;
+    max-height: calc(100dvh - 38px) !important;
+  }
+  #holm-connection-status { top: 40px !important; }
 }
 @media screen and (max-width: 480px) {
   html { --holm-fs: 14px; }

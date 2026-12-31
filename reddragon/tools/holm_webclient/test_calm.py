@@ -76,6 +76,36 @@ with sync_playwright() as p:
     cmd(pg, "audio")
     check("audio text command answers", "audio" in text(pg).lower()[-600:] or "music" in text(pg).lower()[-600:], text(pg)[-200:].replace("\n", " "))
     pg.screenshot(path=SHOTS + "/workmode_normal_desktop.png")
+    pal = pg.evaluate("""() => {
+      const m=document.getElementById('messagewindow');
+      const d=document.createElement('div'); d.className='out';
+      d.innerHTML='<span class="color-010">Default prose</span><br><span class="color-010">Audio is active: test</span><br>' +
+        '<span class="color-009">Warning</span> <span class="color-013">Channel</span> ' +
+        '<span class="color-011">Gold</span> <span class="color-014">Learned skill</span> ' +
+        '<span class="color-012">is hurt</span> <span class="color-010">is in excellent condition.</span>';
+      m.appendChild(d);
+      return true;
+    }""")
+    pg.wait_for_timeout(200)
+    pal = pg.evaluate("""() => {
+      const m=document.getElementById('messagewindow');
+      const d=m.lastElementChild;
+      const color=el=>el?getComputedStyle(el).color:null;
+      const out={base:color(d),bg:color(m)&&getComputedStyle(m).backgroundColor,
+        green:color(d.children[0]),info:color(d.querySelector('.holm-info-line')),
+        warning:color(d.querySelector('.color-009')),channel:color(d.querySelector('.color-013')),
+        gold:color(d.querySelector('.color-011')),skill:color(d.querySelector('.color-014')),
+        blue:color(d.querySelector('.color-012')),health:color(d.querySelector('.holm-health')),
+        echo:color(m.querySelector('.holm-echo')),
+        echoes:Array.from(m.querySelectorAll('.holm-echo')).map(e=>e.textContent)};
+      d.remove(); return out;
+    }""")
+    check("classic green on black", pal["base"]=="rgb(2, 177, 0)" and pal["green"]=="rgb(2, 177, 0)" and pal["bg"]=="rgb(0, 0, 0)", {k:pal[k] for k in ("base","green","bg")})
+    check("info lines cyan", pal["info"]=="rgb(0, 221, 221)", pal["info"])
+    echoes=pal.pop("echoes")
+    leaked = PW in text(pg) or any(e.lower().startswith("> connect") for e in echoes)
+    check("command echo yellow without login credentials", pal["echo"]=="rgb(255, 255, 0)" and "> look" in echoes and not leaked, pal["echo"])
+    check("meaning colors preserved", pal["warning"]=="rgb(255, 95, 95)" and pal["channel"]=="rgb(255, 0, 255)" and pal["gold"]=="rgb(255, 255, 0)" and pal["skill"]=="rgb(0, 255, 255)" and pal["blue"]=="rgb(122, 162, 255)" and pal["health"]=="rgb(53, 217, 50)", pal)
 
     # unread count in hidden tab
     pg.evaluate("""() => { window.__hid = true;
@@ -133,7 +163,16 @@ with sync_playwright() as p:
     bg = pg.evaluate("getComputedStyle(document.body).backgroundColor")
     check("work mode light background", bg == "rgb(255, 255, 255)", bg)
     ff = pg.evaluate("getComputedStyle(document.getElementById('messagewindow')).fontFamily")
-    check("work mode system font", "Segoe" in ff or "system" in ff or "Roboto" in ff or "Helvetica" in ff, ff)
+    check("work mode monospace font", "monospace" in ff, ff)
+    widths = pg.evaluate("""() => {
+      const m=document.getElementById('messagewindow');
+      const s=document.createElement('span'); s.textContent='iiiiiiiiii';
+      const z=document.createElement('span'); z.textContent='WWWWWWWWWW';
+      m.appendChild(s); m.appendChild(z);
+      const r=[s.getBoundingClientRect().width,z.getBoundingClientRect().width];
+      s.remove(); z.remove(); return r;
+    }""")
+    check("work mode equal character widths", abs(widths[0]-widths[1]) < 0.5, widths)
     pg.screenshot(path=SHOTS + "/workmode_work_desktop.png")
     pg.reload(wait_until="networkidle"); pg.wait_for_timeout(2500)
     check("work mode remembered after reload", pg.evaluate("document.documentElement.classList.contains('holm-work')"))
@@ -167,6 +206,14 @@ with sync_playwright() as p:
     cmd(mp, "look")
     check("mobile no horizontal overflow", mp.evaluate("document.documentElement.scrollWidth <= 390"), mp.evaluate("document.documentElement.scrollWidth"))
     check("mobile controls visible", mp.evaluate("(() => { const r=document.getElementById('holm-calm-bar').getBoundingClientRect(); return r.width>0 && r.right<=390 && r.left>=0; })()"))
+    sep = mp.evaluate("""() => {
+      const b=document.getElementById('holm-calm-bar').getBoundingClientRect();
+      const m=document.getElementById('messagewindow').getBoundingClientRect();
+      const i=document.querySelector('textarea.inputfield').getBoundingClientRect();
+      return {barBottom:b.bottom,textTop:m.top,inputBottom:i.bottom,height:innerHeight};
+    }""")
+    check("mobile controls do not overlap text", sep["barBottom"] <= sep["textTop"] + 1, sep)
+    check("mobile input remains on screen", sep["inputBottom"] <= sep["height"] + 1, sep)
     mp.screenshot(path=SHOTS + "/workmode_normal_mobile390.png")
     before = text(mp)
     # simulate mobile tab freeze: drop socket while hidden, then return
@@ -192,3 +239,5 @@ with sync_playwright() as p:
 
 fails = [r for r in results if not r[1]]
 print("SUMMARY %s: %d checks, %d failed" % (TAG, len(results), len(fails)))
+
+sys.exit(1 if fails else 0)

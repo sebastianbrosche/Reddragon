@@ -51,6 +51,9 @@
     }
     setFavicon(work);
     applyTitle();
+    if (b && window.matchMedia && window.matchMedia("(max-width: 600px)").matches) {
+      window.requestAnimationFrame(function () { window.dispatchEvent(new Event("resize")); });
+    }
   }
 
   var origIcon = null;
@@ -111,6 +114,10 @@
     document.body.appendChild(p);
 
     setWork(work);
+    // Let the pane layout measure the space left by the separate mobile control row.
+    if (window.matchMedia && window.matchMedia("(max-width: 600px)").matches) {
+      window.requestAnimationFrame(function () { window.dispatchEvent(new Event("resize")); });
+    }
   }
 
   function setPanic(on) {
@@ -204,6 +211,110 @@
     return kids > 1 ? kids : 1;
   }
 
+  // Classify informational lines while preserving existing meaning colors.
+  var infoPattern = /^(?:info|information|note|tip|hint|audio|music|sound effects|connected|reconnected|reconnecting)\b/i;
+  var healthPattern = /^(?:is in (?:excellent|good) condition|is in excellent shape|is in good shape)\.?$/i;
+
+  function decorate(msg) {
+    if (!msg || msg.nodeType !== 1 || msg.classList.contains("holm-echo")) { return; }
+    Array.prototype.forEach.call(msg.querySelectorAll(".color-010, .color-002"), function (e) {
+      if (healthPattern.test((e.textContent || "").trim())) { e.classList.add("holm-health"); }
+    });
+    var atStart = true;
+    var walker = document.createTreeWalker(msg, 5);
+    var nodes = [];
+    while (walker.nextNode()) { nodes.push(walker.currentNode); }
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n.nodeType === 1) {
+        if (n.tagName === "BR") { atStart = true; }
+        continue;
+      }
+      var p = n.parentElement;
+      if (!p) { continue; }
+      var parts = (n.nodeValue || "").split(/(\n)/);
+      var changed = false;
+      var frag = document.createDocumentFragment();
+      var green = p.classList.contains("out") || p.classList.contains("color-010") ||
+        p.classList.contains("color-002") || p.classList.contains("normal") || p.id === "messagewindow";
+      for (var k = 0; k < parts.length; k++) {
+        var part = parts[k];
+        if (part === "\n") {
+          atStart = true;
+          frag.appendChild(document.createTextNode(part));
+          continue;
+        }
+        if (atStart && green && infoPattern.test(part.trim()) && !p.closest(".holm-info-line")) {
+          var sp = document.createElement("span");
+          sp.className = "holm-info-line";
+          sp.textContent = part;
+          frag.appendChild(sp);
+          changed = true;
+        } else {
+          frag.appendChild(document.createTextNode(part));
+        }
+        if (part.trim()) { atStart = false; }
+      }
+      if (changed) { p.replaceChild(frag, n); }
+    }
+  }
+
+  var echoLoggedIn = false;
+  var echoHooks = false;
+  function safeEcho(line) {
+    var s = String(line || "");
+    var low = s.trim().toLowerCase();
+    if (!low) { return false; }
+    if (/^(?:@)?(?:connect|co|conn|login|log in|create|username|password|passwd|pass|save|resetpass|changepass|setpassword|su|auth|token|secret)(?:\s|$|\/)/.test(low)) { return false; }
+    if (/(?:password|passwd|passphrase|api[_ -]?key|secret|token)\b/.test(low)) { return false; }
+    var field = document.querySelector("textarea.inputfield");
+    if (field && (field.getAttribute("type") === "password" || field.classList.contains("password"))) { return false; }
+    return true;
+  }
+
+  function installEcho() {
+    var ev = window.Evennia || (typeof Evennia !== "undefined" ? Evennia : null);
+    if (echoHooks || !ev || !ev.msg || !ev.emit) { return; }
+    echoHooks = true;
+    var prevEmit = ev.emit;
+    ev.emit = function (name, args, kwargs) {
+      try {
+        if (name === "logged_in") { echoLoggedIn = true; }
+        if (name === "logged_out") { echoLoggedIn = false; }
+      } catch (e) { /* display only */ }
+      return prevEmit.apply(this, arguments);
+    };
+    var prevMsg = ev.msg;
+    ev.msg = function (name, args, kwargs, callback) {
+      try {
+        if (name === "text" && args && typeof args[0] === "string") {
+          var line = args[0];
+          if (!echoLoggedIn) {
+            var m = document.getElementById("messagewindow");
+            if (m && /You become |Sharing .+ with another of your sessions|You are now playing/i.test(m.textContent || "")) {
+              echoLoggedIn = true;
+            }
+          }
+          if (echoLoggedIn && safeEcho(line)) {
+            var target = document.getElementById("messagewindow");
+            if (target) {
+              var near = true;
+              var pane = scrollPane();
+              if (pane) { near = pane.scrollHeight - pane.clientHeight - pane.scrollTop < pane.clientHeight * 0.6; }
+              var d = document.createElement("div");
+              d.className = "inp holm-echo";
+              d.textContent = "> " + line;
+              target.appendChild(d);
+              if (near) { target.scrollTop = target.scrollHeight; }
+            }
+          }
+          if (/^\s*@?quit(?:\/all)?\s*$/i.test(line)) { echoLoggedIn = false; }
+        }
+      } catch (e) { /* echoing must never block a command */ }
+      return prevMsg.apply(this, arguments);
+    };
+  }
+
   function watch() {
     var target = document.getElementById("messagewindow") || document.body;
     if (!target || !window.MutationObserver) { return; }
@@ -211,9 +322,25 @@
       var added = 0;
       for (var i = 0; i < muts.length; i++) {
         var m = muts[i];
-        for (var j = 0; j < m.addedNodes.length; j++) { added += countNew(m.addedNodes[j]); }
+        for (var j = 0; j < m.addedNodes.length; j++) {
+          var addedNode = m.addedNodes[j];
+          // Ignore our own display-only markup.
+          var parent = m.target;
+          if (parent && parent.nodeType === 1 && (
+              (addedNode.nodeType === 1 && addedNode.classList.contains("holm-info-line")) ||
+              (addedNode.nodeType === 3 && parent.closest && parent.closest("#messagewindow > *") && m.removedNodes.length))) { continue; }
+          added += countNew(addedNode);
+        }
       }
       if (!added) { return; }
+      for (var a = 0; a < muts.length; a++) {
+        if (muts[a].target === target && target && target.id === "messagewindow") {
+          for (var b = 0; b < muts[a].addedNodes.length; b++) {
+            var nd = muts[a].addedNodes[b];
+            if (nd.nodeType === 1 && !(nd.classList && nd.classList.contains("holm-info-line"))) { decorate(nd); }
+          }
+        }
+      }
       seen += added;
       if (document.hidden) {
         unread += added;
@@ -235,6 +362,12 @@
   function ready() {
     buildBar();
     watch();
+    installEcho();
+    window.addEventListener("load", installEcho);
+    var initial = document.getElementById("messagewindow");
+    if (initial) {
+      Array.prototype.forEach.call(initial.children, decorate);
+    }
     applyTitle();
   }
   if (document.readyState === "loading") {

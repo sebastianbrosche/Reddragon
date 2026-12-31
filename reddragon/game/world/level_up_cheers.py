@@ -194,7 +194,8 @@ def _newbie_candidates(level):
     from world import gnosis
 
     out = []
-    for area in gnosis.NEWBIE_AREAS:
+    from world import newbie_rotation as nr
+    for area in nr.open_areas():
         lo, hi = _band(area)
         if level < lo or level > hi:
             continue

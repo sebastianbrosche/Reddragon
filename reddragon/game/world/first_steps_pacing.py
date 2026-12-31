@@ -30,7 +30,7 @@ ROOM_HINTS = {
     "bank": ("This is the bank. Type bank.", "Keep gold safe here. Type bank."),
     "bar": ("A bar. Type menu for food and drink.", "Thirsty? Type menu to see the drinks."),
     "quest": ("Quest giver here. Try talk <name>.", "Need work? Type talk <name>."),
-    "shrine": ("Portals to hunts: type list areas.", "Hunting grounds: type list areas.", "Type portal garden to start hunting."),
+    "shrine": ("Portals to hunts: type list areas.", "Hunting grounds: type list areas.", "Type portal 1 to start hunting."),
     "portal": ("Use this portal by typing portal.", "A portal is here. Type portal."),
     "magic_portal": ("Open portal here. Type ep to enter.",),
     "fountain": ("Healing fountain. Type drink fountain.", "Hurt? Type drink fountain to heal."),

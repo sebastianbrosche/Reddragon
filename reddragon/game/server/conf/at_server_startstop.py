@@ -30,6 +30,8 @@ def at_server_start():
     This is called every time the server starts up, regardless of
     how it was shut down.
     """
+    from world import newbie_rotation
+    newbie_rotation.startup_in_progress = True
     # Beginner hint timer and level-up congratulations.
     try:
         from world import first_steps, first_steps_pacing
@@ -277,6 +279,17 @@ def at_server_start():
             from evennia.utils import logger
 
             logger.log_trace()
+
+
+    from world import newbie_rotation
+    try:
+        # Evennia calls at_server_start on cold starts, resets and reloads.
+        newbie_rotation.rotate(reason="server start")
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    finally:
+        newbie_rotation.startup_in_progress = False
 
 
 def at_server_stop():

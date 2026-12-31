@@ -247,6 +247,10 @@ def _passable(ex):
         return False
     if "boundary" in str(ex.typeclass_path or "").lower():
         return False
+    if getattr(d.db, "area_id", None):
+        from world import newbie_rotation as nr
+        if nr.blocked_entry(ex.location, d):
+            return False
     return True
 
 
@@ -453,9 +457,18 @@ def start(char, query, wait=None):
     if rest_until > now:
         char.msg(_wrap("Master Corin Vale says: \"You are resting. Autowalk opens again in %s.\"" % _fmt_time(rest_until - now)))
         return False
+    from world import gnosis, newbie_rotation as nr
     aid = resolve_area(query)
+    if nr.active():
+        raw = gnosis._clean_area_query(query)
+        if raw.isdigit():
+            hit = gnosis.resolve_player_area(query)
+            aid = hit["id"] if hit else None
     if aid is None:
         char.msg(_wrap("No area called '%s'. Type autowalk areas to see where you may idle." % query))
+        return False
+    if not nr.is_open(aid):
+        char.msg(nr.CLOSED_MESSAGE)
         return False
     if not is_cleared(char, aid):
         pct = int(cleared_share(char, aid) * 100)
@@ -774,6 +787,11 @@ def _wait_tick(char, st):
 def tick(char):
     st = _state(char)
     if not st.get("active"):
+        return
+    from world import newbie_rotation as nr
+    if not nr.is_open(st.get("area")):
+        stop(char, "closed", tell=False)
+        char.msg("Autowalk stopped because that hunting ground is now closed.")
         return
     now = time.time()
     if not char.sessions.count():

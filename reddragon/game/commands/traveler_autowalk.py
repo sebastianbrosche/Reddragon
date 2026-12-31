@@ -46,9 +46,14 @@ class CmdTravelerAutowalk(Command):
                 char.msg("Autowalk is not running.")
             return
         if low in ("areas", "list"):
+            from world import newbie_rotation as nr
             cleared = TA.cleared_areas(char)
             if not cleared:
                 char.msg("You have not cleared any area by hand yet.")
+                return
+            cleared = [aid for aid in cleared if nr.is_open(aid)]
+            if not cleared:
+                char.msg("None of your cleared areas is open now.")
                 return
             lines = ["Cleared by hand:"]
             for aid in cleared:

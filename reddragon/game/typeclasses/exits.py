@@ -26,6 +26,11 @@ class Exit(DefaultExit):
             if not island_shops.discovered(traversing_object, hidden_shop):
                 traversing_object.msg("You see nothing unusual there.")
                 return
+        if target_location is not None and getattr(target_location.db, "area_id", None):
+            from world import newbie_rotation as nr
+            if nr.is_player(traversing_object) and nr.blocked_entry(traversing_object.location, target_location):
+                traversing_object.msg(nr.CLOSED_MESSAGE)
+                return False
         guild = getattr(self.db, "guild_reveal_for", None)
         if guild:
             try:

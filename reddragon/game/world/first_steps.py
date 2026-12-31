@@ -685,7 +685,19 @@ NEWBIE_HELP = (
 
 
 def newbie_help_text():
-    return "\n".join(NEWBIE_HELP)
+    lines = list(NEWBIE_HELP)
+    from world import newbie_rotation as nr
+    if nr.active():
+        lines.extend([
+            "",
+            "Gnosis hunting grounds now open:",
+        ])
+        lines.extend(nr.short_area_list())
+        lines.extend([
+            "warp, se, e takes you to Gnosis.",
+            "These portals change at each reboot.",
+        ])
+    return "\n".join(lines)
 
 
 # ---------------------------------------------------------------- install

@@ -253,6 +253,12 @@ class Character(DefaultCharacter):
         self.ndb.fresh_login = False
         super().at_post_puppet(**kwargs)
         try:
+            from world import newbie_rotation as nr
+            nr.on_login(self)
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
+        try:
             if self.db.v5_audio_prefs:
                 from commands.v5_commands import audio_settings_payload
 
@@ -303,6 +309,13 @@ class Character(DefaultCharacter):
             pass
 
     def move_to(self, destination, quiet=False, move_type="move", **kwargs):
+        if destination is not None:
+            target_area = getattr(destination.db, "area_id", None)
+            if target_area and getattr(self, "db_typeclass_path", "") == "typeclasses.characters.Character":
+                from world import newbie_rotation as nr
+                if nr.blocked_entry(self.location, destination):
+                    self.msg(nr.CLOSED_MESSAGE)
+                    return False
         if move_type == "traverse" and destination is not None:
             if not getattr(self.ndb, "_room_lock_flee_pass", False):
                 try:

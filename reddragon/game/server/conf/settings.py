@@ -81,3 +81,7 @@ SERVER_RESTART_MSG = _realm_back_pick()
 # Sebastian 29 Dec 2026: wait for the SQLite write lock instead of erroring
 # mid-combat when a background world build writes at the same time.
 DATABASES["default"].setdefault("OPTIONS", {})["timeout"] = 30
+
+# Maximum number of Gnosis newbie areas open at the same time (1 to 8).
+# Wizards can override this persistently with: newbierotate cap <number>
+HOLM_NEWBIE_AREA_CAP = 8

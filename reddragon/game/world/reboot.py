@@ -335,6 +335,14 @@ def perform_reboot(reason="scheduled"):
 
         logger.log_trace()
     hunger = clear_character_flags()
+    try:
+        from world import newbie_rotation
+        # A missed daily reboot during startup shares the startup rotation.
+        if not newbie_rotation.startup_in_progress:
+            newbie_rotation.rotate(reason="daily world reboot")
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
 
     moment = now_lisbon()
     set_state("reboot_count", number)

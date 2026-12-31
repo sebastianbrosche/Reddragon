@@ -45,3 +45,9 @@ def guild_revealed(accessing_obj, accessed_obj, *args, **kwargs):
         return bool(guild_reveal.portal_visible_exit(char, accessed_obj))
     except Exception:
         return True
+
+
+def newbie_area_open(accessing_obj, accessed_obj, *args, **kwargs):
+    """Hide and lock entrances to newbie areas closed by the current rotation."""
+    from world import newbie_rotation
+    return not newbie_rotation.closed_exit(accessed_obj)

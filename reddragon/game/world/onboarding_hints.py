@@ -33,7 +33,7 @@ IDLE_HINTS = (
     "Gnosis [|cnewbie|n]: Need gold? Type talk gnosis quest at my shrine.",
     "Gnosis [|cnewbie|n]: Hurt? The Fountain of Healing is at warp, se, s.",
     "Gnosis [|cnewbie|n]: Type look to see what is around you.",
-    "Gnosis [|cnewbie|n]: Hunting grounds: warp, se, e, then say 1.",
+    "Gnosis [|cnewbie|n]: Hunting grounds: warp, se, e, then list areas.",
     "Gnosis [|cnewbie|n]: You can walk faster with commas: n, n, e.",
     "Gnosis [|cnewbie|n]: Type help for commands. I believe in you. Mostly.",
     "Gnosis [|cnewbie|n]: Sell beast parts to my sister Sisong. warp, se.",

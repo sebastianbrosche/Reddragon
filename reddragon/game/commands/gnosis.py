@@ -130,7 +130,7 @@ class CmdGnosisSay(Command):
       say <message>
       say 1
       say one
-      say jensid
+      say <area name>
       '1
       "1
     """
@@ -190,5 +190,55 @@ class CmdHealRequest(Command):
         self.caller.msg("Nobody here offers healing. Sisong does, or drink a potion.")
 
 
+class CmdNewbieRotate(Command):
+    """
+    Reroll or inspect the open Gnosis newbie areas (wizards only).
+
+    Usage:
+      newbierotate
+      newbierotate list
+      newbierotate cap <number>
+      newbierotate cap default
+
+    Running newbierotate without arguments immediately chooses new areas.
+    newbierotate list only shows the current open areas.
+    """
+
+    key = "newbierotate"
+    locks = "cmd:perm(Admin)"
+    help_category = "Building"
+
+    def func(self):
+        from world import newbie_rotation as nr
+
+        caller = self.caller
+        if not (caller.is_superuser or caller.check_permstring("Admin")):
+            account = getattr(caller, "account", None)
+            if not account or not (account.is_superuser or account.check_permstring("Admin")):
+                caller.msg("Only wizards can use newbierotate.")
+                return
+        args = (self.args or "").strip().lower().split()
+        try:
+            if not args or args == ["reroll"]:
+                nr.rotate(reason="wizard reroll")
+                caller.msg("Gnosis has opened a new set of portals.")
+            elif args == ["list"]:
+                pass
+            elif len(args) == 2 and args[0] == "cap":
+                if args[1] == "default":
+                    nr.reset_cap()
+                else:
+                    nr.set_cap(int(args[1]))
+            else:
+                caller.msg("Usage: newbierotate [list|reroll|cap <number>|cap default]")
+                return
+        except ValueError:
+            caller.msg("Choose a cap from 1 to %d." % nr.DEFAULT_CAP)
+            return
+        lines = ["Open newbie areas: %d (cap %d)" % (len(nr.open_areas()), nr.get_cap())]
+        lines.extend(nr.short_area_list())
+        caller.msg(chr(10).join(lines))
+
+
 def gnosis_commands():
-    return [CmdGnosisList(), CmdGnosisTeleport(), CmdGnosisReturn(), CmdGnosisSay(), CmdHealRequest()]
+    return [CmdNewbieRotate(), CmdGnosisList(), CmdGnosisTeleport(), CmdGnosisReturn(), CmdGnosisSay(), CmdHealRequest()]

@@ -50,6 +50,20 @@ class CmdMap(Command):
             return
         pos, _ = _room_map_pos(room)
         note = None
+        from world import newbie_rotation as nr
+        at_shrine = bool(room is not None and getattr(room.db, "area_id", None) == "gnosis_shrine")
+        if nr.active() and (at_shrine or nr.room_area(room)):
+            open_lines = ["Open portals at Gnosis's Shrine:"] + nr.short_area_list()
+            if pos is None:
+                here = nr.room_area(room)
+                from world.gnosis import AREAS_BY_ID
+                if here:
+                    current = AREAS_BY_ID[here]
+                    open_lines.insert(0, "You are in %s: %s" % (current["name"], room.key))
+                    open_lines.insert(1, "Head to the entrance and type portal to return to Gnosis.")
+                caller.msg(chr(10).join(open_lines))
+                return
+            lines.extend([""] + open_lines)
         if pos is None:
             caller.msg("You see no map of this area.")
             return

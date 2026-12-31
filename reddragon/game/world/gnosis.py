@@ -1488,14 +1488,14 @@ def gnosis_in_room(room):
 GNOSIS_GREETINGS = [
     'Gnosis says: "Hello, traveler. I\nam here to help. Type |wtalk gnosis|n\nfor the list, or |wsay 1|n to go."',
     'Gnosis says: "Welcome, stranger.\nNeed easy XP? Type |wlist areas|n,\nor |wsay 1|n to jump right in."',
-    'Gnosis nods: "Ah, an explorer.\nType |wtalk gnosis|n for 24 starter\nzones, or |wsay 1|n to dive in."',
-    'Gnosis says: "Fresh boots, traveler?\nType |wtalk gnosis|n to see all 24\nareas, or |wsay 1|n right now."',
+    'Gnosis nods: "Ah, an explorer.\nType |wtalk gnosis|n to see the starter\nzones, or |wsay 1|n to dive in."',
+    'Gnosis says: "Fresh boots, traveler?\nType |wtalk gnosis|n to see the open\nareas, or |wsay 1|n right now."',
     'Gnosis sighs: "Hello, stranger.\nTry not to lose to a mouse. Type\n|wlist areas|n or |wsay 1|n to start."',
-    'Gnosis waves: "Step right up,\nexplorer. Type |wtalk gnosis|n for\nportals, or |wsay 1|n for Jensid."',
+    'Gnosis waves: "Step right up,\nexplorer. Type |wtalk gnosis|n for\nportals, or |wsay 1|n for a hunt."',
     'Gnosis says: "Lost already,\ntraveler? Type |wlist areas|n to\npick a zone, or |wsay 1|n to go."',
     'Gnosis says: "Good timing, stranger.\nThe rats are bored. Type |wlist areas|n\nor just |wsay 1|n to teleport."',
     'Gnosis mutters: "Another bold\nexplorer. Type |wtalk gnosis|n for\nthe menu, or |wsay 1|n to jump in."',
-    'Gnosis says: "Hello, traveler. I\nrun 24 newbie portals. Type\n|wtalk gnosis|n or |wsay 1|n now."',
+    'Gnosis says: "Hello, traveler. I\nrun the newbie portals. Type\n|wtalk gnosis|n or |wsay 1|n now."',
     'Gnosis grins dryly: "Welcome,\nstranger. Type |wlist areas|n to\nbrowse, or |wsay 1|n to warp out."',
     'Gnosis says: "Ready for bruises,\nexplorer? Type |wtalk gnosis|n for\nthe list, or |wsay 1|n to begin."',
 ]
@@ -1597,6 +1597,39 @@ def resolve_area(query, exact=False):
     return None
 
 
+def resolve_player_area(query, exact=False):
+    # Resolve the numbers and names currently offered to players.
+    from world import newbie_rotation as nr
+
+    if not nr.active():
+        return resolve_area(query, exact=exact)
+    raw = _clean_area_query(query)
+    if not raw:
+        return None
+    opened = nr.open_areas()
+    if raw.isdigit():
+        n = int(raw)
+        return opened[n - 1] if 1 <= n <= len(opened) else None
+
+    def matches(area):
+        return (raw == area["id"] or raw == area["name"].lower()
+                or any(raw == str(a) for a in area["aliases"] if not str(a).isdigit()))
+
+    for area in list(opened) + list(NEWBIE_AREAS):
+        if matches(area):
+            return area
+    if exact:
+        return None
+    for area in opened:
+        aliases = [str(a) for a in area["aliases"] if not str(a).isdigit()]
+        if area["name"].lower().startswith(raw) or any(a.startswith(raw) for a in aliases):
+            return area
+    for area in opened:
+        if raw in area["name"].lower():
+            return area
+    return resolve_area(query, exact=exact)
+
+
 def gnosis_menu_text():
     """Crisp <= 38-column Gnosis portal menu with area favor tags."""
     from world import monster_grading as MG
@@ -1610,13 +1643,22 @@ def gnosis_menu_text():
         "[F] Fighter  [C] Caster  [N] Neutral",
         "",
     ]
-    for idx, area in enumerate(NEWBIE_AREAS, 1):
+    from world import newbie_rotation as nr
+    available = nr.open_areas()
+    for idx, area in enumerate(available, 1):
         tag = MG.area_favor_tag(area["id"])
         code = MG.area_favor_short_code(tag)
         lines.append(" %2d. %-17s Lv%-3s [%s]" % (idx, area["short"], area["level_band"], code))
     lines.append(bar)
-    lines.append("Type |wsay 1|n, |wgo jensid|n, or")
+    if nr.active() and available:
+        first = available[0]
+        alias = next((a for a in first["aliases"] if not str(a).isdigit()), first["id"])
+        lines.append("Type |wsay 1|n, |wgo %s|n, or" % alias)
+    else:
+        lines.append("Type |wsay 1|n, |wgo jensid|n, or")
     lines.append("|wask gnosis <area>|n for zone info.")
+    if nr.active():
+        lines.append("Portals change when the world reboots.")
     lines.append("To return to me, type |wportal|n")
     lines.append("at a hunting area's entrance.")
     lines.append("Type |wwarp|n for Adventurers' Guild.")
@@ -1629,7 +1671,10 @@ def gnosis_talk_text(topic=""):
 
     t = (topic or "").strip().lower()
     if t:
-        area = resolve_area(t)
+        from world import newbie_rotation as nr
+        area = resolve_player_area(t)
+        if area and not nr.is_open(area["id"]):
+            return nr.CLOSED_MESSAGE
         if area:
             tag = MG.area_favor_tag(area["id"])
             favor_line = MG.area_favor_blurb(tag)
@@ -1657,7 +1702,12 @@ def gnosis_talk_text(topic=""):
 
 def teleport_to_area(caller, query):
     """Teleport caller from Gnosis's Shrine to a newbie area."""
-    area = resolve_area(query)
+    from world import newbie_rotation as nr
+
+    area = resolve_player_area(query)
+    if area is not None and not nr.is_open(area["id"]):
+        caller.msg(nr.CLOSED_MESSAGE)
+        return False
     if area is None:
         caller.msg(
             'Gnosis raises an eyebrow: "Never\n'
@@ -1760,8 +1810,11 @@ def try_gnosis_say(caller, speech):
     """If Gnosis is here and the player says a newbie area, teleport them."""
     if caller is None or gnosis_in_room(getattr(caller, "location", None)) is None:
         return False
-    area = resolve_area(speech, exact=True)
+    area = resolve_player_area(speech, exact=True)
     if area is None:
+        if _clean_area_query(speech).isdigit():
+            caller.msg("No open portal has that number. Type list areas.")
+            return True
         return False
     teleport_to_area(caller, area["id"])
     return True
@@ -1789,7 +1842,7 @@ def try_gnosis_enter(caller, arg=""):
             return True
         if low.startswith("portal "):
             low = low[7:].strip()
-        if resolve_area(low) is not None:
+        if resolve_player_area(low) is not None:
             teleport_to_area(caller, low)
             return True
     return False

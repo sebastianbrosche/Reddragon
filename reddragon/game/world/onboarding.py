@@ -176,6 +176,9 @@ def bfs_path(start, goal, max_depth=60):
                     continue
                 if ex.is_typeclass("typeclasses.exits.BoundaryExit", exact=True):
                     continue
+                from world import newbie_rotation as nr
+                if getattr(dest.db, "area_id", None) and nr.blocked_entry(room, dest):
+                    continue
                 step = (_direction_of(ex), (ex.key or "").lower())
                 new_path = path + [step]
                 if dest.id == goal.id:
@@ -271,6 +274,11 @@ def where_text(char, query):
     start = char.location
     prefix = []
     if spec[0] == "area":
+        from world import newbie_rotation as nr
+        if not nr.is_open(spec[1]):
+            if start is not None and getattr(start.db, "area_id", None) == spec[1]:
+                return "You are already in %s." % label
+            return nr.CLOSED_MESSAGE
         goal = resolve_room(("key", "Gnosis's Shrine"))
         if start is not None and getattr(start.db, "area_id", None) == spec[1]:
             return "You are already in %s." % label

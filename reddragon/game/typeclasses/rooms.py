@@ -444,10 +444,18 @@ def _guild_door_visible(ex, looker):
         return True
 
 
+def _rotation_closed(ex):
+    dest = getattr(ex, "destination", None)
+    if dest is None or not getattr(dest.db, "area_id", None):
+        return False
+    from world import newbie_rotation as nr
+    return nr.blocked_entry(ex.location, dest)
+
+
 def _visible_exit_names(room, looker):
     names = [
         ex.key for ex in room.exits
-        if (not looker or ex.access(looker, "view")) and _guild_door_visible(ex, looker)
+        if (not looker or ex.access(looker, "view")) and _guild_door_visible(ex, looker) and not _rotation_closed(ex)
     ]
     return [n for n in illium_exit_names(room) if n in names]
 

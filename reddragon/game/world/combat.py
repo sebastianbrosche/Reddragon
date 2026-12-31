@@ -1500,7 +1500,8 @@ def _player_attacks(char, target, s, room_out=None):
         try:
             from world import extreme_classes
 
-            dragon_boss_mult = extreme_classes.dragon_boss_damage_mult(char, target)
+            dragon_boss_mult = (extreme_classes.dragon_boss_damage_mult(char, target)
+                                * extreme_classes.dragon_live_boss_rend(char, target))
         except Exception:
             pass
         rend_mult = 1.25 if int(getattr(target.ndb, "titan_rend_rounds", 0) or 0) > 0 else 1.0
@@ -1559,6 +1560,14 @@ def _player_attacks(char, target, s, room_out=None):
             # (Level 10 crits max 20); Level 1 crits max 5 and Level 2 crits max 6.
             dmg = min(dmg, (4 + char_lvl) if char_lvl <= 2 else 2 * char_lvl)
         dmg = apply_exhaustion(char, dmg)
+        try:
+            from world import heathen_witch_unraveler as _hwu
+
+            _witch_mark = _hwu.incoming_damage_mult(target)
+            if _witch_mark > 1.0:
+                dmg = max(1, int(round(dmg * _witch_mark)))
+        except Exception:
+            pass
         _pre_wound = dmg
         dmg = wound_damage(char, dmg)
         wound_weakened = dmg < _pre_wound

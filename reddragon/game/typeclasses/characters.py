@@ -70,6 +70,9 @@ class Character(DefaultCharacter):
             pass
 
     def msg(self, text=None, from_obj=None, session=None, options=None, **kwargs):
+        # A remote minion kill is reported later in one leash summary line.
+        if getattr(self.ndb, "necro_remote_kill", False):
+            return
         try:
             from world.guild_display import rename_outgoing
 
@@ -126,6 +129,14 @@ class Character(DefaultCharacter):
         return CooldownHandler(self)
 
     def execute_cmd(self, raw_string="", session=None, **kwargs):
+        if raw_string and isinstance(raw_string, str):
+            try:
+                if self.db.necro_minions:
+                    from world import necro_upkeep
+
+                    necro_upkeep.note_input(self, raw_string)
+            except Exception:
+                pass
         try:
             if raw_string and isinstance(raw_string, str):
                 from world import live_log
@@ -257,6 +268,15 @@ class Character(DefaultCharacter):
             pass
         self.ndb.fresh_login = False
         super().at_post_puppet(**kwargs)
+        try:
+            if self.db.necro_minions:
+                from world import necro_upkeep
+
+                necro_upkeep.on_login(self)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
         try:
             from world import newbie_rotation as nr
             nr.on_login(self)
@@ -391,6 +411,15 @@ class Character(DefaultCharacter):
             from world.score_sheet import record_room_explored
 
             record_room_explored(self)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+        try:
+            if self.db.necro_minions:
+                from world import necro_upkeep
+
+                necro_upkeep.capture_fight(self, source_location)
         except Exception:
             from evennia.utils import logger
 
@@ -535,6 +564,15 @@ class Character(DefaultCharacter):
         from commands.autowalk import stop_autopilot
 
         if not self.sessions.count():
+            try:
+                if self.db.necro_minions:
+                    from world import necro_upkeep
+
+                    necro_upkeep.on_logout(self)
+            except Exception:
+                from evennia.utils import logger
+
+                logger.log_trace()
             stop_autopilot(self)
             try:
                 from world import traveler_autowalk

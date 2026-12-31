@@ -28,6 +28,11 @@ def _followed(char, party=None):
 
 
 def follow(caller, text=""):
+    if ps.dragon_blocked(caller):
+        if (text or "").strip().lower() in ("off", "stop", "none"):
+            caller.db.party_follow = None
+            return True, "You stop following."
+        return False, ps.DRAGON_PARTY_LINE
     party = ps.party_of(caller)
     if not party:
         return False, "You are not in a party."
@@ -67,7 +72,9 @@ def followers(char, source):
         party = ps.party_of(char)
         if not party:
             return []
-        return [o for o in candidates if _followed(o, party) == char]
+        if ps.dragon_blocked(char):
+            return []
+        return [o for o in candidates if _followed(o, party) == char and not ps.dragon_blocked(o)]
     except Exception:
         from evennia.utils import logger
 

@@ -16,6 +16,11 @@ Necromancer branch commands for HOLM (Heathen > Necromancer, stored as Ossuary).
   corpses                             corpses here and how fresh they are
   necro                               Necromancer arts in unlock order
   lichdom                             lich transformation ritual and status
+  tend [minion] [with ...]            restore minion upkeep
+  salvage corpse [corpse]             carry corpse supplies for later
+  golem [bone|flesh|iron|blood]       summon a solo tank
+  leash                               how long minions fight without you
+  recall minions [minion]             call distant minions back
 
 No em dashes or en dashes.
 """
@@ -34,7 +39,7 @@ class CmdAnimate(Command):
       animate <type> [corpse]
 
     Types: skeleton, skeleton warrior, bone archer, ghoul,
-    abomination, mummy, wraith, vampire.
+    zombie, abomination, mummy, wraith, vampire.
     """
 
     key = "animate"
@@ -319,10 +324,123 @@ class CmdLichdom(Command):
         self.caller.msg(necro.lichdom(self.caller))
 
 
+class CmdTendUndead(Command):
+    """
+    Patch, repair or feed an undead minion to restore its upkeep.
+
+    Usage:
+      tend [minion] [with corpse|spell|blood|supplies|part|gold]
+      feed undead [minion]
+
+    Skeletons need bone repairs, zombies need patches, ghouls and
+    vampires need corpses or blood, golems need light patching.
+    """
+
+    key = "tend"
+    aliases = ["tend undead", "feed undead", "patch undead"]
+    locks = "cmd:all()"
+    help_category = "Necromancer"
+
+    def func(self):
+        from world import necro_upkeep
+
+        self.caller.msg(necro_upkeep.tend(self.caller, self.args))
+
+
+class CmdSalvageCorpse(Command):
+    """
+    Strip a corpse into portable supplies for later minion upkeep.
+
+    Usage:
+      salvage corpse [corpse]
+    """
+
+    key = "salvage corpse"
+    aliases = ["salvage"]
+    locks = "cmd:all()"
+    help_category = "Necromancer"
+
+    def func(self):
+        from world import necro_upkeep
+
+        self.caller.msg(necro_upkeep.salvage(self.caller, self.args))
+
+
+class CmdGolem(Command):
+    """
+    Summon one golem. It tanks for you only when you are solo.
+
+    Usage:
+      golem [bone|flesh|iron|blood] [corpse]
+
+    Bone and flesh golems need a corpse, an iron golem needs gold,
+    and a blood golem takes some of your health.
+    """
+
+    key = "golem"
+    aliases = ["summon golem"]
+    locks = "cmd:all()"
+    help_category = "Necromancer"
+
+    def func(self):
+        from world import necro_upkeep
+
+        self.caller.msg(necro_upkeep.summon_golem(self.caller, self.args))
+
+
+class CmdLeash(Command):
+    """
+    Show how long your minions keep fighting after you leave a room.
+
+    Usage:
+      leash
+    """
+
+    key = "leash"
+    aliases = ["long leash"]
+    locks = "cmd:all()"
+    help_category = "Necromancer"
+
+    def func(self):
+        from world import necro_upkeep
+
+        self.caller.msg(necro_upkeep.leash_text(self.caller))
+
+
+class CmdRecall(Command):
+    """
+    Call back minions fighting in another room, or a stored minion.
+
+    Usage:
+      recall
+      recall <stored minion>
+      recall minions [minion]
+    """
+
+    key = "recall minions"
+    aliases = ["recall"]
+    locks = "cmd:all()"
+    help_category = "Necromancer"
+
+    def func(self):
+        from world import necro_upkeep
+
+        char = self.caller
+        text = self.args.strip()
+        if self.cmdstring.lower() == "recall" and text:
+            stored = necro.find_record(char, text, states=("stored",))
+            active = necro.find_record(char, text, states=("active",))
+            if stored is not None and not (active and necro_upkeep.find_leash(char, active["id"])):
+                char.msg(necro.recall(char, text))
+                return
+        char.msg(necro_upkeep.recall_command(char, text))
+
+
 def necromancer_commands():
     return [
         CmdAnimate(), CmdPreserveCorpse(), CmdRepairUndead(), CmdUpgradeUndead(),
         CmdExplodeCorpse(), CmdReleaseUndead(), CmdStoreMinion(), CmdRecallMinion(),
         CmdRecoverMinion(), CmdRecover(), CmdMinion(), CmdMinions(), CmdCorpses(),
-        CmdNecro(), CmdLichdom(),
+        CmdNecro(), CmdLichdom(), CmdTendUndead(), CmdSalvageCorpse(), CmdGolem(),
+        CmdLeash(), CmdRecall(),
     ]

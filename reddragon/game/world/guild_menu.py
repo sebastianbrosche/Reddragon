@@ -382,6 +382,21 @@ def guild_xp_to_next(level):
     return int(xp_to_next_guild(max(0, int(level or 0))))
 
 
+def guild_level_price(char, guild, gl):
+    """XP to advance guild from gl to gl + 1, including the guild's multiplier."""
+    need = guild_xp_to_next(gl)
+    if guild == "Wayfarer":
+        # Wayfarer levels past 20 stay cheap: the level 20 price, scaled down.
+        from world.guild_lineup import WAYFARER_XP_MULT
+        return max(1, int(round(guild_xp_to_next(min(gl, 19)) * WAYFARER_XP_MULT)))
+    from world.guild_lineup import guild_cost_mult
+
+    mult = guild_cost_mult(char, guild, next_level=int(gl) + 1)
+    if mult != 1.0:
+        need = max(1, int(round(need * mult)))
+    return need
+
+
 def guild_advance_cost(next_level):
     from world.canonical_levels import guild_xp_for_level
 
@@ -972,11 +987,7 @@ def advance_guild(char, guild, master=None):
     char_level = int(char.db.level or 1)
     if char_level < next_gl:
         return ("Reach Character Level %d before\nadvancing to Guild Level %d." % (next_gl, next_gl))
-    need = guild_xp_to_next(gl)
-    if guild == "Wayfarer":
-        # Wayfarer levels past 20 stay cheap: the level 20 price, scaled down.
-        from world.guild_lineup import WAYFARER_XP_MULT
-        need = max(1, int(round(guild_xp_to_next(min(gl, 19)) * WAYFARER_XP_MULT)))
+    need = guild_level_price(char, guild, gl)
     xp = int(char.db.xp or 0)
     if xp < need:
         return ("You still need %d more experience\nto advance to Guild Level %d." % (need - xp, next_gl))

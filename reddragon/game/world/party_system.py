@@ -84,9 +84,16 @@ def is_player(obj):
     return path.endswith("characters.Character") and getattr(obj, "destination", None) is None
 
 
+DRAGON_PARTY_LINE = "Dragons do not do parties; you can fight the same monster, just not together."
+
+
 def dragon_blocked(char):
-    """Dragon Lord form refuses every party bond (existing v5 rule)."""
-    return str(getattr(char.db, "v5_form", None) or "human").lower() == "dragon"
+    """Every Shapeshifting Dragon, guild or form, refuses party bonds."""
+    if char is None:
+        return False
+    from world import extreme_classes
+
+    return extreme_classes.is_shapeshifting_dragon(char)
 
 
 # ------------------------------------------------------------------ lookup
@@ -201,7 +208,7 @@ def _store(party):
 
 def create_party(leader, name=None, open_party=True):
     if dragon_blocked(leader):
-        return None, "In Dragon Lord form your draconic pride refuses every party bond."
+        return None, DRAGON_PARTY_LINE
     if party_of(leader):
         return None, "You are already in a party. Leave it first."
     reg = _registry()
@@ -231,6 +238,8 @@ def create_party(leader, name=None, open_party=True):
 
 
 def invite(leader, target):
+    if dragon_blocked(leader):
+        return False, DRAGON_PARTY_LINE
     party = party_of(leader)
     if not party:
         return False, "You are not in a party. Use: party create [name]"
@@ -241,7 +250,7 @@ def invite(leader, target):
     if target is leader:
         return False, "You are already in your own party."
     if dragon_blocked(target):
-        return False, "%s is in Dragon Lord form and cannot join parties." % target.key
+        return False, "%s is a dragon, and dragons decline invitations to parties." % target.key
     if party_of(target):
         return False, "%s is already in a party." % target.key
     if len(party["members"]) >= MAX_MEMBERS:
@@ -256,6 +265,8 @@ def invite(leader, target):
 
 
 def _add_member(party, char):
+    if dragon_blocked(char):
+        raise ValueError(DRAGON_PARTY_LINE)
     slot = _free_position(party)
     party["members"] = [int(m) for m in party["members"]] + [char.id]
     positions = dict(party.get("positions") or {})
@@ -272,7 +283,7 @@ def _add_member(party, char):
 
 def join_party(char, text):
     if dragon_blocked(char):
-        return False, "In Dragon Lord form your draconic pride refuses every party bond."
+        return False, DRAGON_PARTY_LINE
     if party_of(char):
         return False, "You are already in a party. Leave it first."
     party = find_party(text)

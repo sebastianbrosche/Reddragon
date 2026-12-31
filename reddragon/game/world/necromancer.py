@@ -41,15 +41,15 @@ RECOVERY_COOLDOWN = 5 * 60
 RECOVERY_LIMIT = 3  # recoveries per minion per reboot
 RECOVERY_BASE_GOLD = 5
 MAX_UPGRADES = 5
-CONCENTRATION_PER_MINION = 0.08
-CONCENTRATION_FLOOR = 0.50
+CONCENTRATION_PER_MINION = 0.04
+CONCENTRATION_FLOOR = 0.75
 LICH_CHAR_LEVEL = 100
 LICH_WEAKNESS_SECONDS = 120
 LICH_SPELL_BONUS = 1.15
 LICH_WEAKNESS_MULT = 0.5
 
-FRONT_PRIORITY = ("abomination", "skeleton warrior", "ghoul", "mummy",
-                  "vampire", "skeleton", "bone archer", "wraith")
+FRONT_PRIORITY = ("iron golem", "bone golem", "flesh golem", "blood golem", "abomination", "skeleton warrior", "ghoul", "mummy",
+                  "zombie", "vampire", "skeleton", "bone archer", "wraith")
 
 # kind -> spec. gear: which gear a minion type may wear (IoM Daran notes).
 MINION_TYPES = {
@@ -95,13 +95,30 @@ MINION_TYPES = {
     },
 }
 
+MINION_TYPES["zombie"] = {
+    "label": "zombie", "article": "a", "role": "decaying disease carrier",
+    "hp": 38, "dmg": (4, 9), "gear": ("armor",), "tank": False,
+    "unlock": "animate zombie",
+}
+for _g, _art, _gear in (
+    ("bone golem", "a", ("armor",)),
+    ("flesh golem", "a", ("armor",)),
+    ("blood golem", "a", ("armor",)),
+    ("iron golem", "an", ("weapon", "armor")),
+):
+    MINION_TYPES[_g] = {
+        "label": _g, "article": _art, "role": "solo guardian",
+        "hp": 160, "dmg": (3, 7), "gear": _gear, "tank": True,
+        "unlock": "summon " + _g,
+    }
+
 TYPE_ALIASES = {
     "skeleton": "skeleton", "bones": "skeleton", "walking dead": "skeleton",
     "skeletal warrior": "skeleton warrior", "skeleton warrior": "skeleton warrior",
     "warrior": "skeleton warrior",
     "skeletal mage": "bone archer", "bone archer": "bone archer",
     "archer": "bone archer", "skeleton mage": "bone archer",
-    "zombie": "ghoul", "ghoul": "ghoul",
+    "zombie": "zombie", "ghoul": "ghoul",
     "abomination": "abomination", "mummy": "mummy", "wraith": "wraith",
     "vampire": "vampire",
 }
@@ -120,12 +137,14 @@ UNLOCK_ORDER = [
     ("essence eye", "Necromancer", 5, "gl", 5),
     ("spectral push", "Necromancer", 6, "gl", 6),
     ("corpse explosion", "Necromancer", 6, "gl", 6),
+    ("long leash", "Necromancer", 7, "gl", 7),
     ("magical economy", "Necromancer", 8, "gl", 8),
     ("honor of the gods", "Necromancer", 9, "gl", 9),
     ("magic blast", "Necromancer", 10, "gl", 10),
     ("release undead", "Necromancer", 10, "gl", 10),
     ("weapon skill blunt", "Necromancer", 11, "gl", 11),
     ("death rites", "Necromancer", 11, "gl", 11),
+    ("summon bone golem", "Necromancer", 12, "gl", 12),
     ("determine effectiveness", "Necromancer", 14, "gl", 14),
     ("casting", "Necromancer", 18, "gl", 18),
     ("minion control", "Necromancer", 20, "gl", 20),
@@ -146,6 +165,7 @@ UNLOCK_ORDER = [
     # bravo
     ("anatomy", "Dreadlord", 1, "cl", 50),
     ("animate abomination", "Dreadlord", 3, "cl", 50),
+    ("summon flesh golem", "Dreadlord", 5, "cl", 52),
     ("mastery of mummification", "Embalmer", 1, "cl", 55),
     ("animate mummy", "Embalmer", 3, "cl", 55),
     ("repair undead", "Scourge", 1, "cl", 45),
@@ -153,13 +173,20 @@ UNLOCK_ORDER = [
     ("animate wraith", "Stygian Sorcerer", 5, "cl", 60),
     ("mind blast", "Stygian Sorcerer", 6, "cl", 60),
     # omicron
+    ("summon iron golem", "Stygian Sorcerer", 8, "cl", 70),
     ("animate vampire", "Blood Brother", 1, "cl", 80),
+    ("summon blood golem", "Blood Brother", 2, "cl", 82),
     ("bone fusion", "Lords of Undeath", 1, "cl", 90),
     ("lich transformation", "Lords of Undeath", 10, "cl", LICH_CHAR_LEVEL),
     ("lich status", "Lords of Undeath", 10, "cl", LICH_CHAR_LEVEL),
 ]
 
 ABILITY_COMMAND = {
+    "long leash": "leash / recall minions",
+    "summon bone golem": "golem bone",
+    "summon flesh golem": "golem flesh",
+    "summon iron golem": "golem iron",
+    "summon blood golem": "golem blood",
     "animate dead": "animate [corpse]",
     "corpse explosion": "explode corpse",
     "release undead": "release <minion>",
@@ -795,7 +822,9 @@ def control_limit(char):
 
 
 def active_count(char):
-    return sum(1 for r in records(char) if r.get("state") == "active")
+    """Active undead using control slots. The single golem has its own slot."""
+    return sum(1 for r in records(char) if r.get("state") == "active"
+               and not str(r.get("kind", "")).endswith(" golem"))
 
 
 def spell_power_mult(char):
@@ -1002,10 +1031,14 @@ def raise_minion(char, text=""):
     cname = corpse_short(corpse)
     rec = _new_record(char, kind, corpse)
     consume_corpse(corpse)
+    from world import necro_upkeep as U
+    U.advance_upkeep(char, force=True)
+    rec["condition"] = 100.0
     spawn_body(char, rec)
     recs = records(char)
     recs.append(rec)
     save_records(char, recs)
+    U.ensure_ticker(char)
     line = random.choice(RAISE_LINES).format(c=cname, C=_cap(cname))
     note = " %s rises as %s." % (_cap(cname), rec["name"])
     conc = int(round((1.0 - spell_power_mult(char)) * 100)) if not is_lich(char) else 0
@@ -1051,6 +1084,9 @@ def repair(char, text=""):
     corpse = find_corpse(char, corpse_text)
     if corpse is None:
         return "There is no corpse here to repair it with."
+    from world import necro_upkeep as U
+    if U.find_leash(char, rec["id"]):
+        return "%s is out of reach. You cannot repair it while it fights away from you." % _cap(rec["name"])
     fresh = corpse_freshness(corpse)
     heal = int(round((10 + 4 * corpse_level(corpse)) * fresh))
     if is_lich(char):
@@ -1060,6 +1096,7 @@ def repair(char, text=""):
     before = _int(obj.db.hp)
     obj.db.hp = min(_int(obj.db.max_hp), before + heal)
     _update_record(char, rec["id"], hp=_int(obj.db.hp))
+    U.after_repair(char, rec, fresh)
     line = random.choice(REPAIR_LINES).format(c=cname, C=_cap(cname), m=rec["name"], M=_cap(rec["name"]))
     return "%s It recovers %d (%d/%d)." % (line, _int(obj.db.hp) - before, _int(obj.db.hp), _int(obj.db.max_hp))
 
@@ -1193,6 +1230,11 @@ def store(char, text=""):
     rec = find_record(char, text, states=("active",))
     if rec is None:
         return "Which active minion? Try: store minion <minion>."
+    from world import necro_upkeep as U
+    blocked = U.storage_block(char, rec)
+    if blocked:
+        return blocked
+    U.advance_upkeep(char, force=True)
     obj = _find_obj(rec.get("obj_id"))
     if obj is not None:
         _update_record(char, rec["id"], state="stored", hp=_int(obj.db.hp))
@@ -1206,13 +1248,22 @@ def recall(char, text=""):
     refusal = access_refusal(char)
     if refusal:
         return refusal
+    from world import necro_upkeep as U
+    if getattr(char.db, "necro_leashes", None):
+        raw = (text or "").strip().lower()
+        away = U.find_leash(char, (find_record(char, raw, states=("active",)) or {}).get("id", -1)) if raw and raw != "all" else True
+        if away:
+            res = U.recall_leashed(char, raw)
+            if res:
+                return res
     if not unlocked(char, "recall minion"):
         return "You learn Recall minion at branch guild level 20 and character level 34."
     rec = find_record(char, text, states=("stored",))
     if rec is None:
         return "No stored minion by that name. Try: minions."
-    if active_count(char) >= control_limit(char):
+    if not str(rec.get("kind", "")).endswith(" golem") and active_count(char) >= control_limit(char):
         return "Your control is full: %d of %d minions active." % (active_count(char), control_limit(char))
+    U.advance_upkeep(char, force=True)
     obj = _find_obj(rec.get("obj_id"))
     if obj is None:
         rec["state"] = "active"
@@ -1278,9 +1329,11 @@ def recover(char, text=""):
     recs = records(char)
     for r in recs:
         if r.get("id") == rec["id"]:
-            r.update(state="fallen", recoveries=used + 1, reboot=_reboot_id(), obj_id=obj.id, hp=rec["hp"])
+            r.update(state="fallen", recoveries=used + 1, reboot=_reboot_id(), obj_id=obj.id, hp=rec["hp"],
+                     condition=100.0, upkeep_warned=False)
     save_records(char, recs)
-    if active_count(char) >= control_limit(char):
+    golem = str(rec.get("kind", "")).endswith(" golem")
+    if not golem and active_count(char) >= control_limit(char):
         obj.move_to(None, quiet=True)
         _update_record(char, rec["id"], state="stored")
         return ("%s knits back together for %d gold, but your control is full, so it waits in storage."
@@ -1295,6 +1348,9 @@ def minions_text(char):
     refusal = access_refusal(char)
     if refusal:
         return refusal
+    from world import necro_upkeep as U
+    if U.online(char):
+        U.advance_upkeep(char, force=True)
     recs = records(char)
     lines = ["Your undead (control %d of %d):" % (active_count(char), control_limit(char))]
     if not recs:
@@ -1311,11 +1367,24 @@ def minions_text(char):
             i, r.get("name"), r.get("kind"), r.get("state"), hp, _int(r.get("max_hp")),
             (", upgrades %d" % _int(r.get("upgrades"))) if _int(r.get("upgrades")) else "",
             extra))
+        lines.append("     " + U.status_line(char, r))
+        leash = U.find_leash(char, r["id"]) if r.get("state") == "active" else None
+        if leash:
+            room = _find_obj(leash.get("room"))
+            if leash.get("waiting") and room is not None and U.locked(room):
+                lines.append("     locked in %s" % room.key)
+            else:
+                lines.append("     fighting in %s, leash %d s" % (
+                    room.key if room else "somewhere", max(0, int(leash.get("remaining", 0)))))
         if gear:
             lines.append("     gear: %s" % ", ".join(gear))
+    lines.append("Undead supplies: %d/%d. Use: tend <minion>, salvage corpse." % (U.supplies(char), U.SUPPLY_CAP))
     n = active_count(char)
     pct = int(round((1.0 - max(CONCENTRATION_FLOOR, 1.0 - CONCENTRATION_PER_MINION * (0.5 if is_lich(char) else 1.0) * n)) * 100))
     lines.append("Active minions lower your spell power by %d%%." % pct)
+    witch = U.witch_status(char)
+    if witch:
+        lines.append(witch)
     if is_lich(char):
         lines.append("You are a lich.")
     return "\n".join(lines)
@@ -1378,11 +1447,8 @@ def absorb_physical(char, mob):
         front = _front_minion(char)
         if front is None:
             return False
-        low, high = _int(mob.db.dmg_min, 1), _int(mob.db.dmg_max, 2)
-        dmg = random.randint(min(low, high), max(low, high))
-        _weapons, armor = gear_bonus(front)
-        dmg = max(1, dmg - 2 * armor)
-        front.db.hp = _int(front.db.hp) - dmg
+        from world import necro_upkeep as U
+        dmg = U.hit_minion(mob, front)
         name = minion_name(front)
         foe = mob.tier_name() if hasattr(mob, "tier_name") else mob.key
         line = random.choice(TANK_LINES).format(m=name, M=_cap(name))
@@ -1446,37 +1512,7 @@ def combat_assist(char):
         for m in active_minions(char):
             if not combat._alive_foe(char, target):
                 break
-            rec = None
-            for r in records(char):
-                if r.get("obj_id") == m.id:
-                    rec = r
-            kind = str(m.db.necro_kind or "skeleton")
-            spec = MINION_TYPES.get(kind, MINION_TYPES["skeleton"])
-            low, high = spec["dmg"]
-            lvl = _int(m.db.level, 1)
-            dmg = random.randint(low, high) + lvl // 3
-            weapons, _armor = gear_bonus(m)
-            dmg += 3 * weapons
-            dmg += 2 * (_int(rec.get("upgrades")) if rec else 0)
-            if is_lich(char):
-                dmg = int(round(dmg * 1.25))
-            dmg = max(1, min(dmg, _int(target.db.hp)))
-            target.db.hp = _int(target.db.hp) - dmg
-            pool = MINION_HIT_LINES
-            if kind == "bone archer":
-                pool = ARCHER_HIT_LINES
-            elif kind == "wraith":
-                pool = WRAITH_HIT_LINES
-            name = minion_name(m)
-            t = target.tier_name() if hasattr(target, "tier_name") else target.key
-            line = random.choice(pool).format(m=name, M=_cap(name), t=t)
-            if kind == "ghoul" and random.random() < 0.25:
-                line += " The wound festers."
-                target.db.hp = max(0, _int(target.db.hp) - max(1, dmg // 4))
-            if kind == "vampire":
-                m.db.hp = min(_int(m.db.max_hp), _int(m.db.hp) + max(1, dmg // 4))
-            char.msg("%s (%d)" % (line, dmg))
-            char.location.msg_contents(line, exclude=[char])
+            strike(char, m, target, silent=False)
             if _int(target.db.hp) <= 0:
                 combat.monster_died(char, target)
                 break
@@ -1485,12 +1521,47 @@ def combat_assist(char):
         logger.log_trace()
 
 
+def strike(char, m, target, silent=False):
+    """One minion blow. Remote blows stay silent; the leash reports once at the end."""
+    from world import necro_upkeep as U
+    rec = None
+    recs = records(char)
+    for r in recs:
+        if r.get("obj_id") == m.id:
+            rec = r
+    kind = str(m.db.necro_kind or "skeleton")
+    dmg = U.minion_damage(char, m, rec=rec, count=max(1, U._rate_count(recs)), target=target)
+    dmg = max(1, min(dmg, _int(target.db.hp)))
+    target.db.hp = _int(target.db.hp) - dmg
+    extra = ""
+    if kind in ("ghoul", "zombie") and random.random() < 0.25:
+        extra = " The wound festers."
+        target.db.hp = max(0, _int(target.db.hp) - max(1, dmg // 4))
+    if kind == "vampire":
+        m.db.hp = min(_int(m.db.max_hp), _int(m.db.hp) + max(1, dmg // 4))
+    if silent:
+        return dmg
+    pool = MINION_HIT_LINES
+    if kind == "bone archer":
+        pool = ARCHER_HIT_LINES
+    elif kind == "wraith":
+        pool = WRAITH_HIT_LINES
+    name = minion_name(m)
+    t = target.tier_name() if hasattr(target, "tier_name") else target.key
+    line = random.choice(pool).format(m=name, M=_cap(name), t=t) + extra
+    char.msg("%s (%d)" % (line, dmg))
+    char.location.msg_contents(line, exclude=[char])
+    return dmg
+
+
 def follow(char, source_location):
     """Active minions walk with their owner, like loyal dogs."""
     try:
         dest = char.location
         if dest is None or dest == source_location:
             return
+        from world import necro_upkeep as U
+        staying = U.before_follow(char, source_location)
         recs = records(char)
         changed = False
         for r in recs:
@@ -1500,6 +1571,8 @@ def follow(char, source_location):
             if obj is None:
                 r["state"] = "fallen"
                 changed = True
+                continue
+            if int(r.get("id", 0)) in staying:
                 continue
             if obj.location != dest and _int(obj.db.hp) > 0:
                 obj.move_to(dest, quiet=True)

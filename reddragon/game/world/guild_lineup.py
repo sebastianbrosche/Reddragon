@@ -103,6 +103,72 @@ POSTER_TO_BASE = {
 
 WAYFARER_MAX_GUILD_LEVEL = 100
 WAYFARER_XP_MULT = 0.02
+# Sebastian 31 Dec 2026: the Necromancer is the most expensive branch to train.
+NECRO_TRAIN_XP_MULT = 1.75
+
+
+def guild_cost_mult(char, guild, next_level=None):
+    """XP multiplier for buying a guild level. Existing levels are never repriced."""
+    g = str(guild or "")
+    if g in ("Ossuary", "Necromancer"):
+        return NECRO_TRAIN_XP_MULT
+    if g == "Heathen" and next_level is not None and int(next_level) > 5:
+        try:
+            from world import necromancer
+
+            if necromancer.is_necromancer(char):
+                return NECRO_TRAIN_XP_MULT
+        except Exception:
+            pass
+    return 1.0
+
+
+def skill_cost_mult(char, ability):
+    """XP multiplier for training a Necromancer's own skills and spells."""
+    if char is None or not ability:
+        return 1.0
+    db = getattr(char, "db", None)
+    try:
+        names = {str(getattr(db, "char_class", "") or "")}
+        names.update(str(x) for x in list(getattr(db, "main_guilds", None) or []))
+        names.update(str(x) for x in list(getattr(db, "sub_guilds", None) or []))
+        if not names & {"Ossuary", "Necromancer", "Heathen"}:
+            return 1.0
+        from world import necromancer
+
+        if not necromancer.is_necromancer(char):
+            return 1.0
+        key = str(ability).strip().lower().replace("_", " ")
+        necro_keys = {row[0] for row in necromancer.UNLOCK_ORDER}
+        if key in necro_keys:
+            return NECRO_TRAIN_XP_MULT
+        try:
+            from world import guild_trees_200 as T
+
+            info = T.ABILITIES_200.get(T.resolve_ability_key(key))
+            if info:
+                necro_guilds = set(T.TREES_200["necromancer"]["guilds"])
+                teachers = set(info.get("guilds") or [])
+                if teachers & necro_guilds and not (teachers - necro_guilds):
+                    return NECRO_TRAIN_XP_MULT
+        except Exception:
+            pass
+        # Legacy Ossuary abilities taught by the stored guild.
+        from world import guilds
+
+        data = guilds.GUILDS.get("Ossuary") or {}
+        legacy = list(data.get("skills") or []) + list(data.get("spells") or [])
+        if key in legacy:
+            other = set()
+            from world import heathen_witch_unraveler as W
+
+            # A hybrid's explicitly Witch or other-tree skills keep their own price.
+            if W.is_witch(char) and key in {a for a, _ in W.WITCH_PLAN}:
+                return 1.0
+            return NECRO_TRAIN_XP_MULT
+    except Exception:
+        return 1.0
+    return 1.0
 
 
 def display(name):

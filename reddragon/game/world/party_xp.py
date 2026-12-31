@@ -69,8 +69,12 @@ def share_kill_xp(killer, target, xp, base_xp=None):
     share is computed from base_xp before applying that mate's own multipliers.
     """
     from world.character_creation import rewards_allowed
+    from world import extreme_classes as _dragons
 
-    members = party_for_kill(killer, target)
+    # Dragons fight as free agents: they neither give nor receive shared kill XP.
+    if _dragons.is_shapeshifting_dragon(killer):
+        return xp
+    members = [m for m in party_for_kill(killer, target) if not _dragons.is_shapeshifting_dragon(m)]
     if not members:
         return xp
     size = 1 + len(members)

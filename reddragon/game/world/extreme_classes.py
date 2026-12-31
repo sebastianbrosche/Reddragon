@@ -57,6 +57,8 @@ DRAGON_TOKENS = frozenset({
     "dragon_shifter",
     "dragon shifter",
     "dragon",
+    "dragon_lord",
+    "dragon lord",
 })
 
 DRAGON_XP_MULTIPLIER = 0.28
@@ -285,6 +287,12 @@ def is_shapeshifting_dragon(char: Any) -> bool:
         val = _norm(getattr(db, attr, ""))
         if val in ("dragon", "dragon_form", "shapeshifting_dragon", "shapeshifting dragon"):
             return True
+    for attr in ("druid_form", "v5_form"):
+        if _norm(getattr(db, attr, "")) == "dragon":
+            return True
+    cls = _norm(getattr(db, "char_class", ""))
+    if cls in ("dragon_lord", "shapeshifting_dragon", "dragon_shifter"):
+        return True
     tokens = _iter_guild_tokens(char)
     return bool(tokens & DRAGON_TOKENS)
 
@@ -295,6 +303,12 @@ def enter_dragon_form(char: Any) -> None:
         return
     char.db.dragon_form = True
     char.db.active_form = "dragon"
+    if getattr(char.db, "holm_party_id", None) is not None:
+        from world import party_system
+
+        if party_system.party_of(char):
+            party_system.leave_party(char)
+            char.msg(party_system.DRAGON_PARTY_LINE)
 
 
 def leave_dragon_form(char: Any) -> None:
@@ -379,6 +393,20 @@ def dragon_boss_damage_mult(char: Any, target: Any) -> float:
         DRAGON_HUGE_BOSS_MAX_MULT - DRAGON_HUGE_BOSS_MIN_MULT
     ) * progress
     return round(mult, 4)
+
+
+def dragon_live_boss_rend(char: Any, target: Any) -> float:
+    """Additional live physical damage for Dragons tearing into huge bosses.
+
+    Keeps the Dragon ahead of a full Necromancer horde on huge bosses only.
+    The separate raid simulation keeps its own calibrated numbers.
+    """
+    if not is_shapeshifting_dragon(char) or target is None or not is_huge_boss(target):
+        return 1.0
+    base = dragon_boss_damage_mult(char, target)
+    span = DRAGON_HUGE_BOSS_MAX_MULT - DRAGON_HUGE_BOSS_MIN_MULT
+    frac = max(0.0, min(1.0, (base - DRAGON_HUGE_BOSS_MIN_MULT) / span)) if span else 1.0
+    return 4.0 + 2.0 * frac
 
 
 def dragon_hp_multiplier(char: Any) -> float:

@@ -90,7 +90,7 @@ class NecromancerTest(EvenniaTest):
             self.corpse()
             necro.raise_minion(self.c)
         self.assertEqual(necro.active_count(self.c), 3)
-        self.assertAlmostEqual(necro.spell_power_mult(self.c), 1.0 - 0.24)
+        self.assertAlmostEqual(necro.spell_power_mult(self.c), 1.0 - 0.12)
         necro.store(self.c, "1")
         self.assertEqual(necro.active_count(self.c), 2)
 

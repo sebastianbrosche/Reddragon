@@ -561,6 +561,11 @@ def _scaled(char, amount, key):
                 from world import necromancer
 
                 amount = amount * necromancer.spell_power_mult(char)
+                if getattr(char.db, "necro_minions", None):
+                    from world import heathen_witch_unraveler as _hw, necro_upkeep as _nu
+
+                    if _hw.is_witch_offense(key):
+                        amount = amount * (1.0 + _nu.witch_bonus(char))
             except Exception:
                 pass
             # Loose safety ceiling only, so a fully buffed top spell cannot

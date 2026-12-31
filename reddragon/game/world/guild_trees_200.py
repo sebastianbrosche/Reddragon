@@ -135,7 +135,23 @@ def tree_slot_multiplier(tree_slot=1):
 
 # --------------------------------------------------------------- XP Functions
 
+NECRO_TRAIN_XP_MULT = 1.75
+
+
+def _necro_round(cost, tree_slot):
+    slot = tree_slot_multiplier(tree_slot)
+    base = int(round(cost / slot))
+    return int(round(base * NECRO_TRAIN_XP_MULT)) * slot
+
+
 def guild_level_xp_cost(guild_key, target_level, tree_slot=1):
+    cost = _base_guild_level_xp_cost(guild_key, target_level, tree_slot=tree_slot)
+    if resolve_guild_key(guild_key) in TREES_200["necromancer"]["guilds"]:
+        return _necro_round(cost, tree_slot)
+    return cost
+
+
+def _base_guild_level_xp_cost(guild_key, target_level, tree_slot=1):
     """Return XP required to advance guild_key from (target_level - 1) to target_level.
 
     - Alpha levels 1 to 20 match canonical_levels.py (~386,158 XP cumulative for tree_slot=1).
@@ -196,7 +212,24 @@ def overcap_train_xp_cost(skill_key, current_pct, target_pct, tree_slot=1):
     return int(round(total)) * mult
 
 
-def skill_train_xp_cost(skill_key, current_pct, target_pct, tree_slot=1, tier_override=None):
+def skill_train_xp_cost(skill_key, current_pct, target_pct, tree_slot=1, tier_override=None, tree_key=None):
+    cost = _base_skill_train_xp_cost(skill_key, current_pct, target_pct, tree_slot=tree_slot,
+                                     tier_override=tier_override)
+    ak = resolve_ability_key(skill_key)
+    info = ABILITIES_200.get(ak)
+    necro = set(TREES_200["necromancer"]["guilds"])
+    teachers = set((info or {}).get("guilds") or [])
+    applies = (tree_key == "necromancer") if tree_key else bool(teachers and teachers <= necro)
+    if applies and cost > 0:
+        over = 0
+        if int(target_pct) > DEFAULT_SKILL_CAP:
+            over = overcap_train_xp_cost(ak, max(int(current_pct), DEFAULT_SKILL_CAP), int(target_pct),
+                                         tree_slot=tree_slot)
+        cost = _necro_round(cost - over, tree_slot) + over
+    return cost
+
+
+def _base_skill_train_xp_cost(skill_key, current_pct, target_pct, tree_slot=1, tier_override=None):
     """Return XP required to train skill_key from current_pct to target_pct.
 
     - 0% to 100%: smooth exponential curve calibrated to the skill's guild tier.
@@ -262,7 +295,8 @@ def tree_total_xp(tree_key, tree_slot=1):
 
     ab_xp = 0
     for ab_key, ab_tier in seen_abilities.items():
-        ab_xp += skill_train_xp_cost(ab_key, 0, DEFAULT_SKILL_CAP, tree_slot=tree_slot, tier_override=ab_tier)
+        ab_xp += skill_train_xp_cost(ab_key, 0, DEFAULT_SKILL_CAP, tree_slot=tree_slot, tier_override=ab_tier,
+                                     tree_key=tk)
 
     return {
         "tree_key": tk,

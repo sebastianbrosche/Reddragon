@@ -575,6 +575,10 @@ def step_cost_5pct(pct, ability=None, char=None):
             base = int(round(base * mult))
         except Exception:
             pass
+        if ability:
+            from world.guild_lineup import skill_cost_mult
+
+            base = int(round(base * skill_cost_mult(char, ability)))
     return max(1, base)
 
 

@@ -386,7 +386,9 @@ class CmdExp(Command):
                 if g_lvl >= g_max:
                     lines.append("Guild: %s %d/%d (max)" % (cls[:16], g_lvl, g_max))
                 else:
-                    g_need = int(guild_menu.guild_advance_cost(g_lvl + 1) or 0)
+                    from world.guild_lineup import guild_cost_mult
+                    g_need = int(round(int(guild_menu.guild_advance_cost(g_lvl + 1) or 0)
+                                          * guild_cost_mult(caller, cls, next_level=g_lvl + 1)))
                     g_left = max(0, g_need - cur_xp)
                     lines.append("Guild: %s Lvl %d" % (cls[:18], g_lvl))
                     if g_left == 0:

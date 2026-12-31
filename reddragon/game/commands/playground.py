@@ -333,6 +333,9 @@ class CmdAdvance(Command):
         if cur_guild == "Wayfarer":
             from world.guild_lineup import WAYFARER_XP_MULT
             need = max(1, int(round(PG.guild_xp_to_next(min(gl, 19)) * WAYFARER_XP_MULT)))
+        else:
+            from world.guild_lineup import guild_cost_mult
+            need = max(1, int(round(need * guild_cost_mult(caller, cur_guild, next_level=next_gl))))
         xp = int(caller.db.xp or 0)
         if xp < need:
             caller.msg(

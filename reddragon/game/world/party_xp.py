@@ -105,6 +105,11 @@ def share_kill_xp(killer, target, xp, base_xp=None):
             record_party_xp(mate, gain)
             mate.msg("Your party brings down %s. You receive %d exp." % (
                 target.db.short_name or target.key, gain))
+            # Informational hint is learned once the player has shared XP.
+            from world import first_steps
+            if "party_xp" in dict(getattr(mate.db, "first_steps_shown", None) or {}):
+                from world import party_hints
+                party_hints.safe(party_hints.learn, mate, ["party_xp"])
         except Exception:
             from evennia.utils import logger
 

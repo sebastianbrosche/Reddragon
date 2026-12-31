@@ -1407,6 +1407,11 @@ def _player_attacks(char, target, s, room_out=None):
             dmg_mult *= acid_mult
     except Exception:
         pass
+    try:
+        from world import druid_arts
+        dmg_mult *= druid_arts.outgoing_mult(char, target)
+    except Exception:
+        pass
     cleave = prestige.cleave_chance(char)
     geo_crit_bonus = 0.0
     try:
@@ -1912,7 +1917,19 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             dmg = max(1, int(round(dmg * _ws.weakened_mult(target))))
         except Exception:
             pass
+        try:
+            from world import druid_arts
+            _druid_taken = druid_arts.incoming_mult(char)
+            if _druid_taken != 1.0:
+                dmg = max(1, int(round(dmg * _druid_taken)))
+        except Exception:
+            pass
         char.db.hp = int(char.db.hp) - dmg
+        try:
+            from world import druid_arts
+            druid_arts.after_player_hurt(char)
+        except Exception:
+            pass
         hits += 1
         lines.append(_hit_line(name, "you", verb, part, dmg, int(char.db.max_hp), s, crit, attacker=target, defender=char))
         if room_out is not None:
@@ -1983,6 +2000,14 @@ def combat_round(char):
         char.ndb.dog_round_completed = False
         room = char.location
         _combat_round(char)
+        if char.ndb.dog_round_completed and char.location == room:
+            try:
+                from world import druid_arts
+                _foe = getattr(char.ndb, "combat_target", None)
+                for _line in druid_arts.after_player_hit(char, _foe):
+                    char.msg(_line)
+            except Exception:
+                pass
         if char.ndb.dog_round_completed and char.location == room:
             try:
                 from world import dog_companion

@@ -1100,6 +1100,9 @@ try:
     import sys as _sys
     from world import guild_kit_expansion as _gke
     _gke.register_into(_sys.modules[__name__])
+    # Druid deepening: IoM skill order for the Druid base and Thornblade.
+    from world import druid_arts as _druid_arts
+    _druid_arts.register_into(_sys.modules[__name__], _gke)
 except Exception:
     pass
 

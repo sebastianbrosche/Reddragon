@@ -281,38 +281,31 @@ class CmdEnchant(Command):
 
 class CmdForgeGem(Command):
     """
-    Forge a focus gem for Adept of the Stones. It lasts until the next reboot.
+    Forge a focus crystal for Adept of the Stones. It lasts until the next reboot.
+    The 15,000 spell point cost can be paid in parts.
 
     Usage:
       forge focus gem
+      forge focus gem pay <spell points>
+      forge focus gem gems
+      forge focus gem status
     """
 
     key = "forge focus gem"
-    aliases = ["forge gem", "focus gem"]
+    aliases = ["forge gem", "focus gem", "create power crystal"]
     locks = "cmd:all()"
     help_category = "Guilds"
 
     COST = 15000
 
     def func(self):
-        char = self.caller
-        subs = dict(getattr(char.db, "sub_guild_levels", None) or {})
-        cls = getattr(char.db, "char_class", None)
-        if "adept_of_the_stones" not in subs and cls not in ("Grovekeeper", "Shapeshifter"):
-            char.msg("Only an Adept of the Stones, a Grovekeeper, or a Shapeshifter forges a focus gem.")
-            return
-        sp = int(getattr(char.db, "sp", 0) or 0)
-        if sp < self.COST:
-            char.msg("Forging a focus gem costs %d spell points. You have %d." % (self.COST, sp))
-            return
-        char.db.sp = sp - self.COST
-        try:
-            from world import reboot_meta
-            rid = reboot_meta.reboot_id()
-        except Exception:
-            rid = 0
-        char.db.focus_gem_reboot = rid
-        char.msg("You forge a focus gem. It holds until the realm reboots, and not one moment longer.")
+        from world import druid_arts
+        args = self.args
+        if self.cmdstring == "create power crystal" and not (args or "").strip():
+            args = "gems"
+        msg = druid_arts.forge(self.caller, args)
+        if msg:
+            self.caller.msg(msg)
 
 
 def lineup_commands():

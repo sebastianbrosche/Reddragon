@@ -236,6 +236,11 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in gather_commands():
             self.add(cmd)
 
+        # Druid deepening: forms, crystals, thornblade enchants, companions.
+        from commands.druid_arts import druid_arts_commands
+        for cmd in druid_arts_commands():
+            self.add(cmd)
+
 
 
         # First-time player hints toggle (hints off / hints on).

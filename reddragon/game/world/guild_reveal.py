@@ -167,6 +167,8 @@ def _wildchild_root(name):
 def tree_key_for(name):
     """Canonical tree guild key for any guild name, alias, or tree guild slug."""
     low = str(name or "").strip().lower().replace(" ", "_")
+    if low in ("boring_old_fighter", "boring_old_fighters", "steel_dancer"):
+        return "blade_dancer"
     if low == "sorcerer":
         return "sorcerer"
     w = _wildchild_root(low)

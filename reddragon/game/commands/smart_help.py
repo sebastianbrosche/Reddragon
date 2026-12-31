@@ -316,6 +316,14 @@ class CmdSmartHelp(CmdHolmHelp):
         topic = (self.args or "").strip()
         cmdname = (self.cmdstring or "help").lower()
         low_party = " ".join(topic.lower().split())
+        if low_party in ("boring old fighter", "boring old fighters", "steel dancer", "blade dancer"):
+            from world import way_of_steel as WS
+
+            spec = WS.BRANCHES["steel_dancer"]
+            intro = "%s is a Way of Steel weapon specialty (%s). It follows Oathknight or Paladin." % (
+                spec["name"], spec["role"])
+            self.caller.msg(intro + "\n" + WS.branch_skills_text("steel_dancer"))
+            return
         if low_party == "party":
             from world import party_hints
 

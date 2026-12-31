@@ -91,6 +91,12 @@ class CmdTalk(Command):
                 topic = " ".join(words[split:])
                 break
         if target is not None:
+            from world.guild_display import ZENA_LINES, is_zena
+
+            if is_zena(target) and not is_quest_giver(target):
+                caller.msg("\n".join(ZENA_LINES))
+                return
+        if target is not None:
             try:
                 from world import town_reputation
 

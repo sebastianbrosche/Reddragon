@@ -164,7 +164,13 @@ def _names(obj):
         names.extend(obj.aliases.all())
     except Exception:
         pass
-    return [n.lower() for n in names if n]
+    names = [n.lower() for n in names if n]
+    if names and ("steel dancer" in names[0] or "blade dancer" in names[0]):
+        from world.guild_display import rename_dancers
+        shown = rename_dancers(names[0])
+        if shown not in names:
+            names.append(shown)
+    return names
 
 
 def _words(text):

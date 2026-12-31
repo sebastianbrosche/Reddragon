@@ -93,7 +93,7 @@ BRANCHES = {
          (5, "advanced whirlwind attack"), (6, "blade dance"), (6, "master of the dance"),
          (7, "singing blade"), (7, "arc of elegance"), (8, "slashing weapons mastery"),
          (8, "cry of the berserker")],
-        ["blade dancer", "steeldancer"]),
+        ["blade dancer", "steeldancer", "boring old fighter", "boring old fighters"]),
     "spearbreaker": _b(
         "Spearbreaker", "Thruster", 3, "oathknight", SPEC_MAX,
         "spears: reach, first strike and bleeding",
@@ -380,6 +380,9 @@ def join_branch(char, key):
     msg = "You take up the path of %s: %s." % (spec["name"], spec["role"])
     if fresh:
         msg += "\nYou learn: %s." % ", ".join(fresh)
+    if key == "steel_dancer":
+        from world.guild_display import ZENA_LINES
+        msg += "\n" + ZENA_LINES[0]
     return msg
 
 
@@ -454,6 +457,9 @@ def branch_skills_text(key):
         by_lvl.setdefault(lvl, []).append(sk)
     for lvl in sorted(by_lvl):
         lines.append("  Level %d: %s" % (lvl, ", ".join(by_lvl[lvl])))
+    if key == "steel_dancer":
+        from world.guild_display import ZENA_LINES
+        lines.extend(["", ZENA_LINES[1]])
     return "\n".join(lines)
 
 

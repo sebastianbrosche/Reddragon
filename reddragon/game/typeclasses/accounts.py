@@ -139,6 +139,16 @@ class Account(DefaultAccount):
     pass
 
 
+    def msg(self, text=None, from_obj=None, session=None, options=None, **kwargs):
+        # Account-level commands, such as who, do not pass through Character.msg.
+        try:
+            from world.guild_display import rename_account_outgoing
+
+            text = rename_account_outgoing(text)
+        except Exception:
+            pass
+        return super().msg(text=text, from_obj=from_obj, session=session, options=options, **kwargs)
+
     def at_post_login(self, session=None, **kwargs):
         super().at_post_login(session=session, **kwargs)
         # Give the browser client a signed, expiring resume token for reconnects.
@@ -197,4 +207,12 @@ class Guest(DefaultGuest):
     characters are deleted after disconnection.
     """
 
-    pass
+    def msg(self, text=None, from_obj=None, session=None, options=None, **kwargs):
+        # Account-level commands, such as who, do not pass through Character.msg.
+        try:
+            from world.guild_display import rename_account_outgoing
+
+            text = rename_account_outgoing(text)
+        except Exception:
+            pass
+        return super().msg(text=text, from_obj=from_obj, session=session, options=options, **kwargs)

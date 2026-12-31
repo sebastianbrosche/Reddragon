@@ -119,7 +119,7 @@ def migrate_world_names():
     from django.db.models import Q
     from evennia.objects.models import ObjectDB
     from evennia.typeclasses.models import Attribute
-    from world.guild_display import rename_text
+    from world.guild_display import _rename_druids as rename_text
 
     ids = set(ObjectDB.objects.filter(
         Q(db_key__icontains="shapeshifter") | Q(db_key__icontains="grovekeeper")

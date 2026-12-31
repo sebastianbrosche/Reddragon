@@ -86,6 +86,10 @@ for _gk, _gdata in GUILDS_200.items():
     _GUILD_ALIAS_MAP[_gdata["name"].lower()] = _gk
     _GUILD_ALIAS_MAP[_gdata["iom_name"].lower()] = _gk
 
+for _al in ("boring old fighter", "boring_old_fighter", "boring old fighters",
+            "boring_old_fighters", "steel dancer", "steel_dancer"):
+    _GUILD_ALIAS_MAP.setdefault(_al, "blade_dancer")
+
 _TREE_ALIAS_MAP = {}
 for _tk, _tdata in TREES_200.items():
     _TREE_ALIAS_MAP[_tk] = _tk

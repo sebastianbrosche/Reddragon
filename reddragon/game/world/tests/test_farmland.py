@@ -12,9 +12,11 @@ from world import achievements, farmland, farmland_data, farmland_loot, farmland
 class TestFarmlandGraph(EvenniaTest):
     def test_graph_connectivity_and_zone_counts(self):
         rooms = farmland_data.build_farmland_graph()
-        self.assertGreaterEqual(len(rooms), 1800)
+        self.assertGreaterEqual(len(rooms), 350)
         zones = Counter(r["zone"] for r in rooms.values())
-        self.assertGreaterEqual(zones["pastures"], 1500)
+        # Pastures redesigned 31 Dec 2026: a network of about 69 named rooms, not a grid.
+        self.assertGreaterEqual(zones["pastures"], 60)
+        self.assertLessEqual(zones["pastures"], 120)
         self.assertGreaterEqual(zones["farmstead"], 35)
         self.assertGreaterEqual(zones["poultry"], 70)
         self.assertGreaterEqual(zones["livestock"], 75)
@@ -40,6 +42,29 @@ class TestFarmlandGraph(EvenniaTest):
 
         # Far southeast edge room exists and is reachable
         self.assertIn(farmland_data.SE_SWAMP_EDGE_KEY, seen)
+
+    def test_pastures_are_not_a_square_grid(self):
+        from world.farmland_pasture_layout import NEW_PASTURE_LANDMARKS, PASTURE_ROOMS
+
+        rooms = farmland_data.build_farmland_graph()
+        pasture = {k: r for k, r in rooms.items() if r["zone"] == "pastures"}
+        self.assertEqual(set(pasture), set(PASTURE_ROOMS))
+        # Every pasture title is its own
+        titles = Counter(r["title"] for r in pasture.values())
+        self.assertEqual([t for t, c in titles.items() if c > 1], [])
+        # Not a grid: fewer than half the rooms have four exits, and dead ends exist
+        four = sum(1 for r in pasture.values() if len(r["exits"]) >= 4)
+        self.assertLess(four, len(pasture) / 2)
+        dead_ends = [k for k, r in pasture.items() if len(r["exits"]) == 1]
+        self.assertGreaterEqual(len(dead_ends), 6)
+        # Rewarding dead ends: each is a landmark or the swamp edge
+        for k in dead_ends:
+            self.assertTrue(PASTURE_ROOMS[k][5], k)
+        for k in NEW_PASTURE_LANDMARKS:
+            self.assertIn(k, pasture)
+        # Loops exist (more links than a tree)
+        links = sum(len(r["exits"]) for r in pasture.values()) / 2
+        self.assertGreater(links, len(pasture) - 1 + 5)
 
     def test_prose_hygiene_no_dashes_or_hard_wraps(self):
         rooms = farmland_data.build_farmland_graph()

@@ -1490,100 +1490,50 @@ def _horse_for_coord(x: int, y: int) -> str:
     return "iron_shod_stallion"
 
 
+def _pasture_direction(a: str, b: str) -> str | None:
+    """Compass direction from pasture room a to b, from their layout coordinates."""
+    from world.farmland_pasture_layout import pasture_coord
+
+    ca, cb = pasture_coord(a), pasture_coord(b)
+    if ca is None or cb is None:
+        return None
+    dx, dy = cb[0] - ca[0], cb[1] - ca[1]
+    if dx == 0 and dy == 0:
+        return None
+    ns = "south" if dy > 0 else ("north" if dy < 0 else "")
+    ew = "east" if dx > 0 else ("west" if dx < 0 else "")
+    if ns and ew:
+        if abs(dx) >= 2 * abs(dy):
+            return ew
+        if abs(dy) >= 2 * abs(dx):
+            return ns
+        return ns + ew
+    return ns or ew
+
+
 def _build_pastures(rooms: dict):
+    """Great Horse Pastures, redesigned 31 Dec 2026 as a network of named paddocks.
+
+    The old 42x40 grid is gone. Hedgerows, ditches and Millstone Creek split the
+    pastures into irregular paddocks joined by lanes, gates, fords and bridges.
+    """
+    from world.farmland_pasture_layout import PASTURE_ENTRIES, PASTURE_LINKS, PASTURE_ROOMS
+
     z = "pastures"
-    valid = set()
-    for y in range(PASTURE_H):
-        for x in range(PASTURE_W):
-            if _in_pasture(x, y):
-                valid.add((x, y))
+    for rk, (_coord, title, desc, mobs, safe, _landmark) in PASTURE_ROOMS.items():
+        _add_room(rooms, rk, title, desc, z, mobs=mobs, safe=safe)
 
-    # Ensure all landmark coordinates are present
-    for coord in LANDMARK_COORDS:
-        valid.add(coord)
-
-    # Map coordinates to room keys
-    coord_key = {}
-    for (x, y) in sorted(valid):
-        if (x, y) in LANDMARK_COORDS:
-            rk, title, desc, mobs, safe = LANDMARK_COORDS[(x, y)]
-            coord_key[(x, y)] = rk
-            _add_room(rooms, rk, title, desc, z, mobs=mobs, safe=safe)
+    for a, b in PASTURE_LINKS:
+        d = _pasture_direction(a, b)
+        if d is None or d in rooms[a]["exits"] or OPPOSITE[d] in rooms[b]["exits"]:
+            _link(rooms, a, d or "north", b)
         else:
-            rk = "hp_%02d_%02d" % (x, y)
-            coord_key[(x, y)] = rk
-            pid = _paddock_id(x, y)
-            cx = _creek_x(y)
-            if x == cx:
-                if y in (6, 13, 19, 25, 31, 36):
-                    title = "Millstone Creek Stone Ford"
-                    desc = (
-                        "Flat stepping slabs carry the pasture lane across ankle-deep Millstone "
-                        "Creek. Clear water swirls around a grazing horse drinking at the verge."
-                    )
-                elif y in (10, 28):
-                    title = "Millstone Creek Timber Bridge"
-                    desc = (
-                        "Stout oak planks span Millstone Creek with rail-guards scarred by wagon "
-                        "hubs. Horses pause along the bank to chew willow shoots and spilled oats."
-                    )
-                else:
-                    title = "Millstone Creek Bank"
-                    desc = _pick(PADDOCK_DESCS["creekside"], rk, 9)
-            else:
-                title = PADDOCK_NAMES[pid]
-                desc = _pick(PADDOCK_DESCS[pid], rk, 10)
-            _add_room(rooms, rk, title, desc, z, mobs=[_horse_for_coord(x, y)])
+            rooms[a]["exits"][d] = b
+            rooms[b]["exits"][OPPOSITE[d]] = a
 
-    # Add far-southeast edge room for the separate party swamp worker!
-    _add_room(
-        rooms,
-        SE_SWAMP_EDGE_KEY,
-        "Marsh-Edge Sluice Gate",
-        "A timber drainage sluice marks the far southeast corner of the Long Fields Farmland. "
-        "Behind you to the northwest stretch the Great Horse Pastures; ahead to the southeast, "
-        "a sunken plank causeway disappears into reeds, dark peat water, and drifting marsh mist.",
-        z,
-        mobs=["iron_shod_stallion"],
-        safe=False,
-    )
-
-    creek_cross_ys = {6, 10, 13, 19, 25, 28, 31, 36}
-    h_gate_xs = {6, 13, 20, 27, 34}
-    v_gate_ys = {3, 7, 11}
-
-    for (x, y) in sorted(valid):
-        rk = coord_key[(x, y)]
-        if (x + 1, y) in valid:
-            blocked = False
-            if x == 19 and y < 13 and y not in v_gate_ys:
-                blocked = True
-            if x == _creek_x(y) and y not in creek_cross_ys:
-                blocked = True
-            if (x, y) == (2, 18):
-                blocked = True
-            if (x, y) in ((17, 36), (18, 36)):
-                blocked = True
-            if not blocked:
-                _link(rooms, rk, "east", coord_key[(x + 1, y)])
-
-        if (x, y + 1) in valid:
-            blocked = False
-            if y in (12, 26) and x not in h_gate_xs:
-                blocked = True
-            if (x, y) in ((3, 17), (3, 18)):
-                blocked = True
-            if (x, y) == (18, 36):
-                blocked = True
-            if not blocked:
-                _link(rooms, rk, "south", coord_key[(x, y + 1)])
-
-    _link(rooms, "farm_horse_gate", "south", coord_key[(20, 0)])
-    _link(rooms, "live_south_gate", "south", coord_key[(10, 0)])
-    _link(rooms, "poultry_south_stile", "south", coord_key[(33, 0)])
-
-    se_anchor = max(valid, key=lambda c: (c[0] + c[1], c[0], c[1]))
-    _link(rooms, coord_key[se_anchor], "southeast", SE_SWAMP_EDGE_KEY)
+    for outside, inside, d_out, d_in in PASTURE_ENTRIES:
+        rooms[outside]["exits"][d_out] = inside
+        rooms[inside]["exits"][d_in] = outside
 
 
 def build_farmland_graph() -> dict:

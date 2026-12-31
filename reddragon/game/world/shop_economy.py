@@ -100,7 +100,7 @@ CATALOG = {
     "leather vest": _a("Leather vest", 30, "torso", 2.5, "A vest of boiled leather with simple buckles.", material="leather"),
     "iron chain shirt": _a("Iron chain shirt", 120, "torso", 8.0, "A shirt of riveted iron rings.", material="iron"),
     "enchanted leather vest": _a("Enchanted leather vest", 150, "torso", 2.2, "A leather vest stitched with silver thread that hums faintly.", magic=True, material="leather"),
-    "coral breastplate": _a("Coral Breastplate", 108, "torso", 6.0, "A breastplate of layered red coral, light and strong.", magic=True, material="coral"),
+    "coral breastplate": _a("Coral Breastplate", 190, "torso", 6.0, "A breastplate of layered red coral, light and strong.", magic=True, material="coral"),
     # Potions. Short names so they fit a phone row.
     "hp healing potion": _p("Healing Potion", 20, {"heal_hp": 60}, "A small vial of red potion that closes wounds.", aliases=["healing potion", "hp potion", "healing", "hp healing potion", "healing potions"]),
     "sp mana potion": _p("Mana Potion", 25, {"heal_sp": 50}, "A small vial of blue potion that restores spell power.", aliases=["mana potion", "sp potion", "mana", "sp mana potion", "mana potions"]),
@@ -150,6 +150,36 @@ SHOP_STOCK = {
     ],
     "sys_eqtrader": ["leather strip", "leather vest", "iron shortsword", "small wooden shield"],
 }
+
+
+import sys as _sys
+from world.masterwork_shop import install_masterwork as _install_masterwork
+
+MASTERWORK_STOCK = _install_masterwork(_sys.modules[__name__])
+for _sid, _names in MASTERWORK_STOCK.items():
+    SHOP_STOCK[_sid].extend(_names)
+
+
+def is_masterwork(name):
+    spec = CATALOG.get(str(name).lower(), {})
+    return bool((spec.get("extra") or {}).get("shop_level"))
+
+
+def sync_masterwork(merchant):
+    # Give existing merchants the new stock and updated catalog prices, once.
+    sid = getattr(merchant.db, "system_id", None)
+    if sid not in MASTERWORK_STOCK or merchant.db.masterwork_version == 1:
+        return
+    sells = [[e[0], e[1]] + list(e[2:]) for e in list(merchant.db.sells or [])]
+    have = {e[0] for e in sells}
+    for e in sells:
+        if e[0] == "coral breastplate" and int(e[1]) == 108:
+            e[1] = int(CATALOG["coral breastplate"]["price"])
+    for name in MASTERWORK_STOCK[sid]:
+        if name not in have:
+            sells.append([name, int(CATALOG[name]["price"])])
+    merchant.db.sells = sells
+    merchant.db.masterwork_version = 1
 
 
 def register_goods():
@@ -372,7 +402,7 @@ def merchant_stock_counts(merchant, item, now=None):
         ecat = item_category(entry)
         if ekey == target_key:
             same_item += qty
-        elif target_cat != "general" and ecat == target_cat:
+        elif ecat == target_cat:
             other_cat += qty
     return same_item, other_cat
 
@@ -558,7 +588,9 @@ def _qty_map(merchant):
         target = _default_qty(name)
         have = int(have)
         if have < target:
-            qty[name] = min(target, have + steps)
+            # Masterwork consumables refill faster so players can use them regularly.
+            rate = 5 if is_masterwork(name) and target == POTION_STOCK_QTY else 1
+            qty[name] = min(target, have + steps * rate)
             changed = True
     merchant.db.shop_qty = qty
     merchant.db.shop_qty_restock_at = float(last) + steps * STOCK_RESTOCK_SECONDS
@@ -568,6 +600,7 @@ def _qty_map(merchant):
 def stock_rows(merchant, buyer=None):
     """Rows for list: dicts with name, label, base, price, qty, magic, buyback."""
     register_goods()
+    sync_masterwork(merchant)
     from world import evennia_systems as sysmod
 
     mood_mult = 1.0
@@ -655,21 +688,37 @@ def _fit_name(name, width):
     return name[: max(1, width - 1)] + "."
 
 
-def format_list(rows, width=LIST_WIDTH):
+def compact_price(price):
+    price = int(price)
+    text = format(price, ",")
+    if len(text) <= 6:
+        return text
+    if price >= 10000000:
+        return "%.0fM" % (price / 1000000.0)
+    if price >= 1000000:
+        return "%.2fM" % (price / 1000000.0)
+    return "%dk" % (price // 1000)
+
+
+def format_list(rows, width=LIST_WIDTH, masterwork=None):
     """Mobile shop list. Every line is at most ``width`` visible characters."""
     lines = [" # %-*s %6s %3s" % (NAME_WIDTH, "Name", "Gold", "Qty")]
+    shown = 0
     for i, row in enumerate(rows, 1):
+        if masterwork is not None:
+            mw = (not row.get("buyback")) and is_masterwork(row["name"])
+            if bool(masterwork) != mw:
+                continue
+        shown += 1
         label = _fit_name(str(row["label"]), NAME_WIDTH)
-        price = format(int(row["price"]), ",")
-        if len(price) > 6:
-            price = price[-6:]
+        price = compact_price(row["price"])
         qty = int(row["qty"])
         qty_text = "x%d" % qty if qty < 100 else "99+"
         line = "%2d %-*s %6s %3s" % (i, NAME_WIDTH, label, price, qty_text)
         if row.get("magic") and label:
             line = line.replace(label, "%s%s|n" % (MAGIC_COLOR, label), 1)
         lines.append(line)
-    if not rows:
+    if not shown:
         lines.append(" Nothing today.")
     return lines
 

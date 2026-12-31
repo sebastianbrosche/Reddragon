@@ -82,7 +82,7 @@ REPAIRER_TAGS = (
 )
 
 # Repair price: share of item value for a full repair from broken, times damage.
-REPAIR_FULL_SHARE = 0.35
+REPAIR_FULL_SHARE = 0.50
 REPAIR_MIN_COST = 1
 
 SMITH_REMARKS = (
@@ -288,13 +288,16 @@ def item_value(item):
         return 30 if cat == "weapon" else 25
 
 
-def repair_cost(item):
-    """Gold to restore the item to pristine. Scales with value and damage."""
+def repair_cost(item, owner=None):
+    """Gold to restore the item to pristine. Scales with value, damage and smith labour."""
     missing = (MAX_CONDITION - get_condition(item)) / MAX_CONDITION
     if missing <= 0.0005:
         return 0
     value = item_value(item)
     cost = value * REPAIR_FULL_SHARE * missing
+    if owner is not None:
+        from world.economy_balance import curve
+        cost += curve("repair", owner.db.level or 1) * missing
     # Broken gear needs reforging: a small surcharge.
     if get_condition(item) <= 0.0:
         cost *= 1.25

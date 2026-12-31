@@ -166,7 +166,7 @@ class TestGlobalEvents(EvenniaTest):
         self.assertEqual(buy["player_tickets"], 3)
         self.assertEqual(shop_economy.purse(self.char1), purse_before_buy - 3 * GE.TICKET_PRICE)
 
-        expected_pot = GE.LOTTERY_SEED_POT + GE.LOTTERY_ROLLOVER_BONUS + 3 * GE.TICKET_PRICE
+        expected_pot = GE.LOTTERY_SEED_POT + GE.LOTTERY_ROLLOVER_BONUS + 3 * (GE.TICKET_PRICE - GE.TICKET_PRICE * GE.LOTTERY_HOUSE_PERCENT // 100)
         st = GE.get_lottery_status(self.char1)
         self.assertEqual(st["pot"], expected_pot)
         self.assertEqual(st["total_tickets"], 3)

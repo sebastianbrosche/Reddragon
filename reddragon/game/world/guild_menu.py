@@ -379,12 +379,26 @@ def spend_bronze(char, amount):
         char.db.gold = 0
 
 
+def guild_training_cost(char, cur, nxt, ability=None):
+    """Training price in hundredths of a gold, matching the classic train command."""
+    P = _P()
+    cur, nxt = int(cur), int(nxt)
+    if nxt <= cur:
+        return 0
+    cost = P.training_gold_cost(cur, nxt, ability=ability, char=char) * 100
+    # Beginners keep the small guild fee for basic training.
+    if int(char.db.level or 1) < 5 and cur < P.GOLD_TRAINING_THRESHOLD:
+        low_end = min(nxt, P.GOLD_TRAINING_THRESHOLD)
+        cost += step_coins(cur) * (low_end - cur)
+    return cost
+
+
 def coins_text(bronze):
     bronze = int(bronze)
-    if bronze >= 100:
-        s, b = divmod(bronze, 100)
-        return "%d silver%s" % (s, (", %d bronze" % b) if b else "")
-    return "%d bronze" % bronze
+    whole, part = divmod(bronze, 100)
+    if not part:
+        return "%s gold" % format(whole, ",")
+    return "%s.%02d gold" % (format(whole, ","), part)
 
 
 def learned_set(char, guild):
@@ -463,7 +477,7 @@ def menu_text(guild):
         ("k)", "Estimate a skill", "l)", "Estimate a spell"),
         ("m)", "Get help on a skill", "n)", "Get help on a spell"),
         ("o)", "Get new skill", "p)", "Get new spell"),
-        ("id)", "Id guild item (costs 50 silver)", "q)", "Quit"),
+        ("id)", "Id guild item (costs 50 gold)", "q)", "Quit"),
     ]
     lines = [RULE, title, RULE]
     for k1, t1, k2, t2 in rows:
@@ -576,7 +590,7 @@ def list_text(char, guild, kind):
             if cur >= cap:
                 pct, xp, coins = str(cur), "max", "max"
             else:
-                pct, xp, coins = str(cur), _short(step_xp(cur, char, ability=ab)), _short(step_coins(cur))
+                pct, xp, coins = str(cur), _short(step_xp(cur, char, ability=ab)), _short(int(round(guild_training_cost(char, cur, min(cap, cur + 1), ab) / 100.0)))
         else:
             pct, xp, coins = "-", "unaval", "unaval"
         lines.append("| %-32s | %-3d | %3s | %-3d | %-6s | %-6s |" % (
@@ -614,7 +628,7 @@ def help_card(char, guild, ability):
     lines.append("Affecting skills : %s mastery, your level" % ability)
     cur = raw_mastery(char, ability)
     lines.append("Base XP cost     : %d experience and %s for the next step" % (
-        step_xp(cur, char), coins_text(step_coins(cur))))
+        step_xp(cur, char), coins_text(guild_training_cost(char, cur, min(racial_cap(char, ability), cur + _P().TRAIN_STEP) if cur < racial_cap(char, ability) else cur + 1, ability))))
     lines.append("Racial maximum   : %d%%" % racial_cap(char, ability))
     lines.append(rule)
     lines.extend(textwrap.wrap(spec.get("desc") or "No description is recorded.", 70))
@@ -935,7 +949,7 @@ def train_once(char, guild, ability, kind):
     nxt = min(cap, cur + P.TRAIN_STEP)
     gained = nxt - cur
     xp_cost = P.cost_between(cur, nxt, ability=ability, char=char)
-    coin_cost = step_coins(cur) * gained
+    coin_cost = guild_training_cost(char, cur, nxt, ability)
     xp = int(char.db.xp or 0)
     verb = "train" if kind == "skill" else "study"
     if xp < xp_cost:
@@ -1000,9 +1014,9 @@ def estimate(char, guild, ability, kind):
         return "%s is already at your racial maximum of %d%%." % (ability, cap)
     nxt = min(cap, cur + P.TRAIN_STEP)
     xp = P.cost_between(cur, cap, ability=ability, char=char)
-    coins = sum(step_coins(p) for p in range(cur, cap))
+    coins = guild_training_cost(char, cur, cap, ability)
     nxt_xp = P.cost_between(cur, nxt, ability=ability, char=char)
-    nxt_coins = step_coins(cur) * (nxt - cur)
+    nxt_coins = guild_training_cost(char, cur, nxt, ability)
     lines = [
         "%s (%s, Guild Level %s)" % (ability, kind, lvl),
         "  Current mastery : %d%%" % cur,

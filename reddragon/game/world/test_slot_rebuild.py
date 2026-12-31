@@ -178,7 +178,7 @@ class TestSlotRebuild(EvenniaTest):
                 self.assertEqual(len(set(wheels)), 1)
         for wheels, gold in (
             (["SKULL"] * 3, 0), (["SWORD", "SWORD", "BOOT"], 0),
-            (["COIN", "SKULL", "COIN"], 10), (["COIN"] * 3, 300),
+            (["COIN", "SKULL", "COIN"], 10), (["COIN"] * 3, 200),
         ):
             before = shop_economy.purse(self.char)
             self.force(wheels)
@@ -194,7 +194,7 @@ class TestSlotRebuild(EvenniaTest):
                 counts[sm.evaluate(wheels)] += 1
         gear = (counts["gear"] + counts["jackpot"]) / n
         self.assertTrue(15 <= 7 / gear <= 25, counts)
-        returned = counts["gold"] * 10 + counts["coins"] * 300
+        returned = counts["gold"] * 10 + counts["coins"] * 200
         self.assertGreaterEqual(returned / (10 * n), 0.72)
 
         self.force(["GEM"] * 3, "ring", 2)

@@ -219,16 +219,25 @@ STAT_POTION_BUFFS = {"STR": PotionBuffSTR, "DEX": PotionBuffDEX, "CON": PotionBu
 
 
 def potion_stat_bonus(char, stat):
-    """Bonus from an active stat potion buff (Evennia contrib buffs)."""
+    """Bonus from active stat potions and paid guild rites (Evennia contrib buffs)."""
+    total = 0
     try:
         from world import evennia_systems as sysmod
 
-        buff = sysmod.buffs_of(char).get("potion_%s" % str(stat).lower())
+        handler = sysmod.buffs_of(char)
+        key = str(stat).upper()
+        buff = handler.get("potion_%s" % key.lower())
         if buff and buff.timeleft > 0:
-            return STAT_POTION_BONUS
+            total += int((buff.cache or {}).get("potion_amount", STAT_POTION_BONUS))
+        for guild_key in ("guild_rite_martial", "guild_rite_arcane"):
+            rite = handler.get(guild_key)
+            if rite and rite.timeleft > 0:
+                cache = rite.cache or {}
+                if key in cache.get("rite_stats", ()):
+                    total += int(cache.get("rite_amount", 0))
     except Exception:
         pass
-    return 0
+    return total
 
 
 def drink_shop_potion(caller, item, verb="drink"):
@@ -239,6 +248,45 @@ def drink_shop_potion(caller, item, verb="drink"):
 
     effect = dict(item.db.effect or {})
     combat.ensure_player_stats(caller)
+    if item.db.shop_level:
+        from world.economy_balance import level_block
+        blocked = level_block(caller, item.db.shop_level, item.key)
+        if blocked:
+            caller.msg(blocked)
+            return False
+        if "heal_hp" in effect and int(caller.db.hp or 0) >= int(caller.db.max_hp or 1):
+            caller.msg("You are already at full health.")
+            return False
+        if "heal_sp" in effect:
+            from world import spells
+            spells.ensure_sp(caller)
+            if int(caller.db.sp or 0) >= int(caller.db.max_sp or 1):
+                caller.msg("Your spell points are already full.")
+                return False
+        if effect.get("hp_percent"):
+            effect["heal_hp"] = max(int(effect["heal_hp"]), int(int(caller.db.max_hp or 1) * int(effect["hp_percent"]) / 100))
+        if effect.get("sp_percent"):
+            effect["heal_sp"] = max(int(effect["heal_sp"]), int(int(caller.db.max_sp or 1) * int(effect["sp_percent"]) / 100))
+    if "buff_stats" in effect:
+        from world import evennia_systems as _sysmod
+        cds = _sysmod.cooldowns_of(caller)
+        stats = list(effect["buff_stats"])
+        for stat in stats:
+            cd_key = "potion_%s" % stat.lower()
+            if not cds.ready(cd_key):
+                left = int(cds.time_left(cd_key, use_int=True) or 0)
+                caller.msg("Your %s elixir or potion is still active. You can drink another in %s." % (stat, _minutes_seconds(left)))
+                return False
+        duration = stat_potion_duration(item)
+        amount = int(effect.get("buff_amount", STAT_POTION_BONUS))
+        for stat in stats:
+            _sysmod.buffs_of(caller).add(STAT_POTION_BUFFS[stat], duration=duration, to_cache={"potion_amount": amount})
+            cds.add(cd_key, duration)
+        caller.msg("You drink the %s. Your %s rise by %d for %s." % (item.key, " and ".join(stats), amount, _minutes_seconds(duration)))
+        if caller.location:
+            caller.location.msg_contents("%s drinks a %s." % (caller.key, item.key), exclude=[caller])
+        item.delete()
+        return True
     if "buff_stat" in effect:
         stat_check = str(effect["buff_stat"])
         from world import evennia_systems as _sysmod

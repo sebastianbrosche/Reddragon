@@ -624,16 +624,23 @@ def is_combat_skill(key):
 
 
 def training_gold_cost(a, b, ability=None, char=None):
-    """Gold required to train from a% to b%. Zero up to 75%; scales from 76% onward."""
+    """Gold required to train from a% to b%. With a character, tuition scales with level.
+
+    Levels 1 to 4 pay nothing up to 75%. Advanced training above 75% costs more.
+    """
     a = max(0, min(G.QUICK_CHANT_MAX, int(a)))
     b = max(a, min(G.QUICK_CHANT_MAX, int(b)))
-    if b <= GOLD_TRAINING_THRESHOLD:
-        return 0
-    start = max(a, GOLD_TRAINING_THRESHOLD)
+    tuition = 0
+    if char is not None:
+        from world.economy_balance import curve
+        tuition = int(round(curve("tuition", char.db.level or 1)))
     total = 0
-    for pct in range(start + 1, b + 1):
-        # 76% -> 10 gold, 80% -> 26 gold, 90% -> 66 gold, 100% -> 106 gold per 1%
-        total += 10 + (pct - (GOLD_TRAINING_THRESHOLD + 1)) * 4
+    for pct in range(a + 1, b + 1):
+        if pct <= GOLD_TRAINING_THRESHOLD:
+            total += tuition
+        else:
+            # Base: 76% -> 10 gold, 80% -> 26 gold, 90% -> 66 gold, 100% -> 106 gold per 1%
+            total += 10 + (pct - (GOLD_TRAINING_THRESHOLD + 1)) * 4 + tuition
     return total
 
 

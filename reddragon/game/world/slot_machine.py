@@ -489,7 +489,7 @@ def _finish(char, state):
             gold = 10
             label = "Two coins"
         else:
-            gold = 300
+            gold = 200
             label = "Three coins"
         shop_economy.add_purse(char, gold)
         _say(char, _verdict(char, WIN_LINES, rng))

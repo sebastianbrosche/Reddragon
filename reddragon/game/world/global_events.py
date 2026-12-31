@@ -29,12 +29,14 @@ MIN_INTERVAL = 30
 DEFAULT_DURATION = 180
 DEFAULT_STAT_MULTIPLIER = 10
 TICKET_PRICE = 250
-LOTTERY_SEED_POT = 2500
-LOTTERY_ROLLOVER_BONUS = 500
+LOTTERY_SEED_POT = 100
+LOTTERY_ROLLOVER_BONUS = 0  # Empty draws carry the existing pot forward without creating gold.
+LOTTERY_HOUSE_PERCENT = 10
+LOTTERY_VERSION = 2
 MAX_TICKETS_PER_BUY = 100
 GOLDEN_RAIN_ROOM_CAP = 12
-GOLDEN_RAIN_MIN_GOLD = 150
-GOLDEN_RAIN_MAX_GOLD = 650
+GOLDEN_RAIN_MIN_GOLD = 50
+GOLDEN_RAIN_MAX_GOLD = 150
 
 EVENT_KEYS = (
     "golden_rain",
@@ -115,6 +117,12 @@ def _init_script_defaults(script):
         script.db.lottery_tickets = []
     if getattr(script.db, "lottery_pot", None) is None:
         script.db.lottery_pot = LOTTERY_SEED_POT
+    if getattr(script.db, "lottery_version", None) != LOTTERY_VERSION:
+        # Remove the old subsidy once, but keep every gold paid for outstanding tickets.
+        pending = list(getattr(script.db, "lottery_tickets", None) or [])
+        migration_pot = LOTTERY_SEED_POT + len(pending) * TICKET_PRICE
+        script.db.lottery_pot = migration_pot
+        script.db.lottery_version = LOTTERY_VERSION
     if getattr(script.db, "last_lottery_winner", None) is None:
         script.db.last_lottery_winner = None
     if getattr(script.db, "stat_surge_multiplier", None) is None:
@@ -378,7 +386,8 @@ def buy_lottery_tickets(char, count=1):
     for _ in range(qty):
         tickets.append({"char_id": char.id, "char_key": char.key})
     scr.db.lottery_tickets = tickets
-    pot = int(getattr(scr.db, "lottery_pot", LOTTERY_SEED_POT) or LOTTERY_SEED_POT) + cost
+    contribution = cost - (cost * LOTTERY_HOUSE_PERCENT // 100)
+    pot = int(getattr(scr.db, "lottery_pot", LOTTERY_SEED_POT) or 0) + contribution
     scr.db.lottery_pot = pot
     player_tickets = sum(1 for t in tickets if t.get("char_id") == char.id)
     return {

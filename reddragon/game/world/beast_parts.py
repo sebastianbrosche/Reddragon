@@ -327,4 +327,14 @@ def drop_part_in_corpse(monster, corpse):
     part_id = part_for_monster(monster)
     if not part_id:
         return None
-    return make_part(part_id, corpse)
+    from world.economy_balance import curve, is_elf_forest
+
+    # Elf Forest keeps its established rewards, including its generic remains.
+    if is_elf_forest(monster):
+        return make_part(part_id, corpse)
+    obj = make_part(part_id, corpse)
+    factor = curve("beast", monster.db.level or 1)
+    value = max(1, int(round(int(obj.db.value) * factor)))
+    obj.db.value = value
+    obj.db.shop_base_price = value
+    return obj

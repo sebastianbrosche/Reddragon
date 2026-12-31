@@ -317,7 +317,7 @@ class CmdTrain(Command):
                 g_short = max(1, need_gold - gold_avail)
                 caller.msg(
                     "You need %d more gold to %s %s past %d%%. (Costs %d gold, you have %d gold.)"
-                    % (g_short, verb, key, P.GOLD_TRAINING_THRESHOLD, need_gold, gold_avail)
+                    % (g_short, verb, key, int(cur), need_gold, gold_avail)
                 )
                 return
             shortfall = max(1, need - xp_avail)

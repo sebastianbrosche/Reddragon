@@ -153,7 +153,8 @@ GOLD_DROP_PER_LEVEL = 0.25
 def average_gold_drop(level):
     """Average gold per kill at a monster level (gold-only economy)."""
     lvl = max(1, int(level or 1))
-    return GOLD_DROP_BASE + GOLD_DROP_PER_LEVEL * (lvl - 1)
+    from world.economy_balance import curve
+    return GOLD_DROP_BASE + GOLD_DROP_PER_LEVEL * (lvl - 1) + curve("ordinary", lvl)
 
 
 def coin_drops_for_level(level, coin_mult=1.0, rng=None):
@@ -1029,7 +1030,8 @@ def drop_corpse(monster):
                 coin_m = dm_persona.coin_mult()
             except Exception:
                 pass
-            designed = int(round(random.randint(g_lo, g_hi) * max(0.0, float(coin_m))))
+            from world.economy_balance import area_coin_factor
+            designed = int(round(random.randint(g_lo, g_hi) * max(0.0, float(coin_m)) * area_coin_factor(monster)))
             corpse.db.gold = max(int(corpse.db.gold or 0), designed)
     except Exception:
         from evennia.utils import logger

@@ -495,6 +495,13 @@ def free_slot_for(caller, item):
 
 
 def do_wear(caller, item, quiet_if_worn=False):
+    required = int(item.db.shop_level or 0)
+    if required:
+        from world.economy_balance import level_block
+        blocked = level_block(caller, required, item.key)
+        if blocked:
+            caller.msg(blocked)
+            return False
     try:
         from world import extreme_classes
 
@@ -544,6 +551,13 @@ def hands_used(caller):
 
 
 def do_wield(caller, item, quiet_if_wielded=False):
+    required = int(item.db.shop_level or 0)
+    if required:
+        from world.economy_balance import level_block
+        blocked = level_block(caller, required, item.key)
+        if blocked:
+            caller.msg(blocked)
+            return False
     try:
         from world import extreme_classes
 

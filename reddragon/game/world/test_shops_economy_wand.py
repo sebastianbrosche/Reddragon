@@ -237,7 +237,7 @@ class TestApothecary(ShopBase):
         apoth = _merchant(self.room1, "sys_apothecary", key="Apothecary")
         rows = SE.stock_rows(apoth, self.char1)
         potions = [r for r in rows if SE.CATALOG.get(r["name"], {}).get("extra", {}).get("shop_potion")]
-        self.assertEqual(len(potions), 9)
+        self.assertEqual(len([r for r in potions if not SE.is_masterwork(r["name"])]), 9)
         for r in potions:
             self.assertGreaterEqual(r["qty"], 20)
             self.assertLessEqual(len(r["label"]), SE.NAME_WIDTH)

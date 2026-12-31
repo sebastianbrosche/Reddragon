@@ -75,14 +75,14 @@ class CmdRepair(Command):
             item = self._find(caller, name)
             if not item:
                 return
-            cost = GW.repair_cost(item)
+            cost = GW.repair_cost(item, owner=caller)
             if cost <= 0:
                 caller.msg("%s is pristine. No repair needed." % item.key)
             else:
                 caller.msg("%s is %s. Repair: %s." % (item.key, GW.tier_of(item), _gold(cost)))
             return
         gear = GW.carried_gear(caller)
-        damaged = [g for g in gear if GW.repair_cost(g) > 0]
+        damaged = [g for g in gear if GW.repair_cost(g, owner=caller) > 0]
         if not gear:
             caller.msg("You carry no armor or weapons.")
             return
@@ -92,7 +92,7 @@ class CmdRepair(Command):
         lines = ["Repair estimate:"]
         total = 0
         for g in damaged:
-            cost = GW.repair_cost(g)
+            cost = GW.repair_cost(g, owner=caller)
             total += cost
             lines.append("  %s (%s): %s" % (g.key, GW.tier_of(g), _gold(cost)))
         lines.append("All: %s. You carry %s." % (_gold(total), _gold(GW.purse(caller))))
@@ -117,7 +117,7 @@ class CmdRepair(Command):
         item = self._find(caller, name)
         if not item:
             return
-        cost = GW.repair_cost(item)
+        cost = GW.repair_cost(item, owner=caller)
         if cost <= 0:
             caller.msg("%s looks it over. '%s is already pristine.'" % (smith.key, item.key))
             return
@@ -138,7 +138,7 @@ class CmdRepair(Command):
         have = GW.purse(caller)
         done, spent, skipped = [], 0, []
         for item in damaged:
-            cost = GW.repair_cost(item)
+            cost = GW.repair_cost(item, owner=caller)
             if spent + cost > have:
                 skipped.append(item)
                 continue

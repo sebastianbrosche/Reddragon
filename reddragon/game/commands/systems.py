@@ -299,6 +299,11 @@ class CmdList(Command):
             return
         from world import shop_economy as SE
 
+        if raw_arg in ("masterwork", "masterworks", "premium") or raw_arg.startswith("masterwork "):
+            from world.masterwork_shop import list_masterwork
+            caller.msg(list_masterwork(caller, merchant, raw_arg))
+            return
+
         if raw_arg:
             from world import jeweler
 
@@ -321,7 +326,10 @@ class CmdList(Command):
             lines.append("|R(Chaos: wild price swings!)|n")
         rows = SE.stock_rows(merchant, caller)
         lines.append("%s sells:" % merchant.key)
-        lines.extend(SE.format_list(rows))
+        has_masterwork = any(not r.get("buyback") and SE.is_masterwork(r["name"]) for r in rows)
+        lines.extend(SE.format_list(rows, masterwork=False) if has_masterwork else SE.format_list(rows))
+        if has_masterwork:
+            lines.append("Higher level goods: list masterwork")
         lines.append("|cCyan|n = magic item.")
         lines.append("Buy: buy <#> or buy <item>")
         lines.append("Stats: inspect <#>")
@@ -363,6 +371,11 @@ class CmdBuy(Command):
             return
         if int(row["qty"]) <= 0:
             caller.msg("%s is sold out of %s right now." % (merchant.key, row["label"]))
+            return
+        from world.economy_balance import level_block, shop_row_level
+        blocked = level_block(caller, shop_row_level(merchant, row), row["label"])
+        if blocked:
+            caller.msg(blocked)
             return
         price = int(row["price"])
         have = SE.purse(caller)
@@ -996,4 +1009,6 @@ def system_commands():
         CmdTraits(), CmdBless(), CmdBlessings(), CmdAsk(), CmdReddragonMail(),
         CmdBarterOnly(),
     ]
+    from commands.gold_services import CmdBank, CmdBenefits
+    cmds.extend([CmdBank(), CmdBenefits()])
     return cmds

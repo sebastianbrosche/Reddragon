@@ -193,6 +193,10 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         from commands.events_cmd import events_commands
         for cmd in events_commands():
             self.add(cmd)
+        # Typing and English progress: typing, words.
+        from commands.literacy import literacy_commands
+        for cmd in literacy_commands():
+            self.add(cmd)
 
 
 class AccountCmdSet(default_cmds.AccountCmdSet):

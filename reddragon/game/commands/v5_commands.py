@@ -695,6 +695,9 @@ class CmdUse(Command):
 
     def func(self):
         raw = self.args.strip()
+        from world.gifts import try_use
+        if try_use(self.caller, raw):
+            return
         if not raw:
             self.caller.msg(
                 "Use what? Pass a carried item (e.g. 'use lodestone') or a learned skill (e.g. 'use cleave goblin')."

@@ -278,6 +278,11 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in necromancer_commands():
             self.add(cmd)
 
+        # Christmas and birthday presents.
+        from commands.gifts import gift_commands
+        for cmd in gift_commands():
+            self.add(cmd)
+
 
 class AccountCmdSet(default_cmds.AccountCmdSet):
     key = "DefaultAccount"

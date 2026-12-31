@@ -85,3 +85,9 @@ DATABASES["default"].setdefault("OPTIONS", {})["timeout"] = 30
 # Maximum number of Gnosis newbie areas open at the same time (1 to 8).
 # Wizards can override this persistently with: newbierotate cap <number>
 HOLM_NEWBIE_AREA_CAP = 8
+
+
+# Annual gifts. Wizards can override these in game with giftadmin.
+# Dates are inclusive month-day values in the server's local time.
+HOLM_CHRISTMAS_WINDOW = ("12-25", "12-25")
+HOLM_LIFE_TICKET_MINUTES = 10

@@ -875,6 +875,8 @@ def sellable_reason(item):
     """None if the item can be sold with sell all, else why not."""
     from typeclasses.items import is_game_item
 
+    if getattr(item, "db_typeclass_path", "") == "typeclasses.gifts.BoundGiftTicket":
+        return "bound"
     if not is_game_item(item):
         return "not goods"
     if getattr(item, "destination", None) is not None:

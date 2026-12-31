@@ -2735,6 +2735,9 @@ def player_died(char, target, cause=None):
 
     if char is None or getattr(char.ndb, "_player_death_in_progress", False):
         return
+    from world.gifts import save_from_death
+    if save_from_death(char):
+        return
     char.ndb._player_death_in_progress = True
     death_completed = False
     try:

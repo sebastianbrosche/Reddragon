@@ -71,6 +71,9 @@ class CmdTalk(Command):
         # drop a leading preposition: "talk to maren"
         if len(words) > 1 and words[0].lower() in ("to", "with", "at"):
             words = words[1:]
+        from commands.gifts import handle_talk
+        if handle_talk(caller, words, verb):
+            return
         target = None
         topic = ""
         for split in range(len(words), 0, -1):

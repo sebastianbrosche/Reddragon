@@ -185,6 +185,15 @@ def enter(caller, arg):
         _say(caller, reason, "|R")
         return True
 
+    return _perform(caller, ticket=False)
+
+
+def redeem_ticket(caller):
+    """Use the free portal's reincarnation with a gift ticket, from the current room."""
+    return _perform(caller, ticket=True)
+
+
+def _perform(caller, ticket=False):
     from world import races
 
     hall = races.ensure_hall_of_races()
@@ -194,17 +203,18 @@ def enter(caller, arg):
     old_pending = caller.db.character_creation_pending
     caller.db.character_creation_finished = False
     caller.db.character_creation_pending = True
-    _say(caller, "You step into the mirrored portal.")
+    _say(caller, "Your reincarnation ticket opens a mirrored portal." if ticket else "You step into the mirrored portal.")
     moved = caller.move_to(hall, quiet=True, move_type="teleport")
     if not moved or caller.location != hall:
         caller.db.character_creation_finished = old_finished
         caller.db.character_creation_pending = old_pending
         _say(caller, "The portal did not open. Nothing changed.", "|R")
-        return True
+        return False if ticket else True
 
     source.msg_contents("%s steps into the mirrored portal and disappears." % caller.key, exclude=[caller])
     refund = reset_guilds_and_race(caller)
-    caller.attributes.add(USED, True)
+    if not ticket:
+        caller.attributes.add(USED, True)
 
     if caller.db.shop_tour_done:
         caller.db.shop_tour_reward_paid = True

@@ -41,6 +41,13 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Protect active Ticket of Life users from the beginning of startup.
+    try:
+        from world.gifts import install_hooks
+        install_hooks()
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     # Beginner hint timer and level-up congratulations.
     try:
         from world import first_steps, first_steps_pacing
@@ -315,6 +322,15 @@ def at_server_start():
         from world import ferry_service
 
         ferry_service.startup()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    # Annual Christmas and birthday presents.
+    try:
+        from world import gifts
+
+        gifts.startup()
     except Exception:
         from evennia.utils import logger
 

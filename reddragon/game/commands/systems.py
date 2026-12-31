@@ -555,6 +555,10 @@ class CmdSell(Command):
             free = [o for o in item if not (getattr(o, "is_equipped", False) or getattr(o, "is_kept", False))]
             item = free or list(item)
         item = item[0]
+        if getattr(item, "db_typeclass_path", "") == "typeclasses.gifts.BoundGiftTicket":
+            from world.gifts import warn
+            warn(caller, "This ticket is bound to you. It cannot be traded or sold.")
+            return
         if getattr(item, "is_equipped", False):
             caller.msg("Remove %s before you sell it." % item.key)
             return
@@ -990,6 +994,27 @@ class CmdReddragonMail(CmdMailCharacter):
     """
 
     help_category = "General"
+
+    def func(self):
+        from world import gifts
+
+        caller = self.caller
+        arg = " ".join((self.args or "").lower().split())
+        if not self.switches and arg in ("collect", "presents", "present", "birthday"):
+            gifts.collect(caller)
+            return
+        listing = not self.switches and not arg
+        if listing and getattr(caller, "db_typeclass_path", "") == "typeclasses.characters.Character":
+            gifts.check_birthday(caller)
+            parcels = gifts.pending(caller)
+            if parcels:
+                if gifts.at_npc(caller, "postmaster"):
+                    gifts.collect(caller)
+                else:
+                    gifts.tell(caller, gifts.login_notice(caller))
+        result = super().func()
+        if result is not None:
+            yield from result
 
 
 class CmdBarterOnly(barter.CmdTrade):

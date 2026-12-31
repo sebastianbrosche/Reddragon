@@ -280,6 +280,12 @@ class Character(DefaultCharacter):
 
         mark_visited(self)
         try:
+            from world import gifts
+            gifts.on_login(self, notify=not kwargs.get("is_reload", False))
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
+        try:
             from world import traveler_autowalk
 
             traveler_autowalk.note_hand_visit(self)

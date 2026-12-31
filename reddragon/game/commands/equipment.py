@@ -325,6 +325,17 @@ class CmdDrop(Command):
         if not targets:
             caller.msg("You are not carrying %s." % (q.all_noun or typed))
             return
+        kept_targets = []
+        for obj in targets:
+            if getattr(obj, "db_typeclass_path", "") == "typeclasses.gifts.BoundGiftTicket":
+                if not q.all:
+                    from world.gifts import warn
+                    warn(caller, "%s is bound to you and stays in your inventory." % obj.key)
+                continue
+            kept_targets.append(obj)
+        targets = kept_targets
+        if not targets:
+            return
         skipped_kept = 0
         skipped_equipped = 0
         for obj in targets:
@@ -1163,6 +1174,13 @@ class CmdGive(Command):
         if not items:
             caller.msg("You aren't carrying %s." % (q.all_noun or lhs))
             return
+        bound = [i for i in items if getattr(i, "db_typeclass_path", "") == "typeclasses.gifts.BoundGiftTicket"]
+        if bound:
+            from world.gifts import warn
+            warn(caller, "Gift tickets are bound to you. They cannot be traded or sold.")
+            items = [i for i in items if i not in bound]
+            if not items:
+                return
         target, _, _ = resolve(caller, rhs, room_receivers(caller))
         if target is None:
             caller.msg("You see no %s here." % rhs)

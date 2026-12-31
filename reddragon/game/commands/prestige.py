@@ -744,6 +744,9 @@ class CmdUse(Command):
     help_category = "Combat"
 
     def func(self):
+        from world.gifts import try_use
+        if try_use(self.caller, self.args):
+            return
         from world import combat, spells
 
         caller = self.caller

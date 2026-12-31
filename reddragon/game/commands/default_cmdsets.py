@@ -291,6 +291,11 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in gift_commands():
             self.add(cmd)
 
+        # World lore: lore, lore <topic>.
+        from commands.lore import lore_commands
+        for cmd in lore_commands():
+            self.add(cmd)
+
 
 class AccountCmdSet(default_cmds.AccountCmdSet):
     key = "DefaultAccount"

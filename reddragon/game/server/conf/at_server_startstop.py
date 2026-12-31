@@ -345,6 +345,15 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Lore plaques and books in libraries and temples (world.lore).
+    try:
+        from world import lore
+
+        lore.safe_setup()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
 
 
 def at_server_stop():

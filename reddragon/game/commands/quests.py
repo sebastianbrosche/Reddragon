@@ -74,6 +74,14 @@ class CmdTalk(Command):
         from commands.gifts import handle_talk
         if handle_talk(caller, words, verb):
             return
+        # Lore answers: ask <person> about <lore topic>.
+        try:
+            from world import lore
+            if lore.try_ask(caller, words, verb):
+                return
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
         target = None
         topic = ""
         for split in range(len(words), 0, -1):

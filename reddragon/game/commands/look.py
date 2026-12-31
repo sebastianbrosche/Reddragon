@@ -120,6 +120,14 @@ class CmdReddragonLook(CmdLook):
                     desc = "%s\n%s" % (desc, "\n".join(hints))
             except Exception:
                 pass
+            # One short lore hook on a few key rooms, only when examining.
+            try:
+                from world import lore
+                lore_line = lore.look_suffix(caller, room)
+                if lore_line:
+                    desc = "%s\n%s" % (desc, lore_line)
+            except Exception:
+                pass
             caller.msg(text=(desc, {"type": "look"}))
             return
 
@@ -195,6 +203,15 @@ class CmdReddragonLook(CmdLook):
                 extra = town_reputation.look_suffix(caller, target)
                 if extra:
                     desc = "%s\n%s" % (desc, extra)
+            except Exception:
+                pass
+        # Short opt-in lore lines: gear origins, lore plaques, key room and NPC hooks.
+        if target is not None:
+            try:
+                from world import lore
+                lore_line = lore.look_suffix(caller, target)
+                if lore_line:
+                    desc = "%s\n%s" % (desc, lore_line)
             except Exception:
                 pass
         caller.msg(text=(desc, {"type": "look"}))

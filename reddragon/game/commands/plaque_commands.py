@@ -36,6 +36,17 @@ class CmdPlaques(Command):
             if reincarnation_portal.here(caller) and low in ("sign", "the sign"):
                 caller.msg(reincarnation_portal.SIGN_TEXT)
                 return
+            # Lore plaques, books and charts (world.lore).
+            try:
+                from world import lore
+                lore_obj = lore.find_lore_object_here(caller, low)
+                if lore_obj is not None and ("lore" in low or "book" in low or "chart" in low
+                                             or "plaque" not in low):
+                    caller.msg(lore.read_object_text(lore_obj))
+                    return
+            except Exception:
+                from evennia.utils import logger
+                logger.log_trace()
             if "plaque" in low:
                 text = plaques.read_plaque(caller, low.replace("the ", ""))
                 if text is None:

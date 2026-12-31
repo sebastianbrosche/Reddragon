@@ -90,3 +90,7 @@ HELP_ENTRY_DICTS.append(_benefit_asides_help())
 from world.tracking import help_dict as _tracking_help
 
 HELP_ENTRY_DICTS.append(_tracking_help())
+
+from world.lore import help_dict as _lore_help
+
+HELP_ENTRY_DICTS.append(_lore_help())

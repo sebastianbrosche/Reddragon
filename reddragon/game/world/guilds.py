@@ -115,6 +115,8 @@ GUILDS = GuildRegistry({
             {"tier": 3, "name": "Steel Dancer", "prereq": "10 Oathknight + 10 Bloodreaver or Bulwark", "grants": ["blade dance"]},
             {"tier": 3, "name": "Lashwarden", "prereq": "10 Bloodreaver + 10 Bulwark or Oathknight", "grants": ["sunder blow"]},
             {"tier": 3, "name": "Aegis Master", "prereq": "10 Bulwark + 10 Oathknight", "grants": ["shield wall"]},
+            {"tier": 3, "name": "Spearbreaker", "prereq": "10 Oathknight + 5 Bulwark or Bloodreaver", "grants": ["impale"]},
+            {"tier": 4, "name": "Crown Sovereign", "prereq": "All three first branches at 10 + 5 in a weapon specialty", "grants": ["charge", "champion trance"]},
         ],
     },
     "Ashen Fist": {
@@ -1105,5 +1107,12 @@ try:
     import sys as _sys2
     from world import heathen_witch_unraveler as _hwu
     _hwu.register_into(_sys2.modules[__name__])
+except Exception:
+    pass
+
+try:
+    import sys as _sys3
+    from world import way_of_steel as _wos
+    _wos.register_abilities(_sys3.modules[__name__])
 except Exception:
     pass

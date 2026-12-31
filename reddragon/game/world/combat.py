@@ -1430,6 +1430,13 @@ def _player_attacks(char, target, s, room_out=None):
             geo_crit_bonus = geo.crit_bonus
     except Exception:
         pass
+    try:
+        from world import way_of_steel as _ws
+        _extra = _ws.extra_swing_chance(char)
+        if _extra > 0 and random.random() < _extra:
+            swings += 1
+    except Exception:
+        pass
     from world import combat_prose
     short_name = combat_prose.short_combat_name(target)
     w_cat = combat_prose.weapon_category(char)
@@ -1507,6 +1514,12 @@ def _player_attacks(char, target, s, room_out=None):
                 dmg += 3
         except Exception:
             pass
+        try:
+            from world import way_of_steel as _ws
+            dmg = max(1, int(round(dmg * _ws.outgoing_mult(char, target))))
+            ws_crit_bonus += _ws.crit_bonus(char)
+        except Exception:
+            pass
         crit = random.random() < 0.08 + _ach_crit(char) + extra_crit_chance + geo_crit_bonus + ws_crit_bonus
         cleaved = cleave > 0 and random.random() < cleave
         if cleaved:
@@ -1527,6 +1540,11 @@ def _player_attacks(char, target, s, room_out=None):
             if char_lvl <= 2:
                 crit_m = min(crit_m, 1.85)
             dmg = max(1, int(round(dmg * crit_m)))
+            try:
+                from world import way_of_steel as _ws
+                dmg = max(1, int(round(dmg * _ws.crit_damage_mult(char))))
+            except Exception:
+                pass
             # Keep Level 1-2 crits punchy (~10-16 with starter gear), never 40+.
             if char_lvl <= 2:
                 wb = weapon_bonus(char)
@@ -1612,6 +1630,14 @@ def _player_attacks(char, target, s, room_out=None):
                     room_out.append(_st["room_line"])
             except Exception:
                 pass
+        try:
+            from world import way_of_steel as _ws
+            _first = int(getattr(char.ndb, "combat_round", 0) or 0) <= 1
+            _fx = _ws.after_hit(char, target, dmg, crit=crit, first_round=_first)
+            if _fx:
+                lines.extend(_fx)
+        except Exception:
+            pass
         lines.append(line)
         if room_out is not None and roach_stomp:
             room_out.append("%s stomps on the cockroach." % char.key)
@@ -1659,6 +1685,11 @@ def _player_attacks(char, target, s, room_out=None):
         if counts_as_unarmed(char):
             passive.append("unarmed strike")
         prestige.practice_passives(char, passive)
+        try:
+            from world import way_of_steel as _ws
+            _ws.restore_endurance(char, hits)
+        except Exception:
+            pass
     return lines, hits
 
 
@@ -1680,6 +1711,11 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
     except Exception:
         pass
     parry = prestige.parry_chance(char)
+    try:
+        from world import way_of_steel as _ws
+        parry = min(0.6, parry * _ws.parry_mult(char))
+    except Exception:
+        pass
     ward = prestige.sanctify_reduction(char)
     endgame_profile = endgame_multi_attack_profile(target)
     hit_cap = monster_grading.monster_hit_cap(target.db.level)
@@ -1776,6 +1812,15 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             if room_out is not None:
                 room_out.append(r_parry)
             # Parry is counted once per defended round with the other defensive passives.
+            try:
+                from world import way_of_steel as _ws
+                _rip = _ws.on_parry(char, target)
+                if _rip:
+                    lines.extend(_rip)
+                if int(target.db.hp or 0) <= 0:
+                    monster_died(char, target, keep_engaged=True)
+            except Exception:
+                pass
             continue
         if wound_miss(target):
             m_miss, r_miss = combat_prose.format_monster_miss(target, defender_name=char.key)
@@ -1852,6 +1897,12 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             _wk = _pb.outgoing_damage_mult(target)
             if _wk < 1.0:
                 dmg = max(1, int(round(dmg * _wk)))
+        except Exception:
+            pass
+        try:
+            from world import way_of_steel as _ws
+            dmg = max(1, int(round(dmg * _ws.incoming_mult(char))))
+            dmg = max(1, int(round(dmg * _ws.weakened_mult(target))))
         except Exception:
             pass
         char.db.hp = int(char.db.hp) - dmg
@@ -2136,6 +2187,11 @@ def _combat_round(char):
         m_lines.extend(ml)
         m_hits += mh
 
+    try:
+        from world import way_of_steel as _ws
+        m_lines.extend(_ws.round_tick(char))
+    except Exception:
+        pass
     for _rmob in alive_engaged:
         _tr = int(getattr(_rmob.ndb, "titan_rend_rounds", 0) or 0)
         if _tr > 0:

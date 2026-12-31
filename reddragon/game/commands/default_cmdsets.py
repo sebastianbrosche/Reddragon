@@ -167,6 +167,9 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
             self.add(cmd)
         for cmd in weakspot_commands():
             self.add(cmd)
+        from commands.way_of_steel_cmds import way_of_steel_commands
+        for cmd in way_of_steel_commands():
+            self.add(cmd)
         for cmd in secret_entrance_commands():
             self.add(cmd)
         for cmd in bloodmancer_commands():

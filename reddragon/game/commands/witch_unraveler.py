@@ -141,6 +141,142 @@ class CmdCoven(Command):
         self.caller.msg(HWU.status(self.caller))
 
 
+
+
+class _CmdHeathenActive(Command):
+    locks = "cmd:all()"
+    help_category = "Guild"
+    skill_key = ""
+
+    def func(self):
+        from world import heathen_sweep as HS
+
+        _ok, msg = HS.use_active_skill(self.caller, self.skill_key, self.args)
+        self.caller.msg(msg)
+
+
+class CmdThumbScrews(_CmdHeathenActive):
+    key = "thumb screws"
+    skill_key = "thumb screws"
+
+
+class CmdRack(_CmdHeathenActive):
+    key = "rack"
+    skill_key = "rack"
+
+
+class CmdInterrogation(_CmdHeathenActive):
+    key = "interrogation"
+    aliases = ["interrogate"]
+    skill_key = "interrogation"
+
+
+class CmdIntimidation(_CmdHeathenActive):
+    key = "intimidation"
+    aliases = ["intimidate"]
+    skill_key = "intimidation"
+
+
+class CmdTaunt(_CmdHeathenActive):
+    key = "taunt"
+    skill_key = "taunt"
+
+
+class CmdSacrificeRuin(_CmdHeathenActive):
+    key = "sacrifice to ruin"
+    aliases = ["sacrifice to talakh"]
+    skill_key = "sacrifice to ruin"
+
+
+class CmdDrawRitualCircle(_CmdHeathenActive):
+    key = "draw ritual circle"
+    aliases = ["draw circle"]
+    skill_key = "draw ritual circle"
+
+
+class CmdSacrificeCorpse(_CmdHeathenActive):
+    key = "sacrifice corpse"
+    skill_key = "sacrifice corpse"
+
+
+class CmdJoinHands(_CmdHeathenActive):
+    key = "join hands"
+    skill_key = "join hands"
+
+
+class CmdDarkPrayer(Command):
+    key = "prayer of trickery"
+    aliases = [
+        "prayer to loke",
+        "prayer of rot", "prayer to grithmal",
+        "prayer of slaughter", "prayer to kali",
+        "prayer of iron", "prayer to mordulak",
+        "prayer of the abyss", "prayer to morgoth",
+    ]
+    locks = "cmd:all()"
+    help_category = "Guild"
+
+    _MAP = {
+        "prayer of trickery": "prayer of trickery",
+        "prayer to loke": "prayer of trickery",
+        "prayer of rot": "prayer of rot",
+        "prayer to grithmal": "prayer of rot",
+        "prayer of slaughter": "prayer of slaughter",
+        "prayer to kali": "prayer of slaughter",
+        "prayer of iron": "prayer of iron",
+        "prayer to mordulak": "prayer of iron",
+        "prayer of the abyss": "prayer of the abyss",
+        "prayer to morgoth": "prayer of the abyss",
+    }
+
+    def func(self):
+        from world import heathen_sweep as HS
+
+        sk = self._MAP.get(self.cmdstring.lower(), "prayer of iron")
+        _ok, msg = HS.use_active_skill(self.caller, sk, self.args)
+        self.caller.msg(msg)
+
+
+class CmdChargeTalisman(Command):
+    key = "charge talisman"
+    aliases = ["talisman"]
+    locks = "cmd:all()"
+    help_category = "Guild"
+
+    def func(self):
+        from world import heathen_sweep as HS
+
+        args = (self.args or "").strip()
+        if self.cmdstring.lower() == "talisman" and not args:
+            self.caller.msg("Talisman charge: %d/%d." % (HS.talisman_charge(self.caller), HS.talisman_cap(self.caller)))
+            return
+        _ok, msg = HS.use_active_skill(self.caller, "charge talisman", args)
+        self.caller.msg(msg)
+
+
+class CmdSleepTrance(_CmdHeathenActive):
+    key = "sleep trance"
+    skill_key = "sleep trance"
+
+
+class CmdBondPreference(Command):
+    key = "bond preference"
+    locks = "cmd:all()"
+    help_category = "Guild"
+
+    def func(self):
+        from world import necro_subbranches as NS
+
+        _ok, msg = NS.use_active_skill(self.caller, "bond preference", self.args)
+        self.caller.msg(msg)
+
+
 def witch_unraveler_commands():
-    return [CmdBroom(), CmdWaveBroom(), CmdThrowPotion(), CmdCollectBlood(),
-            CmdCollectSoul(), CmdPatron(), CmdOffer(), CmdCoven()]
+    return [
+        CmdBroom(), CmdWaveBroom(), CmdThrowPotion(), CmdCollectBlood(),
+        CmdCollectSoul(), CmdPatron(), CmdOffer(), CmdCoven(),
+        CmdThumbScrews(), CmdRack(), CmdInterrogation(), CmdIntimidation(),
+        CmdTaunt(), CmdSacrificeRuin(), CmdDrawRitualCircle(), CmdSacrificeCorpse(),
+        CmdJoinHands(), CmdDarkPrayer(), CmdChargeTalisman(), CmdSleepTrance(),
+        CmdBondPreference(),
+    ]

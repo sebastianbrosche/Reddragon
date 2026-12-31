@@ -385,33 +385,12 @@ def _engage(char, target):
             pass
 
 
-WITCH_OFFENSIVE = frozenset((
-    "broom wave", "mind lance", "synaptic jolt", "psychic fury", "cytokinesis",
-    "psychic wave", "evil eye", "wrath of the covenant", "nerves of fire",
-    "nightmare of medusa", "nightmare of hemophilia", "nightmare of lucifer",
-    "nightmare of vertigo", "nightmare of oedipus", "recurring nightmare",
-))
-
-
-def is_witch_offense(label):
-    label = str(label or "").lower()
-    return label in WITCH_OFFENSIVE or label in POTION_BY_NAME
-
-
 def deal(char, target, amount, label):
     """Apply damage through the spell damage path (resist, adaptation, death)."""
     from world import spells
 
     _engage(char, target)
-    amount = max(1, int(amount))
-    if getattr(char.db, "necro_minions", None) and is_witch_offense(label):
-        from world import necromancer, necro_upkeep
-
-        # Witch attacks carry the same concentration cost as other personal spells.
-        if necromancer.is_necromancer(char):
-            amount = max(1, int(round(
-                amount * necromancer.spell_power_mult(char) * (1.0 + necro_upkeep.witch_bonus(char)))))
-    return spells._hit(char, target, amount, label)
+    return spells._hit(char, target, max(1, int(amount)), label)
 
 
 def caster_power(char, ability, base):
@@ -562,13 +541,18 @@ OLD_LEVELS = {
 
 def ordered_plan(guild):
     """[(ability, level)] in IoM order, never later than the old unlock level."""
+    if guild == "Ossuary":
+        from world import necro_subbranches as _ns
+        return _ns.ordered_ossuary_plan()
     plan = WITCH_PLAN if guild == WITCH_GUILD else UNRAVELER_PLAN if guild == UNRAVELER_GUILD else None
     if plan is None:
         return None
+    from world import heathen_sweep as _hs
+    extra = _hs.COVEN_SWEEP_PLAN if guild == WITCH_GUILD else _hs.UNRAVELER_SWEEP_PLAN
     old = OLD_LEVELS[guild]
     out = []
     seen = set()
-    for ab, lvl in plan:
+    for ab, lvl in list(plan) + list(extra):
         if ab in seen:
             continue
         seen.add(ab)
@@ -686,6 +670,9 @@ def register_into(guilds_mod):
         for ab, _lvl in plan:
             if ab != "quick chant" and ab not in skills:
                 skills.append(ab)
+    from world import heathen_sweep as _hs, necro_subbranches as _ns
+    _hs.register_into(guilds_mod)
+    _ns.register_into(guilds_mod)
 
 
 # ------------------------------------------------------------------ Witch: broom
@@ -824,21 +811,21 @@ def get_mark(target, key):
 
 
 def outgoing_damage_mult(attacker):
-    """Monster damage multiplier from Witch hexes and Unraveler debuffs."""
+    """Monster damage multiplier from Witch hexes, Unraveler debuffs and Necro curses."""
     try:
         marks = _marks(attacker)
     except Exception:
         return 1.0
     mult = 1.0
-    hexm = marks.get("hex")
-    if hexm:
-        mult *= 1.0 - float(hexm.get("weaken", 0.15))
-    leak = marks.get("power leak")
-    if leak:
-        mult *= 0.85
-    lapse = marks.get("memory lapse")
-    if lapse:
-        mult *= 0.85
+    for mkey, data in marks.items():
+        if not isinstance(data, dict):
+            continue
+        if mkey == "hex":
+            mult *= 1.0 - float(data.get("weaken", 0.15))
+        elif mkey in ("power leak", "memory lapse"):
+            mult *= 0.85
+        elif float(data.get("weaken", 0) or 0) > 0:
+            mult *= 1.0 - float(data.get("weaken", 0))
     return max(0.5, mult)
 
 
@@ -852,7 +839,10 @@ def incoming_damage_mult(target):
         mult *= 1.10
     if marks.get("nightmare of lucifer"):
         mult *= 1.12
-    return mult
+    for _mkey, data in marks.items():
+        if isinstance(data, dict) and float(data.get("vuln", 0) or 0) > 0:
+            mult *= 1.0 + float(data.get("vuln", 0))
+    return min(1.75, mult)
 
 
 # ------------------------------------------------------------------ cauldron potions
@@ -1205,6 +1195,11 @@ HANDLED = set()
 
 def handle_spell(char, key, spec, target_text):
     """Return True if this module handled the spell."""
+    from world import heathen_sweep as _hs, necro_subbranches as _ns
+    if _hs.handle_spell(char, key, spec, target_text):
+        return True
+    if _ns.handle_spell(char, key, spec, target_text):
+        return True
     if key not in NEW_ABILITIES:
         return False
     # ---- Witch broom and cauldron

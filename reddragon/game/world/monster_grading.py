@@ -113,14 +113,25 @@ def classify_surge_tier(mob_or_name, explicit_tier: Optional[str] = None) -> str
                 return st
             if getattr(db, "is_boss", False) or getattr(db, "boss", False):
                 return "elite"
-            text = " ".join(
-                str(x or "").lower()
-                for x in (
-                    getattr(mob_or_name, "key", ""),
-                    getattr(db, "short_name", ""),
-                    getattr(db, "monster_id", ""),
+            original = getattr(db, "species_original_name", None)
+            if original:
+                text = " ".join(
+                    str(x or "").lower()
+                    for x in (
+                        original,
+                        getattr(db, "species_original_short_name", None) or "",
+                        getattr(db, "monster_id", ""),
+                    )
                 )
-            )
+            else:
+                text = " ".join(
+                    str(x or "").lower()
+                    for x in (
+                        getattr(mob_or_name, "key", ""),
+                        getattr(db, "short_name", ""),
+                        getattr(db, "monster_id", ""),
+                    )
+                )
         else:
             text = str(mob_or_name).lower()
     else:

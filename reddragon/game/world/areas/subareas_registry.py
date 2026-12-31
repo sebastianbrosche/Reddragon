@@ -162,6 +162,8 @@ def load_pack(area_key: str) -> Optional[Dict[str, Any]]:
     else:
         pack = _pack_from_module(mod)
     if pack is not None:
+        from world.island_species import normalize_area_pack
+        pack = normalize_area_pack(pack)
         _PACK_CACHE[key] = pack
     return pack
 

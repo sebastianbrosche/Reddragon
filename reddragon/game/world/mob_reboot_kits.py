@@ -948,7 +948,7 @@ def _is_tough_or_boss(mob):
 
 def _mob_identity_key(mob):
     slot = _safe_db(mob, "spawn_slot", "") or _safe_db(mob, "template_id", "") or _safe_db(mob, "mob_id", "")
-    key = str(getattr(mob, "key", "") or "mob")
+    key = str(_safe_db(mob, "species_original_name", "") or getattr(mob, "key", "") or "mob")
     oid = getattr(mob, "id", None) or getattr(mob, "pk", None) or id(mob)
     return "%s|%s|%s" % (slot, key, oid)
 

@@ -423,7 +423,8 @@ def validate_pack(pack: Dict[str, Any], known_external: Optional[Iterable[str]] 
 def load_pack(ref: Any, strict: bool = True,
               known_external: Optional[Iterable[str]] = None) -> Dict[str, Any]:
     """Read, normalize and validate one pack. Raises AreaPackError on errors when strict."""
-    pack = normalize_pack(read_pack(ref))
+    from world.island_species import normalize_area_pack
+    pack = normalize_area_pack(normalize_pack(read_pack(ref)))
     result = validate_pack(pack, known_external=known_external)
     pack["_validation"] = result
     if strict and result["errors"]:
@@ -563,6 +564,16 @@ def _upsert_area_exit(eid, tag_cat, direction, aliases, source, dest):
     return ex, created
 
 
+def _kits_db(spec):
+    from types import SimpleNamespace
+    keys = ("desc", "mob_class", "role", "archetype", "reboot_archetype",
+            "combat_archetype", "wielded", "equipment", "weapon_type",
+            "int", "wis", "str", "sp", "max_sp", "intelligence", "wisdom", "strength")
+    values = {k: spec.get(k) for k in keys}
+    values["short_name"] = spec.get("short") or spec.get("key")
+    return SimpleNamespace(**values)
+
+
 def spawn_area_module(mod, only_monster=None, location=None):
     """Idempotently spawn or update all rooms, exits, entrances, and monsters from a Wave 1 area module."""
     from evennia.utils.create import create_object
@@ -580,6 +591,16 @@ def spawn_area_module(mod, only_monster=None, location=None):
         spec = dict(raw)
         spec["id"] = spec.get("id") or spec.get("key")
         spec["title"] = spec.get("title") or spec.get("name")
+        from world import island_species as _sp
+        _i = (_sp.area_island(None, spec["id"], spec.get("zone"))
+              or _sp.canonical(spec.get("island"))
+              or _sp.area_island(mod.AREA_ID))
+        if _i and _i != "aethelgard" and not spec.get("safe"):
+            _title = str(spec["title"] or "")
+            _new = _sp.reskin_name(_title, _i)
+            if _new != _title:
+                spec["title"] = _new
+                spec["desc"] = _sp.reskin_text(spec.get("desc") or "", _i)
         rooms.append(spec)
 
     for spec in rooms:
@@ -668,6 +689,33 @@ def spawn_area_module(mod, only_monster=None, location=None):
             continue
         if location is not None:
             room = location
+        mspec = dict(mspec)
+        if "npc" not in (mspec.get("flags") or []):
+            from world import island_species as _sp
+            from world.island_species_runtime import island_of as _island_of
+            _i = _island_of(room)
+            if _i:
+                _old = mspec["key"]
+                _new = _sp.reskin_name(_old, _i)
+                if _new != _old:
+                    from world import monsters as _monsters
+                    mspec.setdefault("sentient", _monsters.is_sentient_monster(mspec))
+                    mspec["original_species_name"] = _old
+                    mspec["original_short_name"] = mspec.get("short") or _old
+                    mspec["key"] = _new
+                    mspec["short"] = _sp.reskin_text(mspec.get("short") or _old, _i)
+                    from world import anatomy as _anatomy, mob_reboot_kits as _kits
+                    mspec["original_anatomy"] = _anatomy.archetype_for(str(_old))
+                    from types import SimpleNamespace as _NS
+                    _orig = _NS(key=_old, db=_kits_db(mspec), tags=None)
+                    mspec["original_archetype"] = _kits.infer_mob_archetype(_orig)
+                    mspec["desc"] = _sp.native_description(_new, _i)
+                    mspec["aliases"] = [_sp.reskin_text(a, _i) for a in mspec.get("aliases", [])]
+                else:
+                    _reason = _sp.outlier_reason(_old, _i)
+                    if _reason:
+                        mspec["desc"] = (str(mspec.get("desc") or "").rstrip() + " " + _reason).strip()
+                        mspec["species_story"] = _reason
         if "npc" in (mspec.get("flags") or []):
             mon = create_object("typeclasses.objects.Object", key=mspec["key"], location=room)
             mon.locks.add("get:false()")
@@ -687,6 +735,14 @@ def spawn_area_module(mod, only_monster=None, location=None):
         mon.db.dmg_max = int(dmg[1])
         mon.db.xp_reward = int(mspec.get("xp", 15))
         mon.db.attack_verb = mspec.get("attack", "hits")
+        if mspec.get("original_species_name"):
+            mon.db.species_original_name = mspec["original_species_name"]
+            mon.db.species_original_short_name = mspec["original_short_name"]
+            mon.db.sentient = mspec["sentient"]
+            mon.db.anatomy_profile = mspec["original_anatomy"]
+            mon.db.reboot_archetype = mspec["original_archetype"]
+        if mspec.get("species_story"):
+            mon.db.species_story = mspec["species_story"]
         if "npc" not in (mspec.get("flags") or []):
             mon.db.area_spawn = spawn_info
             try:

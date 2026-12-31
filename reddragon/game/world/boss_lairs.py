@@ -1781,6 +1781,9 @@ def build_lair(lair_id: str, anchor_room=None) -> dict[str, Any]:
     spec = LAIRS[lair_id]
 
     # 1. Resolve or create outside-Gnosis world anchor room
+    if anchor_room is None and lair_id == "lair_tiamat_sanctum":
+        from world.island_species_runtime import home_room
+        anchor_room = home_room("dc_dragon_deep")
     if anchor_room is None:
         anchor_hits = search_object_by_tag(spec["world_anchor_tag"], category=spec["world_anchor_cat"])
         if anchor_hits:

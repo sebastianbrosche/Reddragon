@@ -345,6 +345,15 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # One-time migration of monsters and species home regions.
+    try:
+        from world.island_species_runtime import safe_migrate as migrate_island_species
+
+        migrate_island_species()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Annual Christmas and birthday presents.
     try:
         from world import gifts

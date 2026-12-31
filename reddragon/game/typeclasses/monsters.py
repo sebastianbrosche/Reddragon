@@ -50,9 +50,23 @@ def _grade_spawned_monster(pk):
 
     mob = ObjectDB.objects.filter(id=pk).first()
     if mob is not None:
-        grade_starter_hp(mob)
-        from world.monster_grading import limit_monster_damage
-        limit_monster_damage(mob)
+        try:
+            grade_starter_hp(mob)
+            from world.monster_grading import limit_monster_damage
+            limit_monster_damage(mob)
+        finally:
+            _enforce_island_species(mob, force=True)
+
+
+def _enforce_island_species(mob, force=False):
+    if mob is None:
+        return
+    from world.island_species_runtime import enforce
+    try:
+        enforce(mob, force=force)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
 
 
 class Monster(Character):
@@ -71,6 +85,19 @@ class Monster(Character):
     def at_post_move(self, source_location, move_type="move", **kwargs):
         from world.monster_grading import grade_starter_hp
         grade_starter_hp(self)
+        # A freshly created monster may still be waiting for its spawn data.
+        if source_location is not None:
+            dest = self.location
+            if dest is not None:
+                from world import island_species_runtime as species
+                try:
+                    a = species.island_of(source_location)
+                    b = species.island_of(dest)
+                    if a != b:
+                        species.enforce(self, force=True)
+                except Exception:
+                    from evennia.utils import logger
+                    logger.log_trace()
         return super().at_post_move(source_location, move_type=move_type, **kwargs)
 
     def _short_move_name(self):
@@ -92,6 +119,7 @@ class Monster(Character):
         self.location.msg_contents("%s enters." % self._short_move_name(), exclude=(self,), from_obj=self)
 
     def tier_name(self):
+        _enforce_island_species(self)
         base = self.db.short_name or self.key
         if self.attributes.get("proper_name"):
             return base
@@ -167,6 +195,7 @@ class Monster(Character):
         return "\n".join(lines)
 
     def return_appearance(self, looker, **kwargs):
+        _enforce_island_species(self)
         lines = [self.db.desc or "You see nothing special."]
         level = int(self.db.level or 1)
         word = tier_word(level)

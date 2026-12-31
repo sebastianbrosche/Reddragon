@@ -1,21 +1,52 @@
 """
 Login handler for HOLM.
 
-  <name>          Log in directly to an existing account (no password needed).
-  N               Create a fresh Level 1 ephemeral character with a temporary
-                  name (e.g. Kaelen) and enter the Adventurers' Guild
-                  Entrance immediately. Does NOT auto-save on disconnect; type
-                  'save <name>' in-game to claim a permanent name and keep it.
-  login builder   Log in as the builder test account.
+  <name>            Ask for the password of an existing saved character.
+  <name> <password> Log in to an existing account with its password.
+  connect <name> <password>
+                    Same as above (login, conn, con and co also work).
+  N                 Create a fresh Level 1 ephemeral character with a temporary
+                    name (e.g. Kaelen) and enter the Adventurers' Guild
+                    Entrance immediately. Does NOT auto-save on disconnect; type
+                    'save <name> <password>' in-game to claim a permanent name,
+                    choose a password and keep it.
+
+Saved characters always need their password. The browser client can also
+resume a dropped session with a signed, expiring per-account token (see
+server.conf.login_tokens), which keeps mobile auto-reconnect seamless.
 """
 
 import random
 import secrets
+import time
+
 from twisted.internet import reactor
 
 WIZARD_ACCOUNT = "sebastian"
 BUILDER_ACCOUNT = "builder"
 AUTOLOGIN_DELAY = 3.0
+
+MIN_PASSWORD_LEN = 6
+
+# Brute-force throttle. After this many wrong passwords inside the window,
+# the address (or the targeted account) is locked out for a cooling period.
+MAX_FAILURES = 5
+FAILURE_WINDOW = 300.0
+LOCKOUT_SECONDS = 300.0
+
+# Lines that belong to Evennia's own unlogged-in command set when typed alone.
+PASSTHROUGH_VERBS = {
+    "help", "quit", "look", "l", "create", "cre", "cr", "encoding",
+    "screenreader", "info", "who", "guest",
+}
+LOGIN_VERBS = ("login", "connect", "conn", "con", "co")
+
+GENERIC_FAIL = "Login failed: wrong character name or password."
+LOCKED_MSG = "Too many failed login attempts. Please wait a few minutes and try again."
+PASSWORD_PROMPT = "Password for %s (not shown to others, just type it and press Enter):"
+
+_failures = {}
+_locked_until = {}
 
 
 def cancel_autologin(session):
@@ -46,7 +77,7 @@ def _session_alive(session):
 
 
 def login_named(session, account_name):
-    """Log this session into the named account, if it still exists and is unlogged."""
+    """Log this session into the named account. Only call after a credential check."""
     if getattr(session, "logged_in", False):
         return False
     if not _session_alive(session):
@@ -55,7 +86,7 @@ def login_named(session, account_name):
 
     account = AccountDB.objects.filter(username__iexact=account_name).first()
     if not account:
-        session.msg("Login failed: account %s was not found." % account_name)
+        session.msg(GENERIC_FAIL)
         return False
     session.sessionhandler.login(session, account)
     return True
@@ -184,7 +215,8 @@ def login_new_ephemeral(session):
     session.msg(
         "Welcome, %s. You start at Level 1 with a temporary name.\n"
         "Take your time and look around. If you would like to keep this character, "
-        "type |wsave <name>|n before you leave, replacing <name> with the name you want.\n\n%s"
+        "type |wsave <name> <password>|n before you leave, replacing <name> with the name you want "
+        "and <password> with a password only you know.\n\n%s"
         % (temp_name, R.format_race_creation_prompt())
     )
     return True
@@ -238,47 +270,172 @@ def schedule_ephemeral_cleanup(account):
 
 
 def autologin(session, account_name=WIZARD_ACCOUNT):
+    """Kept for compatibility. Never logs anyone in without credentials."""
     session._reddragon_autologin_call = None
     session._reddragon_autologin_pending = False
-    if getattr(session, "_reddragon_autologin_cancelled", False):
-        return
-    if getattr(session, "logged_in", False):
-        return
-    if not _session_alive(session):
-        return
-    login_named(session, account_name)
-
-
-def _parse_login_request(text):
-    """
-    Return (account_name, password_or_none) for a recognized login line.
-    Return ("", None) for an empty line (Enter).
-    Return ("__NEW__", None) for N (new temporary Level 1 character).
-    Return None if the line is not a login request.
-    """
-    stripped = (text or "").strip()
-    if stripped == "":
-        return "", None
-    parts = stripped.split()
-    verb = parts[0].lower()
-    if len(parts) == 1 and verb == "n":
-        return "__NEW__", None
-    if verb in ("login", "connect", "conn", "con", "co") and len(parts) >= 2:
-        name = parts[1].lower()
-        password = parts[2] if len(parts) >= 3 else None
-        if name in (BUILDER_ACCOUNT, WIZARD_ACCOUNT):
-            return name, password
-        from evennia.accounts.models import AccountDB
-        if AccountDB.objects.filter(username__iexact=name).exists():
-            return name, password
-        return None
-    if len(parts) == 1:
-        if verb in (BUILDER_ACCOUNT, WIZARD_ACCOUNT):
-            return verb, None
-        from evennia.accounts.models import AccountDB
-        if AccountDB.objects.filter(username__iexact=verb).exists():
-            return verb, None
     return None
+
+
+# ---------------------------------------------------------------------------
+# Brute-force throttle
+# ---------------------------------------------------------------------------
+
+def _client_ip(session):
+    addr = getattr(session, "address", None)
+    if isinstance(addr, (tuple, list)) and addr:
+        addr = addr[0]
+    return str(addr or "unknown")
+
+
+# Every browser player reaches the game through the local relay, so all web
+# sessions share 127.0.0.1. Locking by address would let one attacker lock out
+# everybody, so throttling is per targeted account plus per connection.
+LOOPBACK = {"127.0.0.1", "::1", "localhost", "unknown"}
+
+
+def _keys(session, name):
+    keys = []
+    if name:
+        keys.append("acct:" + name.lower())
+    ip = _client_ip(session)
+    if ip not in LOOPBACK:
+        keys.append("ip:" + ip)
+    return keys
+
+
+def is_locked(session, name=None, now=None):
+    now = time.time() if now is None else now
+    if getattr(session, "_holm_locked_until", 0) > now:
+        return True
+    for key in _keys(session, name):
+        until = _locked_until.get(key, 0)
+        if until > now:
+            return True
+        if until:
+            _locked_until.pop(key, None)
+    return False
+
+
+def note_failure(session, name=None, now=None):
+    now = time.time() if now is None else now
+    session._holm_session_failures = getattr(session, "_holm_session_failures", 0) + 1
+    if session._holm_session_failures >= MAX_FAILURES:
+        session._holm_locked_until = now + LOCKOUT_SECONDS
+        session._holm_session_failures = 0
+    for key in _keys(session, name):
+        stamps = [t for t in _failures.get(key, []) if now - t < FAILURE_WINDOW]
+        stamps.append(now)
+        _failures[key] = stamps
+        if len(stamps) >= MAX_FAILURES:
+            _locked_until[key] = now + LOCKOUT_SECONDS
+            _failures[key] = []
+
+
+def note_success(session, name=None):
+    session._holm_session_failures = 0
+    for key in _keys(session, name):
+        _failures.pop(key, None)
+        _locked_until.pop(key, None)
+
+
+def reset_throttle():
+    """Clear throttle state (tests)."""
+    _failures.clear()
+    _locked_until.clear()
+
+
+# ---------------------------------------------------------------------------
+# Password checks
+# ---------------------------------------------------------------------------
+
+_dummy_hash = None
+
+
+def _dummy_check(password):
+    """Spend the same hashing time for unknown names, to avoid enumeration by timing."""
+    global _dummy_hash
+    from django.contrib.auth.hashers import check_password, make_password
+
+    if _dummy_hash is None:
+        _dummy_hash = make_password(secrets.token_urlsafe(12))
+    check_password(password or "", _dummy_hash)
+
+
+def password_problem(password):
+    """Return an error string if the password is not acceptable, else None."""
+    if not password or len(password) < MIN_PASSWORD_LEN:
+        return "Please choose a password with at least %d characters." % MIN_PASSWORD_LEN
+    if len(password) > 128:
+        return "Please choose a password with at most 128 characters."
+    return None
+
+
+def check_credentials(session, name, password):
+    """
+    Verify name and password with throttling. Logs the session in on success.
+    Returns True on success.
+    """
+    from evennia.accounts.models import AccountDB
+    from evennia.utils import logger
+
+    if is_locked(session, name):
+        session.msg(LOCKED_MSG)
+        return False
+    account = AccountDB.objects.filter(username__iexact=name).first() if name else None
+    ok = False
+    if account is not None and password:
+        try:
+            ok = bool(account.check_password(password))
+        except Exception:
+            ok = False
+        if ok and hasattr(account, "is_active") and not account.is_active:
+            ok = False
+        if ok and getattr(account.db, "ephemeral", False):
+            # Unsaved temporary characters cannot be reclaimed by name.
+            ok = False
+    else:
+        _dummy_check(password)
+    if not ok:
+        note_failure(session, name)
+        logger.log_sec(
+            "HOLM failed login for %r from %s." % (name, _client_ip(session))
+        )
+        session.msg(GENERIC_FAIL)
+        if is_locked(session, name):
+            session.msg(LOCKED_MSG)
+        return False
+    note_success(session, name)
+    session._holm_pending_login = None
+    return login_named(session, account.username)
+
+
+def _split_login_line(text):
+    """Split a login line, honouring double quotes around names or passwords."""
+    parts = []
+    cur = ""
+    in_quote = False
+    seen = False
+    for ch in text:
+        if ch == '"':
+            in_quote = not in_quote
+            seen = True
+            continue
+        if ch.isspace() and not in_quote:
+            if cur or seen:
+                parts.append(cur)
+            cur = ""
+            seen = False
+            continue
+        cur += ch
+    if cur or seen:
+        parts.append(cur)
+    return parts
+
+
+def _account_exists(name):
+    from evennia.accounts.models import AccountDB
+
+    return AccountDB.objects.filter(username__iexact=name).exists()
 
 
 def handle_prelogin_text(session, text):
@@ -292,22 +449,68 @@ def handle_prelogin_text(session, text):
     session._reddragon_autologin_cancelled = True
     cancel_autologin(session)
 
-    parsed = _parse_login_request(text)
-    if parsed is None:
+    raw = text or ""
+    stripped = raw.strip()
+
+    # Evennia runs its unlogged-in look command on connect to show the
+    # connection screen. It is not player input, so never treat it as a name.
+    if stripped.startswith("__unloggedin_"):
         return False
-    name, password = parsed
-    if name == "":
-        session.msg("Welcome to HOLM. If you are new, type N to start. If you have played before, type your character name.")
+
+    pending = getattr(session, "_holm_pending_login", None)
+    if pending:
+        # This line is the password. Keep it exactly as typed apart from line ends.
+        password = raw.strip("\r\n")
+        session._holm_pending_login = None
+        if not password.strip():
+            session.msg("Login cancelled.")
+            return True
+        check_credentials(session, pending, password)
         return True
-    if name == "__NEW__":
+
+    if stripped == "":
+        session.msg(
+            "Welcome to HOLM. If you are new, type N to start. "
+            "If you have played before, type your character name and then your password."
+        )
+        return True
+
+    parts = _split_login_line(stripped)
+    verb = parts[0].lower()
+
+    if len(parts) == 1 and verb in ("n", "new"):
         login_new_ephemeral(session)
         return True
-    if name == BUILDER_ACCOUNT and password is not None:
-        from evennia.accounts.models import AccountDB
 
-        account = AccountDB.objects.filter(username__iexact=BUILDER_ACCOUNT).first()
-        if not account or not account.check_password(password):
-            session.msg("Login failed: wrong password for builder.")
+    if verb in LOGIN_VERBS and len(parts) >= 2:
+        if len(parts) == 2 and parts[1].lower() == "guest":
+            return False
+        name = parts[1]
+        if len(parts) >= 3:
+            password = parts[2] if len(parts) == 3 else " ".join(parts[2:])
+            check_credentials(session, name, password)
             return True
-    login_named(session, name)
-    return True
+        session._holm_pending_login = name
+        session.msg(PASSWORD_PROMPT % name)
+        return True
+
+    if verb in LOGIN_VERBS and len(parts) == 1:
+        session.msg("Usage: connect <character name> <password>")
+        return True
+
+    if len(parts) == 1:
+        if verb in PASSTHROUGH_VERBS:
+            return False
+        # A bare word: treat it as a character name and ask for the password.
+        # Ask even when the name does not exist, so the prompt does not reveal
+        # which character names are registered.
+        session._holm_pending_login = parts[0]
+        session.msg(PASSWORD_PROMPT % parts[0])
+        return True
+
+    if len(parts) == 2 and verb not in PASSTHROUGH_VERBS:
+        # "<name> <password>" on one line.
+        check_credentials(session, parts[0], parts[1])
+        return True
+
+    return False

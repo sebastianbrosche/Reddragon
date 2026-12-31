@@ -26,6 +26,36 @@
     var silent = false;
     var reconnects = 0;
     var installed = false;
+    var TOKEN_KEY = "holm_resume_token";
+    var resumeTimer = null;
+    var resumeSentFor = null;
+
+    // Signed, expiring per-account token issued by the server after login.
+    // It lets a new connection log back in as the same saved character when
+    // Evennia's own browser-session restore did not, without storing a password.
+    function readToken() {
+        try { return window.localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+    }
+    function writeToken(token) {
+        try {
+            if (token) { window.localStorage.setItem(TOKEN_KEY, token); }
+            else { window.localStorage.removeItem(TOKEN_KEY); }
+        } catch (e) { /* storage unavailable */ }
+    }
+    function scheduleResume() {
+        clearTimeout(resumeTimer);
+        var ws = socket;
+        resumeTimer = setTimeout(function () {
+            resumeTimer = null;
+            if (!ws || ws !== socket || ws.readyState !== NativeWebSocket.OPEN) { return; }
+            if (loggedIn || intentional || leaving) { return; }
+            if (resumeSentFor === ws) { return; }
+            var token = readToken();
+            if (!token) { return; }
+            resumeSentFor = ws;
+            try { ws.send(JSON.stringify(["holm_resume", [token], {}])); } catch (e) { /* ignore */ }
+        }, 1200);
+    }
 
     function isGameSocket(url) {
         try {
@@ -45,6 +75,7 @@
                 var ws = this;
                 ws.addEventListener("open", function () {
                     if (ws !== socket) { return; }
+                    scheduleResume();
                     clearTimeout(connectTimer);
                     connectTimer = null;
                     clearTimeout(retryTimer);
@@ -264,8 +295,15 @@
                 return;
             }
             if (name === "get_inputfuncs") { return; }
+            if (name === "holm_resume_token") {
+                var tok = args && typeof args[0] === "string" ? args[0] : "";
+                writeToken(tok);
+                return;
+            }
             if (name === "logged_in") {
                 loggedIn = true;
+                clearTimeout(resumeTimer);
+                resumeTimer = null;
                 intentional = false;
                 if (reconnecting) {
                     var result = originalEmit.apply(this, arguments);
@@ -285,6 +323,9 @@
             if (name === "websocket_close" || /^@?quit(?:\/all)?$/.test(line)) {
                 intentional = true;
                 loggedIn = false;
+                writeToken("");
+                clearTimeout(resumeTimer);
+                resumeTimer = null;
                 clearTimeout(retryTimer);
                 clearTimeout(probeTimer);
                 retryTimer = null;

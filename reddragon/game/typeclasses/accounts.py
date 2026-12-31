@@ -141,6 +141,16 @@ class Account(DefaultAccount):
 
     def at_post_login(self, session=None, **kwargs):
         super().at_post_login(session=session, **kwargs)
+        # Give the browser client a signed, expiring resume token for reconnects.
+        try:
+            if session is not None:
+                from server.conf.login_tokens import send_token
+
+                send_token(session, self)
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
         try:
             from world.wizard_channel import subscribe
 

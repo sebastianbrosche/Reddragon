@@ -20,6 +20,16 @@ class ServerSession(BaseServerSession):
         super().at_sync()
         if not self.logged_in:
             schedule_autologin(self)
+        else:
+            # Refresh the browser client's signed resume token (also after reloads).
+            try:
+                from server.conf.login_tokens import send_token
+
+                send_token(self)
+            except Exception:
+                from evennia.utils import logger
+
+                logger.log_trace()
 
     def at_disconnect(self, reason=None):
         """Cancel pending auto-login and purge unsaved ephemeral characters."""

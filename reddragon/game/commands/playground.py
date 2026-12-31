@@ -29,11 +29,12 @@ class CmdSave(Command):
 
     Usage:
       save
-      save <name>
+      save <name> <password>
 
     Characters created by typing N at login start with a temporary name and
-    do not auto-save on disconnect. Type 'save <name>' to claim a permanent
-    name so you can log back in next time by typing that name.
+    do not auto-save on disconnect. Type 'save <name> <password>' to claim a
+    permanent name and choose a password, so you can log back in next time
+    with that name and password.
     """
 
     key = "save"
@@ -50,7 +51,9 @@ class CmdSave(Command):
 
         if not is_ephemeral:
             caller.msg(
-                "%s is already saved permanently. Next time you connect, simply type |w%s|n at the login screen."
+                "%s is already saved permanently. Next time you connect, type |w%s|n and then "
+                "your password at the login screen. To change your password, type "
+                "|wsetpassword <new password>|n."
                 % (caller.key, account.username if account else caller.key)
             )
             return
@@ -59,12 +62,27 @@ class CmdSave(Command):
             caller.msg(
                 "You are playing an unsaved temporary character (%s).\n"
                 "If you disconnect without saving, this character will vanish.\n"
-                "Pick a permanent name with: |wsave <name>|n"
+                "Pick a permanent name with: |wsave <name> <password>|n"
                 % caller.key
             )
             return
 
-        name = arg.split()[0]
+        words = arg.split(None, 1)
+        name = words[0]
+        new_password = words[1].strip() if len(words) > 1 else ""
+        if not new_password:
+            caller.msg(
+                "Please also choose a password, so only you can log back in as %s:\n"
+                "  |wsave %s <password>|n\n"
+                "Use at least 6 characters." % (name, name)
+            )
+            return
+        from server.conf.autologin import password_problem
+
+        problem = password_problem(new_password)
+        if problem:
+            caller.msg(problem)
+            return
         if not NAME_RE.match(name):
             caller.msg(
                 "Please choose a name between 2 and 20 characters, starting with a letter "
@@ -91,15 +109,18 @@ class CmdSave(Command):
 
         if account:
             account.username = name
+            account.set_password(new_password)
             account.save()
             account.db.ephemeral = False
+            account.db.holm_password_chosen = True
         caller.key = name
         caller.save()
         caller.db.ephemeral = False
 
         caller.msg(
             "|gSaved!|n You are now |w%s|n. Your character is permanent and will no longer "
-            "vanish on disconnect. Next time you connect, just type |w%s|n at the login screen."
+            "vanish on disconnect. Next time you connect, type |w%s|n and then your password "
+            "at the login screen."
             % (name, name)
         )
 

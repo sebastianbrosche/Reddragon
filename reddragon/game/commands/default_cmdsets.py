@@ -234,6 +234,9 @@ class AccountCmdSet(default_cmds.AccountCmdSet):
 
         self.add(CmdWizard())
         self.add(CmdLast())
+        from commands.passwords import password_commands
+        for cmd in password_commands():
+            self.add(cmd)
         from commands.retention_cmds import CmdWho as RetentionWho
         self.add(RetentionWho())
 

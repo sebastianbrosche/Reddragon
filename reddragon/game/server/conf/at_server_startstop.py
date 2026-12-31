@@ -30,6 +30,16 @@ def at_server_start():
     This is called every time the server starts up, regardless of
     how it was shut down.
     """
+    # Beginner hint timer and level-up congratulations.
+    try:
+        from world import first_steps, first_steps_pacing
+
+        first_steps.install()
+        first_steps_pacing.ensure_ticker(force=True)
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Gear wear and smith repair hooks (world.gear_wear).
     try:
         from world.gear_wear import install_hooks as install_gear_wear

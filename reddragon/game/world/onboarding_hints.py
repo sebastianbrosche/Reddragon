@@ -180,6 +180,13 @@ def mark_learned(char, kind):
 def send_hint(char, kind, now=None, rng=None):
     if not _is_player(char) or _muted(char):
         return None
+    from world import first_steps_pacing as pacing
+
+    if getattr(char.db, "first_steps_off", False) and kind != "lowhp":
+        return None
+    paced = bool(getattr(char.db, "first_steps_active", False)) and kind != "lowhp"
+    if paced and not pacing.ready(char):
+        return None
     from world import gnosis_voice
 
     if not gnosis_voice.in_realm(char):
@@ -204,6 +211,8 @@ def send_hint(char, kind, now=None, rng=None):
     if important:
         st["last_lowhp"] = now
     _save(char, st)
+    if paced:
+        pacing.start_cooldown(char)
     gnosis_voice.deliver(char, line, important=important, kind=kind, now=now)
     return line
 

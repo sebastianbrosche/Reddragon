@@ -241,6 +241,9 @@ class TestHints(Base):
     def setUp(self):
         super().setUp()
         self.room1.db.area_id = "circus"
+        # These cover the older hints on characters from before first steps.
+        # Shared pacing is covered by world.test_first_steps_bbsb260.
+        self.char.db.first_steps_active = False
 
     def test_loot_hint_and_fade(self):
         pile = create_object("typeclasses.objects.Object", key="pile of coins (3 gold)", location=self.room1)

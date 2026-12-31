@@ -134,6 +134,10 @@ def grant_xp(char, amount):
         pass
     ups = []
     while int(char.db.xp) >= combat.xp_to_next(int(char.db.level)):
+        if not ups:
+            from world.level_up_cheers import snapshot
+
+            char.ndb.level_up_before = snapshot(char)
         char.db.xp = int(char.db.xp) - combat.xp_to_next(int(char.db.level))
         char.db.level = int(char.db.level) + 1
         char.db.max_hp = combat.BASE_MAX_HP + combat.HP_PER_LEVEL * (int(char.db.level) - 1)

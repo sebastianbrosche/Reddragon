@@ -338,6 +338,12 @@ def note_input(char, raw):
         if first in verbs and hid not in done:
             done.append(hid)
             changed = True
+    from world.first_steps_pacing import note_input as room_input
+
+    for hid in room_input(char, text):
+        if hid not in done:
+            done.append(hid)
+            changed = True
     if changed:
         char.db.first_steps_done = done
 
@@ -345,29 +351,24 @@ def note_input(char, raw):
 def after_command(char, raw):
     if not _is_player(char) or not getattr(char.db, "first_steps_active", False):
         return
+    from world import first_steps_pacing as pacing
+
     note_input(char, raw)
     if not active(char):
+        char.ndb.first_steps_pending = None
+        char.ndb.first_steps_from_shrine = False
         return
     text = (raw or "").strip().lower()
     if text in ("hints", "hint", "tips") or text.startswith(("hints ", "hint ", "tips ", "quit")):
+        char.ndb.first_steps_pending = None
         return
     if text in ("prompt", "tnl", "prompt on") and not char.db.first_steps_prompt_explained:
         char.db.first_steps_prompt_explained = True
         char.msg(PROMPT_EXPLANATION)
-    hid = next_hint(char)
-    if not hid:
-        return
-    # Do not repeat the same hint after every single command.
-    last = getattr(char.ndb, "first_steps_last", None)
-    count = int(getattr(char.ndb, "first_steps_cmds", 0) or 0) + 1
-    char.ndb.first_steps_cmds = count
-    if last == hid and count < 4:
-        return
-    line = hint_line(char, hid)
-    if line:
-        char.ndb.first_steps_last = hid
-        char.ndb.first_steps_cmds = 0
-        char.msg(line)
+    # Ordinary hints arrive on the two-minute timer. Only a new room gives
+    # an immediate hint, after the room description.
+    pacing.ensure_ticker()
+    pacing.flush(char)
 
 
 def _safe_after(result, char, raw):
@@ -462,9 +463,16 @@ def on_puppet(char):
             pass
     if not active(char):
         return
+    from world import first_steps_pacing as pacing
+
+    pacing.ensure_ticker()
+    pacing.remember_current(char)
     if getattr(char.ndb, "first_steps_welcomed", False):
         return
     char.ndb.first_steps_welcomed = True
+    if pacing.ready(char):
+        pacing.start_cooldown(char)
+    char.db.first_steps_paced = True
     if _done(char) and not _in_hall(char):
         return
     hid = next_hint(char)
@@ -474,6 +482,7 @@ def on_puppet(char):
         if line:
             lines.append(line)
             char.ndb.first_steps_last = hid
+            pacing.start_cooldown(char)
     char.msg("\n".join(lines))
 
 
@@ -481,11 +490,20 @@ def toggle_text(char, arg):
     arg = (arg or "").strip().lower()
     if arg in ("off", "hide", "stop", "disable"):
         char.db.first_steps_off = True
+        char.ndb.first_steps_pending = None
         return "Hints are off. Type hints on to bring them back."
     if arg in ("on", "show", "start", "enable"):
+        was_off = bool(char.db.first_steps_off)
         char.db.first_steps_off = False
+        if was_off:
+            from world import first_steps_pacing as pacing
+
+            pacing.start_cooldown(char)
         if not getattr(char.db, "first_steps_active", False):
             char.db.first_steps_active = True
+        from world import first_steps_pacing as pacing
+
+        pacing.ensure_ticker()
         return "Hints are on. They stop once you use each command."
     state = "off" if not active(char) else "on"
     lines = ["Hints are %s. Usage: hints off, hints on." % state]
@@ -677,9 +695,10 @@ _DONE = set()
 def install():
     """Install hooks once each. Retries parts that were not importable yet."""
     global _INSTALLED
+    _install_extra()
     if _INSTALLED:
         return
-    if len(_DONE) >= 3:
+    if {"character", "nomatch", "help"} <= _DONE:
         _INSTALLED = True
         return
     from evennia.utils import logger
@@ -774,3 +793,36 @@ def install():
         pass
     except Exception:
         logger.log_trace()
+
+
+def _install_extra():
+    if "pacing" in _DONE and "level_up" in _DONE:
+        try:
+            from world import first_steps_pacing as pacing
+
+            pacing.ensure_ticker()
+        except Exception:
+            pass
+        return
+    from evennia.utils import logger
+
+    if "pacing" not in _DONE:
+        try:
+            from world import first_steps_pacing as pacing
+
+            pacing.install()
+            _DONE.add("pacing")
+        except (ImportError, AttributeError):
+            pass
+        except Exception:
+            logger.log_trace()
+    if "level_up" not in _DONE:
+        try:
+            from world import level_up_cheers
+
+            level_up_cheers.install()
+            _DONE.add("level_up")
+        except (ImportError, AttributeError):
+            pass
+        except Exception:
+            logger.log_trace()

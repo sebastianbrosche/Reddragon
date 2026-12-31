@@ -223,6 +223,11 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in unlearn_commands():
             self.add(cmd)
 
+        # Witch broom, cauldron potions, Unraveler blood, souls and patrons.
+        from commands.witch_unraveler import witch_unraveler_commands
+        for cmd in witch_unraveler_commands():
+            self.add(cmd)
+
         # Druid woodsman gathering: gather roots, leaves, binding.
         from commands.druid_gather import gather_commands
         for cmd in gather_commands():

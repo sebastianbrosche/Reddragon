@@ -737,6 +737,14 @@ def _hit(char, target, amount, spell):
         eff_res = (res_pct / 100.0) * pb_res_mult
         amount = max(1, int(round(pre_darwin * (1.0 - eff_res))))
         res_pct = int(round(eff_res * 100))
+    try:
+        from world import heathen_witch_unraveler as _hwu
+
+        _nm = _hwu.incoming_damage_mult(target)
+        if _nm > 1.0:
+            amount = max(1, int(round(amount * _nm)))
+    except Exception:
+        pass
     target.db.hp = int(target.db.hp or 0) - amount
     from world import scuffles
     scuffles.record_player_wound(char, target, dmg_type)
@@ -930,6 +938,15 @@ def cast(char, args):
 
 def _dispatch(char, key, spec, target_text):
     kind = spec["kind"]
+    try:
+        from world import heathen_witch_unraveler as _hwu
+
+        if _hwu.handle_spell(char, key, spec, target_text):
+            return
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     if kind in ("attack", "drain"):
         _cast_single_target(char, key, spec, target_text, drain=(kind == "drain"))
     elif kind == "aoe":

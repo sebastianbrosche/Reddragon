@@ -1865,6 +1865,13 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             dmg = max(1, int(round(dmg * pantheon.apostasy_damage_taken_mult(char))))
         except Exception:
             pass
+        try:
+            from world import heathen_witch_unraveler as _hwu
+            _hm = _hwu.outgoing_damage_mult(target)
+            if _hm < 1.0:
+                dmg = max(1, int(round(dmg * _hm)))
+        except Exception:
+            pass
         crit = random.random() < 0.06
         if crit and is_gentle_starter(target):
             crit = False

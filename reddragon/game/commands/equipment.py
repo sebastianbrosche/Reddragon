@@ -982,6 +982,9 @@ class CmdConsumeVerb(Command):
         if ctype == "food":
             eat_food(caller, item)
             return
+        if item.attributes.get("witch_potion"):
+            caller.msg("Cauldron potions are thrown, not drunk. Try: throw %s <monster>." % item.key)
+            return
         if ctype == "potion" and item.attributes.get("shop_potion"):
             from world import wands
 

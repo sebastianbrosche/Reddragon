@@ -194,6 +194,9 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in travel_canon_commands():
             self.add(cmd)
         # Re-add the Trade channel after newbie quest aliases, which otherwise replace it.
+        from commands.dawnweaver import dawnweaver_commands
+        for cmd in dawnweaver_commands():
+            self.add(cmd)
         from commands.chat import CmdTrade as ChannelCmdTrade
         self.add(ChannelCmdTrade())
         # The shared newbie action command can be displaced by overlapping aliases.

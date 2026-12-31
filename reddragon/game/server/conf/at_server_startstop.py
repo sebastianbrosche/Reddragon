@@ -32,6 +32,15 @@ def at_server_start():
     """
     from world import newbie_rotation
     newbie_rotation.startup_in_progress = True
+    # Dawnweaver paths: shields, reflections and vulnerability hooks.
+    try:
+        from world import dawnweaver
+
+        dawnweaver.install()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Beginner hint timer and level-up congratulations.
     try:
         from world import first_steps, first_steps_pacing

@@ -55,6 +55,16 @@ class CmdCast(Command):
     help_category = "Magic"
 
     def func(self):
+        try:
+            from world import dawnweaver
+
+            dawnweaver.install()
+            if dawnweaver.handle_cast(self.caller, self.args):
+                return
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
         spells.cast(self.caller, self.args)
 
 

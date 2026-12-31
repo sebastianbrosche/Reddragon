@@ -2543,6 +2543,13 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
     except Exception:
         from evennia.utils import logger
         logger.log_trace()
+    try:
+        from world import town_reputation
+
+        town_reputation.on_kill(char, target)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     if corpse is not None:
         try:
             from world import corpse_ecosystem

@@ -508,6 +508,12 @@ class Character(DefaultCharacter):
             from evennia.utils import logger
 
             logger.log_trace()
+        try:
+            from world import town_reputation
+
+            town_reputation.on_enter(self, self.location)
+        except Exception:
+            pass
         from world import guild_weapons
 
         guild_weapons.safe(self)

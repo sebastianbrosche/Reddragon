@@ -79,6 +79,16 @@ class CmdTalk(Command):
                 target = cand
                 topic = " ".join(words[split:])
                 break
+        if target is not None:
+            try:
+                from world import town_reputation
+
+                if town_reputation.handle_talk(caller, target, topic, verb):
+                    return
+            except Exception:
+                from evennia.utils import logger
+
+                logger.log_trace()
         if target is not None and (target.attributes.get("shop_kinds") or target.attributes.get("hidden_shop")
                                    or (target.tags.has("venue_orla", category="systems_id")
                                        and topic.lower() in ("rumor", "rumors", "rumour", "rumours", "news", "gossip", "secrets"))):

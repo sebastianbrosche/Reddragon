@@ -37,6 +37,12 @@ def award_quest(char, quest_id, tier="minor"):
         awarded = int(res.get("awarded", 0) or 0)
         if awarded:
             _save(char, res["record"])
+            try:
+                from world import town_reputation
+
+                town_reputation.on_quest_complete(char, quest_id)
+            except Exception:
+                pass
             char.msg("|gQuest reward: %d Task Point%s. Type tp to see your balance.|n"
                      % (awarded, "" if awarded == 1 else "s"))
         return awarded

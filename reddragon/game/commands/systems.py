@@ -206,6 +206,20 @@ class CmdReddragonCraft(CmdCraft):
 # Shops
 # ---------------------------------------------------------------------------
 
+def _reputation_refuses(caller, merchant):
+    """Despised players and Outlaws get no trade from level 10 (world.town_reputation)."""
+    try:
+        from world import town_reputation
+
+        refusal = town_reputation.service_refusal(caller, merchant)
+    except Exception:
+        return False
+    if refusal:
+        caller.msg(refusal)
+        return True
+    return False
+
+
 def _merchant_or_hint(caller, verb):
     merchants = sysmod.merchants_here(caller)
     if merchants:
@@ -297,6 +311,8 @@ class CmdList(Command):
         merchant = _merchant_or_hint(caller, "trade")
         if not merchant:
             return
+        if _reputation_refuses(caller, merchant):
+            return
         from world import shop_economy as SE
 
         if raw_arg in ("masterwork", "masterworks", "premium") or raw_arg.startswith("masterwork "):
@@ -366,6 +382,8 @@ class CmdBuy(Command):
         caller = self.caller
         merchant = _merchant_or_hint(caller, "trade")
         if not merchant:
+            return
+        if _reputation_refuses(caller, merchant):
             return
         from world import shop_economy as SE
 
@@ -450,6 +468,8 @@ class CmdSell(Command):
         buyer = sisong.sisong_here(caller)
         merchant = buyer or _merchant_or_hint(caller, "trade")
         if not merchant:
+            return
+        if _reputation_refuses(caller, merchant):
             return
         from world import shop_economy as SE
 

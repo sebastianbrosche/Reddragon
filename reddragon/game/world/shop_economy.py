@@ -464,6 +464,15 @@ def appraise_sell_offer(merchant, item, char=None, base_buyback=None, now=None):
     same_qty, other_cat_qty = merchant_stock_counts(merchant, item, now=now)
     mult = saturation_multiplier(same_qty, other_cat_qty)
     adjusted = max(1, int(round(base_buyback * mult)))
+    if char is not None:
+        try:
+            from world import town_reputation
+
+            factor = town_reputation.price_factor(char, merchant, selling=True)
+            if factor != 1.0:
+                adjusted = max(1, int(round(adjusted * factor)))
+        except Exception:
+            pass
     remark = saturation_remark(merchant, item, adjusted, same_qty, mult, category=cat)
     return {
         "price": adjusted,
@@ -672,6 +681,15 @@ def stock_rows(merchant, buyer=None):
     for row in rows:
         row["price"] = buy_price(buyer, row["base"]) if buyer is not None else row["base"]
         row["price"] = max(int(row["price"]), no_arbitrage_floor(row))
+        if buyer is not None:
+            try:
+                from world import town_reputation
+
+                factor = town_reputation.price_factor(buyer, merchant, selling=False)
+                if factor != 1.0:
+                    row["price"] = max(int(row["price"]), int(round(int(row["price"]) * factor)))
+            except Exception:
+                pass
     return rows
 
 

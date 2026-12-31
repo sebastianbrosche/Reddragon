@@ -188,4 +188,13 @@ class CmdReddragonLook(CmdLook):
                     desc = "%s\n%s" % (desc, "\n".join(hints))
             except Exception:
                 pass
+        if args and target is not None and target != caller.location:
+            try:
+                from world import town_reputation
+
+                extra = town_reputation.look_suffix(caller, target)
+                if extra:
+                    desc = "%s\n%s" % (desc, extra)
+            except Exception:
+                pass
         caller.msg(text=(desc, {"type": "look"}))

@@ -182,9 +182,10 @@ def guild_master_title(guild):
     personal = GUILD_MASTER_NAMES.get(guild)
     if not personal or personal.startswith("Master of "):
         personal = "Elder %s" % guild
-    if str(guild).endswith("Guild"):
-        return "%s, %s Master" % (personal, guild)
-    return "%s, %s Master" % (personal, guild)
+    shown = {"Shapeshifter": "Druid", "Grovekeeper": "Thornblade"}.get(guild, guild)
+    if guild in ("Shapeshifter", "Grovekeeper"):
+        personal = personal.replace(guild, shown)
+    return "%s, %s Master" % (personal, shown)
 
 FALLBACK_GUILDS = {
     "Ironbound": {
@@ -469,11 +470,11 @@ def ensure_guild_masters_hall():
             "inspect its full skill and spell tree."
             % (
                 personal,
-                gname,
+                {"Shapeshifter": "Druid", "Grovekeeper": "Thornblade"}.get(gname, gname),
                 gdata.get("order", ""),
                 gdata.get("desc", ""),
                 parts[-1] if parts else gname.lower(),
-                gname.lower(),
+                {"Shapeshifter": "druid", "Grovekeeper": "thornblade"}.get(gname, gname.lower()),
             )
         )
         npc.db.condition = "They watch the hall with seasoned composure."

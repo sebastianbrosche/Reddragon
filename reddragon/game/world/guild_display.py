@@ -19,10 +19,14 @@ import re
 
 BEAST_MARK = "\x1e"
 
-_WORD = re.compile(r"\b(Shapeshifters?|Grovekeepers?|shapeshifters?|grovekeepers?|SHAPESHIFTERS?|GROVEKEEPERS?)\b")
+# Evennia colour codes like |C sit right before a word, so a plain word
+# boundary misses them. Treat |X and || as boundaries too.
+_B0 = r"(?:\b|(?<=\|[a-zA-Z]))"
+_B1 = r"(?:\b|(?=\|))"
+_WORD = re.compile(_B0 + r"(Shapeshifters?|Grovekeepers?|shapeshifters?|grovekeepers?|SHAPESHIFTERS?|GROVEKEEPERS?)" + _B1)
 _PROTECT = re.compile(
     r"(\x1e|beast[- ]forms?(?: branch)?[:,]?\s+(?:the\s+)?|beast\s+)"
-    r"(Shapeshifters?|shapeshifters?|SHAPESHIFTERS?)"
+    r"((?:\|[a-zA-Z])?(?:Shapeshifters?|shapeshifters?|SHAPESHIFTERS?))"
 )
 _KEEP = "\x1f"
 
@@ -46,11 +50,18 @@ def rename_text(text):
         return text
     if "hapeshifter" not in text and "rovekeeper" not in text and "HAPESHIFTER" not in text and "ROVEKEEPER" not in text:
         return text.replace(BEAST_MARK, "")
-    text = _PROTECT.sub(lambda m: m.group(1).replace(BEAST_MARK, "") + _KEEP + m.group(2)[1:], text)
+
+    def protect(m):
+        word = m.group(2)
+        # Mark the first letter so the rename pass leaves this word alone.
+        i = 2 if word.startswith("|") else 0
+        return m.group(1).replace(BEAST_MARK, "") + word[:i + 1] + _KEEP + word[i + 1:]
+
+    text = _PROTECT.sub(protect, text)
     text = text.replace(BEAST_MARK, "")
     text = _WORD.sub(lambda m: _swap(m.group(1)), text)
     # Restore protected beast-forms mentions.
-    text = re.sub(_KEEP + r"(hapeshifters?|HAPESHIFTERS?)", lambda m: ("S" if m.group(1)[0] == "h" else "S") + m.group(1), text)
+    text = text.replace(_KEEP, "")
     return text
 
 

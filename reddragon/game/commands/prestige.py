@@ -131,7 +131,9 @@ class CmdGuild(Command):
     """
 
     key = "guild"
-    aliases = ["tree", "guildtree"]
+    # guildtree belongs to the guild mastery tree command; sharing it
+    # removed this guild info command from the cmdset.
+    aliases = ["tree"]
     locks = "cmd:all()"
     help_category = "Character"
 

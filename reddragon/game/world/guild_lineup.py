@@ -274,6 +274,32 @@ def barred_bases(race):
     return [display(g) for g in BASE_GUILDS if display(g) not in opened]
 
 
+def _list_lines(prefix, names, suffix=""):
+    """Wrap a list for a phone without splitting a multiword name."""
+    items = list(names)
+    if not items:
+        items = ["none"]
+    lines = []
+    current = prefix
+    started = False
+    for i, item in enumerate(items):
+        piece = item + (", " if i < len(items) - 1 else suffix)
+        candidate = current + piece
+        if started and len(candidate.rstrip()) > 36:
+            lines.append(current.rstrip())
+            current = "  " + piece
+        else:
+            if not started and len(candidate.rstrip()) > 36:
+                lines.append(prefix.rstrip())
+                current = "  " + piece
+            else:
+                current = candidate
+        started = True
+    if current:
+        lines.append(current.rstrip())
+    return lines
+
+
 def race_lines(race):
     """Short phone lines: base guilds this race can and cannot join."""
     spec_name = race
@@ -284,9 +310,8 @@ def race_lines(race):
             spec_name = spec["name"]
     except Exception:
         pass
-    lines = ["Can join: %s" % ", ".join(allowed_bases(spec_name))]
-    barred = barred_bases(spec_name)
-    lines.append("Cannot join: %s" % (", ".join(barred) if barred else "none"))
+    lines = _list_lines("Can join: ", allowed_bases(spec_name))
+    lines.extend(_list_lines("Cannot join: ", barred_bases(spec_name)))
     return lines
 
 
@@ -307,20 +332,19 @@ def _race_blocked_from(race, guild):
 
 
 def guild_race_lines(guild):
-    """Short phone lines: races that cannot join this guild."""
+    """Short phone lines: races that can and cannot join this guild."""
     if not guild:
         return []
     names = _all_race_names()
     if not names:
         return []
     blocked = [r for r in names if _race_blocked_from(r, guild)]
-    label = display(BRANCH_LABEL.get(guild, guild))
-    if guild in BASE_GUILDS:
-        label = display(guild)
     if not blocked:
-        return ["Races: all races may join %s." % label]
-    return ["Cannot join %s: %s." % (label, ", ".join(blocked)),
-            "All other races may join."]
+        return ["Can join: all races.", "Cannot join: none."]
+    allowed = [r for r in names if r not in blocked]
+    if len(allowed) < len(blocked):
+        return _list_lines("Can join: ", allowed, ".") + _list_lines("Cannot join: ", blocked, ".")
+    return _list_lines("Cannot join: ", blocked, ".") + ["Can join: all other races."]
 
 
 # ------------------------------------------------------------------ weapons

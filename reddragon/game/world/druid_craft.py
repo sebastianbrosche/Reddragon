@@ -5,8 +5,8 @@ No em dashes or en dashes.
 
 import random
 CRAFT_LINES = [
-    "You twist the roots together until they agree to be a staff.",
-    "The roots creak, settle, and decide to hold.",
+    "You twist the pieces together until they agree to be a weapon.",
+    "The pieces creak, settle, and decide to hold.",
     "You bind the work with patience and a little spit.",
     "It is not pretty. It is sturdy. The grove approves, barely.",
     "You shape it the way a woodsman does, slowly and without witnesses.",
@@ -14,8 +14,8 @@ CRAFT_LINES = [
     "You finish. It smells of earth and mild success.",
     "A few leaves fall off. The rest stay, out of loyalty.",
     "You turn it over. It is a weapon now, and it knows it.",
-    "The roots knot themselves where you told them to. Eventually.",
-    "You press the leaves flat until they take an edge.",
+    "The plant fibres knot where you told them to. Eventually.",
+    "You press it flat and check that nothing wobbles.",
     "It took longer than buying one. It is yours, though.",
     "You hum nothing in particular. The work gets done.",
     "The binding holds. You tug it once, for luck.",
@@ -25,8 +25,8 @@ CRAFT_LINES = [
     "It is rough, green, and ready to be swung.",
     "You trim the last stray root. It was showing off.",
     "Done. No smith was involved, and none is owed.",
-    "The staff stands straight, which is more than most roots manage.",
-    "The leaf blade gleams faintly, like a leaf with ambitions.",
+    "It stands straight, which is more than most plants manage.",
+    "It gleams faintly, like a plant with ambitions.",
 ]
 
 NOT_DRUID_LINES = [

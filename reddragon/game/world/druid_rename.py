@@ -103,7 +103,77 @@ def migrate_portal():
     if thorn_exit is not None:
         for al in ("grovekeeper", "grove"):
             thorn_exit.aliases.add(al)
+    # Two doors to the Druid base hall (druid and shifter) made 'druid'
+    # a multimatch. Keep the druid door and drop the duplicate shifter door.
+    if druid_exit is not None and base_hall is not None:
+        for ex in list(portal.exits):
+            if ex != druid_exit and ex.key.lower() == "shifter" and ex.destination == base_hall:
+                ex.delete()
+                notes.append("duplicate shifter door removed")
+        druid_exit.aliases.add("shifter")
     return "; ".join(notes) or "portal doors already right"
+
+
+def migrate_world_names():
+    """Rename saved hall, master and plaque text. Guild identity attributes stay."""
+    from django.db.models import Q
+    from evennia.objects.models import ObjectDB
+    from evennia.typeclasses.models import Attribute
+    from world.guild_display import rename_text
+
+    ids = set(ObjectDB.objects.filter(
+        Q(db_key__icontains="shapeshifter") | Q(db_key__icontains="grovekeeper")
+    ).values_list("id", flat=True))
+    for attr in Attribute.objects.filter(
+            db_key__in=("guild_hall_for", "guild_master_for", "plaque_guild")):
+        if attr.value in ("Shapeshifter", "Grovekeeper"):
+            ids.update(ObjectDB.objects.filter(db_attributes=attr).values_list("id", flat=True))
+
+    changed = []
+    for oid in sorted(ids):
+        obj = ObjectDB.objects.filter(id=oid).first()
+        if obj is None:
+            continue
+        guild = obj.db.guild_hall_for or obj.db.guild_master_for or obj.db.plaque_guild
+        if guild not in ("Shapeshifter", "Grovekeeper"):
+            continue
+        fields = []
+        old = obj.key or ""
+        new = rename_text(old)
+        if new != old:
+            obj.key = new
+            fields.append("key")
+        if obj.db.guild_hall_for:
+            extras = [guild.lower() + " guild hall", obj.key.lower()]
+        elif obj.db.guild_master_for:
+            extras = [guild.lower(), "master " + guild.lower()]
+            shown = rename_text(guild).lower()
+            extras += [shown, "master " + shown]
+        else:
+            extras = []
+        existing = [str(a).lower() for a in obj.aliases.all()]
+        for alias in extras:
+            if alias not in existing:
+                obj.aliases.add(alias)
+                existing.append(alias)
+
+        desc = obj.db.desc
+        if isinstance(desc, str):
+            fixed = rename_text(desc)
+            if fixed != desc:
+                obj.db.desc = fixed
+                fields.append("desc")
+        state = obj.db.guild_mastery_state
+        if obj.db.guild_master_for and state is not None and hasattr(state, "get"):
+            name = state.get("name")
+            if isinstance(name, str) and rename_text(name) != name:
+                data = dict(state)
+                data["name"] = rename_text(name)
+                obj.db.guild_mastery_state = data
+                fields.append("guild_mastery_state")
+        if fields:
+            changed.append(oid)
+    return changed
 
 
 def migrate_all():
@@ -123,7 +193,13 @@ def migrate_all():
         from evennia.utils import logger
         logger.log_trace()
         portal = "portal migration failed"
-    return {"characters_fixed": count, "portal": portal}
+    world = []
+    try:
+        world = migrate_world_names()
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    return {"characters_fixed": count, "portal": portal, "world_names_fixed": world}
 
 
 def safe_migrate_all():

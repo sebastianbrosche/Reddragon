@@ -151,11 +151,12 @@ def guild_plaque_text(guild):
     from world.guilds import guild_display_name
 
     guild = guild_display_name(guild)
+    shown = {"Shapeshifter": "Druid", "Grovekeeper": "Thornblade"}.get(guild, guild)
     rows = []
     for name, gl, level, xp in guild_ranking(guild):
         rows.append("%-18s Guild Level %3d  Level %4d  %12s XP" % (name[:18], gl, level, "{:,}".format(xp)))
     return _table(
-        "A huge white marble plaque. The highest ranked members of %s:" % guild,
+        "A huge white marble plaque. The highest ranked members of %s:" % shown,
         "Pos  Name               Guild Level      Level          Experience",
         rows,
     )

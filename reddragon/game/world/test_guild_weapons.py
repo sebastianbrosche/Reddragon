@@ -373,6 +373,10 @@ class GuildWeaponRevisionTest(GuildWeaponsTest):
         self.assertEqual(self.char.db.main_guild_levels["Shapeshifter"], 7)
         self.assertEqual(hall.key, "Shapeshifter Guild Hall")
         self.assertEqual(master.key, "Master Fenris, Shapeshifter Master")
+        from world import druid_rename
+        druid_rename.migrate_world_names()
+        self.assertEqual(hall.key, "Druid Guild Hall")
+        self.assertEqual(master.key, "Master Fenris, Druid Master")
         self.assertEqual(GM.guild_master_guild(master), "Shapeshifter")
         self.assertNotIn("Skinchanger", master.db.desc)
         self.assertIn("shapeshifter", list(hall.tags.get(category=GM.HALL_TAG_CATEGORY, return_list=True)))

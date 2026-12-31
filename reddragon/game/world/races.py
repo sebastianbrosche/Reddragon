@@ -620,8 +620,12 @@ def format_qualitative_race_sheet(char, race):
         lines.extend(wrap_plain("Perk: %s (%s)" % (perk.get("name", ""), perk.get("summary", "")), width=w))
     try:
         from world import guild_reveal
-        _best = guild_reveal.base_fits(race["best_guilds"], char)
-        _good = guild_reveal.base_fits(race["good_guilds"], char)
+        def _fits_ok(_names):
+            from world import guild_lineup as _G2
+            return [g for g in guild_reveal.base_fits(_names, char)
+                    if not _G2._race_blocked_from(race["name"], g)]
+        _best = _fits_ok(race["best_guilds"])
+        _good = _fits_ok(race["good_guilds"])
     except Exception:
         _best, _good = race["best_guilds"], race["good_guilds"]
     if _best:
@@ -688,6 +692,8 @@ def format_roll(race, rolled, pcts=None, title=None, char=None):
     total = sum(int(rolled[s]) for s in STATS)
     lines.append(bar)
     lines.append("Avg: %s vs 10 (total %d)" % (_plain_pct(int(round(avg))), total))
+    from world.guild_lineup import race_lines
+    lines.extend(race_lines(race["name"]))
     return "\n".join(lines)
 
 
@@ -734,6 +740,9 @@ def format_stats(char):
         lines.extend(stat_engine.derived_lines(char))
     except Exception:
         pass
+    if race:
+        from world.guild_lineup import race_lines
+        lines.extend(race_lines(race["name"]))
     return "\n".join(lines)
 
 

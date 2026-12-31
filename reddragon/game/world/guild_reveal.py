@@ -589,9 +589,12 @@ def roster_text(char):
     from world import guilds as G
     visible = visible_main_guilds(char)
     lines = ["The Seven Base Guilds of HOLM", ""]
+    from world import guild_lineup as _lineup
     for g in BASE_GUILDS:
         spec = G.GUILDS.get(g) or {}
         lines.append("  %-14s %s" % (display(g), BASE_STYLE.get(g, "")))
+        for race_line in _lineup.guild_race_lines(g):
+            lines.append(race_line)
     try:
         from world import guild_lineup as GL
         race = GL.race_name(char)
@@ -670,6 +673,15 @@ def base_fits(names, char=None):
             shown = POSTER_TO_BASE.get(n, n)
             if shown not in BASE_GUILDS and (char is None or not can_see_guild(char, shown)):
                 continue
+        try:
+            from world import guild_lineup as _GL
+            _race = None
+            if char is not None:
+                _race = _GL.race_name(char)
+            if _race and _GL._race_blocked_from(_race, shown):
+                continue
+        except Exception:
+            pass
         if shown not in out:
             out.append(shown)
     return out

@@ -19,7 +19,7 @@ FOREST_WORDS = (
     "forest", "grove", "wood", "pinewood", "glade", "canopy", "tree", "trees",
     "birch", "oak", "cedar", "root", "druid", "thicket", "copse", "hollow",
 )
-NOT_FOREST = ("bench", "pile", "kelp", "driftwood", "wooden")
+NOT_FOREST = ("bench", "pile", "kelp", "driftwood", "wooden", "guild hall")
 
 GATHER_WAIT = 20
 

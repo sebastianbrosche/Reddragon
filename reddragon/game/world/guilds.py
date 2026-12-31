@@ -1,113 +1,4 @@
-"""
-Guild roster, multi-tier branch trees, and ability catalogue for HOLM.
-
-Adapted from the classic guild-tree MUD progression and renamed into original
-HOLM fantasy orders, now arranged under Sebastian's six Alpha Orders:
-Steel, Matter, Void (and Chaos), Protectors, Blood, and Shadows.
-
-Every skill and spell carries an explicit origin tag:
-  main    guild tree ability trained in your guild (or carried via True Prestige)
-  quest   rare ability unlocked only by completing a specific quest
-  item    ability available only while wielding or wearing a bound artifact
-  unique  one-of-a-kind realm relic usable by only one adventurer at a time
-"""
-
-ALPHA_ORDERS = [
-    ("Order of Steel", "Blades, blunt weapons, shields, archery, and projectiles."),
-    ("Order of Matter", "Magic rooted in this world, its elements, and living nature."),
-    ("Order of the Void", "Unseen dimensions, planar magic, chaos, and the turning heavens."),
-    ("Order of the Protectors", "Wards, healing, auras, and offensive holy protection."),
-    ("Order of Blood", "Dark magic, death, blood, dread, curses, and mental attacks."),
-    ("Order of Shadows", "Stealth, rogues, assassins, acrobats, and shadow mystics."),
-]
-
-# Older Alpha Order names, kept so notes and references still make sense.
-LEGACY_ORDER_MAP = {
-    "Order of the Veil": "Order of the Void",
-    "Order of Dawn and Dusk": "Order of the Protectors",
-    "Order of the Wild": "Order of Matter",
-}
-
-# Placement notes shown under a guild in the roster.
-ORDER_NOTES = {
-    "Ashen Fist": "Martial Artist placement: Order of Steel, since the trained body strikes like a blunt weapon. Sebastian may move it to Order of Shadows later.",
-    "Cosmologist": "Bridges Order of Matter and Order of the Void: it reads the real sky of this world, yet draws on unseen tides.",
-}
-
-# Backward-compatible starter names mapped to canonical HOLM guilds.
-LEGACY_CLASS_MAP = {
-    "warrior": "Ironbound",
-    "mage": "Arcane Evoker",
-    "rogue": "Nightblade",
-    "cleric": "Dawnweaver",
-}
-
-# Level 15 Area Attack for every main guild (Diablo 2 pack-clearing power spike).
-GUILD_L15_AOE = {
-    "Ironbound": "steel tempest",
-    "Ashen Fist": "shockwave palm",
-    "Sylvan Warden": "briar storm",
-    "Stormbinder": "maelstrom",
-    "Grovekeeper": "earthshaker",
-    "Shapeshifter": "primal roar",
-    "Arcane Evoker": "arcane nova",
-    "Cosmologist": "meteor shower",
-    "Aegisweaver": "runic nova",
-    "Paladin": "consecrated wave",
-    "Dawnweaver": "radiant burst",
-    "Ossuary": "bone storm",
-    "Inquisitor of Dusk": "dusk tempest",
-    "Coven of Mind": "psychic wave",
-    "Gilded Troupe": "dazzling crescendo",
-    "Nightblade": "fan of knives",
-}
-
-
-class GuildRegistry(dict):
-    """Guild roster that still resolves the former name of a renamed guild."""
-
-    @staticmethod
-    def _name(key):
-        if isinstance(key, str) and key == "Skinchanger":
-            return "Shapeshifter"
-        return key
-
-    def __getitem__(self, key):
-        return super().__getitem__(self._name(key))
-
-    def get(self, key, default=None):
-        return super().get(self._name(key), default)
-
-    def __contains__(self, key):
-        return super().__contains__(self._name(key))
-
-
-def guild_display_name(name):
-    if isinstance(name, str) and name.strip().lower().replace("_", "") in ("skinchanger", "skin changer"):
-        return "Shapeshifter"
-    return name
-
-
-GUILDS = GuildRegistry({
-    "Adventurer": {
-        "order": "Unaligned",
-        "aliases": ["adventurer", "adv", "none"],
-        "role": "Unaligned newcomer of the Adventurers' Guild.",
-        "desc": "A newcomer of the guild who has not yet sworn to one of the fifteen guilds. Knows the basic attack and four starter spells.",
-        "skills": ["attack", "spark", "fire wave", "minor heal", "arcane light"],
-        "tree": [
-            {"tier": 1, "name": "Adventurer", "prereq": "None", "grants": ["attack", "spark", "fire wave", "minor heal", "arcane light"]},
-        ],
-    },
-    # ------------------------------------------------- Order of Steel
-    "Ironbound": {
-        "order": "Order of Steel",
-        "aliases": ["ironbound", "warrior", "war", "fighter", "way of steel", "wayofsteel", "steel"],
-        "role": "Armored frontline fighters of steel, shield, and battle stances.",
-        "desc": "Masters of steel and shield who anchor the line with heavy blows, iron stances, and war cries.",
-        "skills": ["attack", "parry", "cleave", "iron stance", "sunder blow", "war cry", "shield wall", "blade dance", "steel tempest"],
-        "tree": [
-            {"tier": 1, "name": "Ironbound", "prereq": "None", "grants": ["attack", "parry", "cleave"]},
+[... earlier output omitted: 110 lines, 4678 characters dropped from the start ...]
             {"tier": 2, "name": "Bloodreaver", "prereq": "20 levels in Ironbound", "grants": ["sunder blow", "war cry"]},
             {"tier": 2, "name": "Bulwark of the Crown", "prereq": "20 levels in Ironbound", "grants": ["iron stance", "shield wall"]},
             {"tier": 2, "name": "Oathknight", "prereq": "20 levels in Ironbound", "grants": ["blade dance"]},
@@ -961,6 +852,9 @@ def guild_detail_text(guild_name, char=None):
         "=" * 72,
         spec["desc"],
     ]
+    if gname == "Shapeshifter":
+        lines.append("Branches: Thornblade and Adept of the Stones.")
+        lines.append("Beast forms: Shapeshifter.")
     if gname in ORDER_NOTES:
         lines.append("Note: %s" % ORDER_NOTES[gname])
     lines += [
@@ -1095,5 +989,12 @@ try:
     import sys as _sys
     from world import guild_kit_expansion as _gke
     _gke.register_into(_sys.modules[__name__])
+except Exception:
+    pass
+
+try:
+    import sys as _sys2
+    from world import heathen_witch_unraveler as _hwu
+    _hwu.register_into(_sys2.modules[__name__])
 except Exception:
     pass

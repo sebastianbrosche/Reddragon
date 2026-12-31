@@ -151,7 +151,9 @@ class CmdGnosisSay(Command):
         speech = caller.at_pre_say(self.args)
         if not speech:
             return
-        if gnosis.try_gnosis_say(caller, speech):
+        # A missing Gnosis hook must never break plain speech.
+        gnosis_say = getattr(gnosis, "try_gnosis_say", None)
+        if gnosis_say is not None and gnosis_say(caller, speech):
             return
         from world import newbie_quests
         if newbie_quests.try_newbie_quest_say(caller, speech):

@@ -210,6 +210,12 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
             self.add(cmd)
 
 
+        # Quest log: the alchemy journal and discoveries share the 'journal'
+        # alias and displaced 'quests' entirely. Re-add it last so the log works.
+        from commands.quests import CmdQuests
+        self.add(CmdQuests())
+
+
 class AccountCmdSet(default_cmds.AccountCmdSet):
     key = "DefaultAccount"
 

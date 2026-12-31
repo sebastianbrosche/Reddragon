@@ -146,6 +146,8 @@ def try_talk(caller, target, topic: str = "") -> bool:
         if signets and crown_st != "complete":
             _consume_items(caller, "silt_stained_signet", 1)
             caller.db.quest_swamp_crown = "complete"
+            from world.quest_tp import award_quest
+            award_quest(caller, "swamp_crown_of_silt", "major")
             _grant_xp_gold(caller, 60000, 1500)
             reward = gs.spawn_swamp_item("sovereign_fenglass_charm", caller)
             caller.msg(
@@ -165,6 +167,8 @@ def try_talk(caller, target, topic: str = "") -> bool:
             if toll_st == "active" and len(keys) >= 3 and len(lanterns) >= 1:
                 _consume_items(caller, "rusted_toll_key", 3)
                 caller.db.quest_swamp_toll = "complete"
+                from world.quest_tp import award_quest
+                award_quest(caller, "swamp_drowned_toll", "major")
                 _grant_xp_gold(caller, 25000, 450)
                 reward = gs.spawn_swamp_item("corvus_fenward_ring", caller)
                 caller.msg(
@@ -235,6 +239,8 @@ def try_talk(caller, target, topic: str = "") -> bool:
             _consume_items(caller, "mire_venom_gland", 4)
             _consume_items(caller, "pale_bog_orchid", 3)
             caller.db.quest_swamp_venom = "complete"
+            from world.quest_tp import award_quest
+            award_quest(caller, "swamp_venom_and_reed", "major")
             _grant_xp_gold(caller, 30000, 500)
             charm = gs.spawn_swamp_item("tamsin_antivenom_charm", caller)
             gs.spawn_swamp_item("bog_moss_antidote", caller)
@@ -275,6 +281,8 @@ def try_talk(caller, target, topic: str = "") -> bool:
         slain = set(caller.db.quest_swamp_trio_slain or [])
         if st == "active" and all(m in slain for m in CLASSIC_TRIO_IDS):
             caller.db.quest_swamp_shadows = "complete"
+            from world.quest_tp import award_quest
+            award_quest(caller, "swamp_three_shadows", "major")
             _grant_xp_gold(caller, 45000, 800)
             amulet = gs.spawn_swamp_item("brann_wayfinder_amulet", caller)
             caller.msg(

@@ -240,6 +240,8 @@ def talk_watchman(char, topic=""):
         kills = bounty_kills(char)
         if kills >= BOUNTY_GOAL:
             char.db.quest_bounty_status = "complete"
+            from world.quest_tp import award_quest
+            award_quest(char, "city_watchman_bounty", "minor")
             grant_silver(char, 25)
             ups = grant_xp(char, 120)
             cloak = make_reward(char, "cloak")
@@ -361,6 +363,8 @@ def talk_artisan(char, who, topic=""):
         items = crafted_items(char)
         if items or char.attributes.get("quest_artisan_crafted"):
             char.db.quest_artisan_status = "complete"
+            from world.quest_tp import award_quest
+            award_quest(char, "city_artisan_trial", "minor")
             grant_silver(char, 20)
             ups = grant_xp(char, 100)
             compass = make_reward(char, "compass")
@@ -420,6 +424,8 @@ def talk_aldric(char, topic=""):
             for s in held:
                 s.delete()
             char.db.quest_cisterns_status = "complete"
+            from world.quest_tp import award_quest
+            award_quest(char, "city_sunken_cisterns", "standard")
             grant_silver(char, 60)
             ups = grant_xp(char, 300)
             blade = make_reward(char, "dawnbreaker")

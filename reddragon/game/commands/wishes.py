@@ -89,7 +89,8 @@ class CmdTaskPoints(Command):
             " TASK POINTS & WISHES (ZERO PAY-TO-WIN)".center(72),
             bar,
             "  Available TP     : |Y%d TP|n  (Lifetime earned: %d TP, spent: %d TP)" % (
-                int(rec.get("tp", 0)), int(rec.get("tp_earned", 0)), int(rec.get("tp_spent", 0))
+                int(rec.get("tp", 0)), int(rec.get("tp_earned_total", rec.get("tp_earned", 0)) or 0),
+                max(0, int(rec.get("tp_earned_total", 0) or 0) - int(rec.get("tp", 0) or 0))
             ),
             "  Earn TP from     : Quests, Map Exploration %%, Hidden Rooms, Equipment Sacrifice",
             "  Wishing Granter  : %s" % TP.WISH_GRANTER,

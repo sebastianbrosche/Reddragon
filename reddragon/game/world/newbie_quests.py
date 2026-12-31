@@ -118,6 +118,11 @@ def _complete_quest(char, area_id):
     st[area_id] = {"status": "done"}
     _save_state(char, st)
     _grant_xp_and_coins(char, q["xp"], q.get("coins", 0), q.get("trinket"))
+    try:
+        from world.quest_tp import award_quest
+        award_quest(char, "newbie_" + area_id, "minor")
+    except Exception:
+        pass
     reward_parts = ["+%d XP" % q["xp"]]
     if q.get("coins"):
         reward_parts.append("+%d gold" % q["coins"])

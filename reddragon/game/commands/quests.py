@@ -121,9 +121,10 @@ class CmdTalk(Command):
                 logger.log_trace()
         if target is not None:
             try:
-                from world.gnosis import try_gnosis_talk
+                from world import gnosis as _gnosis_mod
 
-                if try_gnosis_talk(caller, target, topic):
+                try_gnosis_talk = getattr(_gnosis_mod, "try_gnosis_talk", None)
+                if try_gnosis_talk is not None and try_gnosis_talk(caller, target, topic):
                     return
                 from world.newbie_quests import try_newbie_quest_talk
                 if try_newbie_quest_talk(caller, target, topic):

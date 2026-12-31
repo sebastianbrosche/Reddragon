@@ -168,6 +168,8 @@ def _talk_bramwell(caller, topic: str = "") -> None:
 
     if ram_st == "active" and caller.attributes.get("quest_farm_ram_rescued"):
         caller.db.quest_farm_ram_status = "complete"
+        from world.quest_tp import award_quest
+        award_quest(caller, "farm_missing_ram", "standard")
         _award_xp_and_gold(caller, 8000, 150)
         item = _give_reward_item(caller, "bramwell_fleece_charm")
         caller.msg(
@@ -184,6 +186,8 @@ def _talk_bramwell(caller, topic: str = "") -> None:
         boss = bool(caller.attributes.get("quest_farm_warboss_slain"))
         if kills >= GOBLIN_KILL_TARGET and boss:
             caller.db.quest_farm_warren_status = "complete"
+            from world.quest_tp import award_quest
+            award_quest(caller, "farm_goblin_warren", "standard")
             _award_xp_and_gold(caller, 18000, 350)
             item = _give_reward_item(caller, "signet_of_the_long_fields")
             caller.msg(
@@ -267,6 +271,8 @@ def _talk_hilda(caller) -> None:
     boss = bool(caller.attributes.get("quest_farm_reaper_slain"))
     if kills >= BLIGHT_KILL_TARGET and boss:
         caller.db.quest_farm_cursed_status = "complete"
+        from world.quest_tp import award_quest
+        award_quest(caller, "farm_cursed_furrow", "standard")
         _award_xp_and_gold(caller, 15000, 280)
         item = _give_reward_item(caller, "hilda_hearthstone_amulet")
         caller.msg(
@@ -309,6 +315,8 @@ def _talk_joric(caller) -> None:
     boss = bool(caller.attributes.get("quest_farm_thunderhoof_slain"))
     if kills >= HORSE_KILL_TARGET and boss:
         caller.db.quest_farm_stallion_status = "complete"
+        from world.quest_tp import award_quest
+        award_quest(caller, "farm_iron_shod_stallion", "standard")
         _award_xp_and_gold(caller, 16000, 300)
         item = _give_reward_item(caller, "horseshoe_luck_charm")
         caller.msg(

@@ -136,6 +136,11 @@ def talk_to_giver(char, topic=None):
             make_food(char)
             char.db.quest_illium_reward = True
             char.db.quest_illium_status = "complete"
+            try:
+                from world.quest_tp import award_quest
+                award_quest(char, "illium_three_hearths", "minor")
+            except Exception:
+                pass
             return (
                 "Maren Vale listens as you describe the cathedral candle, the shimmering letters in "
                 "the fountain and the plaque above the tavern hearth, and her face brightens with "

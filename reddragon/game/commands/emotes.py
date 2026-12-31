@@ -511,13 +511,14 @@ class CmdEmoteApropos(Command):
       emoteapropos
       emoteapropos <filter>
       ea <filter>
+      socials [filter]
 
     Shows emote names whose name contains the filter, with the argument
     forms each emote accepts (LIV = someone, STR = adverb, OBJ = thing).
     """
 
     key = "emoteapropos"
-    aliases = ["ea", "emotes"]
+    aliases = ["ea", "emotes", "socials", "social"]
     locks = "cmd:all()"
     help_category = "Roleplaying"
 

@@ -691,6 +691,11 @@ def record_visit(char):
         except Exception:
             pass
     if res.get("task_points"):
+        try:
+            from world.quest_tp import award_exploration
+            award_exploration(char, res["task_points"])
+        except Exception:
+            pass
         char.msg("|gArea milestone reached: %d Task Points.|n" % res["task_points"])
 
 

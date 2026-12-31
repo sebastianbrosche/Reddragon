@@ -88,6 +88,12 @@ class CmdMap(Command):
             note = "You are inside %s." % room.key
         out.append("")
         out.append("    |Y@|n = You are here")
+        try:
+            from world import ferry_service
+
+            out.extend(ferry_service.map_lines())
+        except Exception:
+            pass
         if note:
             # Keep the note inside a phone screen (38 columns).
             import textwrap

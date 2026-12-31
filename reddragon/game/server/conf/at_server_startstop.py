@@ -291,6 +291,17 @@ def at_server_start():
     finally:
         newbie_rotation.startup_in_progress = False
 
+    # Island ferry service (world.ferry_service): scheduled ferries,
+    # destination docks on the main island, and safe landing after reloads.
+    try:
+        from world import ferry_service
+
+        ferry_service.startup()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+
 
 def at_server_stop():
     """

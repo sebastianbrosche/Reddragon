@@ -23,6 +23,7 @@ from commands.equipment import (
 from commands.emotes import CmdEmoteApropos, CmdShowEmote
 from commands.look import CmdReddragonLook
 from commands.mapcmd import CmdMap
+from commands.ferry_service import CmdFerrySchedule
 from commands.syncillium import CmdSyncIllium
 from commands.movement import CmdWarp, movement_commands
 from commands.travel_canon import travel_canon_commands
@@ -90,6 +91,7 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         self.add(CmdPausePilot())
         self.add(CmdTravelerAutowalk())
         self.add(CmdMap())
+        self.add(CmdFerrySchedule())
         self.add(CmdSyncIllium())
         self.add(CmdReddragonNoMatch())
         for cmd in (CmdGet(), CmdDrop(), CmdKeep(), CmdUnkeep(), CmdWear(), CmdRemove(),

@@ -1539,6 +1539,42 @@ class CmdFerry(Command):
             self.caller.msg("Dead souls cannot board mortal island ferries. Seek Charon at the Cinder Ferry.")
             return
 
+        # Scheduled island ferries (world.ferry_service): at a ferry dock
+        # or on a deck, ferry and sail show or use the timetable.
+        try:
+            from world import ferry_service
+
+            here = self.caller.location
+            fs_dock = ferry_service.dock_of_room(here)
+            if fs_dock is not None or ferry_service.is_deck(here):
+                dest_arg = self.args.strip().lower()
+                if not dest_arg or ferry_service.is_deck(here):
+                    self.caller.msg("\n".join(ferry_service.schedule_lines(here)))
+                    return
+                routes = ferry_service.routes_at(fs_dock)
+                chosen = None
+                for rid in routes:
+                    other = ferry_service.other_end(rid, fs_dock)
+                    names = {
+                        ferry_service.short_name(other).lower(),
+                        ferry_service.dock_name(other).lower(),
+                        other.lower(),
+                        other.split(":")[-1].lower(),
+                    }
+                    if any(dest_arg == n or dest_arg in n for n in names):
+                        chosen = rid
+                        break
+                if chosen is None:
+                    self.caller.msg("No ferry sails to %s from here." % self.args.strip())
+                    self.caller.msg("\n".join(ferry_service.schedule_lines(here)))
+                    return
+                ferry_service.board(self.caller, fs_dock, chosen)
+                return
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+
         dest = self.args.strip()
         origin_dock = _detect_current_dock(self.caller)
         if origin_dock is None:

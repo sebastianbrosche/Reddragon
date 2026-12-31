@@ -816,7 +816,7 @@ def dodge_bonus(char):
         0.20 * _m(char, "dodge") / 100.0
         + 0.10 * _m(char, "limber grace") / 100.0
         + 0.08 * _m(char, "troupe stance") / 100.0
-        + 0.08 * _m(char, "inner calm") / 100.0
+        + 0.18 * _m(char, "inner calm") / 100.0
         + 0.06 * _m(char, "pathfinder") / 100.0,
     )
 

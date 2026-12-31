@@ -98,9 +98,9 @@ FREESTANDING_GUILDS = {
         "compatible_orders": "any",
         "compatible_guilds": list(ANY_ALPHA),
         "requirements": {
-            "min_alpha_guild_level": 10,
+            "min_alpha_guild_level": 5,
             "alpha_guilds": list(ANY_ALPHA),
-            "text": "10 levels in any Alpha Order guild.",
+            "text": "5 levels in any Alpha Order guild.",
         },
         "max_levels": 20,
         "skills": [
@@ -108,7 +108,7 @@ FREESTANDING_GUILDS = {
             "counter navigate", "send scout", "chart island", "copy map", "sell map",
         ],
         "tree": [
-            {"tier": 1, "name": "Apprentice Surveyor", "prereq": "10 levels in any Alpha Order guild",
+            {"tier": 1, "name": "Apprentice Surveyor", "prereq": "5 levels in any Alpha Order guild",
              "grants": ["survey", "sketch map", "detect secret doors"]},
             {"tier": 2, "name": "Doorfinder", "prereq": "5 levels in Cartographers' Guild",
              "grants": ["read terrain"]},
@@ -180,9 +180,9 @@ FREESTANDING_GUILDS = {
         "compatible_orders": "casters",
         "compatible_guilds": list(CASTER_GUILDS),
         "requirements": {
-            "min_alpha_guild_level": 10,
+            "min_alpha_guild_level": 8,
             "alpha_guilds": list(CASTER_GUILDS),
-            "text": "10 levels in a caster guild (Mage, Cleric, Cosmologist, Druid, or another spellcasting guild).",
+            "text": "8 levels in a caster guild (Mage, Cleric, Cosmologist, Druid, or another spellcasting guild).",
         },
         "max_levels": 20,
         "skills": [

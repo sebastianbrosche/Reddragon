@@ -30,6 +30,15 @@ def at_server_start():
     This is called every time the server starts up, regardless of
     how it was shut down.
     """
+    # Gear wear and smith repair hooks (world.gear_wear).
+    try:
+        from world.gear_wear import install_hooks as install_gear_wear
+
+        install_gear_wear()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     try:
         from world.potion_rename import safe_migrate_all as migrate_potion_names
 
@@ -309,6 +318,15 @@ def at_server_reload_start():
     """
     This is called only when server starts back up after a reload.
     """
+    # Gear wear and smith repair hooks (world.gear_wear).
+    try:
+        from world.gear_wear import install_hooks as install_gear_wear
+
+        install_gear_wear()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     try:
         from world.gnosis import ensure_gnosis_and_newbie_areas
 

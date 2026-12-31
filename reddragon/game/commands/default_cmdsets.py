@@ -214,6 +214,10 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         from commands.literacy import literacy_commands
         for cmd in literacy_commands():
             self.add(cmd)
+        # Gear wear and smith repair: repair, repair all, repair estimate.
+        from commands.gear_repair import gear_repair_commands
+        for cmd in gear_repair_commands():
+            self.add(cmd)
 
 
 class AccountCmdSet(default_cmds.AccountCmdSet):

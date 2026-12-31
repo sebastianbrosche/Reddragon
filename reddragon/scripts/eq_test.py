@@ -127,7 +127,7 @@ check("drop all", out, "You drop")
 out = cmd("i")
 check("inventory empty", out, "You are not carrying anything.")
 # existing commands still work
-for c, needle in (("n", "not built yet"), ("s", "Myth Room"), ("n", "Adventurer Guild Entrance"),
+for c, needle in (("n", "not built yet"), ("s", "Hall of Sagas"), ("n", "Adventurer Guild Entrance"),
                   ("la formula", "More than one match"), ("look at podium", "no"), ("emoteapropos smile", "smile"),
                   ("command", "custom command")):
     out = cmd(c)

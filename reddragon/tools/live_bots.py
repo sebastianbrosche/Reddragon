@@ -88,7 +88,7 @@ CHAT_GENERAL = [
     "Quiet evening in Valenholm, nice time to grind out a couple levels.",
     "Anyone got tips for early SP regen on a lowbie caster?",
     "Resting after every two fights is the real newbie guild experience.",
-    "Just wandered into Central Square, this city is bigger than I thought.",
+    "Just wandered into Tidebell Square, this city is bigger than I thought.",
     "Are there any good starter quests around Gnosis Shrine?",
     "First time playing a Gnome Stormbinder, sparks everywhere.",
     "Trying to map the Whispering Pinewoods without getting jumped.",
@@ -124,12 +124,12 @@ CHAT_PARTY = [
 
 CHAT_GOLDEN_RAIN = [
     "Wait, is it actually raining gold in the city right now?!",
-    "Drop everything, Golden Rain in Central Square! Grabbing coins!",
+    "Drop everything, Golden Rain in Tidebell Square! Grabbing coins!",
     "My pockets are clinking so loud I could wake the goblins.",
     "Best weather forecast in HOLM: heavy showers of gold coins.",
     "Sprinting back to the square before everyone scoops up the Golden Rain.",
     "Free gold falling from the sky, I am not asking questions.",
-    "Even the puddles in Illium are shiny right now, love Golden Rain.",
+    "Even the puddles in Valenholm are shiny right now, love Golden Rain.",
     "Just scooped up a fistful of gold off the cobblestones.",
 ]
 
@@ -170,7 +170,7 @@ CHAT_LOTTERY = [
     "Anyone win the lottery yet? I am ready to retire to a tavern.",
     "Spending a little gold on a lottery ticket, worst case it funds the jackpot.",
     "XP Lottery just rolled! Congrats to whoever snagged it.",
-    "If I win the Ticket Lottery I am buying the whole party rounds in Illium.",
+    "If I win the Ticket Lottery I am buying the whole party rounds in Valenholm.",
     "One ticket in the hat, let the dice decide.",
 ]
 

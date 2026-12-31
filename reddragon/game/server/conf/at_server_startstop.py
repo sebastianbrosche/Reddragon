@@ -22,7 +22,15 @@ def at_server_init():
     """
     This is called first as the server is starting up, regardless of how.
     """
-    pass
+    # Runs before reload and startup builders, which look up rooms by name.
+    try:
+        from world.valenholm_rename import safe_migrate_all as migrate_valenholm
+
+        migrate_valenholm()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
 
 
 def at_server_start():
@@ -137,7 +145,7 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
-    # Place the Illium shop and craft folk and give players the systems commands.
+    # Place the Valenholm shop and craft folk and give players the systems commands.
     try:
         from world.evennia_systems import setup_systems
 
@@ -146,7 +154,7 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
-    # Make sure the Illium town monsters are spawned and their timers restored.
+    # Make sure the Valenholm town monsters are spawned and their timers restored.
     try:
         from world.monsters import ensure_slots
 
@@ -164,7 +172,7 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
-    # Seed the Illium city food chain (stray cats, street dogs, butcher scraps).
+    # Seed the Valenholm food chain (stray cats, street dogs, butcher scraps).
     try:
         from world.ecosystem import ensure_ecosystem
 
@@ -467,7 +475,7 @@ def at_server_reload_start():
         from evennia.utils import logger
 
         logger.log_trace()
-    # Newbie onboarding: shops on Cloud Road, fountain, Travelers master, healer, lodestone.
+    # Newbie onboarding: shops on Longship Row, fountain, Travelers master, healer, lodestone.
     try:
         from world.build_onboarding import build_onboarding
 
@@ -486,7 +494,7 @@ def at_server_reload_start():
         from evennia.utils import logger
 
         logger.log_trace()
-    # Ensure The Long Fields Farmland (level 10 to 20, southeast of Illium) is wired.
+    # Ensure The Long Fields Farmland (level 10 to 20, southeast of Valenholm) is wired.
     try:
         from world.farmland import ensure_farmland
 

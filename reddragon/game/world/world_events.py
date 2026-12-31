@@ -130,7 +130,7 @@ EVENTS = {
         "quest": "Last One on Their Feet",
         "quest_hook": "Be the last adventurer standing in the brawl to win free drinks at Orla's.",
         "announce": (
-            "Someone in the Fiery Flagon has insulted a guild master, loudly, and with adjectives. "
+            "Someone in the Drowned Dragon has insulted a guild master, loudly, and with adjectives. "
             "Chairs scrape. A mug sails. For the next 10 minutes the brawl is non-lethal, and "
             "nobody dies of anything worse than embarrassment."
         ),
@@ -181,7 +181,7 @@ ALIASES = {
 }
 
 STANDING_QUESTS = (
-    "The Three Hearths of Illium (Maren Vale)",
+    "The Three Hearths of Valenholm (Maren Vale)",
     "The Watchman's Street Bounty",
     "The Artisan's Trial",
     "The Sunken Cisterns (Prelate Aldric)",

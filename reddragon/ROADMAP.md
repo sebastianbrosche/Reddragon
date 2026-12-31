@@ -41,12 +41,12 @@ Verified on 27 Dec 2026 with `tools/bot_swarm.py`: six archetype bots, all check
 
 | Reboot | Drop theme | Headline feature | Island |
 | --- | --- | --- | --- |
-| 1 | The First Holm | Core foundation | Illium Holm |
+| 1 | The First Holm | Core foundation | Aethelgard |
 | 2 | The Ascendancy Dawns | Sovereign DM, Chronicle, Throne raid | Sovereign Citadel |
 | 3 | Beneath the Cobbles | Food chain polish and Cockroach Lair | Undercroft and Cockroach Keys |
 | 4 | The Turning Tides | Archipelago expansion and Live Lunar Tides | Sunken Causeway and Coral Reefs |
 | 5 | Steel, Blood and Antiquity | Diablo II itemization, living gear, Blood Bar polish | Forge and Sage Hall |
-| 6 | The Living Swarm | Persistent autonomous party player-bots and chat channel | Shifting Woods of Illium |
+| 6 | The Living Swarm | Persistent autonomous party player-bots and chat channel | Shifting Woods of Valenholm |
 | 7 | Claws on the Shore | Warring Territory Fronts (Seals vs. Crabs) | Brineholm and Krill Shoals |
 | 8 | Mirrors and Philosophers | Palindrome Vault and real-world learning | Palindrome Atoll |
 | 9 | Wings of Contagion | Plague and Zombie Outbreak vectors | Pestilent Skerry |
@@ -55,7 +55,7 @@ Verified on 27 Dec 2026 with `tools/bot_swarm.py`: six archetype bots, all check
 | 12 | The Sovereign Speaks | Tier 3 LLM Divine Decrees and permanent hosting | Full archipelago |
 
 ### Reboot 1: The First Holm (Core Foundation)
-- **Ship:** Ghost start, races and stat rolling, Six Alpha Orders and guilds, mastery, Reincarnation, True Prestige, three-moon `sky`, combat, spells, equipment, shops, Illium town.
+- **Ship:** Ghost start, races and stat rolling, Six Alpha Orders and guilds, mastery, Reincarnation, True Prestige, three-moon `sky`, combat, spells, equipment, shops, Valenholm town.
 - **Target files:** `game/world/races.py`, `guilds.py`, `prestige.py`, `celestial.py`, `combat.py`, `spells.py`, `equipment.py`, `illium.py`, `playground.py`.
 - **Exit gate:** `builder` goes from Ghost to race roll to guild join to True Prestige I with zero tracebacks.
 
@@ -67,17 +67,17 @@ Verified on 27 Dec 2026 with `tools/bot_swarm.py`: six archetype bots, all check
 - **Also in this drop (prototype live):** Town civic events (Taxman's Broken Axle, Great Tavern Brawl, Escaped Menagerie), Blood Moon Frenzy, merchants misreading chronicle couplets, Audit Shades during a tax collapse, and the three anti-exploit locks.
 
 ### Reboot 3: Beneath the Cobbles (Food Chain and Cockroach Lair)
-- **Ship:** Polish the city food chain, baiting, street-dog companions and Soul Alignment. Add mice, ferrets, pigeons and seagulls. Build the Diablo II Maggot Lair style **Cockroach Lair** under Illium's basements: 0.9 m single-file tunnels, larvae, egg clutches, giant roaches, Brood Queen. Cockroaches can never be fully wiped out; a **flushing skill or spell** (smoke, boiling lye, alchemical flush) drives them out of the cracks.
+- **Ship:** Polish the city food chain, baiting, street-dog companions and Soul Alignment. Add mice, ferrets, pigeons and seagulls. Build the Diablo II Maggot Lair style **Cockroach Lair** under Valenholm's basements: 0.9 m single-file tunnels, larvae, egg clutches, giant roaches, Brood Queen. Cockroaches can never be fully wiped out; a **flushing skill or spell** (smoke, boiling lye, alchemical flush) drives them out of the cracks.
 - **Target files:** `game/world/ecosystem.py`, `game/commands/ecosystem.py`, `game/world/undercroft.py`, new `game/world/cockroach_lair.py`, new flushing skill in `game/world/guilds.py`.
 - **Exit gate:** Wiping the rats flips cats feral and awards Pied Piper; a two-character party clears the lair in single file using the flushing skill.
 - **Also in this drop:** Room Geometry tags (`width_m`, `ceiling_m`, `enclosure`) so the 0.9 m Cockroach Lair tunnels block Whirlwind and huge blades, favour thrusts and bows, and rebound Fireball onto the caster and party. Single-file tactical strip for readable tunnel combat. Trap Assassin guild under Order of Shadows.
 
 ### Reboot 4: The Turning Tides (Island Archipelago and Live Lunar Tides)
-- **Ship:** First archipelago expansion beyond Illium Holm. A deterministic tide height from the three-moon clock (about -2.4 m at Abyssal Low Tide to about +3.1 m at Crimson Spring Surge). Coastal rooms show the waterline in meters. Low tide opens the Sunken Causeway, reefs, sunken temples and basement sea-tunnels; high tide floods them with drowning risk and clear warnings.
+- **Ship:** First archipelago expansion beyond Aethelgard. A deterministic tide height from the three-moon clock (about -2.4 m at Abyssal Low Tide to about +3.1 m at Crimson Spring Surge). Coastal rooms show the waterline in meters. Low tide opens the Sunken Causeway, reefs, sunken temples and basement sea-tunnels; high tide floods them with drowning risk and clear warnings.
 - **Target files:** `game/world/celestial.py` (tide calculator), new `game/world/tides.py`, new `game/world/archipelago.py`, `game/commands/celestial.py` (`sky` shows tide and next turn), `game/typeclasses/rooms.py`.
 - **Exit gate:** Tide rooms open and flood only from the celestial clock; `sky` reports tide height in meters.
 - **Also in this drop:** HOLM coastlines come alive (driftwood, message bottles, crabs, sand worms, seagull signals) and the storm and tide events ship: Powder-Keg Galleon, Ghost Ship Boarding, The Beached Leviathan, Kraken's Reach. Sensory Combat: surf roar above +1.4 m and heavy rain mask footsteps and verbal cast cues. Freestanding Cartographer and Traveler guilds, Navigator for casters.
-- **Exiled Monarch Islands (sailing and intrigue groundwork):** The six non-ruling Great Ones are banished to outer islands with no legal authority on Illium. This drop opens the first ferry and sailing routes to those exile islands, their harbours, smugglers, and courts, so players have a reason to leave the main island. Full Kingmaker Quests and Sovereign Brands follow in Reboot 6.
+- **Exiled Monarch Islands (sailing and intrigue groundwork):** The six non-ruling Great Ones are banished to outer islands with no legal authority on Valenholm. This drop opens the first ferry and sailing routes to those exile islands, their harbours, smugglers, and courts, so players have a reason to leave the main island. Full Kingmaker Quests and Sovereign Brands follow in Reboot 6.
 
 ### Reboot 5: Steel, Blood and Antiquity (Diablo II Itemization and Living Gear)
 - **Ship:** Faster Cast Rate and Faster Hit Recovery breakpoints, sockets, runes, runewords, Equipment Sets, unidentified drops with a town sage gold sink, living and antique equipment that levels with its owner and can break, Blood Bar risk while held full.
@@ -92,7 +92,7 @@ Verified on 27 Dec 2026 with `tools/bot_swarm.py`: six archetype bots, all check
 - **Also in this drop:** Hidden and night events such as the Midnight Alley Auction, plus the roaming Living Bounty for Cartographers to track.
 - **Political War and Ascendancy, first playable slice:** Reboot-Long Ascendancy Games with Ruling Agendas and Mass Extinction Events. Kingmaker Quests on the Exiled Monarch Islands (recruiting an army, bribing harbourmasters, stealing seals, sabotaging tax convoys) shift each claimant's odds for the next Crown.
 - **Persistent Sovereign Brands:** One Brand at a time (swearing to a rival scars over the old one). Royal Favor if your Monarch wins (tax immunity, Royal Vaults, private ports, guard backup, Patron quests, political and economic only). Treason Risk if they lose or guards catch a rebel Brand (Traitor's Mark, higher taxes, bounty hunters, disguised outlaw runs). The Double Agent can sell an exile's manifest to the sitting Monarch's Spymaster and earn a lasting blood feud.
-- **Multi-Reboot Dynasties and the Tyrant's Spiral:** Loyalists can keep a Monarch on the Throne across consecutive reboots. Reign 2 entrenches the Monarch and starts merchant protests; Reign 3 and beyond boards up opposing shops in Illium and relocates those NPCs to their favoured exile island as black-market vendors with Regicide Bounties.
+- **Multi-Reboot Dynasties and the Tyrant's Spiral:** Loyalists can keep a Monarch on the Throne across consecutive reboots. Reign 2 entrenches the Monarch and starts merchant protests; Reign 3 and beyond boards up opposing shops in Valenholm and relocates those NPCs to their favoured exile island as black-market vendors with Regicide Bounties.
 - **Target files for the politics slice:** new `game/world/ascendancy.py`, new `game/world/sovereign_brands.py`, `game/world/throne.py`, `game/world/npc_loyalty.py`, `game/world/archipelago.py`.
 - **Exit gate for the politics slice:** A Kingmaker Quest measurably changes the next reboot's Crown odds, a Brand survives the reboot and pays out Royal Favor or Treason Risk correctly, and a third consecutive reign moves at least one opposing merchant to an exile island.
 
@@ -109,7 +109,7 @@ Verified on 27 Dec 2026 with `tools/bot_swarm.py`: six archetype bots, all check
 ### Reboot 9: Wings of Contagion (Plague and Zombie Outbreak Vectors)
 - **Ship:** The Pestilent Skerry. Plague, pest and Zombie Outbreak events spreading through rats, mice, pigeons and seagulls, with seagulls carrying contagion across islands. Species-specific mutations in predators. A metric real-chemistry Alchemy Bench for cures. Rested-spell bursts and rare skill-cap potions.
 - **Target files:** new `game/world/contagion.py`, `game/world/ecosystem.py`, new `game/world/alchemy.py`, `game/world/spells.py`.
-- **Exit gate:** An unchecked Illium outbreak reaches an outer holm through seagulls unless players cull flocks or brew the antidote.
+- **Exit gate:** An unchecked Valenholm outbreak reaches an outer holm through seagulls unless players cull flocks or brew the antidote.
 
 ### Reboot 10: The Constellation Web (PoE Passives, Rare Races and Unique Spells)
 - **Ship:** Path of Exile style passive and skill web bridging the Six Alpha Orders, unlock quests for Celestial Mage, Ghyrdon and Gnoll, one-of-a-kind stealable realm spells, dynamic area reversal on the Umbral Skerry.
@@ -205,7 +205,7 @@ Mirror notes:
 - Local: `reference/silvanthalas/` (341 files: 232 HTML pages, 102 images)
 - Index: `reference/silvanthalas/index.json`
 - Content: 212 map pages across 12 domains (Gossamer 33, Blackavar 40, Emerald 22, Hyboria 18, Mists 18, Twin Islands 16, Sombre 15, Everrest 14, Oddworld 12, Southcape 12, Dark Caverns 11), guilds, races, newbie FAQ, quests, mudcon pictures.
-- Parsed map graph: `data/gossamer_map_graph.json` (31 area maps, 978 area nodes, 473 area edges, Illium City street graph). The graphs are schematic. Exact room titles, descriptions and exits must be checked against room data.
+- Parsed map graph: `data/gossamer_map_graph.json` (31 area maps, 978 area nodes, 473 area edges, Valenholm street graph). The graphs are schematic. Exact room titles, descriptions and exits must be checked against room data.
 - The Daran Madrox v-map pages point to this site for the colour domain maps, so the two archives complement each other.
 
 ### 3. Official Islands of Myth guild pages (islandsofmyth_org), offline copy only

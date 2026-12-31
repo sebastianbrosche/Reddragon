@@ -23,7 +23,7 @@ The game started as a recreation of the Islands of Myth Adventurer Guild and is 
 | `scripts/import_world.py` | Thin wrapper that runs `game/world/import_world.py` inside Evennia. |
 | `scripts/test_client.py`, `scripts/autowalk_test.py`, `scripts/eq_test.py` | Small local telnet test helpers. |
 | `scripts/build_emotes.py` | Builds `data/emotes.json` from captured emote lists. |
-| `data/` | World JSON: Adventurer Guild rooms, Illium city, Undercroft, monsters, starter equipment, emotes. |
+| `data/` | World JSON: Adventurer Guild rooms, Valenholm, Undercroft, monsters, starter equipment, emotes. |
 | `crawler/` | Old reference crawlers and the Daran Madrox mirror script. Do not run anything that connects to islandsofmyth.org. |
 | `reference/` | Offline reference archives (see the index at the end of `ROADMAP.md`). |
 

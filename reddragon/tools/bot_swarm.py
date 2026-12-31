@@ -215,8 +215,8 @@ def run_explorer():
         checks["chronicle"] = "REBOOT CHRONICLE" in bot.cmd("chronicle")
         checks["throne_lore"] = "The Bureaucrat" in bot.cmd("throne")
         checks["pantheon_lore"] = "Solarius" in bot.cmd("pantheon") and "Vexis" in bot.log[-1][1]
-        checks["north_cloud"] = "Cloud Road" in bot.cmd("north")
-        # Walk to Central Square? Check map and exits
+        checks["north_cloud"] = "Longship Row" in bot.cmd("north")
+        # Walk to Tidebell Square? Check map and exits
         checks["map_cmd"] = len(bot.cmd("map")) > 20
         checks["pantheon_detail"] = "Starving" in bot.cmd("pantheon vexis") or "Small God" in bot.log[-1][1]
     finally:
@@ -236,7 +236,7 @@ def run_newbie():
         checks["guilds"] = "Paladin" in bot.cmd("guilds")
         checks["score_blood_patron"] = "Blood Bar" in bot.cmd("score") and "Patron Deity" in bot.log[-1][1]
         checks["ss_blood"] = "Blood:" in bot.cmd("ss")
-        checks["north_walk"] = "Cloud Road" in bot.cmd("north")
+        checks["north_walk"] = "Longship Row" in bot.cmd("north")
         checks["achievements"] = len(bot.cmd("achievements")) > 10
     finally:
         bot.close()
@@ -251,7 +251,7 @@ def run_grinder():
         menu_out = bot.cmd("menu")
         checks["orla_happy_discount"] = "20% Loyalty Discount" in menu_out or "SECRET MENU" in menu_out
         checks["buy_secret_brandy"] = "Stamped Reserve Brandy" in bot.cmd("buy brandy")
-        checks["buy_ale"] = "Illium Ale" in bot.cmd("buy ale")
+        checks["buy_ale"] = "Valenholm Ale" in bot.cmd("buy ale")
         checks["worship_major"] = "Solarius" in bot.cmd("worship solarius")
         checks["pray_major"] = "Devotion rises" in bot.cmd("pray")
         checks["tithe_major"] = "Belief count is now" in bot.cmd("tithe 15")
@@ -288,7 +288,7 @@ def run_socializer():
         bot.connect()
         checks["who_list"] = "playbot_social" in bot.cmd("who")
         checks["say_greeting"] = "say" in bot.cmd("say Cheers everyone! Orla has the good brandy out today!").lower() or "Cheers" in bot.log[-1][1]
-        checks["tavern_menu"] = "Illium Ale" in bot.cmd("menu")
+        checks["tavern_menu"] = "Valenholm Ale" in bot.cmd("menu")
         checks["buy_mead"] = "Spiced Mead" in bot.cmd("buy mead")
         checks["throne_gossip"] = "Bureaucrat" in bot.cmd("throne")
     finally:
@@ -300,7 +300,7 @@ def run_raider():
     """
     Level 1,000 Paladin Raider:
     1. Secret multi-god worship (Solarius + rival Vexis + Nyxara) & pray
-    2. Ascend Sovereign Citadel from Central Square -> Throne Room
+    2. Ascend Sovereign Citadel from Tidebell Square -> Throne Room
     3. Challenge sitting Sovereign Monarch (The Bureaucrat), unleash Blood Burn, slay Monarch
     4. Verify Thematic Regicide Backlash (Absolute Chaos) + Chronicle Regicide verse
     5. Trigger Divine Descent (Avatar of Vexis), verify invulnerability, use God-Bane, slay God!
@@ -318,7 +318,7 @@ def run_raider():
         checks["pantheon_secret_list"] = "Secret Oaths" in bot.cmd("pantheon")
         bot.cmd("pray")  # May trigger Jealous Discovery!
 
-        # 2. Ascend Sovereign Citadel from Central Square
+        # 2. Ascend Sovereign Citadel from Tidebell Square
         checks["signpost_read"] = "Sovereign Citadel" in bot.cmd("look sign")
         checks["enter_antechamber"] = "Sovereign Antechamber" in bot.cmd("citadel")
         checks["enter_throne_room"] = "Sovereign Throne Room" in bot.cmd("north")
@@ -328,12 +328,12 @@ def run_raider():
         bb_out = bot.cmd("bloodburn", wait=1.2)
         checks["bloodburn_fired"] = "BLOOD BURN" in bb_out
         # Wait up to 15 s for combat rounds to finish the 18,000 HP Monarch
-        regicide_seen = "REGICIDE IN ILLIUM" in bb_out
+        regicide_seen = "REGICIDE IN VALENHOLM" in bb_out
         for _ in range(10):
             if regicide_seen:
                 break
             chunk = bot._drain(1.8)
-            if "REGICIDE IN ILLIUM" in chunk or "falls to the ground DEAD" in chunk:
+            if "REGICIDE IN VALENHOLM" in chunk or "falls to the ground DEAD" in chunk:
                 regicide_seen = True
                 break
         checks["monarch_slain_regicide"] = regicide_seen
@@ -355,7 +355,7 @@ def run_raider():
         deicide_seen = False
         for _ in range(10):
             chunk = bot._drain(1.8)
-            if "DEICIDE IN ILLIUM" in chunk or "falls to the ground DEAD" in chunk:
+            if "DEICIDE IN VALENHOLM" in chunk or "falls to the ground DEAD" in chunk:
                 deicide_seen = True
                 break
         checks["deicide_completed"] = deicide_seen
@@ -476,7 +476,7 @@ def run_lock_checks():
         bot.cmd("warp")
         for step in ("north", "east", "north", "north", "east", "east", "south", "east"):
             bot.cmd(step, wait=0.8)
-        checks["newbie_reaches_fiery_flagon"] = "Fiery Flagon" in bot.cmd("look")
+        checks["newbie_reaches_fiery_flagon"] = "Drowned Dragon" in bot.cmd("look")
         menu = bot.cmd("menu")
         checks["sanctuary_rationing_note"] = "SANCTUARY RATIONING" in menu
         checks["sanctuary_bread_fair_price"] = "loaf of bread" in menu and "2 silver" in menu

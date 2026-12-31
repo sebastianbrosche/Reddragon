@@ -121,6 +121,9 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         from commands.ashen_fist import ashen_fist_commands
         for cmd in ashen_fist_commands():
             self.add(cmd)
+        from commands.openings import openings_commands
+        for cmd in openings_commands():
+            self.add(cmd)
         for cmd in playground_commands():
             self.add(cmd)
         for cmd in race_commands():

@@ -663,6 +663,12 @@ def _special_strike(caller, target, skill, mult, crit_chance, opening):
         pf_mult = 1.0
     dmg = int(round(random.randint(low, high) * mult * P.melee_damage_mult(caller) * pf_mult))
     crit = random.random() < crit_chance
+    from world import openings
+    _opening = openings.take(caller, target)
+    _natural = crit
+    _base = max(1, dmg)
+    if _opening:
+        crit = True
     if crit:
         dmg *= 2
         try:
@@ -677,8 +683,11 @@ def _special_strike(caller, target, skill, mult, crit_chance, opening):
         # Strike skills respect the level strike cap (L1 to L11 classic 2x level;
         # L12+ pure fighters scale smoothly with level, weapon quality, and STR/DEX).
         dmg = min(dmg, guild_spike.strike_cap(caller, crit=crit))
+        _base = min(_base, guild_spike.strike_cap(caller, crit=False))
     except Exception:
         pass
+    if _opening:
+        dmg = openings.skill_damage(caller, target, _base, dmg, _opening, natural=_natural)
     target.db.hp = int(target.db.hp or 0) - dmg
     line = combat._hit_line(
         "You",
@@ -704,6 +713,14 @@ def _special_strike(caller, target, skill, mult, crit_chance, opening):
     else:
         caller.msg("You unleash %s against %s!" % (skill, target.tier_name()))
     caller.msg(line)
+    if _opening:
+        if _opening.get("guild") == "Aegisweaver":
+            caller.msg("A holy smite breaks through.")
+        else:
+            caller.msg("You strike through the opening.")
+        _stun = openings.stun(caller, target, _opening)
+        if _stun:
+            caller.msg(_stun)
     if caller.location:
         if roach:
             caller.location.msg_contents("%s stomps on the cockroach." % caller.key, exclude=[caller])

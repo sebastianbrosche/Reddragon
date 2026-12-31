@@ -327,14 +327,23 @@ def _hit(char, target, mult, verb="strike", skill=None):
         dmg *= STANCES[stance]["damage"]
     crit_chance = 0.08 + (STANCES[stance]["crit"] if stance else 0.0)
     crit = random.random() < crit_chance
+    from world import openings
+    _opening = openings.take(char, target)
+    _natural = crit
+    _base = max(1, int(round(dmg)))
+    if _opening:
+        crit = True
     if crit:
         dmg *= 2
     dmg = max(1, int(round(dmg)))
     try:
         from world import guild_spike
         dmg = min(dmg, guild_spike.strike_cap(char, crit=crit))
+        _base = min(_base, guild_spike.strike_cap(char, crit=False))
     except Exception:
         pass
+    if _opening:
+        dmg = openings.skill_damage(char, target, _base, dmg, _opening, natural=_natural)
     if is_unconscious(target):
         wake(target, "%s is struck and jolts awake!" % _name(target).capitalize())
     target.db.hp = int(target.db.hp or 0) - dmg
@@ -347,6 +356,11 @@ def _hit(char, target, mult, verb="strike", skill=None):
             prestige.practice(char, skill)
         except Exception:
             pass
+    if _opening:
+        line += "\nYou strike through the opening."
+        _stun = openings.stun(char, target, _opening)
+        if _stun:
+            line += "\n" + _stun
     return dmg, line, crit
 
 

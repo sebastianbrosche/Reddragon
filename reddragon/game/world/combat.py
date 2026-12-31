@@ -799,6 +799,9 @@ def stop_combat(char, message=None, keep_queue=False):
     char.ndb.combat_target = None
     char.ndb.combat_round = 0
     char.ndb.darwin_notice_seen = set()
+    if getattr(char.ndb, "openings_fight", None) or getattr(char.ndb, "openings_rolled", False):
+        from world import openings
+        openings.clear(char)
     if not keep_queue:
         char.ndb.combat_queue = []
         char.ndb.engaged_mobs = []
@@ -1013,6 +1016,17 @@ def start_combat(char, target, announce=True, confirm_pet=False):
     char.ndb.combat_target = target
     char.ndb.engaged_mobs = [target]
     char.ndb.combat_round = 0
+    try:
+        from world import openings
+        _carried = getattr(char.ndb, "openings_carried", None)
+        if _carried:
+            char.ndb.openings_fight = _carried
+            char.ndb.openings_rolled = True
+        else:
+            openings.begin(char)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     if announce:
         opener_line = _cp.format_attack_opener(target, player=char)
         char.msg(opener_line)
@@ -1445,10 +1459,14 @@ def _player_attacks(char, target, s, room_out=None):
     from world import combat_prose
     short_name = combat_prose.short_combat_name(target)
     w_cat = combat_prose.weapon_category(char)
+    from world import openings as _openings
     for _ in range(swings):
         if not is_monster(target) or int(target.db.hp or 0) <= 0:
             break
         roll = random.random()
+        _opening_hit = bool(_openings.quick(char, target))
+        if _opening_hit:
+            roll = 1.0
         try:
             from world import stat_engine
 
@@ -1471,7 +1489,7 @@ def _player_attacks(char, target, s, room_out=None):
             if room_out is not None:
                 room_out.append(r_dodge)
             continue
-        if wound_miss(char):
+        if not _opening_hit and wound_miss(char):
             p_miss, r_miss = combat_prose.format_player_miss(target, attacker_name=char.key, char=char)
             if not combat_prose.is_stompable_roach(target):
                 p_miss = wound_miss_line(char)
@@ -1530,6 +1548,11 @@ def _player_attacks(char, target, s, room_out=None):
         cleaved = cleave > 0 and random.random() < cleave
         if cleaved:
             dmg = int(round(dmg * 1.5))
+        _opening = _openings.take(char, target) if _opening_hit else None
+        _natural_crit = crit
+        _opening_base = dmg
+        if _opening:
+            crit = True
         if crit:
             try:
                 from world import player_stats
@@ -1559,6 +1582,8 @@ def _player_attacks(char, target, s, room_out=None):
             # Sebastian 29 Dec: a critical hit never does more than double your level
             # (Level 10 crits max 20); Level 1 crits max 5 and Level 2 crits max 6.
             dmg = min(dmg, (4 + char_lvl) if char_lvl <= 2 else 2 * char_lvl)
+        if _opening:
+            dmg = _openings.melee_damage(char, target, _opening_base, dmg, _opening, natural=_natural_crit)
         dmg = apply_exhaustion(char, dmg)
         try:
             from world import heathen_witch_unraveler as _hwu
@@ -1590,6 +1615,8 @@ def _player_attacks(char, target, s, room_out=None):
             "You", short_name, verb, part, dmg, _pct_max(target, dmg), s, crit,
             target=target, called_shot=called_shot, attacker=char, defender=target,
         )
+        if _opening:
+            line += "\nA holy smite breaks through." if _opening.get("guild") == "Aegisweaver" else "\nYou strike through the opening."
         roach_stomp = combat_prose.is_stompable_roach(target)
         if roach_stomp:
             verb = "stomp on"
@@ -2060,6 +2087,13 @@ def combat_round(char):
         from evennia.utils import logger
         logger.log_trace()
         stop_combat(char)
+    else:
+        try:
+            from world import openings
+            openings.after_round(char)
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
     finally:
         char.ndb.dog_round_completed = False
         if chanting:
@@ -2377,6 +2411,20 @@ def apply_fighter_kill_sustain(char, target=None, via_spell=False):
     return gained
 
 
+def _clear_carried_openings(fn):
+    import functools
+
+    @functools.wraps(fn)
+    def wrapped(char, target, *args, **kwargs):
+        try:
+            return fn(char, target, *args, **kwargs)
+        finally:
+            if char is not None and getattr(char.ndb, "openings_carried", None):
+                char.ndb.openings_carried = None
+    return wrapped
+
+
+@_clear_carried_openings
 def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=False):
     from world import monsters, spell_chant
 
@@ -2393,12 +2441,24 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
         char.msg("%s beats you back and returns to watch, shield raised." % target.key)
         return
     target.ndb._death_handled = True
+    if char is not None and getattr(char.ndb, "openings_fight", None):
+        from world import openings
+        openings.on_monster_death(char, target)
     from world import party_hints as _party_hints
 
     _party_loot_ctx = _party_hints.safe(_party_hints.before_kill, char, target)
 
     if not keep_engaged:
+        # A fight with several foes continues; keep its openings roll.
+        _remaining_foes = [
+            m for m in (list(getattr(char.ndb, "engaged_mobs", None) or [])
+                        + list(getattr(char.ndb, "combat_queue", None) or []))
+            if m is not target and _alive_foe(char, m)
+        ] if char is not None else []
+        _carried_openings = getattr(char.ndb, "openings_fight", None) if char is not None else None
         stop_combat(char, keep_queue=True)
+        if _remaining_foes and _carried_openings:
+            char.ndb.openings_carried = _carried_openings
     apply_fighter_kill_sustain(char, target, via_spell=via_spell)
     room = target.location
     name = target.tier_name()

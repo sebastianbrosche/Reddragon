@@ -188,7 +188,8 @@ def _distributed_guild_abilities(guild, kind=None):
     G = _G()
     guild = G.guild_display_name(guild)
     data = G.GUILDS.get(guild) or {}
-    raw_skills = [ab for ab in (data.get("skills") or []) if ab != "quick chant"]
+    # Openings is inserted later, so it never shifts existing unlock levels.
+    raw_skills = [ab for ab in (data.get("skills") or []) if ab not in ("quick chant", "openings")]
     skills = []
     for ab in raw_skills:
         if ab not in skills:
@@ -263,7 +264,8 @@ def guild_abilities(guild, kind=None):
             out = list(_plan)
             if kind is not None:
                 out = [(ab, lvl) for ab, lvl in out if ability_kind(ab) == kind]
-            return out
+            from world import openings as _openings
+            return _openings.with_openings(_G().guild_display_name(guild), out, kind)
     except Exception:
         pass
     try:
@@ -286,7 +288,8 @@ def guild_abilities(guild, kind=None):
             out = list(out)
             out.append(("quick chant", G.QUICK_CHANT_LEVEL))
             out.sort(key=lambda item: item[1])
-    return out
+    from world import openings as _openings
+    return _openings.with_openings(name, out, kind)
 
 
 # Islands of Myth listed order for the Mage base guilds (skill_order.md).

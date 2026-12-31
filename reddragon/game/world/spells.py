@@ -766,6 +766,8 @@ def _hit(char, target, amount, spell):
             amount = max(1, int(round(amount * mmult)))
     except Exception:
         pass
+    from world import openings as _openings
+    amount = _openings.apply_spell(char, target, amount)
     target.db.hp = int(target.db.hp or 0) - amount
     from world import scuffles
     scuffles.record_player_wound(char, target, dmg_type)
@@ -781,6 +783,13 @@ def _hit(char, target, amount, spell):
         if note:
             msg += note
     char.msg(msg)
+    _opening_note = getattr(char.ndb, "openings_spell_note", None)
+    if _opening_note:
+        if int(target.db.hp) <= 0:
+            char.ndb.openings_spell_note = None
+            char.msg(_opening_note[1])
+        else:
+            _openings.after_spell(char, target)
     if int(target.db.hp) <= 0:
         combat.monster_died(char, target, via_spell=True)
         return True

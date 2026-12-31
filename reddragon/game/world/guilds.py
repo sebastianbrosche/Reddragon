@@ -1133,3 +1133,11 @@ try:
     _ashen_fist.register_into(_sys2.modules[__name__])
 except Exception:
     pass
+
+try:
+    from world import openings as _openings
+    import sys as _openings_sys
+    _openings.register_into(_openings_sys.modules[__name__])
+except Exception:
+    from evennia.utils import logger as _openings_logger
+    _openings_logger.log_trace()

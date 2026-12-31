@@ -1,4 +1,279 @@
-[... earlier output omitted: 276 lines, 10797 characters dropped from the start ...]
+"""
+Scent trails and tracking hunter monsters for HOLM (Sebastian, 31 Dec 2026 13:26).
+
+Players leave a scent trail in every room they walk through. The trail holds
+the direction they left by and a timestamp, and fades over a few minutes.
+Rain, wet ground and water wash it away faster. Swimming and ferries break it.
+
+Hunter monsters (wolf packs first, plus hounds, bloodbats and a ranger type
+poacher) pick up a fresh trail, follow it room by room and attack when they
+catch up. They respect safe rooms, towns and guild halls, give up after a
+time or distance limit, and never hunt players under level 5.
+
+Counterplay: rogue type guilds (Nightblade line, Wayfarer and Gilded Troupe)
+and woodsman type guilds (Druid base, Thornblade woodsman line, Sylvan Warden)
+can cover tracks, lay a false trail or pass without trace. The Mist Mage
+leaves no trail at all. Flying, levitating, and invisible plus silent states
+weaken the scent.
+
+Storage is light: trails live on room.ndb (in memory, never written to the
+database), capped per room. Pack state lives on the ticker script's ndb.
+The ticker is an Evennia DefaultScript. Cover, false trail and pass without
+trace are timed effects on Evennia's buffs contrib, with cooldowns from the
+cooldowns contrib.
+
+No em dashes or en dashes.
+"""
+
+import random
+import time
+
+from evennia.contrib.rpg.buffs import BaseBuff
+from evennia.scripts.scripts import DefaultScript
+
+# ------------------------------------------------------------------ tuning
+TRAIL_SECONDS = 240.0          # a trail fades away after about 4 minutes
+WET_FADE_MULT = 2.5            # rain and wet ground age a trail this much faster
+ROOM_CAP = 24                  # trail entries kept per room
+MIN_STRENGTH = 0.15            # below this a hunter cannot follow the scent
+NEWBIE_LEVEL = 5               # players under this level are never hunted
+PICKUP_RANGE = 1               # packs notice trails in their room or next door
+HUNT_SECONDS = 240.0           # a hunt gives up after this long
+HUNT_STEPS = 14                # or after this many rooms
+STEP_SECONDS = 8.0             # pace: one room every 8 seconds
+IDLE_GIVEUP = 300.0            # quarry idle this long: the pack loses interest
+PACK_RESPAWN_SECONDS = 900.0
+TICK_SECONDS = 5
+
+BUFF_COVER = "tracking_cover"
+BUFF_FALSE = "tracking_false"
+BUFF_TRACE = "tracking_trace"
+
+SCRIPT_KEY = "holm_tracking_hunters"
+PACK_TAG = "tracking_pack"
+
+OPPOSITE = {
+    "north": "south", "south": "north", "east": "west", "west": "east",
+    "northeast": "southwest", "southwest": "northeast",
+    "northwest": "southeast", "southeast": "northwest",
+    "up": "down", "down": "up", "in": "out", "out": "in",
+}
+
+# ------------------------------------------------------------------ packs
+# Each pack lives in one area and is scaled to that area's tier.
+PACK_SPECS = (
+    {"id": "verdant_wolves", "kind": "wolf", "area": "verdant_holm", "count": 4, "level": 9},
+    {"id": "frostmere_wolves", "kind": "wolf", "area": "frostmere", "count": 5, "level": 15},
+    {"id": "crags_wolves", "kind": "wolf", "area": "frostspire_crags", "count": 6, "level": 26},
+    {"id": "swamp_hounds", "kind": "hound", "area": "gossamer_swamp", "count": 3, "level": 15},
+    {"id": "raven_bloodbats", "kind": "bloodbat", "area": "ravenmoor", "count": 4, "level": 18},
+    {"id": "sunward_poacher", "kind": "ranger", "area": "sunward_twinned", "count": 1, "level": 14},
+    {"id": "rift_hounds", "kind": "hound", "area": "obsidian_rift", "count": 4, "level": 90},
+)
+
+KINDS = {
+    "wolf": {
+        "noun": "wolf pack", "member": "a grey hunting wolf", "short": "hunting wolf",
+        "plural": "wolves",
+        "desc": "A lean grey wolf with mud on its paws and patience in its eyes. It hunts by scent, and it is rarely alone.",
+        "warn": (
+            "A wolf howls nearby. Something has caught your scent.",
+            "A long howl rises close by. The wolves have your scent.",
+            "Somewhere near, a wolf howls once and stops. That is not a greeting.",
+            "A howl rolls in from the next rise. Noses are down, and they point your way.",
+        ),
+        "arrive": (
+            "The wolf pack pours in, noses low, and finds you.",
+            "Grey shapes spill into the room and stop pretending to be lost.",
+            "The wolves arrive in a hurry, and the hurry is about you.",
+        ),
+        "giveup": (
+            "The howling fades. The pack has lost the scent.",
+            "The wolves lose the trail and drift back to their own business.",
+        ),
+        "move": "The wolf pack pads %s, noses to the ground.",
+    },
+    "hound": {
+        "noun": "hound pack", "member": "a scarred tracking hound", "short": "tracking hound",
+        "plural": "hounds",
+        "desc": "A heavy hound with a torn ear and a nose that has never once apologised.",
+        "warn": (
+            "Hounds bay nearby. They have your scent.",
+            "A deep baying starts close by. The hounds are working your trail.",
+            "Somewhere near, hounds bay and then fall quiet. They are coming.",
+        ),
+        "arrive": (
+            "The hounds burst in, baying, and close on you.",
+            "The hounds arrive with their noses down and their teeth ready.",
+        ),
+        "giveup": (
+            "The baying fades. The hounds have lost the scent.",
+            "The hounds give up the trail and trot off.",
+        ),
+        "move": "The hounds lope %s, noses down.",
+    },
+    "bloodbat": {
+        "noun": "bloodbat flock", "member": "a gaunt bloodbat", "short": "bloodbat",
+        "plural": "bloodbats",
+        "desc": "A gaunt bat with a red muzzle and a taste for warm things that walk.",
+        "warn": (
+            "Wings rustle nearby. The bloodbats have your scent.",
+            "A thin shriek comes from close by. Something winged is tracking you.",
+            "Leathery wings beat somewhere near. They have found your trail.",
+        ),
+        "arrive": (
+            "The bloodbats sweep in and circle down onto you.",
+            "Bloodbats pour in from the dark and settle on your scent.",
+        ),
+        "giveup": (
+            "The wings fade. The bloodbats have lost the scent.",
+            "The bloodbats lose the trail and flap away.",
+        ),
+        "move": "The bloodbats flutter %s, following a scent.",
+    },
+    "ranger": {
+        "noun": "poacher", "member": "a weathered poacher", "short": "poacher",
+        "plural": "poacher",
+        "desc": "A weathered poacher in a patched cloak, bow across his back. He reads the ground the way others read signs.",
+        "warn": (
+            "A low whistle sounds nearby. Someone is tracking you.",
+            "Close by, a twig snaps and is not repeated. Someone is on your trail.",
+            "Somewhere near, a hunter whistles to himself. He has your scent.",
+        ),
+        "arrive": (
+            "The poacher steps in, reads the ground once, and draws on you.",
+            "The poacher arrives quietly and stops being quiet.",
+        ),
+        "giveup": (
+            "The woods go quiet. The poacher has lost your trail.",
+            "The poacher loses the scent and turns back.",
+        ),
+        "move": "The poacher slips %s, reading the ground.",
+    },
+}
+
+# ------------------------------------------------------------------ skills
+# (guild stored name or branch key, guild level needed, skill)
+# Rogue types: Nightblade (IoM Lurker, Stealth at guild level 9), Wayfarer and
+# Gilded Troupe (IoM Acrobat, Stealth at guild level 15).
+# Woodsman types: Thornblade (IoM Woodsman line; Sylvan Protector Hide tracks
+# at level 4), Druid base, and Sylvan Warden (closed ranger guild).
+SKILL_GATES = {
+    "cover tracks": (
+        ("Nightblade", 9), ("Wayfarer", 15), ("Gilded Troupe", 15),
+        ("Grovekeeper", 12), ("Shapeshifter", 10), ("Sylvan Warden", 4),
+        ("trickster", 7), ("veil trickster", 7), ("silent hand", 5),
+    ),
+    "false trail": (
+        ("Nightblade", 14), ("Wayfarer", 25), ("Gilded Troupe", 18),
+        ("Grovekeeper", 15), ("Shapeshifter", 14), ("Sylvan Warden", 8),
+        ("trickster", 8), ("veil trickster", 8),
+    ),
+    "pass without trace": (
+        ("Nightblade", 18), ("Wayfarer", 40), ("Gilded Troupe", 20),
+        ("Grovekeeper", 18), ("Shapeshifter", 17), ("Sylvan Warden", 12),
+        ("silent hand", 5),
+    ),
+}
+
+SKILL_ALIASES = {"hide tracks": "cover tracks", "covertracks": "cover tracks"}
+
+
+# ------------------------------------------------------------------ helpers
+def _now(now=None):
+    return time.time() if now is None else float(now)
+
+
+def is_player(obj):
+    if obj is None or not hasattr(obj, "db"):
+        return False
+    if getattr(obj.db, "is_monster", False):
+        return False
+    return getattr(obj, "db_typeclass_path", "") == "typeclasses.characters.Character"
+
+
+def player_level(char):
+    try:
+        return max(1, int(getattr(char.db, "level", 1) or 1))
+    except (TypeError, ValueError):
+        return 1
+
+
+def _flag(obj, *names):
+    for n in names:
+        try:
+            if getattr(obj.db, n, False):
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def is_underwater(room):
+    try:
+        from world.underwater_magic import room_is_underwater
+
+        return room_is_underwater(room)
+    except Exception:
+        return _flag(room, "is_underwater", "underwater")
+
+
+def is_ferry(room):
+    if room is None:
+        return False
+    try:
+        from world import ferry_service
+
+        if ferry_service.is_deck(room):
+            return True
+    except Exception:
+        pass
+    return _flag(room, "ferry_route", "is_ferry", "ferry_deck")
+
+
+def is_wet(room, now=None):
+    if room is None:
+        return False
+    if _flag(room, "raining", "rain", "storm"):
+        return True
+    try:
+        if str(getattr(room.db, "sound_mask", "") or "").lower() == "thunderstorm":
+            return True
+    except Exception:
+        pass
+    try:
+        from world import environment
+
+        return bool(environment.is_wet_room(room, now=now))
+    except Exception:
+        return False
+
+
+SAFE_FLAGS = ("safe", "is_safe", "safe_room", "is_safe_room", "is_peaceful", "peaceful",
+              "no_combat", "safe_camp", "shop_island")
+
+
+def is_refuge(room):
+    """Safe rooms, towns, shops and guild halls that hunters never enter."""
+    if room is None:
+        return True
+    try:
+        from world import monsters
+
+        if monsters.is_safe_room(room):
+            return True
+    except Exception:
+        pass
+    if _flag(room, *SAFE_FLAGS):
+        return True
+    if _flag(room, "illium_room"):
+        return True
+    try:
+        if room.tags.get(category="guild_hall"):
+            return True
+    except Exception:
+        pass
+    key = (room.key or "").lower()
     if "guild hall" in key or key in ("portal room", "limbo"):
         return True
     if is_ferry(room):

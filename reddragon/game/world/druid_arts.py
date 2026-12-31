@@ -1,4 +1,541 @@
-[... earlier output omitted: 538 lines, 24228 characters dropped from the start ...]
+"""
+HOLM Druid deepening (BBSB-306, 31 Dec 2026).
+
+One Druid base guild (stored as Shapeshifter, shown as Druid) with three
+branches: the beast forms branch (shown as Shapeshifter), Adept of the
+Stones, and Thornblade (stored as Grovekeeper).
+
+  * Base Druid: beginner friendly. Unlock order follows the Islands of
+    Myth Druid page as listed in skill_order.md.
+  * Shapeshifter: animal forms earned through risky form quests. Each
+    form has a role and a drawback. Dragon Lord form leads an animal pack.
+  * Adept of the Stones: gems become power crystals that feed a focus
+    crystal. The focus crystal stores burst damage for gem blast and
+    gem flash.
+  * Thornblade: leaf blade hits harder and holds one infusion. Root staff
+    hits softer and holds one infusion plus one defensive ward. Scout the
+    monster before choosing the enchantment.
+  * Ranger style tracking, camping and animal companions where they fit.
+
+Evennia first: buffs use evennia.contrib.rpg.buffs, companions are spawned
+with evennia.prototypes.spawner, crafted weapons use the crafting contrib.
+
+No em dashes or en dashes.
+"""
+
+import random
+import time
+
+# ------------------------------------------------------------------ guild keys
+BASE_KEYS = {"Shapeshifter", "Druid"}
+THORN_KEYS = {"Grovekeeper", "Thornblade"}
+BEAST_NAMES = {"shapeshifter", "beast shapeshifter", "beast-forms shapeshifter", "beast"}
+STONE_NAMES = {"adept of the stones", "adept", "stones", "adept_of_the_stones"}
+THORN_NAMES = {"thornblade", "grovekeeper", "thorn"}
+
+BRANCH_GL = {"beast": 5, "stones": 8, "thorn": 5}
+
+# ------------------------------------------------------------------ IoM skill order
+# Source: /workspace/holm_research/iom_guilds/skill_order.md. Each tuple is
+# (HOLM guild level, IoM ability, HOLM ability key or None when HOLM has no
+# matching ability yet). Abilities sharing a HOLM level are gained together,
+# as on the Islands of Myth page.
+
+DRUID_BASE_ORDER = [
+    (1, "Attack", "attack"),
+    (3, "Weapon skill blunt", "weapon skill blunt"),
+    (4, "Spirit wind", "spirit wind"),
+    (4, "Honor of the gods", "honor of the gods"),
+    (5, "Scavenge wood", "scavenge wood"),
+    (6, "Magical growth", "magical growth"),
+    (6, "Fire building", "fire building"),
+    (8, "Spirit blessing", "spirit blessing"),
+    (9, "Rock rain", "rock rain"),
+    (9, "Herb gathering", "herb gathering"),
+    (10, "Herb preservation", "herb preservation"),
+    (11, "Gaian touch", "gaian touch"),
+    (11, "Essence eye", "essence eye"),
+    (11, "Magical economy", "magical economy"),
+    (12, "Poison dart", "poison dart"),
+    (12, "Determine effectiveness", "determine effectiveness"),
+    (13, "Harmony of nature", "harmony of nature"),
+    (13, "Casting", "casting"),
+    (15, "Thorn cloud", "thorn cloud"),
+    (17, "Call for dryad", "call dryad"),
+    (18, "Commune with nature", "commune with nature"),
+    (19, "Embrace of gaia", "embrace of gaia"),
+]
+
+# Beast skills HOLM already had on the nature base. They stay, after the
+# Islands of Myth Druid list, so nobody loses a skill they trained.
+DRUID_BASE_LEGACY_TAIL = [
+    (2, "dodge"), (7, "thick hide"), (14, "predator instinct"), (16, "blood scent"),
+    (19, "dodge"), (19, "wolf pounce"), (19, "feral claw"), (19, "rending bite"),
+    (20, "thick hide"), (20, "beast shift"), (20, "caustic gale"), (20, "blood scent"),
+    (20, "predator instinct"), (20, "razor talons"), (20, "caustic cyclone"),
+    (20, "primal roar"), (20, "bear maul"), (20, "serpent coil"), (20, "alpha frenzy"),
+    (20, "wyvern rend"), (20, "apex form"),
+]
+
+# Thornblade follows the IoM Woodsman list, then Sylvan Guard, then the
+# Sylvan Scout scouting and infusion list.
+THORNBLADE_ORDER = [
+    (1, "Attack", "attack"),
+    (1, "Tanking", "tanking"),
+    (3, "Weapon skill blunt", "mace mastery"),
+    (4, "Spirit wind", "spirit wind"),
+    (4, "Honor of the gods", "honor of the gods"),
+    (5, "Scavenge wood", "scavenge wood"),
+    (6, "Magical growth", "magical growth"),
+    (6, "Fire building", "fire building"),
+    (8, "Spirit blessing", "spirit blessing"),
+    (9, "Rock rain", "rock rain"),
+    (9, "Herb gathering", "herb gathering"),
+    (10, "Herb preservation", "herb preservation"),
+    (10, "Essence eye", "essence eye"),
+    (11, "Weapon skill slashing", "weapon skill slashing"),
+    (12, "Hunting", "hunting"),
+    (12, "Hide tracks", "cover tracks"),
+    (12, "Doublehit", "doublehit"),
+    (13, "Build campfire", "build campfire"),
+    (13, "Prepare nourishing soup", "nourishing soup"),
+    (13, "Whirlwind attack", "whirlwind attack"),
+    (14, "Dodge", "dodge"),
+    (14, "Prepare healing poultice", "healing poultice"),
+    (15, "Camping", "camping"),
+    (15, "False trail", "false trail"),
+    (16, "Carve leafblade", "carve leafblade"),
+    (16, "Whittle rootstaff", "whittle rootstaff"),
+    (16, "Whirling branches", "whirling branches"),
+    (16, "Drumming limbs", "drumming limbs"),
+    (16, "Natures rage", "natures rage"),
+    (17, "Infuse fire power", "infuse fire power"),
+    (17, "Multiweapons", "multiweapons"),
+    (17, "Natural weapon lore", "natural weapon lore"),
+    (17, "Gauge opponent", "gauge opponent"),
+    (18, "Infuse strength", "infuse strength"),
+    (18, "Pass without trace", "pass without trace"),
+    (18, "Fire warding", "fire warding"),
+    (18, "Power warding", "power warding"),
+    (19, "Wrath of mother earth", "wrath of mother earth"),
+    (19, "Infuse acid power", "infuse acid power"),
+    (19, "Search tracks", "search tracks"),
+    (19, "Track", "track"),
+    (20, "Infuse poison power", "infuse poison power"),
+    (20, "Infuse lightning power", "infuse lightning power"),
+]
+
+# Older Thornblade (Grovekeeper) spells stay, placed after the IoM list.
+THORNBLADE_LEGACY_TAIL = [
+    (1, "minor heal"), (2, "hurl boulder"), (7, "earthen touch"),
+    (20, "minor heal"), (20, "hurl boulder"), (20, "earthen touch"), (20, "call tempest"),
+    (20, "call lightning"), (20, "stone skin"), (20, "barkskin"), (20, "wild harmony"),
+    (20, "thunderhead"), (20, "squall"), (20, "acid mist"), (20, "earthshaker"),
+    (20, "gem blast"), (20, "drain soil energy"), (20, "call dryad"), (20, "worldroot quake"),
+]
+
+# Adept of the Stones, IoM bravo guild. Gated by Druid guild level.
+ADEPT_ORDER = [
+    (8, "Create power crystal", "create power crystal"),
+    (8, "Merge power crystals", "merge power crystals"),
+    (8, "Drain power crystal", "drain power crystal"),
+    (8, "Gem blast", "gem blast"),
+    (9, "Crystal binding", "crystal binding"),
+    (12, "Focus crystal energy", "focus crystal energy"),
+    (13, "Crystal efficiency", "crystal efficiency"),
+    (15, "Gem flash", "gem flash"),
+]
+
+# Beast forms branch, IoM Shapeshifter list.
+BEAST_ORDER = [
+    (1, "Tanking", None), (1, "Attack", "attack"),
+    (3, "Weapon skill blunt", None),
+    (4, "Spirit wind", "spirit wind"), (4, "Honor of the gods", None),
+    (5, "Scavenge wood", None),
+    (6, "Magical growth", "magical growth"), (6, "Fire building", None),
+    (8, "Spirit blessing", "spirit blessing"),
+    (9, "Rock rain", "rock rain"), (9, "Herb gathering", "herb gathering"),
+    (10, "Herb preservation", None), (10, "Essence eye", None),
+    (11, "Shape shift", "shape shift"), (11, "Form preference", None),
+    (11, "Shapeshifting lore", None), (11, "Avian lore", None), (11, "Ursine lore", None),
+    (12, "Feline lore", None), (12, "Canine lore", None),
+    (13, "Doublehit", None), (13, "Claw attack", "feral claw"),
+    (14, "Tooth and nail", None),
+    (15, "Dodge", "dodge"),
+    (17, "Natural coordination", None),
+]
+
+_NEW_SKILL = {"kind": "skill", "origin": "main", "style": "utility", "cost": 0,
+              "desc": "Druid nature art."}
+_NEW_SPELL = {"kind": "spell", "origin": "main", "style": "utility", "cost": 6,
+              "low": 0, "high": 0, "chant": "gaia audi", "flourish": "The grove listens.",
+              "desc": "Druid nature art."}
+
+NEW_ABILITIES = {
+    "weapon skill blunt": dict(_NEW_SKILL, style="passive", desc="Training with clubs, maces and staffs."),
+    "honor of the gods": dict(_NEW_SKILL, style="passive", desc="Better health regeneration, a quiet favour of the gods."),
+    "scavenge wood": dict(_NEW_SKILL, desc="Find burnable wood for a campfire."),
+    "fire building": dict(_NEW_SKILL, desc="Build a campfire. Use: camp"),
+    "herb preservation": dict(_NEW_SKILL, style="passive", desc="Keeps gathered herbs fresh for longer."),
+    "essence eye": dict(_NEW_SKILL, desc="Read the state of a creature. Use: scout <monster>"),
+    "magical economy": dict(_NEW_SKILL, style="passive", desc="Spells cost a little less."),
+    "determine effectiveness": dict(_NEW_SKILL, desc="See which enchantment suits a monster. Use: scout <monster>"),
+    "harmony of nature": dict(_NEW_SPELL, style="buff", desc="Faster recovery and some stun resistance."),
+    "casting": dict(_NEW_SKILL, style="passive", desc="Steadier spellcasting."),
+    "commune with nature": dict(_NEW_SKILL, style="passive", desc="Spells grow stronger outdoors."),
+    "tanking": dict(_NEW_SKILL, style="passive", desc="Hold the front of a fight."),
+    "weapon skill slashing": dict(_NEW_SKILL, style="passive", desc="Training with leaf blades."),
+    "hunting": dict(_NEW_SKILL, desc="Find prey nearby. Use: scent"),
+    "doublehit": dict(_NEW_SKILL, style="passive", desc="A chance of a second strike."),
+    "build campfire": dict(_NEW_SKILL, desc="Build a campfire. Use: camp"),
+    "nourishing soup": dict(_NEW_SKILL, desc="Cook soup at a campfire."),
+    "whirlwind attack": dict(_NEW_SKILL, style="aoe", power=1.35, desc="Sweep every foe nearby."),
+    "healing poultice": dict(_NEW_SKILL, desc="Prepare a healing poultice from herbs."),
+    "camping": dict(_NEW_SKILL, desc="Make camp and rest well. Use: camp"),
+    "carve leafblade": dict(_NEW_SKILL, desc="Craft a leaf blade. Use: craft leaf blade"),
+    "whittle rootstaff": dict(_NEW_SKILL, desc="Craft a root staff. Use: craft root staff"),
+    "whirling branches": dict(_NEW_SKILL, style="strike", power=1.7, desc="Leaf blade attack that releases its infusion."),
+    "natures rage": dict(_NEW_SKILL, style="passive", desc="Extra, stronger hits."),
+    "infuse fire power": dict(_NEW_SPELL, desc="Infuse a leaf blade or root staff with fire."),
+    "multiweapons": dict(_NEW_SKILL, style="passive", desc="Fight with two leaf blades."),
+    "natural weapon lore": dict(_NEW_SKILL, style="passive", desc="Crafted weapons grow stronger."),
+    "gauge opponent": dict(_NEW_SKILL, desc="Scout a monster before choosing an enchantment. Use: scout <monster>"),
+    "infuse strength": dict(_NEW_SPELL, desc="Infuse a weapon with strength."),
+    "fire warding": dict(_NEW_SPELL, style="ward", desc="Ward a root staff against fire."),
+    "power warding": dict(_NEW_SPELL, style="ward", desc="Ward a root staff with regeneration."),
+    "wrath of mother earth": dict(_NEW_SKILL, style="passive", desc="Extra power against evil and undead."),
+    "infuse acid power": dict(_NEW_SPELL, desc="Infuse a weapon with acid."),
+    "search tracks": dict(_NEW_SKILL, desc="Search for tracks. Use: scent"),
+    "infuse poison power": dict(_NEW_SPELL, desc="Infuse a weapon with poison."),
+    "infuse lightning power": dict(_NEW_SPELL, desc="Infuse a weapon with lightning."),
+    "create power crystal": dict(_NEW_SPELL, desc="Merge carried gems into a power crystal. Use: forge focus gem"),
+    "merge power crystals": dict(_NEW_SPELL, desc="Merge power crystals into the focus crystal."),
+    "drain power crystal": dict(_NEW_SPELL, desc="Charge the focus crystal. Use: drain crystal"),
+    "crystal binding": dict(_NEW_SKILL, style="passive", desc="The focus crystal holds more charge."),
+    "focus crystal energy": dict(_NEW_SKILL, style="passive", desc="Gem spells hit harder."),
+    "crystal efficiency": dict(_NEW_SKILL, style="passive", desc="Gem spells spend less charge."),
+    "gem flash": dict(_NEW_SPELL, style="aoe", desc="Spend stored crystal charge on every foe. Use: gem flash"),
+    "shape shift": dict(_NEW_SPELL, desc="Take an earned animal form. Use: shift <form>"),
+    "poison dart": dict(_NEW_SPELL, style="attack", low=8, high=13, cost=5, element="poison",
+                        desc="A small poisoned dart of thorn magic."),
+    "thorn cloud": dict(_NEW_SPELL, style="aoe", low=12, high=18, cost=12,
+                        desc="A cloud of whirling thorns over every foe."),
+    "embrace of gaia": dict(_NEW_SPELL, style="heal", low=30, high=44, cost=16,
+                            desc="Gaia embraces you and restores deep vitality."),
+}
+
+
+def _plan(order, tail):
+    plan = {}
+    for lvl, _iom, key in order:
+        if key and key not in plan:
+            plan[key] = lvl
+    for lvl, key in tail:
+        if key not in plan:
+            plan[key] = lvl
+    return plan
+
+
+def druid_base_plan():
+    return _plan(DRUID_BASE_ORDER, DRUID_BASE_LEGACY_TAIL)
+
+
+def thornblade_plan():
+    plan = _plan(THORNBLADE_ORDER, THORNBLADE_LEGACY_TAIL)
+    plan["quick chant"] = 12
+    return plan
+
+
+def register_into(guilds_mod, kit_mod=None):
+    """Register new Druid abilities and pin the IoM unlock order."""
+    for key, spec in NEW_ABILITIES.items():
+        guilds_mod.ALL_ABILITIES.setdefault(key, dict(spec))
+        guilds_mod.ABILITIES.setdefault(key, dict(spec))
+        for order_name in ("ABILITY_ORDER", "ALL_ABILITY_ORDER"):
+            order = getattr(guilds_mod, order_name, None)
+            if isinstance(order, list) and key not in order:
+                order.append(key)
+    plans = {"Shapeshifter": druid_base_plan(), "Grovekeeper": thornblade_plan()}
+    for gname, plan in plans.items():
+        gdata = guilds_mod.GUILDS.get(gname)
+        if gdata is None:
+            continue
+        skills = gdata.setdefault("skills", [])
+        for ab in plan:
+            if ab not in skills:
+                skills.append(ab)
+        if kit_mod is not None:
+            kit_mod.GUILD_LEVEL_PLANS[gname] = dict(plan)
+
+
+# ------------------------------------------------------------------ membership
+def _names(char):
+    names = set()
+    if char is None or not hasattr(char, "db"):
+        return names
+    db = char.db
+    if db.char_class:
+        names.add(db.char_class)
+    for attr in ("main_guilds", "sub_guilds"):
+        try:
+            names.update(g for g in (getattr(db, attr, None) or []) if isinstance(g, str))
+        except Exception:
+            pass
+    try:
+        names.update(str(g) for g in dict(db.sub_guild_levels or {}))
+    except Exception:
+        pass
+    return names
+
+
+def is_druid(char):
+    return bool(_names(char) & (BASE_KEYS | THORN_KEYS))
+
+
+def guild_level(char):
+    try:
+        from world import guild_menu as GM
+        best = 0
+        for g in ("Shapeshifter", "Grovekeeper"):
+            best = max(best, int(GM.guild_level_of(char, g) or 0))
+        if best:
+            return best
+    except Exception:
+        pass
+    return max(1, int(getattr(char.db, "guild_level", 1) or 1))
+
+
+def branch_of(char):
+    """Chosen branch: beast, stones, thorn or None."""
+    names = _names(char)
+    if names & THORN_KEYS:
+        return "thorn"
+    low = {n.lower() for n in names}
+    if low & STONE_NAMES:
+        return "stones"
+    chosen = getattr(char.db, "druid_branch", None)
+    return chosen if chosen in ("beast", "stones", "thorn") else None
+
+
+def branch_open(char, branch):
+    if not is_druid(char):
+        return False
+    if branch_of(char) == branch:
+        return True
+    # A Druid who has not chosen still gets a taste of each branch once the
+    # branch opens, so the base guild stays friendly to beginners.
+    return branch_of(char) is None and guild_level(char) >= BRANCH_GL[branch]
+
+
+def _reboot_id():
+    try:
+        from world import reboot_meta
+        return int(reboot_meta.reboot_id())
+    except Exception:
+        return 0
+
+
+def is_outdoors(room):
+    try:
+        from world.spells import _is_outdoors
+        return bool(_is_outdoors(room))
+    except Exception:
+        return True
+
+
+def _monster_name(mob):
+    try:
+        return mob.tier_name()
+    except Exception:
+        return getattr(mob, "key", "the monster")
+
+
+def find_monster(caller, text):
+    from commands.prestige import _find_monster
+    return _find_monster(caller, text, "scout")
+
+
+def deal(char, mob, dmg, keep=True):
+    """Apply damage to a monster and handle its death. Returns True if it died."""
+    from world import combat
+    mob.db.hp = int(mob.db.hp or 0) - int(dmg)
+    if int(mob.db.hp) <= 0:
+        combat.monster_died(char, mob, keep_engaged=keep)
+        return True
+    return False
+
+
+def base_damage(char):
+    from world import combat
+    combat.ensure_player_stats(char)
+    low, high = combat.player_damage_range(char)
+    return random.randint(int(low), int(high))
+
+
+def level_of(char):
+    return max(1, int(getattr(char.db, "level", 1) or 1))
+
+
+def spend_sp(char, cost):
+    sp = int(getattr(char.db, "sp", 0) or 0)
+    if sp < cost:
+        char.msg("That needs %d spell points. You have %d." % (cost, sp))
+        return False
+    char.db.sp = sp - cost
+    return True
+
+
+def pick(pool):
+    return random.choice(pool)
+
+
+# ------------------------------------------------------------------ forms
+FORMS = {
+    "wolf": {"name": "wolf", "gl": 5, "family": "canine", "dmg": 1.15, "taken": 0.95,
+             "role": "pack skirmisher and tracker",
+             "drawback": "weak alone, stronger with wolf companions or wolf allies",
+             "tank": True, "carry": True},
+    "cat": {"name": "great cat", "gl": 6, "family": "feline", "dmg": 1.40, "taken": 1.15,
+            "role": "fast damage and stealth",
+            "drawback": "fragile, cannot tank, carries nothing",
+            "tank": False, "carry": False},
+    "falcon": {"name": "falcon", "gl": 7, "family": "avian", "dmg": 0.80, "taken": 1.10,
+               "role": "scout that reads tracks and nearby rooms",
+               "drawback": "weak hits, carries nothing",
+               "tank": False, "carry": False},
+    "bear": {"name": "bear", "gl": 9, "family": "ursine", "dmg": 1.10, "taken": 0.70,
+             "role": "front line tank",
+             "drawback": "slow, poor dodge",
+             "tank": True, "carry": True},
+    "tiger": {"name": "tiger", "gl": 12, "family": "feline", "dmg": 1.60, "taken": 1.10,
+              "role": "heavy damage",
+              "drawback": "fragile for its size, cannot tank",
+              "tank": False, "carry": False},
+    "eagle": {"name": "eagle", "gl": 13, "family": "avian", "dmg": 1.00, "taken": 1.05,
+              "role": "scout and swift traveller",
+              "drawback": "carries little, cannot tank",
+              "tank": False, "carry": False},
+    "dragon": {"name": "dragon", "gl": 18, "family": "dragon", "dmg": 2.20, "taken": 0.60,
+               "role": "boss killer with breath and an animal pack",
+               "drawback": "poor experience rate, cannot join a party",
+               "tank": True, "carry": True},
+}
+FORM_ALIASES = {"dire wolf": "wolf", "great cat": "cat", "leopard": "cat", "bear form": "bear",
+                "dragon lord": "dragon", "wyrm": "dragon"}
+ANIMAL_FORMS = [f for f in FORMS if f != "dragon"]
+QUEST_RETRY_SECONDS = 600
+
+SHIFT_LINES = [
+    "Your bones soften, fold, and decide on a new arrangement.",
+    "You collapse into a warm, undignified heap. Then you wake up changed.",
+    "The change hurts in a way you will not describe to anyone.",
+    "Fur arrives before the rest of you does.",
+    "You black out politely. The beast wakes up in your place.",
+    "Skin, then sinew, then something with better teeth.",
+    "Your hands become paws. They seem pleased about it.",
+    "The grove watches you change and says nothing, as usual.",
+    "You feel your spine renegotiate its terms.",
+    "A moment of darkness. Then the world smells much more interesting.",
+    "Your clothes are gone. You try not to think about where.",
+    "The beast inside you steps forward. It has been waiting.",
+    "You stretch, and the stretch keeps going.",
+    "Everything aches, then everything fits.",
+    "You blink. Your eyes are not where you left them.",
+    "The change is quick. The memory of it is not.",
+    "You drop to all fours, which is now the correct number.",
+    "Your heartbeat slows into something older.",
+    "The forest seems closer now, and louder.",
+    "You are yourself, rearranged.",
+    "The pain passes. The hunger stays a little.",
+    "You shake yourself, and fur settles into place.",
+]
+
+REVERT_LINES = [
+    "You fold back into your own shape, slowly and with complaints.",
+    "Fur withdraws. Fingers return. You count them, just in case.",
+    "The beast steps back. You step forward, a little dizzy.",
+    "You are yourself again. Mostly.",
+    "Your bones settle into the old arrangement.",
+    "The world smells dull again. That is how you know it worked.",
+    "You stand upright, which feels strange for a moment.",
+    "Back to two legs. They feel fewer than before.",
+    "The change reverses, and nobody applauds.",
+    "You return to your natural form, rumpled but whole.",
+    "Skin remembers being skin.",
+    "You breathe out, and the beast breathes out with you.",
+    "Your hands are hands again. Good.",
+    "The wild loosens its grip.",
+    "You are back, and slightly embarrassed.",
+    "The shape lets you go.",
+    "You shake off the last of the fur.",
+    "Everything is where it should be. You check twice.",
+    "Human again, or whatever you were before.",
+    "The grove returns you to yourself.",
+    "You stretch. This time the stretch stops.",
+    "Natural form restored. The hunger fades.",
+]
+
+
+def earned_forms(char):
+    return set(getattr(char.db, "druid_forms", None) or [])
+
+
+def current_form(char):
+    form = getattr(char.db, "druid_form", None)
+    return form if form in FORMS else None
+
+
+def normalize_form(text):
+    t = " ".join(str(text or "").lower().split())
+    t = FORM_ALIASES.get(t, t)
+    return t if t in FORMS else None
+
+
+def can_use_beast(char):
+    return branch_open(char, "beast")
+
+
+def form_quest_start(char, text):
+    if not can_use_beast(char):
+        return "Form quests belong to the Shapeshifter branch of the Druids, from Guild Level 5."
+    form = normalize_form(text)
+    if not form:
+        return "Which form? Try: form quest wolf. Forms: %s." % ", ".join(FORMS)
+    if form in earned_forms(char):
+        return "You already earned the %s form." % FORMS[form]["name"]
+    gl = guild_level(char)
+    if gl < FORMS[form]["gl"]:
+        return "The %s form opens at Guild Level %d. You are Guild Level %d." % (FORMS[form]["name"], FORMS[form]["gl"], gl)
+    if form == "dragon":
+        missing = [f for f in ANIMAL_FORMS if f not in earned_forms(char)]
+        if missing:
+            return "A dragon comes after the animals. Still missing: %s." % ", ".join(missing)
+    retry = dict(getattr(char.db, "druid_form_retry", None) or {})
+    left = float(retry.get(form, 0) or 0) - time.time()
+    if left > 0:
+        return "The spirits remember your last failure. Try the %s quest again in %d minutes." % (
+            form, max(1, int(left // 60) + 1))
+    active = getattr(char.db, "druid_form_quest", None)
+    if active:
+        return "You are already on the %s form quest. Finish it or type: form quest abandon" % active
+    if not is_outdoors(char.location):
+        return "Form quests begin outdoors, where the spirits can hear you."
+    from evennia.utils.create import create_object
+    lvl = level_of(char)
+    beast = create_object("typeclasses.monsters.Monster", key="%s spirit of the %s trial" % (
+        "elder" if form == "dragon" else "wild", FORMS[form]["name"]), location=char.location)
+    mult = 1.6 if form == "dragon" else 1.15
+    hp = int((40 + lvl * 14) * mult)
+    beast.db.short_name = "%s trial spirit" % FORMS[form]["name"]
+    beast.db.desc = "A spirit beast shaped like a %s, sent to test a Shapeshifter." % FORMS[form]["name"]
+    beast.db.level = lvl + (3 if form == "dragon" else 1)
+    beast.db.max_hp = hp
+    beast.db.hp = hp
+    beast.db.dmg_min = max(2, int(lvl * 0.9 * mult))
+    beast.db.dmg_max = max(3, int(lvl * 1.8 * mult))
+    beast.db.xp_reward = 0
+    beast.db.attack_verb = "mauls"
+    beast.db.is_monster = True
     beast.db.druid_trial_for = char.id
     beast.db.druid_trial_form = form
     beast.db.no_loot = True

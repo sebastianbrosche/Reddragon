@@ -124,7 +124,7 @@ ROOMS = [
     ),
     _room(
         "ck_drain", "Gnawed Cellar Drain",
-        "Beyond the gnawed hole the brickwork gives way to an old drainage tunnel that once carried kitchen waste down toward the cisterns. " + _TUNNEL_WARN + " The floor is slick with grease and stagnant water, and the walls are polished dark by countless armoured bodies squeezing past. A dry, rustling whisper of legs on stone follows you from behind. The cellar lies south, and the drain continues north into darkness.",
+        "Beyond the gnawed hole the brickwork gives way to an old drainage tunnel that once carried kitchen waste down toward the cisterns. The drain closes in around the shoulders, and the roof dips low enough that taller folk walk bent, one behind the other. The floor is slick with grease and stagnant water, and the walls are polished dark by countless armoured bodies squeezing past. A dry, rustling whisper of legs on stone follows you from behind. The cellar lies south, and the drain continues north into darkness.",
         {"south": "ck_spoon_cellar", "north": "ck_crawl"},
         0.9, 1.6, "tunnel", sight_mask="darkness", noise="quiet", visibility="dark",
         ambient=[
@@ -136,7 +136,7 @@ ROOMS = [
     ),
     _room(
         "ck_crawl", "Crooked Masonry Crawl",
-        "The drain bends sharply here, and the old masons' work has cracked and settled so that the tunnel leans to one side. " + _TUNNEL_WARN + " Roots from the streets above have pushed through the mortar and hang like pale threads, and egg cases the size of beans cling to them in neat rows. The air is warm and stale, thick with a sweet, oily stink. The drain lies south, and the crawl continues north.",
+        "The drain bends sharply here, and the old masons' work has cracked and settled so that the tunnel leans to one side. The leaning walls press close on either side, and the cracked roof forces anyone tall to duck beneath the hanging roots. Roots from the streets above have pushed through the mortar and hang like pale threads, and egg cases the size of beans cling to them in neat rows. The air is warm and stale, thick with a sweet, oily stink. The drain lies south, and the crawl continues north.",
         {"south": "ck_drain", "north": "ck_junction"},
         0.9, 1.6, "tunnel", sight_mask="darkness",
         ambient=[
@@ -149,7 +149,7 @@ ROOMS = [
     ),
     _room(
         "ck_sump_crack", "Crack behind the Alchemist's Sump",
-        "This cramped pocket behind the cracked wall of the alchemist's sump is littered with broken glass and crusted residue from old experiments. " + _TUNNEL_WARN + " Strange stains glow faintly green on the stones, and the roaches here are larger and glossier than those near the inn, as if the old alchemy fed them. The crack west leads back out to the sump, and a low passage runs east into the Skittering Junction.",
+        "This cramped pocket behind the cracked wall of the alchemist's sump is littered with broken glass and crusted residue from old experiments. Broken glass crunches underfoot in a pocket too narrow for two to stand abreast, and the ceiling sags over the rubble. Strange stains glow faintly green on the stones, and the roaches here are larger and glossier than those near the inn, as if the old alchemy fed them. The crack west leads back out to the sump, and a low passage runs east into the Skittering Junction.",
         {"west": "uc_sump", "east": "ck_junction"},
         0.9, 1.6, "tunnel", sight_mask="darkness",
         ambient=["Glass crunches underfoot.", "A faint green glow pulses on the stained stones."],
@@ -171,7 +171,7 @@ ROOMS = [
     ),
     _room(
         "ck_larva_gallery", "Larva Gallery",
-        "The eastern tunnel widens into a gallery whose walls are lined with soft, pulsing sacs of pale larvae. " + _TUNNEL_WARN + " The larvae writhe against their translucent skins, and a faint clicking comes from all around as they feed on the mould. The floor is carpeted with shed husks that crunch underfoot. The junction lies west, and a passage north leads to the Midden of Shed Husks.",
+        "The eastern tunnel widens into a gallery whose walls are lined with soft, pulsing sacs of pale larvae. Even here the gallery keeps its low roof, and the larva sacs hang down far enough to brush against a bowed head. The larvae writhe against their translucent skins, and a faint clicking comes from all around as they feed on the mould. The floor is carpeted with shed husks that crunch underfoot. The junction lies west, and a passage north leads to the Midden of Shed Husks.",
         {"west": "ck_junction", "north": "ck_midden"},
         0.9, 1.6, "tunnel", sight_mask="darkness",
         ambient=[
@@ -184,7 +184,7 @@ ROOMS = [
     ),
     _room(
         "ck_midden", "Midden of Shed Husks",
-        "The roaches have piled their shed skins and the bones of their meals into a midden at the end of this passage. " + _TUNNEL_WARN + " Among the husks glitter small things the vermin dragged down from the cellars: coins, buttons, a silver spoon, a brass key. The stink is overpowering. The only way out is south, back to the Larva Gallery.",
+        "The roaches have piled their shed skins and the bones of their meals into a midden at the end of this passage. The passage ends in a heap that leaves little room to turn around, and the roof stays low over the midden. Among the husks glitter small things the vermin dragged down from the cellars: coins, buttons, a silver spoon, a brass key. The stink is overpowering. The only way out is south, back to the Larva Gallery.",
         {"south": "ck_larva_gallery"},
         0.9, 1.6, "tunnel", sight_mask="darkness",
         ambient=["The midden shifts as something burrows beneath the husks."],
@@ -194,7 +194,7 @@ ROOMS = [
     ),
     _room(
         "ck_egg_warren", "Egg Clutch Warren",
-        "The northern tunnel is choked with egg clutches, great leathery cases stacked along the walls and glued to the ceiling with hardened foam. " + _TUNNEL_WARN + " Some cases have split open, and pale young spill out and scatter into the cracks. The warmth here is noticeable, and the sweet, oily stink is strong enough to taste. The junction lies south, a side passage runs east to the Spitter's Crevice, and the warren continues north.",
+        "The northern tunnel is choked with egg clutches, great leathery cases stacked along the walls and glued to the ceiling with hardened foam. Egg cases crowd the walls until the way through is a winding gap, and the roof hangs low with glued foam. Some cases have split open, and pale young spill out and scatter into the cracks. The warmth here is noticeable, and the sweet, oily stink is strong enough to taste. The junction lies south, a side passage runs east to the Spitter's Crevice, and the warren continues north.",
         {"south": "ck_junction", "east": "ck_spitter_crevice", "north": "ck_chitin_hall"},
         0.9, 1.6, "tunnel", sight_mask="darkness",
         ambient=[
@@ -207,7 +207,7 @@ ROOMS = [
     ),
     _room(
         "ck_spitter_crevice", "Spitter's Crevice",
-        "A narrow side passage ends in a crevice where the brick has split and sagged, forming a cramped den. " + _TUNNEL_WARN + " The walls are streaked with dark, caustic stains that smoke faintly, and the stones are pitted where something has spat acid again and again. The only way out is west, back to the Egg Clutch Warren.",
+        "A narrow side passage ends in a crevice where the brick has split and sagged, forming a cramped den. The den narrows toward the split brick at its end, and the sagging roof scrapes at helmets. The walls are streaked with dark, caustic stains that smoke faintly, and the stones are pitted where something has spat acid again and again. The only way out is west, back to the Egg Clutch Warren.",
         {"west": "ck_egg_warren"},
         0.9, 1.6, "tunnel", sight_mask="darkness",
         ambient=["A drop of acid hisses on the stone.", "Something clicks its jaws in the crevice."],
@@ -217,7 +217,7 @@ ROOMS = [
     ),
     _room(
         "ck_chitin_hall", "Hall of Hardened Chitin",
-        "The walls of this stretch of tunnel are plated with layers of hardened chitin, shed and glued in place until the brick beneath is hidden completely. " + _TUNNEL_WARN + " The plating gleams dully like old tortoiseshell, and the passage rings with a hollow sound when struck. Guards of the brood patrol here, and their scraping footsteps carry far down the tunnel. The warren lies south, and the tunnel continues north toward a wider darkness.",
+        "The walls of this stretch of tunnel are plated with layers of hardened chitin, shed and glued in place until the brick beneath is hidden completely. The chitin plates jut from the walls and catch on sleeves, and the roof stays low enough to make tall visitors stoop. The plating gleams dully like old tortoiseshell, and the passage rings with a hollow sound when struck. Guards of the brood patrol here, and their scraping footsteps carry far down the tunnel. The warren lies south, and the tunnel continues north toward a wider darkness.",
         {"south": "ck_egg_warren", "north": "ck_antechamber"},
         0.9, 1.6, "tunnel", sight_mask="darkness", noise="moderate",
         ambient=["Scraping footsteps echo down the plated tunnel.", "The chitin plating ticks as it cools."],

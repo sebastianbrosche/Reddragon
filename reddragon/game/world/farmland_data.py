@@ -19,6 +19,7 @@ and extended into six interconnected zones (~1,860 rooms):
 from __future__ import annotations
 
 import hashlib
+import re
 
 AREA_ID = "farmland"
 AREA_NAME = "The Long Fields Farmland"
@@ -1594,4 +1595,241 @@ def build_farmland_graph() -> dict:
     _build_warren(rooms)
     _build_cursed(rooms)
     _build_pastures(rooms)
+    return rooms
+
+
+# ---------------------------------------------------------------------------
+# Unique pasture and yard descriptions (world audit, 31 Dec 2026)
+# ---------------------------------------------------------------------------
+# The generator above draws every repeated room from a pool of 4 to 8 texts, so
+# about 1,780 farmland rooms shared a description with another room. The pass
+# below keeps the base text and adds one deterministic, room-specific sentence
+# built from the room's own exits and a zone detail, so every farmland room
+# reads differently. No em or en dashes, metric only.
+
+_UA_DETAIL = {
+    "pastures": [
+        "A rusted horseshoe hangs from a fence post, nailed there by someone who believed in luck.",
+        "Thistle heads nod along the rail, gone to seed and silver.",
+        "A salt block sits in a hollowed stump, licked into a smooth bowl.",
+        "Crows pick through the dung for beetles and complain about the competition.",
+        "A broken halter rope lies coiled in the grass where a horse won an argument.",
+        "Clover grows thickest where the feed cart stops, and the bees know it.",
+        "An old water butt leans against the fence, green with rain and patience.",
+        "Skylarks go up from the grass and come down somewhere else entirely.",
+        "A gate chain clinks in the wind, unlocked, as usual.",
+        "Dock leaves crowd the fence line, which is fortunate for anyone kicked.",
+        "The grass here has been grazed short in neat crescents.",
+        "A scarecrow in a borrowed coat watches the paddock with no authority at all.",
+        "Hoofprints fill slowly with rainwater and reflect a grey sky.",
+        "A coil of baling twine hangs on a post, saved for a day that never comes.",
+        "Buttercups spread in a bright patch that the horses politely avoid.",
+        "An overturned bucket serves as a seat for whoever mended this fence last.",
+        "Molehills rise in a crooked line across the turf.",
+        "A weathered sign warns riders about stallions, and the stallions ignore it.",
+        "Dandelion clocks drift across the paddock whenever the wind remembers them.",
+        "A lichen-covered boulder sits in the grass, older than the farm and less impressed.",
+        "Swallows skim low over the pasture, hunting flies above the horses' backs.",
+        "The fence rails are chewed pale at horse-head height.",
+        "A hay net hangs empty from a post, swinging slightly.",
+        "Nettles fill the ditch corner where nobody swings a scythe.",
+    ],
+    "poultry": [
+        "A hen sits in a feed pan and dares anyone to move her.",
+        "Feathers drift along the fence like slow snow.",
+        "A cracked egg lies in the dust, and something small got away with it.",
+        "The rooster on the gatepost watches the yard like a tax collector.",
+        "Grain spills from a split sack and disappears one beak at a time.",
+        "A goose stands guard over nothing in particular and resents visitors anyway.",
+        "Broken eggshells crunch underfoot beside a tipped water dish.",
+        "Chicks scatter under a coop whenever a shadow crosses the yard.",
+        "A broom leans by the fence, losing its argument with the straw.",
+        "Dust hangs where hens have been bathing and arguing about it.",
+    ],
+    "livestock": [
+        "A sheep stares through the fence with the calm of an animal that owes nothing.",
+        "Wool tufts cling to the barbed wire like small grey flags.",
+        "A pig has rooted a trench along the wall and looks proud of it.",
+        "Goat droppings scatter across the stones like spilled shot.",
+        "Apple windfalls rot sweetly in the grass, and the wasps have opinions.",
+        "A salt lick on a post has been worn into a saddle shape.",
+        "The gate latch is tied shut with twine, which fools nobody with horns.",
+        "A lamb bleats somewhere nearby and is answered by something less innocent.",
+        "Muddy hoofprints circle a trough and stop where the water ran out.",
+        "A shepherd's crook leans forgotten against a dry-stone wall.",
+    ],
+    "warren": [
+        "Goblin chalk marks count something on the wall, badly.",
+        "A stolen cooking pot lies dented beside the tunnel wall.",
+        "Roots dangle from the ceiling and drip cold water down the neck.",
+        "Small bones crunch underfoot, picked clean and left without ceremony.",
+        "A guttering stub of candle sits in a niche, recently blown out.",
+        "Scratch marks score the clay where something dug in a hurry.",
+        "The smell of burnt fat and wet fur hangs in the still air.",
+        "A crude snare of wire and twine waits at ankle height.",
+    ],
+    "cursed": [
+        "Frost feathers across a broken sickle left standing in the soil.",
+        "A crow lands on a fence post, looks at you, and decides to stay.",
+        "The mist lies low over the furrows and does not move with the wind.",
+        "Dead stalks lean all one way, as if listening.",
+        "A child's wooden toy lies half buried in the ash, untouched by rot.",
+        "The soil is cold through boot leather.",
+        "Hoarfrost outlines footprints that are not yours.",
+        "A rusted bell hangs from a post and makes no sound at all.",
+    ],
+    "farmstead": [
+        "A bucket stands by the wall, half full of rain.",
+        "Boot scrapes mark the threshold where farmhands pause to complain.",
+        "A lantern hook sits empty beside the door.",
+    ],
+}
+
+_UA_DIR_ORDER = ("north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest", "up", "down", "in", "out")
+
+
+def _ua_hash(text: str, salt: int = 0) -> int:
+    return int(hashlib.md5(("ua:%s:%d" % (text, salt)).encode("utf-8")).hexdigest()[:8], 16)
+
+
+def _ua_join(items):
+    items = list(items)
+    if len(items) == 1:
+        return items[0]
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def _ua_sentence(key: str, spec: dict, rooms: dict) -> str:
+    zone = spec.get("zone", "pastures")
+    pool = _UA_DETAIL.get(zone) or _UA_DETAIL["pastures"]
+    detail = pool[_ua_hash(key, 1) % len(pool)]
+    exits = spec.get("exits") or {}
+    by_title = collections_od()
+    for d in list(_UA_DIR_ORDER) + [d for d in exits if d not in _UA_DIR_ORDER]:
+        dst = exits.get(d)
+        if dst and dst in rooms:
+            by_title.setdefault(rooms[dst]["title"], []).append(d)
+    parts = []
+    for title, dirs in by_title.items():
+        if len(dirs) == 1:
+            parts.append("%s to %s" % (dirs[0], title))
+        elif len(dirs) == 2:
+            parts.append("%s and %s to %s" % (dirs[0], dirs[1], title))
+        else:
+            parts.append("%s to %s" % (_ua_join(dirs), title))
+    if parts:
+        lead = ("The way leads ", "From here the path runs ", "Tracks lead ", "The ground opens ")[_ua_hash(key, 2) % 4]
+        ways = lead + _ua_join(parts) + "."
+    else:
+        ways = ""
+    if _ua_hash(key, 3) % 2 and ways:
+        return ways + " " + detail
+    return (detail + " " + ways).strip()
+
+
+def collections_od():
+    from collections import OrderedDict
+
+    return OrderedDict()
+
+
+_UA_FALLBACK = [
+    "A crooked fence post leans here, split by lightning years ago.",
+    "Someone has stacked flat stones into a cairn no taller than a boot.",
+    "A horseshoe is wedged in the fork of the nearest post.",
+    "Rain has worn a shallow channel across the ground here.",
+    "An old cartwheel lies half sunk in the earth, moss on its rim.",
+    "Wild mint grows in a patch beside the path and smells sharp when trodden.",
+    "A weathered milestone stump marks nothing anyone remembers.",
+    "Bramble has swallowed a broken gate and kept it.",
+    "A rusted bucket hangs from a nail, catching rain for the birds.",
+    "Lichen maps pale continents across the nearest stone.",
+    "A coil of old rope hangs stiff with age on a post.",
+    "Thistles stand guard over a patch of bare earth.",
+]
+
+
+def _ua_fallback(key: str, spec: dict) -> str:
+    base = _UA_FALLBACK[_ua_hash(key, 7) % len(_UA_FALLBACK)]
+    m = re.match(r"hp_(\d+)_(\d+)$", key)
+    if m:
+        x, y = int(m.group(1)), int(m.group(2))
+        cx = _creek_x(y)
+        if x < cx:
+            where = "west of Millstone Creek"
+        elif x > cx:
+            where = "east of Millstone Creek"
+        else:
+            where = "beside Millstone Creek"
+        band = "toward the northern fences" if y < 13 else ("in the middle pastures" if y < 27 else "toward the southern dike")
+        near = _ua_nearest_landmark(x, y)
+        side = where.split()[0]
+        side_txt = "on the bank of Millstone Creek" if side == "beside" else "%s of Millstone Creek" % side
+        return "%s %s, %s, %s. Here %s." % (base, near, side_txt, band, _ua_stride(x, y))
+    return base
+
+
+def _ua_nearest_landmark(x: int, y: int) -> str:
+    best = None
+    for (lx, ly), spec in LANDMARK_COORDS.items():
+        dist = abs(lx - x) + abs(ly - y)
+        if best is None or dist < best[0]:
+            best = (dist, lx, ly, spec[1])
+    dist, lx, ly, title = best
+    dx, dy = lx - x, ly - y
+    ns = "north" if dy < 0 else ("south" if dy > 0 else "")
+    ew = "east" if dx > 0 else ("west" if dx < 0 else "")
+    direction = (ns + ew) or "here"
+    if dist == 0:
+        return "This is %s" % title
+    if dist <= 2:
+        pace = "A short walk"
+    elif dist <= 5:
+        pace = "A few minutes' walk"
+    elif dist <= 10:
+        pace = "A fair walk"
+    else:
+        pace = "A long walk"
+    return "%s %s lies %s" % (pace, direction, title)
+
+
+def _ua_stride(x: int, y: int) -> str:
+    # deterministic small variation so two rooms in the same band still differ
+    opts = (
+        "the ground slopes gently here",
+        "the turf is springy underfoot",
+        "the fence line runs straight and true",
+        "the wind has combed the grass flat",
+        "the air smells of hay and horse",
+        "the light falls open across the field",
+        "the rails are grey with weather",
+    )
+    return opts[(x * 7 + y * 3) % len(opts)]
+
+
+def uniquify_farmland_descs(rooms: dict) -> int:
+    """Append a room-specific sentence to every farmland room whose description
+    is shared with another room. Returns the number of rooms changed."""
+    from collections import Counter
+
+    counts = Counter(spec["desc"] for spec in rooms.values())
+    changed = 0
+    for key, spec in rooms.items():
+        if counts[spec["desc"]] > 1:
+            spec["desc"] = spec["desc"].rstrip() + " " + _ua_sentence(key, spec, rooms)
+            changed += 1
+    # second pass: if exit-based sentences still collide, add the room key ordinal
+    counts = Counter(spec["desc"] for spec in rooms.values())
+    for key, spec in sorted(rooms.items()):
+        if counts[spec["desc"]] > 1:
+            spec["desc"] += " " + _ua_fallback(key, spec)
+    return changed
+
+
+_ua_original_build_farmland_graph = build_farmland_graph
+
+
+def build_farmland_graph() -> dict:  # noqa: F811
+    rooms = _ua_original_build_farmland_graph()
+    uniquify_farmland_descs(rooms)
     return rooms

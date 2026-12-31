@@ -315,7 +315,7 @@ ROOMS = [
     ),
     _room(
         "rm_bone_crawl", "The Bone Crawl",
-        "A cramped crawl leads west between walls of packed bones, the ceiling so low that the skulls above brush against hair and helmets. Scratch marks score the floor, long and deep, as if something was dragged through against its will. " + _T09 + " The gallery lies east, and the crawl ends west in a small chamber.",
+        "A cramped crawl leads west between walls of packed bones, the ceiling so low that the skulls above brush against hair and helmets. Scratch marks score the floor, long and deep, as if something was dragged through against its will. The crawl closes in between the bone walls until shoulders brush skulls on both sides, and the roof stays low the whole way. The gallery lies east, and the crawl ends west in a small chamber.",
         {"east": "rm_skull_gallery", "west": "rm_abbot_reliquary_antechamber"},
         0.9, 1.7, "tight", sight_mask="darkness",
         monsters=["rm_crawl_stalker"], terrain="ossuary",
@@ -324,7 +324,7 @@ ROOMS = [
     ),
     _room(
         "rm_abbot_reliquary_antechamber", "Chamber of the Silent Abbot",
-        "The crawl opens into a small round chamber where a stone coffin stands upright against the far wall, its lid carved with the figure of an abbot holding a bell. The lid has been pushed aside. Bones litter the floor in a ring around the coffin, as if arranged for a ritual. " + _T09 + " The only exit is east, back through the crawl.",
+        "The crawl opens into a small round chamber where a stone coffin stands upright against the far wall, its lid carved with the figure of an abbot holding a bell. The lid has been pushed aside. Bones litter the floor in a ring around the coffin, as if arranged for a ritual. The chamber is small enough that the upright coffin seems to crowd it, and the roof curves low overhead. The only exit is east, back through the crawl.",
         {"east": "rm_bone_crawl"},
         0.9, 1.8, "tight", sound_mask="screams", sight_mask="darkness",
         monsters=["rm_silent_abbot_shade"], terrain="ossuary",

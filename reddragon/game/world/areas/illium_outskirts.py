@@ -181,7 +181,7 @@ ROOMS = [
     ),
     _room(
         "io_warren_mouth", "Warren Mouth",
-        "A wide hole in the flank of the largest mound opens into the goblin warren, shored up with crooked branches and hung with a curtain of stitched hides. The earth around the mouth is packed hard and stained dark, and a heap of gnawed bones lies to one side. Inside, the passage slopes down into gloom, and the smell of smoke, grease and goblin is strong enough to taste. The mouth is about 2.5 m wide and 2 m high, a tight space where a shield wall can hold back a rush of goblins. The mounds lie north, and the passage leads down into the warren.",
+        "A wide hole in the flank of the largest mound opens into the goblin warren, shored up with crooked branches and hung with a curtain of stitched hides. The earth around the mouth is packed hard and stained dark, and a heap of gnawed bones lies to one side. Inside, the passage slopes down into gloom, and the smell of smoke, grease and goblin is strong enough to taste. The mouth is narrow enough that a shield wall can hold back a rush of goblins, and low enough that tall folk duck under the hides. The mounds lie north, and the passage leads down into the warren.",
         {"north": "io_goblin_mounds", "down": "io_warren_tunnel"},
         2.5, 2.0, "tight", sight_mask="darkness", monsters=["io_goblin_guard"], terrain="burrow",
         verbs=["hold the choke against goblin rushes", "light a torch", "listen for movement below"],

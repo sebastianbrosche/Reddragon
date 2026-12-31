@@ -1405,10 +1405,22 @@ def newbie_idle_emote_tick(now=None, force=False, rng=None):
     rng = rng or random
     now = time.time() if now is None else float(now)
     emitted = 0
-    rooms = ObjectDB.objects.filter(
-        db_tags__db_category=GNOSIS_TAG_CAT,
-        db_typeclass_path="typeclasses.rooms.Room",
-    ).distinct()
+    # Only inspect Gnosis rooms that currently contain a Character (avoids scanning 500+ empty rooms).
+    char_locs = (
+        ObjectDB.objects.filter(
+            db_typeclass_path="typeclasses.characters.Character",
+            db_location__isnull=False,
+            db_location__db_tags__db_category=GNOSIS_TAG_CAT,
+        )
+        .select_related("db_location")
+    )
+    rooms = []
+    seen_rids = set()
+    for ch in char_locs:
+        rm = ch.location
+        if rm is not None and rm.id not in seen_rids:
+            seen_rids.add(rm.id)
+            rooms.append(rm)
     for room in rooms:
         if not getattr(room.db, "is_newbie_area", False):
             continue

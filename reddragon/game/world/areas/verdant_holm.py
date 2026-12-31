@@ -223,7 +223,7 @@ ROOMS = [
     ),
     _room(
         "vh_root_mouth", "Mouth of the Root-Choked Hollows",
-        "A huge fallen tree lies on its side, and its torn roots rise like a wall of twisted wood. Between the roots a dark gap opens, just wide enough for one person to squeeze through sideways. The ground outside is about 5 m wide and littered with shed bark. West returns to the stone ring, and east the gap leads into the hollows.",
+        "A huge fallen tree lies on its side, and its torn roots rise like a wall of twisted wood. Between the roots a dark gap opens, and anyone entering turns a shoulder to pass the thickest roots. The ground outside is about 5 m wide and littered with shed bark. West returns to the stone ring, and east the gap leads into the hollows.",
         {"west": "vh_druid_ring", "east": "vh_root_a"},
         5.0, 10.0, "open", sight_mask="clear", terrain="roots",
         ambient=["Cold air breathes out of the gap between the roots."],

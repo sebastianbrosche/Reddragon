@@ -115,6 +115,9 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         from commands.lineup_commands import lineup_commands
         for cmd in lineup_commands():
             self.add(cmd)
+        from commands.mage import mage_commands
+        for cmd in mage_commands():
+            self.add(cmd)
         for cmd in playground_commands():
             self.add(cmd)
         for cmd in race_commands():

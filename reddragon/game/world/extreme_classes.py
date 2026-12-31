@@ -147,6 +147,13 @@ def can_equip_item(char: Any, item: Any = None) -> tuple[bool, str]:
     Mist Mages cannot wear or wield any physical equipment at all.
     """
     if is_mist_mage(char):
+        try:
+            from world import mage_guild
+
+            if item is not None and mage_guild.is_conjured(item):
+                return True, ""
+        except Exception:
+            pass
         return False, MIST_MAGE_REFUSAL_MSG
     return True, ""
 
@@ -166,6 +173,13 @@ def strip_mist_mage_equipment(char: Any, notify: bool = True) -> list[Any]:
         if odb is None:
             continue
         changed = False
+        try:
+            from world import mage_guild
+
+            if mage_guild.is_conjured(obj):
+                continue
+        except Exception:
+            pass
         if getattr(odb, "worn_slot", None):
             odb.worn_slot = None
             changed = True

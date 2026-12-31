@@ -188,6 +188,14 @@ def summon_cloud(char, cloud_arg, now=None):
     room = getattr(char, "location", None)
     if room is None:
         return False, "You have nowhere to summon a cloud."
+    try:
+        from world import underwater_magic
+
+        fizzle = underwater_magic.underwater_block(char, key)
+    except Exception:
+        fizzle = None
+    if fizzle:
+        return False, fizzle
 
     spec = CLOUD_SPECS[key]
     spell_mod.ensure_sp(char)

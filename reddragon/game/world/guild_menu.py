@@ -277,6 +277,7 @@ def guild_abilities(guild, kind=None):
             return rows
     except Exception:
         pass
+    out = _mage_listed_order(_G().guild_display_name(guild), out)
     G = _G()
     name = G.guild_display_name(guild)
     data = G.GUILDS.get(name) or {}
@@ -285,6 +286,32 @@ def guild_abilities(guild, kind=None):
             out = list(out)
             out.append(("quick chant", G.QUICK_CHANT_LEVEL))
             out.sort(key=lambda item: item[1])
+    return out
+
+
+# Islands of Myth listed order for the Mage base guilds (skill_order.md).
+MAGE_IOM_SEQUENCE = {
+    "Arcane Evoker": ["arcane light", "darkness", "magic dart", "ceremony", "mind sponge",
+                       "essence eye", "spectral push", "magical economy", "honor of the gods",
+                       "magic blast", "fire dart", "determine effectiveness", "ice dart",
+                       "floating disc", "casting", "evocation", "magic wind", "channel energy"],
+    "Stormbinder": ["arcane light", "darkness", "magic dart", "ceremony", "mind sponge",
+                     "essence eye", "spectral push", "magical economy", "honor of the gods",
+                     "magic blast", "stone fist", "flame tongue", "determine effectiveness",
+                     "floating disc", "cold flesh", "casting", "stone rain", "stun shield"],
+}
+
+
+def _mage_listed_order(guild, out):
+    """Keep the Islands of Myth listed order among Mage abilities at the same level."""
+    seq = MAGE_IOM_SEQUENCE.get(guild)
+    if not seq:
+        return out
+    out = list(out)
+    slots = [i for i, (ab, lvl) in enumerate(out) if ab in seq]
+    picked = sorted((out[i] for i in slots), key=lambda x: (x[1], seq.index(x[0])))
+    for i, item in zip(slots, picked):
+        out[i] = item
     return out
 
 

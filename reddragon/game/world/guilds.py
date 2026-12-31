@@ -1119,3 +1119,10 @@ try:
     _wos.register_abilities(_sys3.modules[__name__])
 except Exception:
     pass
+
+# Mage deepening (31 Dec 2026): Islands of Myth Evoker and Elemental abilities.
+try:
+    from world import mage_guild as _mage_guild
+    _mage_guild.register()
+except Exception:
+    pass

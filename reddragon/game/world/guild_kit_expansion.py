@@ -527,7 +527,16 @@ GUILD_LEVEL_PLANS = {
         "wrath of the canopy": 20,
     },
     "Stormbinder": {
-        "spellcraft": 1, "fire wave": 1, "arcane light": 2, "cinder armor": 3, "frost lance": 4,
+        # Islands of Myth Elemental listed order (skill_order.md): light and darkness 1,
+        # magic dart 2, ceremony 3, mind sponge 4, essence eye 5, spectral push 6,
+        # magical economy 8, honor of the gods 9, magic blast 10, stone fist 11,
+        # flame tongue 13, determine effectiveness 14, floating disc 15, cold flesh 16,
+        # casting 17, stone rain 18, stun shield 20. Older HOLM spells keep their levels.
+        "arcane light": 1, "darkness": 1, "magic dart": 2, "ceremony": 3, "mind sponge": 4,
+        "essence eye": 5, "spectral push": 6, "magical economy": 8, "honor of the gods": 9,
+        "magic blast": 10, "stone fist": 11, "flame tongue": 13, "determine effectiveness": 14,
+        "floating disc": 15, "cold flesh": 16, "casting": 17, "stone rain": 18, "stun shield": 20,
+        "spellcraft": 1, "fire wave": 1, "cinder armor": 3, "frost lance": 4,
         "magma boulder": 5, "mist shroud": 6, "chain tempest": 7, "lightning bolt": 8, "chain lightning": 9,
         "shocking grasp": 10, "air shield": 11, "quick chant": 12, "flame blade": 13, "body of fire": 14,
         "maelstrom": 15, "black mist": 16, "body of earth": 17, "chain elemental bolts": 18, "body of air": 19,
@@ -547,9 +556,19 @@ GUILD_LEVEL_PLANS = {
         "bear maul": 16, "serpent coil": 17, "alpha frenzy": 18, "wyvern rend": 19, "apex form": 20,
     },
     "Arcane Evoker": {
-        "spellcraft": 1, "spark": 1, "fire wave": 2, "arcane light": 3, "magic dart": 4,
+        # Islands of Myth Evoker listed order (skill_order.md): light and darkness 1,
+        # magic dart 2, ceremony 3, mind sponge 4, essence eye 5, spectral push 6,
+        # magical economy 8, honor of the gods 9, magic blast 10, fire dart 11,
+        # determine effectiveness 13, ice dart 14, floating disc, casting and
+        # evocation 16, magic wind 17, channel energy 19. Older HOLM spells keep
+        # their levels, moved only where needed so the listed order holds.
+        "arcane light": 1, "darkness": 1, "magic dart": 2, "ceremony": 3, "mind sponge": 4,
+        "essence eye": 5, "spectral push": 6, "magical economy": 8, "honor of the gods": 9,
+        "magic blast": 10, "fire dart": 11, "determine effectiveness": 13, "ice dart": 14,
+        "floating disc": 16, "casting": 16, "evocation": 16, "magic wind": 17,
+        "spellcraft": 1, "spark": 1, "fire wave": 2,
         "prismatic bolt": 5, "force lance": 6, "aether surge": 7, "acidic spray": 8, "lightning bolt": 9,
-        "shocking grasp": 10, "magic blast": 11, "quick chant": 12, "cone of cold": 13, "concussive force": 14,
+        "shocking grasp": 10, "magic blast": 10, "quick chant": 12, "cone of cold": 13, "concussive force": 14,
         "arcane nova": 15, "corrosive cloud": 16, "channel energy": 17, "dissolving spray": 18, "breath of magic": 19,
         "void disintegration": 20,
     },

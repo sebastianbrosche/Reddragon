@@ -645,6 +645,14 @@ def _celestial_gate(char, key):
 
 def spell_damage_type(spell):
     name = (spell or "").lower()
+    try:
+        from world import mage_guild
+
+        school = mage_guild.SCHOOL_OF.get(name)
+        if school and school != "prismatic":
+            return {"magical": "arcane", "vacuum": "vacuum"}.get(school, school)
+    except Exception:
+        pass
     if any(w in name for w in ("fire", "flame", "ember", "scorch", "burn", "inferno")):
         return "fire"
     if any(w in name for w in ("ice", "frost", "cold", "chill", "blizzard")):
@@ -745,6 +753,14 @@ def _hit(char, target, amount, spell):
             amount = max(1, int(round(amount * _nm)))
     except Exception:
         pass
+    try:
+        from world import mage_guild
+
+        mmult = mage_guild.damage_mult(char, target, spell, spell)
+        if mmult != 1.0:
+            amount = max(1, int(round(amount * mmult)))
+    except Exception:
+        pass
     target.db.hp = int(target.db.hp or 0) - amount
     from world import scuffles
     scuffles.record_player_wound(char, target, dmg_type)
@@ -763,6 +779,15 @@ def _hit(char, target, amount, spell):
     if int(target.db.hp) <= 0:
         combat.monster_died(char, target, via_spell=True)
         return True
+    try:
+        from world import mage_guild
+
+        for line in mage_guild.after_hit(char, target, spell):
+            char.msg(line)
+        if int(target.db.hp) <= 0:
+            return True
+    except Exception:
+        pass
     return False
 
 
@@ -793,6 +818,15 @@ def cloud_cast(char, cloud_arg):
         return
     cloud = druid_clouds.CLOUD_SPECS[cloud_key]
     key = cloud_key.replace("_", " ")
+    try:
+        from world import underwater_magic
+
+        fizzle = underwater_magic.underwater_block(char, key, cloud)
+    except Exception:
+        fizzle = None
+    if fizzle:
+        char.msg(fizzle)
+        return
     spec = SPELLS.get(key) or {
         "name": key, "kind": "cloud", "cost": cloud["cost"],
         "chant": G.ALL_ABILITIES.get(key, {}).get("chant", "arcanum veritas"),
@@ -856,6 +890,15 @@ def cast(char, args):
             "an" if cls[0] in "AEIOU" else "a", cls, spec["name"]))
         return
     if not _celestial_gate(char, key):
+        return
+    try:
+        from world import underwater_magic
+
+        fizzle = underwater_magic.underwater_block(char, key, spec)
+    except Exception:
+        fizzle = None
+    if fizzle:
+        char.msg(fizzle)
         return
 
     target_text = " ".join(rest).strip()
@@ -937,6 +980,34 @@ def cast(char, args):
 
 
 def _dispatch(char, key, spec, target_text):
+    try:
+        from world import underwater_magic
+
+        fizzle = underwater_magic.underwater_block(char, key, spec)
+    except Exception:
+        fizzle = None
+    if fizzle:
+        char.msg(fizzle)
+        return
+    try:
+        from world import mage_guild
+
+        if mage_guild.handles(key):
+            mage_guild.cast_special(char, key, spec, target_text)
+            st = None
+            try:
+                from world import spell_chant
+
+                st = spell_chant.resolving(char)
+            except Exception:
+                st = None
+            if st is not None:
+                st["completed"] = True
+            return
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     kind = spec["kind"]
     try:
         from world import heathen_witch_unraveler as _hwu

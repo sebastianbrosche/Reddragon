@@ -467,7 +467,14 @@ def available(char):
     # Everyone knows the basic attack skill, guild or not.
     if "attack" not in out:
         out.insert(0, "attack")
-    for extra in (freestanding_skills(char), legacies(char), G.quest_abilities(char), G.item_abilities(char), G.unique_abilities(char)):
+    mage_branch = ()
+    try:
+        from world import mage_guild
+
+        mage_branch = mage_guild.known_branch_abilities(char)
+    except Exception:
+        mage_branch = ()
+    for extra in (freestanding_skills(char), legacies(char), G.quest_abilities(char), G.item_abilities(char), G.unique_abilities(char), mage_branch):
         for k in extra:
             if k not in out:
                 out.append(k)

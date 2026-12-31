@@ -307,11 +307,31 @@ def start(char, key, spec, callback, target=None, group=None, pinned=False):
         quick = True
     else:
         quick = chance > 0 and random.random() < chance
+    base_rounds = 2
+    try:
+        base_rounds = max(1, int((spec or {}).get("cast_rounds") or 2))
+    except Exception:
+        base_rounds = 2
+    if base_rounds == 2:
+        try:
+            from world import mage_guild
+
+            base_rounds = int(mage_guild.tempo_rounds(key) or 2)
+        except Exception:
+            base_rounds = 2
+    if is_instant:
+        rounds = 0
+    elif quick:
+        rounds = max(1, base_rounds - 1) if base_rounds > 1 else 1
+        if base_rounds == 1:
+            rounds = 0
+    else:
+        rounds = base_rounds
     st = {
         "id": char.id, "char": char, "key": key, "spec": spec,
         "room": char.location, "target": target, "group": list(group or []),
         "pinned": target if pinned else None, "callback": callback,
-        "remaining": 0 if is_instant else (1 if quick else 2), "quick": quick,
+        "remaining": rounds, "quick": quick,
         "instant": is_instant,
         "timer": None, "token": None, "mode": None, "done": False,
     }

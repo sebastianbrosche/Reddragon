@@ -1,0 +1,854 @@
+{
+  "holm": {
+    "word": "HOLM",
+    "pos": "proper noun",
+    "meaning": "The world of islands where this text game takes place. An old English word, holm, means a small island.",
+    "example": "You wake up in HOLM with no body and very few plans.",
+    "aliases": [
+      "the holm"
+    ]
+  },
+  "ghost": {
+    "word": "ghost",
+    "pos": "noun",
+    "meaning": "A character who has just started the game and has not chosen a race yet. Being dead is apparently no excuse to skip work.",
+    "example": "As a ghost, you can explore and fight right away.",
+    "aliases": [
+      "ghosts"
+    ]
+  },
+  "gnosis": {
+    "word": "Gnosis",
+    "pos": "proper noun",
+    "meaning": "A friendly guide who helps new players and gives them simple advice. Also the name of the starting area around his shrine.",
+    "example": "Gnosis offers you a healing potion and a lecture on staying alive.",
+    "aliases": []
+  },
+  "sisong": {
+    "word": "Sisong",
+    "pos": "proper noun",
+    "meaning": "Gnosis's sister, who buys parts of animals and monsters at the Newbie Guild Entrance.",
+    "example": "Sisong buys the rat tails you were carrying for no good reason.",
+    "aliases": []
+  },
+  "achman": {
+    "word": "Achman",
+    "pos": "proper noun",
+    "meaning": "A judge and guide in the Adventurers' Guild who helps you gain levels and learn about Valenholm.",
+    "example": "Talk to Achman when you have enough experience to gain a level.",
+    "aliases": []
+  },
+  "valenholm": {
+    "word": "Valenholm",
+    "pos": "proper noun",
+    "meaning": "The capital city, with Guild Masters in Central Square and ferries that sail to the islands.",
+    "example": "We met our friends in Valenholm before taking the ferry.",
+    "aliases": []
+  },
+  "illium": {
+    "word": "Illium",
+    "pos": "proper noun",
+    "meaning": "A harbour city with many shops, a cathedral, and an underground dungeon.",
+    "example": "You buy a better sword at the weaponsmith in Illium.",
+    "aliases": [
+      "illium city"
+    ]
+  },
+  "undercroft": {
+    "word": "Undercroft",
+    "pos": "proper noun",
+    "meaning": "A small dungeon for new players beneath Central Square, under an iron grate. The city prefers not to discuss it.",
+    "example": "Go down through the grate to enter the Undercroft.",
+    "aliases": [
+      "sunken cisterns"
+    ]
+  },
+  "aethelgard": {
+    "word": "Aethelgard",
+    "pos": "proper noun",
+    "meaning": "The main island, where many strong monsters guard valuable equipment.",
+    "example": "Our party sails to Aethelgard to look for better equipment.",
+    "aliases": []
+  },
+  "ironcoast": {
+    "word": "Ironcoast",
+    "pos": "proper noun",
+    "meaning": "An island along the coast where early and middle level players can find monsters that drop equipment.",
+    "example": "The monsters on Ironcoast have better clothes than you do.",
+    "aliases": [
+      "ironcoast isle"
+    ]
+  },
+  "ashenreach": {
+    "word": "Ashenreach",
+    "pos": "proper noun",
+    "meaning": "One of the outer groups of islands, where the monsters are harder than on the main island.",
+    "example": "Only experienced travelers sail as far as Ashenreach.",
+    "aliases": [
+      "ashenreach archipelago"
+    ]
+  },
+  "stormveil": {
+    "word": "Stormveil",
+    "pos": "proper noun",
+    "meaning": "A distant ring of islands with dangerous monsters. The weather is the least of your problems.",
+    "example": "Our ferry reached Stormveil just before the storm.",
+    "aliases": [
+      "stormveil atoll"
+    ]
+  },
+  "obsidian expanse": {
+    "word": "Obsidian Expanse",
+    "pos": "proper noun",
+    "meaning": "A faraway island region where very strong bosses live.",
+    "example": "Few adventurers return from the Obsidian Expanse smiling.",
+    "aliases": []
+  },
+  "wyrmspire": {
+    "word": "Wyrmspire",
+    "pos": "proper noun",
+    "meaning": "One of the farthest island regions, home to extremely dangerous bosses.",
+    "example": "Bring a very large party before visiting Wyrmspire.",
+    "aliases": [
+      "shattered wyrmspire"
+    ]
+  },
+  "ravenmoor": {
+    "word": "Ravenmoor",
+    "pos": "proper noun",
+    "meaning": "A dark island of moors, vampires, and dead creatures that still walk around.",
+    "example": "Nobody in Ravenmoor seems bothered that half the town is dead.",
+    "aliases": [
+      "ravenmoor city"
+    ]
+  },
+  "gloomhollow": {
+    "word": "Gloomhollow",
+    "pos": "proper noun",
+    "meaning": "An island full of caves and dragons.",
+    "example": "The caves of Gloomhollow are dark and occupied.",
+    "aliases": [
+      "gloomhollow isle"
+    ]
+  },
+  "verdant holm": {
+    "word": "Verdant Holm",
+    "pos": "proper noun",
+    "meaning": "A green island covered with forests and mines.",
+    "example": "We walked through the forests of Verdant Holm.",
+    "aliases": []
+  },
+  "frostmere": {
+    "word": "Frostmere",
+    "pos": "proper noun",
+    "meaning": "A cold northern island with frozen land, demons, and huge forests.",
+    "example": "Bring warm clothes if you travel to Frostmere.",
+    "aliases": []
+  },
+  "highmarch": {
+    "word": "Highmarch",
+    "pos": "proper noun",
+    "meaning": "An island of wide plains, barbarian cities, and old monsters.",
+    "example": "Raiders cross the plains of Highmarch.",
+    "aliases": []
+  },
+  "mistveil": {
+    "word": "Mistveil",
+    "pos": "proper noun",
+    "meaning": "An island often covered in fog, where pirates and dwarves live.",
+    "example": "The fog on Mistveil hides the harbour and everything in it.",
+    "aliases": [
+      "mistveil isle"
+    ]
+  },
+  "whimsey isle": {
+    "word": "Whimsey Isle",
+    "pos": "proper noun",
+    "meaning": "A strange island full of silly and unusual places.",
+    "example": "On Whimsey Isle, even a game of chess can bite.",
+    "aliases": [
+      "whimsey"
+    ]
+  },
+  "greymoor isles": {
+    "word": "Greymoor Isles",
+    "pos": "proper noun",
+    "meaning": "Cold northern islands with frozen forests, sand worms, and old cities.",
+    "example": "The Greymoor Isles are grey, cold, and proud of it.",
+    "aliases": [
+      "greymoor"
+    ]
+  },
+  "sunward cape": {
+    "word": "Sunward Cape",
+    "pos": "proper noun",
+    "meaning": "A warm coastal region with docks, mines, and a desert.",
+    "example": "Travelers rest at the hotel on Sunward Cape.",
+    "aliases": [
+      "sunward"
+    ]
+  },
+  "twinned holms": {
+    "word": "Twinned Holms",
+    "pos": "proper noun",
+    "meaning": "Two islands connected by a ferry.",
+    "example": "The ferry between the Twinned Holms runs in both directions, thankfully.",
+    "aliases": []
+  },
+  "madesco": {
+    "word": "Madesco",
+    "pos": "proper noun",
+    "meaning": "A city that now lies under the sea.",
+    "example": "You need to breathe underwater to visit Madesco.",
+    "aliases": []
+  },
+  "bahk'grul": {
+    "word": "Bahk'Grul",
+    "pos": "proper noun",
+    "meaning": "The City of the Dead on Ravenmoor.",
+    "example": "Bahk'Grul is quiet, except when the residents forget they are dead.",
+    "aliases": [
+      "bahkgrul",
+      "bahk grul"
+    ]
+  },
+  "gossamer fen": {
+    "word": "Gossamer Fen",
+    "pos": "proper noun",
+    "meaning": "A large swamp full of spiders, best explored with a party.",
+    "example": "Our party crossed the Gossamer Fen together.",
+    "aliases": [
+      "gossamer swamp",
+      "gossamer"
+    ]
+  },
+  "spidranox": {
+    "word": "Spidranox",
+    "pos": "proper noun",
+    "meaning": "A huge spider that rules the centre of the Gossamer swamp. Four metres of spider is four metres too many.",
+    "example": "Nobody volunteered to say hello to the Huge Spidranox.",
+    "aliases": [
+      "huge spidranox"
+    ]
+  },
+  "tiamat": {
+    "word": "Tiamat",
+    "pos": "proper noun",
+    "meaning": "Tiamat is the Queen of Chromatic Chaos and one of the strongest bosses, worth 20 million experience points. Bring a crowd.",
+    "example": "Tiamat laughed at the six adventurers who challenged her.",
+    "aliases": []
+  },
+  "kobold": {
+    "word": "kobold",
+    "pos": "noun",
+    "meaning": "A small creature that lives in groups and collects things from other people. Kobolds are also a playable race.",
+    "example": "A kobold tries to steal your lunch.",
+    "aliases": [
+      "kobolds"
+    ]
+  },
+  "mindflayer": {
+    "word": "mindflayer",
+    "pos": "noun",
+    "meaning": "A monster that attacks with the power of its mind.",
+    "example": "The mindflayer gives you a headache and then makes it worse.",
+    "aliases": [
+      "mindflayers",
+      "mind flayer"
+    ]
+  },
+  "wyrm": {
+    "word": "wyrm",
+    "pos": "noun",
+    "meaning": "A large dragon or a monster like a dragon.",
+    "example": "The wyrm breathes fire across the cave.",
+    "aliases": [
+      "wyrms"
+    ]
+  },
+  "frostspire crags": {
+    "word": "Frostspire Crags",
+    "pos": "proper noun",
+    "meaning": "An area of frozen mountain rocks.",
+    "example": "Cold winds blow across Frostspire Crags.",
+    "aliases": [
+      "frostspire"
+    ]
+  },
+  "ashfall citadel": {
+    "word": "Ashfall Citadel",
+    "pos": "proper noun",
+    "meaning": "A fortress area covered in ash.",
+    "example": "Ash covers the walls of Ashfall Citadel.",
+    "aliases": [
+      "ashfall"
+    ]
+  },
+  "tarantia": {
+    "word": "Tarantia",
+    "pos": "proper noun",
+    "meaning": "The capital city of Aquilonia, on Highmarch.",
+    "example": "The streets of Tarantia are full of warriors.",
+    "aliases": []
+  },
+  "lodestone": {
+    "word": "lodestone",
+    "pos": "noun",
+    "meaning": "A magic stone that lets you travel between places without learning navigation.",
+    "example": "Use a lodestone to travel back to the city.",
+    "aliases": [
+      "lodestones"
+    ]
+  },
+  "guild": {
+    "word": "guild",
+    "pos": "noun",
+    "meaning": "A group that teaches a certain way of fighting or using magic.",
+    "example": "Choose a guild when you are ready to learn new skills.",
+    "aliases": [
+      "guilds"
+    ]
+  },
+  "guild master": {
+    "word": "guild master",
+    "pos": "noun",
+    "meaning": "A character who teaches guild skills and helps players join a guild.",
+    "example": "Ask the guild master which skills you can train.",
+    "aliases": [
+      "guildmaster",
+      "guild masters",
+      "guildmasters"
+    ]
+  },
+  "alpha orders": {
+    "word": "Alpha Orders",
+    "pos": "proper noun",
+    "meaning": "The six families of guilds: Steel, Matter, Void, Protectors, Blood, and Shadows.",
+    "example": "The Alpha Orders divide fighting, magic, healing, and sneaking into tidy groups.",
+    "aliases": [
+      "alpha order"
+    ]
+  },
+  "adventurer": {
+    "word": "adventurer",
+    "pos": "noun",
+    "meaning": "A new player who has not joined a guild yet. Every great hero started as one, usually by hitting a rat.",
+    "example": "The adventurer fights a rat with a borrowed weapon.",
+    "aliases": [
+      "adventurers"
+    ]
+  },
+  "ironbound": {
+    "word": "Ironbound",
+    "pos": "noun",
+    "meaning": "A guild of fighters in heavy armour who use shields and stand at the front of a fight.",
+    "example": "The Ironbound raises a shield while the others cast spells.",
+    "aliases": []
+  },
+  "ashen fist": {
+    "word": "Ashen Fist",
+    "pos": "noun",
+    "meaning": "A guild of fighters who use their bare hands and copy the movements of animals.",
+    "example": "The Ashen Fist strikes the monster with an open hand.",
+    "aliases": []
+  },
+  "aegisweaver": {
+    "word": "Aegisweaver",
+    "pos": "noun",
+    "meaning": "A guild of magic users who create barriers and stop enemy spells. An aegis is a protective shield.",
+    "example": "The Aegisweaver puts a magic shield around the party.",
+    "aliases": []
+  },
+  "stormbinder": {
+    "word": "Stormbinder",
+    "pos": "noun",
+    "meaning": "A guild that combines air, earth, fire, and water magic.",
+    "example": "The Stormbinder throws ice and lightning at the troll.",
+    "aliases": []
+  },
+  "arcane evoker": {
+    "word": "Arcane Evoker",
+    "pos": "noun",
+    "meaning": "A guild of magic users who attack with very strong spells. Arcane means secret or magical.",
+    "example": "The Arcane Evoker sends a wave of fire at the goblins.",
+    "aliases": [
+      "evoker"
+    ]
+  },
+  "ossuary": {
+    "word": "Ossuary",
+    "pos": "noun",
+    "meaning": "A guild that uses bones and grave magic to take life from enemies. An ossuary is a place where bones are kept.",
+    "example": "The Ossuary feels quite at home in a graveyard.",
+    "aliases": []
+  },
+  "coven of mind": {
+    "word": "Coven of Mind",
+    "pos": "noun",
+    "meaning": "A guild that uses dreams and mental power to attack or control enemies.",
+    "example": "The Coven of Mind knows what you are thinking, which is embarrassing.",
+    "aliases": []
+  },
+  "paladin": {
+    "word": "Paladin",
+    "pos": "noun",
+    "meaning": "A guild of holy warriors who fight with weapons and get power from the gods.",
+    "example": "The Paladin prays, then hits the demon with a hammer.",
+    "aliases": []
+  },
+  "dawnweaver": {
+    "word": "Dawnweaver",
+    "pos": "noun",
+    "meaning": "A guild of healers who use light magic to cure and protect others.",
+    "example": "Every party wants a Dawnweaver nearby.",
+    "aliases": []
+  },
+  "inquisitor of dusk": {
+    "word": "Inquisitor of Dusk",
+    "pos": "noun",
+    "meaning": "A guild that punishes enemies with dark magic and its own blood.",
+    "example": "The Inquisitor of Dusk marks the enemy for punishment.",
+    "aliases": []
+  },
+  "gilded troupe": {
+    "word": "Gilded Troupe",
+    "pos": "noun",
+    "meaning": "A guild of performers who use songs and acrobatics in battle.",
+    "example": "The Gilded Troupe sings a song that makes the party braver.",
+    "aliases": []
+  },
+  "nightblade": {
+    "word": "Nightblade",
+    "pos": "noun",
+    "meaning": "A guild of quiet attackers who hide, use poison, and strike by surprise.",
+    "example": "The Nightblade attacks from behind before the guard notices.",
+    "aliases": []
+  },
+  "grovekeeper": {
+    "word": "Grovekeeper",
+    "pos": "noun",
+    "meaning": "A guild that uses the magic of earth, plants, and storms to fight and heal.",
+    "example": "The Grovekeeper calls up roots and stones to stop the wolves.",
+    "aliases": []
+  },
+  "shapeshifter": {
+    "word": "Shapeshifter",
+    "pos": "noun",
+    "meaning": "A guild whose members can change into animals and other creatures.",
+    "example": "The Shapeshifter turns into a wolf and chases the goblin.",
+    "aliases": []
+  },
+  "sylvan warden": {
+    "word": "Sylvan Warden",
+    "pos": "noun",
+    "meaning": "A guild of forest scouts who trap enemies with roots and use fire and storm magic.",
+    "example": "The Sylvan Warden ties the ogre down with roots.",
+    "aliases": []
+  },
+  "cosmologist": {
+    "word": "Cosmologist",
+    "pos": "noun",
+    "meaning": "A guild whose magic changes with the stars and the three moons.",
+    "example": "The Cosmologist waits for a full moon before casting.",
+    "aliases": []
+  },
+  "bloodmancer": {
+    "word": "Bloodmancer",
+    "pos": "noun",
+    "meaning": "An advanced guild that uses blood magic.",
+    "example": "The Bloodmancer collects blood from a fallen monster.",
+    "aliases": []
+  },
+  "mist mage": {
+    "word": "Mist Mage",
+    "pos": "noun",
+    "meaning": "An advanced character who becomes mist and cannot wear or hold any equipment.",
+    "example": "The Mist Mage drifts through the fight without carrying a single sword.",
+    "aliases": []
+  },
+  "shapeshifting dragon": {
+    "word": "Shapeshifting Dragon",
+    "pos": "noun",
+    "meaning": "A character who becomes a dragon. It gains experience very slowly but is excellent against huge bosses.",
+    "example": "The Shapeshifting Dragon is why the huge boss suddenly looks worried.",
+    "aliases": []
+  },
+  "champion of the crown": {
+    "word": "Champion of the Crown",
+    "pos": "noun",
+    "meaning": "An advanced guild of warriors who fight for the Crown. Getting there takes a very long time.",
+    "example": "She spent many months training as a Champion of the Crown.",
+    "aliases": []
+  },
+  "sorcerer": {
+    "word": "Sorcerer",
+    "pos": "noun",
+    "meaning": "A very advanced magic guild for players who have mastered earlier magic guilds.",
+    "example": "Becoming a Sorcerer takes a very long time.",
+    "aliases": []
+  },
+  "hp": {
+    "word": "HP",
+    "pos": "abbreviation",
+    "meaning": "Health points. They show how much damage you can still take before you die.",
+    "example": "Drink a potion when your HP gets low.",
+    "aliases": [
+      "health points",
+      "hit points"
+    ]
+  },
+  "sp": {
+    "word": "SP",
+    "pos": "abbreviation",
+    "meaning": "Spell points. Casting a spell uses them, and resting helps bring them back.",
+    "example": "You have no SP left, so sit down and rest.",
+    "aliases": [
+      "spell points",
+      "spell point",
+      "mana"
+    ]
+  },
+  "ep": {
+    "word": "EP",
+    "pos": "abbreviation",
+    "meaning": "Endurance points, the energy your character uses for physical effort.",
+    "example": "Your EP returns while you rest beside the campfire.",
+    "aliases": [
+      "endurance points"
+    ]
+  },
+  "xp": {
+    "word": "XP",
+    "pos": "abbreviation",
+    "meaning": "Experience points, earned by fighting and completing quests. You spend or collect them to become stronger.",
+    "example": "The rat gives you a small amount of XP.",
+    "aliases": [
+      "experience",
+      "experience points"
+    ]
+  },
+  "str": {
+    "word": "STR",
+    "pos": "abbreviation",
+    "meaning": "Strength, which helps you hit harder with physical attacks.",
+    "example": "Wear a ring that increases your STR.",
+    "aliases": []
+  },
+  "dex": {
+    "word": "DEX",
+    "pos": "abbreviation",
+    "meaning": "Dexterity, which means how quickly and skilfully your character moves.",
+    "example": "A high DEX helps you move quickly in a fight.",
+    "aliases": []
+  },
+  "con": {
+    "word": "CON",
+    "pos": "abbreviation",
+    "meaning": "Constitution, which means how healthy and tough your character is.",
+    "example": "The giant has more CON than the tiny leprechaun.",
+    "aliases": []
+  },
+  "int": {
+    "word": "INT",
+    "pos": "abbreviation",
+    "meaning": "Intelligence, which is especially useful for characters who use magic.",
+    "example": "The mage looks for equipment that raises INT.",
+    "aliases": []
+  },
+  "wis": {
+    "word": "WIS",
+    "pos": "abbreviation",
+    "meaning": "Wisdom, a mental ability that is useful for magic users.",
+    "example": "The healer wears boots that increase WIS.",
+    "aliases": []
+  },
+  "cha": {
+    "word": "CHA",
+    "pos": "abbreviation",
+    "meaning": "Charisma, which means how charming and persuasive your character is.",
+    "example": "The merchant smiles, so your CHA must finally be doing something.",
+    "aliases": []
+  },
+  "ac": {
+    "word": "AC",
+    "pos": "abbreviation",
+    "meaning": "Armour class, a number that describes how well your armour protects you.",
+    "example": "The new shield improves your AC.",
+    "aliases": [
+      "armor class",
+      "armour class"
+    ]
+  },
+  "mob": {
+    "word": "mob",
+    "pos": "noun",
+    "meaning": "A monster or other creature controlled by the game.",
+    "example": "A small mob is blocking the path.",
+    "aliases": [
+      "mobs"
+    ]
+  },
+  "npc": {
+    "word": "NPC",
+    "pos": "abbreviation",
+    "meaning": "A character controlled by the game, such as a shopkeeper or a guide.",
+    "example": "You can talk to the NPC beside the door.",
+    "aliases": [
+      "npcs"
+    ]
+  },
+  "eq": {
+    "word": "eq",
+    "pos": "abbreviation",
+    "meaning": "Equipment, such as weapons, armour, and rings.",
+    "example": "Check your eq before you leave the city.",
+    "aliases": [
+      "gear"
+    ]
+  },
+  "loot": {
+    "word": "loot",
+    "pos": "noun",
+    "meaning": "Gold or items left behind by a defeated monster.",
+    "example": "Pick up the loot before someone else does.",
+    "aliases": []
+  },
+  "corpse": {
+    "word": "corpse",
+    "pos": "noun",
+    "meaning": "The body of a dead character or monster. You can often take items from it.",
+    "example": "The corpse still holds a surprisingly good sword.",
+    "aliases": [
+      "corpses"
+    ]
+  },
+  "proc": {
+    "word": "proc",
+    "pos": "noun",
+    "meaning": "An extra effect that sometimes happens automatically, such as a magic weapon dealing extra damage.",
+    "example": "Your sword triggers a fire proc during the fight.",
+    "aliases": [
+      "procs"
+    ]
+  },
+  "blood bar": {
+    "word": "Blood Bar",
+    "pos": "noun",
+    "meaning": "A meter that fills as you defeat monsters. When it is full, you can release its power.",
+    "example": "Three more kills will fill your Blood Bar.",
+    "aliases": [
+      "bloodbar"
+    ]
+  },
+  "blood burn": {
+    "word": "blood burn",
+    "pos": "noun",
+    "meaning": "A powerful attack made by emptying a full Blood Bar during a fight.",
+    "example": "Use blood burn when the boss is still standing.",
+    "aliases": [
+      "bloodburn"
+    ]
+  },
+  "stun": {
+    "word": "stun",
+    "pos": "verb",
+    "meaning": "To stop a character or monster from acting for a short time.",
+    "example": "Your critical hit may stun the goblin.",
+    "aliases": [
+      "stunned",
+      "stunning"
+    ]
+  },
+  "paralyze": {
+    "word": "paralyze",
+    "pos": "verb",
+    "meaning": "To stop someone from moving or acting for a few rounds of combat.",
+    "example": "The spell can paralyze the wolf for two rounds.",
+    "aliases": [
+      "paralyse",
+      "paralyzed",
+      "paralysed"
+    ]
+  },
+  "room lock": {
+    "word": "room lock",
+    "pos": "noun",
+    "meaning": "A condition in which a monster stops you from simply walking out of a fight.",
+    "example": "The equipment monster puts a room lock on the whole party.",
+    "aliases": [
+      "roomlock",
+      "room-lock"
+    ]
+  },
+  "cooldown": {
+    "word": "cooldown",
+    "pos": "noun",
+    "meaning": "The time you must wait before you can use an ability or item again.",
+    "example": "Wait for the potion cooldown to end before drinking another.",
+    "aliases": [
+      "cooldowns"
+    ]
+  },
+  "respawn": {
+    "word": "respawn",
+    "pos": "verb",
+    "meaning": "To appear again after dying or being defeated.",
+    "example": "The rats respawn a few minutes after you defeat them.",
+    "aliases": [
+      "respawns",
+      "respawned"
+    ]
+  },
+  "regen": {
+    "word": "regen",
+    "pos": "noun",
+    "meaning": "The gradual return of health or spell points over time.",
+    "example": "Sitting by the campfire improves your regen.",
+    "aliases": [
+      "regeneration"
+    ]
+  },
+  "tank": {
+    "word": "tank",
+    "pos": "noun",
+    "meaning": "The player in the first position of a party, who takes the physical attacks of monsters.",
+    "example": "Put the Ironbound first, because that player is our tank.",
+    "aliases": []
+  },
+  "aoe": {
+    "word": "AoE",
+    "pos": "abbreviation",
+    "meaning": "Area of effect. An attack that hits several enemies or every member of a group at once.",
+    "example": "The dragon uses an AoE attack, and everyone feels it.",
+    "aliases": [
+      "area of effect"
+    ]
+  },
+  "party": {
+    "word": "party",
+    "pos": "noun",
+    "meaning": "A group of players who travel and fight together.",
+    "example": "Join a party before entering the swamp.",
+    "aliases": []
+  },
+  "raid": {
+    "word": "raid",
+    "pos": "noun",
+    "meaning": "A large group fight against a very strong monster.",
+    "example": "The raid needs fifteen players and a lot of patience.",
+    "aliases": [
+      "raids"
+    ]
+  },
+  "boss": {
+    "word": "boss",
+    "pos": "noun",
+    "meaning": "An especially strong monster, often protecting good items or an important place.",
+    "example": "The boss waits at the end of the cave.",
+    "aliases": [
+      "bosses"
+    ]
+  },
+  "quest": {
+    "word": "quest",
+    "pos": "noun",
+    "meaning": "A task given to you in the game, usually with a reward.",
+    "example": "Gnosis gives new players a simple quest.",
+    "aliases": [
+      "quests"
+    ]
+  },
+  "recall": {
+    "word": "recall",
+    "pos": "verb",
+    "meaning": "To return to a safe city by using magic or a scroll.",
+    "example": "Use recall when your health is low.",
+    "aliases": []
+  },
+  "wield": {
+    "word": "wield",
+    "pos": "verb",
+    "meaning": "To hold and use a weapon.",
+    "example": "Wield the sword you found on the floor.",
+    "aliases": []
+  },
+  "reboot": {
+    "word": "reboot",
+    "pos": "noun",
+    "meaning": "A restart of the game world. Monsters get new abilities after each reboot.",
+    "example": "Scout the monster again after the next reboot.",
+    "aliases": [
+      "reboots"
+    ]
+  },
+  "mutator": {
+    "word": "mutator",
+    "pos": "noun",
+    "meaning": "A hidden change to the rules of the world that starts after a reboot.",
+    "example": "Players are still trying to discover this week's mutator.",
+    "aliases": [
+      "mutators"
+    ]
+  },
+  "silver moon": {
+    "word": "Silver Moon",
+    "pos": "proper noun",
+    "meaning": "The fastest of the three moons, linked to time, magic, and protection.",
+    "example": "The Silver Moon rises quickly over the city.",
+    "aliases": []
+  },
+  "crimson moon": {
+    "word": "Crimson Moon",
+    "pos": "proper noun",
+    "meaning": "The middle moon, linked to attack, blood, and gravity. Crimson means deep red.",
+    "example": "Warriors cheer when the Crimson Moon is full.",
+    "aliases": []
+  },
+  "umbral moon": {
+    "word": "Umbral Moon",
+    "pos": "proper noun",
+    "meaning": "The slowest of the three moons, linked to darkness and silence.",
+    "example": "Nothing makes a sound under the Umbral Moon.",
+    "aliases": []
+  },
+  "golden rain": {
+    "word": "Golden Rain",
+    "pos": "noun",
+    "meaning": "An event in which piles of gold fall across the main city. The city council has stopped asking why.",
+    "example": "Everyone runs outside during the Golden Rain.",
+    "aliases": []
+  },
+  "reincarnation": {
+    "word": "reincarnation",
+    "pos": "noun",
+    "meaning": "Starting again with your race and guilds reset. Choose carefully, because the portal is not a revolving door.",
+    "example": "After reaching a high level, she chooses reincarnation.",
+    "aliases": []
+  },
+  "newbie": {
+    "word": "newbie",
+    "pos": "noun",
+    "meaning": "A player who is new to the game. Everyone starts as one.",
+    "example": "The newbie asks another player how to find the shops.",
+    "aliases": [
+      "newbies",
+      "noob"
+    ]
+  },
+  "mud": {
+    "word": "MUD",
+    "pos": "abbreviation",
+    "meaning": "A multi user dungeon, which is an online game played by reading and typing text.",
+    "example": "A MUD lets you imagine the dragon instead of looking at one.",
+    "aliases": [
+      "muds"
+    ]
+  },
+  "lfg": {
+    "word": "LFG",
+    "pos": "abbreviation",
+    "meaning": "Looking for group. Players write this when they want to join other players.",
+    "example": "She writes LFG in the chat channel to find a party.",
+    "aliases": []
+  }
+}

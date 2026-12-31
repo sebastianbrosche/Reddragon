@@ -198,6 +198,11 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         for cmd in literacy_commands():
             self.add(cmd)
 
+        # Offline dictionary and personal vocabulary.
+        from commands.glossary import glossary_commands
+        for cmd in glossary_commands():
+            self.add(cmd)
+
 
 class AccountCmdSet(default_cmds.AccountCmdSet):
     key = "DefaultAccount"

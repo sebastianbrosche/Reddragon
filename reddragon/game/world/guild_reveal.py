@@ -23,23 +23,11 @@ No em dashes or en dashes.
 
 TEASER = "Others exist. They are not taking walk-ins."
 
-BASE_GUILDS = [
-    "Ironbound",
-    "Ashen Fist",
-    "Arcane Evoker",
-    "Dawnweaver",
-    "Nightblade",
-    "Shapeshifter",
-]
+from world.guild_lineup import (  # noqa: E402
+    BASE_GUILDS, BASE_STYLE, BRANCH_ROOTS as _LINEUP_BRANCH_ROOTS,
+    LOCKED_GUILDS, RANGER_CLOSED, SUPPORT_BASE_NAME, display,
+)
 
-BASE_STYLE = {
-    "Ironbound": "fighter, steel and shield",
-    "Ashen Fist": "unarmed martial artist",
-    "Arcane Evoker": "arcane caster",
-    "Dawnweaver": "healer and holy light",
-    "Nightblade": "rogue, stealth and blades",
-    "Shapeshifter": "nature and beast forms",
-}
 
 # Main guild (world.guilds display name) -> tree key in guild_trees_200.
 MAIN_TREE = {
@@ -65,18 +53,7 @@ TREE_MAIN = {v: k for k, v in MAIN_TREE.items()}
 # Branch roots: which base guild a non-base main guild hangs from, and the
 # parent guild level (in that branch) plus character level needed to see it.
 # (parent display name, parent guild level, character level)
-BRANCH_ROOTS = {
-    "Sylvan Warden": ("Ironbound", 5, 1),
-    "Paladin": ("Ironbound", 10, 1),
-    "Stormbinder": ("Arcane Evoker", 5, 1),
-    "Aegisweaver": ("Arcane Evoker", 10, 1),
-    "Cosmologist": ("Arcane Evoker", 15, 1),
-    "Grovekeeper": ("Shapeshifter", 5, 1),
-    "Inquisitor of Dusk": ("Dawnweaver", 5, 1),
-    "Ossuary": ("Dawnweaver", 10, 1),
-    "Coven of Mind": ("Dawnweaver", 15, 1),
-    "Gilded Troupe": ("Nightblade", 5, 1),
-}
+BRANCH_ROOTS = dict(_LINEUP_BRANCH_ROOTS)
 
 # Freestanding side guilds: revealed once you belong to any guild and reach
 # the character level.
@@ -105,7 +82,7 @@ SECRET_GUILDS = {
     },
     "Order of the Trap Assassin": {
         "name": "Order of the Trap Assassin",
-        "base": "Nightblade",
+        "base": "Ashen Fist",
         "hint": "Investigate a room where the floor is the weapon.",
     },
     "secret_polytheist": {
@@ -115,7 +92,7 @@ SECRET_GUILDS = {
     },
     "bloodmancer": {
         "name": "Bloodmancer",
-        "base": "Dawnweaver",
+        "base": "Heathen",
         "hint": "Investigate the Crimson Altar.",
     },
 }
@@ -360,6 +337,8 @@ def visible_main_guilds(char):
     for g in G.GUILD_ORDER:
         if g == "Adventurer":
             continue
+        if g in LOCKED_GUILDS and g not in members:
+            continue
         if g in BASE_GUILDS or g in members:
             visible.append(g)
             continue
@@ -385,6 +364,9 @@ def can_see_guild(char, name):
         return True
     low = str(name or "").strip().lower().replace(" ", "_")
     members = member_guilds(char)
+    from world import guild_lineup as _GL
+    if _GL.is_locked(name):
+        return "Sylvan Warden" in members or is_staff(char)
     if low == "sorcerer":
         return "sorcerer" in discoveries(char) or "sorcerer" in members
     key = tree_key_for(name)
@@ -406,7 +388,10 @@ def can_see_guild(char, name):
 def _can_see_wild(char, slug, members):
     """Wildchild-only guilds (Blacksmith, Alchemist, Poisoncraft, High Lich...)."""
     if slug in members or slug in discoveries(char):
-        return False if slug not in members and slug not in discoveries(char) else True
+        return True
+    for _sk, _spec in SECRET_GUILDS.items():
+        if _sk in discoveries(char) and str(_spec["name"]).lower().replace(" ", "_") == slug:
+            return True
     w = _wildchild_root(slug)
     if not w:
         return False
@@ -496,10 +481,16 @@ def join_refusal(char, name):
     """None if the character may try to join this guild, else a refusal line."""
     if char is None:
         return None
+    from world import guild_lineup as GL
     main = canonical_main(name)
     members = member_guilds(char)
     if main in members:
         return None
+    if GL.is_locked(name) or main in GL.LOCKED_GUILDS:
+        return GL.RANGER_CLOSED
+    race_no = GL.race_bar(char, main or name)
+    if race_no:
+        return race_no
     if main in BASE_GUILDS:
         return None
     if can_see_guild(char, name):
@@ -507,8 +498,8 @@ def join_refusal(char, name):
     if main in SECRET_GUILDS or tree_key_for(name) in SECRET_GUILDS:
         return "No guild by that name takes walk-ins here."
     if not has_any_guild(char):
-        return ("That door is not open to newcomers. Start with one of the six: "
-                + ", ".join(BASE_GUILDS) + ". " + TEASER)
+        return ("That door is not open to newcomers. Start with one of the seven: "
+                + ", ".join(display(g) for g in BASE_GUILDS) + ". " + TEASER)
     return "That guild has not opened its door to you yet. Keep rising in your guild."
 
 
@@ -597,10 +588,18 @@ def roster_text(char):
     """The guilds list as this character may see it."""
     from world import guilds as G
     visible = visible_main_guilds(char)
-    lines = ["The Six Base Guilds of HOLM", ""]
+    lines = ["The Seven Base Guilds of HOLM", ""]
     for g in BASE_GUILDS:
         spec = G.GUILDS.get(g) or {}
-        lines.append("  %-14s %s" % (g, BASE_STYLE.get(g, "")))
+        lines.append("  %-14s %s" % (display(g), BASE_STYLE.get(g, "")))
+    try:
+        from world import guild_lineup as GL
+        race = GL.race_name(char)
+        if race and race.lower() not in ("unchosen", "ghost", "none"):
+            lines.append("")
+            lines.append(GL.allowed_line(race))
+    except Exception:
+        pass
     extra = [g for g in visible if g not in BASE_GUILDS]
     members = member_guilds(char)
     kept = [g for g in extra if g in members]
@@ -623,7 +622,7 @@ def roster_text(char):
         for k in secrets:
             lines.append("  %s" % SECRET_GUILDS[k]["name"])
     lines.append("")
-    lines.append("Many guilds branch off these six")
+    lines.append("Many guilds branch off these seven")
     lines.append("as you rise. " + TEASER)
     lines.append("")
     lines.append("Inspect one with: guild <name>")
@@ -641,7 +640,8 @@ def portal_visible_exit(char, exit_obj):
 
 # Race sheets name "guild fits". Map every poster guild to the base guild it
 # branches from, so character creation never names a guild a newcomer cannot see.
-POSTER_TO_BASE = {
+from world.guild_lineup import POSTER_TO_BASE  # noqa: E402
+_OLD_POSTER_TO_BASE = {
     "Ironbound": "Ironbound",
     "Ashen Fist": "Ashen Fist",
     "Grovekeeper": "Shapeshifter",
@@ -681,5 +681,5 @@ def door_refusal(char, guild):
     if main in SECRET_GUILDS or guild in SECRET_GUILDS:
         return "That doorway is dark. Nothing answers."
     if not has_any_guild(char):
-        return "That doorway is dark for now. Start with one of the six base guilds."
+        return "That doorway is dark for now. Start with one of the seven base guilds."
     return "That doorway is dark for now. It may open as you rise in your guild."

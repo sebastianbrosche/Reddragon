@@ -29,6 +29,15 @@ import textwrap
 
 RULE = "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
 MAX_GUILD_LEVEL = 20
+
+
+def max_level_for(guild):
+    """Wayfarer runs to 100 guild levels; every other guild caps at 20."""
+    try:
+        from world.guild_lineup import max_guild_level
+        return max_guild_level(guild)
+    except Exception:
+        return MAX_GUILD_LEVEL
 MAX_MAIN_GUILD_TREES = 2
 GUILD_LEVEL_GATE = 1
 
@@ -69,6 +78,8 @@ PORTAL_EXITS = [
     ("traveler", "Travelers' Guild"),
     ("navigators", "Navigators' Guild"),
     ("trap_assassin", "Order of the Trap Assassin"),
+    ("heathen", "Heathen"),
+    ("wayfarer", "Wayfarer"),
 ]
 
 # Guild Level at which each tree tier first opens.
@@ -150,7 +161,7 @@ GUILD_LEVEL_OVERRIDES = {
         "fan of knives": 15,
     },
     "Ashen Fist": {
-        "attack": 1, "unarmed strike": 2, "focus breath": 4, "tiger claw": 5,
+        "attack": 1, "dodge": 2, "unarmed strike": 3, "focus breath": 4, "tiger claw": 5,
         "whirlwind": 6, "iron palm": 7, "inner calm": 8, "wyrm palm": 10,
         "shockwave palm": 15,
     },
@@ -275,7 +286,7 @@ def main_guilds_of(char):
 
 def has_maxed_tree(char, guild):
     """True when char has mastered the capstone (MAX_GUILD_LEVEL) of `guild`."""
-    return guild_level_of(char, guild) >= MAX_GUILD_LEVEL
+    return guild_level_of(char, guild) >= max_level_for(guild)
 
 
 def member_of(char, guild):
@@ -879,13 +890,17 @@ def advance_guild(char, guild, master=None):
     if not member_of(char, guild):
         return ("You are not a member of %s.\nJoin the guild first." % guild)
     gl = guild_level_of(char, guild)
-    if gl >= MAX_GUILD_LEVEL:
+    if gl >= max_level_for(guild):
         return "You are already Guild Level %d in %s." % (gl, guild)
     next_gl = gl + 1
     char_level = int(char.db.level or 1)
     if char_level < next_gl:
         return ("Reach Character Level %d before\nadvancing to Guild Level %d." % (next_gl, next_gl))
     need = guild_xp_to_next(gl)
+    if guild == "Wayfarer":
+        # Wayfarer levels past 20 stay cheap: the level 20 price, scaled down.
+        from world.guild_lineup import WAYFARER_XP_MULT
+        need = max(1, int(round(guild_xp_to_next(min(gl, 19)) * WAYFARER_XP_MULT)))
     xp = int(char.db.xp or 0)
     if xp < need:
         return ("You still need %d more experience\nto advance to Guild Level %d." % (need - xp, next_gl))
@@ -1326,7 +1341,7 @@ def ensure_portal_room():
     portal.aliases.add("portal room")
     portal.tags.add(PORTAL_TAG, category=HALL_TAG_CATEGORY)
     portal.db.desc = (
-        "A round chamber of pale stone lies beneath a domed ceiling painted with the six "
+        "A round chamber of pale stone lies beneath a domed ceiling painted with the seven "
         "base guilds. Arched doorways ring the walls, each carved with the name of a guild "
         "and shimmering faintly with the colour of its banner. Some doorways are dark; "
         "others exist, and they are not taking walk-ins. Step through an open doorway "
@@ -1335,7 +1350,7 @@ def ensure_portal_room():
         "Northeast returns to the Adventurer Guild Entrance."
     )
     portal.db.short_desc = (
-        "A round chamber of pale stone under a dome painted with the six base guilds. "
+        "A round chamber of pale stone under a dome painted with the seven base guilds. "
         "Others exist. They are not taking walk-ins."
     )
     ge = PG.guild_entrance()

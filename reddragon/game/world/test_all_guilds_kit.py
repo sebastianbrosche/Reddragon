@@ -47,7 +47,7 @@ class TestAllGuildsKit(base._Base):
         return m
 
     def test_all_16_main_guilds_cover_levels_1_to_20_and_clean_prose(self):
-        self.assertEqual(len(G.PLAYABLE_GUILDS), 16)
+        self.assertEqual(len(G.PLAYABLE_GUILDS), 18)
         for guild in G.PLAYABLE_GUILDS:
             abs_list = GM.guild_abilities(guild)
             levels = {lvl for _, lvl in abs_list}
@@ -161,7 +161,23 @@ class TestAllGuildsKit(base._Base):
             self.char.ndb.aoe_cd = {}
 
             # 1. Join guild
+            # Branch guilds open only after rising in their base, so stand in the base first.
+            from world import guild_reveal as _GR
+            _root = _GR.BRANCH_ROOTS.get(guild)
+            if _root and not is_fs:
+                self.char.db.char_class = _root[0]
+                self.char.db.main_guilds = [_root[0]]
+                self.char.db.main_guild_levels = {_root[0]: GM.max_level_for(_root[0])}
+                self.char.db.guild_level = 20
+            if guild == "Order of the Trap Assassin":
+                # Secret guild: reachable once discovered on the rogue side.
+                self.char.db.guild_discoveries = ["Order of the Trap Assassin"]
             msg = GM.join_guild(self.char, guild)
+            if guild == "Sylvan Warden":
+                # Ranger is closed for now (Sebastian, 31 Dec 2026). Content stays.
+                self.assertFalse(GM.member_of(self.char, guild))
+                self.assertIn("rangers are not taking anyone", msg)
+                continue
             self.assertTrue(GM.member_of(self.char, guild), f"join_guild failed for {guild}: {msg}")
 
             # 2. Advance guild levels up to max (20 for main, 10 for Travelers, 20 for others)

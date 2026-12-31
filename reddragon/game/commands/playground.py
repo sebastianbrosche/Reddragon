@@ -278,7 +278,7 @@ class CmdAdvance(Command):
             caller.msg(
                 "|yYou have reached Level %d!|n You may now walk |wsouthwest|n from the "
                 "Adventurers' Guild Entrance into the Hall of Guild Masters, inspect all "
-                "six base guilds with |wguilds|n, and swear your oath with |wjoin <guild>|n."
+                "seven base guilds with |wguilds|n, and swear your oath with |wjoin <guild>|n."
                 % PG.GUILD_LEVEL_GATE
             )
         elif int(caller.db.xp) >= combat.xp_to_next(new_level):
@@ -319,7 +319,7 @@ class CmdAdvance(Command):
             gl = int(caller.db.guild_level or 1)
             if has_stored:
                 gl = max(gl, int(stored.get(cur_guild, 1) or 1))
-        if gl >= GM.MAX_GUILD_LEVEL:
+        if gl >= GM.max_level_for(cur_guild):
             caller.msg("Already at max Guild Level (%d)." % gl)
             return
         next_gl = gl + 1
@@ -330,6 +330,9 @@ class CmdAdvance(Command):
             )
             return
         need = PG.guild_xp_to_next(gl)
+        if cur_guild == "Wayfarer":
+            from world.guild_lineup import WAYFARER_XP_MULT
+            need = max(1, int(round(PG.guild_xp_to_next(min(gl, 19)) * WAYFARER_XP_MULT)))
         xp = int(caller.db.xp or 0)
         if xp < need:
             caller.msg(

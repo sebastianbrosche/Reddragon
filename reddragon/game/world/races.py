@@ -631,6 +631,11 @@ def format_qualitative_race_sheet(char, race):
     else:
         fits = "any path"
     lines.extend(wrap_plain("Guild fits: %s" % fits, width=w))
+    try:
+        from world import guild_lineup as _GL
+        lines.extend(wrap_plain(_GL.allowed_line(race["name"]), width=w))
+    except Exception:
+        pass
     if race["quest_only"]:
         unlocked = can_pick(char, race)
         status = "Unlocked." if unlocked else "Locked."

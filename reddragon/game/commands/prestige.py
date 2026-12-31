@@ -744,6 +744,14 @@ class CmdUse(Command):
         if key is None:
             caller.msg("Use which skill? Usage: use <skill> [monster]. Type skills to see yours.")
             return
+        try:
+            from world import guild_lineup as _GL
+            _wr = _GL.weapon_refusal(caller, key)
+            if _wr:
+                caller.msg(_wr)
+                return
+        except Exception:
+            pass
         spec = P.SKILLS[key]
         if spec["kind"] == "spell":
             spells.cast(caller, self.args)
@@ -907,6 +915,11 @@ class CmdBackstab(Command):
         from world import combat
 
         caller = self.caller
+        from world import guild_lineup as _GL
+        _wr = _GL.weapon_refusal(caller, "backstab")
+        if _wr:
+            caller.msg(_wr)
+            return
         if not P.knows(caller, "backstab"):
             caller.msg("You have not learned to backstab. It is a skill of the Nightblade.")
             return

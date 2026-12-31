@@ -514,7 +514,7 @@ GUILD_LEVEL_PLANS = {
         "hamstring": 16, "biofeedback": 17, "iron bulwark": 18, "champion trance": 19, "deathblow": 20,
     },
     "Ashen Fist": {
-        "attack": 1, "unarmed strike": 2, "flying kick": 3, "focus breath": 4, "tiger claw": 5,
+        "attack": 1, "dodge": 2, "unarmed strike": 3, "flying kick": 3, "focus breath": 4, "tiger claw": 5,
         "whirlwind": 6, "iron palm": 7, "inner calm": 8, "bouncing toad": 9, "wyrm palm": 10,
         "dragon tail sweep": 11, "chi of yin": 12, "focus chi": 13, "fists of elements": 14, "shockwave palm": 15,
         "crane strike": 16, "stone body": 17, "hundred palms": 18, "dragon possession": 19, "fists of legend": 20,
@@ -614,6 +614,20 @@ GUILD_LEVEL_PLANS = {
         "flurry": 6, "venom coat": 7, "honed eye": 8, "fluttering wall": 9, "throat strike": 10,
         "hamstring cut": 11, "limber up": 12, "awaken shadow": 13, "artery slash": 14, "fan of knives": 15,
         "shaded ally": 16, "eviscerate": 17, "smoke screen": 18, "blade vortex": 19, "shadow execution": 20,
+    },
+    "Heathen": {
+        "spellcraft": 1, "spark": 1, "siphon life": 2, "magic dart": 3, "corpse burst": 4,
+        "harm body": 5, "mind rend": 6, "mind sponge": 7, "bone ward": 8, "energy field": 9,
+        "grave rites": 10, "magic blast": 11, "quick chant": 12, "mana drain": 13, "mind blast": 14,
+        "bone storm": 15, "corpse explosion": 16, "mind surge": 17, "soul harvest": 18, "death rites": 19,
+        "plague of the crypt": 20,
+    },
+    "Wayfarer": {
+        "attack": 1, "dodge": 2, "vaulting strike": 3, "troupe stance": 4, "warsong": 5,
+        "eye of the beholder": 6, "hymn of clarity": 7, "glory ballad": 8, "allegory of athol": 9,
+        "limber grace": 10, "riposte flourish": 11, "epic of aurvex": 12, "tumbling slash": 13,
+        "glory of kreativ": 14, "dazzling crescendo": 15, "epic of endowment": 16, "blade pirouette": 17,
+        "encore ballad": 18, "curtain call": 19, "grand finale": 20,
     },
     # Freestanding guilds
     "Travelers' Guild": {

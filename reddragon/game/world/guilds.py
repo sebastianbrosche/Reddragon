@@ -102,7 +102,7 @@ GUILDS = GuildRegistry({
     # ------------------------------------------------- Order of Steel
     "Ironbound": {
         "order": "Order of Steel",
-        "aliases": ["ironbound", "warrior", "war", "fighter"],
+        "aliases": ["ironbound", "warrior", "war", "fighter", "way of steel", "wayofsteel", "steel"],
         "role": "Armored frontline fighters of steel, shield, and battle stances.",
         "desc": "Masters of steel and shield who anchor the line with heavy blows, iron stances, and war cries.",
         "skills": ["attack", "parry", "cleave", "iron stance", "sunder blow", "war cry", "shield wall", "blade dance", "steel tempest"],
@@ -348,6 +348,30 @@ GUILDS = GuildRegistry({
             {"tier": 4, "name": "Triple Conjunction Master (all three moons, 30 levels)", "prereq": "10 levels in each of the three moon paths", "grants": ["starfall", "umbral eclipse"]},
         ],
     },
+    "Heathen": {
+        "order": "Order of Blood",
+        "aliases": ["heathen", "heathens", "godless", "unbeliever"],
+        "role": "The non-godly path, where no god is thanked and none is blamed.",
+        "desc": "Students of the powers the temples refuse to name. Heathens begin with small grave magic and later walk toward the Necromancer, the Witch, and the Unraveler.",
+        "skills": ["spellcraft", "spark", "siphon life", "magic dart", "corpse burst", "bone ward"],
+        "tree": [
+            {"tier": 1, "name": "Heathen", "prereq": "None", "grants": ["spellcraft", "spark", "siphon life"]},
+            {"tier": 2, "name": "Grave Student", "prereq": "Heathen Guild Level 5", "grants": ["corpse burst"]},
+            {"tier": 2, "name": "Bone Student", "prereq": "Heathen Guild Level 8", "grants": ["bone ward"]},
+        ],
+    },
+    "Wayfarer": {
+        "order": "Order of the Road",
+        "aliases": ["wayfarer", "wayfarers", "support"],
+        "role": "Support for everyone else: songs, drinks, runes, and enchantments.",
+        "desc": "Travelling helpers who keep a party standing. Wayfarers start with the acrobat's footing and songs, then choose the Bard path or the Cosmologist and Enchanter path.",
+        "skills": ["attack", "dodge", "vaulting strike", "troupe stance", "warsong", "hymn of clarity", "glory ballad", "limber grace", "dazzling crescendo"],
+        "tree": [
+            {"tier": 1, "name": "Wayfarer", "prereq": "None", "grants": ["attack", "dodge", "troupe stance"]},
+            {"tier": 2, "name": "Bard path", "prereq": "Wayfarer Guild Level 5", "grants": ["warsong", "hymn of clarity"]},
+            {"tier": 2, "name": "Cosmologist path", "prereq": "Wayfarer Guild Level 10", "grants": ["glory ballad"]},
+        ],
+    },
 })
 
 GUILD_ORDER = [
@@ -358,6 +382,7 @@ GUILD_ORDER = [
     "Aegisweaver", "Paladin", "Dawnweaver",
     "Ossuary", "Inquisitor of Dusk", "Coven of Mind",
     "Gilded Troupe", "Nightblade",
+    "Heathen", "Wayfarer",
 ]
 PLAYABLE_GUILDS = [g for g in GUILD_ORDER if g != "Adventurer"]
 

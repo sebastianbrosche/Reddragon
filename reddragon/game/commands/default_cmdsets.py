@@ -109,6 +109,9 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         self.add(CmdSkills())
         for cmd in prestige_commands():
             self.add(cmd)
+        from commands.lineup_commands import lineup_commands
+        for cmd in lineup_commands():
+            self.add(cmd)
         for cmd in playground_commands():
             self.add(cmd)
         for cmd in race_commands():

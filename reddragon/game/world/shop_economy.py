@@ -79,6 +79,9 @@ def _wand(key, price, charges, effect, desc, aliases=None):
 
 CATALOG = {
     # Weapons (classic Islands of Myth prices divided by ten).
+    "brass knuckles": _w("Brass knuckles", 22, "blunt", "12 cm", 0.5, "A plain pair of brass knuckles. Unarmed training works just as well with these on.", aliases=["knuckles"]),
+    "leaf blade": _w("Leaf blade", 24, "slash", "55 cm", 0.7, "A living blade grown in the shape of a leaf. Grovekeepers favour it.", aliases=["leafblade", "leaf"], material="living leaf"),
+    "wooden staff": _w("Wooden staff", 16, "blunt", "150 cm", 1.4, "A straight wooden staff, plain and sturdy.", aliases=["staff", "wood staff"], material="oak wood", two_handed=True),
     "wooden dagger": _w("Wooden dagger", 19, "pierce", "25 cm", 0.4, "A short dagger whittled from hard oak and hardened in a fire.", material="oak"),
     "iron knife": _w("Iron knife", 25, "pierce", "22 cm", 0.3, "A plain iron knife with a bone handle."),
     "iron dagger": _w("Iron dagger", 35, "pierce", "30 cm", 0.5, "A straight iron dagger with a leather wrapped grip."),
@@ -125,7 +128,8 @@ DEFAULT_STOCK_QTY = 10
 
 SHOP_STOCK = {
     "sys_weaponsmith": [
-        "wooden dagger", "iron knife", "iron dagger", "bronze long dagger", "bone shortsword",
+        "wooden dagger", "iron knife", "iron dagger", "brass knuckles",
+        "leaf blade", "wooden staff", "bronze long dagger", "bone shortsword",
         "bone longsword", "wooden club", "iron shortsword", "iron longsword", "iron bastard sword",
         "bronze two-handed sword", "iron warhammer", "small wooden shield", "large wooden shield",
         "red dragon shield", "coral blade", "glowing runesword",

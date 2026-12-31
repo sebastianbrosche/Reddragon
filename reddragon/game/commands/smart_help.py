@@ -64,9 +64,9 @@ HOLM_FAQ = [
         "answer": (
             "1. Reach Level 3 by fighting north on Cloud Road and typing |wadvance|n in the Level Room (|we|n from Adventurer Guild Entrance).\n"
             "2. From the Adventurer Guild Entrance, walk |wsw|n into the Portal Room.\n"
-            "3. Step through one of the six base guild doorways: |wwarrior|n, |wmartial_artist|n, |wevoker|n, |wweaver|n, |wlurker|n, |wshifter|n.\n"
+            "3. Step through one of the seven base guild doorways: |wwarrior|n, |wevoker|n, |wmartial_artist|n, |wheathen|n, |wweaver|n, |wshifter|n, |wwayfarer|n.\n"
             "4. Inside that Guild Hall, type |wjoin|n (or |wjoin guild|n) to swear your oath, or |wtalk <guildmaster>|n for the full menu.\n"
-            "Type |wguilds|n anytime to list the guilds open to you. Many more branch off the six as you rise. Others exist. They are not taking walk-ins."
+            "Type |wguilds|n anytime to list the guilds open to you. Many more branch off the seven as you rise. Others exist. They are not taking walk-ins."
         ),
     },
     {

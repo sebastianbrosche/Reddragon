@@ -594,6 +594,14 @@ def cost_between(a, b, ability=None, char=None):
         else:
             total += max(1, int(round(block * (span / 5.0))))
         cur = bracket_end
+    if char is not None and total > 0:
+        try:
+            from world.guild_lineup import xp_mult
+            m = xp_mult(char)
+            if m != 1.0:
+                total = max(1, int(round(total * m)))
+        except Exception:
+            pass
     return total
 
 

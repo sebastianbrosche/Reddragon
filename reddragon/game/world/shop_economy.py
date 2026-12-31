@@ -129,7 +129,7 @@ DEFAULT_STOCK_QTY = 10
 SHOP_STOCK = {
     "sys_weaponsmith": [
         "wooden dagger", "iron knife", "iron dagger", "brass knuckles",
-        "leaf blade", "wooden staff", "bronze long dagger", "bone shortsword",
+        "bronze long dagger", "bone shortsword",
         "bone longsword", "wooden club", "iron shortsword", "iron longsword", "iron bastard sword",
         "bronze two-handed sword", "iron warhammer", "small wooden shield", "large wooden shield",
         "red dragon shield", "coral blade", "glowing runesword",

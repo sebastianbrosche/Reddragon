@@ -40,20 +40,20 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
-    # Gear wear and smith repair hooks (world.gear_wear).
-    try:
-        from world.gear_wear import install_hooks as install_gear_wear
-
-        install_gear_wear()
-    except Exception:
-        from evennia.utils import logger
-
-        logger.log_trace()
     # Mastery Trainer Vael for overcap mastery (world.overcap_play).
     try:
         from world.overcap_play import ensure_trainer
 
         ensure_trainer()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    # Gear wear and smith repair hooks (world.gear_wear).
+    try:
+        from world.gear_wear import install_hooks as install_gear_wear
+
+        install_gear_wear()
     except Exception:
         from evennia.utils import logger
 
@@ -70,6 +70,15 @@ def at_server_start():
         from world.guild_rename import safe_migrate_all
 
         safe_migrate_all()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    try:
+        # Druid / Thornblade display rename and Portal Room doors.
+        from world.druid_rename import safe_migrate_all as migrate_druid_names
+
+        migrate_druid_names()
     except Exception:
         from evennia.utils import logger
 

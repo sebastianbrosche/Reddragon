@@ -66,6 +66,12 @@ class Character(DefaultCharacter):
 
     def msg(self, text=None, from_obj=None, session=None, options=None, **kwargs):
         try:
+            from world.guild_display import rename_outgoing
+
+            text = rename_outgoing(text)
+        except Exception:
+            pass
+        try:
             from commands.preferences import color_enabled, strip_ansi_markup
             from world.formatting import apply_mud_green
 
@@ -270,6 +276,12 @@ class Character(DefaultCharacter):
             from world import player_stats
 
             player_stats.record_login(self)
+        except Exception:
+            pass
+        try:
+            from world import pet_bounty
+
+            pet_bounty.schedule_login_follow(self)
         except Exception:
             pass
         try:

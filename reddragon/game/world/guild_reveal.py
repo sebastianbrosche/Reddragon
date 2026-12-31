@@ -597,7 +597,7 @@ def roster_text(char):
         race = GL.race_name(char)
         if race and race.lower() not in ("unchosen", "ghost", "none"):
             lines.append("")
-            lines.append(GL.allowed_line(race))
+            lines.extend(GL.race_lines(race))
     except Exception:
         pass
     extra = [g for g in visible if g not in BASE_GUILDS]

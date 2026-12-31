@@ -22,6 +22,11 @@ SUPPORT_BASE_NAME = "Wayfarer"
 DISPLAY_NAMES = {
     "Ironbound": "Way of Steel",
     "Arcane Evoker": "Mage",
+    # 31 Dec 2026 12:14: the nature base is shown as Druid. The beast-forms
+    # branch under it keeps the name Shapeshifter.
+    "Shapeshifter": "Druid",
+    # The druid fighter branch (leaf blade or root staff) is Thornblade.
+    "Grovekeeper": "Thornblade",
 }
 
 BASE_GUILDS = [
@@ -263,6 +268,61 @@ def allowed_line(race):
     return "Guilds open to %s: %s" % (race, ", ".join(allowed_bases(race)))
 
 
+def barred_bases(race):
+    """Display names of base guilds this race may not join."""
+    opened = set(allowed_bases(race))
+    return [display(g) for g in BASE_GUILDS if display(g) not in opened]
+
+
+def race_lines(race):
+    """Short phone lines: base guilds this race can and cannot join."""
+    spec_name = race
+    try:
+        from world import races
+        spec = races.find_race(race)
+        if spec:
+            spec_name = spec["name"]
+    except Exception:
+        pass
+    lines = ["Can join: %s" % ", ".join(allowed_bases(spec_name))]
+    barred = barred_bases(spec_name)
+    lines.append("Cannot join: %s" % (", ".join(barred) if barred else "none"))
+    return lines
+
+
+def _all_race_names():
+    try:
+        from world import races
+        return sorted({spec["name"] for spec in races.RACES.values()})
+    except Exception:
+        return []
+
+
+def _race_blocked_from(race, guild):
+    base = _base_of(guild)
+    base_label = "Mage" if base == "Arcane Evoker" else base
+    if base_label in RACE_BASE_BARS.get(race, set()) or base in RACE_BASE_BARS.get(race, set()):
+        return True
+    return guild in RACE_BRANCH_BARS.get(race, set())
+
+
+def guild_race_lines(guild):
+    """Short phone lines: races that cannot join this guild."""
+    if not guild:
+        return []
+    names = _all_race_names()
+    if not names:
+        return []
+    blocked = [r for r in names if _race_blocked_from(r, guild)]
+    label = display(BRANCH_LABEL.get(guild, guild))
+    if guild in BASE_GUILDS:
+        label = display(guild)
+    if not blocked:
+        return ["Races: all races may join %s." % label]
+    return ["Cannot join %s: %s." % (label, ", ".join(blocked)),
+            "All other races may join."]
+
+
 # ------------------------------------------------------------------ weapons
 MARTIAL_SKILLS = {
     "tiger claw", "iron palm", "wyrm palm", "flying kick", "shockwave palm",
@@ -284,16 +344,50 @@ def _wielded(char):
 
 
 def _is_leaf_or_wood_staff(item):
-    from world.guild_weapons import is_family
-    name = (str(item.key or "") + " " + str(getattr(item.db, "weapon_type", "") or "")).lower()
+    """Thornblade weapons: a leaf blade or a root staff (old wooden staffs count)."""
+    if getattr(item.db, "druid_weapon", None) in ("leaf blade", "root staff"):
+        return True
+    name = str(item.key or "").lower()
     if "leaf" in name and ("blade" in name or "sword" in name):
         return True
     if getattr(item.db, "weapon_family", None) == "leaf":
         return True
-    if is_family(item, "staff"):
-        material = str(getattr(item.db, "material", "") or "").lower()
-        return "wood" in material or "ash" in material or "oak" in material or "wooden" in name or "ashwood" in name or "staff" in name
+    if "staff" in name and ("root" in name or "wooden" in name or "wood" in name):
+        return True
     return False
+
+
+
+# Thornblade weapon refusals. Deadpan, uncoloured.
+THORNBLADE_REFUSALS = [
+    "A Thornblade fights with a leaf blade or a root staff.",
+    "That is not a leaf blade or a root staff. The tree declines.",
+    "Your weapon has no roots and no leaves. A Thornblade needs one or the other.",
+    "Thornblades fight with grown weapons: a leaf blade or a root staff.",
+    "The guild frowns on steel here. Use a leaf blade or a root staff.",
+    "That weapon was forged. Yours should be grown. Leaf blade or root staff.",
+    "A Thornblade without a leaf blade or root staff is just a person in a forest.",
+    "Wrong weapon. Bring a leaf blade or a root staff.",
+    "The roots do not answer to that. Wield a leaf blade or a root staff.",
+    "You swing it. Nothing green happens. Leaf blade or root staff, please.",
+    "This art needs a leaf blade or a root staff in hand.",
+    "Metal is for other guilds. A Thornblade carries a leaf blade or a root staff.",
+    "Your weapon is fine. It is just not a leaf blade or a root staff.",
+    "The leaves will not sharpen that. Use a leaf blade or a root staff.",
+    "A Thornblade crafts their own leaf blade or root staff. Wield one.",
+    "Not with that. A leaf blade or a root staff, grown and bound by hand.",
+    "The forest looks at your weapon and looks away. Leaf blade or root staff.",
+    "You need a leaf blade or a root staff for Thornblade arts.",
+    "That weapon belongs to a smith. Yours should belong to a tree.",
+    "Leaf blade or root staff. Those are the two. This is neither.",
+    "A Thornblade fights with what the grove gives: leaf blade or root staff.",
+    "Put that down and pick up a leaf blade or a root staff.",
+]
+
+
+def thornblade_refusal():
+    import random as _r
+    return _r.choice(THORNBLADE_REFUSALS)
 
 
 def weapon_refusal(char, skill):
@@ -311,7 +405,7 @@ def weapon_refusal(char, skill):
     guild = getattr(getattr(char, "db", None), "char_class", None)
     if guild in NATURE_FIGHTER_GUILDS and skill not in ("attack",):
         if not held or not all(_is_leaf_or_wood_staff(o) for o in held):
-            return "A Grovekeeper fights with a leaf blade or a wooden staff."
+            return thornblade_refusal()
     return None
 
 
@@ -324,4 +418,4 @@ def nature_attack_refusal(char):
         return None
     if not held:
         return None
-    return "A Grovekeeper fights with a leaf blade or a wooden staff."
+    return thornblade_refusal()

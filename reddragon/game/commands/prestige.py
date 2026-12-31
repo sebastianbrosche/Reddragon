@@ -106,6 +106,12 @@ def _join_guild_action(caller, name):
     caller.db.char_class = target
     caller.msg("The guild masters inscribe your name upon the rolls of %s (%s)." % (target, P.CLASSES[target]["order"]))
     try:
+        from world import guild_lineup as _GL
+        for _line in _GL.guild_race_lines(target):
+            caller.msg(_line)
+    except Exception:
+        pass
+    try:
         from world import achievements
 
         achievements.on_join_guild(caller, target)

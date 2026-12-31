@@ -37,7 +37,7 @@ except ImportError:
     print("secret_settings.py file not found or failed to import.")
 
 # HOLM crafting recipes (Evennia crafting contrib).
-CRAFT_RECIPE_MODULES = ["world.crafting_recipes", "world.jeweler_recipes"]
+CRAFT_RECIPE_MODULES = ["world.crafting_recipes", "world.jeweler_recipes", "world.druid_recipes"]
 
 # Native Evennia DefaultChannel configuration for HOLM.
 DEFAULT_CHANNELS = [

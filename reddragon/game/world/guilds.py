@@ -286,7 +286,7 @@ GUILDS = GuildRegistry({
     # ------------------------------------------------- Order of Matter (and the Sylvan Warden of Steel)
     "Grovekeeper": {
         "order": "Order of Matter",
-        "aliases": ["grovekeeper", "druid", "grove"],
+        "aliases": ["grovekeeper", "thornblade", "grove"],
         "role": "Custodians of stone, soil, herbs, and storm channeling the living earth.",
         "desc": "Wardens of ancient roots who hurl stone, summon tempests, harden flesh like granite, and mend with earthen warmth.",
         "skills": ["mace mastery", "minor heal", "earthen touch", "hurl boulder", "call tempest", "call lightning", "stone skin", "wild harmony", "thunderhead", "squall", "acid mist", "earthshaker"],
@@ -302,7 +302,7 @@ GUILDS = GuildRegistry({
     },
     "Shapeshifter": {
         "order": "Order of Matter",
-        "aliases": ["skinchanger", "shapeshifter", "shifter"],
+        "aliases": ["skinchanger", "shapeshifter", "shifter", "druid", "druids"],
         "role": "Primal shapeshifters calling upon lupine, ursine, feline, avian, and wyrm forms.",
         "desc": "Fierce changelings who rend prey with feral claws, savage bites, and caustic wyrm breath.",
         "skills": ["attack", "dodge", "feral claw", "rending bite", "beast shift", "caustic gale", "predator instinct", "primal roar"],
@@ -981,6 +981,14 @@ def guild_detail_text(guild_name, char=None):
     if aliases:
         lines.append("")
         lines.append("Accepted aliases: %s" % ", ".join(aliases))
+    try:
+        from world import guild_lineup as _GL
+        _race_lines = _GL.guild_race_lines(gname)
+        if _race_lines:
+            lines.append("")
+            lines.extend(_race_lines)
+    except Exception:
+        pass
     if is_freestanding(gname):
         if spec.get("join_note"):
             lines.append("Eligibility: %s" % spec["join_note"])

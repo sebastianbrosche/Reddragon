@@ -633,7 +633,8 @@ def format_qualitative_race_sheet(char, race):
     lines.extend(wrap_plain("Guild fits: %s" % fits, width=w))
     try:
         from world import guild_lineup as _GL
-        lines.extend(wrap_plain(_GL.allowed_line(race["name"]), width=w))
+        for _rl in _GL.race_lines(race["name"]):
+            lines.extend(wrap_plain(_rl, width=w))
     except Exception:
         pass
     if race["quest_only"]:

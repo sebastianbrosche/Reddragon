@@ -199,18 +199,42 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         from commands.events_cmd import events_commands
         for cmd in events_commands():
             self.add(cmd)
-
-        # Offline dictionary and personal vocabulary.
-        from commands.glossary import glossary_commands
-        for cmd in glossary_commands():
+        # Nemesis bounty board and hidden world discoveries.
+        from commands.nemesis import nemesis_commands
+        for cmd in nemesis_commands():
             self.add(cmd)
+        from commands.discoveries import discovery_commands
+        for cmd in discovery_commands():
+            self.add(cmd)
+        from commands.pet_bounty import pet_bounty_commands
+        for cmd in pet_bounty_commands():
+            self.add(cmd)
+
+        # XP refund perk: unlearn (Wayfarer 10, Mage 12, Heathen 12).
+        from commands.unlearn import unlearn_commands
+        for cmd in unlearn_commands():
+            self.add(cmd)
+
+        # Druid woodsman gathering: gather roots, leaves, binding.
+        from commands.druid_gather import gather_commands
+        for cmd in gather_commands():
+            self.add(cmd)
+
 
 
         # First-time player hints toggle (hints off / hints on).
         from commands.first_steps import first_steps_commands
         for cmd in first_steps_commands():
             self.add(cmd)
+        # Gear wear and smith repair: repair, repair all, repair estimate.
+        from commands.gear_repair import gear_repair_commands
+        for cmd in gear_repair_commands():
+            self.add(cmd)
 
+        # Offline dictionary and personal vocabulary.
+        from commands.glossary import glossary_commands
+        for cmd in glossary_commands():
+            self.add(cmd)
 
         # Quest log: the alchemy journal and discoveries share the 'journal'
         # alias and displaced 'quests' entirely. Re-add it last so the log works.
@@ -219,10 +243,6 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
         # Typing and English progress: typing, words.
         from commands.literacy import literacy_commands
         for cmd in literacy_commands():
-            self.add(cmd)
-        # Gear wear and smith repair: repair, repair all, repair estimate.
-        from commands.gear_repair import gear_repair_commands
-        for cmd in gear_repair_commands():
             self.add(cmd)
 
 

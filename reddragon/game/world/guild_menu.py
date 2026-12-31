@@ -62,7 +62,7 @@ PORTAL_EXITS = [
     ("martial_artist", "Ashen Fist"),
     ("woodsman", "Sylvan Warden"),
     ("elemental", "Stormbinder"),
-    ("druid", "Grovekeeper"),
+    ("thornblade", "Grovekeeper"), ("druid", "Shapeshifter"),
     ("shifter", "Shapeshifter"),
     ("evoker", "Arcane Evoker"),
     ("cosmologist", "Cosmologist"),
@@ -688,6 +688,20 @@ def format_join_guild(guild, order="", desc="", unlocked=None, legacies_txt=None
     if legacies_txt:
         lines.append("")
         lines.extend(textwrap.wrap("Legacies: " + str(legacies_txt), 36))
+    try:
+        from world import guild_lineup as _GL
+        _rl = _GL.guild_race_lines(guild)
+        if _rl:
+            lines.append("")
+            for _line in _rl:
+                lines.extend(textwrap.wrap(_line, 36))
+    except Exception:
+        pass
+    if guild in ("Shapeshifter", "Grovekeeper"):
+        lines.append("")
+        lines.extend(textwrap.wrap(
+            "Druid woodsman craft: gather roots, leaves and binding in forests and groves. "
+            "Craft root staff (2 roots) or leaf blade (2 leaves, 1 binding).", 36))
     cand = "guild " + guild.lower().split()[0]
     g_cmd = cand if len(cand) <= 13 else "guild <name>"
     lines.extend([

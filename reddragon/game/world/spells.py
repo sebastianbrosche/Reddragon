@@ -644,6 +644,19 @@ def _hit(char, target, amount, spell):
     if combat.is_monster(target):
         monster_grading.ensure_transition_grade(target)
 
+    try:
+        from world import pantheon
+
+        if pantheon.is_invulnerable_avatar(target):
+            char.msg(
+                "|YYour %s parts harmlessly around %s's immortal radiance! "
+                "Use a God-Bane Relic (|wgodbane|Y) to strip its immortality first!|n"
+                % (spell, target.tier_name())
+            )
+            return False
+    except Exception:
+        pass
+
     dmg_type = spell_damage_type(spell)
     undead_bonus = False
     if (spell or "").lower() in HOLY_UNDEAD_BONUS_SPELLS:
@@ -900,10 +913,12 @@ def _dispatch(char, key, spec, target_text):
         _cast_light(char, key, spec)
 
 
-def _spend(char, spec):
+def _spend(char, spec, key=None):
     from world import prestige
 
-    char.db.sp = int(char.db.sp) - prestige.spell_cost(char, spec["name"], spec["cost"])
+    spell_key = key or str(spec.get("name", "")).lower()
+    cost = prestige.spell_cost(char, spell_key, spec["cost"])
+    char.db.sp = max(0, int(char.db.sp or 0) - int(cost))
 
 
 def _practise(char, key):
@@ -1141,7 +1156,9 @@ def _cast_aoe(char, key, spec, target_text):
             if int(mon.db.hp or 0) > 0:
                 _hit(char, mon, fire_detonation, "acid mist detonation")
     char.msg(_sp_note(char))
-    if survivors:
+    if len(survivors) > 1:
+        combat.start_multi_combat(char, survivors, announce=False)
+    elif survivors:
         _engage(char, survivors[0])
 
 

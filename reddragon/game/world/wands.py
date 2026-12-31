@@ -239,6 +239,17 @@ def drink_shop_potion(caller, item, verb="drink"):
 
     effect = dict(item.db.effect or {})
     combat.ensure_player_stats(caller)
+    if "buff_stat" in effect:
+        stat_check = str(effect["buff_stat"])
+        from world import evennia_systems as _sysmod
+
+        _cds = _sysmod.cooldowns_of(caller)
+        _cd_key = "potion_%s" % stat_check.lower()
+        if not _cds.ready(_cd_key):
+            left = int(_cds.time_left(_cd_key, use_int=True) or 0)
+            caller.msg("You drank a %s too recently. You can drink another in %s." % (
+                item.key, _minutes_seconds(left)))
+            return False
     notes = []
     if "heal_hp" in effect:
         mx = int(caller.db.max_hp or 1)

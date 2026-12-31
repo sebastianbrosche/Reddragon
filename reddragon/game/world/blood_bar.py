@@ -90,6 +90,8 @@ def execute_bloodburn(char):
     target = char.ndb.combat_target
     if target is None or not combat.is_monster(target) or target.location != char.location:
         return False, "You must be locked in combat with a foe to burn your Blood Bar."
+    if int(getattr(target.db, "hp", 0) or 0) <= 0:
+        return False, "Your foe is already dead."
 
     # L80+ tuned Blood Burn skill takes precedence when configured.
     try:

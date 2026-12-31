@@ -969,11 +969,11 @@ def trigger_tuned_blood_burn(char, target, auto=False, rng=None):
             hit_others += 1
             lines.append("Blood Cleave tears through %s for %d splash damage!" % (_target_name(mob), splash))
             if int(mob.db.hp) <= 0:
-                combat.monster_died(char, mob)
+                combat.monster_died(char, mob, keep_engaged=True)
         if hit_others:
             room_lines.append("%s's Blood Cleave slashes across %d other foes!" % (char.key, hit_others))
 
-    if int(target.db.hp) <= 0:
+    if not auto and int(target.db.hp) <= 0:
         combat.monster_died(char, target)
 
     return {"fired": True, "skill": skill_key, "dmg": dmg, "lines": lines, "room_lines": room_lines}

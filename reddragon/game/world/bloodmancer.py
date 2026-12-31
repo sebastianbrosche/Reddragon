@@ -849,6 +849,16 @@ def crimson_distillation(char):
 def drink_sanguine_elixir(char, elixir):
     if elixir is None:
         return False, "No Sanguine Elixir to drink."
+    try:
+        from world import evennia_systems as _sysmod
+
+        cds = _sysmod.cooldowns_of(char)
+        if not cds.ready("potion_sanguine_elixir"):
+            left = int(cds.time_left("potion_sanguine_elixir", use_int=True) or 0)
+            return False, "Your veins are still burning from a Sanguine Elixir. Try again in %ds." % max(1, left)
+        cds.add("potion_sanguine_elixir", 90)
+    except Exception:
+        pass
     elixir.delete()
     char.db.sanguine_elixir_until = time.time() + 90.0
     try:

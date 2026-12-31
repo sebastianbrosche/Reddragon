@@ -964,7 +964,16 @@ def is_clumsy_swarm_mob(mob):
     return lvl <= 5
 
 
-def start_combat(char, target, announce=True):
+def start_combat(char, target, announce=True, confirm_pet=False):
+    try:
+        from world import pet_bounty
+        if pet_bounty.is_collared_pet(target):
+            allowed, warn_msg = pet_bounty.check_kill_warning(char, target, confirmed=confirm_pet)
+            if not allowed:
+                char.msg(warn_msg)
+                return
+    except Exception:
+        pass
     if is_monster(target):
         from world import monster_grading
 
@@ -1467,7 +1476,8 @@ def _player_attacks(char, target, s, room_out=None):
             dragon_boss_mult = extreme_classes.dragon_boss_damage_mult(char, target)
         except Exception:
             pass
-        dmg = max(1, int(round(random.randint(low, high) * dmg_mult * _ach_damage(char, target) * apostasy_mult * spike_mult * dragon_boss_mult * (1.0 - phys_res))))
+        rend_mult = 1.25 if int(getattr(target.ndb, "titan_rend_rounds", 0) or 0) > 0 else 1.0
+        dmg = max(1, int(round(random.randint(low, high) * dmg_mult * _ach_damage(char, target) * apostasy_mult * spike_mult * dragon_boss_mult * rend_mult * (1.0 - phys_res))))
         ws_crit_bonus = 0.0
         ws_notice = ""
         try:
@@ -1678,6 +1688,15 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
     verb_pref = target.db.attack_verb
     if endgame_profile is not None and not s.get("silent_start_use", False) and random.random() < 0.25:
         lines.append("%s prepares himself to use a skill." % name)
+    try:
+        from world import bloodmancer
+        bleed_dmg, bleed_msg = bloodmancer.tick_hemorrhage(target)
+        if bleed_dmg > 0 and bleed_msg:
+            lines.append(bleed_msg)
+    except Exception:
+        pass
+    if int(getattr(target.db, "hp", 0) or 0) <= 0:
+        return lines, hits
     for _ in range(swings):
         if int(char.db.hp) <= 0:
             break
@@ -1755,9 +1774,6 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
         try:
             from world import bloodmancer
             coag_bonus = bloodmancer.coagulate_armor_bonus(char)
-            bleed_dmg, bleed_msg = bloodmancer.tick_hemorrhage(target)
-            if bleed_dmg > 0 and bleed_msg:
-                lines.append(bleed_msg)
         except Exception:
             pass
         if endgame_profile is not None:
@@ -1767,6 +1783,8 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             dmg = max(1, random.randint(low, high) - (reduction + coag_bonus))
         if ward:
             dmg = max(1, int(round(dmg * (1.0 - ward))))
+        if int(getattr(char.ndb, "blood_bulwark_rounds", 0) or 0) > 0:
+            dmg = max(1, int(round(dmg * 0.70)))
         try:
             from world import guild_spike as _gs
 
@@ -1852,6 +1870,23 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             for _victim, _vlines in (_rk.get("per_target_lines") or {}).items():
                 if _victim is not char and _vlines and hasattr(_victim, "msg"):
                     _victim.msg("\n".join(_vlines))
+                if _victim is not char and int(getattr(getattr(_victim, "db", None), "hp", 1) or 0) <= 0:
+                    _saved = False
+                    try:
+                        from world import pantheon
+                        _saved, _save_msg = pantheon.try_miracle_save(_victim)
+                        if _saved:
+                            from world import spell_chant
+                            spell_chant.cancel(_victim, "down")
+                            _victim.msg(_save_msg)
+                    except Exception:
+                        pass
+                    if not _saved:
+                        try:
+                            player_died(_victim, target)
+                        except Exception:
+                            from evennia.utils import logger
+                            logger.log_trace()
             if _rk.get("total_damage", 0) > 0:
                 hits += 1
     except Exception:
@@ -2066,6 +2101,14 @@ def _combat_round(char):
         m_lines.extend(ml)
         m_hits += mh
 
+    for _rmob in alive_engaged:
+        _tr = int(getattr(_rmob.ndb, "titan_rend_rounds", 0) or 0)
+        if _tr > 0:
+            _rmob.ndb.titan_rend_rounds = _tr - 1
+    _bbw = int(getattr(char.ndb, "blood_bulwark_rounds", 0) or 0)
+    if _bbw > 0:
+        char.ndb.blood_bulwark_rounds = _bbw - 1
+
     if alive_engaged and int(char.db.hp or 0) > 0 and s.get("defend", True):
         from world import prestige
 
@@ -2193,6 +2236,10 @@ def apply_fighter_kill_sustain(char, target=None, via_spell=False):
 def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=False):
     from world import monsters, spell_chant
 
+    if target is None or getattr(target, "pk", None) is None:
+        return
+    if getattr(target.ndb, "_death_handled", False):
+        return
     if spell_chant.ACTIVE and not getattr(target.db, "city_guard", False):
         spell_chant.on_monster_death(target)
     if getattr(target.db, "city_guard", False):
@@ -2201,6 +2248,7 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
         target.db.hp = int(target.db.max_hp or 900)
         char.msg("%s beats you back and returns to watch, shield raised." % target.key)
         return
+    target.ndb._death_handled = True
 
     if not keep_engaged:
         stop_combat(char, keep_queue=True)
@@ -2279,11 +2327,31 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
         except Exception:
             pass
         try:
+            from world import pet_bounty
+            if pet_bounty.is_collared_pet(target):
+                pet_bounty.on_collared_pet_killed(char, target)
+        except Exception:
+            pass
+        try:
             from world import gossamer_swamp
             if gossamer_swamp.is_swamp_monster(target):
                 gossamer_swamp.on_swamp_monster_death(char, target, room, corpse=corpse)
         except Exception:
             pass
+        try:
+            # Mid-to-high areas built on world.midhigh_engine (Elf Forest, Ashfall
+            # Citadel, Frostspire Crags, Drowned Reliquary): drop their loot, credit
+            # quests and queue the area respawn. This hook was never called in play.
+            _mh_area = getattr(target.db, "midhigh_area_id", None)
+            if _mh_area:
+                import importlib
+                from world import midhigh_engine
+                _mh_mod = importlib.import_module("world.area_%s" % _mh_area)
+                if getattr(_mh_mod, "AREA_ID", None) == _mh_area and hasattr(_mh_mod, "MONSTER_SPECS"):
+                    midhigh_engine.on_midhigh_monster_death(_mh_mod, char, target, room, corpse=corpse)
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
         delay = monsters.on_monster_death(target, killing_damage_type=killing_dmg_type)
     try:
         from commands.wave3_commands import maybe_moon_crystal_drop
@@ -2350,6 +2418,7 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
                 bloodmancer.accelerate_corpse_rite(room, seconds=60.0)
         except Exception:
             pass
+        shared_xp_base = xp
         try:
             from world import races as _races
 
@@ -2377,7 +2446,7 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
         try:
             from world import party_xp
 
-            xp = party_xp.share_kill_xp(char, target, xp)
+            xp = party_xp.share_kill_xp(char, target, xp, base_xp=shared_xp_base)
         except Exception:
             from evennia.utils import logger
             logger.log_trace()
@@ -2511,6 +2580,19 @@ def player_died(char, target, cause=None):
     from world.monsters import guild_entrance
     from world import spell_chant
 
+    if char is None or getattr(char.ndb, "_player_death_in_progress", False):
+        return
+    char.ndb._player_death_in_progress = True
+    try:
+        return _player_died_impl(char, target, cause=cause)
+    finally:
+        char.ndb._player_death_in_progress = False
+
+
+def _player_died_impl(char, target, cause=None):
+    from world.monsters import guild_entrance
+    from world import spell_chant
+
     spell_chant.cancel(char, "down")
 
     try:
@@ -2530,6 +2612,12 @@ def player_died(char, target, cause=None):
         from evennia.utils import logger
         logger.log_trace()
     char.msg("You fall to the ground DEAD!")
+    try:
+        from world import pet_bounty
+        if pet_bounty.is_marked_for_death(char):
+            pet_bounty.on_marked_player_slain(char, slayer=target)
+    except Exception:
+        pass
     try:
         from world import death_channel
 

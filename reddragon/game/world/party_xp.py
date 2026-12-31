@@ -61,10 +61,12 @@ def party_bonus_mult(size):
     return 1.0 + min(PARTY_BONUS_MAX, PARTY_BONUS_PER_EXTRA * extra)
 
 
-def share_kill_xp(killer, target, xp):
+def share_kill_xp(killer, target, xp, base_xp=None):
     """Apply the party bonus and share XP with party members.
 
     Returns the killer's XP after the party bonus.
+    When base_xp is supplied (pre-killer-personal-multiplier XP), each mate's
+    share is computed from base_xp before applying that mate's own multipliers.
     """
     from world.character_creation import rewards_allowed
 
@@ -74,6 +76,7 @@ def share_kill_xp(killer, target, xp):
     size = 1 + len(members)
     mult = party_bonus_mult(size)
     killer_xp = max(1, int(round(xp * mult)))
+    share_pool = xp if base_xp is None else base_xp
     if size > 1:
         killer.msg("Party bonus: +%d%% XP for fighting together (%d adventurers)." % (
             int(round((mult - 1.0) * 100)), size))
@@ -81,7 +84,7 @@ def share_kill_xp(killer, target, xp):
         try:
             if not rewards_allowed(mate):
                 continue
-            gain = max(1, int(round(xp * PARTY_SHARE * mult)))
+            gain = max(1, int(round(share_pool * PARTY_SHARE * mult)))
             try:
                 from world import races as _races
 

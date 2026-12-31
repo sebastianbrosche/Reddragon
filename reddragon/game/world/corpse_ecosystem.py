@@ -572,6 +572,16 @@ def harvest_necro_reagent(char, corpse):
     return True, "You harvest %d bone essence from the %s." % (max(1, lvl // 2), corpse.key)
 
 
+def _safe_float(val, default=0.0):
+    """Coerce a db attribute to float safely, ignoring corrupted SaverList/SaverDict values."""
+    if val is None or isinstance(val, (bool, list, dict, tuple, set)):
+        return default
+    try:
+        return float(val)
+    except (TypeError, ValueError):
+        return default
+
+
 def scavenger_feed_tick(now=None, force=False):
     """Periodic tick: scavenger monsters in the same room as an unburied corpse feed on it."""
     from world import combat, monsters
@@ -585,15 +595,15 @@ def scavenger_feed_tick(now=None, force=False):
         room = getattr(corpse, "location", None)
         if room is None:
             continue
-        created = float(getattr(corpse.db, "created_at", 0) or 0)
+        created = _safe_float(getattr(corpse.db, "created_at", 0), 0.0)
         if not created:
             corpse.db.created_at = now
             continue
-        wait = getattr(corpse.db, "scavenge_wait", None)
-        if wait is None:
+        wait = _safe_float(getattr(corpse.db, "scavenge_wait", None), -1.0)
+        if wait < 0.0:
             import random as _r
             wait = corpse.db.scavenge_wait = _r.uniform(SCAVENGE_WAIT_MIN, SCAVENGE_WAIT_MAX)
-        if not force and (now - created) < float(wait):
+        if not force and (now - created) < wait:
             continue
 
         scavengers = []
@@ -612,7 +622,7 @@ def scavenger_feed_tick(now=None, force=False):
                 continue
             if combat.in_combat(obj):
                 continue
-            last_feed = float(getattr(obj.db, "last_scavenge_at", 0) or 0)
+            last_feed = _safe_float(getattr(obj.db, "last_scavenge_at", 0), 0.0)
             if not force and (now - last_feed) < SCAVENGE_COOLDOWN_SECONDS:
                 continue
             scavengers.append(obj)
@@ -1074,12 +1084,12 @@ def reanimation_tick(now=None):
                 continue
             if corpse.db.eaten or corpse.db.risen_checked:
                 continue
-            rise_at = getattr(corpse.db, "rise_at", None)
-            if not rise_at:
-                # Corpses from before this feature, or lost timers: give them a timer now.
+            rise_at = _safe_float(getattr(corpse.db, "rise_at", None), 0.0)
+            if rise_at <= 0.0:
+                # Corpses from before this feature, or corrupted/lost timers: give them a timer now.
                 schedule_rise(corpse)
                 continue
-            if now < float(rise_at):
+            if now < rise_at:
                 continue
             if resolve_corpse_fate(corpse, now=now) == "undead":
                 risen += 1

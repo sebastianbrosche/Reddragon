@@ -190,7 +190,7 @@ BRANCH_ORDERS = {
         ("death ritual", 7),
         ("high priest rites", 8),
         ("chant of the high priest", 9),
-        ("spray holy water", 10),
+        ("spray holy water", 10), ("prayer for mankind", 10),
         ("revive companions", 12),
     ),
     "irrifletta": (
@@ -400,6 +400,7 @@ SPELL_DEFS = {
     "prayer for sanctuary": _d("utility", 24, "Open a way home for a distant player."),
     "prayer for replenishment": _d("remote_heal", 20, "Heal and refresh a distant player.", 30, 44),
     "prayer for the crusader": _d("remote_buff", 14, "Bless a distant fighter's arm."),
+    "prayer for mankind": _d("prayer_mankind", 120, "Heal every living adventurer online across the realm.", 28, 48),
     "prayer for the enlightened": _d("remote_buff", 14, "Bless a distant caster's mind."),
     # Living Avatar
     "cleanse soul": _d("cleanse", 14, "Lift lingering death effects."),
@@ -671,6 +672,76 @@ HOLY_LINES = (
     "Holy radiance cracks across the foe.",
     "A bright, patient wrath finds its mark.",
     "The creature meets the morning, and loses.",
+)
+
+
+MANKIND_LINES = (
+    "A warmth you did not earn settles on you. Someone named %(caster)s prayed for mankind.",
+    "A quiet tide of mending washes over you. %(caster)s has prayed for mankind.",
+    "Your bruises ease without asking permission. Somewhere, %(caster)s prayed for mankind.",
+    "A sudden, suspiciously generous warmth finds you. %(caster)s prayed for mankind.",
+    "The ache in your ribs fades a notch. %(caster)s apparently prayed for mankind.",
+    "Someone named %(caster)s prayed for mankind, and you were included by mistake or mercy.",
+    "A small miracle lands on your shoulders unannounced. %(caster)s prayed for mankind.",
+    "Warm light drifts from nowhere in particular. %(caster)s prayed for mankind.",
+    "Your cuts knit a little tighter. %(caster)s has been praying for mankind again.",
+    "A polite wave of grace sweeps the realm. %(caster)s prayed for mankind.",
+    "You feel better than you deserve to. %(caster)s prayed for mankind.",
+    "Distant incense and clean linen cross your senses. %(caster)s prayed for mankind.",
+    "A gentle pulse of warmth finds every living soul. %(caster)s prayed for mankind.",
+    "Your battered hide gets a brief reprieve. %(caster)s prayed for mankind.",
+    "No priest is in sight, yet your wounds close a fraction. %(caster)s prayed for mankind.",
+    "A realm-wide kindness catches up to you. %(caster)s prayed for mankind.",
+    "The gods answer a large request from %(caster)s, and a slice of it lands on you.",
+    "You draw an easier breath. Far off, %(caster)s prayed for mankind.",
+    "Warmth settles into your bones like a borrowed cloak. %(caster)s prayed for mankind.",
+    "Against all local odds, something good happens to you. %(caster)s prayed for mankind.",
+)
+
+TITHE_GIVER_LINES = (
+    "You send %(amount)d gold to %(healer)s. Gratitude is cheaper than a coffin.",
+    "%(amount)d gold leaves your purse for %(healer)s. A fair rate for keeping your blood inside you.",
+    "You tithe %(amount)d gold to %(healer)s. The gods note the gesture and move on.",
+    "You pass %(amount)d gold along to %(healer)s, who earned it the hard way.",
+    "%(amount)d gold departs toward %(healer)s. Cheaper than Hell, and much warmer.",
+    "You send %(amount)d gold to %(healer)s with a nod of reluctant thanks.",
+    "You tithe %(amount)d gold to %(healer)s. Good healers are worth keeping solvent.",
+    "%(amount)d gold travels from your purse to %(healer)s. No receipt is issued.",
+    "You send %(amount)d gold to %(healer)s. Your ribs approve of the expense.",
+    "You tithe %(amount)d gold to %(healer)s, settling an unspoken debt.",
+    "%(amount)d gold goes to %(healer)s. Consider it insurance against your next bad decision.",
+    "You send %(amount)d gold to %(healer)s. Even cynics pay the person who patched them up.",
+    "You tithe %(amount)d gold to %(healer)s. Coin well spent, for once.",
+    "%(amount)d gold finds its way to %(healer)s. Your pulse thanks you both.",
+    "You send %(amount)d gold to %(healer)s. A modest fee for staying upright.",
+    "You tithe %(amount)d gold to %(healer)s, before your conscience loses its nerve.",
+    "%(amount)d gold leaves your hand for %(healer)s. The realm feels slightly less ungrateful.",
+    "You send %(amount)d gold to %(healer)s. Healers remember who tips and who forgets.",
+    "You tithe %(amount)d gold to %(healer)s. Neither of you makes a fuss about it.",
+    "You send %(amount)d gold to %(healer)s, with the quiet relief of someone still breathing.",
+)
+
+TITHE_HEALER_LINES = (
+    "%(giver)s sends you a tithe of %(amount)d gold. Someone remembered who kept them upright.",
+    "%(amount)d gold arrives from %(giver)s, with silent thanks for your healing.",
+    "%(giver)s tithes %(amount)d gold to you. Gratitude does still exist, in small doses.",
+    "Your purse grows heavier by %(amount)d gold, courtesy of %(giver)s.",
+    "%(giver)s sends you %(amount)d gold in thanks. Miracles rarely pay this promptly.",
+    "%(amount)d gold arrives from %(giver)s. Apparently your prayer landed well.",
+    "%(giver)s tithes %(amount)d gold to you. Clean coin for clean work.",
+    "A tithe of %(amount)d gold reaches you from %(giver)s.",
+    "%(giver)s sends %(amount)d gold your way. Not everyone takes a healer for granted.",
+    "%(amount)d gold clinks into your purse from %(giver)s, no sermon required.",
+    "%(giver)s tithes %(amount)d gold to you. The altar will not complain, and neither will you.",
+    "%(amount)d gold arrives from %(giver)s, settling the bill for staying alive.",
+    "%(giver)s sends you %(amount)d gold. A rare case of an adventurer paying on time.",
+    "You receive a %(amount)d gold tithe from %(giver)s.",
+    "%(giver)s tithes %(amount)d gold to you. Your work did not go unnoticed.",
+    "%(amount)d gold arrives from %(giver)s. Small mercies sometimes return in coin.",
+    "%(giver)s sends you %(amount)d gold in thanks for the mending.",
+    "A grateful %(giver)s sends %(amount)d gold into your purse.",
+    "%(giver)s tithes %(amount)d gold to you. Virtue is its own reward, though gold helps.",
+    "%(amount)d gold arrives from %(giver)s. Enough to buy fresh bandages, at least.",
 )
 
 
@@ -1110,6 +1181,71 @@ def _type_group(dtype):
     return dtype
 
 
+def _has_worn_shield(char):
+    for item in list(getattr(char, "contents", []) or []):
+        if getattr(getattr(item, "db", None), "worn", False) or getattr(getattr(item, "db", None), "equipped", False):
+            name = (str(getattr(item, "key", "")) + " " + str(getattr(getattr(item, "db", None), "slot", "") or "")).lower()
+            if "shield" in name or "buckler" in name or "aegis" in name:
+                return True
+    return False
+
+
+def _wielded_weapon_text(char):
+    for item in list(getattr(char, "contents", []) or []):
+        if getattr(getattr(item, "db", None), "wielded", False):
+            return (
+                str(getattr(item, "key", "")) + " "
+                + str(getattr(getattr(item, "db", None), "weapon_type", "") or "")
+            ).lower()
+    return ""
+
+
+def melee_damage_mult(char, target=None):
+    """Sun Templar melee skills and Dawnweaver martial buffs."""
+    mult = 1.0
+    wtxt = _wielded_weapon_text(char)
+    if knows_passive(char, "weapon skill blunt"):
+        if any(w in wtxt for w in ("mace", "hammer", "club", "staff", "flail", "maul", "blunt", "cudgel")):
+            mult *= 1.15
+    if knows_passive(char, "weapon skill slashing"):
+        if any(w in wtxt for w in ("sword", "axe", "blade", "sabre", "scimitar", "cleaver", "slash")):
+            mult *= 1.15
+    if knows_passive(char, "templar rituals"):
+        mult *= 1.20 if (target is not None and is_unholy_foe(target)) else 1.10
+    if _get_buff(char, "dw_crusader_faith") is not None:
+        mult *= 1.25 if (target is not None and is_unholy_foe(target)) else 1.18
+    if _get_buff(char, "dw_consecrate_weapon") is not None:
+        mult *= 1.30 if (target is not None and is_unholy_foe(target)) else 1.15
+    if _get_buff(char, "dw_prayer_crusader") is not None:
+        mult *= 1.12
+    return mult
+
+
+def extra_swing_chance(char):
+    """Sun Templar doublehit extra swing chance."""
+    if knows_passive(char, "doublehit"):
+        return 0.25 + 0.15 * (_mastery(char, "doublehit") / 100.0)
+    return 0.0
+
+
+def spell_power_mult(char):
+    """Dawnweaver passive & buff spell power multiplier."""
+    mult = 1.0
+    if _get_buff(char, "dw_prayer_enlightened") is not None:
+        mult *= 1.12
+    if _get_buff(char, "dw_ceremony") is not None:
+        mult *= 1.15
+    if knows_passive(char, "casting"):
+        mult *= 1.08
+    if knows_passive(char, "holy essence"):
+        mult *= 1.08
+    if knows_passive(char, "soul of the avatar"):
+        mult *= 1.10
+    if knows_passive(char, "honor of the gods"):
+        mult *= 1.08
+    return mult
+
+
 def shield_reduction(obj, dtype):
     """Total reduction for dtype. One shield per category counts (no stacking abuse)."""
     best = {}
@@ -1127,6 +1263,20 @@ def shield_reduction(obj, dtype):
         if group == dtype or group == _type_group(dtype) or dtype in WARD_GROUPS.get(group, ()):
             best[cat] = max(best.get(cat, 0.0), strength)
     total = general + sum(best.values())
+    if knows_passive(obj, "strengthen abjuration") and total > 0:
+        total *= 1.15
+    if dtype == "physical":
+        if knows_passive(obj, "tanking"):
+            total += 0.10
+        if knows_passive(obj, "shield parry") and (_has_worn_shield(obj) or _get_buff(obj, "dw_consecrate_shield") is not None):
+            total += 0.10
+        if _get_buff(obj, "dw_consecrate_shield") is not None:
+            total += 0.12
+    if dtype in ("unholy", "psionic", "mental") and knows_passive(obj, "firm belief"):
+        total += 0.12
+    loc = getattr(obj, "location", None)
+    if loc is not None and float(getattr(getattr(loc, "db", None), "dawn_wall_of_force_until", 0) or 0) > time.time():
+        total += 0.15
     return max(0.0, min(0.75, total))
 
 
@@ -1218,6 +1368,14 @@ def reconcile(snap, mob, physical=True):
         if _get_buff(p, "dw_shield_prayer of the martyr") is not None:
             try:
                 p.db.sp = min(int(p.db.max_sp or 0), int(p.db.sp or 0) + max(1, lost // 10))
+            except Exception:
+                pass
+        # Mind sponge absorbs incoming magical/psionic damage as SP.
+        if dtype != "physical" and _get_buff(p, "dw_mind_sponge") is not None:
+            try:
+                sp_gain = max(1, int(round(lost * 0.15)))
+                p.db.sp = min(int(p.db.max_sp or 0), int(p.db.sp or 0) + sp_gain)
+                p.msg("Your mind sponge drinks %d SP from the spell." % sp_gain)
             except Exception:
                 pass
 
@@ -1404,6 +1562,131 @@ def _party_here(char):
     return party_buffs._listeners(char)
 
 
+HEAL_COOLDOWN_SECONDS = 3.0
+PRAYER_MANKIND_COOLDOWN_SECONDS = 1800.0
+RECENT_HEALER_WINDOW_SECONDS = 600.0
+PRAYER_MANKIND_XP_CAP = 25000
+
+TEMPLE_ALTARS = {
+    "solarius": ("cathedral", "altar of solarius", "sun temple", "landmark_ca", "landmark_pv"),
+    "vaelora": ("altar of vaelora", "hearth shrine", "landmark_ca", "landmark_pv"),
+    "kaelith": ("altar of kaelith", "moon shrine", "landmark_ca", "landmark_pv"),
+    "mordrak": ("altar of mordrak", "forge altar", "landmark_ca", "landmark_pv"),
+    "nyxara": ("altar of nyxara", "shadow altar", "landmark_ca", "landmark_pv"),
+    "pippin": ("altar of pippin", "crate altar", "landmark_ca", "landmark_pv"),
+    "vexis": ("altar of vexis", "nail shrine", "landmark_ca", "landmark_pv"),
+}
+
+
+def _cooldowns(char):
+    from evennia.contrib.game_systems.cooldowns import CooldownHandler
+    return CooldownHandler(char, db_attribute="cooldowns")
+
+
+def _check_cooldown(char, cd_key, label="that"):
+    try:
+        cd = _cooldowns(char)
+        if not cd.ready(cd_key):
+            left = cd.time_left(cd_key, use_int=True)
+            if left >= 60:
+                mins = max(1, (left + 59) // 60)
+                char.msg("You must wait about %d minute%s before casting %s again." % (
+                    mins, "" if mins == 1 else "s", label))
+            else:
+                char.msg("Wait %d second%s before casting %s again." % (
+                    max(1, left), "" if max(1, left) == 1 else "s", label))
+            return False
+    except Exception:
+        pass
+    return True
+
+
+def _set_cooldown(char, cd_key, seconds):
+    try:
+        _cooldowns(char).add(cd_key, float(seconds))
+    except Exception:
+        pass
+
+
+def caster_deity(char):
+    """Read a character's god via db.deity, db.pantheon_god, or pantheon.primary_god."""
+    db = getattr(char, "db", None)
+    if db is None:
+        return None
+    for attr in ("deity", "god", "pantheon_god"):
+        val = getattr(db, attr, None)
+        if val:
+            return str(val).strip().lower()
+    try:
+        from world import pantheon
+        pg = pantheon.primary_god(char)
+        if pg:
+            return str(pg).strip().lower()
+    except Exception:
+        pass
+    return None
+
+
+def at_own_temple_altar(char):
+    """True if char stands at an altar matching their deity (or any temple altar if no deity is set)."""
+    loc = getattr(char, "location", None)
+    if loc is None:
+        return False
+    db = getattr(loc, "db", None)
+    iid = str(getattr(db, "illium_id", "") or "").lower()
+    key = str(getattr(loc, "key", "") or "").lower()
+    room_deity = str(getattr(db, "altar_deity", None) or getattr(db, "deity", None) or "").strip().lower()
+    is_generic_altar = (
+        bool(getattr(db, "is_altar", False))
+        or iid in ("landmark_ca", "landmark_pv")
+        or any(w in key for w in ("altar", "cathedral", "pavilion of gods", "temple", "sanctuary", "shrine"))
+    )
+    deity = caster_deity(char)
+    if not deity:
+        return is_generic_altar or bool(room_deity)
+    if room_deity:
+        return room_deity == deity
+    markers = TEMPLE_ALTARS.get(deity, ())
+    if any(m in key or m == iid for m in markers):
+        return True
+    if deity in key and is_generic_altar:
+        return True
+    return iid in ("landmark_ca", "landmark_pv")
+
+
+def record_recent_healer(target, healer, window=RECENT_HEALER_WINDOW_SECONDS):
+    if target is None or healer is None or target is healer:
+        return
+    now = time.time()
+    rec = dict(getattr(target.db, "recent_healers", None) or {})
+    rec = {k: float(v) for k, v in rec.items() if float(v or 0) > now}
+    rec[str(healer.key).lower()] = now + float(window)
+    target.db.recent_healers = rec
+
+
+def _online_living_players():
+    from evennia.objects.models import ObjectDB
+    found = []
+    for obj in ObjectDB.objects.filter(db_account__isnull=False):
+        try:
+            if not obj.sessions.count():
+                continue
+            if getattr(getattr(obj, "db", None), "is_monster", False):
+                continue
+            if int(getattr(obj.db, "hp", 0) or 0) <= 0:
+                continue
+            try:
+                from world import hell_overhaul
+                if hell_overhaul.is_dead_soul(obj):
+                    continue
+            except Exception:
+                pass
+            found.append(obj)
+        except Exception:
+            continue
+    return found
+
+
 def _spend(char, key):
     from world import prestige, spells
 
@@ -1413,7 +1696,14 @@ def _spend(char, key):
         cost = int(prestige.spell_cost(char, key, cost))
     except Exception:
         pass
-    if knows_passive(char, "healing efficiency") and SPELL_DEFS.get(key, {}).get("style") in HEAL_STYLES:
+    style = SPELL_DEFS.get(key, {}).get("style", "")
+    if knows_passive(char, "healing efficiency") and style in HEAL_STYLES:
+        cost = max(1, int(round(cost * 0.85)))
+    if knows_passive(char, "maintain healing energy") and style in HEAL_STYLES:
+        cost = max(1, int(round(cost * 0.90)))
+    if knows_passive(char, "magical economy"):
+        cost = max(1, int(round(cost * 0.92)))
+    if _get_buff(char, "dw_prayer_enlightened") is not None:
         cost = max(1, int(round(cost * 0.85)))
     if int(char.db.sp or 0) < cost:
         char.msg("You need %d SP to cast %s. You have %d." % (cost, key, int(char.db.sp or 0)))
@@ -1430,7 +1720,7 @@ def knows_passive(char, key):
     return key in known_abilities(char)
 
 
-HEAL_STYLES = frozenset(("heal", "party_heal", "remote_heal", "hot"))
+HEAL_STYLES = frozenset(("heal", "party_heal", "remote_heal", "hot", "prayer_mankind"))
 
 
 def _in_combat(char):
@@ -1443,7 +1733,13 @@ def _heal_amount(char, key, target):
     lvl = int(getattr(char.db, "level", 1) or 1)
     amount += lvl
     amount = int(round(amount * (1.0 + 0.5 * _mastery(char, key) / 100.0)))
-    for passive, mult in (("mastery of healing", 1.10), ("enhance healing", 1.10), ("holy cause", 1.08)):
+    for passive, mult in (
+        ("mastery of healing", 1.10),
+        ("enhance healing", 1.10),
+        ("holy cause", 1.08),
+        ("benediction", 1.08),
+        ("high priest rites", 1.12),
+    ):
         if knows_passive(char, passive):
             amount = int(round(amount * mult))
     if _get_buff(target, "dw_aura_healing") is not None:
@@ -1456,9 +1752,11 @@ def _apply_heal(char, target, amount):
     target.db.hp = min(mx, hp + amount)
     gained = int(target.db.hp) - hp
     excess = amount - gained
-    # Excess healing becomes a short heal over time, once per target.
     if excess >= 4 and _get_buff(target, "dw_hot") is None:
-        _add_buff(target, "dw_hot", {"tick": max(1, excess // 4), "left": 4}, 16)
+        tick_div = 3 if knows_passive(char, "maintain healing energy") else 4
+        _add_buff(target, "dw_hot", {"tick": max(1, excess // tick_div), "left": 4}, 16)
+    if target is not char and (gained > 0 or amount > 0):
+        record_recent_healer(target, char)
     return gained
 
 
@@ -1553,9 +1851,8 @@ def accept_resurrection(char):
 
 # ------------------------------------------------------------------ cast handling
 def _resolve_key(words):
-    text = " ".join(words).lower()
-    for n in range(min(4, len(words)), 0, -1):
-        cand = " ".join(words[:n]).lower()
+    for n in range(min(6, len(words)), 0, -1):
+        cand = " ".join(words[:n]).lower().replace("_", " ")
         if cand in SPELL_DEFS or cand in GROUP_ALIASES or cand in ("tune shield", "guild shield"):
             return cand, words[n:]
     return None, words
@@ -1567,15 +1864,26 @@ def handle_cast(char, args):
     args = (args or "").strip()
     if not args:
         return False
-    words = args.split()
-    if words[0].lower() in ("spell",) and len(words) > 1:
-        words = words[1:]
-    key, rest = _resolve_key(words)
+    key = None
+    target_text = ""
+    try:
+        from world import spells as _sp
+        src, parsed_key, parsed_target = _sp.parse_cast_invocation(args)
+        if src == "dawnweaver" and parsed_key is not None:
+            key = parsed_key
+            target_text = parsed_target
+    except Exception:
+        pass
     if key is None:
-        return False
-    target_text = " ".join(rest).strip()
-    if target_text.lower().startswith(("at ", "on ")):
-        target_text = target_text.split(None, 1)[1] if len(target_text.split(None, 1)) > 1 else ""
+        words = args.split()
+        if words and words[0].lower() in ("spell",) and len(words) > 1:
+            words = words[1:]
+        key, rest = _resolve_key(words)
+        if key is None:
+            return False
+        target_text = " ".join(rest).strip()
+        if target_text.lower().startswith(("at ", "on ", "with ")):
+            target_text = target_text.split(None, 1)[1] if len(target_text.split(None, 1)) > 1 else ""
 
     if key in ("tune shield", "guild shield"):
         if not knows(char, "party shield") and not knows(char, "party lesser shield"):
@@ -1626,6 +1934,55 @@ def handle_cast(char, args):
     except Exception:
         pass
 
+    try:
+        from world import underwater_magic
+
+        fizzle = underwater_magic.underwater_block(char, key, spec)
+    except Exception:
+        fizzle = None
+    if fizzle:
+        char.msg(fizzle)
+        return True
+
+    if style in ("heal", "party_heal", "hot", "remote_heal", "restore_body"):
+        if not _check_cooldown(char, "dw_heal", label=key):
+            return True
+
+    if style == "prayer_mankind":
+        if not _check_cooldown(char, "prayer_for_mankind", label="prayer for mankind"):
+            return True
+        if not _spend(char, key):
+            return True
+        _set_cooldown(char, "prayer_for_mankind", PRAYER_MANKIND_COOLDOWN_SECONDS)
+        at_altar = at_own_temple_altar(char)
+        altar_mult = 1.5 if at_altar else 1.0
+        players = _online_living_players()
+        if char not in players and int(getattr(char.db, "hp", 0) or 0) > 0:
+            players.append(char)
+        healed_count = 0
+        for p in players:
+            amt = int(round(_heal_amount(char, key, p) * altar_mult))
+            gained = _apply_heal(char, p, amt)
+            healed_count += 1
+            if p is not char:
+                record_recent_healer(p, char, window=RECENT_HEALER_WINDOW_SECONDS)
+                line = pick(MANKIND_LINES) % {"caster": char.key}
+                if gained > 0:
+                    p.msg("%s (+%d HP, %d/%d)" % (line, gained, int(p.db.hp), int(p.db.max_hp)))
+                else:
+                    p.msg(line)
+        lvl = max(1, int(getattr(char.db, "level", 1) or 1))
+        xp_per = max(25, 25 * lvl)
+        xp_gain = min(PRAYER_MANKIND_XP_CAP, min(healed_count, 20) * xp_per)
+        if xp_gain > 0:
+            char.db.xp = int(getattr(char.db, "xp", 0) or 0) + xp_gain
+        altar_note = " Standing at your temple altar strengthens the prayer by half." if at_altar else ""
+        char.msg(
+            "You lift a prayer for mankind across the realm.%s %d living soul%s feel its warmth (+%d XP)."
+            % (altar_note, healed_count, "" if healed_count == 1 else "s", xp_gain)
+        )
+        return True
+
     if style == "heal":
         target = _find_player_here(char, target_text)
         if target is None:
@@ -1636,6 +1993,7 @@ def handle_cast(char, args):
             return True
         if not _spend(char, key):
             return True
+        _set_cooldown(char, "dw_heal", HEAL_COOLDOWN_SECONDS)
         amount = _heal_amount(char, key, target)
         gained = _apply_heal(char, target, amount)
         line = pick(HEAL_LINES)
@@ -1671,7 +2029,10 @@ def handle_cast(char, args):
             return True
         if not _spend(char, key):
             return True
+        _set_cooldown(char, "dw_heal", HEAL_COOLDOWN_SECONDS)
         _add_buff(target, "dw_hot", {"tick": random.randint(spec["low"], spec["high"]) + 2, "left": 5}, 20)
+        if target is not char:
+            record_recent_healer(target, char)
         char.msg("You lay %s on %s. The mending continues for a while." % (key, "yourself" if target is char else target.key))
         return True
 
@@ -1744,6 +2105,8 @@ def handle_cast(char, args):
     if style in ("party_heal", "party_refresh"):
         if not _spend(char, key):
             return True
+        if style == "party_heal":
+            _set_cooldown(char, "dw_heal", HEAL_COOLDOWN_SECONDS)
         members = _party_here(char)
         line = pick(HEAL_LINES if style == "party_heal" else REFRESH_LINES)
         parts = []
@@ -1831,9 +2194,18 @@ def handle_cast(char, args):
             char.msg("Your prayer refreshes %s by %d endurance." % (target.key, gained))
             target.msg("%s prays for your refreshment (+%d endurance)." % (char.key, gained))
         else:
-            _add_buff(target, "dw_bless_" + key, {"power": 0.10}, 600)
-            char.msg("Your %s reaches %s." % (key, target.key))
-            target.msg("%s blesses you with %s." % (char.key, key))
+            if key == "prayer for the crusader":
+                _add_buff(target, "dw_prayer_crusader", {"melee_mult": 1.12}, 600)
+                char.msg("Your prayer for the crusader sharpens %s's strikes from afar." % target.key)
+                target.msg("%s prays for the crusader. Your weapon feels steadier (+12%% melee)." % char.key)
+            elif key == "prayer for the enlightened":
+                _add_buff(target, "dw_prayer_enlightened", {"spell_mult": 1.12, "sp_mult": 0.85}, 600)
+                char.msg("Your prayer for the enlightened steadies %s's mind from afar." % target.key)
+                target.msg("%s prays for the enlightened. Your spells hit harder and cost less." % char.key)
+            else:
+                _add_buff(target, "dw_bless_" + key, {"power": 0.10}, 600)
+                char.msg("Your %s reaches %s." % (key, target.key))
+                target.msg("%s blesses you with %s." % (char.key, key))
         return True
 
     if style == "shield":
@@ -1988,8 +2360,25 @@ def handle_cast(char, args):
             _add_buff(char, "dw_death_ritual", {"room": getattr(char.location, "id", None)}, 1800)
             char.msg("You bind a death ritual here. If you fall, it may bring you back once.")
             return True
+        if key == "ceremony":
+            _add_buff(char, "dw_ceremony", {"spell_mult": 1.15}, 300)
+            char.msg("You hold a quiet ceremony. Your spells land harder for the next five minutes.")
+            return True
+        if key == "infravision":
+            _add_buff(char, "dw_infravision", {"infravision": True}, 600)
+            char.db.infravision_until = time.time() + 600
+            char.msg("Warmth shifts into sight. Living shapes glow faintly in the dark.")
+            return True
+        if key == "faith of the crusader":
+            _add_buff(char, "dw_crusader_faith", {"melee_mult": 1.18, "unholy_mult": 1.25}, 600)
+            char.msg("Faith of the crusader settles into your sword arm. Your strikes bite harder.")
+            return True
+        if key == "mind sponge":
+            _add_buff(char, "dw_mind_sponge", {"absorb": 0.15}, 600)
+            char.msg("Your mind turns absorbent. Incoming magic will feed your spell points.")
+            return True
         _add_buff(char, "dw_self_" + key, {"power": 0.10}, 300)
-        char.msg("You cast %s." % key)
+        char.msg("You steady yourself with %s." % key)
         return True
 
     if style == "utility":
@@ -2050,6 +2439,8 @@ def _scout(char, key, target_text, style):
             lines.extend(mob_reboot_kits.format_mob_scout_lines(mob, detailed=True))
         except Exception:
             pass
+    if knows_passive(char, "essence eye"):
+        lines.append("Essence eye: %d/%d HP." % (int(mob.db.hp or 0), int(mob.db.max_hp or 0)))
     char.msg("\n".join(lines))
     return True
 
@@ -2077,6 +2468,7 @@ def _holy_attack(char, key, target_text, aoe=False):
         amount = int(round(amount * (1.0 + 0.6 * _mastery(char, key) / 100.0)))
         if knows_passive(char, "high energy focus"):
             amount = int(round(amount * 1.15))
+        amount = int(round(amount * spell_power_mult(char)))
         holy = style_holy(key)
         if holy and is_unholy_foe(mob):
             amount = int(round(amount * (1.8 if knows_passive(char, "exorcism") else 1.6)))
@@ -2100,9 +2492,24 @@ def style_holy(key):
     return SPELL_DEFS.get(key, {}).get("style") in ("holy_attack", "holy_aoe")
 
 
+def _conjure_dawn_item(char, key, desc, item_kind="misc", extra=None):
+    from evennia.utils.create import create_object
+    obj = create_object("typeclasses.items.GameItem", key=key, location=char)
+    obj.db.desc = desc
+    obj.db.item_kind = item_kind
+    obj.db.conjured = True
+    obj.db.reboot_bound = True
+    for k, v in (extra or {}).items():
+        setattr(obj.db, k, v)
+    return obj
+
+
 def _utility(char, key, target_text):
     if key == "remove shields" and _in_combat(char):
         char.msg("Remove shields only works out of combat.")
+        return True
+    if key == "return to sanctuary" and _in_combat(char):
+        char.msg("You cannot return to sanctuary while locked in combat.")
         return True
     if not _spend(char, key):
         return True
@@ -2132,16 +2539,173 @@ def _utility(char, key, target_text):
             pass
         char.msg("The reflection on %s fades." % ("you" if target is char else target.key))
     elif key == "remove vulnerabilities":
-        char.msg("Vulnerability curses fade.")
+        targets = _party_here(char) if not target_text else [_find_player_here(char, target_text) or char]
+        cleared = 0
+        for t in targets:
+            h = _handler(t)
+            for bkey in ("dw_curse", "dw_weaken_will"):
+                if _get_buff(t, bkey) is not None:
+                    try:
+                        h.remove(bkey)
+                        cleared += 1
+                    except Exception:
+                        pass
+        char.msg("Vulnerability curses fade (%d lifted)." % cleared)
     elif key == "create food":
-        char.msg("A plain loaf of blessed bread settles into your hands.")
+        _conjure_dawn_item(
+            char,
+            key="blessed loaf",
+            desc="A plain loaf of blessed bread conjured by a Dawnweaver. Filling and unassuming.",
+            item_kind="food",
+            extra={"consumable_type": "food", "fullness_gain": 35, "weight_kg": 0.4},
+        )
+        char.msg("A plain loaf of blessed bread settles into your pack.")
     elif key == "minor cleric staff":
-        char.msg("A plain blessed staff settles into your hands.")
+        lvl = max(1, int(getattr(char.db, "level", 1) or 1))
+        bonus = min(12, 2 + lvl // 6)
+        _conjure_dawn_item(
+            char,
+            key="blessed cleric staff",
+            desc="A plain ash staff humming with quiet Dawnweaver light (+%d damage)." % bonus,
+            item_kind="weapon",
+            extra={"weapon_type": "staff", "damage_bonus": bonus, "weight_kg": 1.5},
+        )
+        char.msg("A plain blessed staff (+%d damage) settles into your pack." % bonus)
     elif key == "darkness":
-        char.msg("The light in the room dims.")
+        if char.location is not None:
+            char.location.db.darkness_until = time.time() + 300
+            char.location.msg_contents("The light in the room dims to a stubborn gloom.", exclude=[char])
+        char.msg("You snuff the light in the room for five minutes.")
+    elif key == "prayer for sanctuary":
+        loc = char.location
+        if loc is not None:
+            char.db.dawn_sanctuary_room = loc.id
+            char.db.dawn_sanctuary_name = loc.key
+            loc.db.consecrated = True
+            loc.db.consecrated_until = time.time() + 900
+            char.msg("You consecrate %s and bind your sanctuary here." % loc.key)
+        else:
+            char.msg("You have nowhere solid to bind a sanctuary.")
+    elif key == "return to sanctuary":
+        from evennia.objects.models import ObjectDB
+        try:
+            from world import room_lock
+            ok, msg = room_lock.can_recall_out(char, char.location)
+            if not ok:
+                char.msg(msg)
+                return True
+        except Exception:
+            pass
+        dest = None
+        rid = getattr(char.db, "dawn_sanctuary_room", None)
+        if rid:
+            dest = ObjectDB.objects.filter(id=rid).first()
+        if dest is None:
+            dest = getattr(char, "home", None)
+        if dest is None or dest is char.location:
+            char.msg("You have no bound sanctuary elsewhere. Cast prayer for sanctuary first.")
+            return True
+        char.move_to(dest, quiet=False)
+        char.msg("The prayer folds the road beneath you. You arrive at %s." % dest.key)
+    elif key == "feed companions":
+        from world import combat
+        fed = []
+        for m in _party_here(char):
+            combat.ensure_player_stats(m)
+            cur = int(getattr(m.db, "fullness", 50) or 0)
+            m.db.fullness = min(100, cur + 30)
+            fed.append(m.key)
+            if m is not char:
+                m.msg("%s shares a plain blessing of bread and warmth with you." % char.key)
+        char.msg("You feed the party (%s)." % ", ".join(fed))
+    elif key == "consecrate weapon":
+        _add_buff(char, "dw_consecrate_weapon", {"melee_mult": 1.15, "unholy_mult": 1.30}, 600)
+        char.msg("A pale edge of dawn settles along your weapon (+15%% melee, +30%% vs unholy).")
+    elif key == "consecrate shield":
+        _add_buff(char, "dw_consecrate_shield", {"phys_red": 0.12}, 600)
+        char.msg("A quiet blessing hardens your shield (+12%% physical mitigation).")
+    elif key == "summon holy bottle":
+        _conjure_dawn_item(
+            char,
+            key="holy bottle",
+            desc="A clear glass bottle meant to hold blessed water.",
+            item_kind="container",
+            extra={"holy_bottle": True, "filled": False, "weight_kg": 0.3},
+        )
+        char.msg("A clean glass holy bottle settles into your pack.")
+    elif key == "create holy water":
+        filled = None
+        for item in list(getattr(char, "contents", []) or []):
+            if getattr(getattr(item, "db", None), "holy_bottle", False) and not getattr(item.db, "filled", False):
+                item.db.filled = True
+                item.db.holy_water = True
+                item.key = "flask of holy water"
+                item.db.desc = "A glass bottle filled with bright holy water. Unholy creatures hate it."
+                filled = item
+                break
+        if filled is None:
+            _conjure_dawn_item(
+                char,
+                key="flask of holy water",
+                desc="A glass flask filled with bright holy water. Unholy creatures hate it.",
+                item_kind="consumable",
+                extra={"holy_bottle": True, "filled": True, "holy_water": True, "weight_kg": 0.4},
+            )
+            char.msg("You conjure a flask of holy water into your pack.")
+        else:
+            char.msg("Your holy bottle brims with clear holy water.")
+    elif key == "feather weight":
+        target = _find_player_here(char, target_text) or char
+        _add_buff(target, "dw_feather_weight", {"weight_mult": 0.60}, 900)
+        char.msg("Feather weight settles on %s. Their pack feels much lighter." % (
+            "you" if target is char else target.key))
+        if target is not char:
+            target.msg("%s lightens your pack with feather weight." % char.key)
+    elif key == "wall of force":
+        loc = char.location
+        if loc is not None:
+            loc.db.dawn_wall_of_force_until = time.time() + 120
+            loc.msg_contents("A transparent wall of force rises across the chamber.", exclude=[char])
+        char.msg("You raise a wall of force across the room (-15%% incoming damage for 2 minutes).")
     else:
-        char.msg("You cast %s." % key)
+        char.msg("You weave %s." % key)
     return True
+
+
+def tithe_healer(giver, text):
+    """Send gold from anywhere to a healer who recently healed you or prayed for mankind."""
+    from world import shop_economy
+
+    parts = (text or "").split()
+    if len(parts) < 2:
+        return "Usage: tithe <player> <amount>"
+    if parts[-1].isdigit() and int(parts[-1]) > 0:
+        amount = int(parts[-1])
+        name = " ".join(parts[:-1])
+    elif parts[0].isdigit() and int(parts[0]) > 0:
+        amount = int(parts[0])
+        name = " ".join(parts[1:])
+    else:
+        return "Usage: tithe <player> <amount>"
+
+    now = time.time()
+    rec = dict(getattr(giver.db, "recent_healers", None) or {})
+    rec = {k: float(v) for k, v in rec.items() if float(v or 0) > now}
+    giver.db.recent_healers = rec
+
+    target = _find_player_anywhere(giver, name)
+    if target is None:
+        return "No adventurer named %s could be found." % name
+    if target is giver:
+        return "Tithing yourself is just moving coins between pockets."
+    if str(target.key).lower() not in rec:
+        return "%s has not healed you recently. You can tithe within 10 minutes of a heal or Prayer for Mankind." % target.key
+    if shop_economy.purse(giver) < amount:
+        return "You carry only %d gold." % shop_economy.purse(giver)
+    shop_economy.add_purse(giver, -amount)
+    shop_economy.add_purse(target, amount)
+    target.msg(pick(TITHE_HEALER_LINES) % {"giver": giver.key, "amount": amount})
+    return pick(TITHE_GIVER_LINES) % {"amount": amount, "healer": target.key}
 
 
 # ------------------------------------------------------------------ tips

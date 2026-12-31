@@ -1387,27 +1387,78 @@ def cast_special(char, key, spec, target_text):
         note = _spend(char, key, spec)
         target = _find_monster(char, target_text) if target_text else char
         if target is None:
-            target = char
+            found = char.search(target_text, location=char.location, quiet=True) if target_text else []
+            target = found[0] if found else char
+        cleared = 0
         for attr in ("mage_amplify_until", "mage_dampen_until"):
+            if float(getattr(target.db, attr, 0) or 0) > time.time():
+                cleared += 1
             setattr(target.db, attr, 0)
-        char.msg("Loose magic around %s unravels and fades." % target.key)
+        try:
+            from world import dawnweaver as _dw
+            h = _dw._handler(target)
+            for bkey in list(_dw._shield_keys(target)) + ["dw_reflect", "dw_curse", "dw_weaken_will"]:
+                if _dw._get_buff(target, bkey) is not None:
+                    h.remove(bkey)
+                    cleared += 1
+        except Exception:
+            pass
+        char.msg("Loose magic around %s unravels and fades (%d effect%s stripped)." % (
+            target.key, cleared, "" if cleared == 1 else "s"))
         char.msg(note)
         return
 
     if key == "darkness":
         note = _spend(char, key, spec)
-        char.msg("You snap your fingers and the light thins to gloom.")
+        if char.location is not None:
+            char.location.db.darkness_until = time.time() + 300
+            char.location.msg_contents("The light in the room thins to a stubborn gloom.", exclude=[char])
+        char.msg("You snap your fingers and snuff the light in the room for five minutes.")
         char.msg(note)
         return
 
     if key == "floating disc":
         note = _spend(char, key, spec)
-        char.msg("A faintly glowing disc unfolds beside you, ready to carry what you cannot.")
+        add_buff(char, "mage_floating_disc", "Floating disc", 900)
+        char.db.floating_disc_until = time.time() + 900
+        char.msg("A faintly glowing disc unfolds beside you, lightening your pack for fifteen minutes.")
+        char.msg(note)
+        return
+
+    if key == "estimate elemental abundance":
+        note = _spend(char, key, spec)
+        loc = char.location
+        rname = str(getattr(loc, "key", "") or "").lower()
+        rdesc = str(getattr(getattr(loc, "db", None), "desc", "") or "").lower()
+        text = rname + " " + rdesc
+        scores = {"fire": "steady", "cold": "steady", "lightning": "steady", "earth": "steady", "air": "steady", "water": "steady"}
+        if getattr(getattr(loc, "db", None), "is_underwater", False) or "water" in text or "sea" in text or "river" in text:
+            scores["water"] = "abundant"
+            scores["fire"] = "drowned"
+        if any(w in text for w in ("lava", "volcan", "forge", "fire", "ash")):
+            scores["fire"] = "abundant"
+            scores["cold"] = "thin"
+        if any(w in text for w in ("ice", "frost", "snow", "glacier", "frozen")):
+            scores["cold"] = "abundant"
+            scores["fire"] = "thin"
+        if any(w in text for w in ("cave", "stone", "mine", "mountain", "cavern", "crypt")):
+            scores["earth"] = "abundant"
+            scores["air"] = "cramped"
+        if any(w in text for w in ("peak", "cliff", "sky", "storm", "wind", "open")):
+            scores["air"] = "abundant"
+            scores["lightning"] = "charged"
+        walls = active_walls(loc)
+        lines = ["Elemental abundance here (%s):" % (getattr(loc, "key", "here"))]
+        for el, val in scores.items():
+            lines.append("  %-10s: %s" % (el.capitalize(), val))
+        if walls:
+            lines.append("  Active walls: %s" % ", ".join(walls))
+        char.msg("\n".join(lines))
         char.msg(note)
         return
 
     note = _spend(char, key, spec)
-    char.msg("You cast %s." % key)
+    char.msg("You weave %s." % key)
     char.msg(note)
 
 

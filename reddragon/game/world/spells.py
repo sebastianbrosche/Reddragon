@@ -281,32 +281,142 @@ def spell_list_text(char):
 spells_text = spell_list_text
 
 
+def _strip_target_prep(text):
+    t = (text or "").strip()
+    low = t.lower()
+    for prep in ("at ", "on ", "with "):
+        if low.startswith(prep):
+            return t[len(prep):].strip()
+    return t
+
+
+def _split_quoted_cast(raw):
+    """If raw starts with a quoted spell name, return (quoted_name, rest_text)."""
+    s = (raw or "").strip()
+    if s.lower().startswith("spell "):
+        s = s[6:].strip()
+    if len(s) >= 2 and s[0] in ("'", '"'):
+        q = s[0]
+        end = s.find(q, 1)
+        if end > 1:
+            return s[1:end].strip(), s[end + 1:].strip()
+    return None, s
+
+
+def _match_spell_candidate(cand):
+    """Resolve a lowercase candidate string against SPELLS (key, display name, aliases)."""
+    c = (cand or "").strip().lower().replace("_", " ")
+    if not c:
+        return None
+    if c in SPELLS:
+        return c
+    if c in G.ABILITY_ALIASES and G.ABILITY_ALIASES[c] in SPELLS:
+        return G.ABILITY_ALIASES[c]
+    for key, spec in SPELLS.items():
+        if str(spec.get("name", "")).strip().lower() == c:
+            return key
+        if c in (spec.get("aliases") or ()):
+            return key
+    return None
+
+
 def find_spell(words):
-    """Match the longest spell name or alias at the front of words."""
+    """Match the longest spell name, display name, or alias at the front of words."""
     if not words:
         return None, words
     best = None
-    for n in range(min(4, len(words)), 0, -1):
+    max_n = min(6, len(words))
+    for n in range(max_n, 0, -1):
         cand = " ".join(words[:n]).lower()
-        if cand in SPELLS:
-            best = (cand, n)
-            break
-        if cand in G.ABILITY_ALIASES and G.ABILITY_ALIASES[cand] in SPELLS:
-            best = (G.ABILITY_ALIASES[cand], n)
-            break
-        for key, spec in SPELLS.items():
-            if cand in spec["aliases"]:
-                best = (key, n)
-                break
-        if best:
+        hit = _match_spell_candidate(cand)
+        if hit is not None:
+            best = (hit, n)
             break
     if best is None:
-        first = words[0].lower()
+        first = words[0].lower().replace("_", " ")
         hits = [k for k in SPELL_ORDER if k.startswith(first)]
         if len(hits) == 1:
             return hits[0], words[1:]
         return None, words
     return best[0], words[best[1]:]
+
+
+def parse_cast_invocation(raw):
+    """Shared cast parser for 'cast X', 'cast X Y', 'cast X at Y', 'cast X on Y', and quoted names.
+
+    Returns (source, key, target_text) where source is 'dawnweaver', 'spells', or None.
+    """
+    raw = (raw or "").strip()
+    if not raw:
+        return None, None, ""
+    quoted, rest_after_q = _split_quoted_cast(raw)
+
+    dw_defs = {}
+    dw_groups = {}
+    try:
+        from world import dawnweaver as _dw
+        _dw.register()
+        dw_defs = _dw.SPELL_DEFS
+        dw_groups = _dw.GROUP_ALIASES
+    except Exception:
+        pass
+
+    def _match_dw(cand):
+        c = (cand or "").strip().lower().replace("_", " ")
+        if not c:
+            return None
+        if c in dw_defs or c in dw_groups or c in ("tune shield", "guild shield"):
+            return c
+        if c in G.ABILITY_ALIASES:
+            mapped = G.ABILITY_ALIASES[c]
+            if mapped in dw_defs or mapped in dw_groups:
+                return mapped
+        return None
+
+    if quoted is not None:
+        target = _strip_target_prep(rest_after_q)
+        dk = _match_dw(quoted)
+        if dk is not None:
+            return "dawnweaver", dk, target
+        sk = _match_spell_candidate(quoted)
+        if sk is not None:
+            return "spells", sk, target
+        return None, None, target
+
+    s = rest_after_q
+    words = s.split()
+    if not words:
+        return None, None, ""
+
+    # Try longest match across both Dawnweaver and world.spells so multi-word
+    # spells always beat shorter prefixes regardless of 'at'/'on'.
+    best_dw = None
+    best_sp = None
+    max_n = min(6, len(words))
+    for n in range(max_n, 0, -1):
+        cand = " ".join(words[:n])
+        if best_dw is None:
+            dk = _match_dw(cand)
+            if dk is not None:
+                best_dw = (dk, n)
+        if best_sp is None:
+            sk = _match_spell_candidate(cand)
+            if sk is not None:
+                best_sp = (sk, n)
+        if best_dw and best_sp:
+            break
+
+    if best_dw and (best_sp is None or best_dw[1] >= best_sp[1]):
+        return "dawnweaver", best_dw[0], _strip_target_prep(" ".join(words[best_dw[1]:]))
+    if best_sp:
+        return "spells", best_sp[0], _strip_target_prep(" ".join(words[best_sp[1]:]))
+
+    # Unique prefix fallback for single-word abbreviations
+    first = words[0].lower().replace("_", " ")
+    hits = [k for k in SPELL_ORDER if k.startswith(first)]
+    if len(hits) == 1:
+        return "spells", hits[0], _strip_target_prep(" ".join(words[1:]))
+    return None, None, _strip_target_prep(" ".join(words[1:]))
 
 
 # ------------------------------------------------------------ casting
@@ -881,12 +991,15 @@ def cast(char, args):
         pass
     if cloud_key is not None:
         return cloud_cast(char, args)
-    words = args.split()
-    if words[0].lower() in ("spell",) and len(words) > 1:
-        words = words[1:]
-    key, rest = find_spell(words)
+    _src, key, parsed_target = parse_cast_invocation(args)
+    if key is None or key not in SPELLS:
+        words = args.split()
+        if words and words[0].lower() == "spell" and len(words) > 1:
+            words = words[1:]
+        key, rest = find_spell(words)
+        parsed_target = _strip_target_prep(" ".join(rest)) if key is not None else ""
     if key is None:
-        char.msg("The spell '%s' does not exist." % " ".join(words))
+        char.msg("The spell '%s' does not exist." % args)
         return
     spec = SPELLS[key]
     if key == "arcane light" and not prestige.knows(char, key):
@@ -915,9 +1028,7 @@ def cast(char, args):
         char.msg(fizzle)
         return
 
-    target_text = " ".join(rest).strip()
-    if target_text.lower().startswith(("at ", "on ")):
-        target_text = target_text.split(None, 1)[1] if len(target_text.split(None, 1)) > 1 else ""
+    target_text = parsed_target
 
     if spec.get("outdoors_only") and not _is_outdoors(char.location):
         char.msg("You need open sky overhead to cast %s. There is a roof in the way." % spec["name"])
@@ -964,10 +1075,15 @@ def cast(char, args):
             char.msg(random.choice(spell_chant.CANCEL_LINES["dead"]))
             return
     elif kind == "heal":
-        combat.ensure_player_stats(char)
-        hp, mx = int(char.db.hp), int(char.db.max_hp)
+        heal_target = _resolve_ally(char, target_text)
+        if heal_target is None:
+            char.msg("You see no %s here to heal." % target_text)
+            return
+        combat.ensure_player_stats(heal_target)
+        hp, mx = int(heal_target.db.hp), int(heal_target.db.max_hp)
         if hp >= mx:
-            char.msg("You are already at full health (%d/%d HP)." % (hp, mx))
+            who = "You are" if heal_target is char else "%s is" % heal_target.key
+            char.msg("%s already at full health (%d/%d HP)." % (who, hp, mx))
             return
     elif kind == "cloud":
         return cloud_cast(char, key)
@@ -1046,9 +1162,9 @@ def _dispatch(char, key, spec, target_text):
     elif kind == "aoe":
         _cast_aoe(char, key, spec, target_text)
     elif kind == "heal":
-        _cast_heal(char, key, spec)
+        _cast_heal(char, key, spec, target_text)
     elif kind == "ward":
-        _cast_ward(char, key, spec)
+        _cast_ward(char, key, spec, target_text)
     elif kind == "buff":
         _cast_buff(char, key, spec)
     elif kind == "cloud":
@@ -1310,44 +1426,92 @@ def _cast_aoe(char, key, spec, target_text):
         _engage(char, survivors[0])
 
 
-def _cast_heal(char, key, spec):
+def _resolve_ally(char, target_text=""):
+    """Find a living player ally in the same room, or self if target_text is empty."""
+    text = (target_text or "").strip().lower()
+    if not text or text in ("me", "self"):
+        return char
+    try:
+        from world import dawnweaver as _dw
+        return _dw._find_player_here(char, text)
+    except Exception:
+        pass
+    for obj in list(getattr(getattr(char, "location", None), "contents", []) or []):
+        if getattr(getattr(obj, "db", None), "is_monster", False):
+            continue
+        if str(getattr(obj, "key", "")).lower().startswith(text):
+            return obj
+    return None
+
+
+def _cast_heal(char, key, spec, target_text=""):
     from world import combat
 
-    combat.ensure_player_stats(char)
-    hp, mx = int(char.db.hp), int(char.db.max_hp)
-    if hp >= mx:
-        char.msg("You are already at full health (%d/%d HP)." % (hp, mx))
+    target = _resolve_ally(char, target_text)
+    if target is None:
+        char.msg("You see no %s here to heal." % target_text)
         return
-    _spend(char, spec)
+    combat.ensure_player_stats(target)
+    hp, mx = int(target.db.hp), int(target.db.max_hp)
+    if hp >= mx:
+        who = "You are" if target is char else "%s is" % target.key
+        char.msg("%s already at full health (%d/%d HP)." % (who, hp, mx))
+        return
+    _spend(char, spec, key=key)
     _chant(char, spec["chant"], release_line(key, spec), key)
-    _room_tell(char, "%s casts %s and looks steadier." % (char.key, spec["name"]))
     amount = _scaled(char, _spell_damage(char, spec["low"], spec["high"]), key)
     try:
         from world import dm_persona
         amount = max(1, int(round(amount * dm_persona.heal_mult())))
     except Exception:
         pass
-    char.db.hp = min(mx, hp + amount)
+    target.db.hp = min(mx, hp + amount)
+    gained = int(target.db.hp) - hp
     _practise(char, key)
     _celestial_note(char, key)
-    char.msg("You restore %d hit points. Hit Points: %d (%d). %s" % (
-        int(char.db.hp) - hp, int(char.db.hp), mx, _sp_note(char)))
+    if target is char:
+        _room_tell(char, "%s casts %s and looks steadier." % (char.key, spec["name"]))
+        char.msg("You restore %d hit points. Hit Points: %d (%d). %s" % (
+            gained, int(char.db.hp), mx, _sp_note(char)))
+    else:
+        _room_tell(char, "%s weaves %s over %s." % (char.key, spec["name"], target.key))
+        char.msg("You heal %s for %d hit points (%d/%d HP). %s" % (
+            target.key, gained, int(target.db.hp), mx, _sp_note(char)))
+        target.msg("%s heals you with %s for %d hit points (%d/%d HP)." % (
+            char.key, spec["name"], gained, int(target.db.hp), mx))
+        try:
+            from world import dawnweaver as _dw
+            _dw.record_recent_healer(target, char)
+        except Exception:
+            pass
 
 
-def _cast_ward(char, key, spec):
+def _cast_ward(char, key, spec, target_text=""):
     from world import prestige
 
-    _spend(char, spec)
+    target = _resolve_ally(char, target_text)
+    if target is None:
+        char.msg("You see no %s here to ward." % target_text)
+        return
+    _spend(char, spec, key=key)
     _chant(char, spec["chant"], release_line(key, spec), key)
-    _room_tell(char, "A shimmering %s settles around %s." % (spec["name"], char.key))
+    _room_tell(char, "A shimmering %s settles around %s." % (spec["name"], target.key))
     secs = int(SANCTIFY_SECONDS * (1.0 + 0.5 * prestige.mastery(char, key) / 100.0))
-    char.attributes.add("sanctify_until", time.time() + secs)
-    char.attributes.add("ward_skill", key)
+    target.attributes.add("sanctify_until", time.time() + secs)
+    target.attributes.add("ward_skill", key)
+    target.attributes.add("ward_mastery", prestige.mastery(char, key))
     _practise(char, key)
     _celestial_note(char, key)
-    pct = int(round(prestige.sanctify_reduction(char) * 100))
-    char.msg("Your %s softens incoming blows by %d%% for about %d minutes. %s" % (
-        spec["name"], pct, max(1, int(round(secs / 60.0))), _sp_note(char)))
+    pct = int(round(prestige.sanctify_reduction(target) * 100))
+    mins = max(1, int(round(secs / 60.0)))
+    if target is char:
+        char.msg("Your %s softens incoming blows by %d%% for about %d minutes. %s" % (
+            spec["name"], pct, mins, _sp_note(char)))
+    else:
+        char.msg("Your %s settles around %s, softening incoming blows by %d%% for about %d minutes. %s" % (
+            spec["name"], target.key, pct, mins, _sp_note(char)))
+        target.msg("%s wraps you in %s, softening incoming blows by %d%% for about %d minutes." % (
+            char.key, spec["name"], pct, mins))
 
 
 def _cast_buff(char, key, spec):

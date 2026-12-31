@@ -112,8 +112,13 @@ class CmdTithe(Command):
 
     def func(self):
         raw = (self.args or "").strip()
+        parts = raw.split()
+        if len(parts) >= 2:
+            from world import dawnweaver
+            self.caller.msg(dawnweaver.tithe_healer(self.caller, raw))
+            return
         if not raw.isdigit():
-            self.caller.msg("Tithe how many silver coins? Example: tithe 10")
+            self.caller.msg("Usage: tithe <amount> (to your deity) or tithe <player> <amount> (to a healer).")
             return
         _, msg = pantheon.tithe(self.caller, int(raw))
         self.caller.msg(msg)

@@ -133,9 +133,70 @@ class CmdCampLore(_TravelerCmd):
         return TG.do_camp_lore(self.caller)
 
 
+class CmdTinning(_TravelerCmd):
+    """Preserve food into travel tins. Usage: tinning [food]"""
+
+    key = "tinning"
+    aliases = ["tin"]
+
+    def run(self, TG):
+        return TG.do_tinning(self.caller, self.args)
+
+
+class CmdTorchMaking(_TravelerCmd):
+    """Craft a pitch torch from firewood. Usage: torch making"""
+
+    key = "torch making"
+    aliases = ["make torch"]
+
+    def run(self, TG):
+        return TG.do_torch_making(self.caller)
+
+
+class CmdSkinning(_TravelerCmd):
+    """Skin a corpse for hides. Usage: skinning [corpse]"""
+
+    key = "skinning"
+    aliases = ["skin"]
+
+    def run(self, TG):
+        return TG.do_skinning(self.caller, self.args)
+
+
+class CmdFishing(_TravelerCmd):
+    """Fish outdoors or near water. Usage: fishing"""
+
+    key = "fishing"
+    aliases = ["fish"]
+
+    def run(self, TG):
+        return TG.do_fishing(self.caller)
+
+
+class CmdHerbPreservation(_TravelerCmd):
+    """Press carried herbs into stronger salves. Usage: herb preservation"""
+
+    key = "herb preservation"
+    aliases = ["preserve herbs"]
+
+    def run(self, TG):
+        return TG.do_herb_preservation(self.caller)
+
+
+class CmdAwareness(_TravelerCmd):
+    """Survey the room for traps and hidden foes. Usage: awareness"""
+
+    key = "awareness"
+
+    def run(self, TG):
+        return TG.do_awareness(self.caller)
+
+
 def traveler_guild_commands():
     return [
-        CmdLight(), CmdFindFirewood(), CmdCampfire(), CmdForage(),
-        CmdHerbGathering(), CmdCook(), CmdTrailRations(), CmdTrack(),
-        CmdForcedMarch(), CmdWeatherEndurance(), CmdCampLore(),
+        CmdLight(), CmdTinning(), CmdFindFirewood(), CmdTorchMaking(),
+        CmdCampfire(), CmdSkinning(), CmdForage(), CmdFishing(),
+        CmdHerbGathering(), CmdHerbPreservation(), CmdCook(),
+        CmdTrailRations(), CmdTrack(), CmdForcedMarch(),
+        CmdWeatherEndurance(), CmdCampLore(), CmdAwareness(),
     ]

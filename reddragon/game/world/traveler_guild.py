@@ -33,17 +33,23 @@ HALL_KEY = "Travelers' Guild"  # Persistent key; players see "Traveler Guild".
 
 SKILL_LEVELS = {
     "light": 1,
+    "tinning": 1,
     "find firewood": 1,
+    "torch making": 2,
     "campfire": 1,
     "forage": 1,
     "herb gathering": 2,
     "cook": 3,
+    "skinning": 4,
     "trail rations": 4,
+    "fishing": 5,
     "track": 5,
     "camp lore": 6,
     "forced march": 7,
     "weather endurance": 8,
+    "herb preservation": 9,
     "haggle": 9,
+    "awareness": 10,
 }
 
 SKILL_ORDER = list(SKILL_LEVELS)
@@ -61,6 +67,14 @@ ALIASES = {
     "herbs": "herb gathering",
     "rations": "trail rations",
     "tracking": "track",
+    "hunting": "forage",
+    "camping": "camp lore",
+    "tin": "tinning",
+    "make torch": "torch making",
+    "skin": "skinning",
+    "fish": "fishing",
+    "preserve herbs": "herb preservation",
+    "aware": "awareness",
 }
 
 LIGHT_COST = 3
@@ -729,3 +743,236 @@ def greet_on_enter(char, source_location):
     else:
         text = 'Corin Vale says: "Hey %s, welcome back."' % char.key
     char.msg(wrap(text))
+
+
+# ------------------------------------------------------------------ IoM Traveler skills sweep (31 Dec 2026)
+
+def do_tinning(char, query=""):
+    """Preserve cooked or foraged food into a tin that keeps and heals more."""
+    err = need_skill(char, "tinning")
+    if err:
+        return err
+    food = _raw_food(char, query)
+    if food is None:
+        cooked = _carried(char, lambda o: bool(getattr(o.db, "traveler_cooked", False)))
+        food = cooked[0] if cooked else None
+    if food is None:
+        return "You have no food to tin. Forage or cook something first."
+    hp = int(getattr(food.db, "heal_hp", 8) or 8)
+    sp = int(getattr(food.db, "heal_sp", 4) or 4)
+    key = "a tin of %s" % food.key.replace("a ", "").replace("an ", "")
+    food.delete()
+    tin = _make_item(
+        char, key,
+        traveler_food=True,
+        traveler_tinned=True,
+        heal_hp=max(6, int(round(hp * 1.4))),
+        heal_sp=max(3, int(round(sp * 1.4))),
+        value=12,
+        desc="Neatly sealed travel food. It will outlast the journey.",
+    )
+    practice(char, "tinning")
+    return "You pack and seal %s. It keeps forever and restores more." % tin.key
+
+
+def do_torch_making(char):
+    """Craft a burning torch from a bundle of firewood."""
+    err = need_skill(char, "torch making")
+    if err:
+        return err
+    wood = _carried(char, lambda o: bool(getattr(o.db, "traveler_firewood", False)))
+    if not wood:
+        return "You need firewood first. Use find firewood outdoors."
+    wood[0].delete()
+    torch = _make_item(
+        char, "a pitch torch",
+        traveler_torch=True,
+        provides_light=True,
+        value=6,
+        desc="A sturdy wooden torch bound with resinous rags.",
+    )
+    char.db.light_until = max(float(getattr(char.db, "light_until", 0) or 0), time.time() + 900)
+    practice(char, "torch making")
+    return "You bind %s from dry wood and resin. It casts steady light." % torch.key
+
+
+def do_skinning(char, query=""):
+    """Skin a corpse in the room for hides and pelts."""
+    err = need_skill(char, "skinning")
+    if err:
+        return err
+    loc = getattr(char, "location", None)
+    if not loc:
+        return "There is nothing here to skin."
+    q = (query or "").strip().lower()
+    corpse = None
+    for obj in loc.contents:
+        k = str(getattr(obj, "key", "") or "").lower()
+        if "corpse" in k or getattr(obj.db, "is_corpse", False):
+            if not q or q in k:
+                corpse = obj
+                break
+    if corpse is None:
+        return "There is no corpse here to skin."
+    if getattr(corpse.db, "skinned", False):
+        return "%s has already been skinned." % corpse.key.capitalize()
+    corpse.db.skinned = True
+    val = 10 + int(mastery(char, "skinning") // 5)
+    hide = _make_item(
+        char, "a rough hide",
+        traveler_hide=True,
+        value=val,
+        desc="A freshly skinned hide, worth coin to a tanner or smith.",
+    )
+    practice(char, "skinning")
+    return "You skin %s and roll up %s (worth about %d gold)." % (corpse.key, hide.key, val)
+
+
+def do_fishing(char):
+    """Catch fresh fish outdoors or near water."""
+    err = need_skill(char, "fishing")
+    if err:
+        return err
+    if not is_outdoors(getattr(char, "location", None)):
+        return "You cannot fish indoors. Find a shore, river, or open road."
+    if random.random() > _chance(char, "fishing", 0.72):
+        practice(char, "fishing")
+        return "The line twitches once, then goes slack. Nothing hooked."
+    fish = _make_item(
+        char, "a fresh fish",
+        traveler_food=True,
+        food_kind="fish",
+        heal_hp=9,
+        heal_sp=4,
+        value=5,
+        desc="A silver-scaled fish, still smelling of cold water.",
+    )
+    practice(char, "fishing")
+    return "You pull in %s. Cook it over a campfire or tin it for the road." % fish.key
+
+
+def do_herb_preservation(char):
+    """Bundle carried herbs into preserved salves with stronger healing."""
+    err = need_skill(char, "herb preservation")
+    if err:
+        return err
+    herbs = _carried(char, lambda o: bool(getattr(o.db, "traveler_herb", False)))
+    if not herbs:
+        return "You carry no fresh herbs to preserve. Use herb gathering outdoors."
+    herb = herbs[0]
+    kind = str(getattr(herb.db, "herb_stat", "hp") or "hp")
+    amt = max(10, int(round(int(getattr(herb.db, "herb_amount", 10) or 10) * 1.35)))
+    herb.delete()
+    salve = _make_item(
+        char, "a preserved herb salve",
+        traveler_herb=True,
+        traveler_food=True,
+        herb_stat=kind,
+        herb_amount=amt,
+        heal_hp=amt if kind == "hp" else 4,
+        heal_sp=amt if kind == "sp" else 4,
+        value=14,
+        desc="Dried and pressed traveler herbs that keep their potency.",
+    )
+    practice(char, "herb preservation")
+    return "You dry and wrap %s (+%d %s when used)." % (salve.key, amt, kind.upper())
+
+
+def do_awareness(char):
+    """Active and passive scout awareness: reveal traps, stealthy foes, and threats."""
+    err = need_skill(char, "awareness")
+    if err:
+        return err
+    loc = getattr(char, "location", None)
+    if not loc:
+        return "Nothing to survey."
+    traps = list(getattr(loc.db, "active_traps", None) or [])
+    mobs = [o for o in loc.contents if getattr(o.db, "is_monster", False) and int(getattr(o.db, "hp", 0) or 0) > 0]
+    hidden = [o for o in loc.contents if o is not char and getattr(o.db, "hidden", False)]
+    parts = ["Awareness sweep of %s:" % loc.key]
+    parts.append("  Traps armed: %d." % len(traps))
+    parts.append("  Hostiles here: %d." % len(mobs))
+    if hidden:
+        parts.append("  Hidden figures spotted: %s." % ", ".join(o.key for o in hidden))
+    else:
+        parts.append("  No hidden figures spotted.")
+    practice(char, "awareness")
+    return "\n".join(parts)
+
+
+TRAVELER_SKILL_DESCS = {
+    "tinning": "Seal cooked or foraged food into tins that keep and heal more.",
+    "find firewood": "Scavenge dry wood outdoors for campfires and torches.",
+    "torch making": "Bind firewood into a burning pitch torch for dark rooms.",
+    "campfire": "Build a warm campfire that speeds party recovery.",
+    "skinning": "Skin slain monsters for hides worth gold.",
+    "forage": "Hunt and forage for wild food outdoors.",
+    "fishing": "Catch fresh fish near shores, rivers, or open ground.",
+    "camp lore": "Campfires burn longer and restore more health.",
+    "herb gathering": "Gather wild healing herbs outdoors.",
+    "herb preservation": "Press fresh herbs into stronger preserved salves.",
+    "awareness": "Spot armed traps, hidden figures, and nearby threats.",
+    "cook": "Cook raw food over a campfire.",
+    "trail rations": "Pack cooked food into light trail rations.",
+    "track": "Read tracks of creatures that passed through.",
+    "forced march": "Push through fatigue and recover endurance.",
+    "weather endurance": "Shrug off harsh weather penalties.",
+    "haggle": "Get better prices from merchants.",
+}
+
+
+def register_abilities(guilds_mod=None):
+    """Register Travelers' Guild skills and IoM aliases into guilds.ALL_ABILITIES."""
+    if guilds_mod is None:
+        from world import guilds as guilds_mod
+    passive = {"camp lore", "weather endurance", "haggle"}
+    for name in SKILL_ORDER:
+        if name not in guilds_mod.ALL_ABILITIES:
+            entry = {
+                "kind": "spell" if name == "light" else "skill",
+                "origin": "freestanding",
+                "style": "passive" if name in passive else "utility",
+                "cost": 0,
+                "power": 1.0,
+                "desc": TRAVELER_SKILL_DESCS.get(name, name.capitalize() + "."),
+            }
+            guilds_mod.ABILITIES.setdefault(name, dict(entry))
+            guilds_mod.ALL_ABILITIES[name] = dict(entry)
+            if name not in guilds_mod.ALL_ABILITY_ORDER:
+                guilds_mod.ALL_ABILITY_ORDER.append(name)
+        guilds_mod.ABILITY_ALIASES.setdefault(name.replace(" ", "_"), name)
+    for alias, target in ALIASES.items():
+        guilds_mod.ABILITY_ALIASES.setdefault(alias, target)
+        guilds_mod.ABILITY_ALIASES.setdefault(alias.replace(" ", "_"), target)
+
+
+def try_use_skill(char, key, target_text=""):
+    """Execute a Travelers' Guild skill via use <skill>."""
+    k = canon(key)
+    if k not in SKILL_LEVELS:
+        return False, ""
+    if not is_member(char):
+        return False, ""
+    dispatch = {
+        "light": lambda: do_light(char),
+        "tinning": lambda: do_tinning(char, target_text),
+        "find firewood": lambda: do_find_firewood(char),
+        "torch making": lambda: do_torch_making(char),
+        "campfire": lambda: do_campfire(char),
+        "skinning": lambda: do_skinning(char, target_text),
+        "forage": lambda: do_forage(char),
+        "fishing": lambda: do_fishing(char),
+        "camp lore": lambda: do_camp_lore(char),
+        "herb gathering": lambda: do_herb_gathering(char),
+        "herb preservation": lambda: do_herb_preservation(char),
+        "awareness": lambda: do_awareness(char),
+        "cook": lambda: do_cook(char, target_text),
+        "trail rations": lambda: do_trail_rations(char),
+        "track": lambda: do_track(char, target_text),
+        "forced march": lambda: do_forced_march(char),
+        "weather endurance": lambda: do_weather(char),
+    }
+    fn = dispatch.get(k)
+    if fn is None:
+        return False, ""
+    return True, fn()

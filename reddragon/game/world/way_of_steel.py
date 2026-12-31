@@ -230,6 +230,47 @@ SKILL_DESC = {
 }
 
 
+ACTIVE_SKILL_SPECS = {
+    # Single-target active strikes: (style, ep_cost, power, cooldown, effect_tag)
+    "punch": ("strike", 4, 1.15, 3, "unarmed"),
+    "forearm bash": ("strike", 6, 1.30, 5, "stun15"),
+    "kick": ("strike", 6, 1.35, 5, "stun18"),
+    "strike": ("strike", 8, 1.55, 6, "heavy"),
+    "unbalancing blow": ("strike", 8, 1.30, 8, "unbalance"),
+    "deathblow": ("strike", 16, 1.95, 15, "crushing"),
+    "stunning blow": ("strike", 12, 1.45, 12, "stun30"),
+    "impale": ("strike", 12, 1.70, 12, "bleed"),
+    "lacerate": ("strike", 10, 1.40, 10, "bleed"),
+    "immobilize": ("strike", 12, 1.15, 18, "paralyze"),
+    "entangle": ("strike", 12, 1.10, 18, "weaken"),
+    "double bash": ("strike", 12, 1.70, 12, "double_bash"),
+    "charge": ("strike", 16, 2.00, 18, "opener"),
+    "bladed fury": ("strike", 12, 1.80, 12, "double_slash"),
+    "blade dance": ("strike", 14, 1.75, 15, "dance_parry"),
+    # AoE active attacks
+    "whirlwind strike": ("aoe", 16, 1.40, 8, "blunt_aoe"),
+    "arc of elegance": ("aoe", 16, 1.40, 8, "sword_aoe"),
+    "lash of dominion": ("aoe", 16, 1.35, 8, "whip_aoe"),
+    "spearwind thrust": ("aoe", 16, 1.40, 8, "spear_aoe"),
+    # Active buffs (Evennia BaseBuff)
+    "flesh of stone": ("buff", 8, 1.0, 180, "buff_stone"),
+    "biofeedback": ("buff", 8, 1.0, 90, "buff_biofeedback"),
+    "ignore pain": ("buff", 12, 1.0, 180, "buff_ignore_pain"),
+    "singing blade": ("buff", 10, 1.0, 180, "buff_singing_blade"),
+    "lightning whip": ("buff", 10, 1.0, 180, "buff_lightning_whip"),
+    "sharpen weapon": ("buff", 8, 1.0, 180, "buff_sharpen"),
+    "consecrate weapon": ("buff", 10, 1.0, 180, "buff_consecrate_weapon"),
+    "consecrate shield": ("buff", 10, 1.0, 180, "buff_consecrate_shield"),
+    # Active utility / stance / warcry / heal
+    "essence eye": ("utility", 0, 1.0, 0, "essence_eye"),
+    "berserker stance": ("utility", 0, 1.0, 0, "stance_aggressive"),
+    "defensive stance": ("utility", 0, 1.0, 0, "stance_defensive"),
+    "cry of the berserker": ("utility", 0, 1.0, 0, "warcry_aggressive"),
+    "defenders warcry": ("utility", 0, 1.0, 0, "warcry_defensive"),
+    "lay hands": ("utility", 0, 1.0, 0, "lay_hands"),
+}
+
+
 def register_abilities(guilds_mod=None):
     """Add branch skills to the ability catalogue (idempotent)."""
     if guilds_mod is None:
@@ -239,10 +280,23 @@ def register_abilities(guilds_mod=None):
         for _lvl, sk in spec["skills"]:
             names.add(sk)
     for name in sorted(names):
+        active = ACTIVE_SKILL_SPECS.get(name)
+        style = active[0] if active else "passive"
+        cost = active[1] if active else 0
+        power = active[2] if active else 1.0
+        entry = {"kind": "skill", "origin": "branch", "style": style, "cost": cost,
+                 "power": power, "desc": SKILL_DESC.get(name, name.capitalize() + ".")}
         if name in guilds_mod.ALL_ABILITIES:
+            # Upgrade previously passive branch stubs to their real active style.
+            if active and guilds_mod.ALL_ABILITIES[name].get("style") == "passive":
+                guilds_mod.ALL_ABILITIES[name]["style"] = style
+                guilds_mod.ALL_ABILITIES[name]["cost"] = cost
+                guilds_mod.ALL_ABILITIES[name]["power"] = power
+                if name in guilds_mod.ABILITIES:
+                    guilds_mod.ABILITIES[name]["style"] = style
+                    guilds_mod.ABILITIES[name]["cost"] = cost
+                    guilds_mod.ABILITIES[name]["power"] = power
             continue
-        entry = {"kind": "skill", "origin": "branch", "style": "passive", "cost": 0,
-                 "power": 1.0, "desc": SKILL_DESC.get(name, name.capitalize() + ".")}
         guilds_mod.ABILITIES.setdefault(name, dict(entry))
         guilds_mod.ALL_ABILITIES[name] = dict(entry)
         if name not in guilds_mod.ALL_ABILITY_ORDER:
@@ -923,7 +977,7 @@ def incoming_mult(char, magic=False):
             m *= 0.92
         if has_skill(char, "champion trance"):
             m *= 1.0 - random.uniform(0.05, 0.25)
-    return max(0.4, m)
+    return max(0.35, m * active_defense_mult(char))
 
 
 def restore_endurance(char, hits):
@@ -1065,8 +1119,15 @@ def on_parry(char, target, rng=None):
 
 
 def round_tick(char):
-    """Bleed and weaken timers at the end of a combat round. Returns lines."""
+    """Bleed, weaken and biofeedback timers at the end of a combat round. Returns lines."""
     lines = []
+    bf = int(getattr(getattr(char, "ndb", None), "steel_biofeedback_rounds", 0) or 0)
+    if bf > 0:
+        mx = int(getattr(char.db, "max_hp", 100) or 100)
+        heal = max(3, int(round(mx * 0.04)))
+        char.db.hp = min(mx, int(getattr(char.db, "hp", mx) or 0) + heal)
+        char.ndb.steel_biofeedback_rounds = bf - 1
+        lines.append("Biofeedback knits your wounds (+%d HP)." % heal)
     room = getattr(char, "location", None)
     for mob in list(room.contents if room else []):
         ndb = getattr(mob, "ndb", None)
@@ -1162,3 +1223,372 @@ def warcry(char):
             m.ndb.steel_cry_rounds = 5
         return "You raise the cry of the berserker, and every blade nearby grows eager."
     return "A warcry needs the matching stance: defenders warcry in defensive, cry of the berserker in aggressive."
+
+
+# ------------------------------------------------------------------ active buffs & skills (31 Dec 2026 sweep)
+
+ACTIVE_STRIKE_LINES = (
+    "Steel settles the argument before the foe can finish it.",
+    "A clean blow, delivered with the patience of a blacksmith.",
+    "The strike lands where the guard was not.",
+    "No flourishes, no apologies, just iron finding bone.",
+    "Your stance holds and the blow carries your whole weight.",
+    "The foe steps wrong; your weapon does not.",
+    "You drive the attack home with workmanlike spite.",
+    "A hard hit, the sort that changes a monster's plans.",
+    "The timing is right, and the noise it makes is louder.",
+    "Your weapon finds the seam and widens it.",
+    "Plain violence, well practised and promptly billed.",
+    "The blow shakes the dust off both of you.",
+    "You commit to the swing and collect the dividend.",
+    "Iron meets hide, and hide loses the vote.",
+    "A heavy stroke that leaves the foe rethinking its week.",
+    "You press forward and make the guard regret its posture.",
+    "The impact rings dull and final through the grip.",
+    "Your arms remember the drill better than your head does.",
+    "A measured strike, aimed at the part that complains loudest.",
+    "The blow lands square and keeps its promise.",
+    "You step inside the reach and leave a lasting opinion.",
+)
+
+
+try:
+    from evennia.contrib.rpg.buffs import BaseBuff as _SteelBaseBuff
+except Exception:
+    _SteelBaseBuff = object
+
+
+class SteelActiveBuff(_SteelBaseBuff):
+    """Timed Way of Steel active buff (Evennia buffs contrib)."""
+
+    key = "steel_active_buff"
+    name = "Steel Discipline"
+    duration = 120
+    maxstacks = 1
+    refresh = True
+
+
+def _has_steel_buff(char, key):
+    try:
+        return bool(char.buffs.has(key))
+    except Exception:
+        return False
+
+
+def _add_steel_buff(char, key, name, duration):
+    try:
+        cls = type(
+            "SteelBuff_" + key,
+            (SteelActiveBuff,),
+            {"key": key, "name": name, "duration": int(duration)},
+        )
+        char.buffs.add(cls, duration=int(duration))
+        return True
+    except Exception:
+        return False
+
+
+def ep_cost_mult(char):
+    """Motion control reduces skill endurance costs."""
+    if not is_steel(char):
+        return 1.0
+    return 0.85 if has_skill(char, "motion control") else 1.0
+
+
+def stun_resist_chance(char):
+    """Willpower and stun resistance help shrug off incoming stuns."""
+    if not is_steel(char):
+        return 0.0
+    c = 0.0
+    if has_skill(char, "willpower"):
+        c += 0.15
+    if has_skill(char, "stun resistance"):
+        c += 0.25
+    if has_skill(char, "champion lore") and branch_level(char, CAPSTONE) > 0:
+        c += 0.05
+    return min(0.45, c)
+
+
+def weapon_skill_bonus(char):
+    """Passive weapon family mastery and unarmed bonus."""
+    if not is_steel(char):
+        return 1.0
+    m = 1.0
+    fam = weapon_family(char)
+    fam_skill = {
+        "mace": "weapon skill blunt",
+        "axe": "weapon skill slashing",
+        "sword": "weapon skill slashing",
+        "spear": "weapon skill piercing",
+        "whip": "weapon skill whipping",
+    }.get(fam)
+    if fam_skill and has_skill(char, fam_skill):
+        m *= 1.05
+    elif not fam and has_skill(char, "unarmed combat"):
+        m *= 1.08
+    if has_shield(char) and has_skill(char, "weapon skill shield"):
+        m *= 1.04
+    if has_skill(char, "counter dodge"):
+        m *= 1.06
+    if has_skill(char, "weapon maneuvers"):
+        m *= 1.10
+    if has_skill(char, "master of the dance") and fam == "sword":
+        m *= 1.04
+    if has_skill(char, "champion lore") and branch_level(char, CAPSTONE) > 0:
+        m *= 1.05
+    if _has_steel_buff(char, "steel_singing_blade") and fam == "sword":
+        m *= 1.10
+    if _has_steel_buff(char, "steel_lightning_whip") and fam == "whip":
+        m *= 1.10
+    if _has_steel_buff(char, "steel_sharpen") and fam == "spear":
+        m *= 1.08
+    if _has_steel_buff(char, "steel_consecrate_weapon"):
+        m *= 1.05
+    return m
+
+
+def active_defense_mult(char):
+    """Active buff and passive defense hooks for Way of Steel."""
+    if not is_steel(char):
+        return 1.0
+    m = 1.0
+    if has_skill(char, "tanking"):
+        m *= 0.97
+    if has_skill(char, "fighting instinct"):
+        m *= 0.94
+    if _has_steel_buff(char, "steel_flesh_of_stone"):
+        m *= 0.90
+    if _has_steel_buff(char, "steel_ignore_pain"):
+        m *= 0.75
+    if _has_steel_buff(char, "steel_consecrate_shield"):
+        m *= 0.92
+    if _has_steel_buff(char, "steel_blade_dance"):
+        m *= 0.92
+    return max(0.35, m)
+
+
+def _find_foe(char, target_text):
+    from world import combat
+    loc = getattr(char, "location", None)
+    if not loc:
+        return None
+    foes = [o for o in loc.contents if _is_mob(o) and int(getattr(o.db, "hp", 0) or 0) > 0]
+    if not foes:
+        return None
+    q = (target_text or "").strip().lower()
+    if q:
+        for f in foes:
+            if q in str(f.key).lower():
+                return f
+        return None
+    cur = getattr(getattr(char, "ndb", None), "combat_target", None)
+    if cur in foes:
+        return cur
+    return foes[0]
+
+
+def _resolve_essence_eye(char):
+    s = stance(char)
+    active = []
+    for bk, label in (
+        ("steel_flesh_of_stone", "Flesh of Stone"),
+        ("steel_ignore_pain", "Ignore Pain"),
+        ("steel_singing_blade", "Singing Blade"),
+        ("steel_lightning_whip", "Lightning Whip"),
+        ("steel_sharpen", "Sharpen Weapon"),
+        ("steel_consecrate_weapon", "Consecrate Weapon"),
+        ("steel_consecrate_shield", "Consecrate Shield"),
+        ("steel_blade_dance", "Blade Dance"),
+    ):
+        if _has_steel_buff(char, bk):
+            active.append(label)
+    target = getattr(getattr(char, "ndb", None), "combat_target", None)
+    tline = "No foe engaged."
+    if target is not None and int(getattr(target.db, "hp", 0) or 0) > 0:
+        hp = int(target.db.hp or 0)
+        mx = max(1, int(getattr(target.db, "max_hp", hp) or hp))
+        pct = int(round(100.0 * hp / mx))
+        tline = "%s: %d%% HP (%d/%d)." % (target.key, pct, hp, mx)
+    buffs_s = ", ".join(active) if active else "none"
+    return "Essence Eye: stance %s. Active arts: %s. %s" % (s, buffs_s, tline)
+
+
+def try_use_skill(char, key, target_text="", rng=None):
+    """Execute an active Way of Steel skill by name. Returns (handled, message)."""
+    k = " ".join(str(key or "").lower().replace("_", " ").split())
+    spec = ACTIVE_SKILL_SPECS.get(k)
+    if spec is None:
+        return False, ""
+    if not is_steel(char) and not has_skill(char, k):
+        return False, ""
+    if not has_skill(char, k):
+        return True, "You have not learned %s yet." % k
+
+    style, base_ep, power, cd_secs, tag = spec
+    roller = rng or random
+
+    # Stances, warcries, lay hands, essence eye
+    if tag == "essence_eye":
+        return True, _resolve_essence_eye(char)
+    if tag == "stance_aggressive":
+        return True, set_stance(char, "aggressive") or "You cannot enter the aggressive stance."
+    if tag == "stance_defensive":
+        return True, set_stance(char, "defensive") or "You cannot enter the defensive stance."
+    if tag == "warcry_aggressive":
+        if stance(char) != "aggressive":
+            set_stance(char, "aggressive")
+        return True, warcry(char)
+    if tag == "warcry_defensive":
+        if stance(char) != "defensive":
+            set_stance(char, "defensive")
+        return True, warcry(char)
+    if tag == "lay_hands":
+        target = None
+        if (target_text or "").strip():
+            target = char.search(target_text.strip())
+            if not target:
+                return True, ""
+        return True, lay_hands(char, target)
+
+    from world import combat
+    combat.ensure_ep(char)
+    ep_cost = max(0, int(round(base_ep * ep_cost_mult(char))))
+    if ep_cost > 0 and int(char.db.ep or 0) < ep_cost:
+        return True, "You need %d endurance for %s." % (ep_cost, k)
+
+    if cd_secs > 0:
+        ready, left = _cooldown_ready(char, "steel_" + k.replace(" ", "_"), cd_secs)
+        if not ready:
+            return True, "%s needs %d more seconds." % (k.capitalize(), max(1, int(round(left))))
+
+    if ep_cost > 0:
+        combat.spend_ep(char, ep_cost)
+
+    # Active buffs
+    if style == "buff":
+        dur_mult = 1.5 if has_skill(char, "master of the dance") and k in ("singing blade",) else 1.0
+        if tag == "buff_stone":
+            _add_steel_buff(char, "steel_flesh_of_stone", "Flesh of Stone", 90)
+            return True, "Your skin hardens like river slate (-10% incoming damage for 90s)."
+        if tag == "buff_biofeedback":
+            mx = int(getattr(char.db, "max_hp", 100) or 100)
+            heal = max(5, int(round(mx * 0.08)))
+            char.db.hp = min(mx, int(getattr(char.db, "hp", mx) or 0) + heal)
+            char.ndb.steel_biofeedback_rounds = 5
+            return True, "You steady your breath (+%d HP now, knitting wounds for 5 rounds)." % heal
+        if tag == "buff_ignore_pain":
+            _add_steel_buff(char, "steel_ignore_pain", "Ignore Pain", 60)
+            return True, "You shut the door on pain (-25% incoming damage for 60s)."
+        if tag == "buff_singing_blade":
+            dur = int(round(180 * dur_mult))
+            _add_steel_buff(char, "steel_singing_blade", "Singing Blade", dur)
+            return True, "Your sword hums with a clean edge (+10% sword damage for %ds)." % dur
+        if tag == "buff_lightning_whip":
+            _add_steel_buff(char, "steel_lightning_whip", "Lightning Whip", 180)
+            return True, "Static crackles along the lash (+10% whip damage for 180s)."
+        if tag == "buff_sharpen":
+            _add_steel_buff(char, "steel_sharpen", "Sharpen Weapon", 240)
+            return True, "You hone the spearhead to a razor line (+8% piercing damage for 240s)."
+        if tag == "buff_consecrate_weapon":
+            _add_steel_buff(char, "steel_consecrate_weapon", "Consecrate Weapon", 240)
+            return True, "A quiet dawn light settles over your weapon for 240s."
+        if tag == "buff_consecrate_shield":
+            _add_steel_buff(char, "steel_consecrate_shield", "Consecrate Shield", 240)
+            return True, "Your shield holds a steady blessing (-8% incoming damage for 240s)."
+        return True, "You ready %s." % k
+
+    # AoE active attacks
+    if style == "aoe":
+        loc = getattr(char, "location", None)
+        foes = [o for o in (loc.contents if loc else []) if _is_mob(o) and int(getattr(o.db, "hp", 0) or 0) > 0]
+        if not foes:
+            return True, "There are no foes here for %s." % k
+        low, high = combat.player_damage_range(char)
+        mult = power * outgoing_mult(char) * weapon_skill_bonus(char)
+        lines = ["You unleash %s across the room! %s" % (k, _pick(ACTIVE_STRIKE_LINES, roller))]
+        for foe in list(foes):
+            if int(getattr(foe.db, "hp", 0) or 0) <= 0:
+                continue
+            dmg = max(1, int(round(roller.randint(low, high) * mult)))
+            try:
+                from world import guild_spike
+                dmg = min(dmg, guild_spike.crit_cap(getattr(char.db, "level", 1) or 1))
+            except Exception:
+                pass
+            foe.db.hp = int(foe.db.hp or 0) - dmg
+            lines.append("  %s takes %d damage from %s." % (foe.key, dmg, k))
+            if int(foe.db.hp) <= 0:
+                combat.monster_died(char, foe, keep_engaged=True)
+            elif not combat.in_combat(char):
+                combat.start_combat(char, foe, announce=False)
+        return True, "\n".join(lines)
+
+    # Single-target active strikes
+    target = _find_foe(char, target_text)
+    if target is None:
+        return True, "There is no target here for %s." % k
+
+    low, high = combat.player_damage_range(char)
+    mult = power * outgoing_mult(char, target) * weapon_skill_bonus(char)
+    if tag == "unarmed" and has_skill(char, "unarmed combat"):
+        mult *= 1.20
+    if tag == "opener":
+        if not combat.in_combat(char):
+            mult *= 1.25
+        if has_skill(char, "champion lore"):
+            mult *= 1.15
+
+    dmg = max(1, int(round(roller.randint(low, high) * mult)))
+    try:
+        from world import guild_spike
+        dmg = min(dmg, guild_spike.crit_cap(getattr(char.db, "level", 1) or 1))
+    except Exception:
+        pass
+    target.db.hp = int(target.db.hp or 0) - dmg
+    out = ["You strike %s with %s for %d damage. %s" % (
+        target.key, k, dmg, _pick(ACTIVE_STRIKE_LINES, roller))]
+
+    if tag == "stun15":
+        sl = _stun(char, target, 0.15, roller)
+        if sl:
+            out.append(sl)
+    elif tag == "stun18":
+        sl = _stun(char, target, 0.18, roller)
+        if sl:
+            out.append(sl)
+    elif tag == "stun30":
+        sl = _stun(char, target, 0.30, roller)
+        if sl:
+            out.append(sl)
+    elif tag == "double_bash":
+        sl = _stun(char, target, 0.20, roller)
+        if sl:
+            out.append(sl)
+    elif tag == "bleed":
+        target.ndb.steel_bleed_rounds = 3
+        target.ndb.steel_bleed_dmg = max(2, dmg // 5)
+        target.ndb.steel_bleed_owner = char
+        out.append("%s begins to bleed from the wound." % str(target.key).capitalize())
+    elif tag == "unbalance":
+        target.ndb.steel_weakened_rounds = max(3, int(getattr(target.ndb, "steel_weakened_rounds", 0) or 0))
+        out.append("%s loses its footing and fights off balance." % str(target.key).capitalize())
+    elif tag == "weaken":
+        target.ndb.steel_weakened_rounds = max(4, int(getattr(target.ndb, "steel_weakened_rounds", 0) or 0))
+        out.append("%s is tangled and weakened." % str(target.key).capitalize())
+    elif tag == "paralyze":
+        sl = _stun(char, target, 0.45, roller)
+        if sl:
+            out.append(sl)
+        else:
+            target.ndb.steel_weakened_rounds = max(2, int(getattr(target.ndb, "steel_weakened_rounds", 0) or 0))
+            out.append("%s stumbles against the lash." % str(target.key).capitalize())
+    elif tag == "dance_parry":
+        dur = 30 if has_skill(char, "master of the dance") else 20
+        _add_steel_buff(char, "steel_blade_dance", "Blade Dance", dur)
+        out.append("Your blade stays in motion (+8% guard for %ds)." % dur)
+
+    if int(target.db.hp) <= 0:
+        combat.monster_died(char, target)
+    elif not combat.in_combat(char):
+        combat.start_combat(char, target, announce=False)
+    return True, "\n".join(out)

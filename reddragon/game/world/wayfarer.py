@@ -127,6 +127,50 @@ UNLOCKS = [
     (90, "disenchant weapon", "cosmologist", "Master Enchanter 4"),
     (95, "mastery of enchanting", "cosmologist", "Master Enchanter 5"),
     (100, "enchant person", "cosmologist", "HOLM late whole person enchant"),
+    # Juggler (IoM Juggler order), Wayfarer levels 21 to 30
+    (21, "throw knife", "acrobat", "Juggler 1"),
+    (22, "armor piercing", "acrobat", "Juggler 2"),
+    (23, "target preference", "acrobat", "Juggler 3"),
+    (24, "throwing art", "acrobat", "Juggler 4"),
+    (25, "lower body anatomy", "acrobat", "Juggler 5"),
+    (26, "upper body anatomy", "acrobat", "Juggler 6"),
+    (27, "head throw", "acrobat", "Juggler 7"),
+    (28, "motion control", "acrobat", "Juggler 8"),
+    (30, "heart throw", "acrobat", "Juggler 10"),
+    # Street Brawler (IoM Street Brawler order), Wayfarer levels 22 to 31
+    (22, "dirty kick", "acrobat", "Street Brawler 5"),
+    (25, "mighty blow", "acrobat", "Street Brawler 7"),
+    (27, "tackle", "acrobat", "Street Brawler 8"),
+    (31, "street brawling", "acrobat", "Street Brawler 10"),
+    # Bannerman combat singing
+    (64, "battle singing", "bard", "Bannerman 6"),
+    # Minstrel (IoM Minstrel 1 before Allegory of Athol at 80)
+    (78, "trip", "bard", "Minstrel 1"),
+    (78, "please audience", "bard", "Minstrel 1"),
+    # Gleeman (IoM Gleeman order around Song of Destruction 92 and Song of Resilience 96)
+    (89, "deadly accuracy", "bard", "Gleeman 1"),
+    (90, "peripatetic entertainment", "bard", "Gleeman 2"),
+    (90, "funeral march", "bard", "Gleeman 2"),
+    (91, "speed throwing", "bard", "Gleeman 3"),
+    (91, "lasting memory", "bard", "Gleeman 4"),
+    (92, "knowledge of pressure points", "bard", "Gleeman 5"),
+    (92, "soothing melodies", "bard", "Gleeman 5"),
+    (92, "voice of strength", "bard", "Gleeman 6"),
+    (95, "fast as the wind", "bard", "Gleeman 9"),
+    # Troubadour (IoM Troubadour order around Rondel at 100)
+    (97, "chant of the wyrm", "bard", "Troubadour 1 (Chant of Smaug)"),
+    (97, "voice control", "bard", "Troubadour 1"),
+    (98, "power singing", "bard", "Troubadour 2"),
+    (99, "bannerman hymn", "bard", "Troubadour 3"),
+    (100, "minstrel rhythms", "bard", "Troubadour 4"),
+    # Master Navigators (IoM Master Navigators order before Party Summon at 70)
+    (35, "party heavy weight", "cosmologist", "Master Navigators 1"),
+    (44, "waystone recall", "cosmologist", "Master Navigators 3 (Mordnoch's recall)"),
+    (48, "call beacon", "cosmologist", "Master Navigators 4"),
+    (52, "spatial anchor", "cosmologist", "Master Navigators 5 (Mordnoch's spatial connection)"),
+    (56, "create shimmering portal", "cosmologist", "Master Navigators 6"),
+    (62, "portal preferences", "cosmologist", "Master Navigators 7"),
+    (66, "create portal of summoning", "cosmologist", "Master Navigators 9"),
 ]
 
 SPELLS = {
@@ -399,6 +443,12 @@ SONGS = {
     "destruction": ("song of destruction", "Song of Destruction", "blades", True, 50, 50),
     "resilience": ("song of resilience", "Song of Resilience", "iron", True, 50, 50),
     "ballad": ("glory ballad", "Glory Ballad", "blades", True, 14, 0),
+    "funeral": ("funeral march", "Funeral March", "debuff", True, 35, 20),
+    "soothing": ("soothing melodies", "Soothing Melodies", "vigor", True, 35, 20),
+    "strength": ("voice of strength", "Voice of Strength", "blades", True, 40, 25),
+    "wind": ("fast as the wind", "Fast as the Wind", "iron", True, 42, 25),
+    "bannerman_hymn": ("bannerman hymn", "Bannerman Hymn", "blades", True, 48, 30),
+    "minstrel_rhythms": ("minstrel rhythms", "Minstrel Rhythms", "clarity", True, 48, 30),
 }
 
 SONG_ALIASES = {
@@ -427,6 +477,12 @@ SONG_ALIASES = {
     "song of destruction": "destruction", "destruction": "destruction",
     "song of resilience": "resilience", "resilience": "resilience",
     "ballad": "ballad", "glory ballad": "ballad",
+    "funeral march": "funeral", "funeral": "funeral",
+    "soothing melodies": "soothing", "soothing": "soothing",
+    "voice of strength": "strength",
+    "fast as the wind": "wind",
+    "bannerman hymn": "bannerman_hymn",
+    "minstrel rhythms": "minstrel_rhythms",
 }
 
 SONG_START = [
@@ -1070,7 +1126,7 @@ ENCHANT_LINES = [
 SLOT_FULL_LINES = [
     "But that {kind} is already enchanted there! Remove the enchantment first.",
     "{item} already holds an enchantment in that slot.",
-    "That slot on {item} is taken. Nothing stacks there.",
+    "That slot on {item} is already taken. Nothing stacks there.",
 ]
 
 
@@ -1592,3 +1648,700 @@ def choose_path(char, text):
         return "You already walk the %s path. Changing paths needs the unlearn perk and a guild master's leave." % cur
     char.db.wayfarer_path = p
     return "You choose the %s path." % ("Bard" if p == "bard" else "Cosmologist")
+
+
+# ------------------------------------------------------------------ Juggler, Brawler, Minstrel, Gleeman, Troubadour, Master Navigators (31 Dec 2026)
+
+THROW_LINES = (
+    "The knife turns once in the air and lands where it was invited.",
+    "A flick of the wrist, a silver line, and a complaint from the target.",
+    "The blade spins flat and true, like a coin thrown by a miser.",
+    "You release on the exhale; the knife arrives before the argument.",
+    "A clean throw, the sort jugglers practice when nobody is watching.",
+    "The hilt leaves your fingers and the point introduces itself.",
+    "Steel flashes end over end and finds the gap in the guard.",
+    "You toss the blade casually, which somehow makes it worse.",
+    "A neat spin, a dull thud, and a sudden change in posture.",
+    "The knife flies straight as a surveyor's line.",
+    "You throw without looking twice, because once was enough.",
+    "The blade catches the light, then catches the target.",
+    "A practised flick sends iron humming across the room.",
+    "The point arrives first; the rest of the joke follows.",
+    "You balance the weight on two fingers and let gravity vote.",
+    "The knife bites home and stays to think about it.",
+    "A quick arc of steel, small and deeply personal.",
+    "Your throw lands with the quiet click of good craftsmanship.",
+    "The blade crosses the room faster than an apology.",
+    "You send the steel spinning, and it keeps its appointment.",
+    "A sharp little errand, delivered on time.",
+)
+
+BRAWL_LINES = (
+    "Nothing in the manuals covers this, which is why it works.",
+    "A street-grade lesson in balance and bad manners.",
+    "You fight like someone who has paid for a broken stool before.",
+    "No honour was consulted in the making of that blow.",
+    "Quick, ugly, and deeply effective.",
+    "You step in low and let the alley teach the rest.",
+    "A practical strike, priced for the neighbourhood.",
+    "The blow lands where knights pretend nobody aims.",
+    "You close the distance and make a persuasive point.",
+    "Less fencing, more physics, and all of it loud.",
+    "You lean into the hit and collect full value.",
+    "A sturdy brawler's greeting, delivered at close range.",
+    "The target expected a duel and got a tavern exit.",
+    "You hit first and leave the etiquette for later.",
+    "A solid thump that rearranges the foe's priorities.",
+    "Your footing stays messy and your aim stays honest.",
+    "The blow rattles teeth that were already nervous.",
+    "A brisk, unchivalrous settlement of accounts.",
+    "You drive forward and take the room's floor as an ally.",
+    "No poetry, just knuckles and good timing.",
+    "The strike lands square and ends the polite part.",
+)
+
+WYRM_CHANT_LINES = (
+    "Your voice drops an octave and heat rolls across the floor.",
+    "The old dragon-verse shakes dust from the rafters in a wave of fire.",
+    "You hold the high note until the air itself catches.",
+    "A resonant blast of ember-song sweeps every foe in reach.",
+    "The chant cracks like a dry log and blooms into flame.",
+    "You sing the wyrm's refrain, and the room warms past comfort.",
+    "Fire answers the cadence, curling across every enemy here.",
+    "The chorus smells of brimstone and old gold.",
+    "Your voice carries a furnace behind the melody.",
+    "Every syllable lands like a coal dropped in dry straw.",
+    "The chant rolls outward in a bright, scorching tide.",
+    "You finish the verse and the air shimmers with heat.",
+    "A fierce old troubadour chord, backed by real flame.",
+    "The wyrm-song rattles armour and singes fur alike.",
+    "Heat gathers on the downbeat and breaks over the room.",
+    "You throw the refrain forward like a torch in a wind.",
+    "The verse burns clean and leaves ash on the flagstones.",
+    "A note sharp enough to light a lantern at ten paces.",
+    "The melody climbs, and sparks follow it across the foes.",
+    "You sing as if the dragon were still listening.",
+    "A scorching refrain that nobody asks for an encore of.",
+)
+
+VALID_TARGET_ZONES = ("head", "heart", "torso", "legs")
+
+
+def _wf_cooldown(char, key, seconds):
+    try:
+        from evennia.contrib.game_systems.cooldowns import CooldownHandler
+        cd = CooldownHandler(char, db_attribute="wayfarer_cooldowns")
+        if not cd.ready(key):
+            return False, cd.time_left(key)
+        cd.add(key, seconds)
+        return True, 0
+    except Exception:
+        return True, 0
+
+
+def _wf_find_foe(char, target_text):
+    from world import combat
+    loc = getattr(char, "location", None)
+    if not loc:
+        return None
+    foes = [o for o in loc.contents if combat.is_monster(o) and int(getattr(o.db, "hp", 0) or 0) > 0]
+    if not foes:
+        return None
+    q = (target_text or "").strip().lower()
+    if q:
+        for f in foes:
+            if q in str(f.key).lower():
+                return f
+        return None
+    cur = getattr(getattr(char, "ndb", None), "combat_target", None)
+    return cur if cur in foes else foes[0]
+
+
+def _wf_stun(char, target, chance, rng=None):
+    roller = rng or random
+    if roller.random() >= max(0.0, min(0.55, chance)):
+        return ""
+    try:
+        from world import combat_control
+        res = combat_control.apply_stun(target, rounds=1, is_crit=False, attacker=char)
+        return res.get("line") or ""
+    except Exception:
+        return ""
+
+
+def set_target_preference(char, zone):
+    if not knows(char, "target preference"):
+        return not_known_msg(char, "target preference")
+    z = (zone or "").strip().lower()
+    if not z:
+        cur = str(getattr(char.db, "juggler_target_zone", "torso") or "torso")
+        return "Target preference: %s. Choose: head, heart, torso, or legs." % cur
+    if z not in VALID_TARGET_ZONES:
+        return "Choose a target zone: head, heart, torso, or legs."
+    char.db.juggler_target_zone = z
+    return "You set your throwing target preference to %s." % z
+
+
+def throw_knife(char, target_text="", mode="throw knife", rng=None):
+    """Juggler thrown knife attack (throw knife, head throw, heart throw)."""
+    if not knows(char, mode):
+        return not_known_msg(char, mode)
+    roller = rng or random
+    cd_base = {"throw knife": 4, "head throw": 10, "heart throw": 15}.get(mode, 5)
+    if knows(char, "speed throwing"):
+        cd_base = max(2, int(round(cd_base * 0.75)))
+    ready, left = _wf_cooldown(char, "wf_" + mode.replace(" ", "_"), cd_base)
+    if not ready:
+        return "%s needs %d more seconds." % (mode.capitalize(), max(1, int(round(left))))
+    ep_cost = {"throw knife": 6, "head throw": 12, "heart throw": 16}.get(mode, 8)
+    if knows(char, "motion control"):
+        ep_cost = max(2, int(round(ep_cost * 0.85)))
+    if not spend(char, ep=ep_cost):
+        return "You need %d endurance for %s." % (ep_cost, mode)
+    target = _wf_find_foe(char, target_text)
+    if target is None:
+        return "There is no target here for %s." % mode
+
+    from world import combat
+    low, high = combat.player_damage_range(char)
+    mult = {"throw knife": 1.35, "head throw": 1.65, "heart throw": 2.05}.get(mode, 1.35)
+    if knows(char, "throwing art"):
+        mult *= 1.12
+    if knows(char, "armor piercing"):
+        mult *= 1.15
+    zone = str(getattr(char.db, "juggler_target_zone", "torso") or "torso")
+    if mode == "head throw":
+        zone = "head"
+    elif mode == "heart throw":
+        zone = "heart"
+    if zone == "legs" and knows(char, "lower body anatomy"):
+        mult *= 1.15
+    elif zone in ("torso", "head", "heart") and knows(char, "upper body anatomy"):
+        mult *= 1.15
+    crit_chance = 0.08 + (0.08 if knows(char, "deadly accuracy") else 0.0)
+    is_crit = roller.random() < crit_chance
+    if is_crit:
+        mult *= 1.45 if knows(char, "knowledge of pressure points") else 1.30
+
+    dmg = max(1, int(round(roller.randint(low, high) * mult)))
+    try:
+        from world import guild_spike
+        dmg = min(dmg, guild_spike.crit_cap(getattr(char.db, "level", 1) or 1))
+    except Exception:
+        pass
+    target.db.hp = int(target.db.hp or 0) - dmg
+    lines = ["You hurl a blade at %s (%s) for %d damage%s. %s" % (
+        target.key, zone, dmg, " (critical!)" if is_crit else "", pick(THROW_LINES, roller))]
+
+    if mode == "head throw" or (knows(char, "knowledge of pressure points") and is_crit):
+        sl = _wf_stun(char, target, 0.25 if mode == "head throw" else 0.15, roller)
+        if sl:
+            lines.append(sl)
+    if mode == "heart throw":
+        target.ndb.steel_bleed_rounds = 3
+        target.ndb.steel_bleed_dmg = max(3, dmg // 4)
+        target.ndb.steel_bleed_owner = char
+        lines.append("%s bleeds heavily from the heart throw." % str(target.key).capitalize())
+    if zone == "legs" and knows(char, "lower body anatomy"):
+        target.ndb.steel_weakened_rounds = max(2, int(getattr(target.ndb, "steel_weakened_rounds", 0) or 0))
+    if knows(char, "speed throwing") and int(target.db.hp) > 0 and roller.random() < 0.22:
+        extra = max(1, int(round(dmg * 0.45)))
+        target.db.hp = int(target.db.hp) - extra
+        lines.append("A second quick knife catches %s for %d more damage." % (target.key, extra))
+
+    if int(target.db.hp) <= 0:
+        combat.monster_died(char, target)
+    elif not combat.in_combat(char):
+        combat.start_combat(char, target, announce=False)
+    return "\n".join(lines)
+
+
+def brawler_strike(char, key, target_text="", rng=None):
+    """Street Brawler / Acrobat melee skills: dirty kick, mighty blow, tackle, leaping attack, trip."""
+    if not knows(char, key):
+        return not_known_msg(char, key)
+    roller = rng or random
+    specs = {
+        "dirty kick": (8, 1.35, 8, "stun25"),
+        "mighty blow": (14, 1.80, 12, "heavy"),
+        "tackle": (10, 1.40, 12, "weaken"),
+        "leaping attack": (10, 1.55, 8, "leap"),
+        "trip": (8, 1.15, 10, "trip"),
+        "punch": (4, 1.15, 3, "punch"),
+    }
+    ep_cost, mult, cd_secs, tag = specs.get(key, (8, 1.3, 6, "heavy"))
+    ready, left = _wf_cooldown(char, "wf_" + key.replace(" ", "_"), cd_secs)
+    if not ready:
+        return "%s needs %d more seconds." % (key.capitalize(), max(1, int(round(left))))
+    if not spend(char, ep=ep_cost):
+        return "You need %d endurance for %s." % (ep_cost, key)
+    target = _wf_find_foe(char, target_text)
+    if target is None:
+        return "There is no target here for %s." % key
+
+    from world import combat
+    low, high = combat.player_damage_range(char)
+    if knows(char, "street brawling"):
+        mult *= 1.14
+    dmg = max(1, int(round(roller.randint(low, high) * mult)))
+    try:
+        from world import guild_spike
+        dmg = min(dmg, guild_spike.crit_cap(getattr(char.db, "level", 1) or 1))
+    except Exception:
+        pass
+    target.db.hp = int(target.db.hp or 0) - dmg
+    lines = ["You land %s on %s for %d damage. %s" % (
+        key, target.key, dmg, pick(BRAWL_LINES, roller))]
+    if tag == "stun25":
+        sl = _wf_stun(char, target, 0.25, roller)
+        if sl:
+            lines.append(sl)
+    elif tag in ("weaken", "trip"):
+        target.ndb.steel_weakened_rounds = max(3, int(getattr(target.ndb, "steel_weakened_rounds", 0) or 0))
+        sl = _wf_stun(char, target, 0.20, roller)
+        if sl:
+            lines.append(sl)
+        else:
+            lines.append("%s stumbles off balance." % str(target.key).capitalize())
+    if int(target.db.hp) <= 0:
+        combat.monster_died(char, target)
+    elif not combat.in_combat(char):
+        combat.start_combat(char, target, announce=False)
+    return "\n".join(lines)
+
+
+def chant_of_the_wyrm(char, rng=None):
+    """Troubadour AoE fire chant (IoM Chant of Smaug, HOLM name Chant of the Wyrm)."""
+    if not knows(char, "chant of the wyrm"):
+        return not_known_msg(char, "chant of the wyrm")
+    ready, left = _wf_cooldown(char, "wf_chant_wyrm", 12)
+    if not ready:
+        return "Chant of the Wyrm needs %d more seconds." % max(1, int(round(left)))
+    sp_cost = 45
+    if knows(char, "voice control"):
+        sp_cost = int(round(sp_cost * 0.80))
+    if not spend(char, sp=sp_cost):
+        return "You need %d SP to sing Chant of the Wyrm." % sp_cost
+    from world import combat
+    loc = getattr(char, "location", None)
+    foes = [o for o in (loc.contents if loc else []) if combat.is_monster(o) and int(getattr(o.db, "hp", 0) or 0) > 0]
+    if not foes:
+        return "There are no foes here to hear the Chant of the Wyrm."
+    roller = rng or random
+    base_low = 25 + int(getattr(char.db, "level", 1) or 1) * 3
+    base_high = 45 + int(getattr(char.db, "level", 1) or 1) * 5
+    mult = 1.25 if knows(char, "power singing") else 1.0
+    lines = [pick(WYRM_CHANT_LINES, roller)]
+    for foe in list(foes):
+        if int(getattr(foe.db, "hp", 0) or 0) <= 0:
+            continue
+        dmg = max(5, int(round(roller.randint(base_low, base_high) * mult)))
+        foe.db.hp = int(foe.db.hp or 0) - dmg
+        lines.append("  %s takes %d fire damage from Chant of the Wyrm." % (foe.key, dmg))
+        if int(foe.db.hp) <= 0:
+            combat.monster_died(char, foe, keep_engaged=True)
+        elif not combat.in_combat(char):
+            combat.start_combat(char, foe, announce=False)
+    return "\n".join(lines)
+
+
+def please_audience(char):
+    """Minstrel social performance: restores party morale (HP/SP regen bump)."""
+    if not knows(char, "please audience"):
+        return not_known_msg(char, "please audience")
+    ready, left = _wf_cooldown(char, "wf_please_audience", 60)
+    if not ready:
+        return "Give the crowd %d more seconds before another encore." % max(1, int(round(left)))
+    if not spend(char, sp=15):
+        return "You need 15 SP to please the audience."
+    targets = party_here(char)
+    for m in targets:
+        mx_hp = int(getattr(m.db, "max_hp", 100) or 100)
+        mx_sp = int(getattr(m.db, "max_sp", 50) or 50)
+        m.db.hp = min(mx_hp, int(getattr(m.db, "hp", mx_hp) or 0) + max(5, mx_hp // 12))
+        m.db.sp = min(mx_sp, int(getattr(m.db, "sp", mx_sp) or 0) + max(4, mx_sp // 12))
+    return "You play to the room. Spirits lift and the party catches its breath."
+
+
+def peripatetic_entertainment(char):
+    """Gleeman travelling show: party-wide vigor buff + morale recovery."""
+    if not knows(char, "peripatetic entertainment"):
+        return not_known_msg(char, "peripatetic entertainment")
+    ready, left = _wf_cooldown(char, "wf_peripatetic", 90)
+    if not ready:
+        return "The troupe needs %d more seconds before setting up again." % max(1, int(round(left)))
+    if not spend(char, sp=25, ep=15):
+        return "You need 25 SP and 15 EP for peripatetic entertainment."
+    dur = int(round(180 * (1.35 if knows(char, "lasting memory") else 1.0)))
+    for m in party_here(char):
+        h = _handler(m)
+        if h:
+            h.add(WayfarerSongBuff, key="wayfarer_song_peripatetic", duration=dur,
+                  to_cache={"song": "peripatetic", "effect": "vigor", "power": 0.10})
+    return "You put on a brisk road show. The whole party steps lighter for %ds." % dur
+
+
+def demoralize_foe(char, target_text=""):
+    """Bard demoralize: weakens an enemy's outgoing attacks for 4 rounds."""
+    if not knows(char, "demoralize"):
+        return not_known_msg(char, "demoralize")
+    ready, left = _wf_cooldown(char, "wf_demoralize", 20)
+    if not ready:
+        return "Demoralize needs %d more seconds." % max(1, int(round(left)))
+    if not spend(char, sp=15):
+        return "You need 15 SP to demoralize a foe."
+    target = _wf_find_foe(char, target_text)
+    if target is None:
+        return "There is nobody here to demoralize."
+    target.ndb.steel_weakened_rounds = max(4, int(getattr(target.ndb, "steel_weakened_rounds", 0) or 0))
+    return "You deliver a dry, devastating critique of %s. It fights noticeably worse." % target.key
+
+
+def storytelling(char):
+    """Bard storytelling: grants a modest party clarity buff out of combat."""
+    if not knows(char, "storytelling"):
+        return not_known_msg(char, "storytelling")
+    ready, left = _wf_cooldown(char, "wf_storytelling", 60)
+    if not ready:
+        return "Your throat needs %d more seconds before another tale." % max(1, int(round(left)))
+    dur = int(round(180 * (1.35 if knows(char, "lasting memory") else 1.0)))
+    for m in party_here(char):
+        h = _handler(m)
+        if h:
+            h.add(WayfarerSongBuff, key="wayfarer_song_story", duration=dur,
+                  to_cache={"song": "storytelling", "effect": "clarity", "power": 0.06})
+    return "You spin a dry old tale. Everyone listening thinks a little clearer for %ds." % dur
+
+
+def history_lore(char, target_text=""):
+    """Bard history: inspect lore/tier/weakness of a monster or room."""
+    if not knows(char, "history"):
+        return not_known_msg(char, "history")
+    target = _wf_find_foe(char, target_text)
+    if target is not None:
+        lvl = int(getattr(target.db, "level", 1) or 1)
+        hp = int(getattr(target.db, "hp", 0) or 0)
+        mx = int(getattr(target.db, "max_hp", hp) or hp)
+        xp = int(getattr(target.db, "xp_reward", 0) or 0)
+        return "History recalls %s: level %d, %d/%d HP, roughly %d XP." % (target.key, lvl, hp, mx, xp)
+    loc = getattr(char, "location", None)
+    return "You recall the road history of %s. Keep your purse close." % (loc.key if loc else "nowhere")
+
+
+def sleight_of_hand(char, target_text=""):
+    """Acrobat sleight of hand: quietly pick up an item in the room without announcing it."""
+    if not knows(char, "sleight of hand"):
+        return not_known_msg(char, "sleight of hand")
+    loc = getattr(char, "location", None)
+    if not loc:
+        return "There is nothing here to palm."
+    q = (target_text or "").strip().lower()
+    for obj in loc.contents:
+        if obj is char or getattr(obj.db, "is_monster", False) or getattr(obj, "has_account", False):
+            continue
+        if not q or q in str(obj.key).lower():
+            if hasattr(obj, "move_to"):
+                obj.move_to(char, quiet=True)
+                return "You palm %s cleanly without drawing a single glance." % obj.key
+    return "Nothing loose here fits your fingers."
+
+
+def party_heavy_weight(char):
+    """Master Navigators 1: anchor the whole party against forced summoning."""
+    if not knows(char, "party heavy weight"):
+        return not_known_msg(char, "party heavy weight")
+    if not spend(char, sp=35):
+        return "You need 35 SP for party heavy weight."
+    until = time.time() + 600
+    members = party_here(char)
+    for m in members:
+        m.db.heavy_weight_until = until
+    return "You anchor %d party member(s) against summoning for 10 minutes." % len(members)
+
+
+def spatial_anchor(char):
+    """Master Navigators 5 (IoM Mordnoch's spatial connection): bind this room for waystone recall & portals."""
+    if not knows(char, "spatial anchor"):
+        return not_known_msg(char, "spatial anchor")
+    loc = getattr(char, "location", None)
+    if not loc:
+        return "You have nowhere to anchor."
+    if not spend(char, sp=30):
+        return "You need 30 SP to bind a spatial anchor."
+    char.db.navigator_spatial_anchor = int(loc.id)
+    char.db.navigator_spatial_anchor_name = str(loc.key)
+    return "You thread a spatial anchor into %s. Waystone recall and shimmering portals now point here." % loc.key
+
+
+def call_beacon(char):
+    """Master Navigators 4: plant or check a navigator beacon in this room."""
+    if not knows(char, "call beacon"):
+        return not_known_msg(char, "call beacon")
+    loc = getattr(char, "location", None)
+    if not loc:
+        return "Nowhere to raise a beacon."
+    if not spend(char, sp=25):
+        return "You need 25 SP to raise a beacon."
+    char.db.navigator_beacon_id = int(loc.id)
+    char.db.navigator_beacon_name = str(loc.key)
+    return "A faint navigator beacon hums in %s." % loc.key
+
+
+def _anchor_room(char):
+    from evennia.objects.models import ObjectDB
+    for attr in ("navigator_spatial_anchor", "navigator_beacon_id", "wayfarer_star_room"):
+        rid = getattr(char.db, attr, None)
+        if rid:
+            room = ObjectDB.objects.filter(id=int(rid)).first()
+            if room is not None:
+                return room
+    return None
+
+
+def waystone_recall(char):
+    """Master Navigators 3 (IoM Mordnoch's recall): recall to bound spatial anchor or beacon."""
+    if not knows(char, "waystone recall"):
+        return not_known_msg(char, "waystone recall")
+    dest = _anchor_room(char)
+    if dest is None:
+        return "No spatial anchor or beacon bound yet. Use spatial anchor or call beacon first."
+    if not spend(char, sp=35):
+        return "You need 35 SP for waystone recall."
+    if _teleport(char, dest, "You fold space along your waystone thread."):
+        return "You step out at %s." % dest.key
+    return _locked_msg(char) or "The room refuses to let you fold space."
+
+
+def portal_preferences(char, mode=""):
+    """Master Navigators 7: set who may use your shimmering portals (party|public|private)."""
+    if not knows(char, "portal preferences"):
+        return not_known_msg(char, "portal preferences")
+    m = (mode or "").strip().lower()
+    if not m:
+        cur = str(getattr(char.db, "portal_preference", "party") or "party")
+        return "Portal preference: %s. Options: party, public, private." % cur
+    if m not in ("party", "public", "private"):
+        return "Choose portal preferences: party, public, or private."
+    char.db.portal_preference = m
+    return "Your portals are now set to %s access." % m
+
+
+def create_shimmering_portal(char):
+    """Master Navigators 6: open a shimmering portal object in the room to the bound anchor."""
+    if not knows(char, "create shimmering portal"):
+        return not_known_msg(char, "create shimmering portal")
+    locked = _locked_msg(char)
+    if locked:
+        return locked
+    dest = _anchor_room(char)
+    if dest is None:
+        return "Bind a spatial anchor or beacon first."
+    if not spend(char, sp=50):
+        return "You need 50 SP to open a shimmering portal."
+    from evennia.utils.create import create_object
+    pref = str(getattr(char.db, "portal_preference", "party") or "party")
+    portal = create_object("typeclasses.objects.Object", key="a shimmering portal", location=char.location)
+    portal.db.desc = "A shimmering portal to %s (%s access), woven by %s." % (dest.key, pref, char.key)
+    portal.db.portal_dest_id = int(dest.id)
+    portal.db.portal_owner_id = int(char.id or 0)
+    portal.db.portal_access = pref
+    portal.db.portal_expires = time.time() + 180
+    return "A shimmering portal to %s opens here (%s access, 3 minutes)." % (dest.key, pref)
+
+
+def create_portal_of_summoning(char, target_text=""):
+    """Master Navigators 9: open a summoning portal calling a target to this room."""
+    if not knows(char, "create portal of summoning"):
+        return not_known_msg(char, "create portal of summoning")
+    if not (target_text or "").strip():
+        return "Summon whom through the portal? Usage: use create portal of summoning <player>"
+    return summon(char, target_text, party=False) or "The summoning portal flickers out."
+
+
+WAYFARER_ALIASES = {
+    "weapon skill piercing": "piercing weapons",
+    "whispers recall": "star recall",
+    "whisper's recall": "star recall",
+    "mordnochs recall": "waystone recall",
+    "mordnoch's recall": "waystone recall",
+    "mordnochs spatial connection": "spatial anchor",
+    "mordnoch's spatial connection": "spatial anchor",
+    "chant of smaug": "chant of the wyrm",
+}
+
+WAYFARER_PASSIVE_SET = {
+    "attack", "dodge", "piercing weapons", "honor of the gods", "stealth",
+    "mastery of navigation", "weapon enchanting", "armor enchanting",
+    "mastery of enchanting", "bartering", "bartending", "armor piercing",
+    "throwing art", "lower body anatomy", "upper body anatomy", "motion control",
+    "street brawling", "battle singing", "deadly accuracy", "speed throwing",
+    "lasting memory", "knowledge of pressure points", "voice control", "power singing",
+}
+
+
+def register_abilities(guilds_mod=None):
+    """Register every Wayfarer, Acrobat, Bard, Juggler, Brawler, Navigator and Enchanter ability."""
+    if guilds_mod is None:
+        from world import guilds as guilds_mod
+    for _lvl, name, _path, _src in UNLOCKS:
+        if name not in guilds_mod.ALL_ABILITIES:
+            kind = "spell" if name in SPELLS else "skill"
+            style = "passive" if name in WAYFARER_PASSIVE_SET else ("aoe" if name == "chant of the wyrm" else "utility")
+            entry = {
+                "kind": kind,
+                "origin": "wayfarer",
+                "style": style,
+                "cost": 0,
+                "power": 1.0,
+                "desc": DESCRIPTIONS.get(name, name.capitalize() + "."),
+            }
+            guilds_mod.ABILITIES.setdefault(name, dict(entry))
+            guilds_mod.ALL_ABILITIES[name] = dict(entry)
+            if name not in guilds_mod.ALL_ABILITY_ORDER:
+                guilds_mod.ALL_ABILITY_ORDER.append(name)
+        guilds_mod.ABILITY_ALIASES.setdefault(name.replace(" ", "_"), name)
+    for alias, canon in WAYFARER_ALIASES.items():
+        guilds_mod.ABILITY_ALIASES.setdefault(alias, canon)
+        guilds_mod.ABILITY_ALIASES.setdefault(alias.replace(" ", "_"), canon)
+
+
+def try_use_skill(char, key, target_text="", rng=None):
+    """Execute any active Wayfarer / Acrobat / Bard / Juggler / Brawler / Navigator / Enchanter skill."""
+    k = " ".join(str(key or "").lower().replace("_", " ").split())
+    k = WAYFARER_ALIASES.get(k, k)
+    unlock_names = {ab for _l, ab, _p, _s in UNLOCKS}
+    if k not in unlock_names:
+        return False, ""
+    if k in WAYFARER_PASSIVE_SET:
+        return False, ""
+    if not knows(char, k):
+        if is_wayfarer(char):
+            return True, not_known_msg(char, k)
+        return False, ""
+
+    # Songs
+    if k in SONG_ALIASES:
+        return True, sing(char, k + (" " + target_text if target_text else ""), rng=rng) or ""
+    if k == "rondel":
+        return True, refresh_songs(char, rng=rng) or ""
+    # Drinks
+    if k in ("drink of inspiration", "hearty feast", "putrid drink", "drink of motivation", "foul drink"):
+        return True, brew(char, k) or ""
+    # Juggler
+    if k in ("throw knife", "head throw", "heart throw"):
+        return True, throw_knife(char, target_text, mode=k, rng=rng)
+    if k == "target preference":
+        return True, set_target_preference(char, target_text)
+    # Street Brawler / Acrobat strikes
+    if k in ("dirty kick", "mighty blow", "tackle", "leaping attack", "trip", "punch"):
+        return True, brawler_strike(char, k, target_text, rng=rng)
+    if k == "trick punch":
+        target = _wf_find_foe(char, target_text)
+        if target is None:
+            return True, "There is no target here for trick punch."
+        return True, trick_punch(char, target, rng=rng)
+    if k in ("acrobat stance", "limber up", "tumbling"):
+        return True, acrobat_art(char, k)
+    if k == "sleight of hand":
+        return True, sleight_of_hand(char, target_text)
+    if k == "light":
+        char.db.light_until = time.time() + 600
+        return True, "You snap your fingers and a crisp mote of light hovers above your shoulder."
+    if k == "darkness":
+        char.db.light_until = 0
+        return True, "You snuff the light out with a dry gesture."
+    if k == "essence eye":
+        from world import way_of_steel as _ws
+        return True, _ws._resolve_essence_eye(char)
+    # Bard / Minstrel / Gleeman / Troubadour
+    if k == "chant of the wyrm":
+        return True, chant_of_the_wyrm(char, rng=rng)
+    if k == "please audience":
+        return True, please_audience(char)
+    if k == "peripatetic entertainment":
+        return True, peripatetic_entertainment(char)
+    if k == "demoralize":
+        return True, demoralize_foe(char, target_text)
+    if k == "storytelling":
+        return True, storytelling(char)
+    if k == "history":
+        return True, history_lore(char, target_text)
+    if k == "disillusionment":
+        return True, disillusion(char)
+    if k == "recent performances":
+        return True, recent_performances(char)
+    # Navigator / Master Navigators
+    if k == "heavy weight":
+        return True, heavy_weight(char, char) or ""
+    if k == "party heavy weight":
+        return True, party_heavy_weight(char)
+    if k == "create navigation stone":
+        return True, make_lodestone(char, target_text or "stone") or ""
+    if k == "guild portal":
+        return True, guild_portal(char) or ""
+    if k == "word of recall":
+        return True, word_of_recall(char) or ""
+    if k == "star recall":
+        return True, star_recall(char) or ""
+    if k == "relocate":
+        return True, relocate(char, target_text) or ""
+    if k == "summon":
+        return True, summon(char, target_text, party=False) or ""
+    if k == "party summon":
+        return True, summon(char, target_text, party=True) or ""
+    if k == "waystone recall":
+        return True, waystone_recall(char)
+    if k == "call beacon":
+        return True, call_beacon(char)
+    if k == "spatial anchor":
+        return True, spatial_anchor(char)
+    if k == "create shimmering portal":
+        return True, create_shimmering_portal(char)
+    if k == "portal preferences":
+        return True, portal_preferences(char, target_text)
+    if k == "create portal of summoning":
+        return True, create_portal_of_summoning(char, target_text)
+    # Enchanter / Master Enchanter
+    if k == "mystifying levitation":
+        h = _handler(char)
+        if h:
+            h.add(WayfarerWardBuff, key="wayfarer_levitation", duration=300, to_cache={"ward": "levitation", "power": 0.04})
+        return True, "You drift a palm's breadth off the ground for 5 minutes."
+    if k in ("identify", "appraisal"):
+        if not (target_text or "").strip():
+            return True, "Use %s on which carried item?" % k
+        item = char.search(target_text.strip(), location=char)
+        if not item:
+            return True, ""
+        return True, (identify(char, item) if k == "identify" else appraisal(char, item)) or ""
+    if k in ("shrink weapon", "enlarge weapon", "flame coating", "freezing touch",
+             "strengthen armor", "empower weapon", "enchant armor", "protect armor"):
+        if not (target_text or "").strip():
+            return True, "Use %s on which item? Usage: use %s <item>" % (k, k)
+        item = char.search(target_text.strip(), location=char)
+        if not item:
+            return True, ""
+        ek = "enchant power" if k == "enchant armor" else ("protect elemental" if k == "protect armor" else k)
+        return True, enchant_item(char, item, ek) or ""
+    if k == "remove enchantment":
+        if not (target_text or "").strip():
+            return True, "Remove enchantment from which item?"
+        item = char.search(target_text.strip(), location=char)
+        if not item:
+            return True, ""
+        return True, remove_enchantment(char, item) or ""
+    if k == "create enchantment stone":
+        return True, make_enchantment_stone(char, target_text or "empower weapon") or ""
+    if k in ("disenchant armor", "disenchant weapon"):
+        if not (target_text or "").strip():
+            return True, "Disenchant which item?"
+        item = char.search(target_text.strip(), location=char)
+        if not item:
+            return True, ""
+        return True, disenchant(char, item, "armor" if "armor" in k else "weapon") or ""
+    if k == "enchant person":
+        target = char.search(target_text.strip()) if (target_text or "").strip() else char
+        if not target:
+            return True, ""
+        return True, enchant_person(char, target) or ""
+    return False, ""

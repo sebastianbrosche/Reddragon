@@ -1112,6 +1112,10 @@ def give_item(caller, item, target):
         return
     if item.move_to(target, quiet=True, move_type="give"):
         item.at_give(caller, target)
+        if getattr(caller.db, "holm_party_id", None) is not None and getattr(item.db, "party_boss_loot", None):
+            from world import party_hints
+
+            party_hints.safe(party_hints.learn, caller, ["party_dice"])
         caller.msg("You give %s to %s." % (item.key, target.get_display_name(caller)))
         if hasattr(target, "msg") and target.has_account:
             target.msg("%s gives you %s." % (caller.get_display_name(target), item.key))

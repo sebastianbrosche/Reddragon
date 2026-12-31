@@ -316,7 +316,7 @@ def hint_line(char, hid, rng=None):
                 if len(concrete) <= 38:
                     line = concrete
 
-    if sum(shown.values()) == 1:
+    if sum(int(v or 0) for k, v in shown.items() if k in HINTS) == 1:
         line = line + "\n" + HINT_TAIL
     return line
 
@@ -490,11 +490,15 @@ def toggle_text(char, arg):
     arg = (arg or "").strip().lower()
     if arg in ("off", "hide", "stop", "disable"):
         char.db.first_steps_off = True
+        if getattr(char.db, "party_hints_off", None) is not None:
+            char.db.party_hints_off = None
         char.ndb.first_steps_pending = None
         return "Hints are off. Type hints on to bring them back."
     if arg in ("on", "show", "start", "enable"):
         was_off = bool(char.db.first_steps_off)
         char.db.first_steps_off = False
+        if getattr(char.db, "party_hints_off", None) is not None:
+            char.db.party_hints_off = None
         if was_off:
             from world import first_steps_pacing as pacing
 

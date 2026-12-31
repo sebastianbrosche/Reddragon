@@ -223,6 +223,10 @@ def create_party(leader, name=None, open_party=True):
     from world import party_xp
 
     party_xp.start_tracking(leader)
+    from world import party_hints
+
+    leader.db.party_hints_started = True
+    party_hints.safe(party_hints.welcome, leader, "create")
     return party, "You form %s. You lead it and hold position 1, the tank slot." % party["name"]
 
 
@@ -281,6 +285,10 @@ def join_party(char, text):
     if not party.get("open", True) and not invited:
         return False, "%s is invite only. Ask the leader for an invite." % party["name"]
     slot = _add_member(party, char)
+    from world import party_hints
+
+    char.db.party_hints_started = True
+    party_hints.safe(party_hints.welcome, char, "join")
     for m in members_of(party):
         if m is not char:
             m.msg("%s joins %s in position %d." % (char.key, party["name"], slot))
@@ -296,12 +304,22 @@ def _remove_member(party, char):
     from world import party_xp
 
     party_xp.stop_tracking(char)
+    char.db.party_follow = None
+    from world import party_social
+
+    if party.get("has_channel"):
+        party_social.member_left(party["id"], char)
 
 
 def _disband(party, reason="The party disbands."):
     for m in members_of(party):
         m.db.holm_party_id = None
+        m.db.party_follow = None
         m.msg(reason)
+    if party.get("has_channel"):
+        from world import party_social
+
+        party_social.member_left(party["id"], ended=True)
     parties = _all_raw()
     parties.pop(str(party["id"]), None)
     _save_all(parties)
@@ -314,6 +332,10 @@ def leave_party(char):
     was_leader = int(party["leader"]) == char.id
     _remove_member(party, char)
     if not party["members"]:
+        if party.get("has_channel"):
+            from world import party_social
+
+            party_social.member_left(party["id"], ended=True)
         parties = _all_raw()
         parties.pop(str(party["id"]), None)
         _save_all(parties)

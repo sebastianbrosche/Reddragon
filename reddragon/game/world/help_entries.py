@@ -82,3 +82,7 @@ HELP_ENTRY_DICTS = [
 from world.island_shops import help_dict as _island_shop_help
 
 HELP_ENTRY_DICTS.append(_island_shop_help())
+
+from world.benefit_asides import help_dict as _benefit_asides_help
+
+HELP_ENTRY_DICTS.append(_benefit_asides_help())

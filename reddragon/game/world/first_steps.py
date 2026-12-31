@@ -810,6 +810,16 @@ def install():
 
 
 def _install_extra():
+    if "benefit_asides" not in _DONE:
+        try:
+            from world import benefit_asides
+
+            benefit_asides.install()
+            _DONE.add("benefit_asides")
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
     if "pacing" in _DONE and "level_up" in _DONE:
         try:
             from world import first_steps_pacing as pacing

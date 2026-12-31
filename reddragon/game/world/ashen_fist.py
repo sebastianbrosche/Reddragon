@@ -664,6 +664,23 @@ def do_stab(char, target):
         b = _bleed_tick_apply(char, target)
         if b:
             lines.append(b)
+        try:
+            from world import ashen_nightblade_skills as AN
+            lines.extend(AN._maybe_proc_poison(char, target))
+            extra_stabs = 0
+            if AN._knows(char, "double stab") and random.random() < 0.40 + 0.30 * AN._m(char, "double stab") / 100.0:
+                extra_stabs += 1
+            if AN._knows(char, "triple stab") and random.random() < 0.30 + 0.25 * AN._m(char, "triple stab") / 100.0:
+                extra_stabs += 1
+            if AN._knows(char, "psychotic stabbing") and random.random() < 0.25 + 0.25 * AN._m(char, "psychotic stabbing") / 100.0:
+                extra_stabs += 2
+            for _ in range(extra_stabs):
+                if int(target.db.hp or 0) <= 0:
+                    break
+                _, eline, _ = _hit(char, target, 0.75, verb="extra stab", skill="stab")
+                lines.append(eline)
+        except Exception:
+            pass
     _finish(char, target, [])
     return lines
 
@@ -806,6 +823,11 @@ def install_hooks():
 
     combat.armor_reduction = armor_reduction
 
+    try:
+        from world import ashen_nightblade_skills as _AN
+        _AN.install_hooks()
+    except Exception:
+        pass
     _INSTALLED = True
 
 
@@ -850,6 +872,11 @@ def register_into(guilds_mod):
         if plan is not None:
             for k, v in DAGGER_PLAN.items():
                 plan[k] = min(int(plan.get(k, v)), v)
+    except Exception:
+        pass
+    try:
+        from world import ashen_nightblade_skills as _AN
+        _AN.register_into(guilds_mod)
     except Exception:
         pass
     try:

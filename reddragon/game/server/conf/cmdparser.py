@@ -19,6 +19,16 @@ def _character_for(caller):
     return caller
 
 
+try:
+    from world import first_steps as _first_steps
+
+    _first_steps.install()
+except Exception:
+    from evennia.utils import logger
+
+    logger.log_trace()
+
+
 def cmdparser(raw_string, cmdset, caller, match_index=None, **kwargs):
     character = caller
     session = kwargs.get("session")
@@ -54,6 +64,22 @@ def cmdparser(raw_string, cmdset, caller, match_index=None, **kwargs):
                 cmd = CmdSpeedwalk()
                 token = (raw_string or "").strip()
                 return [(cmd.key, "", cmd, len(token), 1.0, token)]
+        except Exception:
+            from evennia.utils import logger
+
+            logger.log_trace()
+    try:
+        from world import first_steps as _fs_retry
+
+        _fs_retry.install()
+    except Exception:
+        pass
+    # Plain-English phrasings from first-time players (go north, pick up sword).
+    if match_index is None and character is not None:
+        try:
+            from world import first_steps
+
+            raw_string = first_steps.rewrite_plain_english(raw_string)
         except Exception:
             from evennia.utils import logger
 

@@ -204,6 +204,12 @@ class CharacterCmdSet(default_cmds.CharacterCmdSet):
             self.add(cmd)
 
 
+        # First-time player hints toggle (hints off / hints on).
+        from commands.first_steps import first_steps_commands
+        for cmd in first_steps_commands():
+            self.add(cmd)
+
+
 class AccountCmdSet(default_cmds.AccountCmdSet):
     key = "DefaultAccount"
 

@@ -1639,6 +1639,11 @@ def _broadcast_server_first(char, slug):
 
 def on_kill(char, monster, unarmed=None):
     try:
+        from world import llm_ruler
+        llm_ruler.record_kill(char, monster)
+    except Exception:
+        pass
+    try:
         if unarmed is None:
             unarmed = not wields_weapon(char)
         char.db.ach_death_streak = {}
@@ -1715,6 +1720,11 @@ def on_kill(char, monster, unarmed=None):
 
 
 def on_level_up(char, new_level):
+    try:
+        from world import llm_ruler
+        llm_ruler.record_level(char, new_level)
+    except Exception:
+        pass
     try:
         lvl = int(new_level or 1)
         if lvl >= 2:

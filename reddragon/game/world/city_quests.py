@@ -140,6 +140,11 @@ def grant_xp(char, amount):
             char.ndb.level_up_before = snapshot(char)
         char.db.xp = int(char.db.xp) - combat.xp_to_next(int(char.db.level))
         char.db.level = int(char.db.level) + 1
+        try:
+            from world import llm_ruler
+            llm_ruler.record_level(char, char.db.level)
+        except Exception:
+            pass
         char.db.max_hp = combat.BASE_MAX_HP + combat.HP_PER_LEVEL * (int(char.db.level) - 1)
         char.db.hp = int(char.db.max_hp)
         ups.append("You have gained a level! You are now level %d." % int(char.db.level))

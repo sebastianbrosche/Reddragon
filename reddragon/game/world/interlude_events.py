@@ -88,7 +88,7 @@ def no_kill_message(now=None):
     ) % (ev.get("title", "Peace Interlude"), rem, ev.get("room_key", "Tidebell Square"))
 
 
-def start_interlude(event_key=None, duration=INTERLUDE_DURATION_SECONDS, gather_online=True):
+def start_interlude(event_key=None, duration=INTERLUDE_DURATION_SECONDS, gather_online=True, announce=True):
     from evennia.server.models import ServerConfig
     from evennia.objects.models import ObjectDB
     from evennia.server.sessionhandler import SESSIONS
@@ -112,14 +112,16 @@ def start_interlude(event_key=None, duration=INTERLUDE_DURATION_SECONDS, gather_
         if puppet is None:
             continue
         try:
-            puppet.msg(ev["start_msg"])
+            if announce:
+                puppet.msg(ev["start_msg"])
             if gather_online and hub is not None and puppet.location != hub:
                 if not getattr(puppet.ndb, "combat_target", None):
                     from world import room_lock
                     ok_move, _ = room_lock.can_recall_out(puppet, puppet.location)
                     if ok_move:
                         puppet.move_to(hub, quiet=True)
-                        puppet.msg("|cYou are drawn into %s for the interlude.|n" % hub.key)
+                        if announce:
+                            puppet.msg("|cYou are drawn into %s for the interlude.|n" % hub.key)
         except Exception:
             pass
     return ev

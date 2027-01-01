@@ -220,6 +220,12 @@ def record_dodge(defender):
 def record_death(char):
     try:
         if char is not None:
+            from world import llm_ruler
+            llm_ruler.record_death(char)
+    except Exception:
+        pass
+    try:
+        if char is not None:
             _bump(char, "deaths")
     except Exception:
         _log()

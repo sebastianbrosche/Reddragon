@@ -187,6 +187,15 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # Hourly Sovereign plots.
+    try:
+        from world.llm_ruler import ensure_ruler_ticker
+
+        ensure_ruler_ticker()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Rotate per-reboot monster guild kits and special effects seed.
     try:
         from world import mob_reboot_kits
@@ -440,7 +449,14 @@ def at_server_stop():
     This is called just before the server is shut down, regardless
     of it is for a reload, reset or shutdown.
     """
-    pass
+    try:
+        from world.llm_ruler import stop_ruler
+
+        stop_ruler()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
 
 
 def _broadcast_system(text):
@@ -552,6 +568,14 @@ def at_server_reload_start():
         from world.farmland import ensure_farmland
 
         _once("farmland", ["world/farmland.py", "world/farmland_quests.py"], ensure_farmland)
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
+    try:
+        from world.llm_ruler import ensure_ruler_ticker
+
+        ensure_ruler_ticker()
     except Exception:
         from evennia.utils import logger
 

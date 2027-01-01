@@ -158,6 +158,11 @@ def record_notable_death(player_name, foe_name):
 
 
 def record_adaptation(monster_name, dmg_type, pct, kills):
+    try:
+        from world import llm_ruler
+        llm_ruler.record_adaptation(monster_name, dmg_type)
+    except Exception:
+        pass
     rec = current_record()
     top = rec.get("top_adapted")
     if not top or int(kills) >= int(top.get("kills") or 0):

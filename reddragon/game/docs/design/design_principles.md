@@ -1,3 +1,5 @@
+> STATUS (Sebastian, 1 Jan 2027): this guide is inspiration and background, NOT a rulebook. He does not agree with everything in it. Never hard-code or enforce it as rules. His direct instructions in chat and in the wizard channel always win.
+
 # HOLM Design Principles
 
 Distilled from Sebastian's game design guide (Discworld x Dungeon Crawler Carl MUD) and core text-RPG rules.

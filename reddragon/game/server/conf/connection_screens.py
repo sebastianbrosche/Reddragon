@@ -10,11 +10,14 @@ CONNECTION_SCREEN = """
         The Sundered Islands
 ====================================
 
- A text adventure in the spirit of
- the 1990s MUDs, the grandfathers
- of World of Warcraft and most
- modern RPGs. With a dash of
- Discworld and Dungeon Crawler Carl.
+ A full-sized online world with
+ thousands of monsters, and dozens
+ of guilds and quests, in the
+ spirit of the 1990s MUDs, the
+ grandfathers of World of Warcraft
+ and most modern RPGs. With a dash
+ of Discworld and Dungeon Crawler
+ Carl.
 
  A chill, low-dopamine game you can
  play at work. Glance over now and

@@ -19,10 +19,8 @@ CONNECTION_SCREEN = """
  of Discworld and Dungeon Crawler
  Carl.
 
- A chill, low-dopamine game you can
- play at work. Glance over now and
- then, no need to stare at the
- screen.
+ A low-dopamine game you can idle
+ play at work.
 
  Explore the world, bend its rules,
  and see who notices.

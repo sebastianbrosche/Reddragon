@@ -165,7 +165,7 @@ def broadcast_death(char, killer):
 
 
 def death_lines(char, killer):
-    return ["You fall to the ground DEAD!"]
+    return ["|rYou fall to the ground DEAD!|n"]
 
 
 def after_death_lines():

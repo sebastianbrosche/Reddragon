@@ -738,7 +738,8 @@ def help_card(char, guild, ability):
         else:
             lines.append("Casting time     : two combat rounds (quick chant may make it one)")
         if spec.get("chant"):
-            lines.append("Chant            : %s" % spec.get("chant"))
+            from world import chant_data
+            lines.append("Chant            : %s" % chant_data.words(ability))
     else:
         lines.append("SP Cost          : none")
         lines.append("Use time         : one combat round" if style != "passive" else "Use time         : passive, always active")

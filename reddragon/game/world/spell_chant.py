@@ -339,7 +339,7 @@ def start(char, key, spec, callback, target=None, group=None, pinned=False):
     char.ndb.spell_chant = key
     if is_instant:
         try:
-            char.msg(random.choice(INSTANT_LINES))
+            spells_module_chant(char, key, st)
             _advance(st)
         finally:
             if not st.get("done"):
@@ -348,12 +348,21 @@ def start(char, key, spec, callback, target=None, group=None, pinned=False):
     try:
         from world import spells
 
-        spells._chant(char, spec.get("chant", "arcanum veritas"), "", key, phase="start")
+        spells_module_chant(char, key, st)
         _schedule(st)
     except Exception:
         _clear(st)
         raise
     return True
+
+
+def spells_module_chant(char, key, st):
+    from world import chant_data, spells
+    st["announced"] = True
+    line = chant_data.line(key)
+    if line:
+        char.msg(line)
+        spells._room_tell(char, "%s chants: %s" % (char.key, chant_data.words(key)))
 
 
 def _advance(st):
@@ -369,8 +378,6 @@ def _advance(st):
         _schedule(st)
         return
     _clear(st)
-    if st["quick"] and not st.get("instant"):
-        char.msg(random.choice(QUICK_LINES))
     RESOLVING[char.id] = st
     try:
         result = st["callback"]()

@@ -13,6 +13,7 @@ import random
 import time
 
 from world import guilds as G
+from world import chant_data
 
 BASE_MAX_SP = 40
 SP_PER_LEVEL = 6
@@ -40,7 +41,7 @@ def _build_spells():
             "kind": ab.get("style", "attack"),
             "low": int(ab.get("low", 8)),
             "high": int(ab.get("high", 14)),
-            "chant": ab.get("chant", "arcanum veritas"),
+            "chant": chant_data.words(key),
             "flourish": ab.get("flourish", "Arcane power gathers around your hands!"),
             "origin": ab.get("origin", "main"),
             "element": ab.get("element", ""),
@@ -498,20 +499,22 @@ def empty_aoe_line(rng=None):
 
 
 def _chant(char, words, flourish, key=None, stomp=False, phase=None):
-    from world import spell_chant
+    from world import spell_chant, chant_data
 
-    if phase == "start":
-        char.msg("%s (%s)" % (random.choice(spell_chant.START_LINES), key or "spell"))
-        _room_tell(char, "%s begins chanting %s." % (char.key, key or "a spell"))
-        return
     resolving = spell_chant.resolving(char)
-    if not stomp and resolving is not None and resolving.get("instant"):
+    if stomp:
         pass
-    elif not stomp:
-        if resolving is None:
-            char.msg("You begin to chant.")
-        char.msg("You finish the chant.")
-        char.msg("You mutter the words '%s'" % words)
+    elif resolving is None:
+        line = chant_data.line(key)
+        if line:
+            char.msg(line)
+    elif not resolving.get("announced"):
+        resolving["announced"] = True
+        line = chant_data.line(key)
+        if line:
+            char.msg(line)
+    if phase == "start":
+        return
     if key is not None and random.random() < focused_mind_chance(char, key):
         char.msg(FOCUSED_MIND_LINE)
     if stomp:
@@ -539,10 +542,13 @@ def _damage_line(char, target, amount, spell):
     s = combat.settings(char)
     if combat_prose.is_stompable_roach(target):
         return combat_prose.format_roach_stomp_hit(target, amount, s)
+    from world.combat_display import damage_tier, damage_percent
     pct = ""
     if s.get("percent", True):
-        pct = " (%d%%)" % int(round(100.0 * amount / max(1, int(target.db.max_hp or 1))))
-    num = ("[%2d] " % amount) if s.get("number", True) else ""
+        p = damage_percent(amount, target.db.max_hp or 1)
+        pct = " (%s%d%%)" % (" " * max(0, 3 - len(str(p))), p)
+    tier = damage_tier(amount)
+    num = (("[%s%d] " % (" " if tier < 10 else "", tier)) if s.get("number", True) else "")
     if s.get("blocks", True):
         prefix = combat._prefix(amount, int(target.db.max_hp or 1), s, attacker=char, defender=target)
         return "%sYou hit %s with your %s." % (prefix, target.tier_name(), spell)
@@ -953,7 +959,7 @@ def cloud_cast(char, cloud_arg):
         return
     spec = SPELLS.get(key) or {
         "name": key, "kind": "cloud", "cost": cloud["cost"],
-        "chant": G.ALL_ABILITIES.get(key, {}).get("chant", "arcanum veritas"),
+        "chant": chant_data.words(key),
         "instant": bool(G.ALL_ABILITIES.get(key, {}).get("instant", cloud.get("instant", False))),
     }
     ensure_sp(char)

@@ -113,6 +113,10 @@ def _chant_blood(caller, key, targeted=False, arg=""):
         caller.msg("Not enough SP (need %d, have %d)." % (cost, int(getattr(caller.db, "sp", 0) or 0)))
         return
     if spell_chant.is_instant(spec):
+        from world import chant_data
+        line = chant_data.line(key)
+        if line:
+            caller.msg(line)
         return finish()
     group = []
     if key == "blood boil":

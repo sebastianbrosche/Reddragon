@@ -1407,6 +1407,8 @@ def format_roach_stomp_hit(target, amount, display=None):
     """Stomp text preceded by an optional plain damage count."""
     text = format_roach_stomp(target, amount)
     if display is not None and display.get("number", True):
-        return "[%2d]\n%s" % (int(amount or 0), text)
+        from world.combat_display import damage_tier
+        tier = damage_tier(amount)
+        return "[%s%d]\n%s" % (" " if tier < 10 else "", tier, text)
     return text
 

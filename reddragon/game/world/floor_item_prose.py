@@ -126,4 +126,6 @@ def format_inline_exits(room_title, exit_names, colored=True):
         joined = "%s and %s" % (", ".join(names[:-1]), names[-1])
     if colored:
         joined = "|m%s|n" % joined
+    if colored:
+        return "%s |w[exits: |m%s|w]|n" % (room_title, joined[2:-2])
     return "%s [exits: %s]" % (room_title, joined)

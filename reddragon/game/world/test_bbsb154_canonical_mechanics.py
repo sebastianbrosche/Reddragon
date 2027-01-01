@@ -245,8 +245,8 @@ class TestCanonicalCombatAndCommand(EvenniaTest):
         s_blocks = dict(combat.DEFAULT_COMBAT_SETTINGS)
         s_blocks["blocks"] = True
         pref = plain(combat._prefix(15, 300, s_blocks, attacker=dragon, defender=self.char1))
-        self.assertEqual(pref, "[15] A/D (  5%) ")
-        self.assertIn("[15]", pref)
+        self.assertEqual(pref, "[ 5] A/D (  5%) ")
+        self.assertIn("[ 5]", pref)
         self.assertIn("(  5%)", pref)
 
         # Run one combat round and verify --------| New Round |--------
@@ -395,8 +395,8 @@ class TestAuditGapsAndPlaytestMechanics(EvenniaTest):
         # gp + ep from cave back to Adventurer Guild Entrance
         self.char1.location = cave
         gp_out = run_cmd(self.char1, CmdGuildPortal, "")
-        self.assertIn("You begin to chant.", gp_out)
-        self.assertIn("You mutter the words 'cape om ell'", gp_out)
+        self.assertIn("You chant: " + __import__("world.chant_data", fromlist=["words"]).words("adventurers guild portal"), gp_out)
+        self.assertNotIn("You begin to chant.", gp_out)
         self.assertIn("You create a magical portal to the adventurers guild.", gp_out)
         ep_out = run_cmd(self.char1, CmdEnterPortal, "")
         self.assertEqual(self.char1.location, ge)

@@ -243,6 +243,9 @@ class Monster(Character):
             lines = ["A cockroach."]
         else:
             lines = [self.db.desc or "You see nothing special."]
+        from commands.preferences import color_enabled
+        if color_enabled(looker):
+            lines[0] = "|w%s|n" % str(lines[0])
         level = int(self.db.level or 1)
         word = tier_word(level)
         from world import dog_companion

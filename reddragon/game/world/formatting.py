@@ -1,5 +1,5 @@
 """
-Mobile-first 38-column portrait layout helpers and MUD green default prose for HOLM.
+Mobile-first 38-column portrait layout helpers and plain default prose for HOLM.
 
 Portrait mode on a Samsung Galaxy in Fado fits 36 to 38 characters per line.
 Default screen_width is 38, configurable per character via 'width <N>' (32 to 120).
@@ -69,19 +69,19 @@ def wrap_plain(text, width=DEFAULT_WIDTH):
 
 def _apply_mud_green(text):
     """
-    Wrap default body prose in classic MUD green (|g) without overriding explicit color codes.
+    Wrap default body prose in plain grey white (|w) without overriding explicit color codes.
 
-    Every |n reset inside the text resumes |g for subsequent default prose, and the
+    Every |n reset inside the text resumes |w for subsequent default prose, and the
     message closes cleanly with |n.
     """
     if not text or not isinstance(text, str):
         return text
     # Avoid double-wrapping if already wrapped cleanly at the exact outer boundary.
-    inner = text.replace("|n", "|n|g")
-    if inner.endswith("|n|g"):
+    inner = text.replace("|n", "|n|w")
+    if inner.endswith("|n|w"):
         inner = inner[:-2]
-    if not inner.startswith("|g"):
-        inner = "|g" + inner
+    if not inner.startswith("|w"):
+        inner = "|w" + inner
     if not inner.endswith("|n"):
         inner = inner + "|n"
     return inner
@@ -94,7 +94,7 @@ _REPORT_CONDITION_RE = re.compile(
 
 
 def apply_mud_green(text):
-    """Default prose is green; combat reporter names and resources stay plain."""
+    """Default prose is plain grey white; combat reporter names and resources stay plain."""
     result = _apply_mud_green(text)
     if not text or not isinstance(text, str):
         return result
@@ -112,6 +112,6 @@ def apply_mud_green(text):
         if yes:
             line = "\x1b[0m" + source[i].replace("|n", "\x1b[0m")
             if i + 1 < len(source) and not marked[i + 1]:
-                line += "|g"
+                line += "|w"
             rendered[i] = line
     return "\n".join(rendered)

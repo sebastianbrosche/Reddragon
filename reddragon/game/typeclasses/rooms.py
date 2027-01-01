@@ -50,6 +50,11 @@ def _is_brief(looker):
         return False
 
 
+def _homage_name(room):
+    from world.player_homage import name
+    return name(room)
+
+
 def _c(code, text, colored):
     if not text:
         return ""
@@ -210,12 +215,16 @@ def full_room_desc(room, looker, colored=None):
     """
     if colored is None:
         colored = _use_color(looker)
-    parts = [_c("|C", room.key, colored)]
+    parts = [_c("|w", _homage_name(room), colored)]
     raw = str(getattr(room.db, "desc", "") or "").strip()
     if raw:
-        parts.append(_c("|g", raw, colored))
+        parts.append(_c("|w", raw, colored))
     else:
-        parts.append(_c("|g", "You study the surroundings closely, but see nothing beyond the obvious.", colored))
+        parts.append(_c("|w", "You study the surroundings closely, but see nothing beyond the obvious.", colored))
+    from world.player_homage import lore as _homage_lore
+    homage = _homage_lore(room)
+    if homage:
+        parts.append(_c("|w", homage, colored))
     clue = getattr(room.db, "hidden_shop_clue", None)
     if clue:
         parts.append(clue)
@@ -242,7 +251,7 @@ def _color_character_line(obj, looker, colored):
     if _is_monster(obj):
         if _is_aggro_monster(obj):
             return _c("|Y", name, True)
-        return _c("|g", name, True)
+        return _c("|w", name, True)
     return _c("|m", name, True)
 
 
@@ -288,7 +297,7 @@ def format_grouped_characters(objs, looker, colored):
             elif aggro:
                 lines.append(_c("|Y", name, True))
             else:
-                lines.append(_c("|g", name, True))
+                lines.append(_c("|w", name, True))
         else:
             word = NUMBER_WORDS.get(count, str(count))
             plural = _pluralize_noun(name)
@@ -296,9 +305,9 @@ def format_grouped_characters(objs, looker, colored):
                 lines.append("%s %s" % (word, plural))
             elif aggro:
                 # Bright yellow strictly on the monster name ONLY.
-                lines.append("%s %s" % (_c("|g", word, True), _c("|Y", plural, True)))
+                lines.append("%s %s" % (_c("|w", word, True), _c("|Y", plural, True)))
             else:
-                lines.append("%s %s" % (_c("|g", word, True), _c("|g", plural, True)))
+                lines.append("%s %s" % (_c("|w", word, True), _c("|w", plural, True)))
         if grp.get("wound"):
             lines[-1] += " (%s)" % grp["wound"]
     return lines
@@ -415,10 +424,12 @@ class Room(ObjectParent, DefaultRoom):
     """
 
     def get_display_name(self, looker=None, **kwargs):
-        name = super().get_display_name(looker, **kwargs)
+        from world.player_homage import entry_for
+        entry = entry_for(self)
+        name = entry[3] if entry else super().get_display_name(looker, **kwargs)
         if self.key == "Travelers' Guild":
             name = "Traveler Guild"
-        return _c("|C", name, _use_color(looker))
+        return _c("|w", name, _use_color(looker))
 
     def get_display_exits(self, looker, **kwargs):
         return format_exits_line(_visible_exit_names(self, looker), _use_color(looker))
@@ -489,7 +500,7 @@ def format_exits_line(names, colored=True):
     inside = ", ".join(names) if names else "none"
     if not colored:
         return "Exits: [%s]" % inside
-    return "|gExits:|n |M[%s]|n" % inside
+    return "|w[exits:|n |m%s]|n" % inside
 
 
 def _join_exits(names):
@@ -539,14 +550,14 @@ def illium_exit_names(room):
 
 def _illium_appearance(self, looker, **kwargs):
     colored = _use_color(looker)
-    title = _c("|C", self.key, colored)
+    title = _c("|w", _homage_name(self), colored)
     parts = [format_inline_exits(title, illium_exit_names(self), colored)]
     brief = _is_brief(looker)
     has_desc = False
     if not brief:
         desc = short_room_desc(self)
         if desc:
-            parts.append(_c("|g", " " + desc if not desc.startswith(" ") else desc, colored))
+            parts.append(_c("|w", " " + desc if not desc.startswith(" ") else desc, colored))
             has_desc = True
     things = "\n".join(ground_lines(self, looker))
     chars = self.get_display_characters(looker, **kwargs)
@@ -567,13 +578,13 @@ def _illium_appearance(self, looker, **kwargs):
 def _hell_appearance(self, looker, **kwargs):
     """Islands of Myth style room view for Hell: 'HELL [exits: east, west and south]'."""
     colored = _use_color(looker)
-    title = _c("|C", self.key, colored)
+    title = _c("|w", _homage_name(self), colored)
     parts = [format_inline_exits(title, illium_exit_names(self), colored)]
     brief = _is_brief(looker)
     desc = short_room_desc(self)
     has_desc = False
     if desc and not brief:
-        parts.append(_c("|g", desc, colored))
+        parts.append(_c("|w", desc, colored))
         has_desc = True
     contents = [o for o in self.contents if not _is_exit(o) and o != looker]
     boat = next((o for o in contents if o.tags.has("hell_longboat", category="hell_prop")), None)
@@ -615,14 +626,14 @@ def _hell_appearance(self, looker, **kwargs):
 def _standard_appearance(self, looker, **kwargs):
     """Clean, phone-friendly ANSI room view for standard rooms (halls, portals, interiors)."""
     colored = _use_color(looker)
-    title = _c("|C", "Traveler Guild" if self.key == "Travelers' Guild" else self.key, colored)
+    title = _c("|w", "Traveler Guild" if self.key == "Travelers' Guild" else _homage_name(self), colored)
     parts = [format_inline_exits(title, _visible_exit_names(self, looker), colored)]
     brief = _is_brief(looker)
     has_desc = False
     if not brief:
         desc = short_room_desc(self)
         if desc:
-            parts.append(_c("|g", desc, colored))
+            parts.append(_c("|w", desc, colored))
             has_desc = True
     things = "\n".join(ground_lines(self, looker))
     chars = self.get_display_characters(looker, **kwargs)
@@ -651,6 +662,13 @@ def _base_return_appearance(self, looker, **kwargs):
 
 def _return_appearance(self, looker, **kwargs):
     text = _base_return_appearance(self, looker, **kwargs)
+    if not _is_brief(looker):
+        from world.player_homage import lore as _homage_lore
+        homage = _homage_lore(self)
+        if homage:
+            lines = text.split("\n")
+            lines.insert(1, _c("|w", homage, _use_color(looker)))
+            text = "\n".join(lines)
     clue = self.attributes.get("hidden_shop_clue")
     if clue:
         lines = text.split("\n")

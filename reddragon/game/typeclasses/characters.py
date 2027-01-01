@@ -53,6 +53,10 @@ def playbot_display_name(raw_key):
 
 class Character(DefaultCharacter):
     def get_display_name(self, looker=None, **kwargs):
+        from world.player_homage import entry_for
+        entry = entry_for(self)
+        if entry:
+            return entry[3]
         if is_playbot_name(self.key):
             return playbot_display_name(self.key)
         return super().get_display_name(looker=looker, **kwargs)
@@ -78,6 +82,10 @@ class Character(DefaultCharacter):
 
     def at_look(self, target, **kwargs):
         desc = super().at_look(target, **kwargs)
+        from world.player_homage import NPCS, entry_for
+        entry = entry_for(target) if target is not self and target is not self.location else None
+        if entry and isinstance(desc, str) and entry[5] not in desc:
+            desc = desc.rstrip() + "\n" + entry[5]
         try:
             from world import lore_quest_engine
 
@@ -136,6 +144,11 @@ class Character(DefaultCharacter):
             from world.guild_display import rename_outgoing
 
             text = rename_outgoing(text)
+        except Exception:
+            pass
+        try:
+            from world.player_homage import rewrite_for_player
+            text = rewrite_for_player(self, text)
         except Exception:
             pass
         try:

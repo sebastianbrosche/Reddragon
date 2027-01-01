@@ -192,11 +192,11 @@ class TestFloorItemProse(EvenniaCommandTest):
         self.assertEqual(
             f("Adventurer Guild Entrance",
               ["west", "south", "southeast", "northeast", "north", "southwest", "east"]),
-            "Adventurer Guild Entrance [exits: |mwest, south, southeast, northeast, north, southwest and east|n]",
+            "Adventurer Guild Entrance |w[exits: |mwest, south, southeast, northeast, north, southwest and east|w]|n",
         )
-        self.assertEqual(f("Hall", ["north", "south"]), "Hall [exits: |mnorth and south|n]")
-        self.assertEqual(f("Hall", ["north"]), "Hall [exits: |mnorth|n]")
-        self.assertEqual(f("Cell", []), "Cell [exits: |mnone|n]")
+        self.assertEqual(f("Hall", ["north", "south"]), "Hall |w[exits: |mnorth and south|w]|n")
+        self.assertEqual(f("Hall", ["north"]), "Hall |w[exits: |mnorth|w]|n")
+        self.assertEqual(f("Cell", []), "Cell |w[exits: |mnone|w]|n")
         self.assertEqual(f("Cell", [], colored=False), "Cell [exits: none]")
 
 
@@ -213,7 +213,7 @@ class TestFloorItemProse(EvenniaCommandTest):
             item.db.glow = True
             self.char1.db.color_enabled = True
             view = room.return_appearance(self.char1)
-            self.assertEqual(view.splitlines()[0], "|CTest Hall|n [exits: |mnorth and south|n]", kind)
+            self.assertEqual(view.splitlines()[0], "|wTest Hall|n |w[exits: |mnorth and south|w]|n", kind)
             self.assertTrue(any(
                 "|w" + line.format(item="A small lodestone (glowing)") + "|n" in view
                 for line in floor_item_prose.FLOOR_ITEM_LINES
@@ -250,7 +250,7 @@ class TestSpellCastingCues(EvenniaCommandTest):
             self.assertNotIn("\u2013", line)
 
     def test_fire_wave_release_and_chant(self):
-        self.assertEqual(spells.SPELLS["fire wave"]["chant"], "fieir pahr too")
+        self.assertEqual(spells.SPELLS["fire wave"]["chant"], "phoson keraios")
         self.assertEqual(spells.release_line("fire wave", spells.SPELLS["fire wave"]),
                          "You unleash a terrible wave of fire energy!")
 
@@ -260,8 +260,13 @@ class TestSpellCastingCues(EvenniaCommandTest):
         self.assertLessEqual(c, 0.60)
 
     def test_chants_are_distinct(self):
-        chants = [spec["chant"] for spec in spells.SPELLS.values()]
+        from world import chant_data
+        chants = [spec["chant"] for key, spec in spells.SPELLS.items() if not chant_data.is_skill(key)
+                  and (key in chant_data.SPELL_CHANTS)]
         self.assertEqual(len(chants), len(set(chants)))
+        for key, spec in spells.SPELLS.items():
+            if key not in chant_data.SPELL_CHANTS:
+                self.assertEqual(spec["chant"], "", key)
 
 
 class TestSpeedwalk(EvenniaCommandTest):

@@ -126,8 +126,8 @@ class TestUndeadReanimationAndSpecies(EvenniaCommandTest):
         finally:
             self.char1.msg = orig_msg
         joined = "\n".join(msgs)
-        self.assertIn("|Y", joined)
-        self.assertIn("falls to the ground DEAD!", joined)
+        self.assertRegex(joined, r"\|rBeetle (falls down|drops|collapses|goes down) DEAD!\|n")
+        self.assertNotIn("falls to the ground DEAD!", joined)
         self.assertNotIn("The lifeless body of", joined)
 
     def test_canonical_species_prevents_duplicate_bonus(self):

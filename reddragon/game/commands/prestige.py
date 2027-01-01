@@ -900,7 +900,9 @@ class CmdUse(Command):
                                             attacker=caller, defender=foe)
                     caller.msg("%sYour %s hits %s." % (prefix, key, foe.tier_name()))
                 else:
-                    caller.msg("[%2d] Your %s hits %s." % (dmg, key, foe.tier_name()))
+                    from world.combat_display import damage_tier
+                    tier = damage_tier(dmg)
+                    caller.msg("[%s%d] Your %s hits %s." % (" " if tier < 10 else "", tier, key, foe.tier_name()))
                 if int(foe.db.hp) <= 0:
                     combat.monster_died(caller, foe, keep_engaged=True)
                 elif not (caller.ndb.combat_target is foe and combat.in_combat(caller)):

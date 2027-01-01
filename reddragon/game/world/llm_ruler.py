@@ -313,8 +313,8 @@ def _historical_events(now, before):
                 continue
             if text == "You fall to the ground DEAD!":
                 out.append({"t": stamp, "k": "death", "p": player, "a": room})
-            elif text.endswith(" falls to the ground DEAD!"):
-                name = text[:-len(" falls to the ground DEAD!")]
+            elif _display_death_name(text) is not None:
+                name = _display_death_name(text)
                 name = re.sub(r"^(?:a|an|the|seasoned|experienced|veteran)\s+", "", name, flags=re.I)
                 out.append({"t": stamp, "k": "kill", "p": player, "s": _clean_value(name).lower(),
                             "a": room, "r": room, "w": ""})
@@ -323,6 +323,11 @@ def _historical_events(now, before):
                 if lm:
                     out.append({"t": stamp, "k": "level", "p": lm.group(1), "l": int(lm.group(2))})
     return out
+
+
+def _display_death_name(text):
+    from world.combat_display import parse_death_line
+    return parse_death_line(text)
 
 
 def _wizard_count(now):

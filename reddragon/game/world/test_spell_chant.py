@@ -73,8 +73,9 @@ class TestSpellChant(base._Base):
         combat.start_combat(self.char, mob, announce=False)
         with mock.patch.object(self.room1, "msg_contents", wraps=self.room1.msg_contents) as room:
             spells.cast(self.char, "spark frog")
-        self.assertTrue(any("begins chanting spark" in str(c) for c in room.call_args_list))
-        self.assertTrue(any(line in str(m) for m in self.msgs for line in spell_chant.START_LINES), self.text())
+        from world import chant_data
+        self.assertTrue(any(("chants: " + chant_data.words("spark")) in str(c) for c in room.call_args_list))
+        self.assertEqual(sum(chant_data.line("spark") == m for m in self.msgs), 1, self.text())
         self.assertEqual(int(self.char.db.sp), 500)
         self.assertEqual(spell_chant.pending(self.char)["mode"], "combat")
 
@@ -127,7 +128,7 @@ class TestSpellChant(base._Base):
         self.advance_timer()
         self.assertIsNone(spell_chant.pending(self.char))
         self.assertEqual(self.uses("aether surge"), 1, self.text())
-        lines = [m for m in self.msgs if m in spell_chant.QUICK_LINES]
+        lines = [m for m in self.msgs if isinstance(m, str) and m.startswith("You chant: ")]
         self.assertEqual(len(lines), 1, self.text())
         self.assertNotIn("|", lines[0])
 

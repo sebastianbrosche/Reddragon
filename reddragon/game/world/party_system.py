@@ -547,6 +547,9 @@ def score_text(char):
         total += earned
         tag = " tank" if pos == 1 else ""
         lines.append("%d%s %s, %s" % (pos, tag, m.key, guild))
+        from world import combat
+        condition, color = combat._combat_condition(m)
+        lines.append("[%s]: %s%s.|n" % (str(m.key).replace("|", ""), color, combat.CONDITION_REPORTS[condition]))
         lines.append("  HP %s %d/%d" % (
             _bar(m.db.hp, m.db.max_hp), max(0, int(m.db.hp or 0)), int(m.db.max_hp or 0)))
         lines.append("  SP %s %d/%d" % (

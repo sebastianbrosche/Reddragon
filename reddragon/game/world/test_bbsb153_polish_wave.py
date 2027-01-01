@@ -260,8 +260,8 @@ class TestBbsb153PolishWave(EvenniaTest):
         self.char1.db.color_enabled = True
         view = self.room1.return_appearance(self.char1)
         lines = view.splitlines()
-        self.assertTrue(lines[0].startswith("|C"))
-        self.assertRegex(lines[0], r"^\|C.*\|n \[exits: \|m.+\|n\]$")
+        self.assertTrue(lines[0].startswith("|w"))
+        self.assertRegex(lines[0], r"^\|w.*\|n \|w\[exits: \|m.+\|w\]\|n$")
 
         # Train XP shortfall says 'You need <N> more experience to train <skill>.'
         self.char1.db.xp = 5
@@ -293,8 +293,8 @@ class TestBbsb153PolishWave(EvenniaTest):
         ):
             self.char1.move_to(shrine, quiet=False)
         joined = "\n".join(msgs)
-        idx_title = joined.find("|CGnosis's Shrine|n")
-        idx_exits = joined.find("[exits: |mwest|n]")
+        idx_title = joined.find("|wGnosis's Shrine|n")
+        idx_exits = joined.find("[exits: |mwest|w]")
         idx_desc = joined.find("twenty-four shimmering portals")
         idx_npc = joined.find("Gnosis, the Noob Helper")
         idx_greet = joined.find("Hey, where do you want to go?")

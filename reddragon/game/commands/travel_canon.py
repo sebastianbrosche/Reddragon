@@ -145,14 +145,13 @@ class CmdGuildPortal(Command):
                 return
             caller.db.sp = sp - GUILD_PORTAL_SP_COST
 
+        from world import chant_data
         caller.msg(
-            "You begin to chant.\n\n"
-            "You finish the chant.\n"
-            "You mutter the words 'cape om ell'\n"
+            chant_data.line("adventurers guild portal") + "\n"
             "You create a magical portal to the adventurers guild."
         )
         loc.msg_contents(
-            "%s mutters 'cape om ell' and opens a shimmering portal to the Adventurers' Guild." % caller.key,
+            "%s opens a shimmering portal to the Adventurers' Guild." % caller.key,
             exclude=[caller],
         )
 

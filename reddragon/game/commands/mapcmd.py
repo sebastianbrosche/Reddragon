@@ -7,6 +7,8 @@ player's current position with a bright yellow @.
 
 from evennia import Command
 
+from commands.preferences import color_enabled
+
 from world.illium import load_data
 
 
@@ -20,14 +22,21 @@ def _room_map_pos(room):
     return None, room
 
 
+def _hurt(char):
+    hp = getattr(char.db, "hp", None)
+    maximum = getattr(char.db, "max_hp", None)
+    return bool(hp is not None and maximum and float(hp) < float(maximum) * 0.4)
+
+
 class CmdMap(Command):
     """
     Show the map of Valenholm.
 
     Usage:
       map
+      map mini
 
-    A bright @ marks where you are standing.
+    A bright * marks where you are standing.
     """
 
     key = "map"
@@ -41,12 +50,23 @@ class CmdMap(Command):
         room = caller.location
         from world import island_shops
 
+        from world import minimap
         if island_shops.is_hidden_room(room):
             caller.msg("You see no map of this area.")
             return
+        mini = minimap.render(caller, room)
+        if (self.args or "").strip().lower() == "mini":
+            caller.msg(mini or "You see no map of this area.")
+            return
+
+        # Keep each existing map and add the local view beneath it.
+        send = caller.msg
+        def send_with_mini(text):
+            send("%s\n\n%s" % (text, mini) if mini else text)
+
         local = island_shops.public_map(room)
         if local is not None:
-            caller.msg(local)
+            send_with_mini(local)
             return
         pos, _ = _room_map_pos(room)
         note = None
@@ -61,24 +81,42 @@ class CmdMap(Command):
                     current = AREAS_BY_ID[here]
                     open_lines.insert(0, "You are in %s: %s" % (current["name"], room.key))
                     open_lines.insert(1, "Head to the entrance and type portal to return to Gnosis.")
-                caller.msg(chr(10).join(open_lines))
+                send_with_mini(chr(10).join(open_lines))
                 return
             lines.extend([""] + open_lines)
         if pos is None:
-            caller.msg("You see no map of this area.")
+            send(mini or "You see no map of this area.")
             return
         row, col = int(pos[0]), int(pos[1])
         out = []
+        in_legend = False
         for i, line in enumerate(lines):
-            # Evennia treats | as markup. Double every pipe in the ASCII art
-            # before inserting the coloured @ marker.
-            if i == row and 0 <= col < len(line):
-                left = line[:col].replace("|", "||")
-                right = line[col + 1:].replace("|", "||")
-                line = left + "|Y@|n" + right
-            else:
-                line = line.replace("|", "||")
-            out.append(line)
+            # Evennia treats | as markup. Double every pipe in the ASCII art.
+            if line.strip() == "Legend":
+                in_legend = True
+            if in_legend or i == 0:
+                out.append(line.replace("|", "||"))
+                continue
+            colored = color_enabled(caller)
+            rendered = []
+            last = None
+            for j, ch in enumerate(line):
+                marker = i == row and j == col
+                if marker:
+                    ch = "*"
+                    color = "|r" if _hurt(caller) else "|W"
+                elif ch == "?":
+                    color = "|w"
+                elif ch.isalnum() or ch in "+":
+                    color = "|g"
+                else:
+                    color = "|w"
+                literal = "||" if ch == "|" else ch
+                if colored and color != last:
+                    rendered.append(color)
+                    last = color
+                rendered.append(literal)
+            out.append("".join(rendered) + ("|n" if colored and last else ""))
         kind = room.attributes.get("illium_kind")
         if room.tags.has("adv_guild_entrance", category="iom_id"):
             note = "You are inside the Adventurers' Guild."
@@ -87,7 +125,7 @@ class CmdMap(Command):
         elif kind == "landmark":
             note = "You are inside %s." % room.key
         out.append("")
-        out.append("    |Y@|n = You are here")
+        out.append("    %s*|n = You are here" % ("|r" if _hurt(caller) else "|W"))
         try:
             from world import ferry_service
 
@@ -99,4 +137,4 @@ class CmdMap(Command):
             import textwrap
 
             out.extend(textwrap.wrap(note, width=38, initial_indent="    ", subsequent_indent="    "))
-        caller.msg("\n".join(out))
+        send_with_mini("\n".join(out))

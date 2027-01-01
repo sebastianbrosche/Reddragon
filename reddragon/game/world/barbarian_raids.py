@@ -795,13 +795,14 @@ def _fell(mob, killer):
     if mob is None or not _alive(mob):
         return
     room = mob.location
-    name = mob.key
+    from world.combat_display import colored_death_line
+    death = colored_death_line(mob)
     try:
         mob.delete()
     except Exception:
         return
     if room is not None:
-        _room_msg(room, "%s falls to the ground DEAD!" % (name[0].upper() + name[1:]))
+        _room_msg(room, death)
 
 
 def _chieftain_alive(raid):

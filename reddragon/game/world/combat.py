@@ -192,9 +192,7 @@ def _combat_condition(obj):
 
 
 def _condition_block(obj, letter="A", restore=""):
-    color = "|g"
-    if obj is not None and hasattr(obj, "db"):
-        _, color = _combat_condition(obj)
+    color = "|r" if letter == "A" else "|b"
     return "%s%s|n%s" % (color, letter, restore)
 
 
@@ -511,38 +509,32 @@ def crit_report_enabled(s):
 
 
 def _pct_max(target, dmg):
-    """Denominator for the (NN%%) column so a fight's hits add up to 100.
-
-    Sebastian 29 Dec 20:29: percentages are shares of the HP the monster had
-    when you started on it, and the killing blow only counts what was left.
-    Call after target.db.hp was already reduced by dmg.
-    """
-    dmg = max(1, int(dmg or 0))
-    pre = int(target.db.hp or 0) + dmg
-    base = getattr(target.ndb, "pct_base", None)
-    if not base or pre > int(base):
-        base = pre
-        target.ndb.pct_base = base
-    shown = max(1, min(dmg, pre))
-    return float(base) * dmg / shown
+    """Percentage displayed for a hit is its share of the victim's maximum HP."""
+    return float(max(1, int(target.db.max_hp or 1)))
 
 
 def _prefix(amount, target_max, s, crit=False, base_color="", attacker=None, defender=None, own_hit=True):
+    from world.combat_display import damage_tier, damage_percent
     parts = []
     if s.get("number", True):
+        tier = damage_tier(amount)
+        number = "%2d" % tier if tier >= 10 else " %d" % tier
         if crit:
-            # Crit damage number in cyan so it pops; never yellow or red.
-            parts.append("[|c%2d|n%s]" % (amount, base_color))
+            parts.append("[|c%s|n%s]" % (number, base_color))
         else:
-            parts.append("[%2d]" % amount)
-    if own_hit and s.get("blocks", True):
+            parts.append("[%s]" % number)
+    if s.get("blocks", True) and (own_hit or (attacker is not None and defender is not None)):
         parts.append("%s/%s" % (
             _condition_block(attacker, "A", base_color),
             _condition_block(defender, "D", base_color),
         ))
     if s.get("percent", True):
-        pct = int(round(100.0 * amount / max(1, target_max)))
-        parts.append("(%3d%%)" % pct)
+        maximum = target_max
+        if defender is not None and getattr(defender, "db", None) is not None and defender.db.max_hp:
+            maximum = int(defender.db.max_hp)
+        pct = damage_percent(amount, maximum)
+        number = "%d" % pct
+        parts.append("(%s%s%%)" % (" " * max(0, 3 - len(number)), number))
     return (" ".join(parts) + " ") if parts else ""
 
 
@@ -583,10 +575,9 @@ CHUCK_NORRIS_KICKS = (
 def _hit_line(attacker_name, defender_name, verb, part, amount, target_max, s, crit, target=None, called_shot=False, attacker=None, defender=None):
     if attacker_name == "You":
         verb = SECOND_PERSON_VERBS.get(verb, verb)
-    # Yellow and red are reserved for real warnings (Sebastian 29 Dec 2026).
-    # Your hits and hits on you are both green; a crit only colors its number.
+    # Combat text is plain grey; the A/D marker carries the attack colours.
     if attacker_name == "You" or defender_name == "you":
-        base = "|G"
+        base = "|w"
     else:
         base = ""
     from world import combat_prose
@@ -2148,6 +2139,13 @@ def combat_report_line(char, foes):
 
     add(char, char.key)
     seen = {getattr(char, "pk", None)}
+    if getattr(char.db, "holm_party_id", None) is not None and getattr(char, "location", None) is not None:
+        from world import party_system
+        party = party_system.party_of(char)
+        for mate in party_system.members_of(party) if party else []:
+            if mate.pk not in seen and mate.location == char.location and int(mate.db.hp or 0) > 0:
+                seen.add(mate.pk)
+                add(mate, mate.key)
     for m in foes or []:
         if m is None or getattr(m, "pk", None) is None or int(getattr(m.db, "hp", 0) or 0) <= 0:
             continue
@@ -2305,7 +2303,7 @@ def _combat_round(char):
     short_name = combat_prose.short_combat_name(target)
     out = []
     if not s.get("silent_round", False):
-        out.append("\n--------|| New Round ||--------")
+        out.append("\n|w--------|| New Round ||--------|n")
     if s.get("silent") or s.get("silent_generic"):
         if combat_prose.is_stompable_roach(target):
             if p_hits:
@@ -2481,13 +2479,17 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
     if swallowed:
         pass
     elif _death_prose.is_stompable_roach(target):
-        char.msg("The flattened cockroach lies dead.")
+        from world.combat_display import colored_death_line
+        death = colored_death_line(target)
+        char.msg(death)
         if room:
-            room.msg_contents("The flattened cockroach lies dead.", exclude=[char])
+            room.msg_contents(death, exclude=[char])
     else:
-        char.msg("|Y%s falls to the ground DEAD!|n" % name.capitalize())
+        from world.combat_display import colored_death_line
+        death = colored_death_line(target)
+        char.msg(death)
         if room:
-            room.msg_contents("|Y%s falls to the ground DEAD!|n" % name.capitalize(), exclude=[char])
+            room.msg_contents(death, exclude=[char])
     if room is not None and getattr(target.db, "room_lock", "none") in ("engaged", "sealed"):
         try:
             from world import room_lock
@@ -2682,6 +2684,13 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
             xp = corpse_roach_xp
             species_extra = 0
         shared_xp_base = xp
+        solo_kill = False
+        try:
+            from world import party_xp as _solo_party
+            solo_kill = not _solo_party.party_for_kill(char, target)
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
         try:
             from world import races as _races
 
@@ -2745,6 +2754,9 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
             char.msg("\n".join(wrap_plain(
                 "First %s kill! (+%d%% XP)" % (species_name, species_pct), 38)))
         char.msg("You receive %d exp." % xp)
+        if solo_kill:
+            from world.combat_display import record_solo_kill
+            record_solo_kill(char, xp)
     try:
         from world import blood_bar
         blood_bar.add_blood_on_kill(char, target)
@@ -2896,7 +2908,7 @@ def _player_died_impl(char, target, cause=None):
     except Exception:
         from evennia.utils import logger
         logger.log_trace()
-    char.msg("You fall to the ground DEAD!")
+    char.msg("|rYou fall to the ground DEAD!|n")
     try:
         from world import pet_bounty
         if pet_bounty.is_marked_for_death(char):

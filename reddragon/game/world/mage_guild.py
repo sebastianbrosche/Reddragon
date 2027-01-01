@@ -512,7 +512,7 @@ def register():
             sp.SPELLS[key] = {
                 "name": key, "aliases": list(ab.get("aliases", [])), "cost": int(ab.get("cost", 6)),
                 "kind": ab.get("style", "attack"), "low": int(ab.get("low", 8)), "high": int(ab.get("high", 14)),
-                "chant": ab.get("chant", "arcanum veritas"),
+                "chant": __import__("world.chant_data", fromlist=["words"]).words(key),
                 "flourish": ab.get("flourish", "Arcane power gathers around your hands!"),
                 "origin": ab.get("origin", "main"), "element": ab.get("element", ""), "desc": ab["desc"],
                 "instant": bool(ab.get("instant", False)), "outdoors_only": False,

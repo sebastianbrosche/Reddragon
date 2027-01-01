@@ -441,6 +441,12 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    try:
+        from world import player_homage
+        _step("player_homage", player_homage.setup)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     _log_startup_times()
 
 

@@ -1825,7 +1825,7 @@ def _sync_spells_module():
             "kind": ab.get("style", "attack"),
             "low": int(ab.get("low", 12)),
             "high": int(ab.get("high", 22)),
-            "chant": ab.get("chant", "umbra silentium"),
+            "chant": __import__("world.chant_data", fromlist=["words"]).words(key),
             "flourish": ab.get("flourish", "Power gathers around your hands."),
             "origin": ab.get("origin", "main"),
             "element": ab.get("element", ""),

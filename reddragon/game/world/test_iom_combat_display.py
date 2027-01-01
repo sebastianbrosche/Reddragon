@@ -66,8 +66,8 @@ class TestCombatDisplay(TestIoMCombatDisplay):
             (100, "|g", "is in excellent condition"),
             (99, "|g", "is in good condition"),
             (80, "|g", "is in good condition"),
-            (79, "|b", "has some minor cuts and bruises"),
-            (65, "|b", "has some minor cuts and bruises"),
+            (79, "|b", "has some minor cuts"),
+            (65, "|b", "has some minor cuts"),
             (64, "|y", "is somewhat hurt"),
             (50, "|y", "is somewhat hurt"),
             (49, "|y", "is not in good shape"),
@@ -85,9 +85,9 @@ class TestCombatDisplay(TestIoMCombatDisplay):
                 self.set_hp(frog, hp)
                 hit = combat._hit_line("You", "frog", "hits", "", 6, 120, s, False,
                                        attacker=self.char, defender=frog)
-                self.assertIn("%sA|n" % color, hit)
-                self.assertIn("/%sD|n" % color, hit)
-                self.assertTrue(visible(hit).startswith("[ 6] A/D (  5%) You "), visible(hit))
+                self.assertIn("|rA|n", hit)
+                self.assertIn("/|bD|n", hit)
+                self.assertTrue(visible(hit).startswith("[ 4] A/D (  6%) You "), visible(hit))
                 report = combat.combat_report_line(self.char, [frog])
                 self.assertIn("[Sebbe]: %s%s.|n" % (color, phrase), report)
                 self.assertIn("[Frog]: %s%s.|n" % (color, phrase), report)
@@ -98,22 +98,25 @@ class TestCombatDisplay(TestIoMCombatDisplay):
         self.set_hp(frog, 1000, 1000)
         _, hits, out = self.attack("player", frog, [0.99])
         self.assertEqual(hits, 1)
-        self.assertIn("|bA|n", out)
-        self.assertIn("/|gD|n", out)
+        self.assertIn("|rA|n", out)
+        self.assertIn("/|bD|n", out)
 
         _, hits, out = self.attack("monster", frog, [0.99])
         self.assertEqual(hits, 1)
-        self.assertNotIn("A/D", visible(out))
+        self.assertIn("A/D", visible(out))
 
         for kind in ("player", "monster"):
             self.set_hp(self.char, 5)
             _, hits, out = self.attack(kind, frog, [0.99, 0.0])
-            self.assertNotIn("A/D", visible(out))
+            if kind == "monster" and "hits you" in visible(out):
+                self.assertIn("A/D", visible(out))
+            else:
+                self.assertNotIn("A/D", visible(out))
 
         self.set_hp(self.char, 100)
         self.set_hp(frog, 1000, 1000)
         spell = spells._damage_line(self.char, frog, 10, "fire wave")
-        self.assertRegex(visible(spell), r"^\[10\] A/D \(\s*1%\) You hit ")
+        self.assertRegex(visible(spell), r"^\[ 5\] A/D \(\s*1%\) You hit ")
 
         self.command("blocks off")
         self.set_hp(frog, 1000, 1000)
@@ -168,7 +171,7 @@ class TestCombatDisplay(TestIoMCombatDisplay):
                 combat._combat_round(self.char)
             samples.append(visible(self.text()))
         sample = "\n".join(samples)
-        self.assertEqual(sample.count("A/D"), 2, sample)
+        self.assertEqual(sample.count("A/D"), 4, sample)
         self.assertEqual(sample.count("[Sebbe]:"), 2, sample)
         path = os.environ.get("COMBAT_SAMPLE_PATH")
         if path:

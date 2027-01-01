@@ -215,6 +215,13 @@ class Object(ObjectParent, DefaultObject):
     """
 
 
+    def get_display_name(self, looker=None, **kwargs):
+        from world.player_homage import entry_for
+        entry = entry_for(self)
+        if entry:
+            return entry[3]
+        return super().get_display_name(looker=looker, **kwargs)
+
     def return_appearance(self, looker, **kwargs):
         try:
             from world import hexing

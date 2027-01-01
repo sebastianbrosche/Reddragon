@@ -796,7 +796,7 @@ def register():
                 continue
             S.SPELLS[key] = {
                 "name": key, "aliases": [], "cost": spec["cost"], "kind": spec["style"],
-                "low": spec["low"], "high": spec["high"], "chant": "lux aurorae",
+                "low": spec["low"], "high": spec["high"], "chant": __import__("world.chant_data", fromlist=["words"]).words(key),
                 "flourish": "Dawn light gathers around your hands.", "origin": "main",
                 "element": "holy", "desc": spec["desc"], "instant": False, "outdoors_only": False,
             }

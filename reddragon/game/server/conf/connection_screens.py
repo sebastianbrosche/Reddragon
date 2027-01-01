@@ -24,6 +24,9 @@ CONNECTION_SCREEN = """
  then, no need to stare at the
  screen.
 
+ Explore the world, bend its rules,
+ and see who notices.
+
 ------------------------------------
  New player:  type |wN|n, press Enter.
  Returning:   type your name, then

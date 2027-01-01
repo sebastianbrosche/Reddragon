@@ -24,7 +24,7 @@ import difflib
 import random
 import re
 
-MAX_SHOWS = 3
+MAX_SHOWS = 1
 
 # ---------------------------------------------------------------- hint pools
 # Every line is plain text and at most 38 characters.
@@ -86,7 +86,6 @@ HINTS = {
         "Type inventory or i to see your bag.",
         "What do you carry? Type inventory.",
         "Type i to check what you are carrying.",
-        "Your bag answers to inventory.",
     ),
     "talk": (
         "Someone is here. Try talk <name>.",
@@ -106,21 +105,10 @@ HINTS = {
         "Type kill <monster> to start a fight.",
         "Try kill <monster> to start a fight.",
     ),
-    "prompt": (
-        "Type prompt to see your health and XP.",
-        "Curious how hurt you are? Type prompt.",
-        "Type prompt to read your health line.",
-        "Your health and XP: type prompt.",
-    ),
 }
 
 HINT_TAIL = "Type hints off to hide these tips."
-PROMPT_EXPLANATION = (
-    "Reading the prompt: hp is your health, shown as current/maximum. "
-    "sp is spell points. tnl is your progress toward the next level. "
-    "[SAFE] means you are safe here. [WILD], [PARTY] and [LAIR] are places "
-    "where monsters may attack."
-)
+PROMPT_EXPLANATION = ""
 
 LEARNED = {
     "look": ("look", "l", "examine", "inspect"),
@@ -282,7 +270,7 @@ def next_hint(char):
         order.extend(["consider", "kill"])
     if _has_person(char):
         order.append("talk")
-    order.extend(["inventory", "get", "talk", "consider", "kill", "prompt"])
+    # Fire hints only when relevant to the current room.
     shown = dict(getattr(char.db, "first_steps_shown", None) or {})
     remaining = [hid for hid in order if hid not in done]
     for hid in remaining:

@@ -89,7 +89,7 @@ def _apply_mud_green(text):
 
 _REPORT_RESOURCE_RE = re.compile(r"^HP: \d+\|\|\d+ SP: \d+\|\|\d+ EP: \d+\|\|\d+$")
 _REPORT_CONDITION_RE = re.compile(
-    r"^\[[^\[\]\n]+\]: \|[bgrym](?:is in |is somewhat hurt|is not in good shape|has some minor cuts and bruises)[a-z ]*\.\|n$"
+    r"^\[[^\[\]\n]+\]: \|[bgrym](?:is in |is somewhat hurt|is not in good shape|has some minor cuts(?: and bruises)?)[a-z ]*\.\|n$"
 )
 
 

@@ -287,13 +287,13 @@ def ensure_travel_master_and_healer():
          "traveler master", "wayfarer master", "travelers' guild master"],
         travelers_master_newbie=True,
     )
+    fountain = ObjectDB.objects.filter(db_key__iexact=FOUNTAIN_KEY).first() or nge
     healer = _npc(
-        "scar_healer_newbie", HEALER_KEY, nge,
-        "Sister Aldith keeps a small table of salves, clean linen and a bowl of "
-        "warm water. She has the calm hands of someone who has stitched up more "
-        "adventurers than she can count, and the dry patience of someone who "
-        "expects to stitch them up again. She removes death scars for gold. "
-        "Type heal scar, or talk aldith.",
+        "scar_healer_newbie", HEALER_KEY, fountain,
+        "Beside the healing fountain, Sister Aldith keeps a small table of salves, "
+        "clean linen and a bowl of spring water. She has the calm hands of someone "
+        "who has stitched up more adventurers than she can count, and removes death "
+        "scars for gold.",
         ["aldith", "sister aldith", "healer", "scar healer", "sister"],
         scar_healer=True,
     )

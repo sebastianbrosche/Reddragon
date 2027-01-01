@@ -323,7 +323,7 @@ class CmdList(Command):
             return
         from world import sisong
 
-        if sisong.sisong_here(caller) is not None and not raw_arg:
+        if sisong.sisong_here(caller) is not None and (not raw_arg or raw_arg in ("parts", "sisong", "all", "prices")):
             caller.msg(sisong.list_text(caller))
             return
         merchant = _merchant_or_hint(caller, "trade")
@@ -357,7 +357,7 @@ class CmdList(Command):
         mood, greeting, _stock = _merchant_stock(merchant, caller)
         lines = []
         if greeting:
-            lines.append("|y%s|n" % greeting)
+            lines.append("|250%s|n" % greeting)
         if mood == "happy":
             lines.append("|g(20% Loyalty Discount)|n")
         elif mood == "grumpy":
@@ -498,6 +498,8 @@ class CmdSell(Command):
         if not text:
             caller.msg("Sell what? Name an item you carry, or type sell all.")
             return
+        import re as _re
+        text = _re.sub(r"\s+to\s+.+$", "", text, flags=_re.IGNORECASE).strip()
         if text.lower() in ("all", "everything"):
             sold = []
             kept = equipped = 0

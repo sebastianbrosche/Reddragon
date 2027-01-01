@@ -193,6 +193,54 @@ def _has_quest_item(owner, item_id):
 
 
 # Registry of all 24 genuinely distinct newbie quests (one per area)
+ACTIVE_QUEST_CAP = 10
+QUEST_ROTATION_KEY = "holm_newbie_quest_rotation"
+
+
+def active_quest_areas():
+    """Return the currently active rotating subset of newbie quest area_ids."""
+    all_ids = sorted(NEWBIE_QUESTS.keys())
+    try:
+        from evennia.server.models import ServerConfig
+        stored = ServerConfig.objects.conf(QUEST_ROTATION_KEY)
+        if isinstance(stored, (list, tuple)) and stored:
+            valid = [aid for aid in stored if aid in NEWBIE_QUESTS]
+            if valid:
+                return set(valid)
+    except Exception:
+        pass
+    return set(rotate_active_quests())
+
+
+def rotate_active_quests(rng=None, cap=ACTIVE_QUEST_CAP):
+    """Rotate which newbie areas currently hold an active quest (not every area at once)."""
+    rng = rng or random
+    all_ids = sorted(NEWBIE_QUESTS.keys())
+    prev = set()
+    try:
+        from evennia.server.models import ServerConfig
+        stored = ServerConfig.objects.conf(QUEST_ROTATION_KEY)
+        if isinstance(stored, (list, tuple)):
+            prev = set(stored)
+    except Exception:
+        pass
+    fresh = [aid for aid in all_ids if aid not in prev]
+    stale = [aid for aid in all_ids if aid in prev]
+    rng.shuffle(fresh)
+    rng.shuffle(stale)
+    chosen = (fresh + stale)[: min(cap, len(all_ids))]
+    try:
+        from evennia.server.models import ServerConfig
+        ServerConfig.objects.conf(QUEST_ROTATION_KEY, value=list(chosen))
+    except Exception:
+        pass
+    return chosen
+
+
+def is_quest_active_now(area_id):
+    return area_id in active_quest_areas()
+
+
 NEWBIE_QUESTS = {
     "jensid_land": {
         "area_id": "jensid_land",
@@ -791,11 +839,16 @@ def try_newbie_quest_talk(caller, target, topic=""):
             return True
 
     if is_quest_done(caller, area_id):
-        caller.msg(_wrap36('%s nods: "Already settled that favor. Thanks again."' % q["npc_key"]))
+        caller.msg(_wrap36('|250%s nods: "Already settled that favor. Nothing more for you today."|n' % q["npc_key"]))
         return True
 
     st = _get_state(caller)
     entry = st.get(area_id)
+    # Rotating quests: if this area's quest is not in the current rotation and not already started,
+    # the NPC stays visible and declines in character.
+    if not entry and not is_quest_active_now(area_id):
+        caller.msg(_wrap36('|250%s shakes their head: "All is quiet here today. Nothing I need done right now."|n' % q["npc_key"]))
+        return True
 
     # Check turn-in conditions on talk
     if entry and entry.get("status") == "active":

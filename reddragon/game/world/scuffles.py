@@ -50,7 +50,8 @@ _RIVAL_LOOKUP = {frozenset(p): p for p in RIVALS}
 CONDITION_WORDS = {
     "in excellent shape": "",
     "in good shape": "scratched",
-    "suffering from minor cuts and bruises": "bruised",
+    "suffering from minor cuts": "cut",
+    "suffering from minor cuts and bruises": "cut",
     "somewhat hurt": "wounded",
     "not in good shape": "hurt",
     "in bad shape": "badly hurt",

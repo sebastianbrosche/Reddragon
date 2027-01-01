@@ -244,17 +244,18 @@ class CmdAdvance(Command):
             achievements.on_level_up(caller, new_level)
         except Exception:
             pass
+        old_max_hp = int(caller.db.max_hp or combat.BASE_MAX_HP)
         stat_gains = {}
         try:
-            from world import races
+            from world import races, stat_engine
 
             stat_gains = races.roll_level_up_stats(caller, points=3, apply=True)
+            stat_engine.apply_canonical_pools(caller)
         except Exception:
             from evennia.utils import logger
 
             logger.log_trace()
-        new_max_hp = combat.BASE_MAX_HP + combat.HP_PER_LEVEL * (new_level - 1)
-        caller.db.max_hp = max(int(caller.db.max_hp or 0) + combat.HP_PER_LEVEL, new_max_hp)
+        hp_gain = max(0, int(caller.db.max_hp or old_max_hp) - old_max_hp)
         caller.db.hp = int(caller.db.max_hp)
         sp_line = ""
         try:
@@ -270,7 +271,7 @@ class CmdAdvance(Command):
         max_sp_val = int(caller.db.max_sp) if caller.db.max_sp is not None else None
         caller.msg(
             GM.format_advance_level(
-                new_level, need, int(caller.db.xp), int(caller.db.max_hp), combat.HP_PER_LEVEL, max_sp=max_sp_val,
+                new_level, need, int(caller.db.xp), int(caller.db.max_hp), hp_gain, max_sp=max_sp_val,
                 stat_gains=stat_gains,
             )
         )

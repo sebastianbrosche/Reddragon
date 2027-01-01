@@ -1236,9 +1236,28 @@ class CmdQuaff(Command):
 
     def func(self):
         raw = self.args.strip()
-        if not raw:
-            self.caller.msg("Drink what? Check your inventory for carried potions or brews.")
-            return
+        loc = self.caller.location
+        # Bare 'drink' (or 'drink fountain') defaults to the room's fountain first.
+        if not raw or raw.lower() in ("fountain", "from fountain", "from the fountain", "water", "spring"):
+            try:
+                from world import onboarding as _onb
+                if loc is not None and (getattr(loc.db, "healing_fountain", False) or _onb.is_fountain_room(loc)):
+                    _onb.drink_fountain(self.caller)
+                    return
+            except Exception:
+                pass
+            if not raw:
+                # Otherwise drink the first drinkable item in inventory order.
+                for _cand in list(self.caller.contents):
+                    _cid = _slugify(str(getattr(_cand.db, "consumable_id", "") or ""))
+                    _ctype = str(getattr(_cand.db, "consumable_type", "") or "").lower()
+                    if _cid in ALL_CONSUMABLES or _ctype in ("drink", "potion", "beverage"):
+                        raw = _cand.key
+                        self.caller.msg("You reach for %s." % _cand.key)
+                        break
+                if not raw:
+                    self.caller.msg("You have nothing to drink here.")
+                    return
         parts = raw.split()
         query = parts[0].lower()
         target_skill = parts[1].lower() if len(parts) > 1 else None

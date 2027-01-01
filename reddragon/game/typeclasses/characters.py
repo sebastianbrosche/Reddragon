@@ -32,7 +32,30 @@ def adventurer_guild_start():
     return found[0] if found else None
 
 
+PLAYBOT_DISPLAY_NAMES = (
+    "Bram", "Tilda", "Orin", "Mina", "Kael", "Sora", "Dax", "Wren",
+    "Bryn", "Nora", "Corvo", "Lira", "Garrick", "Vesper", "Tamsin", "Ronan",
+    "Halvar", "Edda", "Stellan", "Freja",
+)
+
+
+def is_playbot_name(name):
+    low = str(name or "").strip().lower()
+    return low.startswith("playbot_") or low.startswith("mapbot_")
+
+
+def playbot_display_name(raw_key):
+    """Map internal playbot_* / mapbot_* key to a real-sounding name with * prefix."""
+    import hashlib
+    h = int(hashlib.md5(str(raw_key or "").lower().encode("utf-8")).hexdigest(), 16)
+    return "*" + PLAYBOT_DISPLAY_NAMES[h % len(PLAYBOT_DISPLAY_NAMES)]
+
+
 class Character(DefaultCharacter):
+    def get_display_name(self, looker=None, **kwargs):
+        if is_playbot_name(self.key):
+            return playbot_display_name(self.key)
+        return super().get_display_name(looker=looker, **kwargs)
     def at_object_receive(self, moved_obj, source_location, **kwargs):
         """Gnosis nudges players who pick up several beast parts to sell them to Sisong."""
         if moved_obj is not None and getattr(self.db, "holm_party_id", None) is not None:
@@ -303,12 +326,19 @@ class Character(DefaultCharacter):
             from evennia.utils import logger
 
             logger.log_trace()
+        _is_new_unchosen = False
         try:
-            from world import newbie_rotation as nr
-            nr.on_login(self)
+            from world import races as _R_login
+            _is_new_unchosen = _R_login.is_unchosen(self)
         except Exception:
-            from evennia.utils import logger
-            logger.log_trace()
+            pass
+        if not _is_new_unchosen:
+            try:
+                from world import newbie_rotation as nr
+                nr.on_login(self)
+            except Exception:
+                from evennia.utils import logger
+                logger.log_trace()
         try:
             if self.db.v5_audio_prefs:
                 from commands.v5_commands import audio_settings_payload
@@ -325,28 +355,29 @@ class Character(DefaultCharacter):
         from commands.autowalk import mark_visited
 
         mark_visited(self)
-        try:
-            from world import gifts
-            gifts.on_login(self, notify=not kwargs.get("is_reload", False))
-        except Exception:
-            from evennia.utils import logger
-            logger.log_trace()
-        try:
-            from world import traveler_autowalk
+        if not _is_new_unchosen:
+            try:
+                from world import gifts
+                gifts.on_login(self, notify=not kwargs.get("is_reload", False))
+            except Exception:
+                from evennia.utils import logger
+                logger.log_trace()
+            try:
+                from world import traveler_autowalk
 
-            traveler_autowalk.note_hand_visit(self)
-        except Exception:
-            pass
+                traveler_autowalk.note_hand_visit(self)
+            except Exception:
+                pass
+            try:
+                from world import pet_bounty
+
+                pet_bounty.schedule_login_follow(self)
+            except Exception:
+                pass
         try:
             from world import player_stats
 
             player_stats.record_login(self)
-        except Exception:
-            pass
-        try:
-            from world import pet_bounty
-
-            pet_bounty.schedule_login_follow(self)
         except Exception:
             pass
         try:
@@ -472,10 +503,18 @@ class Character(DefaultCharacter):
             from evennia.utils import logger
 
             logger.log_trace()
+        # Pace room-entry extras: never dump greetings, tours, nudges and hints all at once.
+        import time as _time
+        _now = _time.time()
+        _last_extra = float(getattr(self.ndb, "_room_extra_at", 0.0) or 0.0)
+        _can_extra = (_now - _last_extra) >= 8.0
+        _extra_sent = False
+
         try:
             from world import shop_tour
 
-            shop_tour.check_visit(self)
+            if shop_tour.check_visit(self):
+                _extra_sent = True
         except Exception:
             from evennia.utils import logger
 
@@ -484,27 +523,33 @@ class Character(DefaultCharacter):
             from world import onboarding_quests, onboarding_hints
 
             onboarding_quests.on_room_enter(self)
-            onboarding_hints.on_enter(self)
+            if _can_extra and not _extra_sent:
+                if onboarding_hints.on_enter(self):
+                    _extra_sent = True
         except Exception:
             from evennia.utils import logger
 
             logger.log_trace()
-        try:
-            from world import sisong
+        if _can_extra and not _extra_sent:
+            try:
+                from world import sisong
 
-            sisong.greet_on_enter(self, self.location)
-        except Exception:
-            from evennia.utils import logger
+                if sisong.greet_on_enter(self, self.location):
+                    _extra_sent = True
+            except Exception:
+                from evennia.utils import logger
 
-            logger.log_trace()
-        try:
-            from world import gnosis_nudge
+                logger.log_trace()
+        if _can_extra and not _extra_sent:
+            try:
+                from world import gnosis_nudge
 
-            gnosis_nudge.maybe_nudge(self, reason="enter")
-        except Exception:
-            from evennia.utils import logger
+                if gnosis_nudge.maybe_nudge(self, reason="enter"):
+                    _extra_sent = True
+            except Exception:
+                from evennia.utils import logger
 
-            logger.log_trace()
+                logger.log_trace()
         try:
             from world.ecosystem import on_player_move
 
@@ -520,18 +565,20 @@ class Character(DefaultCharacter):
         except Exception:
             pass
         # The dog follows after Sisong's greeting, so give the collar now.
-        try:
-            from world.dog_collar import give_first_collar
+        if not self.db.is_monster:
+            try:
+                from world.dog_collar import give_first_collar
 
-            if not self.db.is_monster and not self.db.sisong_collar_given:
-                give_first_collar(self)
-            elif not self.db.is_monster:
-                from world.dog_collar import nag_unnamed
-                nag_unnamed(self)
-        except Exception:
-            from evennia.utils import logger
+                if not self.db.sisong_collar_given:
+                    give_first_collar(self)
+                elif _can_extra and not _extra_sent:
+                    from world.dog_collar import nag_unnamed
+                    if nag_unnamed(self):
+                        _extra_sent = True
+            except Exception:
+                from evennia.utils import logger
 
-            logger.log_trace()
+                logger.log_trace()
         try:
             from commands.wave3_commands import record_visit
 
@@ -548,27 +595,35 @@ class Character(DefaultCharacter):
             from evennia.utils import logger
 
             logger.log_trace()
-        try:
-            from world import gnosis
+        if _can_extra and not _extra_sent:
+            try:
+                from world import gnosis
 
-            gnosis.greet_on_shrine_arrival(self, self.location)
-        except Exception:
-            pass
-        try:
-            from world import newbie_quests
+                if gnosis.greet_on_shrine_arrival(self, self.location):
+                    _extra_sent = True
+            except Exception:
+                pass
+        if _can_extra and not _extra_sent:
+            try:
+                from world import newbie_quests
 
-            newbie_quests.greet_quest_npcs_on_enter(self, self.location)
-        except Exception:
-            pass
-        try:
-            if self.location and self.location.key == "Travelers' Guild":
-                from world import traveler_guild
+                if newbie_quests.greet_quest_npcs_on_enter(self, self.location):
+                    _extra_sent = True
+            except Exception:
+                pass
+        if _can_extra and not _extra_sent:
+            try:
+                if self.location and self.location.key == "Travelers' Guild":
+                    from world import traveler_guild
 
-                traveler_guild.greet_on_enter(self, source_location)
-        except Exception:
-            from evennia.utils import logger
+                    if traveler_guild.greet_on_enter(self, source_location):
+                        _extra_sent = True
+            except Exception:
+                from evennia.utils import logger
 
-            logger.log_trace()
+                logger.log_trace()
+        if _extra_sent:
+            self.ndb._room_extra_at = _now
         try:
             from world import town_reputation
 

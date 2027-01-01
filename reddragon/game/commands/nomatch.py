@@ -6,7 +6,9 @@ Otherwise tries the text as a soul emote, or prints a clear unknown-command line
 without echoing 'You <input>.'.
 """
 
-from evennia import default_cmds
+# Imported from its own module: evennia.default_cmds is still None while
+# evennia.commands.cmdhandler is loading, which broke startup on 1 Jan 2027.
+from evennia.commands.default.muxcommand import MuxCommand
 # Evennia's CMD_NOMATCH, set directly so importing this module never re-enters
 # evennia.commands.cmdhandler while it is still loading (circular import).
 CMD_NOMATCH = "__nomatch_command"
@@ -40,7 +42,7 @@ def _try_bare_race_pick(character, raw):
         return False
 
 
-class CmdReddragonNoMatch(default_cmds.MuxCommand):
+class CmdReddragonNoMatch(MuxCommand):
     key = CMD_NOMATCH
     locks = "cmd:all()"
 

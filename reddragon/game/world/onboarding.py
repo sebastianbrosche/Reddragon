@@ -523,7 +523,7 @@ def healer_here(char):
 def heal_scar(char, rng=None):
     healer = healer_here(char)
     if healer is None:
-        char.msg("No scar healer is here.\nSister Aldith waits in the\nNewbie Guild Entrance (warp, se).")
+        char.msg("No scar healer is here.\nSister Aldith waits by the\nFountain of Healing (warp, se, s).")
         return False
     scars = scar_list(char)
     if not scars:

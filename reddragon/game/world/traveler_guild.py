@@ -78,7 +78,7 @@ ALIASES = {
 }
 
 LIGHT_COST = 3
-FIRE_SECONDS = 600
+FIRE_SECONDS = 480
 FIRE_TAG = "traveler_campfire"
 
 HERBS = {
@@ -347,10 +347,39 @@ def do_campfire(char):
     practice(char, "campfire")
     if lore:
         practice(char, "camp lore")
+    try:
+        from evennia.utils.utils import delay
+        delay(secs, _burn_out_campfire, fire.id)
+    except Exception:
+        pass
     room.msg_contents("%s lays stones, stacks wood and lights a campfire." % char.key, exclude=[char])
     return ("You lay stones, stack the wood and\n"
             "strike a spark. A campfire crackles.\n"
             "It burns for about %d minutes." % max(1, secs // 60))
+
+
+def _burn_out_campfire(fire_id):
+    """Burn out a player-built campfire when its timer expires (re-schedules if stoked)."""
+    try:
+        from evennia.objects.models import ObjectDB
+        from evennia.utils.utils import delay
+
+        fire = ObjectDB.objects.filter(id=fire_id).first()
+        if fire is None:
+            return
+        until = getattr(fire.db, "traveler_fire_until", None)
+        if not until:
+            return
+        rem = float(until) - time.time()
+        if rem > 2.0:
+            delay(rem, _burn_out_campfire, fire.id)
+            return
+        room = fire.location
+        if room is not None:
+            room.msg_contents("The campfire crackles down to cold grey ash and goes out.")
+        fire.delete()
+    except Exception:
+        pass
 
 
 def do_forage(char):

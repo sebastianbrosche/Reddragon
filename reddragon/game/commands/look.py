@@ -104,7 +104,7 @@ class CmdReddragonLook(CmdLook):
         # Full room inspection: examine room, ex room, look closely, l detail, examine (with no args)
         wants_detail = (
             (cmd_low in ("examine", "ex") and arg_low in ("", "room", "here", "around", "closely", "detail", "details"))
-            or arg_low in ("room", "closely", "detail", "details")
+            or arg_low in ("room", "around", "closely", "detail", "details")
         )
         if wants_detail:
             room = caller.location
@@ -126,6 +126,22 @@ class CmdReddragonLook(CmdLook):
                 lore_line = lore.look_suffix(caller, room)
                 if lore_line:
                     desc = "%s\n%s" % (desc, lore_line)
+            except Exception:
+                pass
+            try:
+                from world import island_shops, secret_entrances
+                extra_hidden = []
+                h_lines = island_shops.search_hidden(caller)
+                if h_lines:
+                    extra_hidden.extend(h_lines)
+                skills = getattr(caller.db, "skills", None) or {}
+                perc = max(int(skills.get("perception", 0) or 0), int(skills.get("spot", 0) or 0), int(skills.get("track", 0) or 0))
+                if perc > 0 or secret_entrances.has_shadow_eye(caller):
+                    se_line = secret_entrances.shadow_eye_room_line(room, caller)
+                    if se_line and se_line not in desc:
+                        extra_hidden.append(se_line)
+                if extra_hidden:
+                    desc = "%s\n%s" % (desc, "\n".join(extra_hidden))
             except Exception:
                 pass
             caller.msg(text=(desc, {"type": "look"}))

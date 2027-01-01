@@ -256,6 +256,12 @@ def format_grouped_characters(objs, looker, colored):
     monster_groups = []
     m_index = {}
     for obj in objs:
+        # Hide playbots idling in the Adventurers' Guild Entrance or unpuppeted test bots.
+        _okey = str(getattr(obj, "key", "") or "").lower()
+        if _okey.startswith("playbot_") or _okey.startswith("mapbot_"):
+            _loc_key = str(getattr(getattr(obj, "location", None), "key", "") or "").lower()
+            if "adventurers' guild" in _loc_key or not getattr(obj, "has_account", False):
+                continue
         if _is_monster(obj):
             disp = obj.get_display_name(looker)
             aggro = _is_aggro_monster(obj)

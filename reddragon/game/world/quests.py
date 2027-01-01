@@ -121,9 +121,9 @@ def talk_to_giver(char, topic=None):
         char.db.quest_illium_status = "active"
         char.db.quest_illium_visited = []
         # If the adventurer already stands at a stop, count it straight away.
-        lines = ["You approach Maren Vale, Keeper of the Guild Hearth, and she greets you with a kindly smile.",
-                 FIRST_CLUE,
-                 "(Quest started: %s. Type 'quests' at any time to review your progress.)" % QUEST_NAME]
+        lines = ["|250Maren Vale looks up from the hearth with a warm smile.|n",
+                 "|250" + FIRST_CLUE + "|n",
+                 "|250(Quest started: %s.)|n" % QUEST_NAME]
         reply = "\n".join(lines)
         here = check_stop(char, announce=False)
         if here:

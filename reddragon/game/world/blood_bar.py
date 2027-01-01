@@ -12,6 +12,32 @@ BLOOD_PER_KILL = 20
 BLOOD_BOSS_KILL = 40
 MIN_BURN_PCT = 100
 
+BLOOD_BAR_RACES = frozenset({
+    "vampire", "troll", "minotaur", "giant", "cromagnon",
+    "grorrark", "gargoyle", "ogier", "gnoll", "lizardman",
+})
+
+RACE_BLOOD_ATTACKS = {
+    "vampire": ("CRIMSON DRAIN", "sink your fangs into {target} in a {atk} for |Y{dmg} DAMAGE|n, drinking back {heal} HP!", 0.25),
+    "troll": ("RENDING MAUL", "erupt into a {atk}, tearing through {target} for |Y{dmg} DAMAGE|n!", 0.0),
+    "minotaur": ("GORE CHARGE", "lower your horns in a {atk}, slamming {target} for |Y{dmg} DAMAGE|n!", 0.0),
+    "giant": ("EARTHSHAKER SLAM", "bring down an {atk}, crushing {target} for |Y{dmg} DAMAGE|n!", 0.0),
+    "cromagnon": ("PRIMAL CLEAVE", "roar into a {atk}, smashing {target} for |Y{dmg} DAMAGE|n!", 0.0),
+    "grorrark": ("WARLORD RAMPAGE", "unleash a {atk}, battering {target} for |Y{dmg} DAMAGE|n!", 0.0),
+    "gargoyle": ("STONEFALL DIVE", "crash down in a {atk}, shattering {target} for |Y{dmg} DAMAGE|n!", 0.0),
+    "ogier": ("TITAN BREAKER", "swing a thunderous {atk}, wrecking {target} for |Y{dmg} DAMAGE|n!", 0.0),
+    "gnoll": ("FRENZY BITE", "snap into a {atk}, savaging {target} for |Y{dmg} DAMAGE|n!", 0.0),
+    "lizardman": ("SCALE-RIPPER THRASH", "whip into a {atk}, mauling {target} for |Y{dmg} DAMAGE|n!", 0.0),
+}
+
+
+def has_blood_bar(char):
+    """Only strong fighter bloodlines (Vampire, Troll, etc.) wield the Blood Bar."""
+    if char is None or not hasattr(char, "db"):
+        return False
+    race = str(getattr(char.db, "race", "") or "").strip().lower()
+    return race in BLOOD_BAR_RACES
+
 
 def ensure_blood(char):
     if char.db.blood_bar is None:
@@ -24,6 +50,8 @@ def blood_pct(char):
 
 
 def blood_label(char):
+    if not has_blood_bar(char):
+        return "None"
     pct = blood_pct(char)
     if pct >= 100:
         return "%d%% [READY]" % pct
@@ -57,7 +85,9 @@ def blood_gain(char, target=None):
 
 
 def add_blood_on_kill(char, target=None):
-    """Charge the character's Blood Bar on a kill."""
+    """Charge the character's Blood Bar on a kill (eligible fighter races only)."""
+    if not has_blood_bar(char):
+        return 0
     cur = blood_pct(char)
     gain = blood_gain(char, target)
     try:
@@ -80,9 +110,11 @@ def add_blood_on_kill(char, target=None):
 
 
 def execute_bloodburn(char):
-    """Drain the Blood Bar in combat to unleash a massive critical strike."""
+    """Drain the Blood Bar in combat to unleash a massive race-specific critical strike."""
     from world import combat
 
+    if not has_blood_bar(char):
+        return False, "Your race does not carry a Blood Bar. Only primal fighter bloodlines like Vampire and Troll wield it."
     pct = blood_pct(char)
     if pct < MIN_BURN_PCT:
         return False, "Your Blood Bar is only at %d%%. It must be full (100%%) to use." % pct
@@ -123,17 +155,16 @@ def execute_bloodburn(char):
 
     low, high = combat.player_damage_range(char)
     base = random.randint(max(low, 2), max(high, 4))
-    # 50% bar -> 2.5x, 100% bar -> 4.0x massive crit!
-    mult = 1.0 + (pct / 100.0) * 3.0
+    # 100% bar -> 5.5x devastating race finisher!
+    mult = 1.0 + (pct / 100.0) * 4.5
     try:
         from world import dm_persona
         mult *= dm_persona.crit_damage_mult()
     except Exception:
         pass
-    dmg = max(5, int(round(base * mult)))
-    # Sebastian 29 Dec: crits max 2x level; Blood Burn is a charged finisher, capped at 3x level.
+    dmg = max(8, int(round(base * mult)))
     _lvl = max(1, int(getattr(char.db, "level", 1) or 1))
-    dmg = min(dmg, max(6, 3 * _lvl))
+    dmg = min(dmg, max(12, 5 * _lvl))
     char.db.blood_bar = 0
     target.db.hp = int(target.db.hp) - dmg
     try:
@@ -147,10 +178,18 @@ def execute_bloodburn(char):
     if dmg > best:
         char.db.best_hit = dmg
 
+    race_key = str(getattr(char.db, "race", "") or "").strip().lower()
+    atk_name, tmpl, leech = RACE_BLOOD_ATTACKS.get(
+        race_key, ("BLOOD BURN", "ignite your Blood Bar and tear into {target} for |Y{dmg} DAMAGE|n!", 0.0)
+    )
+    heal_amt = 0
+    if leech > 0:
+        heal_amt = max(1, int(round(dmg * leech)))
+        mx_hp = int(getattr(char.db, "max_hp", 60) or 60)
+        char.db.hp = min(mx_hp, int(getattr(char.db, "hp", 0) or 0) + heal_amt)
     msg = (
-        "|R*** BLOOD BAR (%d%%) ***|n\n"
-        "You ignite your Blood Bar and tear into %s for |Y%d BLOOD BURN DAMAGE|n!"
-        % (pct, target.tier_name(), dmg)
+        "|R*** %s (%d%%) ***|n\nYou %s"
+        % (atk_name, pct, tmpl.format(target=target.tier_name(), atk=atk_name, dmg=dmg, heal=heal_amt))
     )
     from world import combat_prose
     roach = combat_prose.is_stompable_roach(target)

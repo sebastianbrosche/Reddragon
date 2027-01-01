@@ -219,10 +219,11 @@ def apply_canonical_pools(char):
     sp_pts = int(getattr(char.db, "sp_max_trained", 0) or 0)
     ep_pts = int(getattr(char.db, "ep_max_trained", 0) or 0)
     pools = stat_pool_contributions(st, hp_max_pts=hp_pts, sp_max_pts=sp_pts, ep_max_pts=ep_pts)
-    level_hp = max(0, lvl - 1) * 10
+    # Max HP is derived directly from stats (STR and CON) plus any trained HP pool,
+    # never from a flat per-level HP bump.
     level_sp = max(0, lvl - 1) * 4
     level_ep = max(0, lvl - 1) * 4
-    new_hp = max(10, pools["max_hp"] + level_hp)
+    new_hp = max(10, pools["max_hp"])
     new_sp = max(10, pools["max_sp"] + level_sp)
     new_ep = max(10, pools["max_ep"] + level_ep)
     char.db.max_hp = new_hp

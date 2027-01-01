@@ -169,11 +169,32 @@ def login_new_ephemeral(session):
     from world.combat import ensure_player_stats
     from world import prestige as P
 
+    from django.conf import settings
+    from evennia.comms.models import ChannelDB
+    from evennia.utils import create as ev_create
+
     temp_name = _unique_temp_name()
-    password = secrets.token_urlsafe(16)
-    account, acc_errs = Account.create(username=temp_name, email="", password=password)
-    if not account:
-        logger.log_err("Ephemeral account creation failed: %s" % (acc_errs,))
+    # Create ephemeral account without PBKDF2 password hashing (~1.6s saved on 1 vCPU).
+    # A real password is set when the player runs 'save <name> <password>'.
+    try:
+        account = ev_create.create_account(
+            temp_name,
+            "",
+            None,
+            permissions=settings.PERMISSION_ACCOUNT_DEFAULT,
+            typeclass=Account,
+        )
+        account.set_unusable_password()
+        account.save(update_fields=["password"])
+        account.db.FIRST_LOGIN = True
+        for chan_info in getattr(settings, "DEFAULT_CHANNELS", ()):
+            chankey = chan_info.get("key") if isinstance(chan_info, dict) else None
+            if chankey:
+                channel = ChannelDB.objects.get_channel(chankey)
+                if channel and channel.access(account, "listen"):
+                    channel.connect(account)
+    except Exception:
+        logger.log_trace()
         session.msg("Could not create a temporary character right now. Please try again.")
         return False
 

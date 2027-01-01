@@ -165,7 +165,7 @@ def _advice(char):
         tips.append("You are still low level. Hunt in my newbie areas first.")
     if not tips:
         tips.append("Your gear looks fine. Fight fewer monsters at once.")
-    tips.append("Sister Aldith removes scars for gold. She is in the Newbie Guild Entrance, west of here.")
+    tips.append("Sister Aldith removes scars for gold. She waits by the Fountain of Healing (warp, se, s).")
     return tips
 
 

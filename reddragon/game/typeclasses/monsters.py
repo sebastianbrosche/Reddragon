@@ -11,6 +11,42 @@ from typeclasses.characters import Character
 from typeclasses.objects import Object
 
 
+MONSTER_FAMILY_ALIASES = (
+    (("toad",), ("frog", "amphibian")),
+    (("frog",), ("toad", "amphibian")),
+    (("caterpillar", "beetle", "wasp", "moth", "ant", "roach", "cockroach",
+      "spider", "grub", "larva", "maggot", "fly", "gnat", "mantis", "centipede"), ("bug", "insect")),
+    (("rat", "mouse", "vole", "squirrel", "ferret", "weasel"), ("rodent", "vermin")),
+    (("gull", "seagull", "sparrow", "pigeon", "crow", "hawk", "owl", "chick", "sandpiper"), ("bird",)),
+    (("eel", "guppy", "minnow", "sardine", "perch", "pufferfish"), ("fish",)),
+    (("crab", "shrimp", "crayfish", "lobster"), ("shellfish", "crustacean")),
+    (("wolf", "hound", "fox"), ("canine", "dog")),
+    (("cat", "kitten", "lynx", "panther"), ("feline", "cat")),
+    (("snake", "viper", "cobra", "serpent", "adder"), ("snake",)),
+    (("slime", "ooze", "jelly"), ("slime", "ooze")),
+    (("bunny", "hare"), ("rabbit",)),
+)
+
+
+def ensure_family_aliases(mob):
+    """Attach family aliases (e.g. toad -> frog, caterpillar -> bug) via Evennia aliases."""
+    if mob is None or not hasattr(mob, "aliases"):
+        return
+    names = [str(getattr(mob, "key", "") or "").lower()]
+    try:
+        names.extend(str(a).lower() for a in mob.aliases.all())
+    except Exception:
+        pass
+    joined = " ".join(names)
+    existing = set(names)
+    for triggers, extras in MONSTER_FAMILY_ALIASES:
+        if any(t in joined for t in triggers):
+            for ex in extras:
+                if ex not in existing:
+                    mob.aliases.add(ex)
+                    existing.add(ex)
+
+
 def condition_line(hp, max_hp, pronoun="It"):
     from world import player_stats
 
@@ -45,6 +81,13 @@ def tier_word(level):
 
 
 def _grade_spawned_monster(pk):
+    try:
+        from evennia.objects.models import ObjectDB as _ODB
+        _m = _ODB.objects.filter(id=pk).first()
+        if _m is not None:
+            ensure_family_aliases(_m)
+    except Exception:
+        pass
     from evennia.objects.models import ObjectDB
     from world.monster_grading import grade_starter_hp
 

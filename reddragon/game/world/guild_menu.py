@@ -785,18 +785,11 @@ def format_join_guild(guild, order="", desc="", unlocked=None, legacies_txt=None
     if guild in ("Shapeshifter", "Grovekeeper"):
         lines.append("")
         lines.extend(textwrap.wrap(
-            "Druid woodsman craft: gather roots, leaves and binding in forests and groves. "
-            "Craft root staff (2 roots) or leaf blade (2 leaves, 1 binding).", 36))
-    cand = "guild " + guild.lower().split()[0]
-    g_cmd = cand if len(cand) <= 13 else "guild <name>"
+            "Gather roots and leaves in forests to craft druid gear.", 36))
     lines.extend([
         "",
-        "|yCommands:|n",
-        "  |w%-13s|n %s" % ("skills", "View your skills"),
-        "  |w%-13s|n %s" % ("spells", "View your spells"),
-        "  |w%-13s|n %s" % ("list skills", "Trainable skills"),
-        "  |w%-13s|n %s" % (g_cmd, "Inspect guild"),
-        "  |w%-13s|n %s" % ("advance guild", "Next guild rank"),
+        "|250Try:|n |wskills|n, |wspells|n, |wlist skills|n,",
+        "     |wadvance guild|n",
         MOBILE_RULE,
     ])
     return "\n".join(lines)

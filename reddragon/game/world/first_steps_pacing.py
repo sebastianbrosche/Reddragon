@@ -12,15 +12,15 @@ import re
 INTERVAL = 120
 TICK = 10
 COOLDOWN = "first_steps_hint"
-ROOM_MAX_SHOWS = 3
+ROOM_MAX_SHOWS = 1
 
 # One message per shop visit would be too much, so shop actions are taught
 # one at a time across new shops.
 ROOM_HINTS = {
     "shop_list": ("Shop here. Type list to see the goods.", "Shop here. Type list to see wares.", "Want to shop? Type list for prices."),
     "shop_buy": ("Want something? Type buy 1 for it.", "Type buy 1 to buy the first item here."),
-    "shop_sell": ("Spare gear? Type sell <item> for gold.", "Type sell all to sell spare goods."),
-    "buyer": ("This buyer pays gold. Type list.", "Sell spare parts here with sell all."),
+    "shop_sell": ("This trader buys general goods. Type sell <item> or sell all.",),
+    "buyer": ("This trader buys beast parts. Type sell <item> or sell all.",),
     "smith": ("A smith is here. Type repair estimate.", "Damaged gear? Type repair all here.", "Smith: repair all fixes your gear."),
     "trainer": ("A trainer is here. Type skills.", "Train here with train <skill>."),
     "skills": ("Type skills to see what you can train.",),

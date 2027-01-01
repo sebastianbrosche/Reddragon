@@ -396,7 +396,7 @@ def _gear_rows(char):
 HEALTH_PHRASE_BANDS = (
     (100, "in excellent shape"),
     (80, "in good shape"),
-    (65, "suffering from minor cuts and bruises"),
+    (65, "suffering from minor cuts"),
     (60, "somewhat hurt"),
     (50, "somewhat hurt"),
     (40, "not in good shape"),

@@ -173,18 +173,6 @@ ACHIEVEMENTS = {
             "May your steel hold true as the deeper roads open before you.",
         ],
     },
-    "freak_of_nature": {
-        "name": "Blessed Bloodline",
-        "lifespan": "incarnation",
-        "tier": "Incarnation",
-        "issuer": "High Sovereign Valen",
-        "how": "Accept a race roll with one stat at least +35% above baseline.",
-        "boon": "Title: Blessed Bloodline, +2% experience from kills",
-        "lines": [
-            "The royal heralds took note when your birthright roll struck {stat}.",
-            "Such natural talent is rare in Valenholm. Spend it on deeds worthy of song.",
-        ],
-    },
     "oathbound": {
         "name": "Oathbound",
         "lifespan": "incarnation",
@@ -1784,24 +1772,13 @@ def on_flee(char, monster):
 
 
 def on_roll(char, rolled, pcts, race):
-    try:
-        vals = [int(pcts[s]) for s in pcts] if pcts else []
-        if vals and sum(vals) / float(len(vals)) < -15.0:
-            award(char, "cursed_by_the_dice")
-    except Exception:
-        _log_error()
+    # No achievements for stat rolls.
+    return
 
 
 def on_accept_race(char, rolled, pcts, race):
-    try:
-        best = None
-        for s, p in dict(pcts or {}).items():
-            if best is None or int(p) > best[1]:
-                best = (s, int(p))
-        if best and best[1] >= 35:
-            award(char, "freak_of_nature", stat="%s %+d%%" % (best[0], best[1]))
-    except Exception:
-        _log_error()
+    # No achievements for picking a race or stat roll.
+    return
 
 
 def on_join_guild(char, guild):

@@ -12,7 +12,7 @@ from evennia.contrib.game_systems.cooldowns import CooldownHandler
 from evennia.utils import logger
 
 ATTR = "benefit_asides"
-COLOR = "|154"  # light aqua, #5FFFD7, distinct from the cyan learning banner
+COLOR = "|250"  # calm neutral silver-grey for system asides
 SPACING = 180
 GRACE = 120
 
@@ -25,13 +25,7 @@ ASIDES = {
         "There is no map here, so build one in your head. Remembering the way trains spatial memory "
         "and navigation, which GPS style minimaps mostly do for you."
     ),
-    "words": (
-        "You meet new English words here and work them out from context. The locals consider this "
-        "a perfectly normal side effect of reading walls."
-    ),
-    "typing": (
-        "HOLM is not a typing game, but typing commands correctly gives your fingers a little practice anyway."
-    ),
+
 }
 
 

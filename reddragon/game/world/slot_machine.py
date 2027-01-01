@@ -396,9 +396,22 @@ def _give(char, entry, tier):
         obj.db.valid_verbs = ["wear"]
         stats = "Bonuses: +%d CON." % (tier + 1)
     else:
-        obj.db.armor_bonus = tier
         obj.db.valid_verbs = ["wear"]
-        stats = "Stats: absorbs %d damage while worn." % (tier + 1)
+        bonus_amt = tier + 1
+        atk_pct = 2 * (tier + 1)
+        if entry in ("boots", "gloves"):
+            obj.db.jewel_bonuses = {"DEX": bonus_amt}
+            obj.db.attack_pct_bonus = atk_pct
+            stats = "Bonuses: +%d DEX, +%d%% attack." % (bonus_amt, atk_pct)
+        elif entry == "shield":
+            obj.db.jewel_bonuses = {"STR": bonus_amt, "CON": bonus_amt}
+            stats = "Bonuses: +%d STR, +%d CON." % (bonus_amt, bonus_amt)
+        elif entry == "helm":
+            obj.db.jewel_bonuses = {"INT": bonus_amt, "WIS": bonus_amt}
+            stats = "Bonuses: +%d INT, +%d WIS." % (bonus_amt, bonus_amt)
+        else:
+            obj.db.jewel_bonuses = {"STR": bonus_amt, "DEX": bonus_amt}
+            stats = "Bonuses: +%d STR, +%d DEX." % (bonus_amt, bonus_amt)
     obj.db.stats_text = stats
     if tier == 2:
         obj.db.magic = True
@@ -431,8 +444,11 @@ def _upgrade(char):
                 db.jewel_bonuses = bonuses
                 benefit = "+1 CON."
             else:
-                db.armor_bonus = int(db.armor_bonus or 0) + 1
-                benefit = "+1 armor."
+                bonuses = dict(db.jewel_bonuses or {})
+                bonuses["STR"] = int(bonuses.get("STR", 0) or 0) + 1
+                db.jewel_bonuses = bonuses
+                db.attack_pct_bonus = int(db.attack_pct_bonus or 0) + 2
+                benefit = "+1 STR, +2% attack."
             db.desc = (str(db.desc or "") + "\nA faint magical shimmer covers it. Lucky Lever enchantment: " + benefit).strip()
             return obj, benefit
     return None, ""

@@ -226,7 +226,7 @@ NEWBIE_MOBS = {
         "key": "mud crab",
         "short": "mud crab",
         "aliases": ["crab"],
-        "level": 1, "hp": 24, "dmg_min": 1, "dmg_max": 3, "xp": 123,
+        "level": 1, "hp": 24, "dmg_min": 1, "dmg_max": 3, "xp": 65,
         "attack": "snips", "weight_kg": 2.1,
         "sentient": False, "anatomy": "arachnid",
         "desc": "A sideways-scuttling 30 cm shore crab waving both claws like an angry bouncer.",
@@ -235,7 +235,7 @@ NEWBIE_MOBS = {
         "key": "tidepool shrimp",
         "short": "tidepool shrimp",
         "aliases": ["shrimp"],
-        "level": 1, "hp": 20, "dmg_min": 1, "dmg_max": 3, "xp": 120,
+        "level": 1, "hp": 20, "dmg_min": 1, "dmg_max": 3, "xp": 60,
         "attack": "snaps at", "weight_kg": 1.0,
         "sentient": False, "anatomy": "arachnid",
         "desc": "An oversized translucent shrimp popping loud warning clicks in the shallow pool.",
@@ -1515,7 +1515,19 @@ def greet_on_shrine_arrival(arriving_obj, room):
         return False
     if gnosis_in_room(room) is None:
         return False
-    arriving_obj.msg('Gnosis says: "Hey, where do you want to go?"\n' + gnosis_menu_text())
+    import time as _time
+    _now = _time.time()
+    _last = float(getattr(arriving_obj.db, "gnosis_greeted_at", 0.0) or 0.0)
+    if _last and (_now - _last) < 1800:
+        return False
+    arriving_obj.db.gnosis_greeted_at = _now
+    arriving_obj.msg('|250Gnosis says: "Hey, where do you want to go?"|n\n' + gnosis_menu_text())
+    if not getattr(arriving_obj.db, "gnosis_examine_hint_seen", False):
+        arriving_obj.db.gnosis_examine_hint_seen = True
+        arriving_obj.msg(
+            "|250Gnosis notes: Type examine, search, or look around to see a room in full "
+            "and spot hidden paths.|n"
+        )
     try:
         from world import gnosis_care
 

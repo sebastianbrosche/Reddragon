@@ -218,6 +218,66 @@ def _sp_check_and_spend(char, cost):
     return True, ""
 
 
+OWN_BLOOD_MASTERY_LEVEL = 8
+
+
+def own_blood_power_mult(char):
+    """High-tier Bloodmancer mastery: own-blood spells scale live with missing HP at cast time.
+
+    No banking: power is read from current HP at the exact moment of casting.
+    At ~10% HP, damage surges up to ~3.2x.
+    """
+    if char is None or not hasattr(char, "db"):
+        return 1.0
+    gl = int(getattr(char.db, "guild_level", 0) or 0)
+    lvl = int(getattr(char.db, "level", 1) or 1)
+    if max(gl, lvl) < OWN_BLOOD_MASTERY_LEVEL and not getattr(char.db, "own_blood_mastery", False):
+        return 1.0
+    hp = max(1, int(getattr(char.db, "hp", 1) or 1))
+    max_hp = max(1, int(getattr(char.db, "max_hp", hp) or hp))
+    missing_frac = max(0.0, min(0.95, 1.0 - (hp / float(max_hp))))
+    # Convex curve: modest at high HP, devastating near death (10% HP -> ~3.2x).
+    return round(1.0 + (missing_frac ** 1.6) * 2.6, 3)
+
+
+def cap_vs_boss(target, dmg):
+    """Prevent own-blood bursts from ever one-shotting equipment/sovereign bosses."""
+    if target is None or not hasattr(target, "db"):
+        return int(dmg)
+    is_boss = bool(
+        getattr(target.db, "is_equipment_boss", False)
+        or getattr(target.db, "is_boss", False)
+        or getattr(target.db, "is_sovereign_boss", False)
+        or getattr(target.db, "is_divine_avatar", False)
+        or getattr(target.db, "equipment_drops", None)
+    )
+    if is_boss:
+        max_hp = max(1, int(getattr(target.db, "max_hp", 100) or 100))
+        return min(int(dmg), max(1, int(max_hp * 0.35)))
+    return int(dmg)
+
+
+def cast_own_blood_surge(char, target):
+    """High-tier Bloodmancer mastery spell: unleash an immediate attack fuelled by your own wounds."""
+    ok, err = _require_bloodmancer(char)
+    if not ok:
+        return False, err, 0
+    if target is None or not getattr(target.db, "is_monster", False):
+        return False, "Cast Own Blood at a hostile monster.", 0
+    ok_sp, sp_err = _sp_check_and_spend(char, 14)
+    if not ok_sp:
+        return False, sp_err, 0
+    ob_mult = own_blood_power_mult(char)
+    raw = random.randint(16, 24) * ob_mult * _spell_power_mult(char)
+    dmg = cap_vs_boss(target, max(8, int(round(raw))))
+    target.db.hp = max(0, int(target.db.hp or 0) - dmg)
+    hp_pct = int(round(100.0 * max(1, int(char.db.hp or 1)) / max(1, int(char.db.max_hp or 50))))
+    return True, (
+        "|RYou draw power directly from your own open wounds (%d%% HP) and tear into %s "
+        "for %d own-blood damage!|n" % (hp_pct, target.key, dmg)
+    ), dmg
+
+
 def _spell_power_mult(char):
     mult = 1.0
     now = time.time()
@@ -687,7 +747,7 @@ def blood_boil(char):
     for mob in hostiles:
         stacks = int(getattr(mob.db, "hemorrhage_stacks", 0) or 0)
         base = random.randint(10, 16) + stacks * 6
-        dmg = max(4, int(round(base * mult)))
+        dmg = cap_vs_boss(mob, max(4, int(round(base * mult * own_blood_power_mult(char)))))
         mob.db.hp = max(0, int(mob.db.hp or 0) - dmg)
         from world import scuffles
         scuffles.record_player_wound(char, mob, "blood")
@@ -733,7 +793,7 @@ def arterial_lance(char, target):
     c_miss = 1.0 - (float(char.db.hp or 1) / max(1.0, float(char.db.max_hp or 50)))
     t_miss = 1.0 - (float(target.db.hp or 1) / max(1.0, float(target.db.max_hp or 50)))
     missing_scale = 1.0 + max(c_miss, t_miss) * 0.85
-    dmg = max(5, int(round(random.randint(10, 15) * missing_scale * _spell_power_mult(char))))
+    dmg = cap_vs_boss(target, max(5, int(round(random.randint(10, 15) * missing_scale * _spell_power_mult(char) * own_blood_power_mult(char)))))
     target.db.hp = max(0, int(target.db.hp or 0) - dmg)
     from world import scuffles
     scuffles.record_player_wound(char, target, "blood")

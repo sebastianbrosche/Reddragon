@@ -576,18 +576,17 @@ def on_enter(char, room=None):
 
 # ------------------------------------------------------------------ NPC role hints
 ROLE_HINTS = {
-    "shopkeeper": "Type list to see my goods, buy <number> to buy, and sell <item> to sell. I pay gold.",
-    "trainer": "I teach crafts. Type train <craft> here, and recipes to see what you can make.",
-    "guild_master": "I am a Guild Master. Type talk <me> to join or advance, and train <skill> to learn.",
-    "ferry_captain": "I run the ferry. Type ferries for the times. Boats leave every minute.",
-    "banker": "I keep the bank. Type bank to see your account, deposit and withdraw move gold.",
-    "healer": "I heal the hurt. Type talk <me> heal, or ask me about blessings.",
-    "quest_giver": "I have work for you. Type talk <me> quest, then quests to see your progress.",
-    "guard": "I keep the peace. Type talk guard to hear about bounties on street beasts.",
-    "innkeeper": "I serve food and drink. Type list to see the menu, and talk <me> rumors for news.",
-    "jeweler": "I sell rings and charms. Type list rings or list charms to see them.",
-    "beast_buyer": "I buy beast parts for gold. Type list to see my prices, sell <part> to sell.",
-    "priest": "I bless adventurers. Type talk <me> to hear what the Cathedral offers.",
+    "shopkeeper": "|250Use list, buy <number>, sell <item>, or sell all.|n",
+    "trainer": "|250Use train <craft> or recipes here.|n",
+    "guild_master": "|250Use join, advance guild, or list skills here.|n",
+    "ferry_captain": "|250Use ferries to check departure times.|n",
+    "banker": "|250Use bank, deposit, or withdraw here.|n",
+    "healer": "|250Ask for healing or blessings here.|n",
+    "guard": "|250City guards track bounties on street beasts.|n",
+    "innkeeper": "|250Use list to see food and drink.|n",
+    "jeweler": "|250Use list rings or list charms here.|n",
+    "beast_buyer": "|250This trader buys beast parts. Type sell <item> or sell all.|n",
+    "priest": "|250Cathedral priests offer blessings.|n",
 }
 
 
@@ -643,7 +642,7 @@ def npc_role(npc):
 
 def role_hint(npc, role=None):
     role = role or npc_role(npc)
-    if not role:
+    if not role or role not in ROLE_HINTS:
         return None
     text = ROLE_HINTS[role]
     short = (getattr(npc.db, "short_name", None) or npc.key or "").strip()
@@ -713,9 +712,11 @@ def handle_talk(caller, target, topic, verb="talk"):
     curt = curt_line(caller, target)
     if curt and role:
         caller.msg(curt)
-    hint = maybe_hint(caller, target)
-    if hint:
-        caller.msg(hint)
+    # Never interrupt quest-giver conversations with generic role hints.
+    if role != "quest_giver":
+        hint = maybe_hint(caller, target)
+        if hint:
+            caller.msg(hint)
     return False
 
 

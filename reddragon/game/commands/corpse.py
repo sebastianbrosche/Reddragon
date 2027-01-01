@@ -139,7 +139,22 @@ class CmdEatCorpse(Command):
             # Check if player tried to eat a carried consumable item.
             if raw and low not in ("corpse", "body"):
                 for item in caller.contents:
-                    if low in (item.key or "").lower():
+                    ikey = (item.key or "").lower()
+                    if low in ikey:
+                        if "slime" in ikey and "jelly" in ikey:
+                            import time as _time
+                            item.delete()
+                            caller.db.slime_debuff_until = _time.time() + 180
+                            caller.db.slime_debuff_stats = {"DEX": -2, "CHA": -2}
+                            hp = int(getattr(caller.db, "hp", 10) or 10)
+                            if hp > 2:
+                                caller.db.hp = hp - 2
+                            caller.msg(
+                                "You swallow %s whole. It tastes like stagnant pond water and "
+                                "poor judgment. The warning was right there. "
+                                "(Queasy: -2 DEX, -2 CHA for 3 minutes.)" % item.key
+                            )
+                            return
                         caller.msg("You cannot eat %s right now." % item.key)
                         return
                 caller.msg("There is no '%s' here to eat." % raw)

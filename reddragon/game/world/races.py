@@ -447,20 +447,34 @@ def race_stat_weights(race_name):
 
 
 def roll_level_up_stats(char, race_name=None, points=3, rng=None, apply=True):
-    """Randomly roll stat gains on level-up weighted by the character's race.
+    """Raise STR, DEX, and CON on level-up so max HP grows from stats.
 
     Returns a dict of {stat_key: gained_points} for stats that increased.
     """
     rng = rng or random
     ensure_race(char)
     rname = race_name or current_race(char)
-    weights_map = race_stat_weights(rname)
-    stat_keys = list(STATS)
-    weights = [weights_map[s] for s in stat_keys]
+    total_pts = max(1, int(points or 3))
     gains = {}
-    for _ in range(max(1, int(points or 3))):
-        chosen = rng.choices(stat_keys, weights=weights, k=1)[0]
-        gains[chosen] = gains.get(chosen, 0) + 1
+    core = ("STR", "DEX", "CON")
+    if total_pts >= 3:
+        for s in core:
+            gains[s] = 1
+        extra = total_pts - 3
+    else:
+        weights_map = race_stat_weights(rname)
+        core_weights = [weights_map[s] for s in core]
+        for _ in range(total_pts):
+            chosen = rng.choices(core, weights=core_weights, k=1)[0]
+            gains[chosen] = gains.get(chosen, 0) + 1
+        extra = 0
+    if extra > 0:
+        weights_map = race_stat_weights(rname)
+        stat_keys = list(STATS)
+        weights = [weights_map[s] for s in stat_keys]
+        for _ in range(extra):
+            chosen = rng.choices(stat_keys, weights=weights, k=1)[0]
+            gains[chosen] = gains.get(chosen, 0) + 1
     if apply and char is not None and hasattr(char, "db"):
         cur = current_stats(char)
         for s, delta in gains.items():
@@ -681,17 +695,24 @@ def format_roll(race, rolled, pcts=None, title=None, char=None):
     art = "an" if race["name"][0] in "AEIOU" else "a"
     hdr = title or ("Roll: %s %s" % (art, race["name"]))
     bar = divider(char, width=w)
-    lines = ["|c%s|n" % hdr[:w], "Stat  Val Base  Roll  vs10", bar]
+    human_race = find_race("human")
+    human_base = dict(human_race["stats"]) if human_race else {s: NORMAL for s in STATS}
+    lines = ["|c%s|n" % hdr[:w], "Stat   vs race  vs human", bar]
+    vr_list = []
+    vh_list = []
     for s in STATS:
         base = int(race["stats"][s])
+        hbase = int(human_base.get(s, NORMAL) or NORMAL)
         val = int(rolled[s])
         vr = pcts[s] if pcts and s in pcts else pct_vs(val, base)
-        vn = pct_vs(val, NORMAL)
-        lines.append("%-4s %4d %4d %5s %5s" % (s, val, base, _plain_pct(vr), _plain_pct(vn)))
-    avg = roll_quality(rolled)
-    total = sum(int(rolled[s]) for s in STATS)
+        vh = pct_vs(val, hbase)
+        vr_list.append(vr)
+        vh_list.append(vh)
+        lines.append("%-4s   %7s   %8s" % (s, _plain_pct(vr), _plain_pct(vh)))
+    avg_race = int(round(sum(vr_list) / float(len(vr_list) or 1)))
+    avg_human = int(round(sum(vh_list) / float(len(vh_list) or 1)))
     lines.append(bar)
-    lines.append("Avg: %s vs 10 (total %d)" % (_plain_pct(int(round(avg))), total))
+    lines.append("Avg: %s vs race, %s vs human" % (_plain_pct(avg_race), _plain_pct(avg_human)))
     from world.guild_lineup import race_lines
     lines.extend(race_lines(race["name"]))
     return "\n".join(lines)
@@ -765,7 +786,15 @@ def apply_pools(char):
     stats = current_stats(char)
     ghost = is_unchosen_race(current_race(char))
     level = int(char.db.level or 1)
-    base_hp = combat.BASE_MAX_HP + combat.HP_PER_LEVEL * (level - 1)
+    if not ghost:
+        try:
+            from world import stat_engine
+
+            stat_engine.apply_canonical_pools(char)
+            return
+        except Exception:
+            pass
+    base_hp = combat.BASE_MAX_HP
     base_sp = spells.max_sp_for_level(level)
     new_hp_bonus = 0 if ghost else hp_bonus(stats)
     if ghost:

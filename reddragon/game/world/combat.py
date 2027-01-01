@@ -159,6 +159,7 @@ def format_combat_status(char):
 CONDITION_COLORS = {
     "in excellent shape": "|g",
     "in good shape": "|g",
+    "suffering from minor cuts": "|b",
     "suffering from minor cuts and bruises": "|b",
     "somewhat hurt": "|y",
     "not in good shape": "|y",
@@ -170,7 +171,8 @@ CONDITION_COLORS = {
 CONDITION_REPORTS = {
     "in excellent shape": "is in excellent condition",
     "in good shape": "is in good condition",
-    "suffering from minor cuts and bruises": "has some minor cuts and bruises",
+    "suffering from minor cuts": "has some minor cuts",
+    "suffering from minor cuts and bruises": "has some minor cuts",
     "somewhat hurt": "is somewhat hurt",
     "not in good shape": "is not in good shape",
     "in bad shape": "is in bad shape",

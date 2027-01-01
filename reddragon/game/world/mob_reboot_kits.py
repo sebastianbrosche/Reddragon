@@ -1160,9 +1160,10 @@ def _base_special_damage(mob, mult=1.0, rng=None):
     hp = int(_safe_db(mob, "hp", 1) or 1)
     max_hp = max(1, int(_safe_db(mob, "max_hp", hp) or hp))
     profile = get_mob_reboot_profile(mob)
-    if "blood_enrage" in profile["effect_keys"] and (hp / float(max_hp)) <= 0.30:
-        scaled = int(round(scaled * 1.25))
-    return max(1 if level < 5 else 2, scaled)
+    # Level 1 and 2 monsters never blood enrage; when a monster does rage, it hits hard.
+    if level >= 3 and "blood_enrage" in profile["effect_keys"] and (hp / float(max_hp)) <= 0.30:
+        scaled = max(max(4, level * 2), int(round(scaled * 1.85)))
+    return max(1 if level < 3 else max(3, level), scaled)
 
 
 def _apply_damage_to_target(target, dmg):
@@ -1232,7 +1233,8 @@ def execute_mob_reboot_turn(mob, target, room=None, rng=None, force_trigger=Fals
 
     if int(_safe_db(mob, "hp", 0) or 0) <= 0:
         return result
-    if not force_trigger and _is_gentle_starter_mob(mob):
+    mob_level = int(_safe_db(mob, "level", 1) or 1)
+    if not force_trigger and (_is_gentle_starter_mob(mob) or mob_level <= 2):
         return result
 
     name = _mob_short_name(mob)
@@ -1256,11 +1258,22 @@ def execute_mob_reboot_turn(mob, target, room=None, rng=None, force_trigger=Fals
     hp = int(_safe_db(mob, "hp", 1) or 1)
     max_hp = max(1, int(_safe_db(mob, "max_hp", hp) or hp))
     frost_done = bool(getattr(ndb, "_frost_nova_fired", False)) if ndb is not None else False
-    if "frost_nova_threshold" in effect_keys and not frost_done and (hp / float(max_hp)) <= 0.50:
+    # Big specials like Frost Nova only fire on level 5+ creatures where it makes sense (never small critters).
+    _critter_words = ("toad", "frog", "rat", "mouse", "bug", "caterpillar", "beetle",
+                      "snail", "slug", "rabbit", "bunny", "crab", "shrimp", "gull", "bird", "worm")
+    _mkey = str(getattr(mob, "key", "") or "").lower()
+    _is_small_critter = any(w in _mkey for w in _critter_words)
+    if (
+        mob_level >= 5
+        and not _is_small_critter
+        and "frost_nova_threshold" in effect_keys
+        and not frost_done
+        and (hp / float(max_hp)) <= 0.50
+    ):
         if ndb is not None:
             ndb._frost_nova_fired = True
         aoe_targets = _resolve_party_targets(mob, target, room, "aoe_spell", rng=rng)
-        nova_dmg = _base_special_damage(mob, mult=1.10, rng=rng)
+        nova_dmg = max(mob_level * 2, _base_special_damage(mob, mult=1.65, rng=rng))
         result["effects_fired"].append("frost_nova_threshold")
         for victim in aoe_targets:
             dealt = _apply_damage_to_target(victim, nova_dmg)

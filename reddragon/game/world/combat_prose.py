@@ -1262,35 +1262,56 @@ def format_player_parry(attacker, defender_name="You", rng=None):
     return p_tmpl.format(attack=attack, D="You"), r_tmpl.format(attack=attack, D=defender_name)
 
 
-LOW_DAMAGE_REACTIONS = (
-    "{N} sniggers at you.",
-    "{N} laughs out loud.",
+# Non-sapient creatures (toads, rats, bugs, beasts) may emote (rolls eyes, shrugs, LOLs)
+# but never speak sentences or mouth words.
+ANIMAL_LOW_DAMAGE_REACTIONS = (
     "{N} LOLs.",
     "{N} rolls its eyes.",
+    "{N} shrugs.",
     "{N} yawns.",
     "{N} snorts with contempt.",
-    "{N} giggles. Actually giggles.",
     "{N} looks at you with pity.",
+    "{N} smirks.",
+    "{N} blinks slowly, unimpressed.",
+    "{N} rolls on the floor laughing.",
+    "{N} winks at you.",
+    "{N} sighs, disappointed in you.",
+)
+
+LOW_DAMAGE_REACTIONS = ANIMAL_LOW_DAMAGE_REACTIONS + (
+    "{N} sniggers at you.",
+    "{N} laughs out loud.",
+    "{N} giggles. Actually giggles.",
     "{N} pats you on the head.",
     "{N} checks if that was a hit.",
-    "{N} smirks.",
     "{N} slow claps.",
     "{N} pretends to be hurt. Badly.",
-    "{N} snickers behind its paw.",
     "{N} wheezes with laughter.",
     "{N} looks around for the real attack.",
     "{N} mouths 'that's it?'",
     "{N} cackles.",
-    "{N} sighs, disappointed in you.",
     "{N} chuckles politely.",
-    "{N} rolls on the floor laughing.",
-    "{N} winks at you.",
     "{N} files a noise complaint.",
 )
 
 
-def low_damage_reaction(name, rng=None):
-    """Opponent reaction line for a 1-2 damage hit."""
+def _is_sapient_name(name, target=None):
+    if target is not None and hasattr(target, "db"):
+        val = getattr(target.db, "sentient", None)
+        if val is not None:
+            return bool(val)
+    low = str(name or "").lower()
+    if any(w in low for w in TINY_CRITTER_WORDS):
+        return False
+    beast_words = ("wolf", "bear", "boar", "hound", "dog", "deer", "stag", "slime",
+                   "ooze", "jelly", "crocodile", "gator", "shark", "beast", "lizard")
+    if any(w in low for w in beast_words):
+        return False
+    return True
+
+
+def low_damage_reaction(name, rng=None, target=None):
+    """Opponent reaction line for a 1-2 damage hit (sapience-aware)."""
     rng = rng or random
     if re.search(r"\b(?:cock)?roach(?:es)?\b", str(name or "").lower()):
         return rng.choice(ROACH_STOMP_LOW)
@@ -1298,7 +1319,8 @@ def low_damage_reaction(name, rng=None):
     if n[:1].islower() and not n.lower().startswith(("the ", "a ", "an ")):
         n = "the " + n
     n = n[:1].upper() + n[1:]
-    return rng.choice(LOW_DAMAGE_REACTIONS).format(N=n)
+    pool = LOW_DAMAGE_REACTIONS if _is_sapient_name(name, target=target) else ANIMAL_LOW_DAMAGE_REACTIONS
+    return rng.choice(pool).format(N=n)
 
 
 # Every player attack on a cockroach is a stomp.

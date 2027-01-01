@@ -22,7 +22,7 @@ CONNECTION_SCREEN = """
  A chill, low-dopamine game you can
  play at work. Glance over now and
  then, no need to stare at the
- screen. Explore at your own pace.
+ screen.
 
 ------------------------------------
  New player:  type |wN|n, press Enter.

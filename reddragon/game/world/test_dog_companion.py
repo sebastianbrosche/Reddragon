@@ -96,6 +96,9 @@ class DogCompanionTest(EvenniaTest):
         self.assertTrue(dc.is_loyal(self.dog, self.c))
         self.c.location = self.north
         ecosystem.on_player_move(self.c, self.room)
+        from world import delayed_followers
+        self.assertEqual(self.dog.location, self.room)
+        delayed_followers.arrive(self.dog.pk)
         self.assertEqual(self.dog.location, self.north)
         self.dog.db.wanders = True
         self.assertFalse(monsters.wander_monster(self.dog, now=time.time() + 1000, force=True))
@@ -109,6 +112,9 @@ class DogCompanionTest(EvenniaTest):
         self.assertIn(self.dog, ecosystem.following_dogs(self.c))
         self.c.location = self.north
         ecosystem.on_player_move(self.c, self.room)
+        from world import delayed_followers
+        self.assertEqual(self.dog.location, self.room)
+        delayed_followers.arrive(self.dog.pk)
         self.assertEqual(self.dog.location, self.north)
 
     def test_bite_timing_and_damage(self):

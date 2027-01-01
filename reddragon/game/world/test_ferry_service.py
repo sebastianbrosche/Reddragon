@@ -156,6 +156,9 @@ class ServiceTests(EvenniaTest):
         pet = create_object("typeclasses.monsters.Monster", key="a loyal dog", location=dock)
         pet.db.following_char_id = self.char1.id
         self.assertTrue(fs.board(self.char1, "main:ravenmoor", "ravenmoor"))
+        from world import delayed_followers
+        self.assertEqual(pet.location, dock)
+        delayed_followers.arrive(pet.pk)
         self.assertEqual(pet.location, deck)
 
     def test_reload_lands_passengers_at_dock(self):

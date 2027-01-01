@@ -13,7 +13,7 @@ from evennia.commands.default.muxcommand import MuxCommand
 # evennia.commands.cmdhandler while it is still loading (circular import).
 CMD_NOMATCH = "__nomatch_command"
 
-UNKNOWN_MSG = "You just entered something the MUD doesn't understand."
+UNKNOWN_MSG = "Unknown command."
 
 
 def _try_bare_race_pick(character, raw):

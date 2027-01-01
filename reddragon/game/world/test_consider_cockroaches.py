@@ -261,53 +261,42 @@ class ConsiderCockroachTest(EvenniaTest):
             room = room or self.room
             return [o for o in room.contents if o.db.corpse_roach_expires_at]
 
-        class Pick:
-            def __init__(self, v): self.v = v
-            def choice(self, seq):
-                assert tuple(seq) == ce.CORPSE_FATES
-                return self.v
+        from world import corpse_cockroaches as cc
 
-        c = corpse()
-        self.assertEqual(ce.resolve_corpse_fate(c, rng=Pick("rot")), "rot")
-        self.assertIsNone(c.pk)
-        self.assertEqual(roaches(), [])
+        def finish(c):
+            cc.finish(c)
+            cc.tick(time.time() + 5000)
+            cc.tick(time.time() + 10000)
 
-        c = corpse()
-        ce.resolve_corpse_fate(c, rng=Pick("roaches"))
-        self.assertEqual(len(roaches()), 5)
-        c = corpse()
-        ce.resolve_corpse_fate(c, rng=Pick("roaches"))
-        self.assertEqual(len(roaches()), 10)
-        c = corpse()
-        ce.resolve_corpse_fate(c, rng=Pick("roaches"))
-        self.assertEqual(len(roaches()), 10)
-        self.assertIsNone(c.pk)
+        first = corpse()
+        self.assertEqual(ce.resolve_corpse_fate(first), "roaches")
+        self.assertIsNotNone(first.pk)
+        self.assertTrue(3 <= len(roaches()) <= 7)
+        second = corpse()
+        ce.resolve_corpse_fate(second)
+        third = corpse()
+        ce.resolve_corpse_fate(third)
+        self.assertLessEqual(len(roaches()), cc.ROOM_CAP)
+        self.assertIsNotNone(third.pk)
 
         for r in roaches():
             monster_grading.grade_monster(r)
             self.assertEqual(r.db.hp, 3)
             self.assertTrue(r.db.no_corpse)
+        count = len(roaches())
         monsters.dedupe_cloud_road_starters()
-        self.assertEqual(len(roaches()), 10)
+        self.assertEqual(len(roaches()), count)
 
-        self.assertEqual(ce.expire_corpse_roaches(time.time() + 590), 0)
+        self.assertEqual(ce.expire_corpse_roaches(time.time() + 100), 0)
         ce.reanimation_tick(time.time() + 601)
+        ce.reanimation_tick(time.time() + 1000)
         self.assertEqual(len(roaches()), 0)
-
-        c = corpse()
-        self.assertEqual(ce.resolve_corpse_fate(c, rng=Pick("undead")), "undead")
-        undead = [o for o in self.room.contents if o.db.is_reanimated]
-        self.assertEqual(len(undead), 1)
-
-        c = corpse()
-        c.db.rise_at = time.time() - 1
-        with patch("world.corpse_ecosystem.random.choice", return_value="rot"):
-            ce.reanimation_tick(time.time())
-        self.assertIsNone(c.pk)
+        self.assertIsNone(first.pk)
+        self.assertFalse(any(o.db.is_reanimated for o in self.room.contents))
 
         for flag in ("safe", "undercroft_room", "no_corpse"):
             room = create_object("typeclasses.rooms.Room", key="Excluded " + flag)
             setattr(room.db, flag, True)
             c = corpse(room)
-            self.assertIsNone(ce.resolve_corpse_fate(c, rng=Pick("roaches")))
-            self.assertEqual(roaches(room), [])
+            self.assertEqual(ce.resolve_corpse_fate(c), "roaches")
+            self.assertTrue(3 <= len(roaches(room)) <= 7)

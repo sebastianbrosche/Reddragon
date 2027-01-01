@@ -359,9 +359,12 @@ class DamageCapsRespawnTest(EvenniaTest):
             m = self.mob(level=1, room=room)
             corpse = monsters.drop_corpse(m)
             m.delete()
-            self.assertEqual(ce.resolve_corpse_fate(corpse, rng=Pick(fate)), fate)
+            self.assertEqual(ce.resolve_corpse_fate(corpse, rng=Pick(fate)), "roaches")
+        m = self.mob(level=1, room=room)
+        ce.reanimate_corpse(monsters.drop_corpse(m))
+        m.delete()
         roaches = [o for o in room.contents if o.db.corpse_roach_expires_at]
-        self.assertEqual(len(roaches), 5)
+        self.assertTrue(3 <= len(roaches) <= 7)
         undead = [o for o in room.contents if o.db.is_reanimated]
         self.assertEqual(len(undead), 1)
         self.assertLessEqual(undead[0].db.dmg_max, 3)

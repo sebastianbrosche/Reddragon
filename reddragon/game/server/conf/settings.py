@@ -91,3 +91,6 @@ HOLM_NEWBIE_AREA_CAP = 8
 # Dates are inclusive month-day values in the server's local time.
 HOLM_CHRISTMAS_WINDOW = ("12-25", "12-25")
 HOLM_LIFE_TICKET_MINUTES = 10
+
+# Short replies for missing or ambiguous targets.
+SEARCH_AT_RESULT = "server.conf.at_search.at_search_result"

@@ -13,7 +13,7 @@ from collections import deque
 from evennia.objects.models import ObjectDB
 
 MIN_RESPAWN_SECONDS = 60
-MAX_RESPAWN_SECONDS = 360
+MAX_RESPAWN_SECONDS = 300
 MAX_RESPAWN_STEPS = 5
 SAFE_FLAGS = ("safe", "is_safe", "is_peaceful", "peaceful", "no_combat")
 
@@ -22,7 +22,7 @@ def random_delay():
     from world import monsters
 
     if monsters._respawn_delay_override is not None:
-        return monsters._respawn_delay_override
+        return min(MAX_RESPAWN_SECONDS, monsters._respawn_delay_override)
     return random.randint(MIN_RESPAWN_SECONDS, MAX_RESPAWN_SECONDS)
 
 
@@ -304,6 +304,11 @@ def run_pending(key, token=None):
         room, dist = choose_room(kill_room, home_room=home_room, area_id=area_id,
                                  cockroach=bool(rec.get("cockroach")))
     if room is None:
+        # An isolated room still needs its monster back within five minutes.
+        fallback = home_room or kill_room
+        if fallback is not None and fallback.pk and not restricted(fallback):
+            room, dist = fallback, 0
+    if room is None:
         # Never put the replacement back where the monster died.
         from evennia.utils import logger
         logger.log_warn("No different room available for monster respawn %s; retrying later." % key)
@@ -424,6 +429,25 @@ def tick(now=None):
     _, data = _load()
     for key, rec in data.items():
         try:
+            original = float(rec.get("delay") or 0)
+            if original > MAX_RESPAWN_SECONDS:
+                scr, data2 = _load()
+                current = data2.get(key)
+                if current:
+                    died = float(current["due"]) - original
+                    current["due"] = min(float(current["due"]), max(now, died + MAX_RESPAWN_SECONDS))
+                    current["delay"] = float(MAX_RESPAWN_SECONDS)
+                    data2[key] = current
+                    _save(scr, data2)
+                    rec = current
+            elif float(rec["due"]) > now + MAX_RESPAWN_SECONDS:
+                scr, data2 = _load()
+                current = data2.get(key)
+                if current:
+                    current["due"] = now + MAX_RESPAWN_SECONDS
+                    data2[key] = current
+                    _save(scr, data2)
+                    rec = current
             if now >= float(rec["due"]):
                 run_pending(key, rec["token"])
             elif key not in _slot_callbacks:

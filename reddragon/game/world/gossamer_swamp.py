@@ -29,7 +29,7 @@ RESPAWN_SCRIPT_KEY = "gossamer_swamp_respawner"
 
 # Respawn delays in seconds (longer for mini-bosses and Vaelgrath).
 DEFAULT_RESPAWN_SECONDS = 240
-MINIBOSS_RESPAWN_SECONDS = 480
+MINIBOSS_RESPAWN_SECONDS = 300
 BOSS_RESPAWN_SECONDS = 720
 
 
@@ -856,6 +856,8 @@ def queue_respawn(mob_id: str, room_id: str, delay_seconds: int | None = None) -
             delay_seconds = MINIBOSS_RESPAWN_SECONDS
         else:
             delay_seconds = DEFAULT_RESPAWN_SECONDS
+    if not spec.get("is_boss"):
+        delay_seconds = min(300, delay_seconds)
     script = ensure_respawn_script()
     q = list(script.db.queue or [])
     q.append({"mob_id": mob_id, "room_id": room_id, "at": time.time() + float(delay_seconds)})

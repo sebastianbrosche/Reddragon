@@ -329,7 +329,9 @@ def evacuate(char):
     if char.location != shrine:
         char.location = shrine
     for pet in followers:
-        DefaultCharacter.move_to(pet, shrine, quiet=True, move_hooks=False)
+        from world import delayed_followers
+        kind = "ferry"
+        delayed_followers.schedule(pet, char, kind=kind)
 
     if online:
         char.msg(MOVED_MESSAGE)

@@ -643,14 +643,11 @@ def on_player_move(char, source_location):
     ruler_achievements.on_player_move(char)
 
     dogs = following_dogs(char)
+    from world import delayed_followers
+
     for dog in dogs:
-        if dog.location != dest:
-            old_loc = dog.location
-            dog.move_to(dest, quiet=True)
-            if old_loc:
-                old_loc.msg_contents("%s trots out after %s." % (dog.db.companion_name or dog.tier_name().capitalize(), char.key))
-            dest.msg_contents("%s trots in at %s's heels." % (dog.db.companion_name or dog.tier_name().capitalize(), char.key), exclude=[char])
-            char.msg("|g%s trots at your heels.|n" % (dog.db.companion_name or dog.tier_name().capitalize()))
+        if dog.location != dest and dog.location is not None:
+            delayed_followers.schedule(dog, char, kind="dog")
 
     state = get_state()
     if state.get("feral_cats") and char.key in (state.get("rat_culprits") or []):
@@ -663,7 +660,7 @@ def on_player_move(char, source_location):
                     exclude=[char],
                 )
                 for dog in dogs:
-                    if getattr(dog.db, "loyal_to", None) == char.id:
+                    if dog.location == dest and getattr(dog.db, "loyal_to", None) == char.id:
                         bite = random.randint(4, 7)
                         obj.db.hp = max(1, int(obj.db.hp or 1) - bite)
                         char.msg("|g%s snarls and snaps at %s for %d damage to defend you!|n"

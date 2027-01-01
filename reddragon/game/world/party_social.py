@@ -67,6 +67,13 @@ def followers(char, source):
             o for o in source.contents
             if o != char and getattr(o.db, "party_follow", None)
         ]
+        from world import delayed_followers
+        from evennia.objects.models import ObjectDB
+        for pk, state in list(delayed_followers._pending.items()):
+            if state.get("kind") == "party" and state.get("leader") == char.pk:
+                obj = ObjectDB.objects.filter(id=pk).first()
+                if obj is not None and obj not in candidates:
+                    candidates.append(obj)
         if not candidates:
             return []
         party = ps.party_of(char)
@@ -97,7 +104,16 @@ def after_walk(char, source, exit_obj, waiting, independent=True):
             return
         from world import combat
 
+        from world import delayed_followers
+
         for follower in waiting:
+            already = delayed_followers._pending.get(follower.pk)
+            continuing = bool(already and already.get("kind") == "party"
+                              and already.get("leader") == char.pk)
+            if continuing and _followed(follower) == char:
+                if exit_obj.location == source:
+                    delayed_followers.schedule_party(follower, char, exit_obj)
+                continue
             if follower.location != source or _followed(follower) != char:
                 continue
             if getattr(follower.db, "in_hell", False) or not ps._alive(follower):
@@ -113,11 +129,7 @@ def after_walk(char, source, exit_obj, waiting, independent=True):
             if not exit_obj.access(follower, "traverse"):
                 follower.msg(party_dice.render(["You cannot follow %s that way." % party_dice.clean(char.key)]))
                 continue
-            follower.ndb._party_following_now = True
-            try:
-                exit_obj.at_traverse(follower, exit_obj.destination)
-            finally:
-                follower.ndb._party_following_now = False
+            delayed_followers.schedule_party(follower, char, exit_obj)
     except Exception:
         from evennia.utils import logger
 

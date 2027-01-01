@@ -402,6 +402,6 @@ class TestAuditGapsAndPlaytestMechanics(EvenniaTest):
         self.assertEqual(self.char1.location, ge)
 
         # Terrain-specific blocked-exit lines
-        self.assertEqual(blocked_exit_message(cave), "The rock is too hard to let you through.")
+        self.assertEqual(blocked_exit_message(cave), "Solid rock blocks your way.")
         city = create_object("typeclasses.rooms.Room", key="On Onyx Lane")
-        self.assertEqual(blocked_exit_message(city), "It doesn't seem possible to go that direction.")
+        self.assertEqual(blocked_exit_message(city), "You can't go that way.")

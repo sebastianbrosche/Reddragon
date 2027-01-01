@@ -984,6 +984,10 @@ def corpse_can_transform(corpse):
 
 
 def rot_corpse(corpse):
+    """Only player corpses retain their previous rotting behaviour."""
+    from world import corpse_cockroaches
+    if not corpse_cockroaches.is_player_corpse(corpse):
+        return None
     room = corpse.location
     spill = spill_corpse_loot(corpse, room)
     name = corpse.key
@@ -993,35 +997,25 @@ def rot_corpse(corpse):
 
 
 def burst_corpse_roaches(corpse, now=None):
-    from world import monsters, combat_prose
+    from world import corpse_cockroaches
 
-    now = time.time() if now is None else now
-    room = corpse.location
-    existing = sum(1 for o in room.contents if o.db.is_monster and combat_prose.is_stompable_roach(o))
-    count = max(0, min(CORPSE_ROACH_COUNT, CORPSE_ROACH_ROOM_CAP - existing))
-    if count == 0:
-        rot_corpse(corpse)
+    if corpse is None or corpse.location is None or corpse_cockroaches.is_player_corpse(corpse):
         return []
-    spill = spill_corpse_loot(corpse, room)
-    spawned = [monsters.create_corpse_cockroach(room, now + CORPSE_ROACH_SECONDS) for _ in range(count)]
-    corpse.delete()
-    if count == 5:
-        msg = "The corpse twitches. Five cockroaches\npour out of it."
-    elif count == 1:
-        msg = "The corpse twitches. One cockroach\ncrawls out of it."
-    else:
-        words = {2: "Two", 3: "Three", 4: "Four"}
-        msg = "The corpse twitches. %s cockroaches\npour out of it." % words[count]
-    room.msg_contents(msg + _loot_spill_note(spill))
-    return spawned
+    return corpse_cockroaches.arrive(corpse, now=now)
 
 
 def resolve_corpse_fate(corpse, now=None, rng=None):
-    """Roll the final fate of a corpse that was left uneaten."""
+    """Player corpses keep their old fate. Monster corpses attract cockroaches."""
+    from world import corpse_cockroaches
+
     if corpse is None or corpse.pk is None or corpse.location is None:
         return None
     if not corpse.db.is_corpse or corpse.db.eaten:
         return None
+    if not corpse_cockroaches.is_player_corpse(corpse):
+        corpse.db.risen_checked = True
+        corpse_cockroaches.arrive(corpse, now=now, rng=rng)
+        return "roaches"
     if not corpse_can_transform(corpse):
         corpse.db.risen_checked = True
         return None
@@ -1031,7 +1025,7 @@ def resolve_corpse_fate(corpse, now=None, rng=None):
     if fate == "rot":
         rot_corpse(corpse)
     elif fate == "roaches":
-        burst_corpse_roaches(corpse, now=now)
+        pass
     else:
         reanimate_corpse(corpse)
     return fate
@@ -1046,6 +1040,11 @@ def expire_corpse_roaches(now=None):
         try:
             until = roach.db.corpse_roach_expires_at
             if not until or now < float(until):
+                continue
+            from world import corpse_cockroaches
+            if roach.db.corpse_cleanup or roach.db.corpse_roach_leaving:
+                if corpse_cockroaches.scatter_expired(roach):
+                    expired += 1
                 continue
             room = roach.location
             if room is not None:
@@ -1075,11 +1074,16 @@ def reanimation_tick(now=None):
     """Resolve uneaten corpses whose existing corpse timer has passed."""
     from evennia.objects.models import ObjectDB
 
+    from world import corpse_cockroaches
+
     now = now or time.time()
-    expire_corpse_roaches(now)
+    corpse_cockroaches.tick(now)
     risen = 0
     for corpse in ObjectDB.objects.filter(db_typeclass_path="typeclasses.monsters.Corpse"):
         try:
+            from world import corpse_cockroaches
+            if not corpse_cockroaches.is_player_corpse(corpse):
+                continue
             if corpse.location is None or not getattr(corpse.db, "is_corpse", False):
                 continue
             if corpse.db.eaten or corpse.db.risen_checked:

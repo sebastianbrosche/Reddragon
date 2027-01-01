@@ -398,8 +398,8 @@ quests:
     steps:
       - "Ask Orla about the rats."
       - "Watch the harbour after a flood."
-      - "Learn why seagulls, pigeons, imps and rats reach every island."
-    lore_topics_unlocked: [everywhere]
+      - "Learn why seagulls, pigeons, imps, rats and cockroaches reach every island."
+    lore_topics_unlocked: [everywhere, cockroaches]
     hints:
       - "Imps are small demons pushed out of the Dark Caverns."
       - "Pigeons once carried messages for the First Shore."

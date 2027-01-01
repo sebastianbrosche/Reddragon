@@ -283,17 +283,16 @@ class TestCorpseReanimation(EvenniaTest):
         corpse_ecosystem.schedule_rise(c)
         self.assertTrue(90 <= c.db.rise_at - time.time() <= 151)
         self.assertEqual(corpse_ecosystem.reanimation_tick(now=time.time()), 0)
-        risen = corpse_ecosystem.reanimation_tick(now=c.db.rise_at + 1)
-        self.assertEqual(risen, 1)
-        self.assertIsNone(c.pk)
-        mobs = [o for o in self.room1.contents if getattr(o.db, "is_reanimated", False)]
-        self.assertEqual(len(mobs), 1)
-        mob = mobs[0]
-        self.assertTrue(mob.key.endswith(" rat"))
-        self.assertIn(mob.key.split()[0], corpse_ecosystem.UNDEAD_REANIMATE_PREFIXES)
-        self.assertTrue(mob.db.aggro)
-        self.assertLess(int(mob.db.xp_reward), 100)
-        self.assertTrue(mob.db.no_corpse)
+        # Unattended corpses now attract the cockroach cleanup crew.
+        arrival = c.db.rise_at + 1
+        risen = corpse_ecosystem.reanimation_tick(now=arrival)
+        self.assertEqual(risen, 0)
+        self.assertIsNotNone(c.pk)
+        from world import corpse_cockroaches
+        mobs = corpse_cockroaches.active_roaches(self.room1)
+        self.assertTrue(3 <= len(mobs) <= 7)
+        self.assertFalse(any(getattr(o.db, "is_reanimated", False) for o in self.room1.contents))
+        self.assertTrue(all(o.db.no_corpse for o in mobs))
 
     def test_buried_corpse_does_not_rise(self):
         c = _corpse(self.room1)

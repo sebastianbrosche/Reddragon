@@ -32,7 +32,7 @@ for _direction, _shorts in DIRECTIONS.items():
     for _short in _shorts:
         SHORT_TO_DIRECTION[_short] = _direction
 
-NO_EXIT_MSG = "It doesn't seem possible to go that direction."
+NO_EXIT_MSG = "You can't go that way."
 
 _CAVE_WORDS = ("cave", "cavern", "tunnel", "mine", "quarry", "underground", "crypt", "dungeon", "rock")
 _FOREST_WORDS = ("forest", "woods", "woodland", "jungle", "grove", "thicket")
@@ -50,11 +50,11 @@ def blocked_exit_message(location):
         str(getattr(getattr(location, "db", None), "area", "") or "").lower(),
     ])
     if any(w in blob for w in _CAVE_WORDS):
-        return "The rock is too hard to let you through."
+        return "Solid rock blocks your way."
     if any(w in blob for w in _FOREST_WORDS):
         return "The dense trees block your way."
     if any(w in blob for w in _WATER_WORDS):
-        return "The water blocks your way in that direction."
+        return "Water blocks your way."
     return NO_EXIT_MSG
 
 

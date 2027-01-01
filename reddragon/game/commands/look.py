@@ -109,7 +109,7 @@ class CmdReddragonLook(CmdLook):
         if wants_detail:
             room = caller.location
             if not room:
-                caller.msg("You have no location to examine!")
+                caller.msg("Nothing to look at.")
                 return
             from typeclasses.rooms import full_room_desc
             desc = full_room_desc(room, caller)
@@ -166,7 +166,7 @@ class CmdReddragonLook(CmdLook):
         if not args:
             target = caller.location
             if not target:
-                caller.msg("You have no location to look at!")
+                caller.msg("Nothing to look at.")
                 return
         else:
             # In Hall of Races, 'look <race>' inspects the race statue qualitatively.

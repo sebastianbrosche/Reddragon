@@ -42,7 +42,7 @@ HUNT_SECONDS = 240.0           # a hunt gives up after this long
 HUNT_STEPS = 14                # or after this many rooms
 STEP_SECONDS = 8.0             # pace: one room every 8 seconds
 IDLE_GIVEUP = 300.0            # quarry idle this long: the pack loses interest
-PACK_RESPAWN_SECONDS = 900.0
+PACK_RESPAWN_SECONDS = 240.0
 TICK_SECONDS = 5
 
 BUFF_COVER = "tracking_cover"
@@ -940,10 +940,15 @@ def ensure_packs(now=None, force=False):
             packs[spec["id"]] = st
         st["members"] = [m for m in members]
         if not members:
+            pending_members = list(st.get("member_respawns") or [])
             if not st.get("respawn_at"):
                 st["respawn_at"] = now + PACK_RESPAWN_SECONDS
                 st["state"] = "idle"
                 st["quarry"] = None
+            if pending_members:
+                st["respawn_at"] = min(float(st["respawn_at"]), min(pending_members))
+            if float(st["respawn_at"]) > now + 300:
+                st["respawn_at"] = now + PACK_RESPAWN_SECONDS
             if now >= st["respawn_at"] or force:
                 home = st.get("home")
                 if home is None or home.pk is None:
@@ -953,9 +958,24 @@ def ensure_packs(now=None, force=False):
                     mon.db.tracking_home = home.id
                     st["members"].append(mon)
                 st["respawn_at"] = 0.0
+                st["member_respawns"] = []
             continue
-        if len(members) < int(spec["count"]) and st.get("state") == "idle" and not force:
-            pass
+        missing = int(spec["count"]) - len(members)
+        pending_members = sorted(float(t) for t in (st.get("member_respawns") or []))
+        pending_members = pending_members[:max(0, missing)]
+        while len(pending_members) < missing:
+            pending_members.append(now + PACK_RESPAWN_SECONDS)
+        remaining_members = []
+        for due in pending_members:
+            home = st.get("home")
+            if (now >= due or force) and home is not None and home.pk is not None:
+                mon = _spawn_member(spec, home)
+                mon.db.tracking_home = home.id
+                st["members"].append(mon)
+            else:
+                remaining_members.append(due)
+        st["member_respawns"] = remaining_members
+        members = st["members"]
         for m in members:
             if not getattr(m.db, "tracking_home", None) and st.get("home") is not None:
                 m.db.tracking_home = st["home"].id

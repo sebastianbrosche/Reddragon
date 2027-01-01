@@ -122,6 +122,16 @@ class Character(DefaultCharacter):
         # A remote minion kill is reported later in one leash summary line.
         if getattr(self.ndb, "necro_remote_kill", False):
             return
+        # Do not rewrite speech or other messages sent by another object.
+        if from_obj is None or from_obj == self:
+            from world.short_replies import shorten
+            if isinstance(text, str):
+                text = shorten(text)
+            elif isinstance(text, tuple) and text and isinstance(text[0], str):
+                meta = text[1] if len(text) > 1 else None
+                kind = meta.get("type") if isinstance(meta, dict) else meta
+                if kind in (None, "text"):
+                    text = (shorten(text[0]),) + text[1:]
         try:
             from world.guild_display import rename_outgoing
 

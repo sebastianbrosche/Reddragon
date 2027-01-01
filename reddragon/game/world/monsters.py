@@ -38,7 +38,7 @@ DATA_PATH = os.environ.get("REDDRAGON_MONSTERS_JSON", DATA_PATH)
 RESPAWN_DELAY = 0.5         # instant escalating respawn, seconds
 MIN_STEPS = 5
 MAX_STEPS = 10
-CORPSE_DECAY_SECONDS = 240
+CORPSE_DECAY_SECONDS = 240  # Retained only for player corpses, if any.
 
 ESCALATION_STEP = 1.25      # +25% compounded HP, damage, and XP per kill
 MAX_EXTRA_LEVELS = 15       # retained for compatibility
@@ -681,7 +681,8 @@ def create_corpse_cockroach(room, expires_at):
     mon.db.hp = 3
     mon.db.dmg_min = 1
     mon.db.dmg_max = 2
-    mon.db.xp_reward = 50
+    mon.db.xp_reward = random.randint(10, 30)
+    mon.db.fixed_xp_reward = True
     mon.db.attack_verb = "nibbles"
     mon.db.weight_kg = 0.002
     mon.db.is_monster = True
@@ -966,6 +967,10 @@ def do_respawn(slot_id):
     room, dist = monster_respawn.choose_room(
         kill_room, home_room=home, cockroach=bool(spec.get("fixed_cockroach")))
     if room is None:
+        fallback = home or kill_room
+        if fallback is not None and fallback.pk and not is_safe_room(fallback):
+            room, dist = fallback, 0
+    if room is None:
         wait = respawn_delay()
         slot["respawn_at"] = time.time() + wait
         slot["pending_delay"] = wait
@@ -1039,7 +1044,8 @@ def drop_corpse(monster):
     except Exception:
         from evennia.utils import logger
         logger.log_trace()
-    corpse.db.decay_at = time.time() + CORPSE_DECAY_SECONDS
+    from world import corpse_cockroaches
+    corpse_cockroaches.start(corpse, monster)
     corpse.locks.add("get:false()")
     try:
         from world import corpse_ecosystem
@@ -1280,6 +1286,11 @@ def maintenance_tick():
         logger.log_trace()
     for c in corpses():
         decay_at = c.db.decay_at
+        from world import corpse_cockroaches
+        if not corpse_cockroaches.is_player_corpse(c):
+            if decay_at is not None:
+                c.db.decay_at = None
+            continue
         if decay_at and now >= decay_at:
             if c.location:
                 c.location.msg_contents("The %s crumbles away into dust." % c.key)
@@ -1290,11 +1301,36 @@ def maintenance_tick():
     except Exception:
         from evennia.utils import logger
         logger.log_trace()
+    try:
+        from world import delayed_followers
+        delayed_followers.restore_once(now)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    try:
+        from world import respawn_limits
+        respawn_limits.tick(now)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     scr, slots = get_slots()
     for slot_id, slot in list(slots.items()):
         if _monster_for_slot(slot_id) is not None:
             continue
         due = slot.get("respawn_at")
+        if due is not None:
+            original = float(slot.get("pending_delay") or 0)
+            capped = float(due)
+            if original > 300:
+                capped = min(capped, max(now, float(due) - original + 300))
+            capped = min(capped, now + 300)
+            if capped < float(due) or original > 300:
+                slot = dict(slot)
+                slot["respawn_at"] = capped
+                slot["pending_delay"] = min(original or 300, 300)
+                slots[slot_id] = slot
+                _save_slots(scr, slots)
+                due = capped
         if due is None:
             spawn_slot(slot_id)
         elif now >= due:

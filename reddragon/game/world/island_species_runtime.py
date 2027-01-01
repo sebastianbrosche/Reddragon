@@ -470,6 +470,45 @@ class SpeciesHomeRespawnScript(DefaultScript):
                         _spawn_home(slot)
 
 
+def _restore_species_due(self, now=None):
+    import time
+    from evennia.objects.models import ObjectDB
+
+    now = time.time() if now is None else now
+    alive = set(
+        ObjectDB.objects.filter(db_tags__db_category=MOB_TAG)
+        .values_list("db_tags__db_key", flat=True)
+    )
+    existing_rooms = set(
+        ObjectDB.objects.filter(db_tags__db_category=HOME_TAG)
+        .values_list("db_tags__db_key", flat=True)
+    )
+    before = dict(self.db.missing_since or {})
+    missing = {}
+    for region, spec in REGIONS.items():
+        ids = [r[0] for r in spec["rooms"]]
+        for rid, _, _, kind in spec["rooms"]:
+            if not kind or rid not in existing_rooms:
+                continue
+            for j in range(3):
+                slot = "%s:%s:%d" % (region, rid, ids.index(rid) + j)
+                if slot in alive:
+                    continue
+                since = float(before.get(slot, now))
+                # Detected within 60 seconds, restored after 160 seconds,
+                # and checked again within another 60 seconds.
+                if now - since >= 160:
+                    _spawn_home(slot)
+                else:
+                    missing[slot] = since
+    if missing != before:
+        self.db.missing_since = missing
+
+
+SpeciesHomeRespawnScript.restore_due = _restore_species_due
+SpeciesHomeRespawnScript.at_repeat = _restore_species_due
+
+
 def _ensure_respawn_script():
     from evennia.scripts.models import ScriptDB
     from evennia.utils.create import create_script

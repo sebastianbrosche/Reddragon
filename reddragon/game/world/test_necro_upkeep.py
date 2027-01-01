@@ -179,6 +179,9 @@ class NecroKitTest(EvenniaTest):
     def test_no_skill_minions_follow(self):
         self.c.db.main_guild_levels = {"Ossuary": 1}
         self.leave_fight()
+        from world import delayed_followers
+        self.assertTrue(delayed_followers.pending(self.minion()))
+        delayed_followers.arrive(self.minion().pk)
         self.assertEqual(self.minion().location, self.chain[1])
         self.assertEqual(U.leashes(self.c), [])
 

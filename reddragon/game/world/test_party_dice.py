@@ -281,8 +281,12 @@ class TestPartyHints(base._PartyBase):
         self.assertEqual(self.tank.location, self.room1)
         exit_obj.location = self.room1
         self.leader.location = self.room1
+        from world import delayed_followers
         with mock.patch.object(type(self.tank.sessions), "count", return_value=1):
             exit_obj.at_traverse(self.leader, self.room2)
+            self.assertEqual(self.tank.location, self.room1)
+            delayed_followers.arrive(self.tank.pk)
+            delayed_followers.arrive(self.c.pk)
         self.assertEqual(self.tank.location, self.room2)
         self.assertEqual(self.c.location, self.room2)
 
@@ -291,6 +295,8 @@ class TestPartyHints(base._PartyBase):
         back.locks.add("traverse:id(%d) OR id(%d)" % (self.leader.id, self.c.id))
         with mock.patch.object(type(self.tank.sessions), "count", return_value=1):
             back.at_traverse(self.leader, self.room1)
+            if delayed_followers.pending(self.c):
+                delayed_followers.arrive(self.c.pk)
         self.assertIn("You cannot follow Hero1", self.text(self.tank).replace("\n", " "))
         self.assertEqual(self.leader.location, self.room1)
         self.assertEqual(self.tank.location, self.room2)

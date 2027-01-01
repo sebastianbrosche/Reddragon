@@ -128,6 +128,8 @@ def share_kill_xp(killer, target, xp, base_xp=None):
                     gain = max(1, int(round(gain * d_mult)))
             except Exception:
                 pass
+            if target is not None and getattr(target, "pk", None) and target.db.corpse_roach_expires_at:
+                gain = max(10, min(30, gain))
             mate.db.xp = int(mate.db.xp or 0) + gain
             record_party_xp(mate, gain)
             mate.msg("Your party brings down %s. You receive %d exp." % (

@@ -93,10 +93,14 @@ class Exit(DefaultExit):
             pass
         super().at_traverse(traversing_object, target_location, **kwargs)
 
+    def at_failed_traverse(self, traversing_object, **kwargs):
+        from commands.movement import NO_EXIT_MSG
+        traversing_object.msg(NO_EXIT_MSG)
+
 
 class BoundaryExit(DefaultExit):
     """An exit that leads somewhere not built yet. It never moves the player."""
 
     def at_traverse(self, traversing_object, target_location, **kwargs):
-        dest = self.db.boundary_dest or "somewhere not built yet"
-        traversing_object.msg(f"That way leads to {dest}, which is not built yet.")
+        from commands.movement import NO_EXIT_MSG
+        traversing_object.msg(NO_EXIT_MSG)

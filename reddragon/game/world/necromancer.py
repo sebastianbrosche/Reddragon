@@ -1574,8 +1574,9 @@ def follow(char, source_location):
                 continue
             if int(r.get("id", 0)) in staying:
                 continue
-            if obj.location != dest and _int(obj.db.hp) > 0:
-                obj.move_to(dest, quiet=True)
+            if obj.location != dest and obj.location is not None and _int(obj.db.hp) > 0:
+                from world import delayed_followers
+                delayed_followers.schedule(obj, char, kind="necro")
         if changed:
             save_records(char, recs)
     except Exception:

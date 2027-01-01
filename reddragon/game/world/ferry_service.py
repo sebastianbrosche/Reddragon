@@ -608,11 +608,12 @@ def move_with_followers(char, dest, quiet=False):
         for pet in followers:
             if deck is not None:
                 deck.ndb.ferry_release = True
-            pet.move_to(dest, quiet=True)
-            try:
-                char.msg("%s follows you." % pet.get_display_name(char))
-            except Exception:
-                pass
+            if pet.location != char.location and char.location is not None:
+                from world import delayed_followers
+                kind = "ferry"
+                if pet.db.following_char_id == char.id:
+                    kind = "dog"
+                delayed_followers.schedule(pet, char, kind=kind)
     finally:
         if deck is not None:
             deck.ndb.ferry_release = False

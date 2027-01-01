@@ -41,7 +41,7 @@ LAIR_TAG_CAT = "boss_lair_id"
 ITEM_TAG_CAT = "boss_lair_item"
 RESPAWN_SCRIPT_KEY = "boss_lair_respawner"
 
-GUARD_RESPAWN_SECONDS = 900    # 15 minutes
+GUARD_RESPAWN_SECONDS = 240    # 4 minutes
 BOSS_RESPAWN_SECONDS = 1800    # 30 minutes
 
 
@@ -1936,6 +1936,8 @@ def queue_lair_respawn(mob_id: str, room_id: str, delay_seconds: int | None = No
     spec = MONSTER_SPECS.get(mob_id, {})
     if delay_seconds is None:
         delay_seconds = BOSS_RESPAWN_SECONDS if spec.get("role") == "boss" else GUARD_RESPAWN_SECONDS
+    if spec.get("role") != "boss":
+        delay_seconds = min(300, delay_seconds)
     script = ensure_respawn_script()
     queue = list(script.db.queue or [])
     queue.append({"mob_id": mob_id, "room_id": room_id, "at": time.time() + int(delay_seconds)})

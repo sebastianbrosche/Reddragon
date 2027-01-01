@@ -2505,6 +2505,7 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
     is_god = pantheon.is_divine_avatar(target)
     dungeon = is_dungeon_monster(target)
     xp = int(target.db.xp_reward or 0)
+    corpse_roach_xp = max(10, min(30, xp or 20)) if target.db.corpse_roach_expires_at else None
     level = int(target.db.level or 1)
     # Sebastian 29 Dec: levelled-up monsters (seasoned, experienced, veteran and up) pay clearly more.
     if not getattr(target.db, "fixed_xp_reward", False):
@@ -2521,6 +2522,14 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
         char.db.quest_cisterns_boss = True
     no_corpse = bool(getattr(target.db, "no_corpse", False) or getattr(target.db, "is_reanimated", False))
     corpse = None if (dungeon or is_sov or is_god or no_corpse or swallowed) else monsters.drop_corpse(target)
+    if corpse is not None and char is not None and getattr(char, "pk", None):
+        corpse.db.corpse_killer_id = char.pk
+    try:
+        from world import corpse_cockroaches
+        corpse_cockroaches.record_kill(char, target)
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     if no_corpse and not swallowed and room is not None:
         room.msg_contents("The %s crumbles to dust." % (target.db.short_name or target.key))
     if is_sov:
@@ -2669,6 +2678,9 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
                 bloodmancer.accelerate_corpse_rite(room, seconds=60.0)
         except Exception:
             pass
+        if corpse_roach_xp is not None:
+            xp = corpse_roach_xp
+            species_extra = 0
         shared_xp_base = xp
         try:
             from world import races as _races
@@ -2701,6 +2713,8 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
         except Exception:
             from evennia.utils import logger
             logger.log_trace()
+        if corpse_roach_xp is not None:
+            xp = corpse_roach_xp
         char.db.xp = int(char.db.xp) + xp
         try:
             from world import party_xp as _party_xp

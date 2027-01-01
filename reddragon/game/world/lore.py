@@ -142,6 +142,10 @@ ENTRIES = {
         "Seagulls, pigeons, imps and rats live on every island.",
         "Seagulls follow the ferries and fishing boats. Pigeons descend from the message birds of the First Shore. Imps are small demons pushed out of the Dark Caverns. Rats came ashore from ships and from the drowned storehouses after every Flood.",
     ]),
+    "cockroaches": ("The Cockroach Cleanup Trade", ["cockroach", "roaches", "roach", "cleanup crew"], [
+        "Cockroaches followed the trading ships to every island, hiding in sacks of grain and ships' biscuit.",
+        "Now they run the cleanup trade. When a slain creature is left lying about, they come out to eat it and leave its belongings on the ground. Wary ones watch from behind the walls when too many of their crew are squashed.",
+    ]),
     "guilds": ("The Seven Guilds", ["guild"], [
         "Seven base guilds stand open: Way of Steel, Mage, Ashen Fist, Heathen, Dawnweaver, Druid and Wayfarer.",
         "Each began for a reason after the Sundering: to guard, to study, to heal, to bargain, to keep the wild, or to walk the roads. Each has branches, and some branches keep their masters hidden.",
@@ -219,7 +223,8 @@ GROUPS = [
                  "ravenmoor", "frostmere", "highmarch", "sunward_cape",
                  "twinned_holms", "greymoor", "whimsey", "madesco", "far_shards"]),
     ("Races", ["elves", "ogres", "demons", "dragons", "dwarves", "drow", "goblins",
-               "kobolds", "orcs", "trolls", "vampires", "humans", "everywhere"]),
+               "kobolds", "orcs", "trolls", "vampires", "humans", "everywhere",
+               "cockroaches"]),
     ("Guilds", ["guilds", "way_of_steel", "mage", "ashen_fist", "heathen",
                 "necromancer", "dawnweaver", "druid", "wayfarer"]),
     ("Things", ["gear"]),

@@ -79,7 +79,12 @@ def proc_tick(char, rng=None):
     from world.dog_companion import _target_name
     t = _target_name(target)
     line = rng.choice(PROC_LINES).format(w=w, t=t, T=t[:1].upper() + t[1:])
-    char.msg("\n".join(wrap_plain(line + " (%d dmg, %d%%)" % (dmg, pct), 38)))
+    from world import combat_output
+    words = w.lower().split()
+    noun = words[-1] if words else "weapon"
+    noun = "".join(ch for ch in noun if ch.isalpha())[:12] or "weapon"
+    combat_output.emit(char, "weapon:magic", noun + " magic", line)
+    char.msg("Your %s deals %d damage." % (noun, dmg))
     char.location.msg_contents(line, exclude=[char])
     if int(target.db.hp or 0) <= 0:
         combat.monster_died(char, target)

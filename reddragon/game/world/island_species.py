@@ -28,7 +28,7 @@ ISLANDS = {
     "sunward_cape": ("Sunward Cape", "lizardman", "sun scorpion",
                      "Warm limestone cliffs and shifting sands, home to lizardmen, scorpions and giant bees."),
     "frostmere": ("Frostmere", "troll", "rime bear",
-                  "The cold north. Trolls, frost giants and yetis share the glaciers, reluctantly."),
+                  "The cold north. Trolls, frost giants, ettins and yetis share the glaciers, reluctantly."),
     "north_twin_holm": ("North Twin Holm", "harpy", "lighthouse griffin",
                         "Cliffs around an old lighthouse, nested by harpies and griffins."),
     "south_twin_holm": ("South Twin Holm", "sahuagin", "reef crab",
@@ -105,7 +105,8 @@ _SPECIES = {
     "sun beast": (("sunward_cape",), "beast", r"scorpions?|lizards?|iguanas?|geckos?|vipers?|adders?|cobras?|pythons?|snakes?|serpents?|basilisks?|bees?|honeybees?|bumblebees?|jackals?|hyenas?"),
 
     "troll": (("frostmere",), "humanoid", r"trolls?|trollkin|ologhai"),
-    "giant": (("frostmere",), "humanoid", r"(?:frost|hill|stone|fire|ice|mountain|storm|cloud|forest)[- ]giants?|giants?|giantess(?:es)?|ettins?|cyclops(?:es)?|yetis?|onis?"),
+    "giant": (("frostmere",), "humanoid", r"(?:frost|hill|stone|fire|ice|mountain|storm|cloud|forest)[- ]giants?|giants?|giantess(?:es)?|cyclops(?:es)?|yetis?|onis?"),
+    "ettin": (("frostmere",), "humanoid", r"ettins?|two[- ]headed giants?"),
     "frost beast": (("frostmere",), "beast", r"bears?|seals?|walrus(?:es)?|mammoths?|lynx(?:es)?|snow leopards?|yaks?"),
 
     "harpy": (("north_twin_holm",), "humanoid", r"harp(?:y|ies)|sirens?"),
@@ -185,7 +186,7 @@ AREA_ISLANDS = {
     "lair_iron_warden": "aethelgard", "lair_whispering_ossuary": "aethelgard",
     "lair_molten_forge": "ashenreach_archipelago", "lair_astral_spire": "stormveil_atoll",
     "lair_tiamat_sanctum": "gloomhollow_isle",
-    "dark_caverns": "gloomhollow_isle", "ogre_town": "verdant_holm",
+    "dark_caverns": "gloomhollow_isle", "ogre_town": "verdant_holm", "twin_cairns": "frostmere",
     "hell": "hell",
 }
 

@@ -360,6 +360,10 @@ def _iter_equipped_items(char):
         if not worn_slot and not wielded:
             continue
         slot = normalize_slot(worn_slot) if worn_slot else "weapon"
+        if slot == "second head":
+            from world import ettin
+            if not ettin.is_ettin(char):
+                continue
         if slot == "finger":
             slot = "left finger" if "left finger" not in used_slots else "right finger"
         expanded = PAIRED_SLOT_EXPANSION.get(slot, (slot,))

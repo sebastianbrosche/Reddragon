@@ -127,6 +127,10 @@ class Character(DefaultCharacter):
             pass
 
     def msg(self, text=None, from_obj=None, session=None, options=None, **kwargs):
+        from world import combat_output
+        if combat_output._capture is not None:
+            if combat_output.capture(self, text, from_obj, session, options, **kwargs):
+                return
         # A remote minion kill is reported later in one leash summary line.
         if getattr(self.ndb, "necro_remote_kill", False):
             return
@@ -313,6 +317,7 @@ class Character(DefaultCharacter):
         super().at_pre_puppet(account, session=session, **kwargs)
 
     def at_post_puppet(self, **kwargs):
+        self.ndb.holm_seen_procs = []
         # Fresh Unchosen characters begin in the Hall of Races instead of Limbo.
         from world import combat_support
         combat_support.resume(self)
@@ -574,6 +579,16 @@ class Character(DefaultCharacter):
             except Exception:
                 from evennia.utils import logger
 
+                logger.log_trace()
+        if self.db.race == "Ettin" or self.db.race == "ettin":
+            from world import ettin
+            ettin.maybe_disagree(self)
+        if self.db.lava_golem_id:
+            from world import lava_golem
+            try:
+                lava_golem.on_move(self)
+            except Exception:
+                from evennia.utils import logger
                 logger.log_trace()
         try:
             from world.ecosystem import on_player_move

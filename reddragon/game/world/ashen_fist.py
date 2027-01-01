@@ -890,6 +890,13 @@ def register_into(guilds_mod):
     from world import ashen_martial, caster_procs, combat_support, gear_blessings, party_xp
     for _mod in (ashen_martial, caster_procs, gear_blessings, party_xp):
         _mod.register_adaptive()
+    from world import ettin
+    ettin.register_adaptive()
+    from world import high_combat, quiet_realm
+    high_combat.register_adaptive()
+    quiet_realm.register_adaptive()
+    from world import lava_golem
+    lava_golem.register_into(guilds_mod)
     combat_support.register_into(guilds_mod)
     combat_support.install_buff_hooks()
     for key in NEW_SKILLS:

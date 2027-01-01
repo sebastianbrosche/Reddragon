@@ -91,6 +91,8 @@ def _damage(char, target, amount):
     from world import combat
     dmg = max(1, int(round(float(amount) * float(_adaptive["value"]))))
     target.db.hp = max(0, _i(target.db.hp) - dmg)
+    from world import caster_procs
+    caster_procs.record_bonus(char, target, dmg)
     return dmg
 
 
@@ -163,62 +165,64 @@ def trigger(char, target, amount, spell=False, rng=None, defer=False):
         out = []
         if not spell and marked_gear:
             physical_mark(char, target, rng, out)
-        if options and rng.random() < 0.20:
-            item, k = options[rng.randrange(len(options))]
-            _count(k)
-            base = float(amount)
-            dmg = 0
-            if k == "talisman":
-                if rng.random() < 0.65:
-                    healed = S.restore(char, "hp", max(1, int(round(_i(char.db.max_hp) * 0.08))))
-                    out.append("|GYour %s warms with renewed life.|n" % _label(item, "talisman"))
-                    if healed:
-                        out.append("You recover %d HP." % healed)
-                else:
-                    char.ndb.holm_darkness = 1
-                    paid = _damage(char, target, base * 0.65)
-                    dmg = paid
-                    out.append("|mYour %s swallows the daylight.|n" % _label(item, "talisman"))
-                    out.append("Your next physical hit is weaker.")
-            elif k == "cloak":
-                dmg = _damage(char, target, base * 0.35)
-                if item.db.cloak_spiders_next:
-                    item.db.cloak_spiders_next = False
-                    out.append("|mYour cloak bursts into spiders!|n")
-                    out.append("|mThe spiders bite your foe.|n")
-                else:
-                    item.db.cloak_spiders_next = True
-                    S.restore(char, "hp", max(1, dmg // 2))
-                    out.append("|mYour cloak slurps violet life.|n")
-            elif k == "armor":
-                dmg = _damage(char, target, base * 0.35)
-                out.append("|CYour breastplate cracks with light!|n")
-            elif k == "mask":
-                if rng.random() < 0.5:
-                    S.apply(char, "mask", ("armor",), 12, announce=True)
-                    out.append("|YA small wyrm curls from your mask.|n")
-                else:
-                    dmg = _damage(char, target, base * 0.40)
-                    out.append("|RYour mask sneezes a gout of fire!|n")
-            elif k == "greedy":
-                allies = [m for m in S.party(char) if m != char and m.location == char.location and _i(m.db.hp) > 0 and _i(m.db.ep) > 0]
-                payer = allies[0] if allies else char
-                paid = _cost_pool(payer, "ep", 0.03)
-                S.restore(char, "sp", max(1, paid))
-                dmg = _damage(char, target, base * 0.55)
-                if payer != char:
-                    out.append("|yYour greedy ring borrows an ally's breath.|n")
-                    payer.msg("|y%s's ring borrows your breath.|n" % char.key)
-                else:
-                    out.append("|yYour greedy ring borrows your breath.|n")
-            elif k == "weapon":
-                _cost_hp(char, 0.02)
-                dmg = _damage(char, target, base * 0.70)
-                out.append("|RYour knuckles blaze. Ouch.|n")
-            if dmg:
-                out.append("Your gear deals %d damage." % dmg)
+        for item, k in options:
+            if target.pk is None or _i(target.db.hp) <= 0:
+                break
+            if rng.random() < 0.20:
+                _count(k)
+                base = float(amount)
+                dmg = 0
+                if k == "talisman":
+                    if rng.random() < 0.65:
+                        healed = S.restore(char, "hp", max(1, int(round(_i(char.db.max_hp) * 0.08))))
+                        out.append("|GYour %s warms with renewed life.|n" % _label(item, "talisman"))
+                        if healed:
+                            out.append("You recover %d HP." % healed)
+                    else:
+                        char.ndb.holm_darkness = 1
+                        paid = _damage(char, target, base * 0.65)
+                        dmg = paid
+                        out.append("|mYour %s swallows the daylight.|n" % _label(item, "talisman"))
+                        out.append("Your next physical hit is weaker.")
+                elif k == "cloak":
+                    dmg = _damage(char, target, base * 0.35)
+                    if item.db.cloak_spiders_next:
+                        item.db.cloak_spiders_next = False
+                        out.append("|mYour cloak bursts into spiders!|n")
+                        out.append("|mThe spiders bite your foe.|n")
+                    else:
+                        item.db.cloak_spiders_next = True
+                        S.restore(char, "hp", max(1, dmg // 2))
+                        out.append("Your cloak draws a |YVIOLET|n stream of life.")
+                elif k == "armor":
+                    dmg = _damage(char, target, base * 0.35)
+                    out.append("Breastplate |WFLASHES|n, firing a bolt.")
+                elif k == "mask":
+                    if rng.random() < 0.5:
+                        S.apply(char, "mask", ("armor",), 12, announce=True)
+                        out.append("|YA small wyrm curls from your mask.|n")
+                    else:
+                        dmg = _damage(char, target, base * 0.40)
+                        out.append("|RYour mask sneezes a gout of fire!|n")
+                elif k == "greedy":
+                    allies = [m for m in S.party(char) if m != char and m.location == char.location and _i(m.db.hp) > 0 and _i(m.db.ep) > 0]
+                    payer = allies[0] if allies else char
+                    paid = _cost_pool(payer, "ep", 0.03)
+                    S.restore(char, "sp", max(1, paid))
+                    dmg = _damage(char, target, base * 0.55)
+                    if payer != char:
+                        out.append("|yYour greedy ring borrows an ally's breath.|n")
+                        payer.msg("|y%s's ring borrows your breath.|n" % char.key)
+                    else:
+                        out.append("|yYour greedy ring borrows your breath.|n")
+                elif k == "weapon":
+                    _cost_hp(char, 0.02)
+                    dmg = _damage(char, target, base * 0.70)
+                    out.append("|RYour knuckles blaze. Ouch.|n")
+                if dmg:
+                    out.append("Your gear deals %d damage." % dmg)
         for line in out:
-            char.msg(line)
+            send_blessing(char, line)
         if _i(target.db.hp) <= 0:
             if not defer:
                 combat.monster_died(char, target, via_spell=spell)
@@ -227,6 +231,47 @@ def trigger(char, target, amount, spell=False, rng=None, defer=False):
     if divine(char, target, amount, spell=spell, rng=rng, defer=defer):
         return True
     return False
+
+
+BLESSING_LINES = (
+    ("warms with renewed life", "talisman life"),
+    ("swallows the daylight", "talisman darkness"),
+    ("bursts into spiders", "cloak spiders"),
+    ("draws a", "cloak drain"),
+    ("breastplate", "breastplate bolt"),
+    ("wyrm curls", "mask wyrm"),
+    ("mask sneezes", "mask fire"),
+    ("greedy ring", "greedy ring"),
+    ("knuckles blaze", "knuckles blaze"),
+)
+
+
+def send_blessing(char, line):
+    from world import combat_output as O
+    text = O.plain(line)
+    for marker, short in BLESSING_LINES:
+        if marker in text:
+            if short not in ("breastplate bolt", "cloak drain"):
+                words = {
+                    "talisman life": ("renewed life", "RENEWED LIFE"),
+                    "talisman darkness": ("daylight", "DAYLIGHT"),
+                    "cloak spiders": ("spiders", "SPIDERS"),
+                    "mask wyrm": ("wyrm", "WYRM"),
+                    "mask fire": ("fire", "FIRE"),
+                    "greedy ring": ("breath", "BREATH"),
+                    "knuckles blaze": ("blaze", "BLAZE"),
+                }
+                word, cap = words[short]
+                line = text.replace(word, "|Y" + cap + "|n", 1)
+            else:
+                line = line
+            O.emit(char, "blessing:" + short, short, line)
+            return
+    if "is open to physical blows." in text:
+        line = text.replace("open to physical blows", "|YEXPOSED|n")
+        O.emit(char, "blessing:physical mark", "physical mark", line)
+        return
+    char.msg(line)
 
 
 def _label(item, fallback):
@@ -278,13 +323,46 @@ def divine(char, target, amount, spell=False, rng=None, defer=False):
     return False
 
 
-def guarded(char, dmg):
+def guarded(char, dmg, attacker=None, rng=None):
     if dmg <= 0:
         return dmg
+    import random as _random
+    from world import combat_output as O
+    rng = rng or _random
     mult = 1.0
     if char.db.holm_support and S.active(char, "mask"):
         mult *= 0.85
-    return max(1, int(round(dmg * mult))) if mult != 1.0 else dmg
+    dmg = max(1, int(round(dmg * mult))) if mult != 1.0 else dmg
+
+    defensive = [(o, kind(o)) for o in equipped(char)
+                 if kind(o) in ("mask", "armor", "cloak") and magical(o)]
+    now = time.time()
+    cloak_drained = False
+    for item, k in defensive:
+        if float(char.ndb.holm_immunity_at or 0) <= now and (
+            item.db.damage_immunity or rng.random() < 0.05
+        ):
+            if item.db.damage_immunity and rng.random() >= 0.12:
+                continue
+            char.ndb.holm_immunity_at = now + 30.0
+            char.ndb.holm_last_immune = True
+            _count("immunity")
+            O.emit(char, "gear:immunity", "immunity ward",
+                   "Your gear raises a |YWARDED|n shell. You feel nothing.")
+            return 0
+        if k == "cloak" and not cloak_drained and rng.random() < 0.15:
+            if attacker is not None and getattr(attacker, "pk", None) is not None and _i(attacker.db.hp) > 1:
+                if int(char.db.hp or 0) < int(char.db.max_hp or 0):
+                    drain = min(_i(attacker.db.hp) - 1, max(1, int(dmg)))
+                    healed = S.restore(char, "hp", drain)
+                    if healed:
+                        attacker.db.hp = _i(attacker.db.hp) - healed
+                        _count("cloak drain")
+                        O.emit(char, "gear:cloak drain", "cloak drain",
+                               "Your cloak siphons a |YVIOLET|n thread of life.")
+                        char.msg("You recover %d HP." % healed)
+                        cloak_drained = True
+    return dmg
 
 
 def melee(char, target, dmg):
@@ -311,6 +389,10 @@ def is_warlock(mob):
 
 
 def broom(mob, rng=None):
+    from world import high_combat
+    if high_combat.uses_defence(mob):
+        mob.ndb.holm_last_avoid = high_combat.avoid_attack(mob, rng)
+        return bool(mob.ndb.holm_last_avoid)
     if not is_warlock(mob):
         return False
     rng = rng or random
@@ -388,6 +470,10 @@ def defence_line(char, mob):
         "You block %s with four fingers." % t,
         "Your forearm deflects %s." % t,
         "You swipe %s aside with your forearm." % t,
+        "You shift right of %s." % t,
+        "You leap over %s's strike." % t,
+        "You tumble away from %s." % t,
+        "You split and drop under %s." % t,
     ]
     line = random.choice(choices)
     if len(line) > 36:

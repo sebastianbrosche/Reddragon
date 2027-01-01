@@ -444,6 +444,12 @@ def _item_covered_slots(item, primary_slot=None):
     if isinstance(raw_covers, (list, tuple, set)):
         for s in raw_covers:
             ns = normalize_slot_name(s)
+            # A helmet on an Ettin's second head covers only that head.
+            if primary_slot and normalize_slot_name(primary_slot) == "second head":
+                if ns in ("head", "second head"):
+                    ns = "second head"
+                elif ns == "eyes":
+                    ns = "second eyes"
             if ns and ns not in slots:
                 slots.append(ns)
     if primary_slot:
@@ -500,6 +506,12 @@ def free_slot_for(caller, item):
         return None, None
     occupied = _occupied_slot_map(caller)
     choices = WEAR_SLOTS_MULTI.get(slot, [slot])
+    if slot in ("head", "helm", "helmet", "second head"):
+        from world import ettin
+        if ettin.is_ettin(caller):
+            choices = ["second head"] if slot == "second head" else ["head", "second head"]
+        elif slot == "second head":
+            return None, None
     first_blocker = None
     for choice in choices:
         if not choice:
@@ -555,6 +567,10 @@ def do_wear(caller, item, quiet_if_worn=False, summary=True):
     announce(caller, equipment_display.equip_text(item), "%s wears %s." % (caller.key, item.key))
     if summary:
         equipment_display.summarize(caller, [item])
+    if slot in ("head", "second head"):
+        from world import ettin
+        if ettin.is_ettin(caller):
+            ettin.on_wear(caller)
     return True
 
 

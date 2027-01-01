@@ -295,7 +295,42 @@ REGIONS = {
 }
 
 
+REGIONS["twin_cairns"] = {
+    "island": "frostmere",
+    "anchors": [("frostmere_id", "fm_pines"), ("frostmere_id", "fm_ridge"), ("frostmere_id", "fm_anchorage")],
+    "entry": "et_gate",
+    "in": "twin cairns",
+    "safe": "et_gate",
+    "rooms": [
+        ("et_gate", "Twin Cairns Approach", "Two stacks of black stones stand on either side of a broad path through the snow. Each stack is carved with a different face.", None),
+        ("et_longhouse", "Ettin Longhouse Yard", "A longhouse of mammoth ribs and timber shelters the Ettins of Frostmere. Paired hooks hold helmets beside every doorway.", "ettin"),
+        ("et_quarry", "Frostmere Quarry of Echoes", "Ettins haul granite here for their cairns. One voice calls directions and a second voice from the same body corrects them.", "ettin"),
+    ],
+}
+
+
 def _stats(kind, idx):
+    if kind == "ettin":
+        names = ["an ettin youth", "an ettin hunter", "an ettin warrior", "an ettin guard"]
+        level = 10 + (idx % 4) * 2
+        name = names[idx % len(names)]
+        hp = 40 + level * 18
+        return {
+            "key": name,
+            "desc": S.native_description(name, "frostmere"),
+            "short_name": "ettin",
+            "level": level,
+            "base_level": level,
+            "hp": hp,
+            "max_hp": hp,
+            "dmg_min": max(1, level // 2),
+            "dmg_max": max(2, level),
+            "xp_reward": level * level * 4,
+            "attack_verb": "strikes",
+            "sentient": True,
+            "fixed_custom_stats": True,
+            "stationary": True,
+        }
     if kind == "demon":
         names = ["a brimstone demon", "a horned pit demon", "a chain-bound fiend", "a cinder demon"]
         level = 30 + (idx % 4) * 5
@@ -591,12 +626,54 @@ def monster_type_paths():
     return paths or {"typeclasses.monsters.Monster"}
 
 
+def ensure_ettin_home():
+    """Build only the new Ettin home on servers that already ran the species migration."""
+    from evennia.utils.create import create_object
+
+    spec = REGIONS["twin_cairns"]
+    if home_room(spec["entry"]) is not None:
+        return False
+    anchor = None
+    for cat, key in spec["anchors"]:
+        anchor = _tag(key, cat)
+        if anchor is not None:
+            break
+    if anchor is None:
+        return False
+    with transaction.atomic():
+        previous = None
+        for i, (rid, title, desc, kind) in enumerate(spec["rooms"]):
+            room = create_object("typeclasses.rooms.Room", key=title)
+            room.tags.add(rid, category=HOME_TAG)
+            room.db.desc = desc
+            room.db.area_id = "twin_cairns"
+            room.db.room_id = rid
+            room.db.species_island = "frostmere"
+            room.db.safe = kind is None
+            room.db.width_m = 24.0
+            room.db.enclosure = "open"
+            if previous is None:
+                _connect(anchor, room, spec["in"], "twin_cairns:in")
+                _connect(room, anchor, "out", "twin_cairns:out")
+            else:
+                _connect(previous, room, "north", "twin_cairns:%d:n" % i)
+                _connect(room, previous, "south", "twin_cairns:%d:s" % i)
+            previous = room
+            if kind:
+                for j in range(3):
+                    _spawn_home("twin_cairns:%s:%d" % (rid, i + j))
+        _ensure_respawn_script()
+    return True
+
+
 def migrate(force=False):
     """Version-flagged, idempotent migration. Returns counts or a skipped result."""
     from evennia.objects.models import ObjectDB
     from evennia.server.models import ServerConfig
 
     if not force and str(ServerConfig.objects.conf(CONFIG_KEY, default="") or "") == str(S.VERSION):
+        if ensure_ettin_home():
+            return {"skipped": True, "ettin_home": True}
         return {"skipped": True}
 
     started = time.time()

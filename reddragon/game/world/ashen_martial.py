@@ -484,7 +484,14 @@ def _resolve(char, skill, target, part=None):
         char.ndb.ashen_crit_chain = None
     from world import gear_blessings
     if gear_blessings.broom(target):
-        AF._finish(char, target, ["%s rises on a broom. You miss." % name(target)], start=True)
+        from world import high_combat
+        avoided = (str(target.ndb.holm_last_avoid) if high_combat.uses_defence(target)
+                   else "%s rises on a broom. You miss." % name(target))
+        from world import combat_output
+        avoided = combat_output.Line(
+            avoided, kind="avoid", pair=(combat_output._id(char), combat_output._id(target)),
+            attacker="You", defender=name(target), own_defender=name(target))
+        AF._finish(char, target, [avoided], start=True)
         return []
     char.ndb.ashen_martial_strike = True
     char.ndb.ashen_martial_lines = []
@@ -1121,7 +1128,9 @@ def dodge_counter(char, mob, lines):
     base = random.randint(low, high) * (1.0 if st == "crane" else 0.75)
     char.ndb.ashen_counter_done = True
     hit = _extra_damage(char, mob, base)
-    if st == "crane":
+    if random.random() < 0.5:
+        lines.append("You strike through a breach: %d." % hit)
+    elif st == "crane":
         lines.append("The crane answers your dodge: %d." % hit)
     else:
         lines.append("You strike back: %d." % hit)

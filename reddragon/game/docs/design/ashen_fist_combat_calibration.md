@@ -50,68 +50,76 @@ Stunned, fallen or paralysed targets take 1.25 times damage. Melee critical chan
 - God procs can grant healing, an instant next cast, or a damaging strike at a cost. Some gear procs have drawbacks. Leg gear can make a monster take 15% more physical damage.
 - Warlocks evade 20% of attacks on a broom unless helpless, and their freezing shriek can be resisted with stun resistance. Martial guilds block with fingers or deflect with a forearm.
 - Apprentices and acolytes from level 6 ignore some pain once per life when a hit leaves them at or below 60% HP. For 9 seconds they take 25% less direct damage.
-- Offensive spells report spell effectiveness. The display excludes the uniform high level calibration factor.
+- Each caster guild learns **rune sight** from guild level 2. Each cast rolls to reveal spell effectiveness to two decimals. The chance is 2% at 0% training, about 11% at 15%, about 42% at 50% and 95% at 100%. Training the existing **determine effectiveness** skill also helps; the higher skill counts. The value includes gear procs and excludes the uniform high level calibration factor. It changes no damage.
+- Each equipped gear item rolls separately during the proc window, so several procs can fire on one cast. Focus crystals and staffs add magic boosts. Magical cloaks can drain life when their wearer is hit, and magical masks, cloaks and armour rarely grant immunity to one hit.
 
 ## Reference fights
 
-### Apprentices
-
-Zlame (level 685) and Sebbe (level 198) killed apprentices in 3 to 4 rounds for 142,000 to 176,000 XP; a soldier gave about 103,000.
-
-Earlier estimates treated the bracket numbers as damage, giving roughly 479 HP for an apprentice and 120 to 160 combined damage per round. Later data shows that the brackets are tiers mapped to a percentage of the target's maximum HP. Tier 18 to 19 is about 1% against an apprentice, normal criticals about 4 to 6%, and criticals on stunned targets 20 to 48%. The same displayed tiers therefore mean different damage on different monsters. HOLM keeps level 50 standard HP at 480 as the apprentice anchor.
-
-At HOLM's 3 second rounds, 3 to 4 rounds is 9 to 12 seconds. Dividing 150,000 XP gives about 37,500 to 50,000 XP per round, or 12,500 to 16,667 XP per second.
-
-### Warlock log
-
-The raw warlock log has 8 new round markers, giving 9 sections. The warlock is still alive in very bad shape at the end. The later fight also reports the warlock alive after more than 5 rounds despite repeated stuns and bleeding, while apprentices die in 3 to 4 rounds.
-
-The warlock gives 652,892 XP at best, or 4.35 times a nominal 150,000 XP apprentice. Spread over more than 9 rounds, that is less than about 72,500 XP per round.
-
-Most ordinary Zlame hits on the warlock are tier 18 to 19 and show 0%, sometimes 1%. Against an apprentice the same tier is about 1%. Warlock criticals at tier 38 to 43 show 4%. Rounded whole percentages cannot give an exact HP ratio, but they are consistent with a much larger health pool. The warlock also hit back hard: most attacks on Zlame dealt 2%, with criticals of 19% and 22%. It evaded with a broom and resisted some stuns.
+The later records give the full XP of each kill. Earlier apprentice figures of 142,000 to 176,000 XP were Sebbe's share of the split. The warlock figure of 652,892 was Zlame's best party kill in the finger output. The tables below use only the full kill records.
 
 ## HOLM level and monster tables
 
-Levels 1 to 40 keep their previous HP. From 41 to 50 the calibration blends in. At level 50, standard HP is 480, then increases by 12 per level. Existing graded monsters migrate while preserving their health percentage. Player damage scales with the same HP ratio.
+Levels 1 to 40 keep their previous HP. From 41 to 50 the calibration blends in. At level 50, nominal standard HP is 480, then increases by 12 per level. Existing graded monsters migrate while preserving their health percentage. Player damage scales with the same HP ratio. Values below are nominal, before each spawn's variation.
 
-| Level | Previous standard HP | New standard HP | Standard damage | Standard XP | Warlock HP | Warlock XP |
+| Level | Original standard HP | Standard HP | Standard damage | Standard XP | Warlock HP | Warlock XP |
 | --- | --- | --- | --- | --- | --- | --- |
 | 5 | 49 | 49 | 3 to 7 | 540 | unchanged | unchanged |
 | 10 | 81 | 81 | 6 to 12 | 808 | unchanged | unchanged |
 | 20 | 123 | 123 | 20 to 34 | 7,128 | unchanged | unchanged |
 | 30 | 164 | 164 | 38 to 64 | 25,863 | unchanged | unchanged |
 | 40 | 206 | 206 | 61 to 102 | 64,703 | unchanged | unchanged |
-| 45 | 227 | 354 | 74 to 124 | 94,210 | 1,069 | 252,135 |
-| 50 | 248 | 480 | 89 to 148 | 131,851 | 2,420 | 573,896 |
-| 60 | 290 | 600 | 121 to 202 | 245,236 | 3,025 | 1,067,417 |
-| 75 | 352 | 780 | 217 to 294 | 550,642 | 3,933 | 2,396,732 |
-| 100 | 457 | 1,080 | 278 to 376 | 1,641,137 | 5,446 | 7,143,235 |
-| 150 | 665 | 1,680 | 399 to 540 | 12,633,853 | 8,471 | 54,990,277 |
-| 200 | 874 | 2,280 | 521 to 704 | 61,046,906 | 11,496 | 265,713,577 |
+| 45 | 227 | 354 | 74 to 124 | 94,210 | 490 | 123,489 |
+| 50 | 248 | 480 | 89 to 148 | 131,851 | 756 | 213,805 |
+| 60 | 290 | 600 | 121 to 202 | 245,236 | 944 | 397,666 |
+| 75 | 352 | 780 | 217 to 294 | 550,642 | 1,228 | 892,902 |
+| 100 | 457 | 1,080 | 278 to 376 | 1,641,137 | 1,700 | 2,661,211 |
+| 150 | 665 | 1,680 | 399 to 540 | 12,633,853 | 2,644 | 20,486,616 |
+| 200 | 874 | 2,280 | 521 to 704 | 61,046,906 | 3,589 | 98,991,538 |
 
 ## XP and difficulty
 
 Use the standard monster in the same level band as 1. With x as relative XP worth:
 
-    HP ratio = x ** 1.10
-    relative XP = toughness ** (1 / 1.10)
+    effective toughness = HP ratio / (1 - combined avoidance)
+    effective toughness = x ** 1.40
+    relative XP = effective toughness ** (1 / 1.40)
 
-The two fitted anchors are:
+A least squares fit in log space across all five reference monsters gives 1.395, rounded to 1.40. HP estimates come from comparable critical hits: a tier 100 critical was 20% on an apprentice and 13% on the warlock; a tier 190 critical was 16% on the Zombie Worker, compared with about 40% interpolated on an apprentice. Witch and Skeleton Overseer HP were not recorded, so those two reference values are estimates. The dodge and block columns are the HOLM values chosen to reflect how often each reference monster avoided attacks.
 
-| Reference monster | Reference XP | XP ratio | HP ratio | HOLM level 50 HP | HOLM level 50 XP |
-| --- | --- | --- | --- | --- | --- |
-| Apprentice | 150,000 (range 142,000 to 176,000) | 1.00 | 1.00 | 480 | 131,851 |
-| Warlock | 652,892 | 4.35 | 5.04 | 2,420 | 573,896 |
+| Reference monster | Recorded kills | Mean full kill XP | XP ratio | Reference HP estimate | Dodge | Block | Level 50 HP | Level 50 XP |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Apprentice | 8 | 383,210 | 1.00 | 1.00 | 0.0% | 0.0% | 480 | 131,851 |
+| Witch | 2 | 553,812 | 1.45 | 1.40 (estimated) | 8.0% | 6.0% | 695 | 190,550 |
+| Warlock | 3 | 621,400 | 1.62 | 1.54 | 20.0% | 0.0% | 756 | 213,805 |
+| Zombie Worker | 9 | 911,154 | 2.38 | 2.50 | 20.0% | 12.5% | 1,130 | 313,500 |
+| Skeleton Overseer | 1 | 1,100,662 | 2.87 | 2.95 (estimated) | 10.0% | 22.2% | 1,472 | 378,704 |
 
-High level warlocks named warlock, or monsters with the warlock kit, receive these values, blending in from level 41 to 50. Their broom evasion and extra attacks are included in the calibrated reward. Elite and dragon tiers above level 40 also gain HP according to their XP multiplier, while retaining at least their previous HP.
+Monsters are recognised by name or by their mob kit. Dodge and block roll separately. A helpless monster cannot use these extra defences. Warlocks at levels 6 to 40 keep their earlier 20% broom evasion. Elite monsters and Skeleton Overseers above level 40 occasionally punch through a high level player's dodge and parry and stun them. The piercing hit and follow up hits while that player is helpless deal at least 4 to 5% of maximum HP, subject to damage caps. This piercing attack has a 9 second cooldown.
+
+### Spawn variation
+
+Nine Zombie Worker kills ranged from about 6% below to 11% above their mean. Each monster spawn above level 40 rolls a mean centred triangular variation. The Zombie Worker uses that range. Weaker monsters vary more and tougher monsters vary less. One roll sets both values:
+
+    spawn XP = nominal XP * (1 + variation)
+    spawn HP = nominal HP * (1 + variation) ** 1.40
+
+The roll is stored on the monster and reused if it is regraded. Custom monsters, companions, city guards and fixed cockroaches are excluded.
+
+| Monster | Lowest XP variation | Highest XP variation |
+| --- | --- | --- |
+| Apprentice | -10.0% | +12.0% |
+| Witch | -8.3% | +11.6% |
+| Warlock | -7.8% | +11.4% |
+| Zombie Worker | -6.0% | +11.0% |
+| Skeleton Overseer | -4.8% | +8.8% |
+| Dragon | -3.2% | +5.9% |
 
 | Level 50 tier | HP | XP ratio | XP |
 | --- | --- | --- | --- |
-| pack | 312 | 0.60 | 79,111 |
 | standard | 480 | 1.00 | 131,851 |
-| elite | 1,315 | 2.50 | 329,628 |
-| dragon | 2,206 | 4.00 | 527,404 |
-| warlock | 2,420 | 4.35 | 573,896 |
+| pack | 312 | 0.60 | 79,111 |
+| elite | 1,402 | 2.50 | 329,628 |
+| dragon | 2,541 | 4.00 | 527,404 |
 
 For other monsters, compare HP H, average damage D and evasion e with the standard monster of that level:
 
@@ -119,9 +127,9 @@ For other monsters, compare HP H, average damage D and evasion e with the standa
     t = h / (1 - e)
     threat = sqrt((D / standard D) * t)
     difficulty = 0.70 * t + 0.30 * threat
-    reward = difficulty ** (1 / 1.10)
+    reward = difficulty ** (1 / 1.40)
 
-The final reward is at least the monster's existing reward, so no existing reward falls. Levels 1 to 5 are excluded and retain the early XP rules. The canonical level based XP curve stays unchanged because HOLM level 50 XP is already close to the reference apprentice reward. Guild tree costs remain about 1 billion XP for the first tree and 10 billion for the second; this change does not alter those costs.
+For other monsters, the final reward is at least the monster's stored reward. The warlock reward changes because its earlier calibration used mismatched XP figures. Levels 1 to 5 are excluded and retain the early XP rules. The canonical level based XP curve stays unchanged because HOLM level 50 XP is already close to the reference apprentice reward. Guild tree costs remain about 1 billion XP for the first tree and 10 billion for the second; this change does not alter those costs.
 
 ## Avoidance
 
@@ -205,6 +213,111 @@ The bonus peaks at a moderate gap. Because monsters at higher levels give more X
 
 Repeated carried kills of the same kind of monster build an adaptive memory that halves every 30 minutes. Changing monsters fades other memories sooner. After some repeated carrying, the pressure reduces the catch up bonus and then the carried share smoothly. There is no hard cap on the number of kills. Recipients at levels 1 to 5 keep their existing weighting.
 
+### Comparison with the Skeleton Overseer
+
+Zlame was level 685 and Sebbe level 198, a level ratio of about 3.46. Sebbe received about 440,682 XP before his 10% boost, or about 40% of the full 1,100,662 kill XP. In HOLM, against a monster of a comparable level, if the level 685 player gets the killing blow, that player receives 110% of base XP and the level 198 player receives about 77.6%. The lower level player's share of their combined XP is about 41.4%. If the lower level player lands the killing blow, HOLM gives that player the killer's reward, so the ratio differs. This calibration leaves the existing party rules unchanged.
+
+### Low population bonus
+
+When 1 to 3 players are active, kill XP increases by 10%, including for party members. A player counts as active if connected and they have connected, entered a command or fought within the last 10 minutes. The count is read from live sessions at each kill. The Sovereign of Valenholm announces it once to each player when that player starts receiving the bonus during a quiet period. Fixed cockroach and fixed XP rewards are excluded.
+
+## Combat output
+
+A combat round collects output and sends one compressed report to each recipient. Offensive spells use the same collector. Several misses, dodges and parries between the same attacker and defender become one line; a single one keeps its flavour line. Identical repeated lines get a count. Gear procs show their longer text the first time that player sees them in a session, then share a compact Gear line. Critical hits, stuns, death lines and kill rewards remain separate.
+
 ## Adaptation
 
 The new combat, support, gear, focus and party systems expose signals and levers for the Adaptive Director when world.adaptive_world is installed.
+
+## Reference effect mapping
+
+Zlame belongs to many Islands of Myth guilds, so most attributions are guesses and are marked as such. The source table is world/iom_effect_map.py. Song names in the HOLM column are subcommands of chorus.
+
+| IoM line | Likely IoM skill or spell | IoM guild | HOLM equivalent name | HOLM guild |
+| --- | --- | --- | --- | --- |
+| Cow hits and cow critical hits; player claw hit | monster attack; natural claw (guess) | Shapeshifter (guess) | attack | Adventurer |
+| Fire wave killed a cow | fire wave | Evoker or Elemental (guess) | fire wave | Stormbinder |
+| Begins to chant; mutters the words; finishes the chant | casting (guess) | Weaver (guess) | casting | Arcane Evoker |
+| You hammer Warlock with your Apocalypse staff; you slam | weapon skill blunt (guess) | Woodsman (guess) | attack | Adventurer |
+| You hit with a hammering blow of pure physical energy; Hammering blow countdown | hammering blow | Evoker (guess) | concussive force | Arcane Evoker |
+| You feel the true power of a focused mind | high energy focus (guess) | Evoker (guess) | kindled focus | Arcane Evoker |
+| You make the air SNAP, CLAP, THUNDER, CRACKLE, SHAKE or SLAM | high energy focus (guess) | Evoker (guess) | kindled focus | Stormbinder |
+| Spell effectiveness percentage | determine effectiveness | Weaver | rune sight | Aegisweaver |
+| Your trance allows you to absorb ambient magical energy; getting into a trance | meditation (guess) | Martial artist (guess) | stillwater trance | Dawnweaver |
+| You properly focus your spell through your Legendary Focus Crystal | focus crystal (gear) | Any (gear) | focus crystal | Any (gear) |
+| Apocalypse Staff flashes and boosts magic | staff boost (gear) | Any (gear) | staff boost | Any (gear) |
+| Greaves ignite and release golden flames | golden flames (gear) | Any (gear) | golden flames | Any (gear) |
+| Breastplate flashes and sends an extra bolt | breastplate bolt (gear) | Any (gear) | breastplate bolt | Any (gear) |
+| Dark Ring draws on focused mind to charge itself; ring expels stored energy | charging ring (gear) | Any (gear) | ring charge; ring release | Any (gear) |
+| Focus energy through spider necklace and release a burst | necklace burst (gear) | Any (gear) | necklace whisper | Any (gear) |
+| Item whispers lore | whispering item (gear) | Any (gear) | necklace whisper | Any (gear) |
+| Cloak pulls a stream of dark purple light | cloak life drain (gear) | Any (gear) | cloak drain | Any (gear) |
+| Cloak disintegrates into biting spiders | cloak spiders (gear) | Any (gear) | cloak spiders | Any (gear) |
+| Leg of Precision or Right Leg of Power leaves target vulnerable | leg gear vulnerability | Any (gear) | physical mark | Any (gear) |
+| Talisman grants renewed vitality or plunges wearer into darkness | talisman (gear) | Any (gear) | talisman life; talisman darkness | Any (gear) |
+| A dragon darts from the mask to absorb some of the hit | mask absorption (gear) | Any (gear) | mask wyrm | Any (gear) |
+| Dragon mask breathes fire | mask fire (gear) | Any (gear) | mask fire | Any (gear) |
+| HELL fists | burning fists (gear) (guess) | Any (gear) | knuckles blaze | Any (gear) |
+| Ring of meditation drains an ally's endurance | meditation ring (gear) | Any (gear) | greedy ring | Any (gear) |
+| God Lloth grants an instant cast | honor of the gods or god favour (guess) | Woodsman (guess) | divine | Gods |
+| Zlame does not even feel Male's attack | resist pain or defensive gear (guess) | Dragonfist fighter (guess) | immunity ward | Any (gear) |
+| Dragons-punch, breaking his kneecap | dragonfist | Dragonfist fighter | joint crack | Ashen Fist |
+| Show bones breaking after a particularly brutal punch | martial arts (guess) | Martial artist (guess) | martial arts | Ashen Fist |
+| Draws on enhanced tiger ability to shred flesh and muscle | tiger claw or soul of the tiger (guess) | Tiger master | tiger shred | Ashen Fist |
+| Draws on his inner tiger and strikes out again | double claw attack (guess) | Tiger master | tiger spirit | Ashen Fist |
+| Killer cat instinct rips into the stomach | focus tiger claw (guess) | Tiger master | last embers | Ashen Fist |
+| Feels the power of the tiger; loses the power of the tiger | soul of the tiger or tiger aggression (guess) | Tiger master | tiger spirit | Ashen Fist |
+| Gains understanding of his true inner chi; inner turmoil returns | mastery of chi (guess) | Mystic warriors | focus chi | Ashen Fist |
+| Leg sweep tries to knock down; target retains balance or falls disoriented | trip (guess) | Minstrel (guess) | cinder sweep | Ashen Fist |
+| Crouches low and springs, causing new wounds to bleed | pounce attack | Tiger master | ember pounce | Ashen Fist |
+| Fist stab opens a bleed; wounds bleed | tiger claw (guess) | Tiger master (guess) | cinder rake | Ashen Fist |
+| Forces a strong blow into the midsection | mighty blow (guess) | Street brawler (guess) | power kick | Ashen Fist |
+| Leaping flying kick knocks back | flying kick | Toad master | flying kick | Ashen Fist |
+| Prepares himself to use a skill; ready to perform his skill | mighty blow or pounce attack (guess) | Street brawler or Tiger master (guess) | furnace roar | Ashen Fist |
+| Attack spreads a violent poison; poison spreads on tiger finisher | poison claw (guess) | Dragon master (guess) | spitting viper | Ashen Fist |
+| Stuns with the force of his attack; stunned and unable to move | stun | Martial artist | bell palm | Ashen Fist |
+| Takes advantage of helplessness to inflict greater damage | deliver criticals (guess) | Dragonfist fighter (guess) | furnace dragon | Ashen Fist |
+| Gets a lucky hit; scores a CRITICAL hit | enhance criticals (guess) | Snake master (guess) | hungry tiger | Ashen Fist |
+| Prepares to critically strike, draws on advanced dragon style | dragon possession (guess) | Dragon master (guess) | furnace dragon | Ashen Fist |
+| True Power of the Dragon Fist, punches through | dragonfist | Dragonfist fighter | dragonfist | Ashen Fist (Wyrmfist branch) |
+| Muscles surge with the strength of a dragon | dragon strength | Dragon master | wyrm surge | Ashen Fist |
+| Body responds with the reflexes of a dragon | dragon reflexes | Dragon master | soot dragon | Ashen Fist |
+| Shows the prowess of a dragon | soul of the dragon (guess) | Dragon master (guess) | dragon possession | Ashen Fist |
+| Skin feels as tough as dragon hide; tough as a dragon's scaled hide | scaled hide | Dragon master | dragon scales | Ashen Fist |
+| Splits his legs, tumbles, spins, bends or shifts right to avoid attacks | tumbling (guess) | Lurker (guess) | tumbling | Wayfarer |
+| Dodges the attack | dodge | Woodsman | dodge | Ashen Fist |
+| Blocks an attack with two or four fingers; forearm swipe | defensive maneuvers (guess) | Martial artist (guess) | defensive maneuvers | Ashen Fist |
+| Uses a breach in defence and strikes; crane counter | counter dodge (guess) | Dragonfist fighter (guess) | crane return | Ashen Fist |
+| Moves with inescapable speed in response to a dodge; attacker reaims | dragon reflexes (guess) | Dragon master (guess) | soot dragon | Ashen Fist |
+| Acrobatic leap counter | acrobat stance (guess) | Lurker (guess) | acrobat stance | Wayfarer |
+| Pierces chest cavity with a masterful crane attack; crane hits sensitive area | soul of the crane | Crane master | crane strike | Ashen Fist |
+| Punches with both fists | fists of fury (guess) | Martial artist (guess) | fists of fury | Ashen Fist |
+| Vulnerable-spot strike; chi is disrupted | nerve strike (guess) | Crane master (guess) | nerve strike | Ashen Fist (Crane branch) |
+| Internalizes his chi to heal himself | restore self (guess) | Mystic warriors (guess) | stillwater trance | Ashen Fist |
+| Inner chi gain after a kill | focus chi (guess) | Dragonfist fighter (guess) | focus chi | Ashen Fist |
+| Enemy chi blocked, causing less damage | nerve strike | Crane master | nerve strike | Ashen Fist (Crane branch) |
+| You look like a newbie as you miss completely; almost fumble | attack or martial arts (guess) | Woodsman or Martial artist (guess) | attack | Adventurer |
+| Sings the tale of Achman | tale of achman | Minstrel | chorus scholar | Ashen Fist |
+| Snaps his fingers and energy rushes through you | holy essence (guess) | Weaver (guess) | kindle vigor | Dawnweaver |
+| Pulsating aura of restoration | mastery of healing (guess) | Healer (guess) | mending warmth | Dawnweaver |
+| Warsong of Mithren gives strength | mithrens warsong | Bard | chorus ox | Wayfarer |
+| You swell in size; shrinks to normal size | epic of endowment (guess) | Bard (guess) | chorus mountain | Wayfarer |
+| Glory of Kreativ gives greater health | glory of kreativ | Bannerman | chorus mountain | Gilded Troupe |
+| Legend of Sear puts you in a trance for better control | legend of sear | Bannerman | chorus lantern | Wayfarer |
+| Legend of Secs gives endurance | legend of secs | Bannerman | chorus bellows | Wayfarer |
+| You feel fully refreshed | hymn of honor or song of spirit (guess) | Bard (guess) | chorus hearth | Wayfarer |
+| Feels the endowment of the gods | endowment of the gods | Bannerman | honor of the gods | Ashen Fist |
+| Looks more attractive | please audience (guess) | Minstrel (guess) | please audience | Wayfarer |
+| Song fails to reach you because you are too far away | battle singing (guess) | Bannerman (guess) | chorus | Gilded Troupe |
+| Buff fade, one line per stat | ending song or god buff (guess) | Bard (guess) | chorus | Gilded Troupe |
+| Warlock flies up on his broom; dodges; blocks; parries | monster evasion | Monster | warlock broom; monster dodge and block | Monster |
+| Warlock wand sends a blast; broom sends a wave | monster wand or broom attack | Monster | warlock wand blast | Monster |
+| Medusa scream freezes; stun resistance | monster freeze | Monster | warlock freezing shriek | Monster |
+| Warlock weaves a nightmare and sends Lucifer | nightmare of lucifer (guess) | Monster | nightmare of lucifer | Inquisitor of Dusk |
+| Monster trips, slips, fumbles, becomes confused or fails to make contact | monster miss | Monster | monster miss lines | Monster |
+| Skeleton Overseer stuns through dodge and hits a helpless target | monster elite attack | Monster | elite piercing stun | Monster |
+| Apprentice feels no pain | monster pain resistance | Monster | apprentice pain resistance | Monster |
+| Drinks a potion; brain pulses after mana potion | potion use | General | drink potion | General |
+| Gnoll eats a corpse after a kill | gnoll racial trait | Race | race traits | Race |
+| Low population experience bonus | server bonus | System | quiet realm bonus | System |
+| Breaks his skill use or concentration | stun interruption | Monster and general | bell palm | Ashen Fist |

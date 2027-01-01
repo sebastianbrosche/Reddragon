@@ -94,6 +94,8 @@ RACIAL_TRAINING_CAPS = {
                     "Tiny winged caster, frail in body and gifted in spellcraft.", "caster"),
     "gargoyle": _caps("Gargoyle", 90, 95, -2, 4,
                       "Living stone guardian, slow to mend but quick to refill its spells.", "caster"),
+    "ettin": _caps("Ettin", 90, 30, 1, -3,
+                   "Two-headed Frostmere giant, strong and clumsy.", "tank"),
     "giant": _caps("Giant", 95, 20, 2, -4,
                    "Mountain of muscle that soaks up blows and barely understands a spell.", "tank"),
     "gnome": _caps("Gnome", 85, 95, 0, 3,

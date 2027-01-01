@@ -71,6 +71,7 @@ RACE_SIZE = {
     "troll": "Large",
     "xorn": "Large",
     "giant": "Huge",
+    "ettin": "Huge",
 }
 
 SIZE_ORDER = ("Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan")
@@ -107,6 +108,7 @@ RACE_BODY = {
     "troll": (255, 240.0),
     "xorn": (220, 260.0),
     "giant": (360, 650.0),
+    "ettin": (330, 540.0),
 }
 
 FULL_GROWTH_DAYS = 30.0

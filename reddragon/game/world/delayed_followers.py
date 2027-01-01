@@ -14,6 +14,9 @@ def _valid(follower, leader, kind):
         return False
     if follower.location is None or leader.location is None:
         return False
+    if kind == "lava":
+        return (follower.db.following_char_id == leader.id and int(follower.db.hp or 0) > 0
+                and float(follower.db.lava_golem_expires or 0) > time.time())
     if kind == "dog":
         return follower.db.following_char_id == leader.id and int(follower.db.hp or 0) > 0
     if kind == "necro":

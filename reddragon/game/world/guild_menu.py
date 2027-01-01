@@ -293,6 +293,29 @@ def guild_abilities(guild, kind=None):
     return _openings.with_openings(name, out, kind)
 
 
+# Pinned additions: existing abilities keep their unlock levels.
+_guild_abilities_before_pinned = guild_abilities
+
+
+def guild_abilities(guild, kind=None):
+    out = _guild_abilities_before_pinned(guild, kind)
+    name = _G().guild_display_name(guild)
+    if name in ("Stormbinder", "Elemental") and kind in (None, "spell"):
+        if not any(ab == "lava golem" for ab, _ in out):
+            out = list(out) + [("lava golem", 10)]
+            out.sort(key=lambda item: item[1])
+    from world import caster_focus as _focus
+    if name in _focus.GUILDS and kind in (None, "skill"):
+        if not any(ab == _focus.INSIGHT for ab, _ in out):
+            out = list(out) + [(_focus.INSIGHT, _focus.INSIGHT_LEVEL)]
+            out.sort(key=lambda item: item[1])
+    if name == "Wayfarer" and kind in (None, "skill"):
+        if not any(ab == "chorus" for ab, _ in out):
+            out = list(out) + [("chorus", 5)]
+            out.sort(key=lambda item: item[1])
+    return out
+
+
 # Islands of Myth listed order for the Mage base guilds (skill_order.md).
 MAGE_IOM_SEQUENCE = {
     "Arcane Evoker": ["arcane light", "darkness", "magic dart", "ceremony", "mind sponge",

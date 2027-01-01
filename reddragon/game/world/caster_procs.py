@@ -19,7 +19,9 @@ PROCS = {
     "charge": ("m", "Your %s sips your focus."),
     "release": ("m", "Your %s flashes VIOLET SPARKS!"),
     "whisper": ("r", "Your %s mumbles bad advice."),
-    "frost": ("c", "Your %s breathes BLUE FROST!"),
+    "frost": ("Y", "Your %s breathes BLUE FROST!"),
+    "crystal": ("Y", "Your %s focuses a blinding LENS!"),
+    "staff": ("Y", "Your %s flashes and SURGES!"),
 }
 _usage = {}
 _adaptive = {"value": 1.0}
@@ -46,9 +48,13 @@ def _word(item):
 
 def kind_of(item):
     custom = str(item.db.caster_proc or "").lower()
-    if custom in ("flame", "charge", "whisper", "frost"):
+    if custom in ("flame", "charge", "whisper", "frost", "crystal", "staff"):
         return custom
     word = _word(item)
+    if word == "crystal":
+        return "crystal"
+    if word == "staff":
+        return "staff" 
     if word in ("greaves", "boots", "slippers", "sandals", "shoes"):
         return "flame"
     if word == "ring":
@@ -84,14 +90,19 @@ def is_caster_gear(item):
 def line(kind, item):
     colour, template = PROCS[kind]
     word = _word(item)
-    if kind == "flame" and word not in ("greaves", "boots", "slippers", "sandals", "shoes", "gloves"):
-        template = "Your %s belches GOLDEN FLAMES!"
-    return "|%s%s|n" % (colour, template % word)
+    if kind == "flame":
+        template = "Your %s ignite: GOLDEN FLAMES!"
+        if word not in ("greaves", "boots", "slippers", "sandals", "shoes", "gloves"):
+            template = "Your %s ignites: GOLDEN FLAMES!"
+    if kind == "charge":
+        template = "Your %s charges from your spell."
+    text = template % word
+    return re.sub(r"\b[A-Z]{3,}(?: [A-Z]{3,})*\b", lambda m: "|Y" + m.group(0) + "|n", text)
 
 
 def on_spell(char, target, amount, spell=None, rng=None):
-    """Maybe trigger one equipped caster item. Returns True if the target died."""
-    from world import combat
+    """Roll each equipped caster item separately so procs can stack."""
+    from world import combat, combat_output as O
     rng = rng or random
     if target is None or getattr(target, "pk", None) is None or int(target.db.hp or 0) <= 0:
         return False
@@ -104,52 +115,76 @@ def on_spell(char, target, amount, spell=None, rng=None):
     gear = [o for o in char.contents if is_caster_gear(o)]
     if not gear:
         return False
-    # Charged rings build on every cast, but release only when the shared cooldown allows.
-    charged = [o for o in gear if kind_of(o) == "charge"]
-    item = None
-    kind = None
-    for ring in charged:
-        sp = int(char.db.sp or 0)
-        charge = int(ring.db.caster_charge or 0)
-        if charge >= 2:
-            item, kind = ring, "release"
-            ring.db.caster_charge = 0
+    triggered = False
+    for item in gear:
+        if target.pk is None or int(target.db.hp or 0) <= 0:
             break
-        if rng.random() < PROC_CHANCE and sp >= 1:
-            char.db.sp = sp - 1
-            ring.db.caster_charge = charge + 1
-            item, kind = ring, "charge"
-            break
-    if item is None:
-        if rng.random() >= PROC_CHANCE:
-            return False
-        others = [o for o in gear if kind_of(o) != "charge"]
-        if not others:
-            return False
-        item = others[rng.randrange(len(others))]
         kind = kind_of(item)
-    char.ndb.caster_proc_at = now
-    _usage[kind] = _usage.get(kind, 0) + 1
-    custom = item.db.caster_proc_text
-    char.msg(str(custom) if isinstance(custom, str) and custom.strip() else line(kind, item))
-    if kind == "charge":
-        char.msg("Charge: %d of 2." % int(item.db.caster_charge or 0))
-        return False
-    if kind == "whisper":
-        mx = int(char.db.max_sp or 0)
-        before = int(char.db.sp or 0)
-        gain = max(1, int(round(mx * 0.03)))
-        after = min(mx, before + gain) if mx else before
-        char.db.sp = max(before, after)
-        char.msg("You recover %d SP." % (max(before, after) - before))
-    share = {"flame": 0.30, "release": 0.50, "frost": 0.20, "whisper": 0.10}[kind]
-    dmg = max(1, int(round(float(amount) * share * float(_adaptive["value"]))))
-    target.db.hp = max(0, int(target.db.hp or 0) - dmg)
-    char.msg("Your %s deals %d damage." % (_word(item), dmg))
-    if int(target.db.hp or 0) <= 0:
-        combat.monster_died(char, target, via_spell=True)
-        return True
+        charge = int(item.db.caster_charge or 0)
+        if kind == "charge":
+            if charge >= 2:
+                kind = "release"
+                item.db.caster_charge = 0
+            elif rng.random() < PROC_CHANCE and int(char.db.sp or 0) >= 1:
+                char.db.sp = int(char.db.sp or 0) - 1
+                # A strong focused cast can add two charges at once.
+                state = char.ndb.holm_focus_cast or {}
+                adds = 2 if float(state.get("mult") or 1.0) > 1.0 else 1
+                adds = min(adds, 2 - charge)
+                item.db.caster_charge = charge + adds
+                O.emit(char, "ring charge:%s" % _word(item), "%s charge" % _word(item), line("charge", item))
+                for _ in range(adds - 1):
+                    O.emit(char, "ring charge:%s" % _word(item), "%s charge" % _word(item), line("charge", item))
+                _usage[kind] = _usage.get(kind, 0) + adds
+                triggered = True
+                continue
+            else:
+                continue
+        elif rng.random() >= PROC_CHANCE:
+            continue
+
+        triggered = True
+        _usage[kind] = _usage.get(kind, 0) + 1
+        custom = item.db.caster_proc_text
+        text = str(custom) if isinstance(custom, str) and custom.strip() else line(kind, item)
+        word = _word(item)
+        short = {
+            "flame": "golden flames",
+            "release": "%s release" % word,
+            "whisper": "%s whisper" % word,
+            "frost": "blue frost",
+            "crystal": "focus crystal",
+            "staff": "%s boost" % word,
+        }[kind]
+        O.emit(char, "caster:%s:%s" % (kind, word), short, text)
+        if kind == "whisper":
+            mx = int(char.db.max_sp or 0)
+            before = int(char.db.sp or 0)
+            gain = max(1, int(round(mx * 0.03)))
+            after = min(mx, before + gain) if mx else before
+            char.db.sp = max(before, after)
+            char.msg("You recover %d SP." % (max(before, after) - before))
+        share = {
+            "flame": 0.30, "release": 0.50, "frost": 0.20, "whisper": 0.10,
+            "crystal": 0.40, "staff": 0.45,
+        }[kind]
+        dmg = max(1, int(round(float(amount) * share * float(_adaptive["value"]))))
+        target.db.hp = max(0, int(target.db.hp or 0) - dmg)
+        record_bonus(char, target, dmg)
+        char.msg("Your %s deals %d damage." % (word, dmg))
+        if int(target.db.hp or 0) <= 0:
+            char.ndb.caster_proc_at = now
+            combat.monster_died(char, target, via_spell=True)
+            return True
+    if triggered:
+        char.ndb.caster_proc_at = now
     return False
+
+
+def record_bonus(char, target, dmg):
+    ctx = char.ndb.holm_spell_proc_context
+    if ctx is not None and ctx.get("target") == getattr(target, "pk", None):
+        ctx["bonus"] = int(ctx.get("bonus", 0)) + int(dmg)
 
 
 def staff(char):

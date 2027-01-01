@@ -64,6 +64,7 @@ _RACE_META: Dict[str, Tuple[str, str, str]] = {
     "vampire": ("Night-blooded aristocrat of shadow and intellect.", "Evoker / Rogue", "caster"),
     "vinnipier": ("Silver-tongued duelist with razor-fast hands.", "Rogue / Martial", "nimble"),
     "xorn": ("Earth-born juggernaut with stone-dense muscle.", "Fighter / Knight", "bruiser"),
+    "ettin": ("Two-headed giant that wears two helmets.", "Fighter / Knight", "bruiser"),
 }
 
 _FALLBACK_STATS: Dict[str, Dict[str, int]] = {

@@ -214,6 +214,7 @@ RACE_BASE_BARS = {
     "Troll": {"Mage"},
     "Cromagnon": {"Mage"},
     "Giant": {"Ashen Fist"},
+    "Ettin": {"Ashen Fist", "Mage"},
 }
 
 RACE_BRANCH_BARS = {

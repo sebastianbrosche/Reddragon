@@ -829,6 +829,43 @@ HOLY_UNDEAD_BONUS_SPELLS = (
 HOLY_UNDEAD_BONUS_MULT = 1.50
 
 
+def _flush_effectiveness(char):
+    ctx = char.ndb.holm_spell_proc_context if char is not None and hasattr(char, "ndb") else None
+    if not ctx or not ctx.get("pending"):
+        return
+    pending = ctx["pending"]
+    ctx["pending"] = None
+    from world import caster_focus
+    try:
+        if caster_focus.show_effectiveness(char):
+            total = float(pending["shown"]) + float(ctx["bonus"]) * float(pending["calibration"])
+            char.msg("Spell effectiveness: %.2f%%." % (100.0 * total / float(pending["base"])))
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    if not char.ndb.holm_focus_cast:
+        caster_focus.practice_insight(char)
+
+
+def _report_spell_hit(fn):
+    import functools
+
+    @functools.wraps(fn)
+    def wrapped(char, target, amount, spell):
+        previous = char.ndb.holm_spell_proc_context
+        ctx = {"target": getattr(target, "pk", None), "pending": None, "bonus": 0}
+        char.ndb.holm_spell_proc_context = ctx
+        try:
+            return fn(char, target, amount, spell)
+        finally:
+            try:
+                _flush_effectiveness(char)
+            finally:
+                char.ndb.holm_spell_proc_context = previous
+    return wrapped
+
+
+@_report_spell_hit
 def _hit(char, target, amount, spell):
     """Apply spell damage. Returns True if the monster died."""
     from world import combat
@@ -949,9 +986,18 @@ def _hit(char, target, amount, spell):
                 _base = float(_rec["base"])
                 # High level calibration scales both spells and monsters; leave it out.
                 _shown = _shown / max(1.0, float(_rec.get("calibration", 1.0)))
-            from world import caster_focus
-            if _base > 0 and caster_focus.show_effectiveness(char):
-                char.msg("Spell effectiveness: %d%%." % int(round(100.0 * _shown / _base)))
+            ctx = char.ndb.holm_spell_proc_context
+            if _base > 0 and ctx is not None:
+                ctx["pending"] = {
+                    "base": _base,
+                    "shown": _shown,
+                    "calibration": (_shown / float(amount)) if amount else 1.0,
+                }
+                state = char.ndb.holm_focus_cast
+                if state:
+                    state = dict(state)
+                    state["insight_pending"] = True
+                    char.ndb.holm_focus_cast = state
     _opening_note = getattr(char.ndb, "openings_spell_note", None)
     if _opening_note:
         if int(target.db.hp) <= 0:
@@ -960,6 +1006,7 @@ def _hit(char, target, amount, spell):
         else:
             _openings.after_spell(char, target)
     if int(target.db.hp) <= 0:
+        _flush_effectiveness(char)
         combat.monster_died(char, target, via_spell=True)
         return True
     try:
@@ -1099,6 +1146,13 @@ def cast(char, args):
 
     target_text = parsed_target
 
+    if key == "lava golem":
+        from world import lava_golem
+        err = lava_golem.problem(char)
+        if err:
+            char.msg(err)
+            return
+
     if spec.get("outdoors_only") and not _is_outdoors(char.location):
         char.msg("You need open sky overhead to cast %s. There is a roof in the way." % spec["name"])
         return
@@ -1179,6 +1233,11 @@ def cast(char, args):
 
 
 def _dispatch(char, key, spec, target_text):
+    if key == "lava golem":
+        from world import lava_golem
+        if lava_golem.summon(char) is not None:
+            _practise(char, key)
+        return
     try:
         from world import underwater_magic
 

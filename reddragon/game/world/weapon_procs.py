@@ -410,7 +410,13 @@ def proc_combat_hit(char: Any, target: Any = None, rng: Optional[random.Random] 
 
     apply_weapon_proc_effects(char, foe, res)
     try:
-        char.msg(res["message"])
+        from world import combat_output
+        ptype = str(res.get("proc_type") or "weapon")
+        combat_output.emit(char, "weapon:" + ptype, "weapon " + ptype.replace("_", " "), res["message"])
+        if int(res.get("damage_dealt") or 0) > 0:
+            char.msg("Weapon damage: %d." % int(res["damage_dealt"]))
+        if int(res.get("healed") or 0) > 0:
+            char.msg("You recover %d HP." % int(res["healed"]))
     except Exception:
         pass
     try:

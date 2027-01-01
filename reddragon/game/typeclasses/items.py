@@ -14,7 +14,7 @@ STARTER_TAG_CATEGORY = "starter_eq"
 
 # Order used by the equipment box.
 SLOT_ORDER = [
-    "head", "eyes", "neck", "cloak", "torso", "amulet",
+    "head", "second head", "eyes", "neck", "cloak", "torso", "amulet",
     "arms", "left arm", "right arm", "hands", "left hand", "right hand",
     "left finger", "right finger", "belt", "legs", "left leg", "right leg",
     "feet", "left foot", "right foot", "held", "weapon",

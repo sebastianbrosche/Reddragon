@@ -295,10 +295,21 @@ for _r in [
 ]:
     RACES[_r["name"].lower()] = _r
 
+# Ettin (Sebastian, 1 Jan 2027): two-headed giant of Frostmere.
+RACES["ettin"] = _race(
+    "Ettin", {"exp": 88, "dark": False, "corpses": False},
+    {"STR": 3, "WIS": -2, "INT": -2, "DEX": -4, "CON": 3, "CHA": -2},
+    [4, 1, 3, 1, 2, 2, 1, 1, 1, 1, 1, 1, 3, 1],
+    "Two-headed giants from the Twin Cairns of Frostmere. Strong and hardy, but clumsy, and their two heads are a bigger target.",
+    "Wears two helmets, one on each head, and gains the bonuses of both.",
+)
+RACIAL_LEARNING_COSTS["ettin"] = (100, 150)
 STARTER_RACES = [r for r in RACES.values() if not r["quest_only"]]
 QUEST_RACES = [r for r in RACES.values() if r["quest_only"]]
 
 ALIASES = {
+    "ettins": "ettin",
+    "two-headed giant": "ettin",
     "leprecaun": "leprechaun",
     "half-elf": "halfelf",
     "half elf": "halfelf",
@@ -825,6 +836,8 @@ def apply_pools(char):
 def reset_to_ghost(char, reason="reincarnation"):
     """Return the character to Ghost form so it can pick a new race and roll again."""
     ensure_race(char)
+    from world import ettin
+    ettin.release_second_head(char)
     char.db.race = GHOST
     char.db.stats = ghost_stats()
     char.db.pending_race = None

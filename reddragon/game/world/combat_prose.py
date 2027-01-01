@@ -152,6 +152,10 @@ TIMING_MISSES = [
 
 # Deadpan snarky player misses (all single-row, zero internal newlines).
 QUIRKY_MISSES = [
+    ("You almost fumble your blow.", "{A} almost fumbles at {D}."),
+    ("You swing, confused, at thin air.", "{A} swings confused at {D}."),
+    ("You miss like a fresh recruit.", "{A} misses like a fresh recruit."),
+    ("You slip and fail to make contact.", "{A} slips and misses {D}."),
     ("You hit where {D} was, but isn't.", "{A} hits where {D} used to be."),
     ("You caress {D}. Why?", "{A} caresses {D}. Awkward."),
     ("You pat {D}. Explain yourself.", "{A} gently pats {D}."),
@@ -222,6 +226,12 @@ NO_GUILD_MISSES = [
 ]
 
 MONSTER_MISSES = [
+    ("{A} trips and misses you.", "{A} trips and misses {D}."),
+    ("{A} slips on loose grit.", "{A} slips and misses {D}."),
+    ("{A} almost fumbles the blow.", "{A} almost fumbles at {D}."),
+    ("{A} gets confused and misses.", "{A} is confused and misses {D}."),
+    ("{A} fails to make contact.", "{A} fails to touch {D}."),
+    ("{A} flails like a new recruit.", "{A} flails and misses {D}."),
     ("{A} stumbles and misses you.", "{A} stumbles and misses {D}."),
     ("{A} lunges past you.", "{A} lunges past {D}."),
     ("{A} slips and whiffs.", "{A} slips and whiffs at {D}."),

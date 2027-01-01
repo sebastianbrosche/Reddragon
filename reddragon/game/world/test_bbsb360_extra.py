@@ -103,7 +103,7 @@ class TestExtra360(TestCombat360):
         self.assertEqual(ring.db.caster_charge, 0)
         plain = spells._scaled(self.p, 100, key)
         self.assertGreater(released, plain)
-        self.assertIn("|mYour ring pours into your spell.|n", self.msgs)
+        self.assertIn("Your ring pours into your spell.", self.msgs)
 
     def test_cloak_spiders_scholar_size_and_apprentice(self):
         from world.test_bbsb360_combat import Fixed
@@ -115,7 +115,7 @@ class TestExtra360(TestCombat360):
         G.trigger(self.p, self.mob, 100, spell=True, rng=Zero())
         self.p.ndb.holm_blessing_at = None
         G.trigger(self.p, self.mob, 100, spell=True, rng=Zero())
-        self.assertIn("|mYour cloak bursts into spiders!|n", self.msgs)
+        self.assertIn("Your cloak bursts into |YSPIDERS|n!", self.msgs)
 
         from world import stat_engine
         before = stat_engine.stat(self.p, "INT")
@@ -148,8 +148,9 @@ class TestExtra360(TestCombat360):
         w = self.monster("a warlock", 50)
         w.db.fixed_custom_stats = False
         w.db.surge_tier = "standard"
-        MG.grade_monster(w)
-        self.assertEqual(w.db.max_hp, round(480 * x ** 1.10))
+        with patch.object(H, "roll_variance", return_value=0.0):
+            MG.grade_monster(w)
+        self.assertEqual(w.db.max_hp, round(480 * x ** H.TOUGHNESS_EXPONENT * (1.0 - H.monster_avoidance(w))))
         base = MG.monster_xp_for_level(50)
         self.assertEqual(w.db.xp_reward, round(base * x))
         self.p.db.level = 50
@@ -161,7 +162,8 @@ class TestExtra360(TestCombat360):
         old.db.max_hp = MG.legacy_monster_hp(50)
         old.db.hp = old.db.max_hp // 2
         old.db.xp_reward = base
-        MG.ensure_transition_grade(old)
+        with patch.object(H, "roll_variance", return_value=0.0):
+            MG.ensure_transition_grade(old)
         self.assertEqual(old.db.max_hp, w.db.max_hp)
         self.assertEqual(old.db.xp_reward, w.db.xp_reward)
         self.assertLess(old.db.hp, old.db.max_hp)

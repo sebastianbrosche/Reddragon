@@ -481,6 +481,17 @@ def available(char):
     if "quick chant" in out and "quick chant" not in legacies(char):
         if int(getattr(char.db, "level", 1) or 1) < G.QUICK_CHANT_LEVEL:
             out.remove("quick chant")
+    from world import lava_golem
+    if lava_golem.SPELL in out or char.db.char_class in ("Stormbinder", "Elemental") or \
+            (char.db.sub_guild_levels and "lava_mage" in char.db.sub_guild_levels):
+        if lava_golem.eligible(char):
+            if lava_golem.SPELL not in out:
+                out = list(out) + [lava_golem.SPELL]
+        elif lava_golem.SPELL in out:
+            out = [k for k in out if k != lava_golem.SPELL]
+    elif char.db.main_guilds and ("Stormbinder" in char.db.main_guilds or "Elemental" in char.db.main_guilds):
+        if lava_golem.eligible(char) and lava_golem.SPELL not in out:
+            out = list(out) + [lava_golem.SPELL]
     return out
 
 
@@ -933,6 +944,9 @@ def offensive_cost_mult(key, char=None):
 
 def spell_cost(char, key, base):
     """Spell point cost after spellcraft efficiency (up to 30% cheaper), minimum 1."""
+    if key == "lava golem":
+        from world import lava_golem
+        return lava_golem.cost(char)
     discount = 0.30 * _m(char, "spellcraft") / 100.0
     cost = max(1, int(round(int(base) * offensive_cost_mult(key, char) * (1.0 - discount))))
     try:

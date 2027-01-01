@@ -925,6 +925,27 @@ RACES_ENRICHED = {
 }
 
 
+RACES_ENRICHED["ettin"] = {
+    "name": "Ettin",
+    "quest_only": False,
+    "height_cm": 330,
+    "weight_kg": 540,
+    "description": (
+        "Ettins are two-headed giants from the Twin Cairns of Frostmere. They are strong and hardy, but heavy "
+        "and clumsy on their feet. Their two broad heads give enemies an easier target."
+    ),
+    "perk": {
+        "name": "Two Heads",
+        "summary": "An Ettin can wear a helmet on each head and receives the bonuses of both.",
+        "tags": ["helmets", "two heads"],
+        "strengths": ["Wears two helmets", "Strong and hardy"],
+        "weaknesses": ["Clumsy", "Larger target for head criticals", "Cannot join Ashen Fist or Mage"],
+    },
+    "homeland": "The Twin Cairns, west of the Frostbitten Pine Edge on Frostmere.",
+    "reincarnation": "Two voices wake at once, and neither agrees on who woke first.",
+}
+
+
 def get_enriched(key):
     """Return the enriched entry for a race key (lowercase), or None."""
     return RACES_ENRICHED.get((key or "").strip().lower())

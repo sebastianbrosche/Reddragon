@@ -319,7 +319,12 @@ class TestCombat360(EvenniaTest):
         key = next(k for k, v in spells.SPELLS.items() if v.get("kind") == "attack")
         dmg = spells._scaled(self.p, 20, key)
         spells._hit(self.p, self.mob, dmg, spells.SPELLS[key]["name"])
-        self.assertIn("Spell effectiveness:", self.text())
+        self.assertNotIn("Spell effectiveness:", self.text())
+        self.guild(self.p, "Arcane Evoker", 20)
+        self.p.db.mastery = {"rune sight": 100}
+        with patch("world.caster_focus.random.random", return_value=0.0):
+            spells._hit(self.p, self.mob, dmg, spells.SPELLS[key]["name"])
+        self.assertRegex(self.text(), r"Spell effectiveness: \d+\.\d{2}%\.")
 
     def test_high_level_balance_and_early_rules(self):
         for lvl in range(1, 41):
@@ -329,7 +334,8 @@ class TestCombat360(EvenniaTest):
         m.db.fixed_custom_stats = False
         m.db.surge_tier = "standard"
         m.db.hp = m.db.max_hp = MG.legacy_monster_hp(50)
-        MG.ensure_transition_grade(m)
+        with patch.object(H, "roll_variance", return_value=0.0):
+            MG.ensure_transition_grade(m)
         self.assertEqual(m.db.max_hp, 480)
         MG.ensure_transition_grade(m)
         self.assertEqual(m.db.max_hp, 480)
@@ -425,5 +431,5 @@ class TestCombat360(EvenniaTest):
         self.p.db.mastery = {F.SKILL: 100}
         with patch.object(spells, "_spend"), patch.object(F.random, "random", return_value=0.0):
             spells._cast_single_target(self.p, key, spec, "goblin")
-        self.assertTrue(any(m in F.LINES for m in self.msgs), self.msgs)
+        self.assertTrue(any(m in F.LINES for m in self.text().splitlines()), self.msgs)
         self.assertIn("Spell effectiveness:", self.text())

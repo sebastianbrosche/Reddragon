@@ -9,11 +9,15 @@ GUILDS = ("Stormbinder", "Grovekeeper", "Arcane Evoker", "Cosmologist", "Aegiswe
           "Dawnweaver", "Ossuary", "Inquisitor of Dusk", "Coven of Mind", "Heathen", "Wayfarer")
 LEVEL = 5
 LINES = (
-    "|CYour magic cracks like winter ice.|n",
-    "|YA bright note rings through the air.|n",
-    "|mYour spell lands with a deep hum.|n",
-    "|CThe air shivers around your spell.|n",
+    "You make the air |YSNAP|n with embers.",
+    "You make the air |YTHUNDER|n with magic.",
+    "You make the air |YSHAKE|n with magic.",
+    "You make the air |YCLAP|n with magic.",
+    "You make the air |YCRACKLE|n loudly.",
+    "You make the air |YHUM|n with magic.",
 )
+INSIGHT = "rune sight"
+INSIGHT_LEVEL = 2
 _usage = {"rolls": 0, "triggered": 0}
 _adaptive = {"value": 1.0}
 
@@ -60,8 +64,10 @@ def charge_gear(char):
             if charge < 2:
                 item.db.caster_charge = min(2, charge + 1)
                 word = C._word(item)
+                from world import combat_output
                 text = "Your %s stores your focus." % word
-                char.msg("|m%s|n" % (text if len(text) <= 36 else "Your gear stores your focus."))
+                combat_output.emit(char, "ring charge:%s" % word, "%s charge" % word,
+                                   text if len(text) <= 38 else "Your gear stores your focus.")
             return
 
 
@@ -82,26 +88,67 @@ def discharge(char):
             state["discharge"] = 1.25
             char.ndb.holm_focus_cast = state
             word = C._word(item)
+            from world import combat_output
             text = "Your %s pours into your spell." % word
-            char.msg("|m%s|n" % (text if len(text) <= 36 else "Stored power joins your spell."))
+            combat_output.emit(char, "caster:release:%s" % word, "%s release" % word,
+                               text if len(text) <= 38 else "Stored power joins your spell.")
             break
     return float(state["discharge"])
 
 
+def insight_skill(char):
+    """Return the learned insight skill with the highest mastery."""
+    from world import prestige
+    best, value = None, 0
+    try:
+        known = prestige.available(char)
+        for key in (INSIGHT, "determine effectiveness"):
+            if key in known:
+                pct = max(0, int(prestige.mastery(char, key) or 0))
+                if best is None or pct > value:
+                    best, value = key, pct
+    except Exception:
+        pass
+    return best, value
+
+
+def insight_chance(pct):
+    pct = max(0.0, min(100.0, float(pct or 0)))
+    return 0.02 + 0.93 * (pct / 100.0) ** 1.25
+
+
 def show_effectiveness(char):
     state = char.ndb.holm_focus_cast
+    if state and state.get("reported"):
+        return False
+    key, pct = insight_skill(char)
     if state:
-        if state.get("reported"):
-            return False
         state = dict(state)
         state["reported"] = True
         char.ndb.holm_focus_cast = state
-    return True
+    if key is None:
+        return False
+    return random.random() < insight_chance(pct)
+
+
+def practice_insight(char):
+    from world import prestige
+    try:
+        if prestige.knows(char, INSIGHT):
+            prestige.practice(char, INSIGHT)
+    except Exception:
+        pass
 
 
 def per_cast(fn):
     @functools.wraps(fn)
     def wrapped(char, key, spec, *args, **kwargs):
+        from world import combat_output
+        if combat_output._capture is None and isinstance(spec, dict) and spec.get("kind") in ("attack", "drain", "aoe"):
+            return combat_output.round_output(cast)(char, key, spec, *args, **kwargs)
+        return cast(char, key, spec, *args, **kwargs)
+
+    def cast(char, key, spec, *args, **kwargs):
         previous = char.ndb.holm_focus_cast
         char.ndb.holm_focus_cast = {"key": key, "mult": None, "reported": False}
         try:
@@ -109,6 +156,8 @@ def per_cast(fn):
         finally:
             state = char.ndb.holm_focus_cast
             char.ndb.holm_focus_cast = previous
+            if state and state.get("insight_pending"):
+                practice_insight(char)
             if state and state.get("mult") is not None:
                 try:
                     from world import prestige

@@ -334,7 +334,7 @@ def monster_hp_for_level(level: int, surge: str = "standard") -> int:
     tier = SURGE_TIERS.get(surge, SURGE_TIERS["standard"])
     mult = float(tier["hp_mult"])
     if surge in ("elite", "dragon"):
-        fitted = high_combat.toughness_for_xp(float(tier["xp_mult"]))
+        fitted = high_combat.tier_hp_ratio(lvl, surge, float(tier["xp_mult"]))
         mult = max(mult, mult + (fitted - mult) * high_combat.blend(lvl))
     return max(old, int(round(base * mult)))
 
@@ -703,9 +703,13 @@ def grade_monster(mob, area_id: Optional[str] = None, preserve_newbie_l1_5: bool
     mob.db.holm_warlock_calibrated = False
     if lvl > 40 and not mob.db.city_guard:
         from world import high_combat
-        if high_combat.calibrated_warlock(mob):
-            hp, xp = high_combat.warlock_values(lvl, surge)
-            mob.db.holm_warlock_calibrated = True
+        special = high_combat.calibrated_values(mob, lvl, surge)
+        if special:
+            hp, xp = special
+            mob.db.holm_warlock_calibrated = high_combat.archetype(mob) == "warlock"
+        if mob.db.hp is not None and int(mob.db.hp) <= 0:
+            mob.db.holm_spawn_roll = None
+        hp, xp = high_combat.spawn_values(mob, lvl, hp, xp)
     old_max = int(mob.db.max_hp or 0)
     old_hp = mob.db.hp
     new_hp = hp

@@ -161,7 +161,7 @@ CONDITION_COLORS = {
     "in good shape": "|g",
     "suffering from minor cuts": "|b",
     "suffering from minor cuts and bruises": "|b",
-    "somewhat hurt": "|y",
+    "somewhat hurt": "|b",
     "not in good shape": "|y",
     "in bad shape": "|m",
     "in very bad shape": "|r",
@@ -788,6 +788,10 @@ def in_combat(char):
 
 
 def stop_combat(char, message=None, keep_queue=False):
+    if char.db.race and str(char.db.race).lower() == "ettin":
+        for _m in ([char.ndb.combat_target] + list(char.ndb.engaged_mobs or [])):
+            if _m is not None and getattr(_m, "pk", None):
+                _m.ndb.ettin_seen_target = None
     if getattr(char.ndb, "ashen_martial_active", False) or getattr(char.ndb, "ashen_windup", None):
         from world import ashen_martial
         ashen_martial.on_stop(char)
@@ -1479,9 +1483,17 @@ def _player_attacks(char, target, s, room_out=None):
         else:
             from world import gear_blessings
             if gear_blessings.broom(target):
-                from world import ashen_martial
+                from world import ashen_martial, high_combat
+                from world import combat_output
+                if high_combat.uses_defence(target):
+                    _avoid_text = str(target.ndb.holm_last_avoid)
+                    combat_output.note("avoid", _avoid_text)
+                    lines.append(_avoid_text)
+                    continue
                 _bl = "%s rises on a broom. You miss." % ashen_martial.name(target)
-                lines.append(_bl if len(_bl) <= 36 else "Your foe rises out of reach.")
+                _bl = _bl if len(_bl) <= 36 else "Your foe rises out of reach."
+                combat_output.note("avoid", _bl)
+                lines.append(_bl)
                 break
         try:
             from world import stat_engine
@@ -1495,6 +1507,8 @@ def _player_attacks(char, target, s, room_out=None):
             if pen > 0 and random.random() < pen:
                 if not combat_prose.is_stompable_roach(target):
                     p_miss = wound_miss_line(char)
+                    from world import combat_output
+                    combat_output.note("avoid", p_miss)
             lines.append(p_miss)
             if room_out is not None:
                 room_out.append(r_miss)
@@ -1509,6 +1523,8 @@ def _player_attacks(char, target, s, room_out=None):
             p_miss, r_miss = combat_prose.format_player_miss(target, attacker_name=char.key, char=char)
             if not combat_prose.is_stompable_roach(target):
                 p_miss = wound_miss_line(char)
+                from world import combat_output
+                combat_output.note("avoid", p_miss)
             lines.append(p_miss)
             if room_out is not None:
                 room_out.append(r_miss)
@@ -1788,6 +1804,14 @@ def _player_attacks(char, target, s, room_out=None):
 
 def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed=None):
     from world import monster_grading
+    _lava_bypass = bool(target.ndb.lava_bypass_once)
+    if _lava_bypass:
+        target.ndb.lava_bypass_once = None
+    elif char.db.lava_golem_id or char.db.holm_party_id is not None:
+        from world import lava_golem
+        _golem_lines = []
+        if lava_golem.intercept(char, target, lines=_golem_lines, room_out=room_out):
+            return _golem_lines, 0
 
     monster_grading.ensure_transition_grade(target)
     lines = []
@@ -1858,6 +1882,12 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
         if round_cap is not None and round_damage >= round_cap:
             break
         roll = random.random()
+        _pierce = False
+        if int(getattr(target.db, "level", 1) or 1) > 40 and int(getattr(char.db, "level", 1) or 1) > 40:
+            from world import high_combat as _elite
+            _pierce = _elite.elite_pierces(char, target)
+            if _pierce:
+                roll = 1.0
         try:
             from world import stat_engine
 
@@ -1893,6 +1923,8 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             p_miss, r_miss = combat_prose.format_monster_miss(target, defender_name=char.key)
             if wound_penalty(target) > 0 and random.random() < 0.35:
                 p_miss = wound_monster_line(target)
+                from world import combat_output
+                combat_output.note("avoid", p_miss)
             lines.append(p_miss)
             if room_out is not None:
                 room_out.append(r_miss)
@@ -1911,6 +1943,8 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             p_dodge, r_dodge = combat_prose.format_player_dodge(target, defender_name=char.key, defender=char)
             if _gear.martial_defender(char) and random.random() < 0.5:
                 p_dodge = _gear.defence_line(char, target)
+                from world import combat_output
+                combat_output.note("avoid", p_dodge)
             lines.append(p_dodge)
             if room_out is not None:
                 room_out.append(r_dodge)
@@ -1926,7 +1960,7 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
         if not has_trained_parry and int(getattr(char.db, "level", 1) or 1) > 40:
             from world import gear_blessings as _parry_gear
             has_trained_parry = _parry_gear.martial_defender(char) and _swing_parry > 0
-        if has_trained_parry and _swing_parry and random.random() < _swing_parry:
+        if not _pierce and has_trained_parry and _swing_parry and random.random() < _swing_parry:
             p_parry, r_parry = combat_prose.format_player_parry(target, defender_name=char.key)
             lines.append(p_parry)
             if room_out is not None:
@@ -1942,10 +1976,12 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             except Exception:
                 pass
             continue
-        if wound_miss(target):
+        if not _pierce and wound_miss(target):
             m_miss, r_miss = combat_prose.format_monster_miss(target, defender_name=char.key)
             if random.random() < 0.5:
                 m_miss = wound_monster_line(target)
+                from world import combat_output
+                combat_output.note("avoid", m_miss)
             lines.append(m_miss)
             if room_out is not None and r_miss:
                 room_out.append(r_miss)
@@ -1999,6 +2035,10 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
         except Exception:
             pass
         crit = random.random() < 0.06
+        _ettin_head = False
+        if char.db.race and str(char.db.race).lower() == "ettin" and not is_gentle_starter(target):
+            from world import ettin
+            crit, _ettin_head = ettin.monster_crit(char, target, crit)
         if crit and is_gentle_starter(target):
             crit = False
         if crit:
@@ -2018,6 +2058,8 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             verbs[1] = verb_pref
         verb = _verb_for(verbs, dmg, low, high * 2)
         part = random.choice(BODY_PARTS) if combat_prose.should_include_part(dmg, crit=crit) else ""
+        if _ettin_head:
+            part = "head"
         dmg = wound_damage(target, dmg)
         if target.ndb.ashen_heavy_now:
             target.ndb.ashen_heavy_now = None
@@ -2051,8 +2093,25 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
         from world import high_combat as _high
         dmg = _high.incoming(char, dmg)
         dmg = _martial.reduce_incoming(char, dmg, lines)
-        dmg = _gear.guarded(char, dmg)
+        _exposed = char.ndb.holm_elite_exposed
+        _punish = bool(_exposed and _exposed[0] == target.pk and float(_exposed[1]) > time.time()
+                       and _martial.helpless(char))
+        if _pierce or _punish:
+            dmg = max(int(dmg), max(1, int(round(int(char.db.max_hp or 1) * random.uniform(0.04, 0.05)))))
+            if hit_cap is not None:
+                dmg = min(dmg, max(0, hit_cap))
+        char.ndb.holm_last_immune = False
+        dmg = _gear.guarded(char, dmg, attacker=target)
+        if char.db.race and str(char.db.race).lower() == "ettin":
+            from world import ettin
+            dmg = ettin.synergy(char, dmg)
+        if char.ndb.holm_last_immune:
+            char.ndb.holm_last_immune = False
+            lines.append("You do not even feel the attack.")
+            continue
         char.db.hp = int(char.db.hp) - dmg
+        if _pierce and int(char.db.hp) > 0:
+            lines.append(_high.elite_stun(char, target))
         try:
             from world import druid_arts
             druid_arts.after_player_hurt(char)
@@ -2224,7 +2283,10 @@ def combat_report_line(char, foes):
         name = str(name).replace("|", "")
         name = name[:1].upper() + name[1:]
         phrase = CONDITION_REPORTS[condition]
-        lines.append("[%s]: %s%s.|n" % (name, color, phrase))
+        if condition in ("in excellent shape", "somewhat hurt"):
+            lines.append("[%s]: is %s%s.|n" % (name, color, phrase[3:]))
+        else:
+            lines.append("[%s]: %s%s.|n" % (name, color, phrase))
 
     add(char, char.key)
     seen = {getattr(char, "pk", None)}
@@ -2341,6 +2403,15 @@ def _combat_round(char):
             victim, skip_swing = _party.physical_aggro_decision(char, mob)
         except Exception:
             victim, skip_swing = char, False
+        if not skip_swing and (char.db.lava_golem_id or char.db.holm_party_id is not None
+                               or getattr(getattr(victim, "db", None), "lava_golem_id", None)):
+            from world import lava_golem
+            _golem_lines = []
+            if lava_golem.intercept(char, mob, lines=_golem_lines, room_out=room_lines, other=victim):
+                m_lines.extend(_golem_lines)
+                continue
+            if char.db.lava_golem_id or (victim is not None and victim.db.lava_golem_id):
+                mob.ndb.lava_bypass_once = True
         necro_absorbed = False
         if not skip_swing and victim is char:
             try:
@@ -2357,7 +2428,8 @@ def _combat_round(char):
                 victim, mob, settings(victim), room_out=room_lines, all_engaged=alive_engaged, ff_killed=ff_killed
             )
             if ml:
-                victim.msg("\n".join(ml))
+                from world import combat_output
+                victim.msg(combat_output.join(ml))
             if mh:
                 m_lines.append("%s turns on %s, the party tank." % (
                     foe_phrase(mob).capitalize(), victim.key))
@@ -2427,9 +2499,11 @@ def _combat_round(char):
     if 0 < _hp_pct(char) < 10 and int(char.db.hp or 0) > 0:
         out.append(random.choice(DYING_WARNINGS))
     if out:
-        char.msg("\n".join(out))
+        from world import combat_output
+        char.msg(combat_output.join(out))
     if room_lines and char.location:
-        char.location.msg_contents("\n".join(room_lines), exclude=[char])
+        from world import combat_output
+        char.location.msg_contents(combat_output.join(room_lines), exclude=[char])
 
     char.ndb.dog_round_completed = True
     for victim in ff_killed + extra_killed:
@@ -2533,6 +2607,11 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
         return
     if getattr(target.ndb, "_death_handled", False):
         return
+    if char is not None and hasattr(char, "ndb") and char.ndb.holm_spell_proc_context:
+        ctx = char.ndb.holm_spell_proc_context
+        if ctx.get("target") == target.pk:
+            from world import spells as _spells
+            _spells._flush_effectiveness(char)
     if spell_chant.ACTIVE and not getattr(target.db, "city_guard", False):
         spell_chant.on_monster_death(target)
     if getattr(target.db, "city_guard", False):
@@ -2784,6 +2863,13 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
         if corpse_roach_xp is not None:
             xp = corpse_roach_xp
             species_extra = 0
+        else:
+            try:
+                from world import quiet_realm
+                xp = quiet_realm.apply(char, target, xp)
+            except Exception:
+                from evennia.utils import logger
+                logger.log_trace()
         shared_xp_base = xp
         solo_kill = False
         try:
@@ -2974,6 +3060,9 @@ def player_died(char, target, cause=None):
     if save_from_death(char):
         return
     char.ndb._player_death_in_progress = True
+    if char.db.lava_golem_id:
+        from world import lava_golem
+        lava_golem.crumble(lava_golem.current(char))
     death_completed = False
     try:
         result = _player_died_impl(char, target, cause=cause)
@@ -3658,3 +3747,21 @@ def legacy_score_text(char):
         lines.append(row("Legacies       :  %s" % prestige.legacy_summary(char)))
     lines.append("'" + "-" * width + "'")
     return "\n".join(lines)
+
+
+from world import combat_output as _combat_output
+
+_untracked_hit_line = _hit_line
+
+
+def _hit_line(*args, **kwargs):
+    result = _untracked_hit_line(*args, **kwargs)
+    if _combat_output._capture is not None:
+        _combat_output.note("hit", result)
+    return result
+
+
+_player_attacks = _combat_output.attacks(True)(_player_attacks)
+_monster_attacks = _combat_output.attacks(False)(_monster_attacks)
+combat_round = _combat_output.round_output(combat_round)
+_combat_output.install()

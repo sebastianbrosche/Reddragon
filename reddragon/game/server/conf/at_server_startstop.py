@@ -79,6 +79,12 @@ def at_server_start():
     """
     from world import newbie_rotation
     newbie_rotation.startup_in_progress = True
+    try:
+        from world import lava_golem
+        lava_golem.restore()
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     # Dawnweaver paths: shields, reflections and vulnerability hooks.
     try:
         from world import dawnweaver
@@ -264,7 +270,7 @@ def at_server_start():
     try:
         from world import monster_grading
 
-        _once("monster_grading", ["world/monster_grading.py"], monster_grading.sync_all_monsters)
+        _once("monster_grading", ["world/monster_grading.py", "world/high_combat.py"], monster_grading.sync_all_monsters)
     except Exception:
         from evennia.utils import logger
 

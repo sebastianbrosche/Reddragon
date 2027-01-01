@@ -32,6 +32,9 @@ ABILITIES = {
     "kindled focus": (("Stormbinder", "Grovekeeper", "Arcane Evoker", "Cosmologist", "Aegisweaver",
                       "Dawnweaver", "Ossuary", "Inquisitor of Dusk", "Coven of Mind", "Heathen", "Wayfarer"),
                      5, "Trainable passive: some offensive casts deal more damage. Better training triggers it more often."),
+    "rune sight": (("Stormbinder", "Grovekeeper", "Arcane Evoker", "Cosmologist", "Aegisweaver",
+                   "Dawnweaver", "Ossuary", "Inquisitor of Dusk", "Coven of Mind", "Heathen", "Wayfarer"),
+                  2, "Trainable passive: sometimes reveals the exact effectiveness of a spell. Higher training reveals it more often."),
     "stillwater trance": (TRANCE_GUILDS, 8, "Settle for 2 rounds, then regenerate health, spell points and endurance out of combat."),
 }
 
@@ -643,7 +646,7 @@ def mana_potion(char, item):
 
 def register_into(guilds_mod):
     for key, (gs, need, desc) in ABILITIES.items():
-        spec = {"kind": "skill", "origin": "main", "style": "passive" if key == "kindled focus" else "buff", "desc": desc,
+        spec = {"kind": "skill", "origin": "main", "style": "passive" if key in ("kindled focus", "rune sight") else "buff", "desc": desc,
                 "aliases": [], "max_pct": 100, "cost": 0}
         guilds_mod.ABILITIES.setdefault(key, spec)
         guilds_mod.ALL_ABILITIES.setdefault(key, spec)
@@ -651,6 +654,8 @@ def register_into(guilds_mod):
             if key not in order:
                 order.append(key)
         for g in gs:
+            if key == "rune sight":
+                continue
             guild = guilds_mod.GUILDS.get(g)
             if guild is not None and key not in guild.setdefault("skills", []):
                 guild["skills"].append(key)

@@ -769,6 +769,7 @@ SPELL_CHANTS = {
     'wyvern rend': ('Shapeshifter', 'otsottak lehoittak'),
     'xeraq': ('Aegisweaver', 'thrimung hjalmgard'),
     'yellow mist': ('Stormbinder', 'temporum saxitas'),
+    'lava golem': ('Stormbinder', 'ignatum terrens'),
     'zenith flare': ('Cosmologist', 'fegahshan mahzar'),
 }
 

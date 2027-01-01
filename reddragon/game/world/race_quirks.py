@@ -39,6 +39,12 @@ SUBTLE_SYNERGIES = {
         "base_bonus": 0.06,
         "flavor": "Underdark muscle memory sharpens your Nightblade strikes.",
     },
+    ("ettin", "ironbound"): {
+        "key": "ettin_ironbound",
+        "stat": "con",
+        "base_bonus": 0.06,
+        "flavor": "Your heads guard each other's flank.",
+    },
     ("troll", "bloodmancer"): {
         "key": "troll_bloodmancer",
         "stat": "con",
@@ -58,6 +64,14 @@ def guild_refusal(char, guild_name):
     """Return refusal message if the character's race bars them from joining this guild, else None."""
     r = race_of(char)
     g = str(guild_name or "").strip().lower()
+    if r == "ettin" and g in {
+        "ashen fist", "nightblade", "order of the trap assassin", "mage",
+        "arcane evoker", "stormbinder", "elemental", "mist_mage", "mist mage", "sorcerer",
+    }:
+        from world import guild_reveal
+        if guild_name in guild_reveal.member_guilds(char):
+            return None
+        return "Ettins cannot join %s." % guild_name
     if r == "vampire" and any(h in g for h in HOLY_GUILDS_BARRED_FOR_VAMPIRES):
         return (
             "The guildmaster steps back as the light catches your fangs. "

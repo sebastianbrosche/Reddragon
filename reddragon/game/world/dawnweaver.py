@@ -50,7 +50,7 @@ GAMMA_ABJURER = ("protector_of_the_earth", "masters_of_energy", "irrifletta")
 BRAVO_ABJURER = ("master_abjurer", "harbinger_of_anguish")
 
 # Branch opens at this base guild level (research: early branches around 10 to 20).
-GAMMA_OPEN_GL = 10
+GAMMA_OPEN_GL = 20
 
 # XP to advance one branch level, by tier. Tuned so the whole first tree,
 # base plus branches plus training, lands near 1 billion XP.
@@ -259,6 +259,13 @@ BRANCH_ORDERS = {
         ("brittle limbs", 13),
     ),
 }
+
+OLD_BRANCH_CAPS = {k: v[3] for k, v in BRANCHES.items()}
+for _bk, _bv in list(BRANCHES.items()):
+    BRANCHES[_bk] = (_bv[0], _bv[1], _bv[2], min(10, max(6, int(_bv[3]))), _bv[4])
+    if _bk in BRANCH_ORDERS:
+        BRANCH_ORDERS[_bk] = tuple((ab, min(int(lv), BRANCHES[_bk][3])) for ab, lv in BRANCH_ORDERS[_bk])
+
 
 # ------------------------------------------------------------------ damage types
 # Broad ward groups keep phone play simple. Each group lists its types.
@@ -868,7 +875,7 @@ def _count_at(levels, keys, need):
 def can_join_branch(char, key):
     if key not in BRANCHES:
         return False, "Unknown Dawnweaver path."
-    name, path, tier, cap, _src = BRANCHES[key]
+    name, path, tier, cap, source = BRANCHES[key]
     levels = branch_levels(char)
     if levels.get(key, 0) > 0:
         return False, "You already walk the path of the %s." % name
@@ -884,21 +891,30 @@ def can_join_branch(char, key):
         if gl < GAMMA_OPEN_GL:
             return False, "Reach Guild Level %d before joining the %s." % (GAMMA_OPEN_GL, name)
         return True, ""
-    if path == "healer":
-        if tier == "bravo":
-            if _count_at(levels, GAMMA_HEALER, 10) < 2:
-                return False, "Master two of Sun Mender, Vow Martyr and Oath Confessor first."
-            return True, ""
-        # High Prelate: far out.
-        if _count_at(levels, GAMMA_HEALER, 10) < 3 or _count_at(levels, BRAVO_HEALER, 10) < 3:
-            return False, "The High Prelate accepts only those who mastered all three healer paths and three deeper ones."
-        return True, ""
-    if tier == "bravo":
-        if _count_at(levels, GAMMA_ABJURER, 10) < 2:
-            return False, "Master two of Protector of the Earth, Masters of Energy and Irrifletta first."
-        return True, ""
-    if levels.get("master_abjurer", 0) < 8 or levels.get("harbinger_of_anguish", 0) < 10:
-        return False, "Master both Master Abjurer and Harbinger of Anguish first."
+    from world import guild_trees_200 as T
+    source_key = str(source).lower().replace(" ", "_")
+    spec = T.GUILDS_200.get(source_key) or {}
+    reverse = {str(v[4]).lower().replace(" ", "_"): k for k, v in BRANCHES.items() if v[1] == path}
+
+    def done(k):
+        return levels.get(k, 0) >= BRANCHES[k][3]
+
+    missing = []
+    required = [reverse[r] for r in spec.get("requires_maxed") or [] if r in reverse]
+    for r in required:
+        if not done(r):
+            missing.append("%s (%d/%d)" % (BRANCHES[r][0], levels.get(r, 0), BRANCHES[r][3]))
+    for group in spec.get("requires_maxed_one_of") or []:
+        options = [reverse[r] for r in group if r in reverse]
+        if options and not any(done(r) for r in options):
+            missing.append("one of " + ", ".join(BRANCHES[r][0] for r in options))
+    # The higher tier still follows the tier directly below it on the guild page.
+    if tier == "omicron":
+        lower = [k for k, v in BRANCHES.items() if v[1] == path and v[2] == "bravo"]
+        if not any(done(k) for k in lower):
+            missing.append("one of " + ", ".join(BRANCHES[k][0] for k in lower))
+    if missing:
+        return False, "Max %s before joining %s." % (" and ".join(missing), name)
     return True, ""
 
 

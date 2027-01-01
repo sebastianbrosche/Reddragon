@@ -303,7 +303,7 @@ def normalize(name):
         return text
     if text in ALIASES:
         return ALIASES[text]
-    hits = [k for k in SKILLS if k.startswith(text)]
+    hits = [k for k in SKILLS if isinstance(k, str) and k.startswith(text)]
     if len(hits) == 1:
         return hits[0]
     return None

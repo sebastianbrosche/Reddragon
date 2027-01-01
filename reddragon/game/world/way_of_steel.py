@@ -42,7 +42,7 @@ BRANCH_OPEN_GL = 20
 FIRST_MAX = 10
 SPEC_MAX = 10
 CAP_MAX = 8
-SECOND_BRANCH_REQ = 5
+SECOND_BRANCH_REQ = 10
 
 FIRST_COST_BASE = 40
 SPEC_COST_BASE = 55
@@ -132,6 +132,12 @@ BRANCHES = {
          (8, "champion trance")],
         ["champion", "champion of the crown", "sovereign"]),
 }
+
+OLD_BRANCH_CAPS = {k: v["max"] for k, v in BRANCHES.items()}
+for _bk, _bv in BRANCHES.items():
+    _bv["max"] = min(10, max(6, int(_bv["max"])))
+    _bv["skills"] = [(min(int(lv), _bv["max"]), ab) for lv, ab in _bv["skills"]]
+
 
 FIRST_BRANCHES = ("oathknight", "bulwark", "bloodreaver", "paladin")
 CORE_FIRST = ("oathknight", "bulwark", "bloodreaver")

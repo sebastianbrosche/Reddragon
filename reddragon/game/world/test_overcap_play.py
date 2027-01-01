@@ -1,3 +1,4 @@
+from unittest.mock import patch
 from evennia.utils.test_resources import EvenniaTest
 from world import overcap_play as OC
 from world import guild_trees_200 as G2
@@ -25,8 +26,12 @@ class OvercapPlayTest(EvenniaTest):
         self.assertGreater(OC.power_pct(110) - OC.power_pct(105), OC.power_pct(105) - 100)
 
     def test_deed_and_tp_unlock(self):
+        location = patch("world.guild_master_training.location_check", return_value=(True, ""))
+        location.start()
+        self.addCleanup(location.stop)
+        self.addCleanup(setattr, OC, 'tree_gate', OC.tree_gate)
         self._gate = OC.tree_gate
-        OC.tree_gate = lambda char: (True, "")
+        OC.tree_gate = lambda char, key=None: (True, "")
         ok, msg = OC.start_deed(self.c, "attack")
         self.assertTrue(ok, msg)
         ok, msg = OC.finish_deed(self.c, "attack")

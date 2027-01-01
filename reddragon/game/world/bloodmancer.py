@@ -136,7 +136,13 @@ def can_join_bloodmancer(char):
         from world import prestige
         cls = (prestige.char_class(char) or "").strip().lower()
         if cls in ELIGIBLE_PARENT_GUILDS:
-            return True, "Eligible via %s." % cls.title()
+            from world import guild_menu as GM
+            guild = prestige.char_class(char)
+            gl = GM.guild_level_of(char, guild)
+            if gl >= GM.max_level_for(guild):
+                return True, "Eligible via %s." % cls.title()
+            return False, "Max %s (Guild Level %d / %d) before becoming a Bloodmancer." % (
+                guild, gl, GM.max_level_for(guild))
         if char.locks.check_lockstring(char, "perm(Builder)"):
             return True, "Staff access."
     except Exception:

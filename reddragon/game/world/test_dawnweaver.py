@@ -88,7 +88,7 @@ class DawnweaverTest(EvenniaTest):
     def test_branch_gates(self):
         ok, _ = D.can_join_branch(self.char1, "sun_mender")
         self.assertFalse(ok)
-        self._gl("Dawnweaver", 10)
+        self._gl("Dawnweaver", 20)
         ok, why = D.can_join_branch(self.char1, "sun_mender")
         self.assertTrue(ok, why)
         D.join_branch(self.char1, "sun_mender")
@@ -100,7 +100,7 @@ class DawnweaverTest(EvenniaTest):
         self.assertFalse(ok)
 
     def test_branch_advance_costs_xp(self):
-        self._gl("Dawnweaver", 10)
+        self._gl("Dawnweaver", 20)
         D.join_branch(self.char1, "vow_martyr")
         self.char1.db.xp = 10
         msg = D.advance_branch(self.char1, "vow_martyr")

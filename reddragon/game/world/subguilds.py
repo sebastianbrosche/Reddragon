@@ -149,7 +149,7 @@ def ensure_ether():
         master.locks.add("puppet:false();get:false()")
         for al in spec["master_aliases"]:
             master.aliases.add(al)
-        master.db.desc = spec["master_desc"]
+        master.db.desc = spec["master_desc"] + " You can train this guild's skills and spells past 100% here."
     return ether
 
 
@@ -220,10 +220,15 @@ def join_sub_guild(char, guild):
         return "You are already a %s." % guild
     if (char.db.char_class or "Adventurer") != PARENT_GUILD:
         return "You need to be elemental to even consider joining. %s shakes their head at you." % name
-    gl = int(char.db.guild_level or 1)
+    from world import guild_menu as GM
+    gl = GM.guild_level_of(char, PARENT_GUILD)
     if gl < SUB_GUILD_LEVEL_REQ:
         return ("You need %d guild levels in elemental to join the %s (you have %d). %s shakes their head at you."
                 % (SUB_GUILD_LEVEL_REQ, guild, gl, name))
+    branches = {"Firemage": "fire_mage", "Air Mage": "air_mage", "Water Mage": "water_mage"}
+    levels = dict(char.db.sub_guild_levels or {})
+    levels.setdefault(branches[guild], 1)
+    char.db.sub_guild_levels = levels
     subs.append(guild)
     char.db.sub_guilds = subs
     return "|g%s accepts you as a %s.|n" % (name, guild)
@@ -239,7 +244,8 @@ def talk_sub_master(caller, master, topic=""):
         return join_sub_guild(caller, guild)
     lines = [
         "%s turns to you." % spec["master_short"],
-        "'Welcome to the hall of the %s. Elementals of Guild Level %d and higher may join us.'" % (guild, SUB_GUILD_LEVEL_REQ),
+        "|250%s says, 'Welcome to the hall of the %s. You must max Stormbinder to join us.'|n" % (spec["master_short"], guild),
+        "|250You can train this guild's skills and spells past 100% here.|n",
     ]
     if guild in sub_guilds_of(caller):
         lines.append("'You already walk our path.'")

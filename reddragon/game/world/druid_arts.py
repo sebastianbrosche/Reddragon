@@ -1491,8 +1491,8 @@ def choose_branch(char, text):
         return "Choose one: shapeshifter, stones, thornblade."
     if branch_of(char) == "thorn" and b != "thorn":
         return "You are a Thornblade. Your branch is already chosen."
-    if guild_level(char) < BRANCH_GL[b]:
-        return "That branch opens at Guild Level %d." % BRANCH_GL[b]
+    if branch_of(char) != b and guild_level(char) < 20:
+        return "Max the Druid guild (Guild Level 20) before choosing a Druid branch."
     char.db.druid_branch = b
     label = {"beast": "Shapeshifter", "stones": "Adept of the Stones", "thorn": "Thornblade"}[b]
     return "You follow the %s branch." % label

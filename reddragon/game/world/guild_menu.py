@@ -336,6 +336,25 @@ def main_guilds_of(char):
     return stored
 
 
+def tree_roots(char):
+    """Distinct combined trees a character belongs to, in joining order."""
+    from world.guild_lineup import BRANCH_ROOTS
+    members = main_guilds_of(char)
+    roots = []
+    for guild in members:
+        cur = guild
+        seen = set()
+        while cur in BRANCH_ROOTS and cur not in seen:
+            seen.add(cur)
+            parent = BRANCH_ROOTS[cur][0]
+            if parent not in members:
+                break
+            cur = parent
+        if cur not in roots:
+            roots.append(cur)
+    return roots
+
+
 def has_maxed_tree(char, guild):
     """True when char has mastered the capstone (MAX_GUILD_LEVEL) of `guild`."""
     return guild_level_of(char, guild) >= max_level_for(guild)
@@ -562,6 +581,8 @@ def menu_text(guild):
         lines.append("%4s  %-32s%4s  %s" % (k1, t1, k2, t2))
     from world.guild_lineup import guild_race_lines
     lines.append(RULE)
+    lines.append("You can train this guild's skills and spells past 100% here.")
+    lines.append("Use g or h, or type overcap <skill or spell> to raise its ceiling.")
     lines.extend(guild_race_lines(guild))
     lines.append(RULE)
     lines.append("")
@@ -913,6 +934,17 @@ def join_guild(char, guild, master=None):
         logger.log_trace()
     name = _master_name(master, guild)
     if member_of(char, guild):
+        if not is_freestanding(guild) and char.db.char_class != guild:
+            levels = dict(char.db.main_guild_levels or {})
+            previous = P.char_class(char)
+            if previous and previous != "Adventurer" and previous not in levels:
+                levels[previous] = guild_level_of(char, previous)
+            gl = guild_level_of(char, guild)
+            levels[guild] = gl
+            char.db.main_guild_levels = levels
+            char.db.char_class = guild
+            char.db.guild_level = gl
+            return "You return to %s (GL %d)." % (guild, gl)
         return "You are already in %s (GL %d)." % (guild, guild_level_of(char, guild))
     if is_freestanding(guild):
         from world import freestanding_guilds as FG
@@ -940,21 +972,46 @@ def join_guild(char, guild, master=None):
     if level < GUILD_LEVEL_GATE:
         return ("Reach Level %d before joining %s." % (GUILD_LEVEL_GATE, guild))
     trees = main_guilds_of(char)
-    if len(trees) >= MAX_MAIN_GUILD_TREES:
+    from world import guild_lineup as _GL
+    parent_spec = _GL.BRANCH_ROOTS.get(guild)
+    if parent_spec and member_of(char, parent_spec[0]):
+        parent, need_gl, need_lvl = parent_spec
+        current_gl = guild_level_of(char, parent)
+        if current_gl < need_gl or level < need_lvl:
+            return "Max %s (Guild Level %d / %d) before joining %s." % (
+                _GL.display(parent), current_gl, need_gl, _GL.display(guild))
+    elif parent_spec:
+        parent, need_gl, _need_lvl = parent_spec
+        return "Start with %s and max it before joining %s." % (
+            _GL.display(parent), _GL.display(guild))
+
+    if parent_spec:
+        # Advancing within the same combined tree does not use the second tree slot.
+        mlevels = dict(getattr(char.db, "main_guild_levels", None) or {})
+        for previous in trees:
+            if previous not in mlevels:
+                mlevels[previous] = guild_level_of(char, previous)
+        trees.append(guild)
+        mlevels[guild] = 1
+        char.db.main_guilds = trees
+        char.db.main_guild_levels = mlevels
+        char.db.char_class = guild
+        char.db.guild_level = 1
+    elif len(tree_roots(char)) >= MAX_MAIN_GUILD_TREES:
         return (
             "Two-Tree Mastery allows at most %d main guild trees (%s).\n"
             "Standalone guilds (Traveler, Navigator, Blacksmith, Enchanter) remain freely joinable.\n"
             "Use: reincarnate %s"
             % (MAX_MAIN_GUILD_TREES, ", ".join(trees), guild.lower())
         )
-    if len(trees) == 1:
-        first_tree = trees[0]
+    elif len(trees) >= 1:
+        first_tree = trees[-1]
         if not has_maxed_tree(char, first_tree):
             return (
                 "You must max out your first guild tree (%s, Guild Level %d / %d) "
                 "before joining a second main guild tree.\n"
                 "Standalone guilds remain freely joinable."
-                % (first_tree, guild_level_of(char, first_tree), MAX_GUILD_LEVEL)
+                % (first_tree, guild_level_of(char, first_tree), max_level_for(first_tree))
             )
         trees.append(guild)
         char.db.main_guilds = trees
@@ -1022,6 +1079,12 @@ def resolve_ability(guild, text, kind):
     if not text:
         return None
     options = [ab for ab, lvl in guild_abilities(guild, kind)]
+    from world import guild_master_training as MT
+    base, branches = MT.guild_teachings(guild)
+    for abilities in branches.values():
+        for ab in abilities:
+            if ab not in options and ability_kind(ab) == kind:
+                options.append(ab)
     if text in options:
         return text
     norm = _P().normalize(text)
@@ -1040,10 +1103,16 @@ def _train_guard(char, guild, ability, kind):
     word = "skill" if kind == "skill" else "spell"
     if not member_of(char, guild):
         return "You are not a member of %s, so you cannot train its %ss here." % (guild, word)
-    if not is_trainable(char, guild, ability):
+    from world import guild_master_training as MT
+    if not is_trainable(char, guild, ability) and not MT.teaches(char, guild, ability):
         return "%s opens at Guild Level %d. You are Guild Level %d." % (
             ability, unlock_level(guild, ability), guild_level_of(char, guild))
     return None
+
+
+def training_ceiling(char, ability):
+    from world import overcap_play as OC
+    return max(racial_cap(char, ability), OC.skill_cap(char, ability))
 
 
 def train_once(char, guild, ability, kind):
@@ -1053,12 +1122,26 @@ def train_once(char, guild, ability, kind):
     if guard:
         return False, guard, 0, 0, 0
     cur = raw_mastery(char, ability)
-    cap = racial_cap(char, ability)
+    cap = training_ceiling(char, ability)
     if cur >= cap:
-        return False, "Your %s is at your racial cap (%d%%)." % (ability, cap), 0, 0, 0
+        return False, ("Your %s is at your ceiling (%d%%). You can train past 100%% here "
+                       "after raising its ceiling with overcap buy %s or overcap deed %s."
+                       % (ability, cap, ability, ability)), 0, 0, 0
     nxt = min(cap, cur + P.TRAIN_STEP)
+    if cur >= min(100, racial_cap(char, ability)) or nxt > 100:
+        from world import guild_master_training as MT
+        here = any(g == guild and MT.teaches(char, g, ability) for _n, g in MT.masters_here(char))
+        if not here:
+            ordinary = min(100, racial_cap(char, ability))
+            if cur >= ordinary:
+                return False, MT.location_check(char, ability)[1], 0, 0, 0
+            nxt = min(nxt, ordinary)
     gained = nxt - cur
-    xp_cost = P.cost_between(cur, nxt, ability=ability, char=char)
+    if nxt > 100:
+        from world import overcap_play as OC
+        xp_cost = OC.xp_cost_step(char, ability, cur, nxt)
+    else:
+        xp_cost = P.cost_between(cur, nxt, ability=ability, char=char)
     coin_cost = guild_training_cost(char, cur, nxt, ability)
     xp = int(char.db.xp or 0)
     verb = "train" if kind == "skill" else "study"
@@ -1087,9 +1170,11 @@ def train_far(char, guild, ability, kind):
     if guard:
         return guard
     start = raw_mastery(char, ability)
-    cap = racial_cap(char, ability)
+    cap = training_ceiling(char, ability)
     if start >= cap:
-        return "Your %s is already at your racial maximum of %d%%." % (ability, cap)
+        return ("Your %s is already at your ceiling of %d%%. You can train past 100%% here "
+                "after raising its ceiling with overcap buy %s or overcap deed %s."
+                % (ability, cap, ability, ability))
     total_xp = 0
     total_coins = 0
     steps = 0
@@ -1108,7 +1193,7 @@ def train_far(char, guild, ability, kind):
         lines.append("Trained %s: %d%% -> %d%% (%d steps)" % (ability, start, end, steps))
         lines.append("Spent: %d XP, %s" % (total_xp, coins_text(total_coins)))
     if end >= cap:
-        lines.append("Reached your racial maximum (%d%%)." % cap)
+        lines.append("Reached your ceiling (%d%%). You can train past 100%% here." % cap)
     elif stop:
         lines.append(stop)
     lines.append("Left: %d XP, %s." % (int(char.db.xp or 0), coins_text(purse_bronze(char))))
@@ -1118,7 +1203,7 @@ def train_far(char, guild, ability, kind):
 def estimate(char, guild, ability, kind):
     P = _P()
     cur = raw_mastery(char, ability)
-    cap = racial_cap(char, ability)
+    cap = training_ceiling(char, ability)
     lvl = unlock_level(guild, ability)
     if cur >= cap:
         return "%s is already at your racial maximum of %d%%." % (ability, cap)

@@ -321,14 +321,8 @@ def _branch_open(char, guild, members):
     if parent not in BASE_GUILDS and parent not in members:
         if not _branch_open(char, parent, members):
             return False
-    if _guild_level_in(char, parent) >= need_gl:
-        return True
-    # Second tree: after finishing a whole tree, the other branches open.
-    if _int(char.db.level, 1) >= SECOND_TREE_LEVEL:
-        for m in BASE_GUILDS:
-            if m in members and _tree_maxed(char, m):
-                return True
-    return False
+    from world import guild_menu as GM
+    return GM.member_of(char, parent) and GM.guild_level_of(char, parent) >= need_gl
 
 
 def visible_main_guilds(char):

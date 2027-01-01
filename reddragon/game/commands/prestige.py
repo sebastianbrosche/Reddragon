@@ -48,6 +48,20 @@ def _join_guild_action(caller, name):
     P.ensure(caller)
     current = P.char_class(caller)
     target = P.find_class(name)
+    from world.guild_lineup import BRANCH_ROOTS as _branches
+    from world import guild_menu as _GM
+    if target in _branches and current != "Adventurer":
+        _parent = _branches[target][0]
+        if _GM.member_of(caller, _parent) or not _GM.member_of(caller, target):
+            _master = None
+            if caller.location:
+                _master = next((o for o in caller.location.contents
+                                if _GM.guild_master_guild(o) == target), None)
+            if _master is None:
+                caller.msg("Visit the %s Guild Master in its guild hall to join." % target)
+                return
+            caller.msg(_GM.join_guild(caller, target, _master))
+            return
     if target is None or target == "Adventurer":
         caller.msg("There is no guild called '%s' that takes walk-ins. Type guilds to see the guilds open to you." % name)
         return
@@ -268,6 +282,16 @@ class CmdTrain(Command):
         from world import overcap_play as _OC
         cur = max(cur, _OC.raw_mastery(caller, key))
         cap = max(cap, _OC.skill_cap(caller, key))
+        from world import guild_master_training as _MT
+        _overcap_here, _overcap_why = True, ""
+        if cap > _OC.normal_ceiling(caller, key) or cap > 100:
+            _overcap_here, _overcap_why = _MT.location_check(caller, key)
+        _ordinary_cap = min(100, _OC.normal_ceiling(caller, key))
+        if not _overcap_here:
+            if cur >= _ordinary_cap:
+                caller.msg(_overcap_why)
+                return
+            cap = min(cap, _ordinary_cap)
         if (
             (P.is_combat_skill(key) or P.is_use_trained(caller, key))
             and cur >= P.COMBAT_PASSIVE_CAP
@@ -277,6 +301,14 @@ class CmdTrain(Command):
             caller.msg("Past %d%%, %s needs a guild trainer. Join a guild first." % (P.COMBAT_PASSIVE_CAP, key))
             return
         if cur >= cap:
+            if cur >= min(100, _OC.normal_ceiling(caller, key)):
+                _ok, _why = _MT.location_check(caller, key)
+                if not _ok:
+                    caller.msg(_why)
+                    return
+                caller.msg("%s is at its ceiling (%d%%). You can train past 100%% here. "
+                           "Use overcap buy %s or overcap deed %s to raise its ceiling." % (key, cap, key, key))
+                return
             caller.msg("%s is already at cap (%d%%)." % (key, cap))
             return
         if amount is None:

@@ -50,17 +50,18 @@ BASE_STYLE = {
 }
 
 # Branch roots: (parent stored name, parent guild level, character level).
+# The parent guild must be maxed. Wayfarer's first section, Acrobat, ends at 20.
 BRANCH_ROOTS = {
-    "Paladin": ("Ironbound", 10, 1),
-    "Stormbinder": ("Arcane Evoker", 5, 1),
-    "Nightblade": ("Ashen Fist", 5, 1),
-    "Ossuary": ("Heathen", 5, 1),
-    "Coven of Mind": ("Heathen", 10, 1),
-    "Inquisitor of Dusk": ("Heathen", 15, 1),
-    "Aegisweaver": ("Dawnweaver", 10, 1),
-    "Grovekeeper": ("Shapeshifter", 5, 1),
-    "Gilded Troupe": (SUPPORT_BASE_NAME, 5, 1),
-    "Cosmologist": (SUPPORT_BASE_NAME, 10, 1),
+    "Paladin": ("Ironbound", 20, 1),
+    "Stormbinder": ("Arcane Evoker", 20, 1),
+    "Nightblade": ("Ashen Fist", 20, 1),
+    "Ossuary": ("Heathen", 20, 1),
+    "Coven of Mind": ("Heathen", 20, 1),
+    "Inquisitor of Dusk": ("Heathen", 20, 1),
+    "Aegisweaver": ("Dawnweaver", 20, 1),
+    "Grovekeeper": ("Shapeshifter", 20, 1),
+    "Gilded Troupe": (SUPPORT_BASE_NAME, 20, 1),
+    "Cosmologist": (SUPPORT_BASE_NAME, 20, 1),
 }
 
 # Ranger content stays in the game but is closed for now.

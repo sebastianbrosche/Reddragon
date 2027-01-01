@@ -55,6 +55,16 @@ BRANCHES = {
     "nether_mage": ("Nether Mage", "elemental", "omicron", 15, [("lava_mage", 10), ("mist_mage", 10)]),
 }
 
+# HOLM branch guilds have 6 to 10 levels.
+OLD_BRANCH_CAPS = {k: v[3] for k, v in BRANCHES.items()}
+for _k, _v in list(BRANCHES.items()):
+    _cap = min(10, max(6, int(_v[3])))
+    _reqs = [(r, 20 if r == "base" else None) for r, _n in _v[4]]
+    BRANCHES[_k] = (_v[0], _v[1], _v[2], _cap, _reqs)
+for _k, _v in list(BRANCHES.items()):
+    _reqs = [(r, 20 if r == "base" else BRANCHES[r][3]) for r, _n in _v[4]]
+    BRANCHES[_k] = (_v[0], _v[1], _v[2], _v[3], _reqs)
+
 BRANCH_ALIASES = {
     "conduit of elements": "evoker_of_elements", "conduit of aether": "evoker_of_ether",
     "conduit of ether": "evoker_of_ether", "aspect of acid": "evoker_of_acid",
@@ -179,6 +189,12 @@ IOM_ORDER = {
         (11, "nether body harmony", "spell"), (13, "chain elemental bolts", "spell"),
     ],
 }
+
+# Keep every branch ability reachable within the guild's 6 to 10 levels.
+for _bk, _rows in IOM_ORDER.items():
+    if _bk in BRANCHES:
+        IOM_ORDER[_bk] = [(min(int(r[0]), BRANCHES[_bk][3]), r[1], r[2]) for r in _rows]
+
 
 # Bravo aspect schools: (school damage type, efficient slow spell, area spell, fast spell)
 ASPECTS = {
@@ -547,7 +563,7 @@ def base_level(char):
         lvl = GM.guild_level_of(char, guild)
     except Exception:
         lvl = 0
-    return max(int(lvl or 0), int(getattr(char.db, "guild_level", 1) or 1))
+    return int(lvl or 0)
 
 
 def branch_levels(char):
@@ -655,6 +671,10 @@ def branches_text(char):
         else:
             ok = all(_req_met(char, r) for r in reqs)
             need = ", ".join(_req_text(r) for r in reqs)
+            if k == "arch_evoker":
+                middle = [m for m, v in BRANCHES.items() if v[1] == "evoker" and v[2] == "bravo"]
+                ok = ok and any(branch_level(char, m) >= BRANCHES[m][3] for m in middle)
+                need += " and one maxed Evoker aspect"
             lines.append("  %s: %s (needs %s)" % (name, "open" if ok else "locked", need))
     if side == "evoker":
         lines.append("  Sorcerer: %s" % ("joined" if is_sorcerer(char) else "after maxing Arcane Evoker and Stormbinder"))
@@ -675,6 +695,10 @@ def join_branch(char, text):
     if branch_level(char, key) > 0:
         return "You already belong to %s." % name
     missing = [_req_text(r) for r in reqs if not _req_met(char, r)]
+    if key == "arch_evoker":
+        middle = [k for k, v in BRANCHES.items() if v[1] == "evoker" and v[2] == "bravo"]
+        if not any(branch_level(char, k) >= BRANCHES[k][3] for k in middle):
+            missing.append("one maxed Evoker aspect")
     if missing:
         return "%s needs %s first." % (name, " and ".join(missing))
     if key == "mist_mage":

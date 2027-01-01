@@ -105,11 +105,11 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
-    # Mastery Trainer Vael for overcap mastery (world.overcap_play).
+    # Overcap mastery belongs to each Guild Master (world.overcap_play).
     try:
         from world.overcap_play import ensure_trainer
 
-        _once("overcap_trainer", ["world/overcap_play.py"], ensure_trainer)
+        _once("guild_master_overcap", ["world/overcap_play.py", "world/guild_master_training.py"], ensure_trainer)
     except Exception:
         from evennia.utils import logger
 

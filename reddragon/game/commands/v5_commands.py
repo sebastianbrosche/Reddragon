@@ -1274,6 +1274,25 @@ class CmdQuaff(Command):
 
         cid = _slugify(str(getattr(item.db, "consumable_id", "") or ""))
         if cid in ALL_CONSUMABLES:
+            _effects = ALL_CONSUMABLES[cid].get("effects") or {}
+            if _effects.get("overcap_pct"):
+                from world import guild_master_training as MT
+                from world import prestige as P
+                wanted = " ".join(parts[1:]) if len(parts) > 1 else ""
+                over_key = P.normalize(wanted) if wanted else None
+                if not over_key or not P.knows(self.caller, over_key):
+                    self.caller.msg("Name a skill or spell you know: quaff %s <skill or spell>." % query)
+                    return
+                forced = _effects.get("overcap_kind")
+                actual = MT_kind = "spell" if str((P.SKILLS.get(over_key) or {}).get("kind", "skill")).lower() == "spell" else "skill"
+                if forced in ("skill", "spell") and forced != actual:
+                    self.caller.msg("This elixir can only raise a %s." % forced)
+                    return
+                ok, why = MT.location_check(self.caller, over_key)
+                if not ok:
+                    self.caller.msg(why)
+                    return
+                target_skill = over_key
             if target_skill is None and "hell" in cid:
                 target_skill = "sword_mastery"
             state = _ensure_player_dict(self.caller)
@@ -1281,6 +1300,10 @@ class CmdQuaff(Command):
             res = use_consumable(cid, tracker, state, now=time.time(), target_skill=target_skill)
             _sync_player_dict(self.caller, state)
             if res.get("ok"):
+                applied_overcap = (res.get("applied") or {}).get("overcap")
+                if applied_overcap:
+                    from world import guild_master_training as MT
+                    MT.apply_elixir(self.caller, applied_overcap)
                 item.delete()
                 self.caller.msg(
                     f"You uncork the vial and drink it down. {res['message']} "
@@ -1739,6 +1762,22 @@ class CmdTrain(Command):
             return
 
         guild, skill = parts[0], parts[1]
+        from world import prestige as _P
+        from world import overcap_play as _OC
+        from world import guild_master_training as _MT
+        _key = _P.normalize(skill)
+        if _key and _OC.raw_mastery(self.caller, _key) >= min(100, _OC.normal_ceiling(self.caller, _key)):
+            ok, why = _MT.location_check(self.caller, _key)
+            if not ok:
+                self.caller.msg(why)
+                return
+            from commands.prestige import CmdTrain as PrestigeCmdTrain
+            cmd = PrestigeCmdTrain()
+            cmd.caller = self.caller
+            cmd.args = _key + ((" " + parts[2]) if len(parts) >= 3 else "")
+            cmd.cmdstring = "train"
+            cmd.func()
+            return
         points = 10.0
         if len(parts) >= 3:
             try:

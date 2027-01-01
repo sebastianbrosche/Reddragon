@@ -81,17 +81,19 @@ class WayOfSteelTest(EvenniaTest):
         self._set(oathknight=10)
         self.assertIn("another first branch", WS.join_check(self.char1, "spearbreaker"))
         self._set(bulwark=5)
+        self.assertIn("another first branch", WS.join_check(self.char1, "spearbreaker"))
+        self._set(bulwark=10)
         self.assertIsNone(WS.join_check(self.char1, "spearbreaker"))
         self.assertIn("Bloodreaver", WS.join_check(self.char1, "wildlander"))
 
     def test_capstone_requirements_and_cost(self):
         self.assertIn("Crown Sovereign needs", WS.join_check(self.char1, "crown_sovereign"))
-        self._set(oathknight=10, bulwark=10, bloodreaver=10, spearbreaker=5)
+        self._set(oathknight=10, bulwark=10, bloodreaver=10, spearbreaker=10)
         self.assertIsNone(WS.join_check(self.char1, "crown_sovereign"))
         self.assertGreater(WS.advance_cost("crown_sovereign", 2), WS.advance_cost("spearbreaker", 2))
         self.assertGreater(WS.advance_cost("spearbreaker", 2), WS.advance_cost("oathknight", 2))
         WS.join_branch(self.char1, "crown_sovereign")
-        self._set(crown_sovereign=2)
+        self._set(crown_sovereign=2, spearbreaker=5)
         self.assertIn("specialties", WS.advance_branch(self.char1, "crown_sovereign"))
 
     def test_stance_tradeoff(self):

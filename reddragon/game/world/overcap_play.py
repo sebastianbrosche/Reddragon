@@ -17,14 +17,16 @@ Flow for one skill:
   1. The skill must be trained to its normal ceiling (racial cap, usually 95%
      or 100%).
   2. Unlock the next +5% ceiling step, either by finishing a trainer deed
-     (talk trainer deed <skill>, then make the required kills) or by paying
+     (overcap deed <skill>, then make the required kills) or by paying
      Task Points (overcap buy <skill>). Steps go 100, 105, 110, 115 and up.
      A ceiling below 100 is first lifted to 100.
   3. Train the skill into the unlocked room with train <skill>. Each +5%
      above 100% costs hundreds of millions of XP, rising 1.6x per step.
 """
 
+import json
 import random
+from collections.abc import Mapping
 
 from world import guild_trees_200 as G2
 
@@ -63,14 +65,30 @@ def normal_ceiling(char, key):
 
 
 def skill_cap(char, key):
-    """Current trainable ceiling for this skill, including unlocked overcap steps."""
+    """Current trainable ceiling, including unlocked steps, wishes and elixirs."""
     base = normal_ceiling(char, key)
     caps = getattr(char.db, "skill_caps", None) or {}
     try:
         stored = int(caps.get(_norm(key), 0) or 0)
     except Exception:
         stored = 0
-    return max(base, stored)
+    ceiling = max(base, stored)
+    is_spell = False
+    try:
+        from world import prestige as P
+        is_spell = str((P.SKILLS.get(key) or {}).get("kind", "skill")).lower() == "spell"
+    except Exception:
+        pass
+    bonus = wish_cap_bonus(char, is_spell=is_spell)
+    if bonus:
+        ceiling = max(ceiling, 100 + bonus) if base >= 100 or stored >= 100 else ceiling
+        if base < 100 and stored < 100:
+            ceiling = max(ceiling, base + bonus)
+    from world.guild_master_training import elixir_bonus
+    extra = elixir_bonus(char, key)
+    if extra:
+        ceiling = max(ceiling, base + extra)
+    return ceiling
 
 
 def next_step(char, key):
@@ -99,32 +117,23 @@ def deed_needs_anchor(target):
 
 
 def wish_cap_bonus(char, is_spell=False):
-    """Return total global cap bonus (+5% lesser, +10% greater, max +15%) from Task Point wishes."""
+    """Return total global cap bonus (+5% lesser, +10% greater, max +15%)."""
     if char is None or not hasattr(char, "db"):
         return 0
     raw = getattr(char.db, "tp_record", None)
-    wishes = set()
-    if isinstance(raw, str) and raw:
-        try:
-            import json
+    try:
+        if isinstance(raw, str) and raw:
             data = json.loads(raw)
-            wishes = set(data.get("wishes", []) or [])
-        except Exception:
-            pass
-    elif isinstance(raw, dict):
-        wishes = set(raw.get("wishes", []) or [])
-    bonus = 0
-    if is_spell:
-        if "lesser_spell_max" in wishes:
-            bonus += 5
-        if "greater_spell_max" in wishes:
-            bonus += 10
-    else:
-        if "lesser_skill_max" in wishes:
-            bonus += 5
-        if "greater_skill_max" in wishes:
-            bonus += 10
-    return bonus
+            raw = data
+        wishes = raw.get("wishes", []) if isinstance(raw, Mapping) else []
+        if isinstance(wishes, Mapping):
+            wishes = {k for k, v in wishes.items() if v}
+        else:
+            wishes = set(wishes or [])
+    except (TypeError, ValueError):
+        wishes = set()
+    kind = "spell" if is_spell else "skill"
+    return (5 if "lesser_%s_max" % kind in wishes else 0) + (10 if "greater_%s_max" % kind in wishes else 0)
 
 
 def raise_chosen_skill_cap(char, skill_key, bonus=5, source="gift"):
@@ -184,15 +193,78 @@ def xp_cost_step(char, key, frm, to):
     return total
 
 
-def tree_gate(char):
-    """Overcap opens only after a complete guild tree is maxed."""
+def tree_gate(char, key=None):
+    """Overcap opens after maxing a complete playable guild tree."""
     try:
         for tk in G2.active_main_trees(char):
             if G2.is_tree_maxed(char, tk):
                 return True, ""
     except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
+    from world import guild_master_training as MT
+    from world import guild_menu as GM
+    from world import prestige as P
+    candidates = list(MT.members(char))
+    try:
+        for g in MT.mapping(getattr(char.db, "freestanding_levels", None)):
+            if g not in candidates:
+                candidates.append(g)
+    except Exception:
         pass
+    for guild in candidates:
+        if not guild or guild == "Adventurer":
+            continue
+        if key is not None and not MT.teaches(char, guild, key):
+            continue
+        if completed_tree(char, guild):
+            return True, ""
     return False, "Overcap mastery opens only after you max a complete guild tree."
+
+
+def completed_tree(char, guild):
+    """Whether the player has maxed the end of this combined, playable tree."""
+    from world import guild_master_training as MT
+    from world import guild_menu as GM
+    if guild in MT.ELEMENTAL:
+        guild = "Stormbinder"
+    if not MT.member(char, guild):
+        return False
+    if GM.guild_level_of(char, guild) < GM.max_level_for(guild):
+        return False
+
+    def sub(key):
+        return MT.branch_level(char, "sub", key)
+
+    if guild == "Ironbound":
+        from world import way_of_steel as S
+        return S.branch_level(char, "crown_sovereign") >= S.BRANCHES["crown_sovereign"]["max"]
+    if guild == "Paladin":
+        from world import way_of_steel as S
+        return (S.branch_level(char, "crown_sovereign") >= S.BRANCHES["crown_sovereign"]["max"]
+                or S.branch_level(char, "paladin") >= S.BRANCHES["paladin"]["max"])
+    if guild in ("Arcane Evoker", "Stormbinder"):
+        from world import mage_guild as M
+        cap = "arch_evoker" if guild == "Arcane Evoker" else "nether_mage"
+        return sub(cap) >= M.BRANCHES[cap][3]
+    if guild in ("Ashen Fist", "Nightblade"):
+        from world import ashen_nightblade_skills as A
+        cap = "dragon_master" if guild == "Ashen Fist" else "silent_hand"
+        return sub(cap) >= A.BRANCHES[cap][3]
+    if guild in ("Dawnweaver", "Aegisweaver"):
+        from world import dawnweaver as D
+        caps = ("high_prelate",) if guild == "Dawnweaver" else ("guardians", "master_of_disruption")
+        return any(sub(k) >= D.BRANCHES[k][3] for k in caps)
+    from world.guild_lineup import BRANCH_ROOTS
+    if any(spec[0] == guild and MT.member(char, child) and completed_tree(char, child)
+           for child, spec in BRANCH_ROOTS.items()):
+        return True
+    if guild in ("Heathen",):
+        # Heathen is the root of the dark guilds. Its master teaches members
+        # who have also completed one of those guilds.
+        return any(completed_tree(char, g) for g in ("Ossuary", "Coven of Mind", "Inquisitor of Dusk"))
+    # The remaining HOLM guilds combine their later guilds into one guild.
+    return True
 
 
 def tp_balance(char):
@@ -243,7 +315,11 @@ def _record_deed(char, key, deed, advanced):
 
 
 def _check_ready(char, key):
-    ok, why = tree_gate(char)
+    ok, why = tree_gate(char, key)
+    if not ok:
+        return False, why
+    from world.guild_master_training import location_check
+    ok, why = location_check(char, key)
     if not ok:
         return False, why
     cur = raw_mastery(char, key)
@@ -290,7 +366,7 @@ def start_deed(char, key):
     char.db.overcap_trials = trials
     need = deed_kills_needed(target)
     extra = " Also slay an Anchor Boss while the trial is open." if deed_needs_anchor(target) else ""
-    return True, "Vael sets your %s trial: defeat %d foes.%s Then return and type talk trainer finish %s." % (
+    return True, "Your Guild Master sets your %s trial: defeat %d foes.%s Then return and type overcap finish %s." % (
         key, need, extra, key)
 
 
@@ -301,7 +377,7 @@ def _trial_kills(char, trial):
 def deed_progress(char, key):
     trial = _trials(char).get(_norm(key))
     if not trial:
-        return "No %s trial is open. Type talk trainer deed %s." % (key, key)
+        return "No %s trial is open. Type overcap deed %s." % (key, key)
     target = int(trial["target"])
     need = deed_kills_needed(target)
     done = _trial_kills(char, trial)
@@ -312,11 +388,15 @@ def deed_progress(char, key):
 
 
 def finish_deed(char, key):
+    from world.guild_master_training import location_check
+    ok, why = location_check(char, key)
+    if not ok:
+        return False, why
     trials = _trials(char)
     nk = _norm(key)
     trial = trials.get(nk)
     if not trial:
-        return False, "No %s trial is open. Type talk trainer deed %s." % (key, key)
+        return False, "No %s trial is open. Type overcap deed %s." % (key, key)
     target = int(trial["target"])
     if skill_cap(char, key) >= target:
         trials.pop(nk, None)
@@ -334,7 +414,7 @@ def finish_deed(char, key):
     trials.pop(nk, None)
     char.db.overcap_trials = trials
     _record_deed(char, key, "anchor_boss" if deed_needs_anchor(target) else "mastery_trial", True)
-    return True, "Vael marks your deed. The %s ceiling rises to %d%%. Train it with train %s." % (
+    return True, "Your Guild Master marks your deed. The %s ceiling rises to %d%%. Train it with train %s." % (
         key, target, key)
 
 
@@ -419,7 +499,7 @@ def status_lines(char, key=None):
             lines.append(deed_progress(char, key))
     else:
         lines.append("Commands: overcap <skill>")
-        lines.append("At Vael: talk trainer deed <skill>")
+        lines.append("At your Guild Master: overcap deed <skill>")
         lines.append("Or: overcap buy <skill>")
     return lines
 
@@ -452,42 +532,137 @@ TRAINER_LINES = [
 ]
 
 
-def trainer_greeting():
-    return random.choice(TRAINER_LINES)
+def trainer_greeting(npc=None):
+    line = random.choice(TRAINER_LINES)
+    if npc is not None:
+        line = line.replace("Vael", str(npc.key).split(",")[0])
+    return line
 
 
 def ensure_trainer():
-    """Place the mastery trainer in the Adventurer Guild Entrance (idempotent)."""
+    """Retire the central mastery trainer and keep every guild master in its hall."""
     from evennia.objects.models import ObjectDB
     from evennia.utils.create import create_object
     from evennia.utils.search import search_object_by_tag
+    from world import playground as PG
+    from world import guild_menu as GM
+    from world import subguilds as SG
+    from world.guild_master_training import TRAINING_LINE
 
-    room = ObjectDB.objects.filter(db_key__iexact=TRAINER_ROOM).first()
-    if room is None:
-        return None
-    found = search_object_by_tag(key=TRAINER_TAG, category="systems_id")
-    npc = found[0] if found else None
-    if npc is None:
-        npc = create_object("typeclasses.objects.Object", key=TRAINER_KEY, location=room)
-        npc.tags.add(TRAINER_TAG, category="systems_id")
-    npc.key = TRAINER_KEY
-    if npc.location != room:
-        npc.move_to(room, quiet=True)
-    npc.db.desc = ("A grey-robed scholar with ink on every finger and a ledger "
-                   "chained to his belt. He teaches what lies past a hundred percent.")
-    for alias in ("trainer", "vael", "mastery trainer", "master"):
-        npc.aliases.add(alias)
-    npc.db.is_peaceful = True
-    npc.db.no_attack = True
-    npc.locks.add("get:false();puppet:false()")
-    return npc
+    old = list(search_object_by_tag(key=TRAINER_TAG, category="systems_id"))
+    for obj in ObjectDB.objects.filter(db_key=TRAINER_KEY, db_typeclass_path="typeclasses.objects.Object"):
+        if obj not in old:
+            old.append(obj)
+    for obj in old:
+        # Move anything inside the retired object to safety before deleting it.
+        for item in list(obj.contents):
+            destination = obj.location or PG.guild_entrance()
+            if destination:
+                item.location = destination
+        if not obj.contents:
+            obj.delete()
+
+    portal = GM._portal_room()
+    if portal:
+        from django.db.models import Q
+        found = list(ObjectDB.objects.filter(
+            Q(db_attributes__db_key="guild_master_for")
+            | Q(db_tags__db_category="playground_npc", db_tags__db_key="guild_master")
+        ).distinct().order_by("id"))
+        for exit_key, guild in GM.PORTAL_EXITS:
+            hall = GM._find_hall(guild)
+            if hall is None:
+                hall = create_object("typeclasses.rooms.Room", key=GM._hall_key(guild))
+                hall.tags.add(guild, category=GM.HALL_TAG_CATEGORY)
+                hall.db.guild_hall_for = guild
+            masters = [o for o in found if GM.guild_master_guild(o) == guild]
+            master = next((o for o in masters if o.location == hall), masters[0] if masters else None)
+            if master is None:
+                master = create_object("typeclasses.cityfolk.CityNPC",
+                                       key=PG.guild_master_title(guild), location=hall)
+                master.tags.add(PG.GUILD_MASTER_TAG, category="playground_npc")
+                master.db.guild_master_for = guild
+            if master.location != hall:
+                master.location = hall
+                master.home = hall
+            master.aliases.add("guildmaster")
+            master.aliases.add("guild master")
+            desc = master.db.desc or ""
+            if TRAINING_LINE not in desc:
+                master.db.desc = (desc + " " if desc else "") + TRAINING_LINE
+            door = next((e for e in portal.exits if e.destination == hall), None)
+            if door is None:
+                door = GM._ensure_exit(portal, exit_key, hall)
+                door.db.guild_reveal_for = guild
+                door.locks.add("view:guild_revealed();traverse:guild_revealed()")
+            if not any(e.destination == portal for e in hall.exits):
+                GM._ensure_exit(hall, "portal", portal, aliases=("out", "leave"))
+
+    found_sub = list(ObjectDB.objects.filter(
+        db_attributes__db_key="sub_guild_master").distinct().order_by("id"))
+    if found_sub:
+        for spec in SG.SUB_GUILDS:
+            hall = SG._find_tagged(spec["guild"], SG.SUB_TAG_CATEGORY)
+            if hall is None:
+                continue
+            masters = [o for o in found_sub if o.db.sub_guild_master == spec["guild"]]
+            if not masters:
+                continue
+            master = next((o for o in masters if o.location == hall), masters[0])
+            if master.location != hall:
+                master.location = hall
+            master.aliases.add("guildmaster")
+            master.aliases.add("guild master")
+            desc = master.db.desc or ""
+            if TRAINING_LINE not in desc:
+                master.db.desc = (desc + " " if desc else "") + TRAINING_LINE
+
+    # Keep Maren: she gives the introductory hearth quest and explains guilds.
+    for maren in ObjectDB.objects.filter(db_key__startswith="Maren Vale"):
+        desc = maren.db.desc or ""
+        hint = "Ask Maren about guilds (talk maren guilds) to learn how to join and advance."
+        if hint not in desc:
+            maren.db.desc = (desc + " " if desc else "") + hint
+    migrate_branch_levels()
+    return None
+
+
+def migrate_branch_levels():
+    """Keep previously maxed short branches maxed under the new 6 to 10 range."""
+    from collections.abc import Mapping
+    from evennia.objects.models import ObjectDB
+    from world import mage_guild, ashen_nightblade_skills, dawnweaver
+
+    changes = {}
+    for mod in (mage_guild, ashen_nightblade_skills, dawnweaver):
+        for key, old in mod.OLD_BRANCH_CAPS.items():
+            cap = mod.BRANCHES[key][3]
+            if old < cap:
+                changes[key] = (old, cap)
+    for char in ObjectDB.objects.filter(db_attributes__db_key="sub_guild_levels").distinct():
+        if char.db.guild_branch_range_v1:
+            continue
+        raw = char.db.sub_guild_levels
+        if not isinstance(raw, Mapping):
+            continue
+        levels = dict(raw)
+        changed = False
+        for key, value in levels.items():
+            lookup = str(key).lower().replace(" ", "_")
+            if lookup in changes:
+                old, cap = changes[lookup]
+                if int(value or 0) >= old and int(value or 0) < cap:
+                    levels[key] = cap
+                    changed = True
+        if changed:
+            char.db.sub_guild_levels = levels
+        char.db.guild_branch_range_v1 = True
 
 
 def is_trainer(obj):
-    try:
-        return obj is not None and obj.tags.has(TRAINER_TAG, category="systems_id")
-    except Exception:
-        return False
+    from world.guild_master_training import master_guild, in_own_hall
+    guild = master_guild(obj)
+    return bool(guild and in_own_hall(obj, guild))
 
 
 def _resolve_skill(char, name):
@@ -501,32 +676,62 @@ def _resolve_skill(char, name):
     return key, ""
 
 
+def do_action(caller, verb, key):
+    from world.guild_master_training import location_check
+    ok, why = location_check(caller, key)
+    if verb in ("progress", "status"):
+        return deed_progress(caller, key)
+    if not ok:
+        return why
+    if verb in ("deed", "trial"):
+        return start_deed(caller, key)[1]
+    if verb in ("finish", "claim"):
+        return finish_deed(caller, key)[1]
+    if verb == "buy":
+        return buy_step(caller, key)[1]
+    return "\n".join(status_lines(caller, key))
+
+
 def try_talk(caller, target, topic=""):
+    from world import guild_master_training as MT
+    words = str(topic or "").strip().split()
+    if target is not None and str(getattr(target, "key", "") or "").startswith("Maren Vale"):
+        if words and words[0].lower() in ("guild", "guilds", "join", "advance", "advancement"):
+            from world import guild_reveal
+            caller.msg(MT.speech(target, "Go southwest to the Portal Room and enter a guild hall. "
+                                 "Talk to its Guild Master to join or advance."))
+            caller.msg("|250Max each guild before joining the next one in its tree. "
+                       "Type advance at your Guild Master to rise a guild level.|n")
+            caller.msg(guild_reveal.roster_text(caller))
+            return True
+        return False
     if not is_trainer(target):
         return False
-    words = str(topic or "").strip().split()
     if not words:
-        caller.msg(trainer_greeting())
-        caller.msg("\n".join(status_lines(caller)))
-        return True
+        return False
+    verb = words[0].lower()
+    if verb not in ("overcap", "mastery", "training", "train", "study"):
+        return False
+    if target.location != caller.location:
+        return False
+    words = words[1:]
+    if not words:
+        caller.msg(trainer_greeting(target))
+        return MT.show_training(caller, target)
     verb = words[0].lower()
     rest = " ".join(words[1:])
-    if verb in ("deed", "trial", "finish", "claim", "buy") and rest:
+    if verb in ("deed", "trial", "finish", "claim", "buy", "progress", "status") and rest:
         key, err = _resolve_skill(caller, rest)
-        if not key:
-            caller.msg(err)
-            return True
-        if verb in ("deed", "trial"):
-            caller.msg(start_deed(caller, key)[1])
-        elif verb in ("finish", "claim"):
-            caller.msg(finish_deed(caller, key)[1])
-        else:
-            caller.msg(buy_step(caller, key)[1])
+        caller.msg(do_action(caller, verb, key) if key else err)
         return True
-    if verb in ("progress", "status") and rest:
-        key, err = _resolve_skill(caller, rest)
-        caller.msg(deed_progress(caller, key) if key else err)
+    name = " ".join(words)
+    key, err = _resolve_skill(caller, name)
+    if not key:
+        caller.msg(err)
         return True
-    key, err = _resolve_skill(caller, " ".join(words))
-    caller.msg("\n".join(status_lines(caller, key)) if key else err)
+    guild = MT.master_guild(target)
+    if not MT.teaches(caller, guild, key):
+        caller.msg(MT.speech(target, "That is not yours to learn here. See the Guild Master of the guild that teaches it."))
+        return True
+    caller.msg("\n".join(status_lines(caller, key)))
     return True

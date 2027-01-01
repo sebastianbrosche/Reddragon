@@ -193,6 +193,12 @@ class CmdWish(Command):
         if not wkey:
             caller.msg("No wish matches '%s'. Type 'wishes' to see the full catalog." % arg)
             return
+        from world import guild_master_training as MT
+        if wkey in MT.CAP_WISHES:
+            ok, why = MT.wish_check(caller, MT.CAP_WISHES[wkey])
+            if not ok:
+                caller.msg(why)
+                return
         rec = _get_record(caller)
         res = TP.grant_wish(rec, wkey)
         if not res.get("ok"):

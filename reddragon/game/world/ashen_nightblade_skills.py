@@ -43,20 +43,30 @@ BRANCHES = {
     "order_of_the_crescent_moon": ("Crescent Moon Initiate", "ashen_fist", "bravo", 5, [("mystic_warriors", 5)]),
     "snake_master": ("Viper Sage", "ashen_fist", "bravo", 10, [("dragonfist_fighter", 5)]),
     "tiger_master": ("Tiger Sage", "ashen_fist", "bravo", 10, [("dragonfist_fighter", 5)]),
-    "toad_master": ("Toad Sage", "ashen_fist", "bravo", 10, [("mystic_warriors", 5)]),
-    "dragon_master": ("Wyrm Sovereign", "ashen_fist", "omicron", 12, [("dragonfist_fighter", 10), ("mystic_warriors", 10)]),
+    "toad_master": ("Toad Sage", "ashen_fist", "bravo", 10, [("dragonfist_fighter", 10)]),
+    "dragon_master": ("Wyrm Sovereign", "ashen_fist", "omicron", 12, [("crane_master", 10), ("tiger_master", 10), ("snake_master", 10), ("toad_master", 10)]),
     # Nightblade (Lurker) branches
     "assassin": ("Whisper Assassin", "nightblade", "gamma", 10, [("base", 20)]),
     "poison_brewer": ("Venom Brewer", "nightblade", "gamma", 10, [("base", 20)]),
     "trickster": ("Veil Trickster", "nightblade", "gamma", 10, [("base", 20)]),
-    "disciple_of_shadow": ("Shadow Disciple", "nightblade", "bravo", 10, [("assassin", 5)]),
-    "master_assassin": ("Master Assassin", "nightblade", "bravo", 10, [("assassin", 10)]),
+    "disciple_of_shadow": ("Shadow Disciple", "nightblade", "bravo", 10, [("trickster", 10)]),
+    "master_assassin": ("Master Assassin", "nightblade", "bravo", 10, [("assassin", 10), ("poison_brewer", 10), ("trickster", 10)]),
     "silent_hand": ("Silent Hand", "nightblade", "omicron", 12, [("disciple_of_shadow", 10), ("master_assassin", 10)]),
     # Historical Nightblade traditions (2003 IoM)
     "black_hand_ninja": ("Black Hand Ninja", "nightblade", "bravo", 10, [("assassin", 5)]),
     "brotherhood_of_thanatos": ("Brotherhood of Thanatos", "nightblade", "bravo", 10, [("assassin", 5)]),
     "thief": ("Thief", "nightblade", "beta", 10, [("base", 5)]),
 }
+
+# HOLM branch guilds have 6 to 10 levels.
+OLD_BRANCH_CAPS = {k: v[3] for k, v in BRANCHES.items()}
+for _k, _v in list(BRANCHES.items()):
+    _cap = min(10, max(6, int(_v[3])))
+    _reqs = [(r, 20 if r == "base" else None) for r, _n in _v[4]]
+    BRANCHES[_k] = (_v[0], _v[1], _v[2], _cap, _reqs)
+for _k, _v in list(BRANCHES.items()):
+    _reqs = [(r, 20 if r == "base" else BRANCHES[r][3]) for r, _n in _v[4]]
+    BRANCHES[_k] = (_v[0], _v[1], _v[2], _v[3], _reqs)
 
 BRANCH_ALIASES = {
     "dragonfist": "dragonfist_fighter", "dragonfist fighter": "dragonfist_fighter",
@@ -187,6 +197,12 @@ IOM_ORDER = {
         (9, "dodge", "skill"), (10, "stealth", "skill"),
     ],
 }
+
+# Keep every branch ability reachable within the guild's 6 to 10 levels.
+for _bk, _rows in IOM_ORDER.items():
+    if _bk in BRANCHES:
+        IOM_ORDER[_bk] = [(min(int(r[0]), BRANCHES[_bk][3]), r[1], r[2]) for r in _rows]
+
 
 # Alpha additions to base Ashen Fist and Nightblade (existing levels never raised)
 ASHEN_ALPHA_PLAN = {
@@ -1470,6 +1486,18 @@ def join_branch(char, name):
     levels = dict(getattr(char.db, "sub_guild_levels", None) or {})
     if bkey in levels:
         return "You already belong to %s (level %d/%d)." % (disp, int(levels[bkey]), cap)
+    from world import guild_menu as GM
+    parent = ASHEN if tree == "ashen_fist" else NIGHTBLADE
+    if not GM.member_of(char, parent):
+        return "Only members of %s can join %s." % (parent, disp)
+    missing = []
+    for req, need in reqs:
+        have = GM.guild_level_of(char, parent) if req == "base" else int(levels.get(req, 0) or 0)
+        if have < need:
+            label = parent if req == "base" else BRANCHES[req][0]
+            missing.append("%s (%d/%d)" % (label, have, need))
+    if missing:
+        return "Max %s before joining %s." % (" and ".join(missing), disp)
     levels[bkey] = 1
     char.db.sub_guild_levels = levels
     return "You join %s (%s, level 1/%d)." % (disp, tier, cap)

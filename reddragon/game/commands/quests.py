@@ -82,6 +82,10 @@ class CmdTalk(Command):
                 target = cand
                 topic = " ".join(words[split:])
                 break
+        if target is not None and topic:
+            from world import overcap_play as _oc_talk
+            if _oc_talk.try_talk(caller, target, topic):
+                return
         if target is not None:
             from world.guild_display import ZENA_LINES, is_zena
 

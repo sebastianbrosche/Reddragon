@@ -23,8 +23,10 @@ class GuildMenuTest(EvenniaTest):
         self.char1.db.xp = 5000
         self.char1.db.silver = 10
         self.char1.db.bronze = 0
-        self.char1.db.char_class = "Adventurer"
-        self.char1.db.guild_level = 0
+        self.char1.db.char_class = "Dawnweaver"
+        self.char1.db.main_guilds = ["Dawnweaver"]
+        self.char1.db.main_guild_levels = {"Dawnweaver": 20}
+        self.char1.db.guild_level = 20
 
     def state(self):
         return self.char1.ndb.guild_menu
@@ -85,9 +87,10 @@ class GuildMenuTest(EvenniaTest):
         self.assertEqual(self.char1.db.guild_level, 1)
         self.char1.db.xp = 10
         msg = GM.advance_guild(self.char1, "Aegisweaver", self.master)
-        self.assertIn("140 more experience", msg)
+        self.assertIn("%d more experience" % (GM.guild_level_price(self.char1, "Aegisweaver", 1) - 10), msg)
         self.assertEqual(self.char1.db.guild_level, 1)
-        self.char1.db.xp = 1000
+        price = GM.guild_level_price(self.char1, "Aegisweaver", 1)
+        self.char1.db.xp = price + 850
         msg = GM.advance_guild(self.char1, "Aegisweaver", self.master)
         self.assertIn("Guild Level 2", msg)
         self.assertEqual(self.char1.db.guild_level, 2)
@@ -100,7 +103,7 @@ class GuildMenuTest(EvenniaTest):
     # ---------------------------------------------------------- training
     def _join_and_raise(self, gl=20):
         GM.join_guild(self.char1, "Aegisweaver", self.master)
-        self.char1.db.guild_level = gl
+        GM.set_guild_level(self.char1, "Aegisweaver", gl)
 
     def test_train_spends_xp_coins_and_updates_mastery(self):
         self._join_and_raise()
@@ -138,7 +141,7 @@ class GuildMenuTest(EvenniaTest):
         msg = GM.train_far(self.char1, "Aegisweaver", "arcane light", "spell")
         cap = GM.racial_cap(self.char1, "arcane light")
         self.assertEqual(GM.raw_mastery(self.char1, "arcane light"), cap)
-        self.assertIn("racial maximum", msg)
+        self.assertIn("Reached your ceiling", msg)
 
     def test_train_far_stops_when_xp_runs_out(self):
         self._join_and_raise()
@@ -159,7 +162,7 @@ class GuildMenuTest(EvenniaTest):
 
     def test_get_new_and_identify(self):
         GM.join_guild(self.char1, "Aegisweaver", self.master)
-        self.char1.db.guild_level = 6
+        GM.set_guild_level(self.char1, "Aegisweaver", 6)
         self.char1.db.mastery = {}
         self.char1.db.guild_menu_learned = {}
         msg = GM.get_new(self.char1, "Aegisweaver", "spell", self.master)

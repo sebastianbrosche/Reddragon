@@ -40,6 +40,12 @@ class TestDogCollar(CollarBase):
 
     def visit(self):
         self.c.move_to(self.north, quiet=True)
+        self.dog_arrives()
+
+    def dog_arrives(self):
+        from world import delayed_followers
+        if self.dog.pk and delayed_followers.pending(self.dog):
+            delayed_followers.arrive(self.dog.pk)
 
     def collars(self, char=None):
         char = char or self.c
@@ -69,6 +75,7 @@ class TestDogCollar(CollarBase):
         self.assertEqual(self.collars()[0].key, "a leather dog collar")
 
         self.c.move_to(self.room, quiet=True)
+        self.dog_arrives()
         self.visit()
         self.assertEqual(len(self.collars()), 1)
         self.assertTrue(self.c.db.sisong_collar_given)

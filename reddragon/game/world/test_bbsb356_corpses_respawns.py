@@ -118,14 +118,35 @@ class TestBBSB356(EvenniaTest):
         self.assertFalse(c.db.roach_started)
 
     def test_lore_and_lines(self):
-        lines = cc.ARRIVAL_LINES + cc.EATING_LINES + cc.FINISHED_LINES
-        self.assertGreaterEqual(len(set(lines)), 20)
-        for line in lines:
-            self.assertNotIn("|", line)
-            self.assertNotRegex(line, "[\u2013\u2014]")
-            import textwrap
-        for part in textwrap.wrap(line, width=38):
-            self.assertLessEqual(len(part), 38)
+        corpse = self.corpse()
+        item = create_object("typeclasses.objects.Object", key="test dagger", location=corpse)
+        arrival = float(corpse.db.roach_arrive_at)
+        with patch.object(type(self.a), "msg_contents", autospec=True) as first, \
+             patch.object(type(self.player), "msg", autospec=True) as direct:
+            cc.process(corpse, arrival)
+            roaches = cc.active_roaches(self.a)
+            self.assertGreaterEqual(len(roaches), 3)
+            expected = "A corpse lies on the ground.\n%d feasting cockroaches." % len(roaches)
+            view = self.a.return_appearance(self.player)
+            self.assertIn(expected, view)
+            self.assertEqual(view.count("cockroach"), 1)
+            for r in roaches[1:]:
+                r.delete()
+            self.assertIn("A corpse lies on the ground.\n1 feasting cockroach.",
+                          self.a.return_appearance(self.player))
+            finish = float(corpse.db.roach_finish_at)
+            cc.process(corpse, finish - 1)
+            cc.process(corpse, finish)
+            self.assertEqual(item.location, self.a)
+            self.assertNotIn("A corpse lies on the ground.", self.a.return_appearance(self.player))
+            survivor = roaches[0]
+            survivor.move_to(self.b, quiet=True)
+            cc.scatter_expired(survivor)
+            self.assertEqual(first.call_args_list, [])
+            # The moving cockroach itself receives the destination description.
+            self.assertEqual([call for call in direct.call_args_list if call.args[0] == self.player], [])
+        for name in ("ARRIVAL_LINES", "EATING_LINES", "FINISHED_LINES"):
+            self.assertFalse(hasattr(cc, name))
         self.assertIn("cockroaches", lore.ENTRIES)
         from world import island_species
         self.assertTrue(all(island_species.allowed("pest", i) for i in island_species.ISLANDS))

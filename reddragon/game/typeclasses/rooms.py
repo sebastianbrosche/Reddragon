@@ -256,6 +256,9 @@ def format_grouped_characters(objs, looker, colored):
     monster_groups = []
     m_index = {}
     for obj in objs:
+        # Corpse cockroaches are listed beside the corpses on the ground.
+        if obj.db.corpse_roach_expires_at:
+            continue
         # Hide playbots idling in the Adventurers' Guild Entrance or unpuppeted test bots.
         _okey = str(getattr(obj, "key", "") or "").lower()
         if _okey.startswith("playbot_") or _okey.startswith("mapbot_"):
@@ -309,6 +312,43 @@ class _FloorItemName:
         self.key = "%s%s" % (obj.key, _glow(obj))
 
 
+def _is_monster_corpse(obj):
+    if not obj.db.is_corpse:
+        return False
+    from world.corpse_cockroaches import is_player_corpse
+    return not is_player_corpse(obj)
+
+
+def _group_corpse_lines(room, looker, lines, corpse_at):
+    """Show monster corpses and their cockroaches as adjacent plain lines."""
+    roaches = [
+        o for o in room.contents
+        if o.db.is_monster and o.db.corpse_roach_expires_at and int(o.db.hp or 0) > 0
+        and (not looker or o.access(looker, "view"))
+    ]
+    grouped = []
+    if corpse_at:
+        n = len(corpse_at)
+        grouped.append("A corpse lies on the ground." if n == 1 else "%d corpses lie on the ground." % n)
+    feasting = sum(1 for o in roaches if not o.db.corpse_roach_leaving)
+    leaving = len(roaches) - feasting
+    if feasting:
+        grouped.append("1 feasting cockroach." if feasting == 1 else "%d feasting cockroaches." % feasting)
+    if leaving:
+        grouped.append("1 cockroach." if leaving == 1 else "%d cockroaches." % leaving)
+    if not corpse_at:
+        return lines + grouped
+    first = corpse_at[0]
+    marked = set(corpse_at)
+    out = []
+    for i, line in enumerate(lines):
+        if i == first:
+            out.extend(grouped)
+        if i not in marked:
+            out.append(line)
+    return out
+
+
 def ground_lines(room, looker):
     """Islands of Myth style lines for things lying in the room (soft white |w, never yellow)."""
     colored = _use_color(looker)
@@ -330,6 +370,7 @@ def ground_lines(room, looker):
         else:
             stacks.append([obj])
     floor_index = 0
+    corpse_at = []
     for group in stacks:
         obj = group[0]
         count = len(group)
@@ -352,6 +393,10 @@ def ground_lines(room, looker):
                 raw = floor_item_line(_FloorItemName(obj), item_index)
             lines.append(_c("|w", raw, colored))
         else:
+            if _is_monster_corpse(obj):
+                corpse_at.append(len(lines))
+                lines.append("A corpse lies on the ground.")
+                continue
             raw = obj.get_display_name(looker)
             if obj.tags.has("reincarnation_portal_sign", category="onboarding"):
                 import textwrap
@@ -359,7 +404,7 @@ def ground_lines(room, looker):
                     lines.append(_c("|w", part, colored))
             else:
                 lines.append(_c("|w", raw, colored))
-    return lines
+    return _group_corpse_lines(room, looker, lines, corpse_at)
 
 
 class Room(ObjectParent, DefaultRoom):
@@ -533,6 +578,7 @@ def _hell_appearance(self, looker, **kwargs):
     contents = [o for o in self.contents if not _is_exit(o) and o != looker]
     boat = next((o for o in contents if o.tags.has("hell_longboat", category="hell_prop")), None)
     item_lines = []
+    corpse_at = []
     chars = []
     for o in contents:
         if looker and not o.access(looker, "view"):
@@ -543,10 +589,17 @@ def _hell_appearance(self, looker, **kwargs):
             chars.append(o)
         elif _is_game_item(o):
             item_lines.append(_c("|w", floor_item_line(_FloorItemName(o), len(item_lines)), colored))
+        elif _is_monster_corpse(o):
+            corpse_at.append(len(item_lines))
+            item_lines.append("A corpse lies on the ground.")
         else:
             item_lines.append(_c("|w", o.get_display_name(looker), colored))
     on_boat = [c for c in chars if boat is not None and c.attributes.get("stands_on_longboat")]
     others = [c for c in chars if c not in on_boat]
+    chars = [c for c in chars if not c.db.corpse_roach_expires_at]
+    on_boat = [c for c in on_boat if not c.db.corpse_roach_expires_at]
+    others = [c for c in others if not c.db.corpse_roach_expires_at]
+    item_lines = _group_corpse_lines(self, looker, item_lines, corpse_at)
     if has_desc and (item_lines or others or on_boat):
         parts.append("")
     parts.extend(item_lines)

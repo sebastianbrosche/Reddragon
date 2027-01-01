@@ -1057,7 +1057,7 @@ def expire_corpse_roaches(now=None):
                             obj.ndb.combat_target = rest[0]
                             obj.ndb.engaged_mobs = rest
                         else:
-                            combat.stop_combat(obj, "The cockroach scuttles away.")
+                            combat.stop_combat(obj)
                     else:
                         engaged = list(getattr(obj.ndb, "engaged_mobs", None) or [])
                         if roach in engaged:

@@ -14,37 +14,6 @@ ROOM_CAP = 7
 LEAVE_SECONDS = 20.0
 FADE_SECONDS = 60 * 60.0
 
-ARRIVAL_LINES = (
-    "Cockroaches arrive to assess the estate.",
-    "The cleanup crew emerges from the wall.",
-    "Cockroaches gather. Lunch is served.",
-    "Several cockroaches arrive without hats.",
-    "Cockroaches totter in. No one invited them.",
-    "The sexton is late. Cockroaches are not.",
-    "Cockroaches emerge, antennae in mourning.",
-    "A delegation of cockroaches inspects dinner.",
-)
-EATING_LINES = (
-    "The cockroaches eat with grim efficiency.",
-    "One cockroach criticises the seasoning.",
-    "The corpse is becoming rather less of one.",
-    "Cockroaches dine. Table manners are absent.",
-    "A cockroach clears its tiny throat and eats.",
-    "The feast continues in respectful silence.",
-    "Two cockroaches dispute an inheritance.",
-    "The corpse shrinks under their attention.",
-)
-FINISHED_LINES = (
-    "The corpse is gone. Not even a receipt.",
-    "Dinner is over. The floor looks innocent.",
-    "The cockroaches leave a spotless floor.",
-    "Nothing remains of the corpse. Or the soup.",
-    "The corpse departs by way of cockroaches.",
-    "Cleanup complete. No tip is requested.",
-    "The last crumb vanishes. So does the case.",
-    "The corpse is finished. Flies mourn briefly.",
-)
-
 _scheduled = set()
 _memory = None
 _dirty = False
@@ -65,13 +34,6 @@ def active_roaches(room):
         if o.db.is_monster and o.db.corpse_roach_expires_at
         and not o.db.corpse_roach_leaving and int(o.db.hp or 0) > 0
     ]
-
-
-def _say(room, lines, rng=None):
-    import textwrap
-    rng = rng or random
-    if room is not None:
-        room.msg_contents("\n".join(textwrap.wrap(rng.choice(lines), width=38)))
 
 
 # --------------------------------------------------------------- adaptation
@@ -318,12 +280,6 @@ def arrive(corpse, now=None, rng=None):
     corpse.db.roach_mid_said = False
     # Hidden cockroaches work from inside the walls. They still finish the job.
     corpse.db.roach_hidden_crew = bool(hidden or (not crew))
-    if wary >= 12:
-        room.msg_contents("A few wary cockroaches peer out.\nThe rest work behind the walls.")
-    elif spawned:
-        _say(room, ARRIVAL_LINES, rng)
-    else:
-        room.msg_contents("The cockroaches here take on\nanother corpse without comment.")
     return spawned
 
 
@@ -340,7 +296,6 @@ def finish(corpse, now=None, rng=None):
     pk = corpse.pk
     corpse.db.eaten = True
     corpse.delete()
-    _say(room, FINISHED_LINES, rng)
     _release(room, pk, now)
     return True
 
@@ -381,7 +336,7 @@ def process(corpse, now=None, rng=None):
             _schedule(corpse, float(due) - now)
             return
         arrive(corpse, now=now, rng=rng)
-        _schedule(corpse, EAT_MIN / 3.0)
+        _schedule(corpse, float(corpse.db.roach_finish_at) - now)
         return
 
     crew = active_roaches(room)
@@ -397,17 +352,10 @@ def process(corpse, now=None, rng=None):
     if now >= float(corpse.db.roach_finish_at or now):
         finish(corpse, now=now, rng=rng)
         return
-    if not corpse.db.roach_mid_said and now >= float(corpse.db.roach_mid_at or now):
-        corpse.db.roach_mid_said = True
-        _say(room, EATING_LINES, rng)
     for roach in crew:
         if float(roach.db.corpse_roach_expires_at or 0) < now + 30:
             roach.db.corpse_roach_expires_at = now + 300
-    if now < float(corpse.db.roach_mid_at or now):
-        next_at = float(corpse.db.roach_mid_at)
-    else:
-        next_at = float(corpse.db.roach_finish_at)
-    _schedule(corpse, next_at - now)
+    _schedule(corpse, float(corpse.db.roach_finish_at) - now)
 
 
 def scatter_expired(roach):
@@ -423,7 +371,7 @@ def scatter_expired(roach):
                     obj.ndb.combat_target = rest[0]
                     obj.ndb.engaged_mobs = rest
                 else:
-                    combat.stop_combat(obj, "The cockroach scuttles away.")
+                    combat.stop_combat(obj)
             else:
                 engaged = list(getattr(obj.ndb, "engaged_mobs", None) or [])
                 if roach in engaged:

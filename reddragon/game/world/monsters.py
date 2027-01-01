@@ -674,7 +674,7 @@ def create_corpse_cockroach(room, expires_at):
     mon.aliases.add("roach")
     mon.db.short_name = "scuttling cockroach"
     mon.db.monster_id = "scuttling_cockroach"
-    mon.db.desc = 'A small brown cockroach hurries along as if late for a very dull appointment. It regards your boots as a temporary inconvenience.'
+    mon.db.desc = "A cockroach."
     mon.db.level = 1
     mon.db.base_level = 1
     mon.db.max_hp = 3

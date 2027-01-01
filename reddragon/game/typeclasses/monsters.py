@@ -151,13 +151,13 @@ class Monster(Character):
 
     def announce_move_from(self, destination, msg=None, mapping=None, move_type="move", **kwargs):
         """Mobs leave without directions: 'Mongrel leaves.'"""
-        if not self.location:
+        if not self.location or self.db.corpse_roach_expires_at:
             return
         self.location.msg_contents("%s leaves." % self._short_move_name(), exclude=(self,), from_obj=self)
 
     def announce_move_to(self, source_location, msg=None, mapping=None, move_type="move", **kwargs):
         """Mobs enter without directions: 'Mongrel enters.'"""
-        if not self.location:
+        if not self.location or self.db.corpse_roach_expires_at:
             return
         self.location.msg_contents("%s enters." % self._short_move_name(), exclude=(self,), from_obj=self)
 
@@ -239,7 +239,10 @@ class Monster(Character):
 
     def return_appearance(self, looker, **kwargs):
         _enforce_island_species(self)
-        lines = [self.db.desc or "You see nothing special."]
+        if self.db.corpse_roach_expires_at:
+            lines = ["A cockroach."]
+        else:
+            lines = [self.db.desc or "You see nothing special."]
         level = int(self.db.level or 1)
         word = tier_word(level)
         from world import dog_companion
@@ -293,7 +296,10 @@ class Corpse(Object):
         self.db.is_corpse = True
 
     def get_display_name(self, looker=None, **kwargs):
-        return "The lifeless body of %s lies on the ground." % (self.db.short_name or self.key)
+        from world.corpse_cockroaches import is_player_corpse
+        if is_player_corpse(self):
+            return "The lifeless body of %s lies on the ground." % (self.db.short_name or self.key)
+        return "A corpse lies on the ground."
 
     def return_appearance(self, looker, **kwargs):
         lines = ["This corpse used to be:", self.db.source_desc or "You see nothing special.", "It contains:"]

@@ -111,6 +111,17 @@ def arrive(pk):
         if source is not None:
             source.msg_contents("%s trots out after %s." % (name, leader.key))
     dest.msg_contents(arrival_line(follower))
+    if kind == "dog":
+        try:
+            from world.dog_collar import give_first_collar
+            if not leader.db.sisong_collar_given:
+                give_first_collar(leader)
+            else:
+                from world.dog_collar import nag_unnamed
+                nag_unnamed(leader)
+        except Exception:
+            from evennia.utils import logger
+            logger.log_trace()
     return True
 
 

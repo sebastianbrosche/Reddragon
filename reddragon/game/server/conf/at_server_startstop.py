@@ -18,6 +18,45 @@ at_server_cold_stop()
 """
 
 
+_GNOSIS_SOURCES = ["world/gnosis.py", "world/gnosis_extra.py", "world/gnosis_maps",
+                   "world/newbie_quests.py", "world/sisong.py"]
+
+_STEP_TIMES = []
+
+
+def _step(label, func, *args, **kwargs):
+    """Run one startup step, log how long it took, and never let it stop startup."""
+    import time
+    from evennia.utils import logger
+
+    started = time.time()
+    try:
+        return func(*args, **kwargs)
+    except Exception:
+        logger.log_trace()
+    finally:
+        took = time.time() - started
+        _STEP_TIMES.append((label, took))
+        if took >= 0.5:
+            logger.log_info("HOLM startup step %s took %.1fs." % (label, took))
+
+
+def _once(name, paths, func, *args, **kwargs):
+    """Run a world builder only when its source content changed (world.build_once)."""
+    from world.build_once import run_if_changed
+
+    return _step(name, run_if_changed, name, paths, func, *args, **kwargs)
+
+
+def _log_startup_times():
+    from evennia.utils import logger
+
+    total = sum(t for _, t in _STEP_TIMES)
+    slow = ", ".join("%s %.1fs" % (n, t) for n, t in _STEP_TIMES if t >= 0.5) or "none over 0.5s"
+    logger.log_info("HOLM startup steps finished in %.1fs. Slow steps: %s." % (total, slow))
+    del _STEP_TIMES[:]
+
+
 def at_server_init():
     """
     This is called first as the server is starting up, regardless of how.
@@ -70,7 +109,7 @@ def at_server_start():
     try:
         from world.overcap_play import ensure_trainer
 
-        ensure_trainer()
+        _once("overcap_trainer", ["world/overcap_play.py"], ensure_trainer)
     except Exception:
         from evennia.utils import logger
 
@@ -84,10 +123,14 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    # The potion rename module was never committed. Run it only if it exists.
     try:
-        from world.potion_rename import safe_migrate_all as migrate_potion_names
+        import importlib.util
 
-        migrate_potion_names()
+        if importlib.util.find_spec("world.potion_rename") is not None:
+            from world.potion_rename import safe_migrate_all as migrate_potion_names
+
+            _step("potion_rename", migrate_potion_names)
     except Exception:
         from evennia.utils import logger
 
@@ -104,7 +147,7 @@ def at_server_start():
         # Druid / Thornblade display rename and Portal Room doors.
         from world.druid_rename import safe_migrate_all as migrate_druid_names
 
-        migrate_druid_names()
+        _once("druid_rename", ["world/druid_rename.py"], migrate_druid_names)
     except Exception:
         from evennia.utils import logger
 
@@ -149,16 +192,17 @@ def at_server_start():
     try:
         from world.evennia_systems import setup_systems
 
-        setup_systems()
+        _once("systems", ["world/evennia_systems.py"], setup_systems)
     except Exception:
         from evennia.utils import logger
 
         logger.log_trace()
     # Make sure the Valenholm town monsters are spawned and their timers restored.
     try:
-        from world.monsters import ensure_slots
+        from world.monsters import ensure_slots, ensure_maintenance_script
 
-        ensure_slots()
+        _once("town_monsters", ["world/monsters.py", "../data/illium_monsters.json"], ensure_slots)
+        _step("monster_maintenance_script", ensure_maintenance_script)
     except Exception:
         from evennia.utils import logger
 
@@ -167,7 +211,7 @@ def at_server_start():
     try:
         from world.playground import ensure_playground
 
-        ensure_playground()
+        _once("playground", ["world/playground.py"], ensure_playground)
     except Exception:
         from evennia.utils import logger
 
@@ -176,7 +220,7 @@ def at_server_start():
     try:
         from world.ecosystem import ensure_ecosystem
 
-        ensure_ecosystem()
+        _once("ecosystem", ["world/ecosystem.py"], ensure_ecosystem)
     except Exception:
         from evennia.utils import logger
 
@@ -185,7 +229,7 @@ def at_server_start():
     try:
         from world.areas.loader import spawn_wave1_areas
 
-        spawn_wave1_areas()
+        _once("wave1_areas", ["world/areas", "world/island_species.py"], spawn_wave1_areas)
     except Exception:
         from evennia.utils import logger
 
@@ -194,7 +238,7 @@ def at_server_start():
     try:
         from world.areas.loader import spawn_wave3_areas
 
-        spawn_wave3_areas()
+        _once("wave3_areas", ["world/areas", "world/island_species.py"], spawn_wave3_areas)
     except Exception:
         from evennia.utils import logger
 
@@ -203,7 +247,7 @@ def at_server_start():
     try:
         from world import monster_grading
 
-        monster_grading.sync_all_monsters()
+        _once("monster_grading", ["world/monster_grading.py"], monster_grading.sync_all_monsters)
     except Exception:
         from evennia.utils import logger
 
@@ -212,7 +256,7 @@ def at_server_start():
     try:
         from world.throne import ensure_throne_room
 
-        ensure_throne_room()
+        _once("throne", ["world/throne.py"], ensure_throne_room)
     except Exception:
         from evennia.utils import logger
 
@@ -222,9 +266,9 @@ def at_server_start():
         from world import kings_grace, hexing, secret_entrances, puzzles_kol
 
         kings_grace.ensure_active_whim()
-        hexing.ensure_workshop_room()
-        secret_entrances.ensure_secret_entrances()
-        puzzles_kol.ensure_kol_puzzles()
+        _once("hexing_workshop", ["world/hexing.py"], hexing.ensure_workshop_room)
+        _once("secret_entrances", ["world/secret_entrances.py"], secret_entrances.ensure_secret_entrances)
+        _once("kol_puzzles", ["world/puzzles_kol.py"], puzzles_kol.ensure_kol_puzzles)
     except Exception:
         from evennia.utils import logger
 
@@ -287,7 +331,7 @@ def at_server_start():
     try:
         from world.gnosis import ensure_gnosis_and_newbie_areas
 
-        ensure_gnosis_and_newbie_areas()
+        _once("gnosis_newbie_areas", _GNOSIS_SOURCES, ensure_gnosis_and_newbie_areas)
     except Exception:
         from evennia.utils import logger
 
@@ -296,7 +340,7 @@ def at_server_start():
     try:
         from world.island_shops import safe_setup as setup_island_shops
 
-        setup_island_shops()
+        _once("island_shops", ["world/island_shops.py"], setup_island_shops)
     except Exception:
         from evennia.utils import logger
 
@@ -307,7 +351,7 @@ def at_server_start():
         try:
             from world.build_onboarding import build_onboarding
 
-            build_onboarding()
+            _once("onboarding", ["world/build_onboarding.py", "world/illium.py", "../data/illium_city.json"], build_onboarding)
         except Exception:
             from evennia.utils import logger
 
@@ -375,11 +419,12 @@ def at_server_start():
     try:
         from world import lore
 
-        lore.safe_setup()
+        _once("lore", ["world/lore.py"], lore.safe_setup)
     except Exception:
         from evennia.utils import logger
 
         logger.log_trace()
+    _log_startup_times()
 
 
 def at_server_stop():
@@ -470,7 +515,7 @@ def at_server_reload_start():
     try:
         from world.gnosis import ensure_gnosis_and_newbie_areas
 
-        ensure_gnosis_and_newbie_areas()
+        _once("gnosis_newbie_areas", _GNOSIS_SOURCES, ensure_gnosis_and_newbie_areas)
     except Exception:
         from evennia.utils import logger
 
@@ -479,7 +524,7 @@ def at_server_reload_start():
     try:
         from world.build_onboarding import build_onboarding
 
-        build_onboarding()
+        _once("onboarding", ["world/build_onboarding.py", "world/illium.py", "../data/illium_city.json"], build_onboarding)
     except Exception:
         from evennia.utils import logger
 
@@ -498,12 +543,13 @@ def at_server_reload_start():
     try:
         from world.farmland import ensure_farmland
 
-        ensure_farmland()
+        _once("farmland", ["world/farmland.py", "world/farmland_quests.py"], ensure_farmland)
     except Exception:
         from evennia.utils import logger
 
         logger.log_trace()
     # The comeback line now rides on Evennia's SERVER_RESTART_MSG (settings.py).
+    _log_startup_times()
 
 
 def at_server_reload_stop():

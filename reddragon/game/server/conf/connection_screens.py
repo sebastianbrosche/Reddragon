@@ -17,7 +17,8 @@ CONNECTION_SCREEN = """
  Built in the spirit of 1990s MUDs,
  the grandfather of World of
  Warcraft, with a dash of Discworld
- and Dungeon Crawler Carl thrown in.
+ humor and Dungeon Crawler Carl
+ sadism thrown in.
 
  This is a low-dopamine game you
  can idle play at work. Explore the

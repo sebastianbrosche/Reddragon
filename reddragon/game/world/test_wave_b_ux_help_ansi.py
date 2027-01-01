@@ -261,5 +261,6 @@ class TestWaveBUxHelpAnsi(EvenniaTest):
         sword.db.weapon_type = "short blade"
 
         out = self._run(CmdWield, "a weapon")
-        self.assertIn("You wield a rusty shortsword", out)
+        self.assertIn("|g[ a rusty shortsword ]|n: Worn.", out)
+        self.assertIn("You wear a rusty shortsword.", out)
         self.assertTrue(sword.is_wielded)

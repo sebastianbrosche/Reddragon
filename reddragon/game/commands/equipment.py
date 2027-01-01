@@ -19,6 +19,7 @@ from evennia import Command
 from commands.targeting import parse_query, resolve, visible_candidates, match_candidates
 from typeclasses.items import PAIRED_SLOT_CONFLICTS, SLOT_ORDER, is_game_item, normalize_slot_name
 from commands.targeting import is_food
+from world import equipment_display
 
 BODY_WEIGHT_KG = 49
 MAX_TOTAL_KG = 178  # about 393 lbs, keeps the old 43% capacity feel
@@ -415,10 +416,10 @@ class CmdKeep(Command):
         for obj in targets:
             if self.mark:
                 obj.db.kept = True
-                caller.msg("You mark %s as kept [kept]. It will not be sold by sell all or dropped." % obj.key)
+                caller.msg(equipment_display.bracket(obj, "Marked kept"))
             else:
                 obj.db.kept = False
-                caller.msg("You remove the 'Kept' mark from %s." % obj.key)
+                caller.msg(equipment_display.bracket(obj, "No longer kept"))
 
 
 class CmdUnkeep(CmdKeep):
@@ -512,7 +513,7 @@ def free_slot_for(caller, item):
     return None, first_blocker
 
 
-def do_wear(caller, item, quiet_if_worn=False):
+def do_wear(caller, item, quiet_if_worn=False, summary=True):
     required = int(item.db.shop_level or 0)
     if required:
         from world.economy_balance import level_block
@@ -551,7 +552,9 @@ def do_wear(caller, item, quiet_if_worn=False):
         kings_grace.note_equipment_change(caller, item, "equipped")
     except Exception:
         pass
-    announce(caller, "You wear %s." % item.key, "%s wears %s." % (caller.key, item.key))
+    announce(caller, equipment_display.equip_text(item), "%s wears %s." % (caller.key, item.key))
+    if summary:
+        equipment_display.summarize(caller, [item])
     return True
 
 
@@ -568,7 +571,7 @@ def hands_used(caller):
     return total
 
 
-def do_wield(caller, item, quiet_if_wielded=False):
+def do_wield(caller, item, quiet_if_wielded=False, summary=True):
     required = int(item.db.shop_level or 0)
     if required:
         from world.economy_balance import level_block
@@ -610,10 +613,10 @@ def do_wield(caller, item, quiet_if_wielded=False):
         kings_grace.note_equipment_change(caller, item, "equipped")
     except Exception:
         pass
-    label = grip["label"] or ("2H" if needed == 2 else "1H")
-    hands = "both hands" if needed == 2 else "one hand"
-    announce(caller, "You wield %s (%s, %s)." % (item.key, label, hands),
+    announce(caller, equipment_display.equip_text(item, wield=True),
              "%s wields %s." % (caller.key, item.key))
+    if summary:
+        equipment_display.summarize(caller, [item])
     return True
 
 
@@ -654,16 +657,17 @@ class CmdWear(Command):
                 caller.msg("You are not carrying %s." % (q.all_noun or typed))
             return
         if q.all:
-            count = 0
+            worn = []
             for item in targets:
                 if not is_game_item(item) or item.db.category != "armor" or item.is_worn:
                     continue
                 slot, _ = free_slot_for(caller, item)
                 if not slot:
                     continue
-                if do_wear(caller, item):
-                    count += 1
-            if count == 0:
+                if do_wear(caller, item, summary=False):
+                    worn.append(item)
+            equipment_display.summarize(caller, worn)
+            if not worn:
                 if any(is_game_item(o) and o.db.category == "armor" for o in pool):
                     caller.msg("You have nothing more to wear.")
                 else:
@@ -772,7 +776,7 @@ class CmdRemove(Command):
                     kings_grace.note_equipment_change(caller, item, "unequipped")
                 except Exception:
                     pass
-                announce(caller, "You unwield %s." % item.key, "%s unwields %s." % (caller.key, item.key))
+                announce(caller, equipment_display.remove_text(item, "You unwield %s." % item.key), "%s unwields %s." % (caller.key, item.key))
             elif item.is_worn:
                 item.db.worn_slot = None
                 try:
@@ -780,7 +784,7 @@ class CmdRemove(Command):
                     kings_grace.note_equipment_change(caller, item, "unequipped")
                 except Exception:
                     pass
-                announce(caller, "You remove %s." % item.key, "%s removes %s." % (caller.key, item.key))
+                announce(caller, equipment_display.remove_text(item, "You remove %s." % item.key), "%s removes %s." % (caller.key, item.key))
 
 
 class CmdUnwield(Command):
@@ -814,7 +818,8 @@ class CmdUnwield(Command):
                 kings_grace.note_equipment_change(caller, item, "unequipped")
             except Exception:
                 pass
-            announce(caller, "You unwield %s." % item.key, "%s unwields %s." % (caller.key, item.key))
+            announce(caller, equipment_display.remove_text(item, "You unwield %s." % item.key),
+                     "%s unwields %s." % (caller.key, item.key))
 
 
 # ---------------------------------------------------------------- eq box

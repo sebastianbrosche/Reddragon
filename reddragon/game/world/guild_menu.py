@@ -302,7 +302,7 @@ def guild_abilities(guild, kind=None):
     name = _G().guild_display_name(guild)
     if name in ("Stormbinder", "Elemental") and kind in (None, "spell"):
         if not any(ab == "lava golem" for ab, _ in out):
-            out = list(out) + [("lava golem", 10)]
+            out = list(out) + [("lava golem", 45)]
             out.sort(key=lambda item: item[1])
     from world import caster_focus as _focus
     if name in _focus.GUILDS and kind in (None, "skill"):
@@ -539,9 +539,22 @@ def mark_learned(char, guild, abilities):
     char.db.guild_menu_learned = data
 
 
+def _open_for(char, ab, lvl, gl):
+    if ab == "lava golem":
+        from world import lava_golem
+        return lava_golem.eligible(char)
+    return lvl <= gl
+
+
+def _unlock_label(ab, lvl):
+    if ab == "lava golem":
+        return "Character Level %d" % lvl
+    return "Guild Level %d" % lvl
+
+
 def available_now(char, guild, kind):
     gl = guild_level_of(char, guild)
-    return [(ab, lvl) for ab, lvl in guild_abilities(guild, kind) if lvl <= gl]
+    return [(ab, lvl) for ab, lvl in guild_abilities(guild, kind) if _open_for(char, ab, lvl, gl)]
 
 
 def unclaimed(char, guild, kind):
@@ -555,7 +568,7 @@ def is_trainable(char, guild, ability):
     if not member_of(char, guild):
         return False
     lvl = unlock_level(guild, ability)
-    return lvl is not None and lvl <= guild_level_of(char, guild)
+    return lvl is not None and _open_for(char, ability, lvl, guild_level_of(char, guild))
 
 
 def in_guild_halls(char):
@@ -682,6 +695,12 @@ def information_text(char, guild):
             names = by_level[lvl][kind]
             if not names:
                 continue
+            if "lava golem" in names:
+                names = [n for n in names if n != "lava golem"]
+                body.append("[Character Level 45]")
+                body.append("New Spells: lava golem")
+                if not names:
+                    continue
             body.append("[Level %02d]" % lvl)
             text = _join_names(names)
             for piece in textwrap.wrap("%s: %s" % (label, text), 66):
@@ -693,6 +712,12 @@ def information_text(char, guild):
     if _teaser:
         body.append(None)
         body.extend(textwrap.wrap(_teaser, 66))
+    if _G().guild_display_name(guild) in ("Stormbinder", "Elemental") and char is not None:
+        current = int(char.db.level or 1)
+        if current < 45:
+            body.append(None)
+            body.extend(textwrap.wrap(
+                "At character level 45 you get lava golem, which pulls monsters away from you and soaks up their attacks.", 66))
     body.append(None)
     body.extend(guild_race_lines(guild))
     body.append(None)
@@ -751,7 +776,10 @@ def help_card(char, guild, ability):
     lvl = unlock_level(guild, ability)
     rule = "-" * 70
     lines = [rule, "%s  (%s)" % (ability, guild), rule]
-    lines.append("Guild Level      : %s" % (lvl if lvl is not None else "?"))
+    if ability == "lava golem":
+        lines.append("Character Level  : 45")
+    else:
+        lines.append("Guild Level      : %s" % (lvl if lvl is not None else "?"))
     lines.append("Type             : %s, %s" % (kind, style))
     lines.append("Damage type      : %s" % STYLE_DAMAGE.get(style, style))
     if kind == "spell":
@@ -905,7 +933,7 @@ def list_mobile_text(char, guild, kind):
     unlocked_rows = []
     locked_rows = []
     for ab, lvl in rows:
-        if is_mem and lvl <= gl:
+        if is_mem and _open_for(char, ab, lvl, gl):
             unlocked_rows.append((ab, lvl))
         else:
             locked_rows.append((ab, lvl))
@@ -931,7 +959,10 @@ def list_mobile_text(char, guild, kind):
         lines.append(MOBILE_RULE)
         lines.append("|yLocked (by Guild Level):|n")
         for ab, lvl in locked_rows:
-            lines.append("GL%-2d %s" % (lvl, ab[:31]))
+            if ab == "lava golem":
+                lines.append("Character level %d: %s" % (lvl, ab))
+            else:
+                lines.append("GL%-2d %s" % (lvl, ab[:31]))
 
     lines.append(MOBILE_RULE)
     xp = int(getattr(char.db, "xp", 0) or 0)
@@ -1093,7 +1124,7 @@ def advance_guild(char, guild, master=None):
     if char.db.max_sp is not None:
         char.db.max_sp = int(char.db.max_sp) + 8
         char.db.sp = int(char.db.max_sp)
-    fresh = [ab for ab, lvl in guild_abilities(guild) if lvl == next_gl]
+    fresh = [ab for ab, lvl in guild_abilities(guild) if lvl == next_gl and ab != "lava golem"]
     if fresh:
         mark_learned(char, guild, fresh)
     return format_advance_guild(guild, next_gl, need, int(char.db.xp), unlocked=fresh)
@@ -1130,6 +1161,8 @@ def _train_guard(char, guild, ability, kind):
         return "You are not a member of %s, so you cannot train its %ss here." % (guild, word)
     from world import guild_master_training as MT
     if not is_trainable(char, guild, ability) and not MT.teaches(char, guild, ability):
+        if ability == "lava golem":
+            return "Lava golem opens at character level 45."
         return "%s opens at Guild Level %d. You are Guild Level %d." % (
             ability, unlock_level(guild, ability), guild_level_of(char, guild))
     return None
@@ -1238,7 +1271,7 @@ def estimate(char, guild, ability, kind):
     nxt_xp = P.cost_between(cur, nxt, ability=ability, char=char)
     nxt_coins = guild_training_cost(char, cur, nxt, ability)
     lines = [
-        "%s (%s, Guild Level %s)" % (ability, kind, lvl),
+        "%s (%s, %s)" % (ability, kind, _unlock_label(ability, lvl)),
         "  Current mastery : %d%%" % cur,
         "  Racial maximum  : %d%%" % cap,
         "  Next %d%% step   : %d XP, %s" % (nxt - cur, nxt_xp, coins_text(nxt_coins)),
@@ -1246,7 +1279,10 @@ def estimate(char, guild, ability, kind):
         "  You hold        : %d XP, %s" % (int(char.db.xp or 0), coins_text(purse_bronze(char))),
     ]
     if not is_trainable(char, guild, ability):
-        lines.append("  Not available yet at your guild level.")
+        if ability == "lava golem":
+            lines.append("  Not available until character level 45.")
+        else:
+            lines.append("  Not available yet at your guild level.")
     lines.append("")
     lines.append("[Hit enter to return to menu]")
     return "\n".join(lines)
@@ -1260,11 +1296,11 @@ def get_new(char, guild, kind, master=None):
     fresh = unclaimed(char, guild, kind)
     if not fresh:
         avail = available_now(char, guild, kind)
-        later = [(ab, lvl) for ab, lvl in guild_abilities(guild, kind) if lvl > guild_level_of(char, guild)]
+        later = [(ab, lvl) for ab, lvl in guild_abilities(guild, kind) if not _open_for(char, ab, lvl, guild_level_of(char, guild)) and (ab == "lava golem" or lvl > guild_level_of(char, guild))]
         msg = "%s says: 'You already know every %s open to you at Guild Level %d.'" % (
             name, word, guild_level_of(char, guild))
         if later:
-            msg += "\nNext %s: %s at Guild Level %d." % (word, later[0][0], later[0][1])
+            msg += "\nNext %s: %s at %s." % (word, later[0][0], _unlock_label(later[0][0], later[0][1]))
         elif not avail:
             msg += ""
         return msg

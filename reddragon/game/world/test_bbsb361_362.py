@@ -61,6 +61,7 @@ class TestEttinAndLavaGolem(EvenniaTest):
     def elemental(self):
         self.p.db.race = "Human"
         self.guild("Stormbinder", 20)
+        self.p.db.level = 45
 
     def test_race_creation_drawbacks_and_guilds(self):
         r = races.find_race("ettin")
@@ -147,8 +148,18 @@ class TestEttinAndLavaGolem(EvenniaTest):
 
     def test_golem_unlock_and_cast(self):
         self.elemental()
+        for level in (10, 44):
+            self.p.db.level = level
+            self.assertNotIn("lava golem", spells.known_spells(self.p))
+            self.assertEqual(lava_golem.problem(self.p), "Lava golem unlocks at level 45.")
+        self.assertIn("character level 45", guild_menu.information_text(self.p, "Stormbinder").replace("\n", " "))
+        self.assertIn("Character Level  : 45", guild_menu.help_card(self.p, "Stormbinder", "lava golem"))
+        self.guild("Stormbinder", 1)
+        self.p.db.level = 45
         self.assertIn("lava golem", spells.known_spells(self.p))
-        self.assertIn(("lava golem", 10), guild_menu.guild_abilities("Stormbinder", "spell"))
+        self.elemental()
+        self.assertIn("lava golem", spells.known_spells(self.p))
+        self.assertIn(("lava golem", 45), guild_menu.guild_abilities("Stormbinder", "spell"))
         self.p.db.sp = 1000
         with patch("world.spell_chant.start", side_effect=lambda char, key, spec, cb, **kw: cb()) as start:
             spells.cast(self.p, "lava golem")

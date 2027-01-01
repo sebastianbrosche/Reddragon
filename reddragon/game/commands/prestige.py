@@ -272,7 +272,9 @@ class CmdTrain(Command):
                 ul = GM.unlock_level(cls, key)
             except Exception:
                 ul = None
-            if ul is not None:
+            if ul is not None and key == "lava golem":
+                caller.msg("Lava golem unlocks at level 45.")
+            elif ul is not None:
                 caller.msg("%s unlocks at Guild Level %d." % (key, ul))
             else:
                 caller.msg("You cannot train %s." % key)

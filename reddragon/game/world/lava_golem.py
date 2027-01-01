@@ -6,7 +6,7 @@ import random
 import time
 
 SPELL = "lava golem"
-LEVEL = 10
+LEVEL = 45  # Character level, independent of guild level.
 DURATION = 45
 COOLDOWN = 120
 DAMAGE_REDUCTION = 0.75
@@ -20,10 +20,10 @@ _usage = {"summons": 0, "absorbed": 0, "destroyed": 0, "expired": 0, "flanked": 
 _adaptive = {"value": 1.0}
 
 
-def eligible(char):
+def is_elemental(char):
     if char is None or not hasattr(char, "db"):
         return False
-    from world import guild_menu as GM, mage_guild
+    from world import mage_guild
 
     branches = mage_guild.branch_levels(char)
     if branches.get("lava_mage", 0) >= 1:
@@ -32,23 +32,16 @@ def eligible(char):
     names = [cls] + [str(g) for g in list(char.db.main_guilds or [])]
     if char.db.freestanding_guild:
         names.append(str(char.db.freestanding_guild))
-    if not any(n in ("Stormbinder", "Elemental") for n in names):
+    return any(n in ("Stormbinder", "Elemental") for n in names)
+
+
+def eligible(char):
+    if not is_elemental(char):
         return False
-    level = 0
-    for g in ("Stormbinder", "Elemental"):
-        if g not in names:
-            continue
-        stored = dict(char.db.main_guild_levels or {}).get(g)
-        if stored:
-            level = max(level, int(stored))
-        if cls == g:
-            level = max(level, int(char.db.guild_level or 1))
-        if str(char.db.freestanding_guild or "") == g:
-            try:
-                level = max(level, int(GM.guild_level_of(char, g) or 0))
-            except Exception:
-                pass
-    return level >= LEVEL
+    try:
+        return int(char.db.level or 1) >= LEVEL
+    except (TypeError, ValueError):
+        return False
 
 
 def cost(char):
@@ -125,6 +118,8 @@ def _schedule(golem, seconds):
 
 def problem(char, now=None):
     if not eligible(char):
+        if is_elemental(char):
+            return "Lava golem unlocks at level 45."
         return "Only Elementals summon lava golems."
     if char.location is None:
         return "You can't summon a golem here."
@@ -315,7 +310,7 @@ def intercept(char, mob, lines=None, room_out=None, other=None):
 def register_into(guilds_mod):
     spec = {
         "kind": "spell", "origin": "main", "style": "lava_golem",
-        "desc": "Summon a lava golem for 45 seconds. It draws monster attacks and has very high health and heavy damage reduction. Costs half your maximum SP. Cooldown 120 seconds.",
+        "desc": "Unlocks at character level 45. Summon a lava golem for 45 seconds. It draws monster attacks and has very high health and heavy damage reduction. Costs half your maximum SP. Cooldown 120 seconds.",
         "aliases": ["summon lava golem"], "max_pct": 100, "cost": 60,
         "low": 0, "high": 0, "element": "fire", "cast_rounds": 1,
         "flourish": SUMMON_LINE,

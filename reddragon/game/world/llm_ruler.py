@@ -116,6 +116,7 @@ def clean_announcement(text, max_lines=2, width=38):
     text = str(text or "")
     text = re.sub(r"\|x[0-9a-fA-F]{3}|\|[0-9]{3}|\|\[.*?\]|\|.", "", text).replace("|", "")
     text = _DASH_RE.sub(", ", text)
+    text = text.replace("-", " ")
     text = "".join(ch if ch.isprintable() else " " for ch in text)
     text = " ".join(text.split()).strip(" ,")
     text = re.sub(r",\s*,+", ",", text)
@@ -352,7 +353,7 @@ def _state():
     now = time.time()
     today = _today_utc(now)
     if state.get("day") != today:
-        state.update({"day": today, "calls_today": 0, "usd_today": 0.0})
+        state.update({"day": today, "calls_today": 0, "immediate_calls_today": 0, "usd_today": 0.0})
     state.setdefault("calls_today", 0)
     state.setdefault("usd_today", 0.0)
     state.setdefault("last_cycle", 0.0)
@@ -374,6 +375,7 @@ def status():
         "models": configured_models(provider) if provider else [],
         "needed_env_vars": ["HOLM_LLM_RULER_ENABLED=1", "OPENROUTER_API_KEY"],
         "calls_today": state["calls_today"],
+        "immediate_calls_today": state.get("immediate_calls_today", 0),
         "max_calls_per_day": MAX_CALLS_PER_DAY,
         "usd_today": round(float(state["usd_today"]), 8),
         "max_daily_usd": daily_cap(),
@@ -516,7 +518,7 @@ def _snapshot(now):
         pass
 
     state = _state()
-    return {
+    snapshot = {
         "now": now,
         "events": events,
         "covered_since": _COVERED_SINCE if _COVERED_SINCE is not None else now,
@@ -530,6 +532,13 @@ def _snapshot(now):
         "scales": scales,
         "previous_plot": state.get("last_plot", ""),
     }
+    try:
+        from world import ruler_achievements
+        snapshot["achievements"] = ruler_achievements.hourly_snapshot()
+        ruler_achievements.prepare_hourly(snapshot)
+    except Exception as exc:
+        _log("Achievement snapshot failed: %s" % type(exc).__name__)
+    return snapshot
 
 
 def _pairs(counter, n=5):
@@ -640,6 +649,8 @@ def build_digest(snapshot):
         "varied": [n.lower() for n in varied],
         "has_activity": bool(kills or deaths or levels),
     }
+    from world import ruler_achievements
+    ruler_achievements.add_to_hourly(snapshot, digest, menu, context)
     return digest, menu, context
 
 
@@ -679,14 +690,28 @@ def build_prompt(digest, menu, now=None):
         ("top_farmed_spawns", None),
         ("deaths", "areas"),
     ]
+    trim.extend([
+        ("achievements", "common"),
+        ("achievements", "notable_players"),
+    ])
     while len(system) + len(user) > budget:
         changed = False
         for section, key in trim:
+            if section not in user_data:
+                continue
             items = user_data[section][key] if key else user_data[section]
             if len(items) > 1:
                 items.pop()
                 changed = True
                 break
+        if not changed and "achievements" in user_data:
+            # Remove secondary hourly reaction options if the prompt is still too large.
+            removable = [i for i, line in enumerate(lines)
+                         if PLOTS.get(line.split(" | ", 1)[0], {}).get("achievement")]
+            if len(removable) > 2:
+                removed = lines.pop(removable[-1]).split(" | ", 1)[0]
+                menu.pop(removed, None)
+                changed = True
         if not changed:
             break
         user = render()
@@ -786,8 +811,13 @@ def _actual_cost(usage):
 
 def decide(snapshot, provider, api_key, allowances):
     """Worker function. No database access and no game mutations."""
-    digest, menu, context = build_digest(snapshot)
-    messages = build_prompt(digest, menu, snapshot["now"])
+    if snapshot.get("immediate"):
+        from world import ruler_achievements
+        digest, menu, context = snapshot["digest"], snapshot["menu"], snapshot["context"]
+        messages = ruler_achievements.immediate_prompt(snapshot)
+    else:
+        digest, menu, context = build_digest(snapshot)
+        messages = build_prompt(digest, menu, snapshot["now"])
     attempts = []
     decision = None
     models = configured_models(provider)
@@ -819,6 +849,14 @@ def decide(snapshot, provider, api_key, allowances):
     mode = provider if decision is not None else "stub"
     if decision is None:
         decision = _fallback_decision(digest, menu)
+        if snapshot.get("immediate"):
+            target = menu["snarky_proclamation"][0]
+            decision = {
+                "plot_id": "snarky_proclamation",
+                "target": target,
+                "announcement": clean_announcement("The royal clerks sighed at your deed."),
+                "reason": "Provider unavailable; deterministic fallback.",
+            }
     return {"decision": decision, "attempts": attempts, "mode": mode,
             "digest": digest, "context": context}
 
@@ -848,6 +886,9 @@ def execute_plot(decision, context):
     plot = PLOTS.get(decision.get("plot_id"))
     if not plot:
         return False
+    if plot.get("achievement"):
+        from world import ruler_achievements
+        return ruler_achievements.execute(decision, context)
     target = decision["target"]
     lever = plot["lever"]
     players = {str(p.key).lower(): p for p in _online()}
@@ -919,22 +960,30 @@ def _start_quiet_interlude(key):
     return ev
 
 
-def proclaim(text):
+def proclaim(text, immediate=False, recipient=None):
+    from world import ruler_achievements
     state = _state()
     now = time.time()
-    if now - float(state.get("last_proclamation", 0)) < MIN_CALL_INTERVAL_SEC:
+    key = "last_immediate_proclamation" if immediate else "last_proclamation"
+    # Immediate cycles are debounced when they start; response latency must not
+    # suppress the following cycle's proclamation.
+    interval = ruler_achievements.IMMEDIATE_INTERVAL_SEC - 120 if immediate else MIN_CALL_INTERVAL_SEC
+    if now - float(state.get(key, 0)) < interval:
         return False
-    lines = [clean_announcement(line, max_lines=1) for line in str(text or "").splitlines() if line.strip()][:2]
-    lines = [line for line in lines if line]
-    if not lines:
+    message = ruler_achievements.announcement_message(text)
+    if not message:
         return False
-    # One proclamation. The speaker label shares the first line.
-    message = "\n".join(
-        ["|250[Sovereign] %s|n" % lines[0]] + ["|250%s|n" % line for line in lines[1:]]
-    )
-    state["last_proclamation"] = now
+    state[key] = now
     _save_state(state)
-    for player in _online():
+    recipients = _online()
+    if recipient is not None and recipient not in recipients:
+        # Deliver to the achiever directly if the session handler did not list them.
+        try:
+            if recipient.sessions.count():
+                recipients.append(recipient)
+        except Exception:
+            pass
+    for player in recipients:
         try:
             player.msg(message)
         except Exception:
@@ -961,21 +1010,43 @@ def _finish(result, started_day):
     decision = result["decision"]
     executed = False
     announced = False
+    immediate = bool(result.get("immediate"))
     if decision.get("plot_id") != "none":
         state["last_plot"] = decision["plot_id"]
     _save_state(state)
 
+    from world import ruler_achievements
+    context = result.get("context") or {}
     if decision.get("plot_id") != "none":
         now = time.time()
-        if now - float(state.get("last_proclamation", 0)) >= MIN_CALL_INTERVAL_SEC:
-            try:
-                executed = bool(execute_plot(decision, result["context"]))
-            except Exception as exc:
-                _log("Plot execution failed: %s" % type(exc).__name__)
-            if executed:
-                announced = proclaim(decision["announcement"])
+        key = "last_immediate_proclamation" if immediate else "last_proclamation"
+        interval = ruler_achievements.IMMEDIATE_INTERVAL_SEC - 120 if immediate else MIN_CALL_INTERVAL_SEC
+        if now - float(state.get(key, 0)) < interval and immediate:
+            event = context.get("achievement")
+            if event:
+                dd = ruler_achievements.data()
+                if not any(e["id"] == event["id"] for e in dd["pending"]):
+                    dd["pending"].append(dict(event, deferred=True))
+                    ruler_achievements.save()
+        else:
+            if now - float(state.get(key, 0)) >= interval:
+                try:
+                    executed = bool(execute_plot(decision, context))
+                except Exception as exc:
+                    _log("Plot execution failed: %s" % type(exc).__name__)
+                if executed:
+                    recipient = None
+                    event = ruler_achievements.event_for(decision, context) or (
+                        context.get("achievement") if immediate else None)
+                    if event:
+                        recipient = ruler_achievements._object(event.get("c"))
+                    announced = proclaim(decision["announcement"], immediate=immediate, recipient=recipient)
+
+    if not immediate:
+        ruler_achievements.consume_hourly(context)
 
     report = {
+        "kind": "achievement" if immediate else "hourly",
         "at": time.time(),
         "mode": result.get("mode"),
         "plot_id": decision.get("plot_id"),
@@ -987,12 +1058,21 @@ def _finish(result, started_day):
         "attempts": attempts,
         "digest": result.get("digest", {}),
     }
+    if immediate:
+        event = context.get("achievement") or {}
+        report["achievement"] = {"slug": event.get("s"), "player": event.get("p"), "rarity": event.get("r")}
     _LAST_CYCLE = report
     try:
         _atomic_json(RESULT_FILE, report)
     except Exception as exc:
         _log("Could not write cycle result: %s" % type(exc).__name__)
-    _log("Hourly cycle: plot=%s mode=%s executed=%s announced=%s" % (
+    if immediate:
+        try:
+            _atomic_json(LOG_DIR / "ruler_last_achievement_cycle.json", report)
+        except Exception as exc:
+            _log("Could not write achievement cycle result: %s" % type(exc).__name__)
+    _log("%s cycle: plot=%s mode=%s executed=%s announced=%s" % (
+        "Achievement" if immediate else "Hourly",
         report["plot_id"], report["mode"], executed, announced))
     return report
 
@@ -1011,7 +1091,8 @@ def _begin(force=False):
     snapshot = _snapshot(now)
 
     # Skip paid calls when nobody has played. A forced verification still runs.
-    if not force and not snapshot["events"]:
+    ach = snapshot.get("achievements") or {}
+    if not force and not snapshot["events"] and not (ach.get("events") or ach.get("pending") or ach.get("overflow")):
         recent_logs = False
         try:
             recent_logs = any(
@@ -1096,6 +1177,8 @@ def _tick():
             result = run_hourly_cycle(force=forced)
             if forced and isinstance(result, dict):
                 _atomic_json(RESULT_FILE, dict(result, at=now))
+        from world import ruler_achievements
+        ruler_achievements.tick()
     except Exception as exc:
         _log("Hourly tick failed: %s" % type(exc).__name__)
 

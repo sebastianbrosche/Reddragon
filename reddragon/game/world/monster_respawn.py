@@ -31,7 +31,7 @@ def temporary(mon):
     if mon is None:
         return False
     db = mon.db
-    return bool(db.corpse_roach_expires_at or db.is_reanimated or db.risen_undead)
+    return bool(db.corpse_roach_expires_at or db.is_reanimated or db.risen_undead or db.ruler_avenger)
 
 
 def room_by_id(pk):

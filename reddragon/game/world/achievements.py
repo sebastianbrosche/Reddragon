@@ -764,6 +764,10 @@ ACHIEVEMENTS = {
     },
 }
 
+from world import ruler_achievements as _ruler_achievements
+ACHIEVEMENTS = _ruler_achievements.install(ACHIEVEMENTS)
+_ACTIVE_KILL = None
+
 LIFESPAN_LABEL = {
     "reboot": "Reboot",
     "incarnation": "Incarnation",
@@ -1434,6 +1438,10 @@ def award(char, slug, **ctx):
             char.db.ach_unread = unread
 
         char.msg(compact_notice(slug))
+        try:
+            _ruler_achievements.record_grant(char, slug, spec, full)
+        except Exception:
+            _log_error()
         return True
     except Exception:
         _log_error()
@@ -1638,6 +1646,20 @@ def _broadcast_server_first(char, slug):
 
 
 def on_kill(char, monster, unarmed=None):
+    global _ACTIVE_KILL
+    previous = _ACTIVE_KILL
+    _ACTIVE_KILL = (char, monster)
+    try:
+        _on_kill(char, monster, unarmed=unarmed)
+        try:
+            _ruler_achievements.check_kills(char, monster)
+        except Exception:
+            _log_error()
+    finally:
+        _ACTIVE_KILL = previous
+
+
+def _on_kill(char, monster, unarmed=None):
     try:
         from world import llm_ruler
         llm_ruler.record_kill(char, monster)

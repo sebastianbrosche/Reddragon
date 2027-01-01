@@ -639,6 +639,9 @@ def on_player_move(char, source_location):
     if dest is None or dest == source_location:
         return
 
+    from world import ruler_achievements
+    ruler_achievements.on_player_move(char)
+
     dogs = following_dogs(char)
     for dog in dogs:
         if dog.location != dest:

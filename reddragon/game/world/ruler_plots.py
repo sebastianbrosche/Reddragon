@@ -72,3 +72,37 @@ PLOTS = {
         "lever": "announce", "targets": "realm", "effect": "",
     },
 }
+
+_REACTIONS = {
+    "achiever_bounty": {
+        "description": "Place a temporary bounty on the achiever for 30 min.",
+        "lever": "town_reputation.outlaw", "effect": "Bounty on achiever for 30 min",
+    },
+    "kin_revenge": {
+        "description": "The slaughtered species seeks revenge: two angry kin appear near the achiever.",
+        "lever": "ecosystem.spawn", "effect": "Angry kin seek revenge",
+    },
+    "honour_achiever": {
+        "description": "Honour the achiever with royal favour and town reputation.",
+        "lever": "kings_grace.set_favor", "effect": "Achiever gains royal honour",
+    },
+    "tax_achiever": {
+        "description": "Tax the achiever 5 percent of their silver, up to 50 silver.",
+        "lever": "evennia_systems.add_silver", "effect": "Achiever pays an achievement tax",
+    },
+    "rat_guild_complaint": {
+        "description": "The rat guild files a complaint: the rat hunter loses 5 town reputation.",
+        "lever": "town_reputation.adjust", "effect": "Rat guild cuts achiever reputation",
+    },
+    "dogs_shun": {
+        "description": "Street dogs shun the dog killer for one hour and leave rooms they enter.",
+        "lever": "ecosystem.dogs", "effect": "Street dogs shun achiever 1 hour",
+    },
+    "rival_hires_achiever": {
+        "description": "The rival ruler hires the achiever for 10 silver.",
+        "lever": "ruler_ascendancy.choose_side", "effect": "Rival ruler hires achiever",
+    },
+}
+for _id, _plot in _REACTIONS.items():
+    _plot.update({"targets": "achievers", "achievement": True})
+    PLOTS[_id] = _plot

@@ -1,12 +1,27 @@
 """
 Connection screen for HOLM.
+
+Keep every line within 36 characters so it fits a phone.
 """
 
 CONNECTION_SCREEN = """
-Welcome to |gHOLM|n.
+====================================
+              |gH O L M|n
+        The Sundered Islands
+====================================
 
-First time here? Type |wN|n and press Enter to start. We will lend you a character, and you can type |wsave <name> <password>|n later to keep it.
-Been here before? Type your character name, press Enter, then type your password.
+ A text adventure in the spirit of
+ the 1990s MUDs, the grandfathers
+ of World of Warcraft and most
+ modern RPGs. With a dash of
+ Discworld and Dungeon Crawler Carl.
 
-HOLM is a calm game made of words. You don't need any experience: read a little, type what you would like to do, and we will help you along. The locals are friendly, even if some of the rats are only friendly in their own way. Here you can explore at your own pace, and your choices actually matter.
+ Explore at your own pace, and your
+ choices actually matter.
+
+------------------------------------
+ New player:  type |wN|n, press Enter.
+ Returning:   type your name, then
+              your password.
+====================================
 """

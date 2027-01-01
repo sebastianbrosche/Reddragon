@@ -371,8 +371,6 @@ _add(_w("greater_exp_rate", "Greater XP Rate", "greater", "9% more experience fr
         {"xp_rate_pct": 9}, IOM))
 _add(_w("greater_regeneration", "Greater Regeneration", "greater", "Faster recovery: 40 HP, 40 SP and 40 EP per regen tick.",
         {"hp_regen": 40, "sp_regen": 40, "ep_regen": 40}, IOM))
-_add(_w("greater_spell_max", "Greater Spell Max", "greater", "Raises your spell maximum cap by 10% (stacks with Lesser Spell Max for +15%).",
-        category="cap_raise", mechanical_effect="all_spell_cap_plus_10", tp_cost=120))
 _add(_w("greater_skill_max", "Greater Skill Max", "greater", "Raises your racial skill maximum by 10%.",
         {"skill_max_pct": 10}, IOM))
 _add(_w("greater_spell_max", "Greater Spell Max", "greater", "Raises your racial spell maximum by 10%.",
@@ -405,8 +403,6 @@ _add(_w("lesser_exp_rate", "Lesser XP Rate", "lesser", "4% more experience from 
         {"xp_rate_pct": 4}, IOM))
 _add(_w("lesser_regeneration", "Lesser Regeneration", "lesser", "Faster recovery: 20 HP, 20 SP and 20 EP per regen tick.",
         {"hp_regen": 20, "sp_regen": 20, "ep_regen": 20}, IOM))
-_add(_w("lesser_spell_max", "Lesser Spell Max", "lesser", "Raises your spell maximum cap by 5% (stacks with Greater Spell Max for +15%).",
-        category="cap_raise", mechanical_effect="all_spell_cap_plus_5", tp_cost=60))
 _add(_w("lesser_skill_max", "Lesser Skill Max", "lesser", "Raises your racial skill maximum by 5%.",
         {"skill_max_pct": 5}, IOM))
 _add(_w("lesser_spell_max", "Lesser Spell Max", "lesser", "Raises your racial spell maximum by 5%.",

@@ -11,19 +11,20 @@ CONNECTION_SCREEN = """
 ====================================
 
  A full-sized online world with
- thousands of monsters, and dozens
- of guilds and quests, in the
- spirit of the 1990s MUDs, the
- grandfathers of World of Warcraft
- and most modern RPGs. With a dash
- of Discworld and Dungeon Crawler
- Carl.
+ thousands of monsters and dozens
+ of guilds and quests.
 
- A low-dopamine game you can idle
- play at work.
+ Built in the spirit of 1990s MUDs,
+ the grandfather of World of
+ Warcraft, with a dash of Discworld
+ and Dungeon Crawler Carl thrown in.
 
- Explore the world, bend its rules,
- and see who notices.
+ This is a low-dopamine game you
+ can idle play at work. Explore the
+ world, bend its rules, and see who
+ notices.
+
+ Welcome.
 
 ------------------------------------
  New player:  type |wN|n, press Enter.

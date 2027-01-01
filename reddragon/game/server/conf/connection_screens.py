@@ -16,8 +16,11 @@ CONNECTION_SCREEN = """
  modern RPGs. With a dash of
  Discworld and Dungeon Crawler Carl.
 
- Explore at your own pace, and your
- choices actually matter.
+ A chill, low-dopamine game you can
+ play at work. Glance over now and
+ then, no need to stare at the
+ screen, and your choices actually
+ matter.
 
 ------------------------------------
  New player:  type |wN|n, press Enter.

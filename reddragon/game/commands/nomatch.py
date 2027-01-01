@@ -7,7 +7,9 @@ without echoing 'You <input>.'.
 """
 
 from evennia import default_cmds
-from evennia.commands.cmdhandler import CMD_NOMATCH
+# Evennia's CMD_NOMATCH, set directly so importing this module never re-enters
+# evennia.commands.cmdhandler while it is still loading (circular import).
+CMD_NOMATCH = "__nomatch_command"
 
 UNKNOWN_MSG = "You just entered something the MUD doesn't understand."
 

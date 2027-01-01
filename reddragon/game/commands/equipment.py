@@ -1002,7 +1002,17 @@ class CmdConsumeVerb(Command):
             caller.msg("%s what?" % verb.capitalize())
             return
         pool = carried(caller)
-        item, q = resolve_one(caller, typed, pool)
+        from world import combat_support
+        selected = getattr(self, "selected_item", None)
+        if selected is None and verb in ("drink", "quaff") and not getattr(self, "potion_checked", False):
+            selected, ambiguous, _rest = combat_support.potion_choice(caller, typed)
+            if ambiguous:
+                return
+        if selected is not None and selected in pool:
+            from types import SimpleNamespace
+            item, q = selected, SimpleNamespace(all=False)
+        else:
+            item, q = resolve_one(caller, typed, pool)
         if q.all:
             caller.msg("You can only %s one thing at a time." % verb)
             return
@@ -1025,7 +1035,9 @@ class CmdConsumeVerb(Command):
         if ctype == "potion" and item.attributes.get("shop_potion"):
             from world import wands
 
-            wands.drink_shop_potion(caller, item, verb)
+            _note = (item.key, item.db.consumable_id)
+            if wands.drink_shop_potion(caller, item, verb):
+                combat_support.mana_potion_text(caller, *_note)
             return
         if verb == "use" and wands_is_wand(item):
             from world import wands
@@ -1049,6 +1061,8 @@ class CmdConsumeVerb(Command):
             caller.msg("You take a drink from the %s." % item.key)
             return
         caller.msg(consume_message(item, verb))
+        if ctype == "potion":
+            combat_support.mana_potion(caller, item)
         if caller.location:
             caller.location.msg_contents("%s %ss %s." % (caller.key, verb, item.key), exclude=[caller])
         item.delete()

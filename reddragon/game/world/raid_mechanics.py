@@ -903,6 +903,10 @@ class RaidEncounter:
             return None
         tele = self.pending_telegraph
         self.pending_telegraph = None
+        boss_ndb = getattr(self.boss, "ndb", None)
+        if boss_ndb is not None and int(getattr(boss_ndb, "stunned_rounds", 0) or 0) > 0:
+            _broadcast(self.room, "The stun breaks the boss's attack.", get_party_members(self.party))
+            return None
         members = boss_aoe_targets(self.party, room=self.room)
         pb = _pb_module()
         out_mult = self._boss_outgoing_mult()

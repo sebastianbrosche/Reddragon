@@ -374,6 +374,8 @@ def player_damage_range(char):
     except Exception:
         pass
     low, high = monster_grading.graded_martial_range(char, low, high)
+    from world import high_combat
+    low, high = high_combat.player_range(char, low, high)
     wielded = [o for o in char.contents if getattr(o.db, "wielded", False)]
     if wielded:
         from world.guild_weapons import is_family
@@ -786,6 +788,9 @@ def in_combat(char):
 
 
 def stop_combat(char, message=None, keep_queue=False):
+    if getattr(char.ndb, "ashen_martial_active", False) or getattr(char.ndb, "ashen_windup", None):
+        from world import ashen_martial
+        ashen_martial.on_stop(char)
     loop = _loops.pop(char.id, None)
     if loop is not None and loop.running:
         loop.stop()
@@ -972,6 +977,8 @@ def is_clumsy_swarm_mob(mob):
 
 
 def start_combat(char, target, announce=True, confirm_pet=False):
+    from world import combat_support
+    combat_support.wake(char)
     try:
         from world import interlude_events as _ie
         if _ie.is_no_kill_active():
@@ -1378,6 +1385,8 @@ def wound_monster_line(target):
 def _player_attacks(char, target, s, room_out=None):
     lines = []
     hits = 0
+    if char.ndb.holm_frozen:
+        return lines, 0
     if not s.get("attack", True):
         return lines, 0
     try:
@@ -1467,6 +1476,13 @@ def _player_attacks(char, target, s, room_out=None):
         _opening_hit = bool(_openings.quick(char, target))
         if _opening_hit:
             roll = 1.0
+        else:
+            from world import gear_blessings
+            if gear_blessings.broom(target):
+                from world import ashen_martial
+                _bl = "%s rises on a broom. You miss." % ashen_martial.name(target)
+                lines.append(_bl if len(_bl) <= 36 else "Your foe rises out of reach.")
+                break
         try:
             from world import stat_engine
 
@@ -1544,6 +1560,18 @@ def _player_attacks(char, target, s, room_out=None):
             ws_crit_bonus += _ws.crit_bonus(char)
         except Exception:
             pass
+        from world import ashen_martial as _hm
+        if is_monster(target) and _hm.helpless(target):
+            extra_crit_chance += _hm.HELPLESS_CRIT
+        if char.db.holm_support:
+            from world import combat_support as _cs
+            _buffs = _cs.active(char)
+            if "song_lantern" in _buffs:
+                extra_crit_chance += 0.10
+            if "wyrm" in _buffs:
+                extra_crit_chance += 0.08
+            if "divine" in _buffs and "crit" in _buffs["divine"].get("stats", []):
+                extra_crit_chance += 0.10
         crit = random.random() < 0.08 + _ach_crit(char) + extra_crit_chance + geo_crit_bonus + ws_crit_bonus
         cleaved = cleave > 0 and random.random() < cleave
         if cleaved:
@@ -1597,6 +1625,9 @@ def _player_attacks(char, target, s, room_out=None):
         dmg = wound_damage(char, dmg)
         wound_weakened = dmg < _pre_wound
         dmg, res_pct = apply_darwin_resistance(target, dmg, dmg_type)
+        from world import ashen_martial as _martial
+        dmg, _martial_notes = _martial.melee_damage(
+            char, target, dmg, crit=crit, base=_opening_base if crit else None)
         verb = combat_prose.pick_player_verb(char, dmg, category=w_cat, target=target)
         from world import anatomy
         called_shot = bool(ws_notice)
@@ -1615,6 +1646,27 @@ def _player_attacks(char, target, s, room_out=None):
             "You", short_name, verb, part, dmg, _pct_max(target, dmg), s, crit,
             target=target, called_shot=called_shot, attacker=char, defender=target,
         )
+        from world import caster_procs as _caster
+        _staff = _caster.staff_line(char, target, None)
+        if _staff:
+            _staff_phrase, verb = _staff
+            _staff_full = _prefix(dmg, _pct_max(target, dmg), s, crit=crit, base_color="|w",
+                                  attacker=char, defender=target, own_hit=True) + _staff_phrase + "|n"
+            if crit and crit_report_enabled(s):
+                _staff_full = "|wYou score a CRITICAL hit!|n\n" + _staff_full
+            line = "|w" + _staff_full
+        if _martial_notes:
+            line = "\n".join(_martial_notes) + "\n" + line
+        _martial_after = _martial.after_melee(char, target, dmg, crit)
+        if int(target.db.hp or 0) > 0:
+            try:
+                _caster_gear = __import__("world.gear_blessings", fromlist=["melee"])
+                _caster_gear.melee(char, target, dmg)
+            except Exception:
+                from evennia.utils import logger
+                logger.log_trace()
+        if _martial_after:
+            line += "\n" + "\n".join(_martial_after)
         if _opening:
             line += "\nA holy smite breaks through." if _opening.get("guild") == "Aegisweaver" else "\nYou strike through the opening."
         roach_stomp = combat_prose.is_stompable_roach(target)
@@ -1783,6 +1835,8 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
     from world import combat_prose
     short_name = combat_prose.short_combat_name(target)
     name = short_name.capitalize()
+    from world import ashen_martial as _martial
+    lines.extend(_martial.heavy_start(target))
     verb_pref = target.db.attack_verb
     if endgame_profile is not None and not s.get("silent_start_use", False) and random.random() < 0.25:
         lines.append("%s prepares himself to use a skill." % name)
@@ -1795,8 +1849,11 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
         pass
     if int(getattr(target.db, "hp", 0) or 0) <= 0:
         return lines, hits
+    from world import gear_blessings as _gear
+    if _gear.warlock_turn(char, target, lines):
+        return lines, hits
     for _ in range(swings):
-        if int(char.db.hp) <= 0:
+        if int(char.db.hp) <= 0 or int(getattr(target.db, "hp", 0) or 0) <= 0:
             break
         if round_cap is not None and round_damage >= round_cap:
             break
@@ -1840,8 +1897,20 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             if room_out is not None:
                 room_out.append(r_miss)
             continue
-        if s.get("defend", True) and roll < dodge_top + extra_dodge + _ach_dodge(char) + crowding_pen:
+        _dodge_line = dodge_top + extra_dodge + _ach_dodge(char) + crowding_pen
+        _swing_parry = parry
+        if int(getattr(char.db, "level", 1) or 1) > 40 and s.get("defend", True):
+            from world import high_combat as _avoid
+            _natural = min(1.0, 0.15 + crowding_pen)
+            _active = max(0.0, min(1.0, _dodge_line) - _natural)
+            _new_active, _new_parry = _avoid.monk_avoidance(char, _active, parry)
+            if _new_active > _active:
+                _dodge_line = _natural + _new_active
+            _swing_parry = _new_parry
+        if s.get("defend", True) and roll < _dodge_line:
             p_dodge, r_dodge = combat_prose.format_player_dodge(target, defender_name=char.key, defender=char)
+            if _gear.martial_defender(char) and random.random() < 0.5:
+                p_dodge = _gear.defence_line(char, target)
             lines.append(p_dodge)
             if room_out is not None:
                 room_out.append(r_dodge)
@@ -1851,9 +1920,13 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             except Exception:
                 pass
             prestige.practice(char, "dodge")
+            _martial.dodge_counter(char, target, lines)
             continue
         has_trained_parry = _trained_skill_pct(char, "parry") > 0
-        if has_trained_parry and parry and random.random() < parry:
+        if not has_trained_parry and int(getattr(char.db, "level", 1) or 1) > 40:
+            from world import gear_blessings as _parry_gear
+            has_trained_parry = _parry_gear.martial_defender(char) and _swing_parry > 0
+        if has_trained_parry and _swing_parry and random.random() < _swing_parry:
             p_parry, r_parry = combat_prose.format_player_parry(target, defender_name=char.key)
             lines.append(p_parry)
             if room_out is not None:
@@ -1946,6 +2019,9 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
         verb = _verb_for(verbs, dmg, low, high * 2)
         part = random.choice(BODY_PARTS) if combat_prose.should_include_part(dmg, crit=crit) else ""
         dmg = wound_damage(target, dmg)
+        if target.ndb.ashen_heavy_now:
+            target.ndb.ashen_heavy_now = None
+            dmg = max(1, int(round(dmg * 1.25)))
         if hit_cap is not None:
             dmg = min(dmg, hit_cap, round_cap - round_damage)
             round_damage += max(0, int(dmg))
@@ -1972,6 +2048,10 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
                 dmg = max(1, int(round(dmg * _druid_taken)))
         except Exception:
             pass
+        from world import high_combat as _high
+        dmg = _high.incoming(char, dmg)
+        dmg = _martial.reduce_incoming(char, dmg, lines)
+        dmg = _gear.guarded(char, dmg)
         char.db.hp = int(char.db.hp) - dmg
         try:
             from world import druid_arts
@@ -1980,6 +2060,8 @@ def _monster_attacks(char, target, s, room_out=None, all_engaged=None, ff_killed
             pass
         hits += 1
         lines.append(_hit_line(name, "you", verb, part, dmg, int(char.db.max_hp), s, crit, attacker=target, defender=char))
+        if hits == 1:
+            _martial.after_monster_attacks(char, target, hits, lines)
         if room_out is not None:
             rline = combat_prose.format_hit_phrase(name, verb, char.key, part)
             if crit:
@@ -2047,7 +2129,14 @@ def combat_round(char):
     try:
         char.ndb.dog_round_completed = False
         room = char.location
-        _combat_round(char)
+        char.ndb.ashen_martial_foes = list(engaged_foes(char))
+        from world import ashen_martial
+        _before_target = char.ndb.combat_target
+        ashen_martial.before_round(char)
+        if char.ndb.combat_target is not None or _before_target is None:
+            _combat_round(char)
+        ashen_martial.after_round(char, list(char.ndb.ashen_martial_foes or []))
+        char.ndb.ashen_martial_foes = None
         if char.ndb.dog_round_completed and char.location == room:
             try:
                 from world import druid_arts
@@ -2178,7 +2267,12 @@ def _combat_round(char):
         pass
 
     room_lines = []
-    p_lines, p_hits = _player_attacks(char, target, s, room_out=room_lines)
+    from world import gear_blessings as _freeze_gear
+    _frozen_lines = _freeze_gear.absorb_player_freeze(char)
+    if _frozen_lines is not None:
+        p_lines, p_hits = _frozen_lines, 0
+    else:
+        p_lines, p_hits = _player_attacks(char, target, s, room_out=room_lines)
     if int(target.db.hp or 0) > 0:
         try:
             from world import combat_control
@@ -2201,7 +2295,7 @@ def _combat_round(char):
     others = [m for m in alive_engaged if m is not target]
     want = multi_strike_count(char)
     for mob in others[:want]:
-        if int(char.db.hp or 0) <= 0:
+        if int(char.db.hp or 0) <= 0 or _frozen_lines is not None:
             break
         if not spend_ep(char, EXTRA_STRIKE_EP):
             break
@@ -2680,6 +2774,13 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
                 bloodmancer.accelerate_corpse_rite(room, seconds=60.0)
         except Exception:
             pass
+        if corpse_roach_xp is None and not getattr(target.db, "fixed_xp_reward", False):
+            try:
+                from world import high_combat
+                xp = high_combat.difficulty_xp(char, target, xp)
+            except Exception:
+                from evennia.utils import logger
+                logger.log_trace()
         if corpse_roach_xp is not None:
             xp = corpse_roach_xp
             species_extra = 0

@@ -732,12 +732,21 @@ def register_into(guilds_mod):
 
 def with_openings(guild, out, kind=None):
     key = "Arcane Evoker" if guild == "Mage" else guild
-    if key not in UNLOCK or kind not in (None, "skill"):
-        return out
-    if any(ab == SKILL for ab, _ in out):
-        return out
     result = list(out)
-    result.append((SKILL, UNLOCK[key]))
+    if kind not in (None, "skill"):
+        return out
+    names = {ab for ab, _ in result}
+    if key in UNLOCK and SKILL not in names:
+        result.append((SKILL, UNLOCK[key]))
+    from world.combat_support import ABILITIES as added
+    from world import guilds as G
+    for ab, (guilds, level, _desc) in added.items():
+        if key in guilds and ab not in names and ab in ((G.GUILDS.get(key) or {}).get("skills") or []):
+            if key == "Gilded Troupe":
+                level = max(1, (level + 4) // 5)
+            result.append((ab, level))
+    if len(result) == len(out):
+        return out
     result.sort(key=lambda item: item[1])
     return result
 

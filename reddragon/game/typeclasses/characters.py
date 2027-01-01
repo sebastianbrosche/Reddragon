@@ -314,6 +314,8 @@ class Character(DefaultCharacter):
 
     def at_post_puppet(self, **kwargs):
         # Fresh Unchosen characters begin in the Hall of Races instead of Limbo.
+        from world import combat_support
+        combat_support.resume(self)
         try:
             from world import races as R
 

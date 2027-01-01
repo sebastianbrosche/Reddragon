@@ -625,14 +625,30 @@ def _deal_hit(char, target, mult, verb="strike", skill=None, armor_pierce=0.0, b
         crit_c += 0.10
     if has_buff(char, "an_honed_perception"):
         crit_c += 0.10
-    is_crit = random.random() < min(0.65, crit_c)
+    from world import ashen_martial as _AM
+    _helpless = bool(target.db.is_monster and _AM.helpless(target))
+    if _helpless:
+        crit_c += _AM.HELPLESS_CRIT
+        dmg = max(1, int(round(dmg * _AM.HELPLESS_MULT)))
+        is_crit = random.random() < min(0.90, crit_c)
+    else:
+        is_crit = random.random() < min(0.65, crit_c)
     if is_crit:
         cmult = 1.45 + (0.30 * _m(char, "enhance criticals") / 100.0 if _knows(char, "enhance criticals") else 0.0)
         dmg = int(round(dmg * cmult))
     try:
-        dmg = min(dmg, guild_spike.crit_cap(char.db.level))
+        _cap = guild_spike.crit_cap(char.db.level)
+        from world import high_combat
+        _ratio = high_combat.ratio(char.db.level)
+        if _ratio > 1.0:
+            _cap = max(_cap, int(round(_cap * _ratio)), low if not is_crit else high * 2)
+        dmg = min(dmg, _cap)
     except Exception:
         pass
+    if _helpless:
+        dmg = _AM.crit_bonus(target, dmg, is_crit)
+    from world import combat_support
+    dmg, _support_notes = combat_support.physical_bonus(char, target, dmg, is_crit)
     target.db.hp = int(target.db.hp or 0) - dmg
     if skill:
         _practice(char, skill)
@@ -640,6 +656,11 @@ def _deal_hit(char, target, mult, verb="strike", skill=None, armor_pierce=0.0, b
     line = "[%d] Your %s hits %s%s." % (dmg, verb, _name(target), tag)
     # Poison coat proc on melee hit
     extra_lines = _maybe_proc_poison(char, target)
+    if _helpless:
+        extra_lines = ["You exploit your helpless foe."] + list(extra_lines)
+    extra_lines = list(_support_notes) + list(extra_lines)
+    extra_lines += _AM.existing_skill_effect(char, target, skill, dmg, is_crit)
+    extra_lines += _AM.crit_chain(char, target, is_crit)
     return dmg, [line] + extra_lines, is_crit
 
 
@@ -1766,6 +1787,9 @@ def install_hooks():
         res = orig_consume(mob, attacker=attacker)
         try:
             extra = on_mob_turn_extra(mob, attacker=attacker)
+            if int(mob.db.hp or 0) <= 0 and mob.ndb.ashen_martial_by and not mob.ndb.ashen_bleed_killer:
+                mob.ndb.ashen_bleed_killer = int(mob.ndb.ashen_martial_by)
+                extra["blocked"] = True
             if extra["lines"]:
                 res = dict(res)
                 res["lines"] = list(res.get("lines") or []) + extra["lines"]

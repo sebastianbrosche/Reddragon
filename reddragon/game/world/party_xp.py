@@ -77,6 +77,105 @@ def party_bonus_mult(size):
     return 1.0 + min(PARTY_BONUS_MAX, PARTY_BONUS_PER_EXTRA * extra)
 
 
+def catchup_weight(player_level, top_level):
+    """Bonus for a lower level party member.
+
+    A moderate gap gives a growing bonus. A very large gap still helps, but
+    the bonus shrinks, so carrying a complete beginner is less efficient.
+    """
+    import math
+    pl = max(1, int(player_level or 1))
+    top = max(pl, int(top_level or 1))
+    gap = 1.0 - pl / float(top)
+    # ratio based peak: gap 0.5 gives +50%; gap 0.9 gives +18%.
+    return 1.0 + 2.0 * gap * (1.0 - gap)
+
+
+_lever_state = {"value": 1.0}
+_carried_stats = {"carried": 0, "party": 0}
+
+
+def _memory_key(target):
+    return str(getattr(target.db, "short_name", None) or getattr(target, "key", "") or "foe").lower()
+
+
+def carried_adaptation(member, target, top_level):
+    """Gradually reduce extra rewards from repeatedly being carried by the same kind of fight.
+
+    This only trims the new catch up bonus first; repeated identical carried
+    kills then reduce the carried share smoothly. Varied monsters and time
+    restore it. No fixed number of kills is imposed.
+    """
+    import time
+    lvl = max(1, int(getattr(member.db, "level", 1) or 1))
+    if lvl <= 5 or top_level <= lvl:
+        return 0.0
+    gap = 1.0 - lvl / float(max(1, top_level))
+    ml = max(1, int(getattr(target.db, "level", 1) or 1))
+    # Carried when the monster is far above the recipient or trivial for the carrier.
+    if gap < 0.35 or not (ml >= lvl + 5 or top_level - ml > 8):
+        return 0.0
+    now = time.time()
+    mem = dict(getattr(member.db, "party_carry_memory", None) or {})
+    elapsed = max(0.0, now - float(mem.get("at", now) or now))
+    decay = 0.5 ** (elapsed / 1800.0)
+    counts = {str(k): float(v) * decay for k, v in dict(mem.get("counts", {}) or {}).items()}
+    key = _memory_key(target)
+    # Changing targets lets the other memories fade.
+    for k in list(counts):
+        if k != key:
+            counts[k] *= 0.85
+    counts[key] = counts.get(key, 0.0) + 1.0
+    counts = {k: round(v, 3) for k, v in sorted(counts.items(), key=lambda kv: kv[1], reverse=True)[:8] if v >= 0.25}
+    member.db.party_carry_memory = {"at": now, "counts": counts}
+    _carried_stats["carried"] += 1
+    repeated = counts.get(key, 0.0)
+    total = sum(counts.values())
+    pressure = (repeated + 0.25 * (total - repeated)) * gap * float(_lever_state["value"])
+    excess = max(0.0, pressure - 4.0)
+    return excess / (excess + 16.0)
+
+
+def party_weight(member, target, top_level):
+    lvl = max(1, int(getattr(member.db, "level", 1) or 1))
+    if lvl <= 5:
+        return 1.0
+    bonus = catchup_weight(lvl, top_level)
+    adaptation = carried_adaptation(member, target, top_level)
+    # Remove the catch up bonus first, then smoothly reduce the remaining share.
+    return max(0.0, bonus * (1.0 - adaptation)) if adaptation else bonus
+
+
+def _party_lever(value=None):
+    if value is not None:
+        _lever_state["value"] = max(0.0, min(2.0, float(value)))
+    return _lever_state["value"]
+
+
+def register_adaptive():
+    import importlib
+    try:
+        director = importlib.import_module("world.adaptive_world")
+    except ModuleNotFoundError as exc:
+        if exc.name != "world.adaptive_world":
+            raise
+        return
+    director.register_signal("party_carried_kills", lambda: dict(_carried_stats),
+                             description="Party kills where a much stronger member carries another.")
+    director.register_lever("party_carry_adaptation", _party_lever,
+                            reset_handler=lambda: _lever_state.update(value=1.0),
+                            description="How quickly repeated carried party kills lose value.")
+
+
+ADAPTIVE_FEATURES = {
+    "party_xp": {
+        "signal": lambda: dict(_carried_stats),
+        "lever": _party_lever,
+        "description": "Adaptive response to repeated carried party kills.",
+    }
+}
+
+
 def share_kill_xp(killer, target, xp, base_xp=None):
     """Apply the party bonus and share XP with party members.
 
@@ -100,7 +199,10 @@ def share_kill_xp(killer, target, xp, base_xp=None):
         return xp
     size = 1 + len(members)
     mult = party_bonus_mult(size)
-    killer_xp = max(1, int(round(xp * mult)))
+    top_level = max([killer_lvl] + [int(getattr(m.db, "level", 1) or 1) for m in members])
+    _carried_stats["party"] += 1
+    killer_weight = party_weight(killer, target, top_level)
+    killer_xp = max(1, int(round(xp * mult * killer_weight)))
     share_pool = xp if base_xp is None else base_xp
     if size > 1:
         killer.msg("Party bonus: +%d%% XP for fighting together (%d adventurers)." % (
@@ -111,7 +213,15 @@ def share_kill_xp(killer, target, xp, base_xp=None):
                 continue
             mate_lvl = int(getattr(getattr(mate, "db", None), "level", 1) or 1)
             m_weak = weaker_kill_mult(mate_lvl, mob_lvl)
-            gain = max(1, int(round(share_pool * PARTY_SHARE * mult * m_weak)))
+            m_weight = party_weight(mate, target, top_level)
+            # When the whole party fights a trivial monster, the strongest member
+            # informs a gentle additional reduction for carried members above level 5.
+            if mate_lvl > 5 and top_level > mate_lvl and top_level - mob_lvl > 4:
+                carrier_weak = weaker_kill_mult(top_level, mob_lvl)
+                gap = 1.0 - mate_lvl / float(max(1, top_level))
+                blended = 1.0 - gap * (1.0 - carrier_weak)
+                m_weak = min(m_weak, blended) if m_weak < 1.0 else min(1.0, 0.5 + 0.5 * blended)
+            gain = max(1, int(round(share_pool * PARTY_SHARE * mult * m_weak * m_weight)))
             try:
                 from world import races as _races
 

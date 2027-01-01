@@ -323,6 +323,23 @@ def limit_monster_damage(mob):
 
 
 def monster_hp_for_level(level: int, surge: str = "standard") -> int:
+    """Same-level monster HP, calibrated for high levels from level 41."""
+    lvl = max(1, int(level or 1))
+    old = legacy_monster_hp(lvl, surge)
+    if lvl <= 40:
+        return old
+    from world import high_combat
+    standard = legacy_monster_hp(lvl, "standard")
+    base = high_combat.standard_hp(lvl, standard)
+    tier = SURGE_TIERS.get(surge, SURGE_TIERS["standard"])
+    mult = float(tier["hp_mult"])
+    if surge in ("elite", "dragon"):
+        fitted = high_combat.toughness_for_xp(float(tier["xp_mult"]))
+        mult = max(mult, mult + (fitted - mult) * high_combat.blend(lvl))
+    return max(old, int(round(base * mult)))
+
+
+def legacy_monster_hp(level: int, surge: str = "standard") -> int:
     """Fair same-level monster HP: Mind Flayer kills in 2 casts (1.85x cast dmg)."""
     lvl = max(1, int(level or 1))
     if lvl in STARTER_HP:
@@ -683,6 +700,12 @@ def grade_monster(mob, area_id: Optional[str] = None, preserve_newbie_l1_5: bool
     if cap is not None and not mob.db.city_guard:
         hi = min(hi, cap)
         lo = min(lo, hi)
+    mob.db.holm_warlock_calibrated = False
+    if lvl > 40 and not mob.db.city_guard:
+        from world import high_combat
+        if high_combat.calibrated_warlock(mob):
+            hp, xp = high_combat.warlock_values(lvl, surge)
+            mob.db.holm_warlock_calibrated = True
     old_max = int(mob.db.max_hp or 0)
     old_hp = mob.db.hp
     new_hp = hp
@@ -717,6 +740,9 @@ def ensure_transition_grade(mob) -> None:
     if mob.db.city_guard:
         return
     if not 6 <= lvl <= 9:
+        if lvl > 40:
+            from world import high_combat
+            high_combat.migrate(mob)
         limit_monster_damage(mob)
         return
     saved = mob.db.transition_graded_stats

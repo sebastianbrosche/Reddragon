@@ -15,6 +15,7 @@ MESSAGES = {
 }
 MESSAGES.update({
     "hp": ("Your blood runs warmer.", "Your blood runs cooler."),
+    "size": ("You tower over your own shadow.", "You return to your normal size."),
     "sp": ("Your mind hums.", "Your mind grows quiet."),
     "ep": ("Your step feels lighter.", "Your legs feel heavy."),
     "armor": ("You feel protected.", "You feel exposed."),

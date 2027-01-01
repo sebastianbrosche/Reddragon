@@ -189,7 +189,8 @@ def _distributed_guild_abilities(guild, kind=None):
     guild = G.guild_display_name(guild)
     data = G.GUILDS.get(guild) or {}
     # Openings is inserted later, so it never shifts existing unlock levels.
-    raw_skills = [ab for ab in (data.get("skills") or []) if ab not in ("quick chant", "openings")]
+    from world.combat_support import ABILITIES as _added_support
+    raw_skills = [ab for ab in (data.get("skills") or []) if ab not in ("quick chant", "openings") and ab not in _added_support]
     skills = []
     for ab in raw_skills:
         if ab not in skills:

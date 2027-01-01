@@ -60,6 +60,56 @@ class _SkillMove(Command):
         AN.do_active_skill(self.caller, self.skill_key, self.args)
 
 
+class _MartialMove(Command):
+    locks = "cmd:all()"
+    help_category = "Combat"
+    move = ""
+
+    def func(self):
+        from world import ashen_martial as AM
+        caller = self.caller
+        text = (self.args or "").strip()
+        if self.move == "chi":
+            out = AM.status(caller)
+        elif self.move == "regain stance":
+            out = AM.regain(caller)
+        elif self.move in ("kiln fists", "wyrm surge"):
+            out = AM.use(caller, self.move, part=text)
+        elif self.move == "tiger spirit":
+            out = AM.use(caller, self.move)
+        else:
+            part = None
+            if self.move == "joint crack":
+                bits = text.rsplit(" ", 1)
+                if bits[-1].lower() in ("knee", "arm"):
+                    candidate = bits[0] if len(bits) == 2 else ""
+                    # A monster name ending in the same word still wins if it matches exactly.
+                    from commands.prestige import _room_monsters
+                    exact = any(text.lower() in (o.key or "").lower() for o in _room_monsters(caller))
+                    if not exact:
+                        part = bits[-1].lower()
+                        text = candidate
+            target, err = _target(caller, text, self.move)
+            if err:
+                caller.msg(err)
+                return
+            out = AM.use(caller, self.move, target, part=part)
+        for line in out or []:
+            caller.msg(line)
+
+
+def _make_martial(name, aliases=()):
+    usage = name if name in ("chi", "regain stance", "tiger spirit", "wyrm surge") else name + " [monster]"
+    if name == "kiln fists":
+        usage = "kiln fists <kiln|frost|storm|neutral>"
+    if name == "joint crack":
+        usage += " [knee|arm]"
+    return type("CmdMartial_" + name.replace(" ", "_"), (_MartialMove,), {
+        "key": name, "aliases": list(aliases), "move": name,
+        "__doc__": "Ashen Fist move: %s.\n\nUsage:\n  %s" % (name, usage),
+    })()
+
+
 class CmdAshenBranch(Command):
     """
     View, join, or advance Ashen Fist and Nightblade subguild branches.
@@ -105,6 +155,40 @@ def _make_skill(name, aliases=()):
     return cls()
 
 
+class _SupportCommand(Command):
+    locks = "cmd:all()"
+    help_category = "Combat"
+    ability = ""
+
+    def func(self):
+        from world import combat_support as S
+        text = (self.args or "").strip()
+        if self.ability == "chorus":
+            out = S.chorus(self.caller, text)
+        elif self.ability == "stillwater trance":
+            out = S.trance(self.caller, text)
+        elif self.ability == "flying kick":
+            from world import ashen_martial as AM
+            target, err = _target(self.caller, text, self.ability)
+            if err:
+                self.caller.msg(err)
+                return
+            for line in AM.use(self.caller, "flying kick", target) or []:
+                self.caller.msg(line)
+            return
+        else:
+            out = S.support(self.caller, self.ability, text)
+        if out:
+            self.caller.msg(out)
+
+
+def _support_command(name, usage):
+    return type("CmdSupport_" + name.replace(" ", "_"), (_SupportCommand,), {
+        "key": name, "aliases": [], "ability": name,
+        "__doc__": "%s.\n\nUsage:\n  %s" % (name, usage),
+    })()
+
+
 def ashen_fist_commands():
     try:
         from world import ashen_nightblade_skills as _AN
@@ -123,6 +207,25 @@ def ashen_fist_commands():
         _make("punch"),
         _make("stealth", ["sneak"]),
         _make("stab"),
+        _make_martial("cinder sweep"),
+        _make_martial("cinder rake"),
+        _make_martial("joint crack"),
+        _make_martial("tiger spirit"),
+        _make_martial("tiger shred"),
+        _make_martial("ember pounce"),
+        _make_martial("last embers"),
+        _make_martial("bell palm"),
+        _make_martial("furnace roar"),
+        _make_martial("spitting viper"),
+        _make_martial("kiln fists"),
+        _make_martial("wyrm surge"),
+        _support_command("chorus", "chorus <ox|mountain|bellows|lantern|hearth|scholar|list>"),
+        _support_command("mending warmth", "mending warmth [ally]"),
+        _support_command("kindle vigor", "kindle vigor [ally]"),
+        _support_command("stillwater trance", "stillwater trance [stop]"),
+        _support_command("flying kick", "flying kick [monster]"),
+        _make_martial("chi"),
+        _make_martial("regain stance"),
         CmdAshenBranch(),
         _make_skill("power kick"),
         _make_skill("dragonfist"),

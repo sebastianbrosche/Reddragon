@@ -326,6 +326,10 @@ def _hit(char, target, mult, verb="strike", skill=None):
     if stance:
         dmg *= STANCES[stance]["damage"]
     crit_chance = 0.08 + (STANCES[stance]["crit"] if stance else 0.0)
+    from world import ashen_martial
+    _martial_mult, _martial_crit = ashen_martial.modifiers(char, target)
+    dmg *= _martial_mult
+    crit_chance += _martial_crit
     crit = random.random() < crit_chance
     from world import openings
     _opening = openings.take(char, target)
@@ -338,12 +342,23 @@ def _hit(char, target, mult, verb="strike", skill=None):
     dmg = max(1, int(round(dmg)))
     try:
         from world import guild_spike
-        dmg = min(dmg, guild_spike.strike_cap(char, crit=crit))
-        _base = min(_base, guild_spike.strike_cap(char, crit=False))
+        _cap = guild_spike.strike_cap(char, crit=crit or skill == "tiger shred")
+        _normal_cap = guild_spike.strike_cap(char, crit=False)
+        from world import high_combat
+        _ratio = high_combat.ratio(char.db.level)
+        if _ratio > 1.0:
+            _cap = max(_cap, int(round(_cap * _ratio)), low if not crit else high * 2)
+            _normal_cap = max(_normal_cap, int(round(_normal_cap * _ratio)), low)
+        dmg = min(dmg, _cap)
+        _base = min(_base, _normal_cap)
     except Exception:
         pass
     if _opening:
         dmg = openings.skill_damage(char, target, _base, dmg, _opening, natural=_natural)
+    dmg = ashen_martial.crit_bonus(target, dmg, crit)
+    if AF_is_monster(target):
+        from world import combat_support
+        dmg, _support_notes = combat_support.physical_bonus(char, target, dmg, crit)
     if is_unconscious(target):
         wake(target, "%s is struck and jolts awake!" % _name(target).capitalize())
     target.db.hp = int(target.db.hp or 0) - dmg
@@ -361,6 +376,16 @@ def _hit(char, target, mult, verb="strike", skill=None):
         _stun = openings.stun(char, target, _opening)
         if _stun:
             line += "\n" + _stun
+    _notes = ashen_martial.after_skill_hit(char, target, crit)
+    if _notes:
+        if char.ndb.ashen_martial_strike:
+            char.ndb.ashen_martial_lines = _notes
+        else:
+            line = "\n".join(_notes) + "\n" + line
+    elif not char.ndb.ashen_martial_strike:
+        pass
+    if not char.ndb.ashen_martial_strike and _martial_mult > 1 and ashen_martial.helpless(target):
+        line = "You exploit your helpless foe.\n" + line
     return dmg, line, crit
 
 
@@ -430,6 +455,7 @@ def do_stance(char, which):
         except Exception:
             pass
     char.db.ashen_stance = which
+    char.ndb.ashen_unstable = 0
     return PROSE.pick("stance", t=which)
 
 
@@ -735,6 +761,15 @@ def broken_arm_mult(mob):
     return 0.5 if time.time() < until else 1.0
 
 
+def _register_martial():
+    from world import ashen_martial
+    for key, (desc, power, ep, chi, windup, level) in ashen_martial.SKILLS.items():
+        passive = key in ashen_martial.PASSIVES
+        NEW_SKILLS.setdefault(key, (desc, "passive" if passive else "special", power, ep, "fist"))
+        FIST_PLAN.setdefault(key, level)
+        EP_COSTS.setdefault(key, ep)
+
+
 # ------------------------------------------------------------------ combat hooks
 _INSTALLED = False
 
@@ -750,7 +785,16 @@ def install_hooks():
     def consume_control_turn(mob, attacker=None):
         res = orig_consume(mob, attacker=attacker)
         try:
+            from world import ashen_martial
             extra = on_mob_turn(mob)
+            _knocked = bool(mob.ndb.ashen_knockback)
+            martial_lines = ashen_martial.mob_turn(mob, blocked=bool(res.get("blocked") or extra["blocked"]))
+            if _knocked and int(mob.db.hp or 0) > 0:
+                extra["blocked"] = True
+            martial_lines.extend(ashen_martial.poison_death(mob))
+            extra["lines"] = list(extra["lines"]) + martial_lines
+            if martial_lines and int(mob.db.hp or 0) <= 0:
+                extra["blocked"] = True
             if extra["lines"]:
                 res = dict(res)
                 res["lines"] = list(res.get("lines") or []) + extra["lines"]
@@ -770,6 +814,8 @@ def install_hooks():
         dmg = orig_wound(attacker, dmg)
         try:
             m = broken_arm_mult(attacker)
+            from world import ashen_martial
+            m *= ashen_martial.limb_mult(attacker)
             if m < 1.0 and dmg > 0:
                 dmg = max(1, int(round(dmg * m)))
         except Exception:
@@ -840,6 +886,12 @@ def _spec(key):
 
 
 def register_into(guilds_mod):
+    _register_martial()
+    from world import ashen_martial, caster_procs, combat_support, gear_blessings, party_xp
+    for _mod in (ashen_martial, caster_procs, gear_blessings, party_xp):
+        _mod.register_adaptive()
+    combat_support.register_into(guilds_mod)
+    combat_support.install_buff_hooks()
     for key in NEW_SKILLS:
         spec = _spec(key)
         guilds_mod.ABILITIES.setdefault(key, spec)
@@ -889,3 +941,7 @@ def unlock_table(guild):
     """Ordered [(skill, level)] for display and tests."""
     from world import guild_menu
     return guild_menu.guild_abilities(guild)
+
+
+def AF_is_monster(obj):
+    return bool(obj is not None and getattr(obj.db, "is_monster", False))

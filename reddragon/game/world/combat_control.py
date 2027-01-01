@@ -494,6 +494,20 @@ def apply_stun(target, rounds=1, is_crit=False, attacker=None):
             "room_line": "",
         }
 
+    if target.db.stun_resistance is not None:
+        from world import gear_blessings
+        resistance = gear_blessings.stun_resistance(target)
+        if attacker is not None and attacker.ndb.ashen_bell_palm:
+            resistance = 0.0
+        if resistance >= 1.0 or (resistance > 0 and random.random() < resistance):
+            return {
+                "applied": False,
+                "rounds": 0,
+                "resisted_dr": False,
+                "line": "Your foe resists the stun.",
+                "room_line": "",
+            }
+
     dr_count = int(getattr(target.ndb, "stun_dr_count", 0) or 0) + 1
     target.ndb.stun_dr_count = dr_count
 
@@ -517,6 +531,11 @@ def apply_stun(target, rounds=1, is_crit=False, attacker=None):
 
     new_rounds = min(MAX_STUN_ROUNDS, rounds)
     _sync_stun_ndb(target, new_rounds)
+    try:
+        from world import ashen_martial
+        ashen_martial.on_stunned(target, attacker)
+    except Exception:
+        pass
 
     if is_crit:
         line = "Your critical blow stuns %s!" % tname

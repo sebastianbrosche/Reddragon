@@ -299,6 +299,9 @@ def start(char, key, spec, callback, target=None, group=None, pinned=False):
     if _down(char):
         char.msg(random.choice(CANCEL_LINES["down"]))
         return False
+    if int(getattr(char.ndb, "stunned_rounds", 0) or 0) > 0:
+        char.msg("You are too stunned to chant.")
+        return False
     mastery = quick_mastery(char)
     chance = min(mastery, 100) / 100.0
     instant = instant_chance(char)
@@ -319,6 +322,9 @@ def start(char, key, spec, callback, target=None, group=None, pinned=False):
             base_rounds = int(mage_guild.tempo_rounds(key) or 2)
         except Exception:
             base_rounds = 2
+    if char.ndb.holm_divine_instant:
+        char.ndb.holm_divine_instant = False
+        is_instant = True
     if is_instant:
         rounds = 0
     elif quick:

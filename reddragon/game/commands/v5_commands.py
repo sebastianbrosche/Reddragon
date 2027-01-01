@@ -1258,15 +1258,24 @@ class CmdQuaff(Command):
                 if not raw:
                     self.caller.msg("You have nothing to drink here.")
                     return
+        from world import combat_support
+        chosen, ambiguous, rest = combat_support.potion_choice(self.caller, raw)
+        if ambiguous:
+            return
         parts = raw.split()
         query = parts[0].lower()
         target_skill = parts[1].lower() if len(parts) > 1 else None
 
-        item = _find_carried_item(self.caller, query)
-        if item is None and len(parts) > 1:
-            item = _find_carried_item(self.caller, raw)
-            if item is not None:
-                target_skill = None
+        if chosen is not None:
+            item = chosen
+            parts = [chosen.key] + (rest.split() if rest else [])
+            target_skill = rest.split()[0].lower() if rest else None
+        else:
+            item = _find_carried_item(self.caller, query)
+            if item is None and len(parts) > 1:
+                item = _find_carried_item(self.caller, raw)
+                if item is not None:
+                    target_skill = None
 
         if item is None:
             self.caller.msg(f"You are not carrying any '{query}' to drink.")
@@ -1304,11 +1313,13 @@ class CmdQuaff(Command):
                 if applied_overcap:
                     from world import guild_master_training as MT
                     MT.apply_elixir(self.caller, applied_overcap)
+                combat_support_item_note = (item.key, item.db.consumable_id)
                 item.delete()
                 self.caller.msg(
                     f"You uncork the vial and drink it down. {res['message']} "
                     f"(Recovery window: {res['cooldown_s']:.0f} s.)"
                 )
+                combat_support.mana_potion_text(self.caller, *combat_support_item_note)
             else:
                 self.caller.msg(
                     f"Your stomach rejects another draught so soon. {res['message']} "
@@ -1318,11 +1329,13 @@ class CmdQuaff(Command):
 
         # Delegate ordinary carried drinks/food to equipment.py
         try:
-            from commands.equipment import CmdDrink
-            cmd = CmdDrink()
+            from commands.equipment import CmdConsumeVerb
+            cmd = CmdConsumeVerb()
             cmd.caller = self.caller
             cmd.args = self.args
             cmd.cmdstring = self.cmdstring
+            cmd.selected_item = chosen
+            cmd.potion_checked = True
             cmd.func()
             return
         except Exception:

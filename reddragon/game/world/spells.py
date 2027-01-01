@@ -617,6 +617,8 @@ def caster_burst_mult(level):
 
 def _scaled(char, amount, key):
     from world import prestige
+    _effectiveness_base = amount
+    _calibration = 1.0
 
     amount = amount * prestige.spell_power_mult(char, key)
     amount = amount * _celestial_mult(char, key)
@@ -691,7 +693,32 @@ def _scaled(char, amount, key):
             amount = min(amount, cap)
     except Exception:
         pass
-    return max(1, int(round(amount)))
+    try:
+        _spec = SPELLS.get(key) or {}
+        if _spec.get("kind") in ("attack", "drain", "aoe"):
+            from world import high_combat
+            _calibration = high_combat.ratio(getattr(char.db, "level", 1))
+            if _calibration > 1.0:
+                amount = amount * _calibration
+    except Exception:
+        pass
+    if (SPELLS.get(key) or {}).get("kind") in ("attack", "drain", "aoe"):
+        from world import caster_focus
+        _state = char.ndb.holm_focus_cast
+        if _state and _state.get("key") == key:
+            amount = amount * caster_focus.discharge(char)
+        amount = amount * caster_focus.multiplier(char, key)
+    _result = max(1, int(round(amount)))
+    try:
+        import time as _time
+        char.ndb.holm_spell_effectiveness = {
+            "base": float(_effectiveness_base or 0),
+            "calibration": float(_calibration),
+            "at": _time.time(),
+        }
+    except Exception:
+        pass
+    return _result
 
 
 # ------------------------------------------------------------ celestial sky (Cosmologist and Druid)
@@ -807,6 +834,8 @@ def _hit(char, target, amount, spell):
     from world import combat
     from world import monster_grading
 
+    _initial_spell_amount = amount
+
     if combat.is_monster(target):
         monster_grading.ensure_transition_grade(target)
 
@@ -884,6 +913,16 @@ def _hit(char, target, amount, spell):
         pass
     from world import openings as _openings
     amount = _openings.apply_spell(char, target, amount)
+    if combat.is_monster(target) and amount > 0:
+        from world import ashen_martial as _hm
+        if _hm.helpless(target):
+            amount = max(1, int(round(amount * _hm.HELPLESS_MULT)))
+            char.msg("You exploit your helpless foe.")
+    if combat.is_monster(target) and amount > 0:
+        from world import ashen_martial as _pain
+        amount, _pain_line = _pain.numb_damage(char, target, amount)
+        if _pain_line:
+            char.msg(_pain_line)
     target.db.hp = int(target.db.hp or 0) - amount
     from world import scuffles
     scuffles.record_player_wound(char, target, dmg_type)
@@ -899,6 +938,20 @@ def _hit(char, target, amount, spell):
         if note:
             msg += note
     char.msg(msg)
+    if combat.is_monster(target):
+        from world import combat_prose as _cp
+        if not _cp.is_stompable_roach(target):
+            import time as _time
+            _rec = char.ndb.holm_spell_effectiveness
+            _base = float(_initial_spell_amount or 0)
+            _shown = float(amount)
+            if _rec and _time.time() - float(_rec.get("at", 0)) <= 5 and float(_rec.get("base", 0)) > 0:
+                _base = float(_rec["base"])
+                # High level calibration scales both spells and monsters; leave it out.
+                _shown = _shown / max(1.0, float(_rec.get("calibration", 1.0)))
+            from world import caster_focus
+            if _base > 0 and caster_focus.show_effectiveness(char):
+                char.msg("Spell effectiveness: %d%%." % int(round(100.0 * _shown / _base)))
     _opening_note = getattr(char.ndb, "openings_spell_note", None)
     if _opening_note:
         if int(target.db.hp) <= 0:
@@ -909,6 +962,16 @@ def _hit(char, target, amount, spell):
     if int(target.db.hp) <= 0:
         combat.monster_died(char, target, via_spell=True)
         return True
+    try:
+        from world import caster_procs
+        if caster_procs.on_spell(char, target, amount, spell):
+            return True
+        from world import gear_blessings
+        if gear_blessings.trigger(char, target, amount, spell=True):
+            return True
+    except Exception:
+        from evennia.utils import logger
+        logger.log_trace()
     try:
         from world import mage_guild
 
@@ -1205,6 +1268,9 @@ def _sp_note(char):
     return "Spell Points: %d (%d)" % (int(char.db.sp), int(char.db.max_sp))
 
 
+import world.caster_focus as _caster_focus_module
+
+@_caster_focus_module.per_cast
 def _cast_single_target(char, key, spec, target_text, drain=False):
     from world import combat
 
@@ -1319,6 +1385,7 @@ def _cast_single_target(char, key, spec, target_text, drain=False):
         _engage(char, target)
 
 
+@_caster_focus_module.per_cast
 def _cast_aoe(char, key, spec, target_text):
     from world import combat
 

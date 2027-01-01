@@ -875,7 +875,7 @@ def sanctify_reduction(char):
     return 0.15 + 0.25 * mastery(char, ward_key) / 100.0
 
 
-def spellcraft_damage_mult(char):
+def spellcraft_damage_mult(char, ability=None):
     bonus = max(
         0.15 * _m(char, "spellcraft") / 100.0,
         0.12 * _m(char, "wild harmony") / 100.0,
@@ -896,7 +896,7 @@ def spellcraft_damage_mult(char):
 
 def spell_power_mult(char, key):
     """Spell power from the spell's own mastery (up to +50%) and spellcraft (up to +30%)."""
-    return (1.0 + 0.50 * _m(char, key) / 100.0) * spellcraft_damage_mult(char)
+    return (1.0 + 0.50 * _m(char, key) / 100.0) * spellcraft_damage_mult(char, key)
 
 
 # Sebastian 30 Dec: offensive spells hit much harder, so they cost more SP.

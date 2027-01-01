@@ -294,6 +294,25 @@ def stat(char, key):
             val = int(round(val * mult))
     except Exception:
         pass
+    if key in ("STR", "DEX", "CON", "INT", "WIS") and not isinstance(char, str) and hasattr(char, "db"):
+        try:
+            if char.db.holm_support:
+                from world import combat_support
+                buffs = combat_support.active(char)
+                if key in ("INT", "WIS") and "song_scholar" in buffs:
+                    val += 3
+                if key in ("STR", "CON") and "song_ox" in buffs:
+                    val += 5 if key == "STR" else 3
+                if key in ("STR", "DEX") and "wyrm" in buffs:
+                    val += 5 if key == "STR" else 3
+                if key == "STR" and "divine" in buffs and "str" in buffs["divine"].get("stats", []):
+                    val += 2
+            if key in ("STR", "DEX") and char.ndb.ashen_tiger:
+                from world import ashen_martial
+                if ashen_martial.buff(char):
+                    val += 3 if key == "STR" else 2
+        except Exception:
+            pass
     return val
 
 

@@ -62,11 +62,102 @@ def cancel_autologin(session):
             pass
 
 
+IP_AUTOLOGIN_TTL = 7 * 86400
+IP_AUTOLOGIN_CONFIG_KEY = "holm_ip_autologin_map"
+_IGNORED_AUTOLOGIN_IPS = {"", "127.0.0.1", "::1", "localhost", "0.0.0.0"}
+
+
+def _load_ip_autologin_map():
+    try:
+        from evennia.server.models import ServerConfig
+        raw = ServerConfig.objects.conf(IP_AUTOLOGIN_CONFIG_KEY, default=None)
+        return dict(raw) if isinstance(raw, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_ip_autologin_map(data):
+    try:
+        from evennia.server.models import ServerConfig
+        ServerConfig.objects.conf(IP_AUTOLOGIN_CONFIG_KEY, value=dict(data))
+    except Exception:
+        pass
+
+
+def record_ip_autologin_on_levelup(char):
+    """Once a character levels up (level >= 2), auto-save it and bind it to its IP for ~7 days."""
+    if char is None or not hasattr(char, "db"):
+        return False
+    if int(getattr(char.db, "level", 1) or 1) < 2:
+        return False
+    acct = getattr(char, "account", None)
+    if acct is None:
+        return False
+    uname = str(getattr(acct, "username", "") or "")
+    low = uname.lower()
+    if low in (WIZARD_ACCOUNT, BUILDER_ACCOUNT) or low.startswith(("playbot_", "mapbot_")):
+        return False
+    # Auto-save ephemeral character on first level-up so it survives disconnects.
+    if getattr(acct.db, "ephemeral", False):
+        acct.db.ephemeral = False
+        char.db.ephemeral = False
+        char.msg("|gLevel 2 reached. Your character is now auto-saved to your connection for 7 days.|n")
+    sessions = []
+    try:
+        sessions = list(char.sessions.all())
+    except Exception:
+        sessions = []
+    if not sessions:
+        return False
+    ip = _client_ip(sessions[0])
+    if ip in _IGNORED_AUTOLOGIN_IPS:
+        return False
+    now = time.time()
+    mapping = _load_ip_autologin_map()
+    # Prune expired entries
+    mapping = {k: v for k, v in mapping.items() if isinstance(v, dict) and (now - float(v.get("ts", 0))) < IP_AUTOLOGIN_TTL}
+    mapping[ip] = {"account": uname, "char_id": char.id, "ts": now}
+    _save_ip_autologin_map(mapping)
+    return True
+
+
+def try_ip_autologin(session):
+    """If this non-loopback IP has an auto-saved character within 7 days, log straight into it."""
+    if getattr(session, "logged_in", False) or not _session_alive(session):
+        return False
+    ip = _client_ip(session)
+    if ip in _IGNORED_AUTOLOGIN_IPS:
+        return False
+    mapping = _load_ip_autologin_map()
+    entry = mapping.get(ip)
+    if not isinstance(entry, dict):
+        return False
+    now = time.time()
+    if (now - float(entry.get("ts", 0))) >= IP_AUTOLOGIN_TTL:
+        mapping.pop(ip, None)
+        _save_ip_autologin_map(mapping)
+        return False
+    uname = str(entry.get("account") or "").strip()
+    if not uname:
+        return False
+    ok = login_named(session, uname)
+    if ok:
+        entry["ts"] = now
+        mapping[ip] = entry
+        _save_ip_autologin_map(mapping)
+    return ok
+
+
 def schedule_autologin(session):
-    """No silent auto-login (prevents test clients from bumping sebastian). Prompt for name."""
+    """Auto-login returning players by IP if they have a levelled character within 7 days."""
     if getattr(session, "logged_in", False):
         return
     session._reddragon_autologin_pending = False
+    try:
+        if try_ip_autologin(session):
+            return
+    except Exception:
+        pass
 
 
 def _session_alive(session):

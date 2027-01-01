@@ -885,7 +885,13 @@ def spellcraft_damage_mult(char):
         0.12 * _m(char, "feral claw") / 100.0,
         0.12 * _m(char, "troupe stance") / 100.0,
     )
-    return 1.0 + min(0.15, bonus)
+    # Do not cap spell scaling at 100%: mastery above 100% continues to scale spell power.
+    overcap_bonus = 0.0
+    if ability:
+        m_ab = _m(char, ability)
+        if m_ab > 100:
+            overcap_bonus = ((m_ab - 100) / 100.0) * 0.45
+    return 1.0 + bonus + overcap_bonus
 
 
 def spell_power_mult(char, key):

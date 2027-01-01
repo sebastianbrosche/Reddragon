@@ -32,18 +32,34 @@ def _is_player(obj):
     return path.endswith("characters.Character") and getattr(obj, "destination", None) is None
 
 
+def weaker_kill_mult(player_level, mob_level):
+    """Attenuate XP when a much stronger player kills a trivial monster."""
+    pl = max(1, int(player_level or 1))
+    ml = max(1, int(mob_level or 1))
+    gap = pl - ml
+    if gap <= 4:
+        return 1.0
+    if gap <= 8:
+        return round(max(0.45, 1.0 - (gap - 4) * 0.12), 3)
+    if gap <= 15:
+        return round(max(0.15, 0.45 - (gap - 8) * 0.04), 3)
+    return 0.10
+
+
 def party_for_kill(killer, target):
-    """Other players in the room fighting the same monster."""
-    room = getattr(target, "location", None)
+    """Other alive players in the room in the killer's formed party OR fighting the same monster."""
+    room = getattr(target, "location", None) or getattr(killer, "location", None)
     if room is None:
         return []
+    killer_pid = getattr(getattr(killer, "db", None), "holm_party_id", None)
     members = []
     for obj in list(room.contents):
         if obj is killer or not _is_player(obj):
             continue
         if int(getattr(obj.db, "hp", 1) or 0) <= 0:
             continue
-        fighting = getattr(obj.ndb, "combat_target", None) is target
+        same_party = bool(killer_pid is not None and getattr(getattr(obj, "db", None), "holm_party_id", None) == killer_pid)
+        fighting = same_party or (getattr(obj.ndb, "combat_target", None) is target)
         if not fighting:
             fighting = target in list(getattr(obj.ndb, "engaged_mobs", None) or [])
         if not fighting:
@@ -75,6 +91,11 @@ def share_kill_xp(killer, target, xp, base_xp=None):
     if _dragons.is_shapeshifting_dragon(killer):
         return xp
     members = [m for m in party_for_kill(killer, target) if not _dragons.is_shapeshifting_dragon(m)]
+    mob_lvl = int(getattr(getattr(target, "db", None), "level", 1) or 1)
+    killer_lvl = int(getattr(getattr(killer, "db", None), "level", 1) or 1)
+    k_weak = weaker_kill_mult(killer_lvl, mob_lvl)
+    if k_weak < 1.0:
+        xp = max(1, int(round(xp * k_weak)))
     if not members:
         return xp
     size = 1 + len(members)
@@ -88,7 +109,9 @@ def share_kill_xp(killer, target, xp, base_xp=None):
         try:
             if not rewards_allowed(mate):
                 continue
-            gain = max(1, int(round(share_pool * PARTY_SHARE * mult)))
+            mate_lvl = int(getattr(getattr(mate, "db", None), "level", 1) or 1)
+            m_weak = weaker_kill_mult(mate_lvl, mob_lvl)
+            gain = max(1, int(round(share_pool * PARTY_SHARE * mult * m_weak)))
             try:
                 from world import races as _races
 

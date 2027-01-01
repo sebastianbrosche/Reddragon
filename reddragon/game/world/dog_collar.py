@@ -265,7 +265,58 @@ def name_dog(char, raw):
             "\n".join(wrap_plain("%s puts a collar on the dog. Its name is %s." % (char.key, name), 38)),
             exclude=[char, dog],
         )
+    register_named_dog_mark(dog, char, name)
     return True
+
+
+NAMED_DOGS_CONFIG_KEY = "holm_named_dogs_registry"
+MAX_NAMED_DOGS = 30
+NAMED_DOG_TTL_SECONDS = 14 * 86400
+
+
+def register_named_dog_mark(dog, owner, name, now=None):
+    """Persist a player-named street dog as a lasting world mark, capped and aged out so marks never pile up."""
+    try:
+        from evennia.server.models import ServerConfig
+        ts = time.time() if now is None else float(now)
+        raw = ServerConfig.objects.conf(NAMED_DOGS_CONFIG_KEY, default=None)
+        entries = list(raw) if isinstance(raw, list) else []
+        entries = [
+            e for e in entries
+            if isinstance(e, dict)
+            and (ts - float(e.get("ts", 0))) < NAMED_DOG_TTL_SECONDS
+            and int(e.get("dog_id", -1)) != int(getattr(dog, "id", -2))
+        ]
+        entries.append({
+            "dog_id": int(getattr(dog, "id", 0) or 0),
+            "name": str(name),
+            "owner": str(getattr(owner, "key", "someone")),
+            "room_id": int(getattr(getattr(dog, "location", None), "id", 0) or 0),
+            "ts": ts,
+        })
+        if len(entries) > MAX_NAMED_DOGS:
+            entries = entries[-MAX_NAMED_DOGS:]
+        ServerConfig.objects.conf(NAMED_DOGS_CONFIG_KEY, value=entries)
+        dog.db.lasting_impact_dog = True
+        dog.db.lasting_impact_ts = ts
+        return entries
+    except Exception:
+        return []
+
+
+def list_named_dog_marks(now=None):
+    """Return active non-expired named street dog marks."""
+    try:
+        from evennia.server.models import ServerConfig
+        ts = time.time() if now is None else float(now)
+        raw = ServerConfig.objects.conf(NAMED_DOGS_CONFIG_KEY, default=None)
+        entries = [
+            e for e in (raw or [])
+            if isinstance(e, dict) and (ts - float(e.get("ts", 0))) < NAMED_DOG_TTL_SECONDS
+        ]
+        return entries[-MAX_NAMED_DOGS:]
+    except Exception:
+        return []
 
 
 def mark_fed(dog, now=None):

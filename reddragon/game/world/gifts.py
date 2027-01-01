@@ -30,6 +30,7 @@ GIFTS = {
         "life": 1,
         "reincarnation": 1,
         "equipment": 5,
+        "skill_cap_raise": 5,
         "enabled": True,
     },
     "birthday": {
@@ -41,6 +42,7 @@ GIFTS = {
         "life": 1,
         "reincarnation": 1,
         "equipment": 3,
+        "skill_cap_raise": 5,
         "enabled": True,
     },
 }

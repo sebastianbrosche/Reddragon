@@ -233,6 +233,11 @@ class CmdAdvance(Command):
         new_level = level + 1
         caller.db.level = new_level
         try:
+            from server.conf import autologin as _al
+            _al.record_ip_autologin_on_levelup(caller)
+        except Exception:
+            pass
+        try:
             from world import plaques
 
             plaques.on_advance(caller)

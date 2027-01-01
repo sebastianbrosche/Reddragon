@@ -98,8 +98,71 @@ def deed_needs_anchor(target):
     return int(target) >= 110
 
 
+def wish_cap_bonus(char, is_spell=False):
+    """Return total global cap bonus (+5% lesser, +10% greater, max +15%) from Task Point wishes."""
+    if char is None or not hasattr(char, "db"):
+        return 0
+    raw = getattr(char.db, "tp_record", None)
+    wishes = set()
+    if isinstance(raw, str) and raw:
+        try:
+            import json
+            data = json.loads(raw)
+            wishes = set(data.get("wishes", []) or [])
+        except Exception:
+            pass
+    elif isinstance(raw, dict):
+        wishes = set(raw.get("wishes", []) or [])
+    bonus = 0
+    if is_spell:
+        if "lesser_spell_max" in wishes:
+            bonus += 5
+        if "greater_spell_max" in wishes:
+            bonus += 10
+    else:
+        if "lesser_skill_max" in wishes:
+            bonus += 5
+        if "greater_skill_max" in wishes:
+            bonus += 10
+    return bonus
+
+
+def raise_chosen_skill_cap(char, skill_key, bonus=5, source="gift"):
+    """Raise one chosen skill or spell cap past 100 (from gear, quests, events, or gifts)."""
+    if char is None or not hasattr(char, "db") or not skill_key:
+        return 0
+    k = _norm(skill_key)
+    caps = dict(getattr(char.db, "skill_caps", None) or {})
+    cur = int(caps.get(k, 100) or 100)
+    nxt = cur + max(1, int(bonus))
+    caps[k] = nxt
+    char.db.skill_caps = caps
+    log = list(getattr(char.db, "cap_raise_sources", None) or [])
+    log.append({"skill": k, "bonus": int(bonus), "source": str(source)})
+    char.db.cap_raise_sources = log[-40:]
+    return nxt
+
+
+def overcap_step_multiplier(step_target):
+    """Per-step multiplier above 100%: starts ~6.5% dearer at 105, ramps to ~14% by 150, steep from 130 to 140+."""
+    t = max(105, int(step_target))
+    idx = max(1, (t - 100) // 5)  # 105->1, 110->2, ..., 130->6, 140->8, 150->10
+    # Base per-step growth: 6.5% at idx=1 ramping linearly to 14.0% at idx=10 (150%)
+    rate = 0.065 + min(9, idx - 1) * (0.075 / 9.0)
+    mult = 1.0
+    for i in range(1, idx + 1):
+        r_i = 0.065 + min(9, i - 1) * (0.075 / 9.0)
+        # Steep high-level tax from 130 to 140+ (idx >= 6)
+        if i >= 8:
+            r_i *= 1.85
+        elif i >= 6:
+            r_i *= 1.40
+        mult *= (1.0 + r_i)
+    return mult
+
+
 def xp_cost_step(char, key, frm, to):
-    """XP to train from frm to to, using the steep overcap curve above 100."""
+    """XP to train from frm to to, using Sebastian's smooth overcap curve above 100%."""
     frm = int(frm)
     to = int(to)
     if to <= frm:
@@ -110,14 +173,14 @@ def xp_cost_step(char, key, frm, to):
     if frm < 100:
         total += P.cost_between(frm, min(to, 100), ability=key, char=char)
     if to > 100:
-        slot = 1
-        try:
-            trees = G2.active_main_trees(char)
-            if len(trees) >= 2:
-                slot = 1
-        except Exception:
-            slot = 1
-        total += G2.overcap_train_xp_cost(key, max(frm, 100), to, tree_slot=slot)
+        base_95_100 = max(1, P.cost_between(95, 100, ability=key, char=char))
+        cur = max(frm, 100)
+        while cur < to:
+            nxt = min(to, ((cur // 5) + 1) * 5)
+            frac = (nxt - cur) / 5.0
+            step_xp = int(round(base_95_100 * overcap_step_multiplier(nxt) * frac))
+            total += max(1, step_xp)
+            cur = nxt
     return total
 
 

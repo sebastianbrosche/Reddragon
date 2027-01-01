@@ -179,6 +179,14 @@ def at_server_start():
         from evennia.utils import logger
 
         logger.log_trace()
+    try:
+        from world.interlude_events import ensure_interlude_ticker
+
+        ensure_interlude_ticker()
+    except Exception:
+        from evennia.utils import logger
+
+        logger.log_trace()
     # Rotate per-reboot monster guild kits and special effects seed.
     try:
         from world import mob_reboot_kits

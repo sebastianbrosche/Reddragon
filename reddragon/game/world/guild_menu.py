@@ -897,6 +897,13 @@ def join_guild(char, guild, master=None):
     P = _P()
     P.ensure(char)
     try:
+        from world import race_quirks
+        r_refusal = race_quirks.guild_refusal(char, guild)
+        if r_refusal:
+            return r_refusal
+    except Exception:
+        pass
+    try:
         from world import guild_reveal
         refusal = guild_reveal.join_refusal(char, guild)
         if refusal:

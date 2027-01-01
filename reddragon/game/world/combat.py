@@ -982,6 +982,13 @@ def is_clumsy_swarm_mob(mob):
 
 def start_combat(char, target, announce=True, confirm_pet=False):
     try:
+        from world import interlude_events as _ie
+        if _ie.is_no_kill_active():
+            char.msg(_ie.no_kill_message())
+            return
+    except Exception:
+        pass
+    try:
         from world import pet_bounty
         if pet_bounty.is_collared_pet(target):
             allowed, warn_msg = pet_bounty.check_kill_warning(char, target, confirmed=confirm_pet)
@@ -2582,6 +2589,30 @@ def monster_died(char, target, keep_engaged=False, swallowed=False, via_spell=Fa
         from evennia.utils import logger
 
         logger.log_trace()
+    # Guarantee named equipment drops on equipment monsters and schedule respawn if tracked.
+    try:
+        eq_drops = getattr(target.db, "equipment_drops", None)
+        if eq_drops and room is not None and not getattr(target.ndb, "_eq_dropped", False):
+            target.ndb._eq_dropped = True
+            from evennia.utils.create import create_object
+            dest = corpse if corpse is not None else room
+            for spec in list(eq_drops):
+                if isinstance(spec, dict):
+                    iname = spec.get("name") or spec.get("key")
+                    if not iname:
+                        continue
+                    it = create_object("typeclasses.items.GameItem", key=str(iname), location=dest)
+                    for k, v in spec.items():
+                        if k not in ("name", "key"):
+                            setattr(it.db, k, v)
+                    char.msg("|c%s drops %s!|n" % (target.key, iname))
+                elif isinstance(spec, str) and spec.strip():
+                    it = create_object("typeclasses.items.GameItem", key=spec.strip(), location=dest)
+                    it.db.category = "armor"
+                    it.db.magic = True
+                    char.msg("|c%s drops %s!|n" % (target.key, spec.strip()))
+    except Exception:
+        pass
     ensure_player_stats(char)
     from world.character_creation import rewards_allowed
     creation_rewards = rewards_allowed(char)

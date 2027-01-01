@@ -27,8 +27,8 @@ CONNECTION_SCREEN = """
  Welcome.
 
 ------------------------------------
- New player:  type |wN|n, press Enter.
- Returning:   type your name, then
-              your password.
+ Type |wN|n to create a new character,
+ or enter the name of a saved
+ character.
 ====================================
 """

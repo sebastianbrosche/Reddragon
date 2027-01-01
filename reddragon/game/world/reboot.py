@@ -405,6 +405,8 @@ def check_schedule():
     except Exception:
         last = None
     if last is None or last < slot:
+        # Record the slot first so an interrupted reboot never loops on restart.
+        set_state("last_reboot_slot", slot.isoformat())
         return perform_reboot(reason="scheduled")
     return None
 
@@ -423,16 +425,23 @@ class DailyRebootScript(DefaultScript):
         check_schedule()
 
 
+def skip_missed_reboot():
+    """At server start, mark any missed reboot slot as done instead of running a full
+    world reboot inside startup (that froze boots for 15+ minutes)."""
+    slot = _slot_before(now_lisbon())
+    set_state("last_reboot_slot", slot.isoformat())
+
+
 def ensure_reboot_script():
     existing = search_script(SCRIPT_KEY)
     if existing:
         scr = existing[0]
         if not scr.is_active:
             scr.start()
-        check_schedule()
+        skip_missed_reboot()
         return scr
     scr = create_script("world.reboot.DailyRebootScript", key=SCRIPT_KEY, persistent=True, interval=60)
-    check_schedule()
+    skip_missed_reboot()
     return scr
 
 

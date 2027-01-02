@@ -598,6 +598,9 @@ def followers_of(char, room):
 
 
 def move_with_followers(char, dest, quiet=False):
+    from world import travel_eligibility as _travel
+    if not is_deck(char.location) and not _travel.travel_allowed(char, voluntary=True):
+        return
     room = char.location
     followers = followers_of(char, room)
     deck = room if is_deck(room) else None
@@ -620,6 +623,9 @@ def move_with_followers(char, dest, quiet=False):
 
 
 def board(char, dock_id, route_id):
+    from world import travel_eligibility as _travel
+    if not _travel.travel_allowed(char, voluntary=True, notify=True):
+        return False
     if not route_id or route_id not in ROUTES:
         char.msg("No ferry sails from here.")
         return False

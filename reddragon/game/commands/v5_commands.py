@@ -1668,6 +1668,10 @@ class CmdFerry(Command):
             self.caller.msg(f"You are already standing on the quay at {FERRY_DOCKS[resolved_dest]['name']}.")
             return
 
+        from world import travel_eligibility
+
+        if not travel_eligibility.travel_allowed(self.caller):
+            return
         res = board_ferry(state, dest, origin=origin_dock)
         if not res.get("ok"):
             self.caller.msg(res.get("message", "No ferry sails that route from this landing."))

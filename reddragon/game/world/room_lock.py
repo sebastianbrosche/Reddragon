@@ -422,6 +422,11 @@ def can_walk_out(mover: Any, room: Any = None, rng: Optional[random.Random] = No
 
 def can_recall_out(mover: Any, room: Any = None, rng: Optional[random.Random] = None) -> Tuple[bool, str]:
     """Return (allowed, message) for warp, lodestone, guild portal, or recall spells."""
+    from world import travel_eligibility
+
+    reason = travel_eligibility.blocked_reason(mover, voluntary=True)
+    if reason:
+        return False, travel_eligibility.MESSAGES.get(reason, travel_eligibility.DEFAULT_MESSAGE)
     loc = room if room is not None else getattr(mover, "location", None)
     state = get_room_lock_state(loc, mover)
     if state["bypassed"] or not state["blocks_recall"]:

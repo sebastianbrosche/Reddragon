@@ -188,6 +188,9 @@ def resolve_portal(location, text):
 
 def enter_portal(caller, text):
     """Try to enter a portal. Returns True if handled."""
+    from world import travel_eligibility as _travel
+    if not _travel.travel_allowed(caller, voluntary=True, notify=True):
+        return True
     loc = caller.location
     spec, direction = resolve_portal(loc, text)
     if spec is None:

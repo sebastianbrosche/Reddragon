@@ -425,7 +425,9 @@ def _snapshot(now):
     from evennia.server.models import ServerConfig
     from world import interlude_events, global_events, ruler_ascendancy, kings_grace, weakspots
 
-    players = _online()
+    from world import travel_eligibility
+
+    players = [p for p in _online() if travel_eligibility.can_move_player(p)]
     events = [dict(e) for e in list(_EVENTS) if now - float(e.get("t", 0)) <= WINDOW_SEC]
     online = []
     for p in players:
@@ -896,7 +898,9 @@ def execute_plot(decision, context):
         return ruler_achievements.execute(decision, context)
     target = decision["target"]
     lever = plot["lever"]
-    players = {str(p.key).lower(): p for p in _online()}
+    from world import travel_eligibility
+
+    players = {str(p.key).lower(): p for p in _online() if travel_eligibility.can_move_player(p)}
     kills = [e for e in context["events"] if e.get("k") == "kill"]
 
     if lever == "announce":

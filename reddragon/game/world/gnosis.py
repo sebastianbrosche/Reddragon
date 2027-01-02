@@ -1714,6 +1714,9 @@ def gnosis_talk_text(topic=""):
 
 def teleport_to_area(caller, query):
     """Teleport caller from Gnosis's Shrine to a newbie area."""
+    from world import travel_eligibility as _travel
+    if not _travel.travel_allowed(caller, voluntary=True, notify=True):
+        return False
     from world import newbie_rotation as nr
 
     area = resolve_player_area(query)
@@ -1752,6 +1755,9 @@ def teleport_to_area(caller, query):
 
 def return_to_gnosis(caller):
     """Return caller to Gnosis's Shrine from a newbie area entrance room."""
+    from world import travel_eligibility as _travel
+    if not _travel.travel_allowed(caller, voluntary=True, notify=True):
+        return False
     loc = caller.location
     if loc is None or not getattr(loc.db, "has_gnosis_return_portal", False):
         caller.msg("No return portal here. Head to the area entry or type |wwarp|n.")

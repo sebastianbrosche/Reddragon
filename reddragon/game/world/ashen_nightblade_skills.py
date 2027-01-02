@@ -971,7 +971,10 @@ def do_active_skill(char, key, target_text=""):
         return True
 
     if key == "flight":
-        from world import combat
+        from world import combat, travel_eligibility
+
+        if not travel_eligibility.travel_allowed(char):
+            return True
         err = _cd_check(char, "an_flight", "flight")
         if err:
             char.msg(err)

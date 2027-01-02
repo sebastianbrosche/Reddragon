@@ -620,6 +620,9 @@ def _room_monsters(char):
 
 
 def _step(char, ex):
+    from world import travel_eligibility as _travel
+    if not _travel.travel_allowed(char, voluntary=True, notify=True):
+        return False
     before = char.location
     char.ndb.autowalk_moving = True
     try:

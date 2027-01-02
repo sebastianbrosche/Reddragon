@@ -104,6 +104,11 @@ def arrive(pk):
     if follower.location == dest:
         return False
     if kind == "party":
+        from world import travel_eligibility
+
+        if not travel_eligibility.can_move_player(follower):
+            return False
+    if kind == "party":
         return _arrive_party(follower, leader, state)
     source = follower.location
     moved = follower.move_to(dest, quiet=True)
@@ -130,6 +135,9 @@ def arrive(pk):
 
 def _arrive_party(follower, leader, state):
     """Walk the route the leader took, respecting every exit's access rules."""
+    from world import travel_eligibility as _travel
+    if not _travel.can_move_player(follower):
+        return False
     from world import party_social, party_dice
     from world import combat
 

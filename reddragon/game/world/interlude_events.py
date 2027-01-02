@@ -112,13 +112,17 @@ def start_interlude(event_key=None, duration=INTERLUDE_DURATION_SECONDS, gather_
         if puppet is None:
             continue
         try:
+            from world import travel_eligibility
+
+            if not travel_eligibility.can_move_player(puppet):
+                continue
             if announce:
                 puppet.msg(ev["start_msg"])
             if gather_online and hub is not None and puppet.location != hub:
                 if not getattr(puppet.ndb, "combat_target", None):
                     from world import room_lock
                     ok_move, _ = room_lock.can_recall_out(puppet, puppet.location)
-                    if ok_move:
+                    if ok_move and travel_eligibility.can_move_player(puppet):
                         puppet.move_to(hub, quiet=True)
                         if announce:
                             puppet.msg("|cYou are drawn into %s for the interlude.|n" % hub.key)
@@ -138,9 +142,11 @@ def end_interlude_if_expired():
         return False
     ServerConfig.objects.conf(INTERLUDE_CONFIG_KEY, value=None)
     msg = data.get("end_msg") or "|c[WORLD INTERLUDE]|n The interlude has ended."
+    from world import travel_eligibility
+
     for sess in SESSIONS.get_sessions():
         puppet = getattr(sess, "puppet", None)
-        if puppet is not None:
+        if puppet is not None and travel_eligibility.can_move_player(puppet):
             try:
                 puppet.msg(msg)
             except Exception:
@@ -160,7 +166,10 @@ def _interlude_tick():
         now = time.time()
         if now - last_at < INTERLUDE_INTERVAL_SECONDS:
             return
-        online = [s for s in SESSIONS.get_sessions() if getattr(s, "puppet", None) is not None]
+        from world import travel_eligibility
+
+        online = [s for s in SESSIONS.get_sessions() if getattr(s, "puppet", None) is not None
+                  and travel_eligibility.can_move_player(s.puppet)]
         if not online:
             return
         ServerConfig.objects.conf("holm_last_interlude_at", value=now)

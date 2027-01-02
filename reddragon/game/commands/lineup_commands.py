@@ -179,6 +179,12 @@ class CmdCosmo(Command):
                             _mok, _mmsg = room_lock.can_recall_out(m, m.location)
                         except Exception:
                             _mok, _mmsg = True, ""
+                        from world import travel_eligibility
+
+                        _voluntary = m is char
+                        if not travel_eligibility.can_move_player(m, voluntary=_voluntary):
+                            _mok = False
+                            _mmsg = travel_eligibility.deny(m, voluntary=_voluntary)
                         if not _mok or float(getattr(m.db, "heavy_weight_until", 0) or 0) > time.time():
                             m.msg(_mmsg or "You are too heavy to be carried by the circle.")
                             continue
@@ -195,6 +201,12 @@ class CmdCosmo(Command):
                             _mok, _mmsg = room_lock.can_recall_out(m, m.location)
                         except Exception:
                             _mok, _mmsg = True, ""
+                        from world import travel_eligibility
+
+                        _voluntary = m is char
+                        if not travel_eligibility.can_move_player(m, voluntary=_voluntary):
+                            _mok = False
+                            _mmsg = travel_eligibility.deny(m, voluntary=_voluntary)
                         if not _mok or float(getattr(m.db, "heavy_weight_until", 0) or 0) > time.time():
                             m.msg(_mmsg or "You are too heavy to be carried by the circle.")
                             continue

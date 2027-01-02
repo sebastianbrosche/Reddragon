@@ -103,6 +103,11 @@ def _step(char):
     if exit_obj is None:
         stop_autopilot(char, "Autopilot finished. Every reachable room has been visited.")
         return
+    from world import travel_eligibility
+
+    if not travel_eligibility.can_move_player(char, voluntary=True):
+        stop_autopilot(char, travel_eligibility.deny(char))
+        return
     before = char.location
     exit_obj.at_traverse(char, exit_obj.destination)
     if char.location == before:

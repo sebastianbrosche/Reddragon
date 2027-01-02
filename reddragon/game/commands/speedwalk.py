@@ -178,6 +178,11 @@ def run_speedwalk(char, direction, count, counted, allow_revisit=False):
         if not allow_revisit and exit_obj.destination in visited:
             stop_reason = "loop"
             break
+        from world import travel_eligibility
+
+        if not travel_eligibility.can_move_player(char, voluntary=True):
+            char.msg(travel_eligibility.deny(char))
+            break
         char.ndb.reddragon_brief = True
         try:
             exit_obj.at_traverse(char, exit_obj.destination)

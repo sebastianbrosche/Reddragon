@@ -1392,7 +1392,12 @@ TRAVEL_LINES = [
 ]
 
 
-def _locked_msg(mover):
+def _locked_msg(mover, voluntary=True):
+    from world import travel_eligibility
+
+    reason = travel_eligibility.blocked_reason(mover, voluntary=voluntary)
+    if reason:
+        return travel_eligibility.MESSAGES.get(reason, travel_eligibility.DEFAULT_MESSAGE)
     try:
         from world import room_lock
         ok, msg = room_lock.can_recall_out(mover, mover.location)
@@ -1412,8 +1417,8 @@ def _adventurer_guild():
         return None
 
 
-def _teleport(mover, dest, why):
-    blocked = _locked_msg(mover)
+def _teleport(mover, dest, why, voluntary=True):
+    blocked = _locked_msg(mover, voluntary=voluntary)
     if blocked:
         mover.msg(blocked)
         return False
@@ -1469,6 +1474,9 @@ def make_lodestone(char, text):
 
 
 def guild_portal(char):
+    from world import travel_eligibility as _travel
+    if not _travel.travel_allowed(char, voluntary=True):
+        return None
     if not knows(char, "guild portal"):
         return not_known_msg(char, "guild portal")
     if not spend(char, 30):
@@ -1478,6 +1486,9 @@ def guild_portal(char):
 
 
 def word_of_recall(char):
+    from world import travel_eligibility as _travel
+    if not _travel.travel_allowed(char, voluntary=True):
+        return None
     if not knows(char, "word of recall"):
         return not_known_msg(char, "word of recall")
     if not spend(char, 25):
@@ -1487,6 +1498,9 @@ def word_of_recall(char):
 
 
 def star_recall(char):
+    from world import travel_eligibility as _travel
+    if not _travel.travel_allowed(char, voluntary=True):
+        return None
     if not knows(char, "star recall"):
         return not_known_msg(char, "star recall")
     dest = getattr(char.db, "wayfarer_star_mark", None)
@@ -1500,6 +1514,9 @@ def star_recall(char):
 
 def relocate(char, text):
     """Relocate to your star mark, or bring the party there."""
+    from world import travel_eligibility as _travel
+    if not _travel.travel_allowed(char, voluntary=True):
+        return None
     if not knows(char, "relocate"):
         return not_known_msg(char, "relocate")
     dest = getattr(char.db, "wayfarer_star_mark", None)
@@ -1509,7 +1526,7 @@ def relocate(char, text):
         return None
     movers = party_here(char) if "party" in (text or "").lower() else [char]
     for m in movers:
-        _teleport(m, dest, pick(TRAVEL_LINES))
+        _teleport(m, dest, pick(TRAVEL_LINES), voluntary=(m is char))
     return None
 
 
@@ -1525,6 +1542,9 @@ def heavy_weight(char, target):
 
 
 def summon(char, text, party=False):
+    from world import travel_eligibility as _travel
+    if not _travel.travel_allowed(char, voluntary=True):
+        return None
     ability = "party summon" if party else "summon"
     if not knows(char, ability):
         return not_known_msg(char, ability)
@@ -1544,6 +1564,11 @@ def summon(char, text, party=False):
         return None
     out = []
     for t in targets:
+        from world import travel_eligibility
+
+        if not travel_eligibility.can_move_player(t):
+            out.append("%s can't be summoned now." % t.key)
+            continue
         if float(getattr(t.db, "heavy_weight_until", 0) or 0) > time.time():
             out.append("%s is too heavy to summon." % t.key)
             continue
@@ -1554,7 +1579,7 @@ def summon(char, text, party=False):
             t.db.wayfarer_summon_pending = int(char.id or 0)
             out.append("%s must accept the summon first." % t.key)
             continue
-        if _teleport(t, char.location, "%s calls you across the stars." % char.key):
+        if _teleport(t, char.location, "%s calls you across the stars." % char.key, voluntary=False):
             out.append("%s arrives." % t.key)
     return "\n".join(out)
 
@@ -2102,6 +2127,10 @@ def waystone_recall(char):
     """Master Navigators 3 (IoM Mordnoch's recall): recall to bound spatial anchor or beacon."""
     if not knows(char, "waystone recall"):
         return not_known_msg(char, "waystone recall")
+    from world import travel_eligibility
+
+    if not travel_eligibility.travel_allowed(char, notify=False):
+        return travel_eligibility.deny(char)
     dest = _anchor_room(char)
     if dest is None:
         return "No spatial anchor or beacon bound yet. Use spatial anchor or call beacon first."

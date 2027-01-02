@@ -207,6 +207,9 @@ def check_npc_service_ban(caller, npc, now=None):
 
 def _eject_from_room(caller, room):
     """Throw caller out through the first available exit (or Adventurer Guild Entrance)."""
+    from world import travel_eligibility as _travel
+    if not _travel.travel_allowed(caller, voluntary=False, notify=False):
+        return None
     if room is None:
         return None
     dest = None

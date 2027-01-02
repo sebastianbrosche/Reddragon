@@ -289,6 +289,9 @@ def _stop_auto(char, reason="closed"):
 
 def evacuate(char):
     """Move one player out of a closed area into the safe Gnosis Shrine."""
+    from world import travel_eligibility as _travel
+    if not _travel.can_move_player(char, voluntary=True):
+        return False
     from world import gnosis
 
     if not is_player(char):

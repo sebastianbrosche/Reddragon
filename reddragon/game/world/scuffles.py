@@ -257,12 +257,18 @@ def _eligible(mon):
     return kind(mon) is not None and not _busy(mon)
 
 
+def _travel_ok(p):
+    from world import travel_eligibility
+
+    return travel_eligibility.can_move_player(p)
+
+
 def _players():
     from evennia.server.sessionhandler import SESSION_HANDLER
     rooms = {}
     for session in SESSION_HANDLER.get_sessions():
         p = session.get_puppet()
-        if p is not None and p.location is not None and not p.db.is_monster:
+        if p is not None and p.location is not None and not p.db.is_monster and _travel_ok(p):
             rooms.setdefault(p.location.id, (p.location, []))[1].append(p)
     return rooms
 

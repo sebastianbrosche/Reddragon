@@ -137,6 +137,10 @@ def zap(caller, text):
         return True
 
     if kind == "recall":
+        from world import travel_eligibility
+
+        if not travel_eligibility.travel_allowed(caller):
+            return False
         dest = _guild_entrance()
         if dest is None:
             caller.msg("The %s sputters. It cannot find the Adventurers' Guild from here." % wand.key)
